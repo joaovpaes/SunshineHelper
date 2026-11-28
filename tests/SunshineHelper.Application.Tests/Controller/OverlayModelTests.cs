@@ -1,5 +1,7 @@
 using Shouldly;
 using SunshineHelper.Application.Controller;
+using SunshineHelper.Domain.Session;
+using SunshineHelper.Domain.Settings;
 using Xunit;
 
 namespace SunshineHelper.Application.Tests.Controller;
@@ -113,5 +115,167 @@ public class OverlayModelTests
         model.Handle(NavInput.Confirm).ShouldBe(OverlayRequest.None);
         model.Handle(NavInput.Down).ShouldBe(OverlayRequest.None);
         model.Handle(NavInput.Back).ShouldBe(OverlayRequest.Close);
+    }
+
+    private static ClientProfile ProfileOf(string id, int width, int height) => new()
+    {
+        Id = id,
+        Name = id,
+        Display = new DisplayProfileSettings
+        {
+            Resolution = new ProfileValue<Resolution> { Mode = ProfileValueMode.Fixed, FixedValue = new Resolution(width, height) },
+            Hdr = new ProfileValue<bool> { Mode = ProfileValueMode.Leave },
+            FpsLimit = new ProfileValue<int> { Mode = ProfileValueMode.Leave },
+        },
+    };
+
+    private static OverlayModel Configured()
+    {
+        ClientProfile[] profiles = [ProfileOf("a", 1920, 1080), ProfileOf("b", 2560, 1440)];
+        var client = new ClientRequest { Name = "Phone" };
+        var model = new OverlayModel();
+        model.Configure(
+            new ProfilesModel(profiles, client, "a", "a"),
+            new AdjustModel(ActiveEnvironment.FromProfile(profiles[0], client), profiles, client, []));
+        return model;
+    }
+
+    [Fact]
+    public void Profiles_and_adjust_work_once_the_session_data_is_given()
+    {
+        var model = Configured();
+
+        model.IsAvailable(OverlayItem.Profiles).ShouldBeTrue();
+        model.IsAvailable(OverlayItem.Adjust).ShouldBeTrue();
+        model.IsAvailable(OverlayItem.Windows).ShouldBeFalse();
+        model.IsAvailable(OverlayItem.Shortcuts).ShouldBeFalse();
+        model.Selected.ShouldBe(OverlayItem.Profiles);
+    }
+
+    [Fact]
+    public void Moving_visits_profiles_then_adjust_then_restore()
+    {
+        var model = Configured();
+
+        model.Handle(NavInput.Down);
+        model.Selected.ShouldBe(OverlayItem.Adjust);
+        model.Handle(NavInput.Down);
+        model.Selected.ShouldBe(OverlayItem.Restore);
+    }
+
+    [Fact]
+    public void A_on_profiles_opens_the_screen_and_B_comes_back_to_the_home_screen()
+    {
+        var model = Configured();
+
+        model.Handle(NavInput.Confirm).ShouldBe(OverlayRequest.None);
+        model.Screen.ShouldBe(OverlayScreen.Profiles);
+
+        model.Handle(NavInput.Back).ShouldBe(OverlayRequest.None);
+        model.Screen.ShouldBe(OverlayScreen.Home);
+        model.Selected.ShouldBe(OverlayItem.Profiles);
+    }
+
+    [Fact]
+    public void A_on_adjust_opens_the_screen_and_B_comes_back_to_the_home_screen()
+    {
+        var model = Configured();
+        model.Handle(NavInput.Down);
+
+        model.Handle(NavInput.Confirm);
+        model.Screen.ShouldBe(OverlayScreen.Adjust);
+
+        model.Handle(NavInput.Back).ShouldBe(OverlayRequest.None);
+        model.Screen.ShouldBe(OverlayScreen.Home);
+    }
+
+    [Fact]
+    public void Without_the_session_data_A_on_the_home_screen_still_only_restores()
+    {
+        var model = new OverlayModel();
+
+        model.Handle(NavInput.Confirm);
+
+        model.Screen.ShouldBe(OverlayScreen.Home);
+        model.Confirming.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void Picking_a_profile_asks_for_the_change_and_ignores_presses_until_it_finishes()
+    {
+        var model = Configured();
+        model.Handle(NavInput.Confirm);
+        model.Handle(NavInput.Down);
+
+        model.Handle(NavInput.Confirm).ShouldBe(OverlayRequest.ApplyChange);
+
+        model.IsBusy.ShouldBeTrue();
+        model.PendingChange!.ProfileId.ShouldBe("b");
+        model.Handle(NavInput.Back).ShouldBe(OverlayRequest.None);
+        model.Handle(NavInput.Up).ShouldBe(OverlayRequest.None);
+        model.Screen.ShouldBe(OverlayScreen.Profiles);
+    }
+
+    [Fact]
+    public void A_change_that_went_through_moves_the_mark_on_both_screens()
+    {
+        var model = Configured();
+        model.Handle(NavInput.Confirm);
+        model.Handle(NavInput.Down);
+        model.Handle(NavInput.Confirm);
+
+        model.ChangeFinished(succeeded: true);
+
+        model.IsBusy.ShouldBeFalse();
+        model.PendingChange.ShouldBeNull();
+        model.Profiles!.Entries[1].IsActive.ShouldBeTrue();
+        model.Adjust!.Active.ProfileId.ShouldBe("b");
+        model.Adjust.PendingResolution.ShouldBe(new Resolution(2560, 1440));
+        model.Handle(NavInput.Back).ShouldBe(OverlayRequest.None);
+        model.Screen.ShouldBe(OverlayScreen.Home);
+    }
+
+    [Fact]
+    public void A_change_that_did_not_go_through_leaves_the_marks_where_they_were()
+    {
+        var model = Configured();
+        model.Handle(NavInput.Confirm);
+        model.Handle(NavInput.Down);
+        model.Handle(NavInput.Confirm);
+
+        model.ChangeFinished(succeeded: false);
+
+        model.IsBusy.ShouldBeFalse();
+        model.Profiles!.Entries[0].IsActive.ShouldBeTrue();
+        model.Adjust!.Active.ProfileId.ShouldBe("a");
+    }
+
+    [Fact]
+    public void Adjusting_on_its_screen_asks_for_the_change_and_waits()
+    {
+        var model = Configured();
+        model.Handle(NavInput.Down);
+        model.Handle(NavInput.Confirm);
+        model.Handle(NavInput.Down);
+        model.Handle(NavInput.Right);
+
+        model.Handle(NavInput.Confirm).ShouldBe(OverlayRequest.ApplyChange);
+
+        model.IsBusy.ShouldBeTrue();
+        model.PendingChange!.Adjusted.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void Restoring_closes_the_screens_and_makes_them_unavailable()
+    {
+        var model = Configured();
+        model.Handle(NavInput.Confirm);
+
+        model.MarkRestored();
+
+        model.Screen.ShouldBe(OverlayScreen.Home);
+        model.IsAvailable(OverlayItem.Profiles).ShouldBeFalse();
+        model.IsAvailable(OverlayItem.Adjust).ShouldBeFalse();
+        model.Selected.ShouldBeNull();
     }
 }

@@ -1,3 +1,5 @@
+using SunshineHelper.Domain.Session;
+
 namespace SunshineHelper.Application.Controller;
 
 /// <summary>The entries of the overlay's home screen, in the order of the approved prototype.</summary>
@@ -22,13 +24,26 @@ public enum OverlayRequest
 
     /// <summary>Restore the environment now (the user confirmed).</summary>
     RestoreNow,
+
+    /// <summary>Put <see cref="OverlayModel.PendingChange"/> in place now, from the Profiles or
+    /// Adjust screen. The model ignores every press until <see cref="OverlayModel.ChangeFinished"/>.</summary>
+    ApplyChange,
+}
+
+/// <summary>The screens of the overlay that work with the controller.</summary>
+public enum OverlayScreen
+{
+    Home,
+    Profiles,
+    Adjust,
 }
 
 /// <summary>
 /// The home screen of the overlay as a state machine (docs/adr/0015-overlay-pelo-controle.md,
-/// PR F): which row is selected, and the confirmation of "Restore now". Pure, so every press is
-/// tested without a window. The other screens (profiles, adjustments, windows, shortcuts) are
-/// listed but not available yet; they arrive in later PRs, and the selection skips them.
+/// PR F): which row is selected, and the confirmation of "Restore now". Profiles and Adjust
+/// (docs/adr/0018-trocar-perfil-no-meio-da-sessao.md) are screens of their own, available once
+/// <see cref="Configure"/> gives them their data. Windows and shortcuts are listed but not available
+/// yet; the selection skips them. Pure, so every press is tested without a window.
 /// </summary>
 public sealed class OverlayModel
 {
@@ -55,17 +70,87 @@ public sealed class OverlayModel
     /// <summary>True while the "Restore now?" question is on screen.</summary>
     public bool Confirming { get; private set; }
 
+    /// <summary>The screen on show.</summary>
+    public OverlayScreen Screen { get; private set; }
+
+    /// <summary>The Profiles screen; null while the session is not known.</summary>
+    public ProfilesModel? Profiles { get; private set; }
+
+    /// <summary>The Adjust screen; null while the session is not known.</summary>
+    public AdjustModel? Adjust { get; private set; }
+
+    /// <summary>What <see cref="OverlayRequest.ApplyChange"/> asked for; null otherwise.</summary>
+    public ActiveEnvironment? PendingChange { get; private set; }
+
+    /// <summary>True from the moment a change is asked for until <see cref="ChangeFinished"/>:
+    /// the window shows "Applying" and the presses are ignored.</summary>
+    public bool IsBusy { get; private set; }
+
     /// <summary>True once the environment was restored from here: there is nothing left to
     /// restore, and the stream goes on without the profile.</summary>
     public bool Restored { get; private set; }
 
     /// <summary>Whether an entry works in this version. Restore only works while there is
     /// something to restore.</summary>
-    public bool IsAvailable(OverlayItem item) => item == OverlayItem.Restore && !Restored;
+    public bool IsAvailable(OverlayItem item) => !Restored && item switch
+    {
+        OverlayItem.Restore => true,
+        OverlayItem.Profiles => Profiles is not null,
+        OverlayItem.Adjust => Adjust is not null,
+        _ => false,
+    };
+
+    /// <summary>Gives the Profiles and Adjust screens their data, which makes them available.
+    /// Called when the overlay opens, with the session on disk.</summary>
+    public void Configure(ProfilesModel? profiles, AdjustModel? adjust)
+    {
+        Profiles = profiles;
+        Adjust = adjust;
+        Selected = FirstAvailable();
+    }
+
+    /// <summary>Called by the window when the change it was asked for finished. When it went
+    /// through, both screens show the new values; when it did not, what was picked stays pending.</summary>
+    public void ChangeFinished(bool succeeded)
+    {
+        IsBusy = false;
+        if (succeeded && PendingChange is { } applied)
+        {
+            Profiles?.MarkApplied(applied);
+            Adjust?.MarkApplied(applied);
+        }
+
+        PendingChange = null;
+    }
 
     /// <summary>Applies one press and says what the window has to do about it.</summary>
     public OverlayRequest Handle(NavInput input)
     {
+        if (IsBusy)
+        {
+            return OverlayRequest.None;
+        }
+
+        if (Screen == OverlayScreen.Profiles && Profiles is { } profiles)
+        {
+            return profiles.Handle(input) switch
+            {
+                ProfilesRequest.Back => GoHome(),
+                ProfilesRequest.Apply => StartChange(profiles.Change),
+                _ => OverlayRequest.None,
+            };
+        }
+
+        if (Screen == OverlayScreen.Adjust && Adjust is { } adjust)
+        {
+            return adjust.Handle(input) switch
+            {
+                AdjustRequest.Back => GoHome(),
+                AdjustRequest.Apply => StartChange(adjust.Change),
+                _ => OverlayRequest.None,
+            };
+        }
+
         if (Confirming)
         {
             switch (input)
@@ -94,6 +179,12 @@ public sealed class OverlayModel
             case NavInput.Confirm when Selected == OverlayItem.Restore:
                 Confirming = true;
                 return OverlayRequest.None;
+            case NavInput.Confirm when Selected == OverlayItem.Profiles && Profiles is not null:
+                Screen = OverlayScreen.Profiles;
+                return OverlayRequest.None;
+            case NavInput.Confirm when Selected == OverlayItem.Adjust && Adjust is not null:
+                Screen = OverlayScreen.Adjust;
+                return OverlayRequest.None;
             default:
                 return OverlayRequest.None;
         }
@@ -104,7 +195,26 @@ public sealed class OverlayModel
     {
         Restored = true;
         Confirming = false;
+        Screen = OverlayScreen.Home;
         Selected = FirstAvailable();
+    }
+
+    private OverlayRequest GoHome()
+    {
+        Screen = OverlayScreen.Home;
+        return OverlayRequest.None;
+    }
+
+    private OverlayRequest StartChange(ActiveEnvironment? change)
+    {
+        if (change is null)
+        {
+            return OverlayRequest.None;
+        }
+
+        PendingChange = change;
+        IsBusy = true;
+        return OverlayRequest.ApplyChange;
     }
 
     private OverlayItem? FirstAvailable()
