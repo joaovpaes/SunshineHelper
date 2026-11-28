@@ -509,7 +509,7 @@ public sealed class CloseGameService
             Area,
             front
                 ? "brought '" + launchers[0].Name + "' to the front"
-                : "Windows did not let the app bring '" + launchers[0].Name + "' to the front");
+                : "could not bring '" + launchers[0].Name + "' to the front (it may already be in front)");
     }
 
     private static string Describe(CloseGameProtectionReason reason) => reason switch

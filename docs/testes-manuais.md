@@ -452,7 +452,7 @@ na hora, sem reiniciar o app. Use um jogo que **não** rode como administrador (
       do launcher, o combo pode fechá-lo.
 
 Anote o que acontecer de diferente (principalmente o Playnite não voltar para a frente, que o Windows pode
-recusar: nesse caso o log diz `Windows did not let the app bring ... to the front`).
+recusar: nesse caso o log diz `could not bring ... to the front (it may already be in front)`; isso não é erro se o Playnite já estava na frente).
 
 ## PR D2a do ADR 0017 — modo `elevated-close` do auxiliar (chamado à mão)
 
