@@ -11,6 +11,7 @@ using SunshineHelper.Application.Monitoring;
 using SunshineHelper.Application.Session;
 using SunshineHelper.Application.Settings;
 using SunshineHelper.Domain.Monitoring;
+using SunshineHelper.Domain.Session;
 using SunshineHelper.Domain.Settings;
 using SunshineHelper.Infrastructure.Channel;
 using SunshineHelper.Infrastructure.CloseGame;
@@ -90,6 +91,12 @@ internal sealed class AppHost : IAsyncDisposable
     /// the game was started from it (docs/adr/0008-modulo-launcher.md).</summary>
     public Task<ChannelResponse> RestoreNowAsync(CancellationToken cancellationToken) =>
         _handler.HandleAsync(new TriggerRequest { Op = TriggerOp.SessionEnd, Reason = SessionEndReason.Disconnect }, cancellationToken);
+
+    /// <summary>Profiles and Adjust from the overlay: puts <paramref name="active"/> in place in the
+    /// session <paramref name="sessionId"/>, through the same queue as the start and the end of a
+    /// session (docs/adr/0018-trocar-perfil-no-meio-da-sessao.md).</summary>
+    public Task<SessionChangeResult> ChangeEnvironmentAsync(string sessionId, ActiveEnvironment active, CancellationToken cancellationToken) =>
+        _handler.ChangeEnvironmentIfCurrentAsync(sessionId, active, cancellationToken);
 
     /// <summary>The controller reader, shared by the watcher and the Controller screen.</summary>
     public IGamepadReader GamepadReader { get; } = new XInputGamepadReader();

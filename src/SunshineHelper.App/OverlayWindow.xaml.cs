@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Interop;
@@ -14,8 +15,16 @@ internal enum OverlayNoteKind
     Warn,
 }
 
-/// <summary>What the overlay shows besides the menu: the status line and the note.</summary>
-internal sealed record OverlayView(string StatusText, bool StatusIdle, string? Note, OverlayNoteKind NoteKind, bool Busy);
+/// <summary>What the overlay shows besides the menu: the status line, the note, and the name of
+/// the profile in use (with whether it was adjusted by hand) for the Adjust screen.</summary>
+internal sealed record OverlayView(
+    string StatusText,
+    bool StatusIdle,
+    string? Note,
+    OverlayNoteKind NoteKind,
+    bool Busy,
+    string? ActiveProfileName = null,
+    bool Adjusted = false);
 
 /// <summary>
 /// The overlay window (docs/adr/0015-overlay-pelo-controle.md, PR F): a dark panel on the right
@@ -68,26 +77,239 @@ public partial class OverlayWindow : Window
         Show();
     }
 
-    /// <summary>Draws the menu and the question from the model.</summary>
+    /// <summary>Draws the screen on show and the question from the model.</summary>
     internal void Render(OverlayModel model, OverlayView view)
     {
         PanelHost.Children.Clear();
         PanelHost.Children.Add(BuildStatus(view));
-        PanelHost.Children.Add(Block(Text("Overlay.Title"), 34, _text, bold: true, margin: new Thickness(0, 22, 0, 0)));
-        PanelHost.Children.Add(Block(Text("Overlay.Subtitle"), 17, _dim, margin: new Thickness(0, 4, 0, 14)));
+
+        switch (model.Screen)
+        {
+            case OverlayScreen.Profiles when model.Profiles is { } profiles:
+                RenderProfiles(profiles, view);
+                break;
+            case OverlayScreen.Adjust when model.Adjust is { } adjust:
+                RenderAdjust(adjust, view);
+                break;
+            default:
+                RenderHome(model, view);
+                break;
+        }
+
+        RenderConfirm(model);
+    }
+
+    private void RenderHome(OverlayModel model, OverlayView view)
+    {
+        AddHeader(Text("Overlay.Title"), Text("Overlay.Subtitle"));
 
         foreach (var item in OverlayModel.Items)
         {
             PanelHost.Children.Add(BuildRow(item, model));
         }
 
+        AddNote(view);
+        PanelHost.Children.Add(BuildFooter(model, view));
+    }
+
+    private void RenderProfiles(ProfilesModel profiles, OverlayView view)
+    {
+        AddHeader(Text("Overlay.Profiles.Title"), Text("Overlay.Profiles.Subtitle"));
+
+        var entries = profiles.Entries;
+        if (entries.Count == 0)
+        {
+            PanelHost.Children.Add(BuildNote(Text("Overlay.Profiles.None"), OverlayNoteKind.Info));
+        }
+
+        for (int i = 0; i < entries.Count; i++)
+        {
+            PanelHost.Children.Add(BuildProfileRow(entries[i], i == profiles.SelectedIndex));
+        }
+
+        AddNote(view);
+
+        var hints = new WrapPanel { Margin = new Thickness(32, 24, 32, 20) };
+        if (!view.Busy)
+        {
+            hints.Children.Add(Hint("↕", _dim, Text("Overlay.Hint.Move")));
+            if (entries.Count > 0)
+            {
+                hints.Children.Add(Hint("A", _ok, Text("Overlay.Hint.Apply")));
+            }
+
+            hints.Children.Add(Hint("B", _danger, Text("Overlay.Hint.Back")));
+        }
+
+        PanelHost.Children.Add(FooterBar(hints));
+    }
+
+    private void RenderAdjust(AdjustModel adjust, OverlayView view)
+    {
+        string inUse = view.ActiveProfileName is { } name
+            ? Fill(view.Adjusted ? "Overlay.Adjust.InUseAdjusted" : "Overlay.Adjust.InUse", name)
+            : Text("Overlay.Adjust.InUseNone");
+        AddHeader(Text("Overlay.Adjust.Title"), Text("Overlay.Adjust.Subtitle"));
+        PanelHost.Children.Add(Block(inUse, 17, _dim, margin: new Thickness(32, 0, 32, 12)));
+
+        AddAdjustRow(adjust, AdjustField.Resolution, "Overlay.Adjust.Resolution", ResolutionText(adjust.PendingResolution));
+        AddAdjustRow(adjust, AdjustField.Hdr, "Overlay.Adjust.Hdr", HdrText(adjust.PendingHdr));
+        AddAdjustRow(adjust, AdjustField.FpsLimit, "Overlay.Adjust.Fps", FpsText(adjust.PendingFpsLimit));
+
+        AddNote(view);
+
+        var hints = new WrapPanel { Margin = new Thickness(32, 24, 32, 20) };
+        if (!view.Busy)
+        {
+            hints.Children.Add(Hint("↕", _dim, Text("Overlay.Hint.Move")));
+            hints.Children.Add(Hint("↔", _dim, Text("Overlay.Hint.Change")));
+            if (adjust.HasPending)
+            {
+                hints.Children.Add(Hint("A", _ok, Text("Overlay.Hint.Apply")));
+            }
+
+            hints.Children.Add(Hint("Y", _warn, Text("Overlay.Hint.BackToProfile")));
+            hints.Children.Add(Hint("B", _danger, Text("Overlay.Hint.Back")));
+        }
+
+        PanelHost.Children.Add(FooterBar(hints));
+    }
+
+    private void AddHeader(string title, string subtitle)
+    {
+        PanelHost.Children.Add(Block(title, 34, _text, bold: true, margin: new Thickness(32, 22, 32, 0)));
+        PanelHost.Children.Add(Block(subtitle, 17, _dim, margin: new Thickness(32, 4, 32, 14)));
+    }
+
+    private void AddNote(OverlayView view)
+    {
         if (view.Note is { Length: > 0 } note)
         {
             PanelHost.Children.Add(BuildNote(note, view.NoteKind));
         }
+    }
 
-        PanelHost.Children.Add(BuildFooter(model, view));
-        RenderConfirm(model);
+    private void AddAdjustRow(AdjustModel adjust, AdjustField field, string labelKey, string valueText)
+    {
+        bool selected = adjust.Selected == field;
+        bool pending = adjust.IsPending(field);
+
+        var label = new StackPanel { Orientation = System.Windows.Controls.Orientation.Horizontal, VerticalAlignment = System.Windows.VerticalAlignment.Center };
+        label.Children.Add(Block(Text(labelKey), 24, _text));
+        if (pending)
+        {
+            label.Children.Add(Tag(Text("Overlay.Adjust.Pending"), _warn, new Thickness(12, 0, 0, 0)));
+        }
+
+        var value = new StackPanel { Orientation = System.Windows.Controls.Orientation.Horizontal, VerticalAlignment = System.Windows.VerticalAlignment.Center };
+        value.Children.Add(Arrow("‹", adjust.CanStep(field, -1)));
+        var valueBlock = Block(valueText, 22, pending ? _warn : _text, bold: true, margin: new Thickness(10, 0, 10, 0));
+        valueBlock.MinWidth = 170;
+        valueBlock.TextAlignment = TextAlignment.Center;
+        value.Children.Add(valueBlock);
+        value.Children.Add(Arrow("›", adjust.CanStep(field, 1)));
+
+        var content = new DockPanel();
+        DockPanel.SetDock(value, Dock.Right);
+        content.Children.Add(value);
+        content.Children.Add(label);
+
+        PanelHost.Children.Add(RowCard(content, selected, available: true));
+    }
+
+    private Border BuildProfileRow(ProfileEntry entry, bool selected)
+    {
+        var texts = new StackPanel();
+        texts.Children.Add(Block(entry.Profile.Name, 24, _text));
+        texts.Children.Add(Block(Summary(entry.Profile), 16, _dim));
+
+        var tags = new StackPanel { Orientation = System.Windows.Controls.Orientation.Horizontal, VerticalAlignment = System.Windows.VerticalAlignment.Center };
+        if (entry.IsActive)
+        {
+            tags.Children.Add(Tag(Text("Overlay.Profiles.Active"), _ok, new Thickness(8, 0, 0, 0)));
+        }
+
+        if (entry.IsForThisDevice)
+        {
+            tags.Children.Add(Tag(Text("Overlay.Profiles.ForDevice"), _accent, new Thickness(8, 0, 0, 0)));
+        }
+
+        var content = new DockPanel();
+        DockPanel.SetDock(tags, Dock.Right);
+        content.Children.Add(tags);
+        content.Children.Add(texts);
+
+        return RowCard(content, selected, available: true);
+    }
+
+    /// <summary>The values a profile asks for, in one line.</summary>
+    private string Summary(Domain.Settings.ClientProfile profile)
+    {
+        var display = profile.Display;
+
+        string resolution = display.Resolution.Mode switch
+        {
+            Domain.Settings.ProfileValueMode.Fixed when display.Resolution.FixedValue is { } fixedValue => ResolutionText(fixedValue),
+            Domain.Settings.ProfileValueMode.FollowClient => Text("Overlay.Summary.Res.Follow"),
+            _ => Text("Overlay.Summary.Res.Keep"),
+        };
+
+        string hdr = display.Hdr.Mode switch
+        {
+            Domain.Settings.ProfileValueMode.Fixed => Text(display.Hdr.FixedValue ? "Overlay.Summary.Hdr.On" : "Overlay.Summary.Hdr.Off"),
+            Domain.Settings.ProfileValueMode.FollowClient => Text("Overlay.Summary.Hdr.Follow"),
+            _ => Text("Overlay.Summary.Hdr.Keep"),
+        };
+
+        string fps = display.FpsLimit.Mode switch
+        {
+            Domain.Settings.ProfileValueMode.Fixed => Fill("Overlay.Summary.Fps.Fixed", display.FpsLimit.FixedValue.ToString(CultureInfo.InvariantCulture)),
+            Domain.Settings.ProfileValueMode.FollowClient => Text("Overlay.Summary.Fps.Follow"),
+            _ => Text("Overlay.Summary.Fps.Keep"),
+        };
+
+        return resolution + " · " + hdr + " · " + fps;
+    }
+
+    private string ResolutionText(Domain.Settings.Resolution? resolution) => resolution is null
+        ? Text("Overlay.Adjust.Original")
+        : string.Create(CultureInfo.InvariantCulture, $"{resolution.Width}×{resolution.Height}");
+
+    private string HdrText(bool? hdr) => hdr switch
+    {
+        true => Text("Overlay.Adjust.On"),
+        false => Text("Overlay.Adjust.Off"),
+        _ => Text("Overlay.Adjust.Original"),
+    };
+
+    private string FpsText(int? limit) => limit switch
+    {
+        null => Text("Overlay.Adjust.Original"),
+        0 => Text("Overlay.Adjust.NoLimit"),
+        { } cap => Fill("Overlay.Adjust.FpsValue", cap.ToString(CultureInfo.InvariantCulture)),
+    };
+
+    /// <summary>A text with its <c>{0}</c> filled in.</summary>
+    private string Fill(string key, string value) =>
+        Text(key).Replace("{0}", value, StringComparison.Ordinal);
+
+    private static Border Tag(string text, System.Windows.Media.Brush color, Thickness margin) => new()
+    {
+        Margin = margin,
+        Padding = new Thickness(10, 3, 10, 3),
+        CornerRadius = new CornerRadius(99),
+        BorderBrush = color,
+        BorderThickness = new Thickness(1),
+        VerticalAlignment = System.Windows.VerticalAlignment.Center,
+        Child = Block(text, 13, color, bold: true),
+    };
+
+    private static TextBlock Arrow(string glyph, bool enabled)
+    {
+        var arrow = Block(glyph, 30, _dim);
+        arrow.Opacity = enabled ? 1 : 0.2;
+        arrow.VerticalAlignment = System.Windows.VerticalAlignment.Center;
+        return arrow;
     }
 
     private static System.Windows.Media.SolidColorBrush Rgb(string hex) =>
@@ -163,18 +385,20 @@ public partial class OverlayWindow : Window
 
         content.Children.Add(texts);
 
-        return new Border
-        {
-            Margin = new Thickness(32, 0, 32, 8),
-            Padding = new Thickness(20, 12, 20, 12),
-            Background = selected ? _surfaceRaised : _surface,
-            BorderBrush = selected ? _accent : System.Windows.Media.Brushes.Transparent,
-            BorderThickness = selected ? new Thickness(6, 1, 1, 1) : new Thickness(1),
-            CornerRadius = new CornerRadius(10),
-            Opacity = available ? 1 : 0.45,
-            Child = content,
-        };
+        return RowCard(content, selected, available);
     }
+
+    private static Border RowCard(UIElement content, bool selected, bool available) => new()
+    {
+        Margin = new Thickness(32, 0, 32, 8),
+        Padding = new Thickness(20, 12, 20, 12),
+        Background = selected ? _surfaceRaised : _surface,
+        BorderBrush = selected ? _accent : System.Windows.Media.Brushes.Transparent,
+        BorderThickness = selected ? new Thickness(6, 1, 1, 1) : new Thickness(1),
+        CornerRadius = new CornerRadius(10),
+        Opacity = available ? 1 : 0.45,
+        Child = content,
+    };
 
     private static Border BuildNote(string note, OverlayNoteKind kind)
     {
@@ -214,15 +438,17 @@ public partial class OverlayWindow : Window
 
         hints.Children.Add(Hint("B", _danger, Text("Overlay.Hint.Close")));
 
-        return new Border
-        {
-            Margin = new Thickness(0, 16, 0, 0),
-            Background = Rgb("#0A0E15"),
-            BorderBrush = _line,
-            BorderThickness = new Thickness(0, 1, 0, 0),
-            Child = hints,
-        };
+        return FooterBar(hints);
     }
+
+    private static Border FooterBar(WrapPanel hints) => new()
+    {
+        Margin = new Thickness(0, 16, 0, 0),
+        Background = Rgb("#0A0E15"),
+        BorderBrush = _line,
+        BorderThickness = new Thickness(0, 1, 0, 0),
+        Child = hints,
+    };
 
     private void RenderConfirm(OverlayModel model)
     {

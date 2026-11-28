@@ -117,9 +117,14 @@ confirme o aviso do Windows (uma vez só).
 
 Durante uma transmissão, segure **L3 + R3 por 3 segundos** (apertar os dois direcionais analógicos) e abre uma faixa
 escura na direita da tela, por cima do jogo. Ela vem **ligada** e se controla só pelo controle: o direcional move, **A**
-escolhe e **B** volta ou fecha. Nesta versão ela tem uma ação: **Restaurar agora**, que devolve a resolução, o HDR e o
+escolhe e **B** volta ou fecha. Ela tem três ações. **Restaurar agora** devolve a resolução, o HDR e o
 limite de FPS ao que eram antes da transmissão **sem encerrar a transmissão** (o launcher continua aberto, e os
-combos só voltam na próxima transmissão). Perfis, Ajustes, Janelas e Atalhos aparecem apagados, "em breve".
+combos só voltam na próxima transmissão). **Perfis** troca de perfil na hora (**A** aplica, sem pergunta) e **Ajustes**
+muda a resolução, o HDR e o limite de FPS (esquerda e direita mudam o valor, **A** aplica tudo junto, **Y** volta aos
+valores do perfil, **B** sai sem aplicar). Em qualquer linha, **Original** é como estava antes da transmissão. O fim da
+transmissão sempre volta ao estado de antes de conectar, qualquer que seja o perfil ou o ajuste em uso. Janelas e
+Atalhos aparecem apagados, "em breve". Trocar o HDR com a transmissão rolando faz a tela reconectar: a imagem pode
+demorar alguns segundos para voltar.
 
 - **Foco:** o app tenta pôr o overlay na frente e devolver o foco ao jogo quando você fecha. Se o Windows recusar a
   troca, o overlay funciona assim mesmo, mas o jogo também pode receber os botões; o log diz quando isso acontece.

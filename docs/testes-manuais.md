@@ -579,6 +579,46 @@ controle do aparelho visto pelo Windows (`gamepad` em `x360` no Sunshine). Depoi
       Marque "Tirar o foco…" desligada e abra de novo: o overlay abre sem tirar o foco do jogo.
 - [ ] **Fechar o jogo ainda funciona** (Select + Y) com o overlay ligado.
 
+## PR G3 do ADR 0018 — Perfis e Ajustes no overlay
+
+Use o **pacote de prévia** do PR, **numa transmissão de verdade**, com pelo menos **dois perfis** na tela Perfis do app
+(por exemplo um com resolução e FPS fixos e outro "Seguir o dispositivo"), o RTSS instalado e o app com a permissão do
+perfil do RTSS (ADR 0012). Anote a resolução, o HDR e o limite de FPS de **antes** de conectar. Depois de cada item, veja a
+tela **Log** (linhas `overlay: change…` e `orchestrator: change…`).
+
+- [ ] **Telas ligadas:** abra o overlay (L3 + R3): **Perfis** e **Ajustes** agora estão acesas e **Perfis** vem
+      selecionada; Janelas e Atalhos continuam apagadas ("EM BREVE").
+- [ ] **Lista de perfis:** **A** em Perfis mostra todos os perfis com um resumo ("1920×1080 · HDR ligado · 60 FPS"). O
+      que está valendo tem a marca "EM USO" e o escolhido para este aparelho, "DESTE APARELHO". **B** volta.
+- [ ] **Trocar de perfil:** escolha o outro perfil e aperte **A** (sem pergunta). O overlay mostra "Aplicando…" e depois
+      "Pronto: os valores novos estão valendo". A resolução, o HDR e o FPS passam a ser os do novo perfil (confira na
+      tela, no Windows e no RTSS). A marca "EM USO" muda de lugar e o topo mostra o novo perfil. A transmissão continua.
+- [ ] **Valor que o novo perfil não mexe:** troque para um perfil que deixa a resolução "sem mudança": a resolução volta
+      ao **original de antes da transmissão** (não fica a do perfil anterior).
+- [ ] **HDR no meio da transmissão (o risco do ADR):** troque entre um perfil com HDR ligado e um com HDR desligado. A tela
+      pisca; **anote** quantos segundos o Sunshine leva para voltar a mandar imagem e se a imagem no aparelho fica certa
+      (cores, HDR/SDR). Se ficar ruim, conte aqui: a tela Ajustes pode avisar ou esconder o HDR.
+- [ ] **Só o FPS:** em Ajustes, mude só o limite de FPS e aperte **A**: a tela **não** pisca (resolução e HDR não são
+      pedidos ao Windows de novo; no log, "already the current mode, nothing sent to Windows").
+- [ ] **Ajustes:** **A** em Ajustes mostra três linhas (Resolução, HDR, Limite de FPS) com o valor em uso. Esquerda e
+      direita mudam o valor, e a linha mudada fica "PENDENTE" (a seta apaga no fim da lista). **B** sai e descarta o que
+      ficou pendente. Entre de novo: mostra os valores de antes.
+- [ ] **Aplicar tudo junto:** mude os três valores e aperte **A**: os três mudam numa só vez e o topo passa a dizer
+      "ajustado". A lista de resoluções traz as que a sua tela aceita (na taxa de atualização atual), mais a do aparelho
+      e a dos perfis.
+- [ ] **Original e Sem limite:** escolha **Original** num valor: ele volta ao de antes da transmissão. Em FPS, **Sem
+      limite** tira o limite do RTSS.
+- [ ] **Y, valores do perfil:** depois de ajustar, **Y** põe de volta os valores do perfil em uso (ficam pendentes até o
+      **A**); ao aplicar, o topo deixa de dizer "ajustado".
+- [ ] **Valor que falha:** peça uma resolução que a tela recusa (ou tire a permissão do RTSS): aparece o aviso
+      "Aplicado, com avisos…", o valor que falhou volta sozinho e a transmissão continua com o resto.
+- [ ] **Fim da transmissão depois de trocas:** troque de perfil e ajuste duas vezes, encerre a transmissão: a resolução,
+      o HDR e o limite de FPS voltam **ao que eram antes de conectar** (a anotação do começo), não ao do último perfil.
+- [ ] **Restaurar agora depois de trocas:** o mesmo, mas com "Restaurar agora" no meio da transmissão.
+- [ ] **Queda no meio:** troque de perfil e, antes de o overlay dizer "Pronto", encerre o app pelo Gerenciador de Tarefas;
+      abra o app de novo: ele restaura sozinho e o ambiente volta ao de antes da transmissão.
+- [ ] **Painel:** na tela Painel, o perfil mostrado é o que está valendo agora, não o do começo.
+
 ## Automatizar isto (pendência, sem PR ainda)
 
 Pedido do autor: transformar estes itens em testes automáticos de verdade, em
