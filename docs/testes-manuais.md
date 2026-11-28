@@ -641,6 +641,30 @@ apagar e restaurar os atalhos vem no H2; por enquanto só dá para mudar no `set
 - [ ] **Lista própria:** no `settings.json`, em `shortcuts`, ponha `"items": [ { "id": "meu", "name": "Gerenciador de tarefas", "keys": ["Ctrl", "Shift", "Esc"] } ]`,
       reabra o overlay: só esse atalho aparece. Com `"items": []`, aparece "Nenhum atalho ainda" e **A** não faz nada.
 
+## PR H2 do ADR 0015 — tela Atalhos no app
+
+Abra o app (não precisa de transmissão) e vá em **Atalhos** (menu da esquerda, depois de Controle).
+
+- [ ] **Lista de fábrica:** aparecem Fechar janela (Alt + F4), Trocar de janela (Alt + Tab), Mostrar a área de trabalho
+      (Win + D) e Escape (Esc), cada um com as teclas embaixo do nome.
+- [ ] **Adicionar:** **Adicionar atalho**, nome "Gerenciador de tarefas", marque Ctrl e Shift e escolha **Esc** na lista:
+      embaixo aparece "Ctrl + Shift + Esc". **Salvar** põe o atalho no fim da lista ("Salvo."). O `settings.json` ganha a seção
+      `shortcuts` com os cinco atalhos.
+- [ ] **Gravar as teclas:** **Adicionar atalho** → **Gravar as teclas** → aperte Ctrl + Shift + T: o botão volta ao normal,
+      Ctrl e Shift ficam marcados e a lista mostra **T**. Clicar de novo em "Gravar" enquanto espera cancela.
+      (Atenção: gravar **Alt + F4** pode esconder a janela do app; use a lista para essa tecla.)
+- [ ] **Win:** marque **Win** na mão e escolha **D**: "Win + D".
+- [ ] **Erros:** salvar sem nome (atalho novo), sem tecla principal ou com Ctrl + Alt + Shift + Win + tecla mostra o aviso e
+      não salva. Com 30 atalhos, **Adicionar** avisa que a lista está cheia.
+- [ ] **Editar:** **Editar** num atalho de fábrica mostra o nome na língua em uso; mudar as teclas e salvar funciona. Deixar o
+      nome como veio mantém o nome de fábrica (troque a língua em Geral e volte aqui: o nome acompanha).
+- [ ] **Ordem:** ▲ e ▼ mudam a posição; ▲ do primeiro e ▼ do último ficam apagados. A ordem vale no overlay.
+- [ ] **Apagar:** **Apagar** tira o atalho sem perguntar ("Apagado. Você pode restaurar…"). Apagando todos, aparece "Nenhum
+      atalho" e o overlay mostra a tela vazia.
+- [ ] **Restaurar:** **Restaurar os atalhos de fábrica** pergunta antes; **Sim** volta aos quatro de fábrica e o
+      `settings.json` fica com `shortcuts` sem `items`. Com a lista já de fábrica, avisa "já é a de fábrica".
+- [ ] **No overlay:** numa transmissão, a tela Atalhos do overlay mostra a mesma lista, na mesma ordem.
+
 ## Automatizar isto (pendência, sem PR ainda)
 
 Pedido do autor: transformar estes itens em testes automáticos de verdade, em

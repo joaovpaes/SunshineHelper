@@ -80,7 +80,9 @@ public partial class MainWindow : Window
         LogCard.Visibility = isLog ? Visibility.Visible : Visibility.Collapsed;
         bool isController = page == "Controller";
         ControllerCard.Visibility = isController ? Visibility.Visible : Visibility.Collapsed;
-        NotReadyCard.Visibility = isPanel || isGeneral || isProfiles || isDevices || isLog || isController ? Visibility.Collapsed : Visibility.Visible;
+        bool isShortcuts = page == "Shortcuts";
+        ShortcutsCard.Visibility = isShortcuts ? Visibility.Visible : Visibility.Collapsed;
+        NotReadyCard.Visibility = isPanel || isGeneral || isProfiles || isDevices || isLog || isController || isShortcuts ? Visibility.Collapsed : Visibility.Visible;
 
         // The controller is read only while this screen is on (and a combo is being recorded or tried).
         if (isController)
@@ -90,6 +92,15 @@ public partial class MainWindow : Window
         else
         {
             StopControllerScreen();
+        }
+
+        if (isShortcuts)
+        {
+            LoadShortcuts();
+        }
+        else
+        {
+            _recordingShortcutKey = false;
         }
 
         if (isLog)

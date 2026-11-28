@@ -148,6 +148,11 @@ Como ficou:
 - Cada atalho tem de 1 a 4 teclas conhecidas e distintas, com **exatamente uma tecla principal** (Ctrl, Alt, Shift e Win
   só acompanham). Até 30 atalhos; nome de até 40 caracteres.
 - A tela Atalhos **não depende da sessão**: continua acesa depois de "Restaurar agora".
+- A tela **Atalhos do app** (H2) edita a lista: a tecla principal vem de uma lista ou é gravada ao apertar (o
+  Windows engole quase toda combinação com Win, então Win é uma caixa de marcar), e Ctrl, Alt e Shift são caixas
+  também. Dá para reordenar, apagar e **restaurar os de fábrica** (volta `items` a ausente, com confirmação).
+  Atalho de fábrica sem nome próprio segue a língua em uso. As regras (criar, trocar, apagar, mover, ids) são
+  puras e testadas em `ShortcutsEditor`; a janela só desenha.
 - **Limite conhecido (UIPI):** um jogo aberto como administrador ignora teclas enviadas por um programa sem
   administrador. O app avisa no log quando o Windows aceita menos eventos do que o enviado; não há contorno na v1.
 

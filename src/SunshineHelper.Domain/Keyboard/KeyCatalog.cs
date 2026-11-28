@@ -17,8 +17,19 @@ public static class KeyCatalog
     // keypad versions of these instead.
     private static readonly HashSet<int> _extended = [0x21, 0x22, 0x23, 0x24, 0x25, 0x26, 0x27, 0x28, 0x2D, 0x2E, 0x5B];
 
+    // Windows reports the left and right copy of a modifier as separate keys; a shortcut has one
+    // name for both. Everything else is looked up in _codes.
+    private static readonly Dictionary<int, string> _byCode = BuildReverse();
+
     /// <summary>Every accepted key, in a stable order, spelled the canonical way.</summary>
     public static IReadOnlyList<string> Names { get; } = [.. _codes.Keys];
+
+    /// <summary>The keys that can be the main key of a shortcut (everything but Ctrl, Alt, Shift and Win).</summary>
+    public static IReadOnlyList<string> MainKeys { get; } = [.. _codes.Keys.Where(key => !IsModifier(key))];
+
+    /// <summary>The name of a virtual-key code (left and right modifiers give the same name);
+    /// null when the key is not one a shortcut can use.</summary>
+    public static string? NameOf(int virtualKey) => _byCode.TryGetValue(virtualKey, out string? name) ? name : null;
 
     /// <summary>True when the name is a known key.</summary>
     public static bool IsKnown(string? name) => name is not null && _codes.ContainsKey(name);
@@ -73,6 +84,24 @@ public static class KeyCatalog
 
         modifiers.AddRange(others);
         return modifiers;
+    }
+
+    private static Dictionary<int, string> BuildReverse()
+    {
+        var reverse = new Dictionary<int, string>();
+        foreach (var pair in _codes)
+        {
+            reverse[pair.Value] = pair.Key;
+        }
+
+        reverse[0xA0] = "Shift";
+        reverse[0xA1] = "Shift";
+        reverse[0xA2] = "Ctrl";
+        reverse[0xA3] = "Ctrl";
+        reverse[0xA4] = "Alt";
+        reverse[0xA5] = "Alt";
+        reverse[0x5C] = "Win";
+        return reverse;
     }
 
     private static Dictionary<string, int> Build()

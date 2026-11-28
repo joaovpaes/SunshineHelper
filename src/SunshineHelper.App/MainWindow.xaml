@@ -29,6 +29,7 @@
                     <ListBoxItem Tag="Profiles" Content="{DynamicResource Nav.Profiles}" />
                     <ListBoxItem Tag="Devices" Content="{DynamicResource Nav.Devices}" />
                     <ListBoxItem Tag="Controller" Content="{DynamicResource Nav.Controller}" />
+                    <ListBoxItem Tag="Shortcuts" Content="{DynamicResource Nav.Shortcuts}" />
                     <ListBoxItem Tag="Log" Content="{DynamicResource Nav.Log}" />
                     <ListBoxItem Tag="General" Content="{DynamicResource Nav.General}" />
                 </ListBox>
@@ -209,6 +210,72 @@
                     <TextBlock Margin="0,8,0,0" Style="{StaticResource Text.Dim}" TextWrapping="Wrap"
                                Text="{DynamicResource Controller.Hint}" />
                     <TextBlock x:Name="ControllerMessage" Margin="0,16,0,0" Style="{StaticResource Text.Dim}" TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+
+            <!-- Shortcuts: the keyboard shortcuts the overlay can send (ADR 0015, PR H2). The rows are
+                 built in MainWindow.Shortcuts.cs. -->
+            <Border x:Name="ShortcutsCard" Margin="0,32,0,0" Padding="16" Visibility="Collapsed"
+                    Background="{DynamicResource Brush.Panel}"
+                    BorderBrush="{DynamicResource Brush.Line}"
+                    BorderThickness="1"
+                    CornerRadius="{StaticResource Radius.Medium}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource Text.Dim}" TextWrapping="Wrap"
+                               Text="{DynamicResource Shortcuts.Hint}" />
+                    <StackPanel x:Name="ShortcutsList" Margin="0,16,0,0" />
+                    <TextBlock x:Name="ShortcutsEmpty" Margin="0,16,0,0" Style="{StaticResource Text.Dim}"
+                               Text="{DynamicResource Shortcuts.Empty}" />
+                    <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
+                        <Button Padding="16,8" Style="{StaticResource Button.Primary}"
+                                Content="{DynamicResource Shortcuts.Add}" Click="OnAddShortcut" />
+                        <Button Margin="8,0,0,0" Padding="16,8" Style="{StaticResource Button.Secondary}"
+                                Content="{DynamicResource Shortcuts.Restore}" Click="OnRestoreShortcuts" />
+                    </StackPanel>
+
+                    <Border x:Name="ShortcutEditor" Margin="0,16,0,0" Padding="16" Visibility="Collapsed"
+                            Background="{DynamicResource Brush.PanelRaised}"
+                            BorderBrush="{DynamicResource Brush.Line}"
+                            BorderThickness="1"
+                            CornerRadius="{StaticResource Radius.Medium}"
+                            PreviewKeyDown="OnShortcutPreviewKeyDown">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource Text.Label}" Text="{DynamicResource Shortcuts.Editor.Name}" />
+                            <TextBox x:Name="ShortcutNameBox" Margin="0,8,0,0" Padding="6,4" MaxLength="40" />
+                            <TextBlock Margin="0,16,0,0" Style="{StaticResource Text.Label}"
+                                       Text="{DynamicResource Shortcuts.Editor.Keys}" />
+                            <WrapPanel Margin="0,8,0,0">
+                                <CheckBox x:Name="ShortcutCtrlBox" Margin="0,0,16,0" Content="Ctrl"
+                                          Checked="OnShortcutEditorChanged" Unchecked="OnShortcutEditorChanged" />
+                                <CheckBox x:Name="ShortcutAltBox" Margin="0,0,16,0" Content="Alt"
+                                          Checked="OnShortcutEditorChanged" Unchecked="OnShortcutEditorChanged" />
+                                <CheckBox x:Name="ShortcutShiftBox" Margin="0,0,16,0" Content="Shift"
+                                          Checked="OnShortcutEditorChanged" Unchecked="OnShortcutEditorChanged" />
+                                <CheckBox x:Name="ShortcutWinBox" Margin="0,0,16,0" Content="Win"
+                                          Checked="OnShortcutEditorChanged" Unchecked="OnShortcutEditorChanged" />
+                            </WrapPanel>
+                            <TextBlock Margin="0,4,0,0" Style="{StaticResource Text.Dim}" TextWrapping="Wrap"
+                                       Text="{DynamicResource Shortcuts.Editor.WinHint}" />
+                            <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                                <ComboBox x:Name="ShortcutKeyBox" Width="170"
+                                          SelectionChanged="OnShortcutEditorChanged" />
+                                <Button x:Name="ShortcutRecordButton" Margin="8,0,0,0" Padding="12,6"
+                                        Style="{StaticResource Button.Secondary}"
+                                        Content="{DynamicResource Shortcuts.Editor.Record}"
+                                        Click="OnRecordShortcutKey" />
+                            </StackPanel>
+                            <TextBlock x:Name="ShortcutPreview" Margin="0,16,0,0" Style="{StaticResource Text.Title}" />
+                            <TextBlock x:Name="ShortcutEditorError" Margin="0,8,0,0" Style="{StaticResource Text.Dim}"
+                                       TextWrapping="Wrap" />
+                            <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
+                                <Button Padding="16,8" Style="{StaticResource Button.Primary}"
+                                        Content="{DynamicResource Shortcuts.Editor.Save}" Click="OnSaveShortcut" />
+                                <Button Margin="8,0,0,0" Padding="16,8" Style="{StaticResource Button.Secondary}"
+                                        Content="{DynamicResource Shortcuts.Editor.Cancel}" Click="OnCancelShortcut" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                    <TextBlock x:Name="ShortcutsMessage" Margin="0,16,0,0" Style="{StaticResource Text.Dim}" TextWrapping="Wrap" />
                 </StackPanel>
             </Border>
 
