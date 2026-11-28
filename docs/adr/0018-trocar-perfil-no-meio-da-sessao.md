@@ -24,6 +24,14 @@ O que já existe e ajuda:
 - Toda chamada ao orquestrador passa por uma única fila (`TriggerChannelHandler`, ADR 0003), então
   um fim de sessão que chega no meio de uma troca espera a vez.
 
+Respostas do autor (2026-11-28), já refletidas abaixo:
+
+- Trocar para um perfil que não mexe num valor **volta esse valor ao original** de antes da
+  transmissão.
+- Na tela Ajustes, esquerda e direita mudam os valores e **A aplica tudo junto**; Y volta aos
+  valores do perfil; B sai sem aplicar.
+- Na tela Perfis, **A aplica sem confirmação**.
+
 ## Decisão
 
 ### 1. A foto de antes da sessão nunca é refeita
