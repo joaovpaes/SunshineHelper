@@ -1,5 +1,6 @@
 using System.Globalization;
 using SunshineHelper.Domain.Gamepad;
+using SunshineHelper.Domain.Keyboard;
 
 namespace SunshineHelper.Domain.Settings;
 
@@ -22,6 +23,7 @@ public static class SettingsValidator
         ValidateProfiles(settings, errors);
         ValidateLauncher(settings.Launcher, errors);
         ValidateController(settings.Controller, errors);
+        ValidateShortcuts(settings.Shortcuts, errors);
 
         return errors.Count == 0 ? SettingsValidationResult.Valid : new SettingsValidationResult(errors);
     }
@@ -63,6 +65,108 @@ public static class SettingsValidator
                 errors.Add($"{field}: '{normalized}' não é um nome de processo (use só o nome, como no Gerenciador de Tarefas, sem pasta).");
             }
         }
+    }
+
+    private static void ValidateShortcuts(ShortcutsSettings shortcuts, List<string> errors)
+    {
+        if (shortcuts is null)
+        {
+            errors.Add("shortcuts não pode ser null.");
+            return;
+        }
+
+        if (shortcuts.Items is not { } items)
+        {
+            return;
+        }
+
+        if (items.Count > ShortcutsSettings.MaxItems)
+        {
+            errors.Add(string.Create(
+                CultureInfo.InvariantCulture,
+                $"shortcuts.items aceita no máximo {ShortcutsSettings.MaxItems} atalhos."));
+        }
+
+        var ids = new HashSet<string>(StringComparer.Ordinal);
+        for (int i = 0; i < items.Count; i++)
+        {
+            string field = string.Create(CultureInfo.InvariantCulture, $"shortcuts.items[{i}]");
+            errors.AddRange(ValidateShortcut(items[i], field));
+            if (items[i] is { Id: { } id } && !ids.Add(id))
+            {
+                errors.Add($"{field}: o id '{id}' aparece mais de uma vez.");
+            }
+        }
+    }
+
+    /// <summary>The rules every shortcut follows (ADR 0015, PR H): an id; a name, when given, with
+    /// text and at most <see cref="ShortcutsSettings.MaxNameLength"/> characters; and 1 to
+    /// <see cref="ShortcutsSettings.MaxKeys"/> distinct known keys with exactly one main key (any
+    /// number of Ctrl, Alt, Shift and Win with it). Public so the Shortcuts screen can show the
+    /// same messages before saving.</summary>
+    public static IReadOnlyList<string> ValidateShortcut(KeyShortcut shortcut, string field)
+    {
+        ArgumentNullException.ThrowIfNull(field);
+
+        var errors = new List<string>();
+        if (shortcut is null)
+        {
+            errors.Add($"{field} está vazio.");
+            return errors;
+        }
+
+        if (string.IsNullOrWhiteSpace(shortcut.Id))
+        {
+            errors.Add($"{field}: falta o id.");
+        }
+
+        if (shortcut.Name is { } name && (string.IsNullOrWhiteSpace(name) || name.Length > ShortcutsSettings.MaxNameLength))
+        {
+            errors.Add(string.Create(
+                CultureInfo.InvariantCulture,
+                $"{field}: o nome precisa ter texto e no máximo {ShortcutsSettings.MaxNameLength} caracteres."));
+        }
+
+        if (shortcut.Keys is null)
+        {
+            errors.Add($"{field}: faltam as teclas.");
+            return errors;
+        }
+
+        bool allKnown = true;
+        foreach (string key in shortcut.Keys)
+        {
+            if (!KeyCatalog.IsKnown(key))
+            {
+                allKnown = false;
+                errors.Add($"{field}: '{key}' não é uma tecla aceita.");
+            }
+        }
+
+        if (!allKnown)
+        {
+            return errors;
+        }
+
+        if (shortcut.Keys.Count is < ShortcutsSettings.MinKeys or > ShortcutsSettings.MaxKeys)
+        {
+            errors.Add(string.Create(
+                CultureInfo.InvariantCulture,
+                $"{field} precisa de {ShortcutsSettings.MinKeys} a {ShortcutsSettings.MaxKeys} teclas."));
+        }
+
+        if (shortcut.Keys.Select(KeyCatalog.Canonical).Distinct(StringComparer.Ordinal).Count() != shortcut.Keys.Count)
+        {
+            errors.Add($"{field} repete uma tecla.");
+        }
+
+        int mainKeys = shortcut.Keys.Count(key => !KeyCatalog.IsModifier(key));
+        if (shortcut.Keys.Count > 0 && mainKeys != 1)
+        {
+            errors.Add($"{field} precisa de exatamente uma tecla principal (as teclas Ctrl, Alt, Shift e Win só acompanham uma delas).");
+        }
+
+        return errors;
     }
 
     private static void ValidateController(ControllerSettings controller, List<string> errors)

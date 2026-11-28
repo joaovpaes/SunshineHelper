@@ -124,10 +124,32 @@ Primeiro o "fechar o jogo" (pedido do autor), depois o overlay.
 | — | Protótipo navegável do overlay (artifact HTML) para o autor aprovar antes da janela, como o plano pede | Sonnet · médio |
 | F | Janela do overlay: tela Início, navegação, "Restaurar agora", foco | Sonnet · médio |
 | G | Telas Perfis e Ajustes: trocar de perfil e ajustar no meio da sessão. Decidido no [ADR 0018](0018-trocar-perfil-no-meio-da-sessao.md), dividido em G1 (núcleo, Opus · alto), G2 e G3 (Sonnet · médio) | Opus · alto |
-| H | Tela Atalhos: combinações de teclado criadas pelo usuário (SendInput) | Sonnet · médio |
+| H | Tela Atalhos: combinações de teclado criadas pelo usuário (SendInput), dividida em H1 (overlay, seção `shortcuts`, envio das teclas) e H2 (tela do app para criar, editar, apagar e restaurar) | Sonnet · médio |
 
 O que resta da **Fase 3** (lista de janelas e processos no overlay, combo de emergência, tela cheia exclusiva)
 terá ADR próprio, em Opus · alto, e reaproveita a lista de proteção do ADR 0016.
+
+### Decisões do PR H (atalhos de teclado)
+
+Respostas do autor (2026-11-28):
+
+- Os atalhos são criados e editados numa **tela nova do app** (H2); o overlay só os dispara.
+- Ao escolher um atalho no overlay, o overlay **fecha, o foco volta ao jogo e só então** as teclas são enviadas
+  (cerca de 250 ms depois), porque o `SendInput` entrega as teclas à janela em primeiro plano.
+- De fábrica há quatro, os mesmos do protótipo: **Fechar janela** (Alt + F4), **Trocar de janela** (Alt + Tab),
+  **Mostrar a área de trabalho** (Win + D) e **Escape** (Esc). Todos podem ser editados, apagados e **restaurados ao
+  padrão de fábrica**.
+
+Como ficou:
+
+- A seção `shortcuts` do `settings.json` é opcional (sem subir o `schemaVersion`). `items` ausente ou `null` quer dizer
+  "lista de fábrica"; `[]` é a escolha do usuário de ter apagado tudo e é respeitada. O nome é opcional: sem nome, a
+  interface mostra o nome de fábrica do `id` na língua em uso.
+- Cada atalho tem de 1 a 4 teclas conhecidas e distintas, com **exatamente uma tecla principal** (Ctrl, Alt, Shift e Win
+  só acompanham). Até 30 atalhos; nome de até 40 caracteres.
+- A tela Atalhos **não depende da sessão**: continua acesa depois de "Restaurar agora".
+- **Limite conhecido (UIPI):** um jogo aberto como administrador ignora teclas enviadas por um programa sem
+  administrador. O app avisa no log quando o Windows aceita menos eventos do que o enviado; não há contorno na v1.
 
 ## Alternativas consideradas
 

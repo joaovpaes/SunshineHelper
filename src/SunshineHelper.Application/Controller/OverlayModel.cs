@@ -1,4 +1,5 @@
 using SunshineHelper.Domain.Session;
+using SunshineHelper.Domain.Settings;
 
 namespace SunshineHelper.Application.Controller;
 
@@ -28,6 +29,10 @@ public enum OverlayRequest
     /// <summary>Put <see cref="OverlayModel.PendingChange"/> in place now, from the Profiles or
     /// Adjust screen. The model ignores every press until <see cref="OverlayModel.ChangeFinished"/>.</summary>
     ApplyChange,
+
+    /// <summary>Close the overlay, give the focus back to the game and send
+    /// <see cref="OverlayModel.PendingShortcut"/> (docs/adr/0015-overlay-pelo-controle.md, PR H).</summary>
+    SendShortcut,
 }
 
 /// <summary>The screens of the overlay that work with the controller.</summary>
@@ -36,14 +41,16 @@ public enum OverlayScreen
     Home,
     Profiles,
     Adjust,
+    Shortcuts,
 }
 
 /// <summary>
 /// The home screen of the overlay as a state machine (docs/adr/0015-overlay-pelo-controle.md,
 /// PR F): which row is selected, and the confirmation of "Restore now". Profiles and Adjust
 /// (docs/adr/0018-trocar-perfil-no-meio-da-sessao.md) are screens of their own, available once
-/// <see cref="Configure"/> gives them their data. Windows and shortcuts are listed but not available
-/// yet; the selection skips them. Pure, so every press is tested without a window.
+/// <see cref="Configure"/> gives them their data. Shortcuts (PR H) is a screen of its own too and
+/// does not depend on the session. Windows is listed but not available yet; the selection skips it.
+/// Pure, so every press is tested without a window.
 /// </summary>
 public sealed class OverlayModel
 {
@@ -79,6 +86,12 @@ public sealed class OverlayModel
     /// <summary>The Adjust screen; null while the session is not known.</summary>
     public AdjustModel? Adjust { get; private set; }
 
+    /// <summary>The Shortcuts screen; null until <see cref="ConfigureShortcuts"/>.</summary>
+    public ShortcutsModel? Shortcuts { get; private set; }
+
+    /// <summary>What <see cref="OverlayRequest.SendShortcut"/> asked for; null otherwise.</summary>
+    public KeyShortcut? PendingShortcut { get; private set; }
+
     /// <summary>What <see cref="OverlayRequest.ApplyChange"/> asked for; null otherwise.</summary>
     public ActiveEnvironment? PendingChange { get; private set; }
 
@@ -92,11 +105,12 @@ public sealed class OverlayModel
 
     /// <summary>Whether an entry works in this version. Restore only works while there is
     /// something to restore.</summary>
-    public bool IsAvailable(OverlayItem item) => !Restored && item switch
+    public bool IsAvailable(OverlayItem item) => item switch
     {
-        OverlayItem.Restore => true,
-        OverlayItem.Profiles => Profiles is not null,
-        OverlayItem.Adjust => Adjust is not null,
+        OverlayItem.Shortcuts => Shortcuts is not null,
+        OverlayItem.Restore => !Restored,
+        OverlayItem.Profiles => !Restored && Profiles is not null,
+        OverlayItem.Adjust => !Restored && Adjust is not null,
         _ => false,
     };
 
@@ -106,6 +120,14 @@ public sealed class OverlayModel
     {
         Profiles = profiles;
         Adjust = adjust;
+        Selected = FirstAvailable();
+    }
+
+    /// <summary>Gives the Shortcuts screen its list, which makes it available. Unlike Profiles
+    /// and Adjust it does not depend on the session, so it works after a restore too.</summary>
+    public void ConfigureShortcuts(ShortcutsModel? shortcuts)
+    {
+        Shortcuts = shortcuts;
         Selected = FirstAvailable();
     }
 
@@ -126,9 +148,24 @@ public sealed class OverlayModel
     /// <summary>Applies one press and says what the window has to do about it.</summary>
     public OverlayRequest Handle(NavInput input)
     {
+        PendingShortcut = null;
         if (IsBusy)
         {
             return OverlayRequest.None;
+        }
+
+        if (Screen == OverlayScreen.Shortcuts && Shortcuts is { } shortcuts)
+        {
+            switch (shortcuts.Handle(input))
+            {
+                case ShortcutsRequest.Back:
+                    return GoHome();
+                case ShortcutsRequest.Send:
+                    PendingShortcut = shortcuts.ToSend;
+                    return PendingShortcut is null ? OverlayRequest.None : OverlayRequest.SendShortcut;
+                default:
+                    return OverlayRequest.None;
+            }
         }
 
         if (Screen == OverlayScreen.Profiles && Profiles is { } profiles)
@@ -185,6 +222,9 @@ public sealed class OverlayModel
             case NavInput.Confirm when Selected == OverlayItem.Adjust && Adjust is not null:
                 Screen = OverlayScreen.Adjust;
                 return OverlayRequest.None;
+            case NavInput.Confirm when Selected == OverlayItem.Shortcuts && Shortcuts is not null:
+                Screen = OverlayScreen.Shortcuts;
+                return OverlayRequest.None;
             default:
                 return OverlayRequest.None;
         }
@@ -195,7 +235,11 @@ public sealed class OverlayModel
     {
         Restored = true;
         Confirming = false;
-        Screen = OverlayScreen.Home;
+        if (Screen != OverlayScreen.Shortcuts)
+        {
+            Screen = OverlayScreen.Home;
+        }
+
         Selected = FirstAvailable();
     }
 

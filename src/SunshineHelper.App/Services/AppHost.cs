@@ -21,6 +21,7 @@ using SunshineHelper.Infrastructure.Display;
 using SunshineHelper.Infrastructure.Fps;
 using SunshineHelper.Infrastructure.Launcher;
 using SunshineHelper.Infrastructure.Monitoring;
+using SunshineHelper.Infrastructure.Overlay;
 using SunshineHelper.Infrastructure.Session;
 using SunshineHelper.Infrastructure.Settings;
 using SunshineHelper.Protocol;
@@ -100,6 +101,9 @@ internal sealed class AppHost : IAsyncDisposable
 
     /// <summary>The controller reader, shared by the watcher and the Controller screen.</summary>
     public IGamepadReader GamepadReader { get; } = new XInputGamepadReader();
+
+    /// <summary>Sends the keys of the overlay's shortcuts (docs/adr/0015-overlay-pelo-controle.md, PR H).</summary>
+    public IKeyboardSender KeyboardSender { get; } = new WindowsKeyboardSender();
 
     /// <summary>Why settings.json was ignored in favour of defaults, or why a leftover
     /// session could not be put back. Empty when everything went well.</summary>

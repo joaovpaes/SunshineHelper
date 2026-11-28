@@ -91,6 +91,9 @@ public partial class OverlayWindow : Window
             case OverlayScreen.Adjust when model.Adjust is { } adjust:
                 RenderAdjust(adjust, view);
                 break;
+            case OverlayScreen.Shortcuts when model.Shortcuts is { } shortcuts:
+                RenderShortcuts(shortcuts, view);
+                break;
             default:
                 RenderHome(model, view);
                 break;
@@ -142,6 +145,46 @@ public partial class OverlayWindow : Window
         }
 
         PanelHost.Children.Add(FooterBar(hints));
+    }
+
+    private void RenderShortcuts(ShortcutsModel shortcuts, OverlayView view)
+    {
+        AddHeader(Text("Overlay.Shortcuts.Title"), Text("Overlay.Shortcuts.Subtitle"));
+
+        if (shortcuts.Shortcuts.Count == 0)
+        {
+            PanelHost.Children.Add(BuildNote(Text("Overlay.Shortcuts.None"), OverlayNoteKind.Info));
+        }
+
+        for (int i = 0; i < shortcuts.Shortcuts.Count; i++)
+        {
+            PanelHost.Children.Add(BuildShortcutRow(shortcuts.Shortcuts[i], i == shortcuts.SelectedIndex));
+        }
+
+        AddNote(view);
+
+        var hints = new WrapPanel { Margin = new Thickness(32, 24, 32, 20) };
+        hints.Children.Add(Hint("↕", _dim, Text("Overlay.Hint.Move")));
+        if (shortcuts.Shortcuts.Count > 0)
+        {
+            hints.Children.Add(Hint("A", _ok, Text("Overlay.Hint.Send")));
+        }
+
+        hints.Children.Add(Hint("B", _danger, Text("Overlay.Hint.Back")));
+        PanelHost.Children.Add(FooterBar(hints));
+    }
+
+    private Border BuildShortcutRow(Domain.Settings.KeyShortcut shortcut, bool selected)
+    {
+        var keys = Block(shortcut.KeysText(), 22, _accent, bold: true);
+        keys.VerticalAlignment = System.Windows.VerticalAlignment.Center;
+
+        var content = new DockPanel();
+        DockPanel.SetDock(keys, Dock.Right);
+        content.Children.Add(keys);
+        content.Children.Add(Block(Services.ShortcutNames.Of(shortcut), 24, _text));
+
+        return RowCard(content, selected, available: true);
     }
 
     private void RenderAdjust(AdjustModel adjust, OverlayView view)
