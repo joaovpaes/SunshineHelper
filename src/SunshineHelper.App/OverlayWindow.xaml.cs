@@ -174,7 +174,7 @@ public partial class OverlayWindow : Window
         PanelHost.Children.Add(FooterBar(hints));
     }
 
-    private Border BuildShortcutRow(Domain.Settings.KeyShortcut shortcut, bool selected)
+    private static Border BuildShortcutRow(Domain.Settings.KeyShortcut shortcut, bool selected)
     {
         var keys = Block(shortcut.KeysText(), 22, _accent, bold: true);
         keys.VerticalAlignment = System.Windows.VerticalAlignment.Center;
