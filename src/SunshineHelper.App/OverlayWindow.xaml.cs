@@ -198,7 +198,7 @@ public partial class OverlayWindow : Window
         label.Children.Add(Block(Text(labelKey), 24, _text));
         if (pending)
         {
-            label.Children.Add(Tag(Text("Overlay.Adjust.Pending"), _warn, new Thickness(12, 0, 0, 0)));
+            label.Children.Add(Badge(Text("Overlay.Adjust.Pending"), _warn, new Thickness(12, 0, 0, 0)));
         }
 
         var value = new StackPanel { Orientation = System.Windows.Controls.Orientation.Horizontal, VerticalAlignment = System.Windows.VerticalAlignment.Center };
@@ -226,12 +226,12 @@ public partial class OverlayWindow : Window
         var tags = new StackPanel { Orientation = System.Windows.Controls.Orientation.Horizontal, VerticalAlignment = System.Windows.VerticalAlignment.Center };
         if (entry.IsActive)
         {
-            tags.Children.Add(Tag(Text("Overlay.Profiles.Active"), _ok, new Thickness(8, 0, 0, 0)));
+            tags.Children.Add(Badge(Text("Overlay.Profiles.Active"), _ok, new Thickness(8, 0, 0, 0)));
         }
 
         if (entry.IsForThisDevice)
         {
-            tags.Children.Add(Tag(Text("Overlay.Profiles.ForDevice"), _accent, new Thickness(8, 0, 0, 0)));
+            tags.Children.Add(Badge(Text("Overlay.Profiles.ForDevice"), _accent, new Thickness(8, 0, 0, 0)));
         }
 
         var content = new DockPanel();
@@ -293,7 +293,7 @@ public partial class OverlayWindow : Window
     private string Fill(string key, string value) =>
         Text(key).Replace("{0}", value, StringComparison.Ordinal);
 
-    private static Border Tag(string text, System.Windows.Media.Brush color, Thickness margin) => new()
+    private static Border Badge(string text, System.Windows.Media.Brush color, Thickness margin) => new()
     {
         Margin = margin,
         Padding = new Thickness(10, 3, 10, 3),
