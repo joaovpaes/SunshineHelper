@@ -3,6 +3,7 @@ using System.Windows.Threading;
 using SunshineHelper.Application.Controller;
 using SunshineHelper.Application.Diagnostics;
 using SunshineHelper.Application.Session;
+using SunshineHelper.Domain.Keyboard;
 using SunshineHelper.Domain.Session;
 using SunshineHelper.Domain.Settings;
 using SunshineHelper.Infrastructure.Display;
@@ -20,6 +21,7 @@ namespace SunshineHelper.App.Services;
 internal sealed class OverlayHost
 {
     private static readonly TimeSpan _statusInterval = TimeSpan.FromSeconds(1);
+    private static readonly TimeSpan _shortcutDelay = TimeSpan.FromMilliseconds(250);
 
     private readonly AppHost _host;
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(16) };
@@ -68,6 +70,8 @@ internal sealed class OverlayHost
         _statusText = Text("Overlay.Status.Streaming");
         _statusIdle = false;
         _nextStatusCheck = TimeSpan.Zero;
+
+        _model.ConfigureShortcuts(new ShortcutsModel(_host.Settings.Current.Shortcuts.Effective()));
 
         _previousForeground = _takeFocus ? WindowsForegroundFocus.GetForeground() : 0;
         _window = new OverlayWindow();
@@ -137,6 +141,13 @@ internal sealed class OverlayHost
                 case OverlayRequest.ApplyChange:
                     _ = ApplyChangeAsync();
                     break;
+                case OverlayRequest.SendShortcut:
+                    if (_model.PendingShortcut is { } shortcut)
+                    {
+                        _ = SendShortcutAsync(shortcut);
+                    }
+
+                    return;
                 default:
                     break;
             }
@@ -291,6 +302,38 @@ internal sealed class OverlayHost
         if (_window is not null)
         {
             Render();
+        }
+    }
+
+    /// <summary>Closes the overlay so the focus goes back to the game, waits a moment for Windows
+    /// to finish moving it, and only then sends the keys (they go to whatever is in front).</summary>
+    private async Task SendShortcutAsync(KeyShortcut shortcut)
+    {
+        string name = ShortcutNames.Of(shortcut);
+        Close();
+        await Task.Delay(_shortcutDelay);
+
+        var order = KeyCatalog.ToPressOrder(shortcut.Keys);
+        if (order is null)
+        {
+            _host.Log(DiagnosticLevel.Warning, "shortcut", "'" + name + "' not sent: it has a key that is not known");
+            return;
+        }
+
+        int expected = order.Count * 2;
+        int accepted = _host.KeyboardSender.Send(order);
+        if (accepted >= expected)
+        {
+            _host.Log(DiagnosticLevel.Info, "shortcut", "sent '" + name + "' (" + shortcut.KeysText() + ")");
+        }
+        else
+        {
+            string acceptedText = accepted.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            string expectedText = expected.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            _host.Log(
+                DiagnosticLevel.Warning,
+                "shortcut",
+                "'" + name + "' (" + shortcut.KeysText() + "): Windows accepted " + acceptedText + " of " + expectedText + " key events; a window running as administrator ignores keys from this app");
         }
     }
 

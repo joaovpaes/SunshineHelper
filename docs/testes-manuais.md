@@ -559,7 +559,7 @@ controle do aparelho visto pelo Windows (`gamepad` em `x360` no Sunshine). Depoi
 
 - [ ] **Abrir:** segure **L3 + R3** por 3 s: aparece uma faixa escura na **direita da tela**, com a tela mais escura ao
       redor, por cima do jogo. O topo diz "Transmitindo para <aparelho> · perfil <perfil>". As linhas Perfis,
-      Ajustes, Janelas e Atalhos aparecem apagadas com "EM BREVE"; **Restaurar agora** está selecionada. No log:
+      Ajustes e Janelas aparecem apagadas com "EM BREVE"; **Atalhos** (a partir do PR H) está acesa; **Restaurar agora** está selecionada. No log:
       `overlay: opened`.
 - [ ] **Foco:** com "Tirar o foco do jogo…" ligada (tela Controle), os botões do controle **não** devem mexer no jogo
       enquanto o overlay está aberto. Se o jogo reagir, veja no log a linha "opened without the focus" e conte aqui
@@ -587,7 +587,7 @@ perfil do RTSS (ADR 0012). Anote a resolução, o HDR e o limite de FPS de **ant
 tela **Log** (linhas `overlay: change…` e `orchestrator: change…`).
 
 - [ ] **Telas ligadas:** abra o overlay (L3 + R3): **Perfis** e **Ajustes** agora estão acesas e **Perfis** vem
-      selecionada; Janelas e Atalhos continuam apagadas ("EM BREVE").
+      selecionada; Janelas continua apagada ("EM BREVE").
 - [ ] **Lista de perfis:** **A** em Perfis mostra todos os perfis com um resumo ("1920×1080 · HDR ligado · 60 FPS"). O
       que está valendo tem a marca "EM USO" e o escolhido para este aparelho, "DESTE APARELHO". **B** volta.
 - [ ] **Trocar de perfil:** escolha o outro perfil e aperte **A** (sem pergunta). O overlay mostra "Aplicando…" e depois
@@ -618,6 +618,28 @@ tela **Log** (linhas `overlay: change…` e `orchestrator: change…`).
 - [ ] **Queda no meio:** troque de perfil e, antes de o overlay dizer "Pronto", encerre o app pelo Gerenciador de Tarefas;
       abra o app de novo: ele restaura sozinho e o ambiente volta ao de antes da transmissão.
 - [ ] **Painel:** na tela Painel, o perfil mostrado é o que está valendo agora, não o do começo.
+
+## PR H1 do ADR 0015 — Atalhos no overlay
+
+Use o **pacote de prévia** do PR, **numa transmissão de verdade**, com um jogo (ou o Bloco de Notas) em primeiro plano.
+Depois de cada item, veja a tela **Log** (linhas `shortcut: …`). Os atalhos de fábrica são Fechar janela (Alt + F4),
+Trocar de janela (Alt + Tab), Mostrar a área de trabalho (Win + D) e Escape (Esc). A tela do app para criar, editar,
+apagar e restaurar os atalhos vem no H2; por enquanto só dá para mudar no `settings.json` (seção `shortcuts`).
+
+- [ ] **Tela:** abra o overlay (L3 + R3): **Atalhos** está acesa. **A** nela mostra os quatro atalhos, cada um com as
+      teclas ("Alt + Tab") à direita. **B** volta ao Início.
+- [ ] **Trocar de janela:** com o Bloco de Notas e outra janela abertos, **A** em "Trocar de janela": o overlay fecha, a
+      outra janela vem para a frente. No log: `shortcut: sent 'Trocar de janela' (Alt + Tab)`.
+- [ ] **Mostrar a área de trabalho:** **A** em "Mostrar a área de trabalho" mostra a área de trabalho (Win + D).
+- [ ] **Escape:** com um menu aberto no jogo, **A** em "Escape" fecha o menu.
+- [ ] **Fechar janela:** com o Bloco de Notas na frente, **A** em "Fechar janela" fecha o Bloco de Notas (ele pergunta se
+      salva, se houver texto).
+- [ ] **Jogo de administrador:** com um jogo aberto como administrador, os atalhos **não** chegam a ele (o Windows ignora
+      teclas de um programa sem administrador). No log aparece `Windows accepted 0 of … key events`. É o limite
+      esperado; anote se o jogo reagiu mesmo assim.
+- [ ] **Depois de "Restaurar agora":** a tela Atalhos continua acesa e funcionando.
+- [ ] **Lista própria:** no `settings.json`, em `shortcuts`, ponha `"items": [ { "id": "meu", "name": "Gerenciador de tarefas", "keys": ["Ctrl", "Shift", "Esc"] } ]`,
+      reabra o overlay: só esse atalho aparece. Com `"items": []`, aparece "Nenhum atalho ainda" e **A** não faz nada.
 
 ## Automatizar isto (pendência, sem PR ainda)
 

@@ -249,6 +249,14 @@
     <sys:String x:Key="Overlay.Adjust.Pending">PENDING</sys:String>
     <sys:String x:Key="Overlay.Hint.Change">Change</sys:String>
     <sys:String x:Key="Overlay.Hint.Apply">Apply</sys:String>
+    <sys:String x:Key="Overlay.Hint.Send">Send</sys:String>
+    <sys:String x:Key="Overlay.Shortcuts.Title">Shortcuts</sys:String>
+    <sys:String x:Key="Overlay.Shortcuts.Subtitle">A sends the keys to the game; the overlay closes first</sys:String>
+    <sys:String x:Key="Overlay.Shortcuts.None">No shortcuts yet. Add them in the app, on the Shortcuts screen.</sys:String>
+    <sys:String x:Key="Shortcut.Factory.closeWindow">Close window</sys:String>
+    <sys:String x:Key="Shortcut.Factory.switchWindow">Switch window</sys:String>
+    <sys:String x:Key="Shortcut.Factory.desktop">Show the desktop</sys:String>
+    <sys:String x:Key="Shortcut.Factory.escape">Escape</sys:String>
     <sys:String x:Key="Overlay.Hint.Back">Back</sys:String>
     <sys:String x:Key="Overlay.Hint.BackToProfile">Profile values</sys:String>
     <sys:String x:Key="Overlay.Status.Adjusted">adjusted</sys:String>

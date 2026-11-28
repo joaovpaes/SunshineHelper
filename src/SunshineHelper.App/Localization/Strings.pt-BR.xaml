@@ -249,6 +249,14 @@
     <sys:String x:Key="Overlay.Adjust.Pending">PENDENTE</sys:String>
     <sys:String x:Key="Overlay.Hint.Change">Mudar</sys:String>
     <sys:String x:Key="Overlay.Hint.Apply">Aplicar</sys:String>
+    <sys:String x:Key="Overlay.Hint.Send">Enviar</sys:String>
+    <sys:String x:Key="Overlay.Shortcuts.Title">Atalhos</sys:String>
+    <sys:String x:Key="Overlay.Shortcuts.Subtitle">O A manda as teclas ao jogo; o overlay fecha antes</sys:String>
+    <sys:String x:Key="Overlay.Shortcuts.None">Nenhum atalho ainda. Crie no app, na tela Atalhos.</sys:String>
+    <sys:String x:Key="Shortcut.Factory.closeWindow">Fechar janela</sys:String>
+    <sys:String x:Key="Shortcut.Factory.switchWindow">Trocar de janela</sys:String>
+    <sys:String x:Key="Shortcut.Factory.desktop">Mostrar a área de trabalho</sys:String>
+    <sys:String x:Key="Shortcut.Factory.escape">Escape</sys:String>
     <sys:String x:Key="Overlay.Hint.Back">Voltar</sys:String>
     <sys:String x:Key="Overlay.Hint.BackToProfile">Valores do perfil</sys:String>
     <sys:String x:Key="Overlay.Status.Adjusted">ajustado</sys:String>

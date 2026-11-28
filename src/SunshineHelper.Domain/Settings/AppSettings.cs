@@ -36,6 +36,10 @@ public sealed record AppSettings
     /// overlay combo (docs/adr/0015 and 0016). Optional, so older files load unchanged.</summary>
     public ControllerSettings Controller { get; init; } = new();
 
+    /// <summary>The keyboard shortcuts of the overlay's Shortcuts screen (ADR 0015, PR H).
+    /// Optional: a file without the section uses the factory list.</summary>
+    public ShortcutsSettings Shortcuts { get; init; } = new();
+
     /// <summary>What a brand-new installation starts with: no profiles yet, schema
     /// at the current version, default timing. The UI (Phase 1, PR "Casca da
     /// interface") is where the user actually sets up their first profile.</summary>
@@ -49,5 +53,6 @@ public sealed record AppSettings
         Language = null,
         Launcher = new LauncherSettings(),
         Controller = new ControllerSettings(),
+        Shortcuts = new ShortcutsSettings(),
     };
 }

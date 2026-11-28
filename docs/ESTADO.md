@@ -1,7 +1,7 @@
 # Estado do projeto
 
 Uma página para retomar o trabalho sem reler tudo. O Claude atualiza este arquivo no fim de cada PR
-(regra no `CLAUDE.md`); não há trava no CI. Última atualização: **2026-11-28**, `main` após o PR 83.
+(regra no `CLAUDE.md`); não há trava no CI. Última atualização: **2026-11-28**, `main` após o PR 90.
 
 ## Onde estamos
 
@@ -11,7 +11,7 @@ leitor do log do Sunshine, bandeja e janela (Painel, Geral, Perfis), log de diag
 diagnóstico. As decisões D2 (falha de um módulo vira aviso) e D3 (sessão anterior presa é restaurada antes da
 nova) estão no ADR 0011 e passaram no teste do PC. Situação do portão: `docs/fase1-portao.md`.
 
-**Último PR mesclado:** #88 (ADR 0018, PR G2: lógica das telas Perfis e Ajustes). Antes, #87 (PR G1: núcleo da troca de perfil no meio da sessão, sem tela; o ADR 0018 veio no #86), #85 (texto do log), #84 (ADR 0015, PR F: janela do overlay com L3 + R3, tela Início e "Restaurar agora") e #83 (PR E: tela Controle para gravar os combos e testar o tempo de segurar), #82 (ESTADO) e #81 (notas da `preview.6`). Antes, #80 (README e guia atualizados com o combo, revisão do analisador) e #79 (resultados do teste do D2c). Antes, #78 (ADR 0017, D2c: o combo fecha jogos de administrador pela tarefa agendada; testado no PC com o Mario Recomp elevado, com o Playnite com e sem administrador). Antes, #77 (ADR 0017, D2b: permitir e remover pela tela Geral, com cópia em Program Files e tarefa agendada; testado no PC: a tarefa roda sem aviso do Windows). Antes, #76 (ADR 0017, D2a: modo `elevated-close` no auxiliar; testado à mão no PC com o MKW Recomp elevado: fechou), #75 (ADR 0017) e #74 (fechar o jogo pelo controle no Windows, desligado de fábrica; testado no PC com um jogo comum: fecha e o Playnite volta). Antes, #73 regras do "fechar o jogo", #72 regra A/B do overlay, #71 leitor XInput, #70 detector de combo e seção `controller`, #69 ADRs 0015 e 0016.
+**Último PR mesclado:** #90 (notas da `preview.7`, ainda não publicada). Antes, #89 (PR G3: telas Perfis e Ajustes na janela do overlay), #88 (ADR 0018, PR G2: lógica das telas Perfis e Ajustes), #87 (PR G1: núcleo da troca de perfil no meio da sessão, sem tela; o ADR 0018 veio no #86), #85 (texto do log), #84 (ADR 0015, PR F: janela do overlay com L3 + R3, tela Início e "Restaurar agora") e #83 (PR E: tela Controle para gravar os combos e testar o tempo de segurar), #82 (ESTADO) e #81 (notas da `preview.6`). Antes, #80 (README e guia atualizados com o combo, revisão do analisador) e #79 (resultados do teste do D2c). Antes, #78 (ADR 0017, D2c: o combo fecha jogos de administrador pela tarefa agendada; testado no PC com o Mario Recomp elevado, com o Playnite com e sem administrador). Antes, #77 (ADR 0017, D2b: permitir e remover pela tela Geral, com cópia em Program Files e tarefa agendada; testado no PC: a tarefa roda sem aviso do Windows). Antes, #76 (ADR 0017, D2a: modo `elevated-close` no auxiliar; testado à mão no PC com o MKW Recomp elevado: fechou), #75 (ADR 0017) e #74 (fechar o jogo pelo controle no Windows, desligado de fábrica; testado no PC com um jogo comum: fecha e o Playnite volta). Antes, #73 regras do "fechar o jogo", #72 regra A/B do overlay, #71 leitor XInput, #70 detector de combo e seção `controller`, #69 ADRs 0015 e 0016.
 **Versão de testes atual:** `v0.1.0-preview.6` (combo de fechar o jogo e jogos de administrador), publicada em 2026-11-28 pelo workflow `preview-release.yml` (zip com o app e o
 auxiliar de gatilho). A `preview.6` ainda não foi instalada e testada como pacote no PC do autor; as versões `preview.1` a `preview.5` foram testadas e funcionaram; o Windows mostra
 o aviso do SmartScreen porque não há assinatura de código.
@@ -26,8 +26,9 @@ Ordem completa e modelos em `docs/fase1-plano.md`, "Próximos PRs".
 | feito (#84) | PR F do ADR 0015: janela do overlay (L3 + R3) com a tela Início e "Restaurar agora" (roteiro "PR F do ADR 0015" em `docs/testes-manuais.md`; ainda sem teste no PC) | Sonnet · médio |
 | feito (#86, #87) | ADR 0018 e PR G1: o orquestrador troca o ambiente no meio da sessão sem tirar foto nova (só testes no CI; a troca só dá para testar no PC depois do G3) | Opus · alto |
 | feito (#88) | PR G2: lógica das telas Perfis e Ajustes no modelo do overlay | Sonnet · médio |
-| neste PR | PR G3: as telas Perfis e Ajustes na janela do overlay, ligadas à troca no meio da sessão (roteiro "PR G3 do ADR 0018" em `docs/testes-manuais.md`; ainda sem teste no PC) | Sonnet · médio |
-| depois | PR H (Atalhos) | Sonnet · médio |
+| feito (#89) | PR G3: as telas Perfis e Ajustes na janela do overlay, ligadas à troca no meio da sessão (roteiro "PR G3 do ADR 0018" em `docs/testes-manuais.md`; ainda sem teste no PC) | Sonnet · médio |
+| neste PR | PR H1: tela Atalhos no overlay (A fecha o overlay, devolve o foco e manda as teclas por SendInput), seção `shortcuts` no `settings.json` com os quatro atalhos de fábrica (roteiro "PR H1 do ADR 0015"; ainda sem teste no PC) | Sonnet · médio |
+| depois | PR H2: tela Atalhos no app (criar, gravar as teclas, editar, apagar e restaurar o padrão de fábrica) | Sonnet · médio |
 
 ## Decisões em aberto
 
