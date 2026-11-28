@@ -83,6 +83,19 @@ public sealed class PrimaryDisplayModule : IEnvironmentModule
         // The refresh rate always comes from what the display is running right now, never
         // from the profile: this module has no setting of its own for it.
         var current = QueryCurrentMode();
+
+        // Already there: nothing is sent to Windows, so changing only the FPS cap in the
+        // middle of a stream does not make the screen blink
+        // (docs/adr/0018-trocar-perfil-no-meio-da-sessao.md). "Changed" all the same, so
+        // the end of the session still puts back the user's own mode.
+        if (current.dmPelsWidth == (uint)target.Width && current.dmPelsHeight == (uint)target.Height)
+        {
+            Log(
+                DiagnosticLevel.Info,
+                string.Create(CultureInfo.InvariantCulture, $"requested {target.Width}x{target.Height}: already the current mode, nothing sent to Windows"));
+            return Task.FromResult(ApplyOutcome.Changed());
+        }
+
         var outcome = ChangeMode(target.Width, target.Height, (int)current.dmDisplayFrequency);
         Log(
             outcome.Status == ApplyStatus.Failed ? DiagnosticLevel.Error : DiagnosticLevel.Info,
@@ -137,10 +150,34 @@ public sealed class PrimaryDisplayModule : IEnvironmentModule
         int height = payload["height"]!.GetValue<int>();
         int refreshRateHz = payload["refreshRateHz"]!.GetValue<int>();
 
+        if (IsCurrentMode(width, height, refreshRateHz))
+        {
+            return Task.FromResult(RevertOutcome.Success());
+        }
+
         var outcome = ChangeMode(width, height, refreshRateHz);
         return Task.FromResult(outcome.Status == ApplyStatus.Failed
             ? RevertOutcome.Failed(outcome.ErrorMessage ?? "Falha desconhecida ao restaurar o vídeo.")
             : RevertOutcome.Success());
+    }
+
+    /// <summary>True when the display already runs this mode. A mode that cannot be read
+    /// counts as different, so the revert still goes ahead as it always did.</summary>
+    private static bool IsCurrentMode(int width, int height, int refreshRateHz)
+    {
+        DEVMODEW current;
+        try
+        {
+            current = QueryCurrentMode();
+        }
+        catch (InvalidOperationException)
+        {
+            return false;
+        }
+
+        return current.dmPelsWidth == (uint)width
+            && current.dmPelsHeight == (uint)height
+            && (refreshRateHz <= 1 || current.dmDisplayFrequency == (uint)refreshRateHz);
     }
 
     private static DEVMODEW QueryCurrentMode()

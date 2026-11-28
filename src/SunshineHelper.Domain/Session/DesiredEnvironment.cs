@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using SunshineHelper.Domain.Settings;
 
 namespace SunshineHelper.Domain.Session;
@@ -25,5 +26,6 @@ public sealed record DesiredEnvironment
     public int? LauncherDelayMs { get; init; }
 
     /// <summary>Nothing in this session changes the environment.</summary>
+    [JsonIgnore]
     public bool IsEmpty => Resolution is null && Hdr is null && FpsLimit is null;
 }

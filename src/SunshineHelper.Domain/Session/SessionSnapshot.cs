@@ -26,6 +26,16 @@ public sealed record SessionSnapshot
     /// diagnostics. Any device Moonlight supports can appear here.</summary>
     public string? ClientName { get; init; }
 
+    /// <summary>What the client asked for when the session began, so a profile that
+    /// follows the client can be applied again in the middle of the session
+    /// (docs/adr/0018-trocar-perfil-no-meio-da-sessao.md). Null in snapshots written
+    /// before that.</summary>
+    public ClientRequest? Client { get; init; }
+
+    /// <summary>What is in effect now; null in snapshots written before ADR 0018. Never
+    /// read by the way back.</summary>
+    public ActiveEnvironment? Active { get; init; }
+
     public required IReadOnlyList<CapturedModule> Modules { get; init; }
 
     /// <summary>A fresh snapshot, with every module still
@@ -38,7 +48,9 @@ public sealed record SessionSnapshot
         DateTimeOffset capturedAt,
         IReadOnlyList<CapturedModule> modules,
         string? profileId = null,
-        string? clientName = null) => new()
+        string? clientName = null,
+        ClientRequest? client = null,
+        ActiveEnvironment? active = null) => new()
         {
             SchemaVersion = SnapshotSchema.CurrentVersion,
             SessionId = sessionId,
@@ -47,10 +59,14 @@ public sealed record SessionSnapshot
             State = SessionState.Applying,
             ProfileId = profileId,
             ClientName = clientName,
+            Client = client,
+            Active = active,
             Modules = modules,
         };
 
     public SessionSnapshot WithState(SessionState state) => this with { State = state };
+
+    public SessionSnapshot WithActive(ActiveEnvironment active) => this with { Active = active };
 
     /// <summary>Replaces one module's <see cref="CapturedModule.ApplyState"/>, leaving
     /// every other module untouched.</summary>

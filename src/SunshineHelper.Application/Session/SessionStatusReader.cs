@@ -52,6 +52,9 @@ public sealed class SessionStatusReader
 
         return new SessionStatus(kind, snapshot.ClientName, snapshot.ProfileId, snapshot.CapturedAt)
         {
+            SessionId = snapshot.SessionId,
+            Client = snapshot.Client,
+            Active = snapshot.Active,
             NotAppliedModules =
             [
                 .. snapshot.Modules

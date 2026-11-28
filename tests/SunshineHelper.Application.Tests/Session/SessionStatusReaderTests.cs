@@ -94,6 +94,19 @@ public class SessionStatusReaderTests
         status.NotAppliedModules.ShouldBeEmpty();
     }
 
+    [Fact]
+    public async Task Sessao_mostra_o_id_o_pedido_do_aparelho_e_o_ambiente_em_uso()
+    {
+        var test = new OrchestratorTest();
+        await test.Orchestrator.ApplyAsync(TestProfiles.FollowClient(), TestProfiles.Request(), TestContext.Current.CancellationToken);
+
+        var status = await new SessionStatusReader(test.Store).ReadAsync(TestContext.Current.CancellationToken);
+
+        status.SessionId.ShouldNotBeNullOrEmpty();
+        status.Client!.Width.ShouldBe(3840);
+        status.Active!.ProfileId.ShouldBe("tv-4k");
+    }
+
     private static string Serialized(SessionState state) =>
         SessionSnapshotSerializer.Serialize(
             SessionSnapshot

@@ -143,6 +143,48 @@ public sealed class TriggerChannelHandler : IDisposable
         return response;
     }
 
+    /// <summary>
+    /// Puts <paramref name="active"/> in place in the session in progress, from the
+    /// overlay's Profiles and Adjust screens (docs/adr/0018-trocar-perfil-no-meio-da-sessao.md).
+    /// In-process only: nothing on the pipe asks for this. It waits its turn with any
+    /// session-start or session-end, and changes nothing unless the snapshot on disk still
+    /// belongs to <paramref name="sessionId"/> by then: a session-end that got in first has
+    /// already put everything back, and a new session must not get another one's values.
+    /// </summary>
+    /// <remarks>No reply deadline, unlike the pipe: the overlay waits for the real
+    /// outcome, which can take a few seconds when HDR is switched.</remarks>
+    public async Task<SessionChangeResult> ChangeEnvironmentIfCurrentAsync(
+        string sessionId,
+        ActiveEnvironment active,
+        CancellationToken serverLifetime)
+    {
+        ArgumentNullException.ThrowIfNull(sessionId);
+        ArgumentNullException.ThrowIfNull(active);
+
+        await _gate.WaitAsync(serverLifetime).ConfigureAwait(false);
+        try
+        {
+            // The launcher has nothing to change mid-session; running it again would only
+            // wait its delay for no reason.
+            var modulesToLeave = new HashSet<string>(StringComparer.Ordinal) { LauncherModule.ModuleId };
+            var result = await _orchestrator.ChangeAsync(active, modulesToLeave, sessionId, serverLifetime).ConfigureAwait(false);
+
+            string errorText = result.ErrorMessage is { } error ? ", error: " + error : string.Empty;
+            _log.Write(
+                result.Status == SessionChangeStatus.Changed ? DiagnosticLevel.Info : DiagnosticLevel.Warning,
+                "channel",
+                string.Create(
+                    CultureInfo.InvariantCulture,
+                    $"in-process change answered: status '{result.Status}', {result.Problems.Count} warning(s){errorText}"));
+
+            return result;
+        }
+        finally
+        {
+            _gate.Release();
+        }
+    }
+
     private async Task<ChannelResponse> RaceAsync(
         TriggerRequest request,
         Func<TriggerRequest, CancellationToken, Task<ChannelResponse>> work,

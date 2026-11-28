@@ -36,6 +36,10 @@ internal sealed class FakeEnvironmentModule : IEnvironmentModule
 
     public int PayloadVersion { get; set; } = 1;
 
+    /// <summary>What a successful apply puts in place; a test changes it between the start
+    /// of a session and a change in the middle, to tell the two apart.</summary>
+    public string ApplyValue { get; set; } = Applied;
+
     public List<string>? Log { get; }
 
     public Exception? CaptureThrows { get; set; }
@@ -114,7 +118,7 @@ internal sealed class FakeEnvironmentModule : IEnvironmentModule
             return Task.FromResult(ApplyOutcome.Failed(applyFailure));
         }
 
-        Value = Applied;
+        Value = ApplyValue;
         return Task.FromResult(ApplyOutcome.Changed());
     }
 
