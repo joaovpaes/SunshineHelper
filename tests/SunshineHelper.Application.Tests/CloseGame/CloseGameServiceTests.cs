@@ -441,7 +441,7 @@ public class CloseGameServiceTests
 
         (await HoldAsync()).Result.ShouldBe(CloseGameResult.Closed);
 
-        _log.Contains(DiagnosticLevel.Info, "did not let the app bring").ShouldBeTrue();
+        _log.Contains(DiagnosticLevel.Info, "could not bring").ShouldBeTrue();
     }
 
     [Fact]
