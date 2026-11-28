@@ -3,6 +3,9 @@ using System.Windows.Threading;
 using SunshineHelper.Application.Controller;
 using SunshineHelper.Application.Diagnostics;
 using SunshineHelper.Application.Session;
+using SunshineHelper.Domain.Session;
+using SunshineHelper.Domain.Settings;
+using SunshineHelper.Infrastructure.Display;
 using SunshineHelper.Infrastructure.Overlay;
 
 namespace SunshineHelper.App.Services;
@@ -32,6 +35,8 @@ internal sealed class OverlayHost
     private TimeSpan _nextStatusCheck;
     private string _statusText = string.Empty;
     private bool _statusIdle;
+    private bool _configured;
+    private string? _sessionId;
     private string? _note;
     private OverlayNoteKind _noteKind;
 
@@ -56,6 +61,8 @@ internal sealed class OverlayHost
         _takeFocus = settings.TakeFocus;
         _model = new OverlayModel();
         _busy = false;
+        _configured = false;
+        _sessionId = null;
         _note = null;
         _noteKind = OverlayNoteKind.None;
         _statusText = Text("Overlay.Status.Streaming");
@@ -127,6 +134,9 @@ internal sealed class OverlayHost
                 case OverlayRequest.RestoreNow:
                     _ = RestoreNowAsync();
                     break;
+                case OverlayRequest.ApplyChange:
+                    _ = ApplyChangeAsync();
+                    break;
                 default:
                     break;
             }
@@ -172,6 +182,11 @@ internal sealed class OverlayHost
             }
             else
             {
+                if (!_configured && status.Kind == SessionStatusKind.Active)
+                {
+                    ConfigureScreens(status);
+                }
+
                 _statusText = StatusText(status);
                 _statusIdle = false;
             }
@@ -181,6 +196,101 @@ internal sealed class OverlayHost
         finally
         {
             _checkingStatus = false;
+        }
+    }
+
+    /// <summary>Gives the Profiles and Adjust screens what they need from the session on disk.
+    /// Without a session id or anything known about what is in effect (a snapshot from before
+    /// ADR 0018 whose profile was deleted), the two entries stay unavailable.</summary>
+    private void ConfigureScreens(SessionStatus status)
+    {
+        _configured = true;
+
+        var settings = _host.Settings.Current;
+        ActiveEnvironment? active = status.Active;
+        if (active is null && status.ProfileId is { } profileId)
+        {
+            foreach (var profile in settings.Profiles)
+            {
+                if (string.Equals(profile.Id, profileId, StringComparison.Ordinal))
+                {
+                    active = ActiveEnvironment.FromProfile(profile, status.Client);
+                    break;
+                }
+            }
+        }
+
+        if (status.SessionId is null || active is null)
+        {
+            _host.Log(DiagnosticLevel.Info, "overlay", "profiles and adjustments are off: the session does not say what is in effect");
+            return;
+        }
+
+        var client = status.Client ?? new ClientRequest { Name = status.ClientName };
+        string? deviceProfile = ClientProfileSelector.Select(settings, client)?.Id;
+        _sessionId = status.SessionId;
+        _model.Configure(
+            new ProfilesModel(settings.Profiles, client, active.ProfileId, deviceProfile),
+            new AdjustModel(active, settings.Profiles, client, WindowsScreenResolutions.List()));
+    }
+
+    private async Task ApplyChangeAsync()
+    {
+        var change = _model.PendingChange;
+        if (change is null || _sessionId is null)
+        {
+            _model.ChangeFinished(succeeded: false);
+            return;
+        }
+
+        _busy = true;
+        _note = Text("Overlay.Applying");
+        _noteKind = OverlayNoteKind.Info;
+        Render();
+
+        SessionChangeResult? result = null;
+        string? error = null;
+        try
+        {
+            result = await _host.ChangeEnvironmentAsync(_sessionId, change, CancellationToken.None);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            error = ex.Message;
+        }
+
+        _busy = false;
+        bool succeeded = result is { Status: SessionChangeStatus.Changed };
+        _model.ChangeFinished(succeeded);
+
+        string profileText = change.ProfileId ?? "-";
+        if (result is { Status: SessionChangeStatus.Changed } done)
+        {
+            if (done.Problems.Count == 0)
+            {
+                _note = Text("Overlay.Applied");
+                _noteKind = OverlayNoteKind.Ok;
+                _host.Log(DiagnosticLevel.Info, "overlay", "change: done, profile '" + profileText + "'");
+            }
+            else
+            {
+                string problems = string.Join(" ", done.Problems);
+                _note = Fill("Overlay.AppliedWithWarnings", problems);
+                _noteKind = OverlayNoteKind.Warn;
+                _host.Log(DiagnosticLevel.Warning, "overlay", "change: done with warnings, profile '" + profileText + "': " + problems);
+            }
+        }
+        else
+        {
+            string reason = error ?? result?.ErrorMessage ?? string.Empty;
+            _note = Fill("Overlay.ChangeFailed", reason);
+            _noteKind = OverlayNoteKind.Warn;
+            _host.Log(DiagnosticLevel.Warning, "overlay", "change: " + reason);
+        }
+
+        if (_window is not null)
+        {
+            Render();
         }
     }
 
@@ -230,22 +340,48 @@ internal sealed class OverlayHost
 
     private string StatusText(SessionStatus status)
     {
-        string? profile = status.ProfileId is null
-            ? null
-            : _host.Settings.Current.Profiles.FirstOrDefault(p => string.Equals(p.Id, status.ProfileId, StringComparison.Ordinal))?.Name;
+        string? profile = ProfileName(status.Active?.ProfileId ?? status.ProfileId);
 
+        string text;
         if (status.ClientName is { Length: > 0 } client && profile is not null)
         {
-            return Fill("Overlay.Status.ClientAndProfile", client, profile);
+            text = Fill("Overlay.Status.ClientAndProfile", client, profile);
+        }
+        else
+        {
+            text = profile is not null
+                ? Fill("Overlay.Status.Profile", profile)
+                : Text("Overlay.Status.Streaming");
         }
 
-        return profile is not null
-            ? Fill("Overlay.Status.Profile", profile)
-            : Text("Overlay.Status.Streaming");
+        return status.Active is { Adjusted: true } ? text + " · " + Text("Overlay.Status.Adjusted") : text;
     }
 
-    private void Render() =>
-        _window?.Render(_model, new OverlayView(_statusText, _statusIdle, _note, _noteKind, _busy));
+    private string? ProfileName(string? profileId)
+    {
+        if (profileId is null)
+        {
+            return null;
+        }
+
+        foreach (var profile in _host.Settings.Current.Profiles)
+        {
+            if (string.Equals(profile.Id, profileId, StringComparison.Ordinal))
+            {
+                return profile.Name;
+            }
+        }
+
+        return null;
+    }
+
+    private void Render()
+    {
+        var active = _model.Adjust?.Active;
+        _window?.Render(
+            _model,
+            new OverlayView(_statusText, _statusIdle, _note, _noteKind, _busy, ProfileName(active?.ProfileId), active?.Adjusted ?? false));
+    }
 
     /// <summary>A text with its <c>{0}</c> and <c>{1}</c> filled in.</summary>
     private static string Fill(string key, string first, string second = "") =>
