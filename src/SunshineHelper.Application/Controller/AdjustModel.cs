@@ -184,17 +184,26 @@ public sealed class AdjustModel
         Array.Copy(_current, _pending, _current.Length);
     }
 
+    /// <summary>Whether the row has another value one step to the left (-1) or right (+1), so the
+    /// window can dim the arrow at the end of the row.</summary>
+    public bool CanStep(AdjustField field, int step)
+    {
+        int row = (int)field;
+        int next = _pending[row] + step;
+        return next >= 0 && next < Count(row);
+    }
+
+    private int Count(int row) => row switch
+    {
+        (int)AdjustField.Resolution => _resolutions.Count,
+        (int)AdjustField.Hdr => _hdrs.Count,
+        _ => _fps.Count,
+    };
+
     private void Step(int step)
     {
         int row = (int)Selected;
-        int count = row switch
-        {
-            (int)AdjustField.Resolution => _resolutions.Count,
-            (int)AdjustField.Hdr => _hdrs.Count,
-            _ => _fps.Count,
-        };
-
-        _pending[row] = Math.Clamp(_pending[row] + step, 0, count - 1);
+        _pending[row] = Math.Clamp(_pending[row] + step, 0, Count(row) - 1);
     }
 
     private void BackToProfile()

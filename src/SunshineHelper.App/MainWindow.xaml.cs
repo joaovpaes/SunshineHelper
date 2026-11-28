@@ -446,7 +446,8 @@ public partial class MainWindow : Window
             });
 
             ClientText.Text = Formatted("Panel.Device", status.ClientName);
-            ProfileText.Text = Formatted("Panel.Profile", status.ProfileId);
+            string? shownProfile = status.Active?.ProfileId ?? status.ProfileId;
+            ProfileText.Text = Formatted("Panel.Profile", shownProfile);
             NotAppliedText.Text = status.NotAppliedModules.Count == 0
                 ? string.Empty
                 : string.Format(
@@ -454,7 +455,7 @@ public partial class MainWindow : Window
                     Text("Panel.NotApplied"),
                     string.Join(", ", status.NotAppliedModules.Select(id => Text("Module." + id))));
             RtssClosedText.Text = status.Kind == SessionStatusKind.Active
-                && ProfileUsesFps(status.ProfileId)
+                && ProfileUsesFps(shownProfile)
                 && !IsRtssRunning()
                     ? Text("Panel.RtssClosed")
                     : string.Empty;

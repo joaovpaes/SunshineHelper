@@ -346,4 +346,20 @@ public class AdjustModelTests
 
         model.HasPending.ShouldBeFalse();
     }
+
+    [Fact]
+    public void CanStep_is_false_at_the_ends_of_a_row()
+    {
+        var model = Create();
+        model.Handle(NavInput.Down);
+
+        model.CanStep(AdjustField.Hdr, -1).ShouldBeFalse();
+        model.CanStep(AdjustField.Hdr, 1).ShouldBeTrue();
+
+        model.Handle(NavInput.Right);
+        model.Handle(NavInput.Right);
+
+        model.CanStep(AdjustField.Hdr, 1).ShouldBeFalse();
+        model.CanStep(AdjustField.Hdr, -1).ShouldBeTrue();
+    }
 }
