@@ -123,7 +123,7 @@ Primeiro o "fechar o jogo" (pedido do autor), depois o overlay.
 | E | Tela de configurações "Controle": gravar os combos ("Aperte os botões...") com a barra do tempo de segurar e os avisos das regras | Sonnet · médio |
 | — | Protótipo navegável do overlay (artifact HTML) para o autor aprovar antes da janela, como o plano pede | Sonnet · médio |
 | F | Janela do overlay: tela Início, navegação, "Restaurar agora", foco | Sonnet · médio |
-| G | Telas Perfis e Ajustes: trocar de perfil e ajustar no meio da sessão. **Pede ADR próprio**: o orquestrador precisa aplicar um novo ambiente sem perder a foto tirada antes da sessão, para o fim da sessão ainda voltar ao estado original | Opus · alto |
+| G | Telas Perfis e Ajustes: trocar de perfil e ajustar no meio da sessão. Decidido no [ADR 0018](0018-trocar-perfil-no-meio-da-sessao.md), dividido em G1 (núcleo, Opus · alto), G2 e G3 (Sonnet · médio) | Opus · alto |
 | H | Tela Atalhos: combinações de teclado criadas pelo usuário (SendInput) | Sonnet · médio |
 
 O que resta da **Fase 3** (lista de janelas e processos no overlay, combo de emergência, tela cheia exclusiva)
@@ -153,4 +153,4 @@ terá ADR próprio, em Opus · alto, e reaproveita a lista de proteção do ADR 
   e o README dizem isso.
 - O risco R8 continua aberto na v1: o guia explica que, se o Windows recusar a troca de foco, o jogo pode receber
   os botões enquanto o overlay está aberto.
-- A troca de perfil no meio da sessão mexe no núcleo e fica para um ADR próprio antes do PR G.
+- A troca de perfil no meio da sessão mexe no núcleo; está no [ADR 0018](0018-trocar-perfil-no-meio-da-sessao.md).
