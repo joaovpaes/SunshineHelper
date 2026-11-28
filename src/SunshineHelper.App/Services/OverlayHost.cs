@@ -1,5 +1,4 @@
 using System.Diagnostics;
-using System.Globalization;
 using System.Windows.Threading;
 using SunshineHelper.Application.Controller;
 using SunshineHelper.Application.Diagnostics;
@@ -218,7 +217,7 @@ internal sealed class OverlayHost
         }
         else
         {
-            _note = string.Format(CultureInfo.CurrentCulture, Text("Overlay.RestoreFailed"), error);
+            _note = Fill("Overlay.RestoreFailed", error);
             _noteKind = OverlayNoteKind.Warn;
             _host.Log(DiagnosticLevel.Warning, "overlay", "restore now: " + error);
         }
@@ -237,16 +236,22 @@ internal sealed class OverlayHost
 
         if (status.ClientName is { Length: > 0 } client && profile is not null)
         {
-            return string.Format(CultureInfo.CurrentCulture, Text("Overlay.Status.ClientAndProfile"), client, profile);
+            return Fill("Overlay.Status.ClientAndProfile", client, profile);
         }
 
         return profile is not null
-            ? string.Format(CultureInfo.CurrentCulture, Text("Overlay.Status.Profile"), profile)
+            ? Fill("Overlay.Status.Profile", profile)
             : Text("Overlay.Status.Streaming");
     }
 
     private void Render() =>
         _window?.Render(_model, new OverlayView(_statusText, _statusIdle, _note, _noteKind, _busy));
+
+    /// <summary>A text with its <c>{0}</c> and <c>{1}</c> filled in.</summary>
+    private static string Fill(string key, string first, string second = "") =>
+        Text(key)
+            .Replace("{0}", first, StringComparison.Ordinal)
+            .Replace("{1}", second, StringComparison.Ordinal);
 
     private static string Text(string key) =>
         System.Windows.Application.Current.TryFindResource(key) as string ?? key;
