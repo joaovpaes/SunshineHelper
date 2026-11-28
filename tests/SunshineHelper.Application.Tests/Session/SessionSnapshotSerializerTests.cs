@@ -105,6 +105,37 @@ public class SessionSnapshotSerializerTests
         exception.Message.ShouldContain("sem caminho de leitura");
     }
 
+    [Fact]
+    public void Pedido_do_aparelho_e_ambiente_em_uso_sobrevivem_ao_disco()
+    {
+        var original = Snapshot() with
+        {
+            Client = new ClientRequest { Name = "Sala", Width = 1920, Height = 1080, Fps = 60, Hdr = false },
+            Active = new ActiveEnvironment
+            {
+                ProfileId = "tv-4k",
+                Adjusted = true,
+                Environment = new DesiredEnvironment { Resolution = new(1280, 720), Hdr = false, FpsLimit = 40 },
+            },
+        };
+
+        string json = SessionSnapshotSerializer.Serialize(original);
+        var result = SessionSnapshotSerializer.Deserialize(json);
+
+        result.Client.ShouldBe(original.Client);
+        result.Active.ShouldBe(original.Active);
+        json.ShouldNotContain("isEmpty");
+    }
+
+    [Fact]
+    public void Snapshot_sem_pedido_nem_ambiente_em_uso_ainda_abre()
+    {
+        var result = SessionSnapshotSerializer.Deserialize(SessionSnapshotSerializer.Serialize(Snapshot()));
+
+        result.Client.ShouldBeNull();
+        result.Active.ShouldBeNull();
+    }
+
     private static SessionSnapshot Snapshot() => new()
     {
         SchemaVersion = SnapshotSchema.CurrentVersion,

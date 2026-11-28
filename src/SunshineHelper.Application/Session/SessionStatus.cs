@@ -1,3 +1,5 @@
+using SunshineHelper.Domain.Session;
+
 namespace SunshineHelper.Application.Session;
 
 public enum SessionStatusKind
@@ -23,4 +25,14 @@ public sealed record SessionStatus(
     /// <summary>Ids of the modules that failed to apply and were put back on their own:
     /// the session is running without them (docs/adr/0011).</summary>
     public IReadOnlyList<string> NotAppliedModules { get; init; } = [];
+
+    /// <summary>Id of the session on disk, so a caller can ask for a change to "this"
+    /// session only (docs/adr/0018-trocar-perfil-no-meio-da-sessao.md).</summary>
+    public string? SessionId { get; init; }
+
+    /// <summary>What the client asked for at the start; null before ADR 0018.</summary>
+    public ClientRequest? Client { get; init; }
+
+    /// <summary>What is in effect now; null before ADR 0018.</summary>
+    public ActiveEnvironment? Active { get; init; }
 }

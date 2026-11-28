@@ -204,10 +204,19 @@ public sealed class HdrModule : IEnvironmentModule
     {
         var target = GetPrimaryTarget();
 
-        var (supported, _) = QueryAdvancedColorState(target);
+        var (supported, enabled) = QueryAdvancedColorState(target);
         if (enable && !supported)
         {
             return ApplyOutcome.Failed("Este monitor não anuncia suporte a HDR (Advanced Color) para o Windows.");
+        }
+
+        // Already there: asking again would only risk the display reconnecting for
+        // nothing, which matters once a profile can change in the middle of a stream
+        // (docs/adr/0018-trocar-perfil-no-meio-da-sessao.md). "Changed" all the same, so
+        // the end of the session still puts back the user's own value.
+        if (enabled == enable)
+        {
+            return ApplyOutcome.Changed();
         }
 
         var setState = new DISPLAYCONFIG_SET_ADVANCED_COLOR_STATE
