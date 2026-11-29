@@ -36,7 +36,13 @@ public sealed class WindowsElevatedGameCloser : IElevatedGameCloser
 
         string[] values =
         [
-            operation == ElevatedCloseOperation.Kill ? "kill" : "close",
+            operation switch
+            {
+                ElevatedCloseOperation.Kill => "kill",
+                ElevatedCloseOperation.Suspend => "suspend",
+                ElevatedCloseOperation.Resume => "resume",
+                _ => "close",
+            },
             process.Id.ToString(CultureInfo.InvariantCulture),
             process.StartedAt.ToFileTime().ToString(CultureInfo.InvariantCulture),
         ];

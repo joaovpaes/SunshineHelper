@@ -159,7 +159,13 @@ internal sealed class FakeGameEnvironment : IGameWindowController, IProcessContr
 
     public Task<ElevatedCloseAttempt> RunAsync(ElevatedCloseOperation operation, ProcessIdentity process, CancellationToken cancellationToken)
     {
-        string verb = operation == ElevatedCloseOperation.Kill ? "kill" : "close";
+        string verb = operation switch
+        {
+            ElevatedCloseOperation.Kill => "kill",
+            ElevatedCloseOperation.Suspend => "suspend",
+            ElevatedCloseOperation.Resume => "resume",
+            _ => "close",
+        };
         Calls.Add($"task:{verb}:{process.Id}");
         if (TaskStatus != ElevatedCloseStatus.Finished)
         {
@@ -196,7 +202,7 @@ internal sealed class FakeGameEnvironment : IGameWindowController, IProcessContr
         {
             End(process);
         }
-        else if (ClosesPolitely.Contains(process.Id))
+        else if (operation == ElevatedCloseOperation.Close && ClosesPolitely.Contains(process.Id))
         {
             Running.Remove(process);
         }

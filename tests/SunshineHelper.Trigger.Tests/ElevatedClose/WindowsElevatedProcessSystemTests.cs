@@ -22,7 +22,7 @@ public sealed class WindowsElevatedProcessSystemTests : IDisposable
     {
         var ping = StartPing();
 
-        _system.Open(ping.Id, forKill: false, out ITargetProcess? opened).ShouldBe(OpenStatus.Opened);
+        _system.Open(ping.Id, ElevatedCloseOperation.Close, out ITargetProcess? opened).ShouldBe(OpenStatus.Opened);
         opened.ShouldNotBeNull();
         using ITargetProcess target = opened;
 
@@ -40,7 +40,7 @@ public sealed class WindowsElevatedProcessSystemTests : IDisposable
     {
         var ping = StartPing();
 
-        _system.Open(ping.Id, forKill: false, out ITargetProcess? opened).ShouldBe(OpenStatus.Opened);
+        _system.Open(ping.Id, ElevatedCloseOperation.Close, out ITargetProcess? opened).ShouldBe(OpenStatus.Opened);
         opened.ShouldNotBeNull();
         using ITargetProcess target = opened;
 
@@ -54,7 +54,7 @@ public sealed class WindowsElevatedProcessSystemTests : IDisposable
     {
         var ping = StartPing();
 
-        _system.Open(ping.Id, forKill: true, out ITargetProcess? opened).ShouldBe(OpenStatus.Opened);
+        _system.Open(ping.Id, ElevatedCloseOperation.Kill, out ITargetProcess? opened).ShouldBe(OpenStatus.Opened);
         opened.ShouldNotBeNull();
         using ITargetProcess target = opened;
 
@@ -67,7 +67,7 @@ public sealed class WindowsElevatedProcessSystemTests : IDisposable
     {
         var ping = StartPing();
 
-        _system.Open(ping.Id, forKill: false, out ITargetProcess? opened).ShouldBe(OpenStatus.Opened);
+        _system.Open(ping.Id, ElevatedCloseOperation.Close, out ITargetProcess? opened).ShouldBe(OpenStatus.Opened);
         opened.ShouldNotBeNull();
         using ITargetProcess target = opened;
 
@@ -78,7 +78,7 @@ public sealed class WindowsElevatedProcessSystemTests : IDisposable
     [Fact]
     public void Open_de_processo_que_nao_existe()
     {
-        _system.Open(MissingProcessId, forKill: false, out ITargetProcess? opened).ShouldBe(OpenStatus.NotFound);
+        _system.Open(MissingProcessId, ElevatedCloseOperation.Close, out ITargetProcess? opened).ShouldBe(OpenStatus.NotFound);
 
         opened.ShouldBeNull();
     }
@@ -127,6 +127,23 @@ public sealed class WindowsElevatedProcessSystemTests : IDisposable
         ping.HasExited.ShouldBeFalse();
     }
 
+    [Fact]
+    public void Suspend_e_Resume_congelam_e_soltam_o_processo()
+    {
+        var ping = StartPing();
+
+        _system.Open(ping.Id, ElevatedCloseOperation.Suspend, out ITargetProcess? opened).ShouldBe(OpenStatus.Opened);
+        opened.ShouldNotBeNull();
+        using ITargetProcess target = opened;
+
+        target.Freeze().ShouldBeTrue();
+        Eventually(() => ThreadsSuspended(ping)).ShouldBeTrue();
+
+        target.Unfreeze().ShouldBeTrue();
+        Eventually(() => !ThreadsSuspended(ping)).ShouldBeTrue();
+        ping.HasExited.ShouldBeFalse();
+    }
+
     public void Dispose()
     {
         foreach (var process in _started)
@@ -146,6 +163,38 @@ public sealed class WindowsElevatedProcessSystemTests : IDisposable
 
             process.Dispose();
         }
+    }
+
+    /// <summary>Windows takes a moment to show the new thread states after a freeze or an unfreeze,
+    /// so the tests wait up to three seconds for them instead of reading once.</summary>
+    private static bool Eventually(Func<bool> condition)
+    {
+        var watch = Stopwatch.StartNew();
+        while (!condition())
+        {
+            if (watch.ElapsedMilliseconds > 3_000)
+            {
+                return false;
+            }
+
+            System.Threading.Thread.Sleep(50);
+        }
+
+        return true;
+    }
+
+    private static bool ThreadsSuspended(Process process)
+    {
+        process.Refresh();
+        foreach (ProcessThread thread in process.Threads)
+        {
+            if (thread.ThreadState != System.Diagnostics.ThreadState.Wait || thread.WaitReason != ThreadWaitReason.Suspended)
+            {
+                return false;
+            }
+        }
+
+        return process.Threads.Count > 0;
     }
 
     private static long StartTimeOf(Process process) => process.StartTime.ToUniversalTime().ToFileTimeUtc();
