@@ -31,6 +31,7 @@ Ordem completa e modelos em `docs/fase1-plano.md`, "Próximos PRs".
 | feito (#106) | PR I1 do ADR 0019: pausa no app (`paused.json`, volta ao fechar, ao sair, ao abrir depois de queda, no fim da sessão e depois de 10 minutos) (roteiro "PR I1 do ADR 0019"; ainda sem teste no PC) | Opus · alto |
 | feito (#107) | PR I2: jogos de administrador pausam pela tarefa (`suspend` e `resume` no modo elevado). Feito no Sonnet por escolha do autor; vale uma revisão de segurança com Opus. Precisa clicar em **Atualizar** na tela Geral (roteiro "PR I2 do ADR 0019"; ainda sem teste no PC) | Opus · alto |
 | feito (#108) | PR I3: LT e RT no combo e dica na tela Controle (roteiro "PR I3 do ADR 0019"; ainda sem teste no PC) | Sonnet · médio |
+| em andamento | Correção do teste da `preview.8`: a pausa de um jogo de administrador que o Windows deixa "abrir" (o app o via como comum) agora tenta a tarefa agendada quando a pausa direta é recusada; o atalho "Fechar janela" (Alt + F4) com um jogo de administrador na frente passa pelo caminho do "Fechar jogo" (tarefa, mesmas proteções) em vez de dizer que mandou as teclas | Sonnet · médio (a tabela pede Opus; Sonnet por escolha do autor) |
 | depois | Combo de fábrica novo do overlay, escolhido no teste do PC (candidatos LT + RT + Select ou LT + RT) | Sonnet · baixo |
 
 ## Decisões em aberto
@@ -55,6 +56,8 @@ Lista viva em `docs/testes-manuais.md`, "Ainda pendente":
   mensagem para não parecer erro.
 - Opcional: relatório de diagnóstico com o caminho do log do Sunshine vazio.
 
+- **Defender e a `preview.8`:** o Windows Defender chamou o zip de `Trojan:Script/Wacatac.H!ml` (heurística de aprendizado de máquina; VirusTotal 0 de 66). Provável causa: arquivo novo sem assinatura que congela processos (`NtSuspendProcess`) e junta entradas de janelas. Fazer: o autor envia o arquivo ao Microsoft WDSI como falso positivo, falar disso nas notas da próxima versão, e a assinatura de código (por exemplo SignPath Foundation, conferir os termos) sobe na prioridade do instalador.
+- Teste da `preview.8` no PC (2026-11-29): pausa de jogo comum funcionou; jogo de administrador não pausou e Alt + F4 não o fechou (correção em andamento acima).
 - Pausa do jogo (I1, I2) e LT/RT (I3): roteiros "PR I1", "PR I2" e "PR I3 do ADR 0019" em `docs/testes-manuais.md`, ainda sem
   teste no PC (precisa de uma `preview.8`). O foco firme (#104) também ainda não foi testado.
 - Faixa de barra de tarefas: depois de fechar o God of War com Alt + Tab pelo teclado do PC, a barra ficou visível sobre o

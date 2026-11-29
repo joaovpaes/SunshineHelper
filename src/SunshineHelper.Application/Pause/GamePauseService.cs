@@ -279,19 +279,35 @@ public sealed class GamePauseService : IDisposable
             return PauseResult.NotSaved;
         }
 
-        ProcessPauseResult result;
-        if (game.Elevated)
+        ProcessPauseResult result = game.Elevated ? ProcessPauseResult.Denied : _pauser.Freeze(game.Process);
+        if (result == ProcessPauseResult.Denied && _elevated is not null)
         {
+            // Windows refuses to freeze a program that runs as administrator, and the app cannot
+            // always tell it is one beforehand (the process can be opened, the window cannot be
+            // reached). Either way the same request goes through the task, as closing does.
+            if (!game.Elevated)
+            {
+                _log.Write(DiagnosticLevel.Info, Area, "Windows refused to pause '" + game.Process.Name + "' directly; trying through the scheduled task (administrator game)");
+                try
+                {
+                    await _store.WriteAtomicAsync(
+                        PausedGameSerializer.Serialize(PausedGame.From(game.Process, elevated: true, _time.GetUtcNow())),
+                        cancellationToken).ConfigureAwait(false);
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                {
+                    await ForgetAsync(cancellationToken).ConfigureAwait(false);
+                    _log.Write(DiagnosticLevel.Warning, Area, "not paused: paused.json could not be written (" + ex.Message + ")");
+                    return PauseResult.NotSaved;
+                }
+            }
+
             (result, bool allowed) = await RunTaskAsync(ElevatedCloseOperation.Suspend, game.Process, cancellationToken).ConfigureAwait(false);
             if (!allowed)
             {
                 await ForgetAsync(cancellationToken).ConfigureAwait(false);
                 return PauseResult.Elevated;
             }
-        }
-        else
-        {
-            result = _pauser.Freeze(game.Process);
         }
 
         if (result == ProcessPauseResult.Done)

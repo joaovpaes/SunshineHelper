@@ -303,7 +303,6 @@ public sealed class GamePauseServiceTests : IDisposable
     }
 
     [Theory]
-    [InlineData(ProcessPauseResult.Denied, PauseResult.Failed)]
     [InlineData(ProcessPauseResult.Failed, PauseResult.Failed)]
     [InlineData(ProcessPauseResult.Gone, PauseResult.Gone)]
     public async Task Congelar_que_nao_deu_apaga_o_registro(ProcessPauseResult answer, PauseResult expected)
@@ -311,6 +310,47 @@ public sealed class GamePauseServiceTests : IDisposable
         _pauser.SuspendAnswer = answer;
 
         (await PauseAsync()).ShouldBe(expected);
+
+        _paused.Content.ShouldBeNull();
+    }
+
+    [Fact]
+    public async Task Congelar_recusado_pelo_windows_tenta_pela_tarefa_e_guarda_como_administrador()
+    {
+        _pauser.SuspendAnswer = ProcessPauseResult.Denied;
+        _env.AllowTask();
+
+        (await PauseAsync()).ShouldBe(PauseResult.Paused);
+
+        _pauser.Calls.ShouldContain("suspend:200");
+        _env.Calls.ShouldContain("task:suspend:200");
+        PausedGameSerializer.TryDeserialize(_paused.Content!)!.Elevated.ShouldBeTrue();
+        _service.IsPaused.ShouldBeTrue();
+
+        (await ResumeAsync()).ShouldBe(ResumeResult.Resumed);
+
+        _env.Calls.ShouldContain("task:resume:200");
+        _paused.Content.ShouldBeNull();
+    }
+
+    [Fact]
+    public async Task Congelar_recusado_pelo_windows_sem_a_permissao_nao_congela()
+    {
+        _pauser.SuspendAnswer = ProcessPauseResult.Denied;
+
+        (await PauseAsync()).ShouldBe(PauseResult.Elevated);
+
+        _paused.Content.ShouldBeNull();
+        _service.IsPaused.ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task Congelar_recusado_pelo_windows_sem_a_tarefa_no_app_falha()
+    {
+        using var service = new GamePauseService(_env, _pauser, _paused, _settings, new SessionStatusReader(_session), _time, _log);
+        _pauser.SuspendAnswer = ProcessPauseResult.Denied;
+
+        (await service.PauseAsync(_env.Foreground, Token)).ShouldBe(PauseResult.Failed);
 
         _paused.Content.ShouldBeNull();
     }

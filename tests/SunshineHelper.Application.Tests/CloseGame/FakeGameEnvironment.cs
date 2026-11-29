@@ -94,6 +94,17 @@ internal sealed class FakeGameEnvironment : IGameWindowController, IProcessContr
         return WindowCloseResult.Sent;
     }
 
+    public WindowCloseResult ProbeWindow(ProcessIdentity process, nint window)
+    {
+        Calls.Add($"probe:{process.Id}:{window}");
+        if (!Running.Contains(process))
+        {
+            return WindowCloseResult.Gone;
+        }
+
+        return DeniesClose.Contains(process.Id) ? WindowCloseResult.Denied : WindowCloseResult.Sent;
+    }
+
     public IReadOnlyList<ProcessIdentity> GetDescendants(ProcessIdentity process) =>
         Children.TryGetValue(process.Id, out var children) ? children : [];
 

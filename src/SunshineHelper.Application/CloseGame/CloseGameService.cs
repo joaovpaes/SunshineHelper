@@ -125,6 +125,78 @@ public sealed class CloseGameService
         }
     }
 
+    /// <summary>
+    /// Handles the "close window" shortcut of the overlay (Alt+F4) when the window in front
+    /// belongs to a game that runs as administrator: the keys of this app never reach such a
+    /// window (UIPI), so the request goes through the same steps as the close-game combo, which
+    /// means the same protections and the scheduled task
+    /// (docs/adr/0017-fechar-jogo-de-administrador.md). Does nothing and returns false for any
+    /// other window, so the caller sends the keys as usual.
+    /// </summary>
+    /// <returns>True when the window is an administrator program's and this call dealt with it
+    /// (closed it, or logged why not); false when it is not.</returns>
+    public async Task<bool> CloseElevatedWindowAsync(ForegroundWindow foreground, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(foreground);
+
+        if (foreground.Status is not (ForegroundStatus.Found or ForegroundStatus.Elevated) || foreground.Process is not { } process)
+        {
+            return false;
+        }
+
+        bool elevated = foreground.Status == ForegroundStatus.Elevated
+            || _windows.ProbeWindow(process, foreground.Window) == WindowCloseResult.Denied;
+        if (!elevated)
+        {
+            return false;
+        }
+
+        AppSettings settings = _settings.Current;
+        if (!settings.Controller.CloseGame.Enabled)
+        {
+            _log.Write(
+                DiagnosticLevel.Warning,
+                Area,
+                "'" + process.Name + "' runs as administrator, so the shortcut keys cannot reach it; turn on 'close the game with the controller' to close it from the overlay");
+            return true;
+        }
+
+        if (Interlocked.CompareExchange(ref _busy, 1, 0) != 0)
+        {
+            _log.Write(DiagnosticLevel.Info, Area, "shortcut ignored: still waiting for the previous game to close");
+            return true;
+        }
+
+        try
+        {
+            SessionStatus status = await _session.ReadAsync(cancellationToken).ConfigureAwait(false);
+            if (status.Kind != SessionStatusKind.Active || status.Since is not { } sessionStartedAt)
+            {
+                _log.Write(DiagnosticLevel.Info, Area, "shortcut ignored: no stream is on");
+                return true;
+            }
+
+            CloseGameProtectionReason reason = CloseGameProtection.Check(process, sessionStartedAt, settings);
+            if (reason != CloseGameProtectionReason.None)
+            {
+                _log.Write(DiagnosticLevel.Info, Area, "'" + process.Name + "' runs as administrator and is protected (" + Describe(reason) + "); nothing was closed");
+                return true;
+            }
+
+            lock (_gate)
+            {
+                _roundResets = _resets;
+            }
+
+            await CloseElevatedAsync(new Target(process, Elevated: true), settings, cancellationToken).ConfigureAwait(false);
+            return true;
+        }
+        finally
+        {
+            Volatile.Write(ref _busy, 0);
+        }
+    }
+
     /// <summary>Forgets a pending confirmation and the pause (the session ended).</summary>
     public void Reset()
     {

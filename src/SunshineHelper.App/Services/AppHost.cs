@@ -93,6 +93,10 @@ internal sealed class AppHost : IAsyncDisposable
     /// reads it before it opens, to know which game to pause.</summary>
     public ForegroundWindow GetGameForeground() => _gameWindows.GetForeground();
 
+    /// <summary>The close-game service, set when the controller watcher starts. The overlay's
+    /// "close window" shortcut uses it for games that run as administrator.</summary>
+    public CloseGameService? CloseGame { get; private set; }
+
     /// <summary>Raised (on a background thread) when the user holds the overlay combo during a
     /// stream. The window opens on the UI thread, in <see cref="OverlayHost"/>.</summary>
     public event Action? OverlayRequested;
@@ -365,6 +369,7 @@ internal sealed class AppHost : IAsyncDisposable
             TimeProvider.System,
             _diagnosticLog,
             new WindowsElevatedGameCloser());
+        CloseGame = closeGame;
         var token = _stopping.Token;
 
         // The watcher's loop must keep reading the controller while a game is being closed
