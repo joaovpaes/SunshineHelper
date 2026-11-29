@@ -62,10 +62,11 @@ public sealed class ElevatedCloseRulesTests : IDisposable
     }
 
     [Theory]
-    [InlineData(ElevatedCloseOperation.Suspend)]
-    [InlineData(ElevatedCloseOperation.Resume)]
-    public void Congelar_e_soltar_seguem_as_mesmas_regras(ElevatedCloseOperation operation)
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Congelar_e_soltar_seguem_as_mesmas_regras(bool suspend)
     {
+        ElevatedCloseOperation operation = suspend ? ElevatedCloseOperation.Suspend : ElevatedCloseOperation.Resume;
         _game.IsElevated = false;
         Run(operation).ShouldBe(ElevatedCloseExitCode.NotElevated);
 
