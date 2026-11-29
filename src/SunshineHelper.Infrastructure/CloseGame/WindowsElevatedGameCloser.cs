@@ -30,6 +30,12 @@ public sealed class WindowsElevatedGameCloser : IElevatedGameCloser
 
     private static readonly TimeSpan _exitPoll = TimeSpan.FromMilliseconds(250);
 
+    /// <summary>The Task Scheduler keeps the last run time in whole seconds, and a run is told
+    /// apart from the one before only by that time: a run started in the same second as the last
+    /// one (a pause and its resume, when the overlay is closed quickly) would never be seen as
+    /// finished. A new run waits until this long after the last one started.</summary>
+    private static readonly TimeSpan _distinctRun = TimeSpan.FromMilliseconds(1100);
+
     public async Task<ElevatedCloseAttempt> RunAsync(ElevatedCloseOperation operation, ProcessIdentity process, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(process);
@@ -63,6 +69,11 @@ public sealed class WindowsElevatedGameCloser : IElevatedGameCloser
             }
 
             DateTime lastRunBefore = (DateTime)task.LastRunTime;
+            TimeSpan sinceLastRun = DateTime.Now - lastRunBefore;
+            if (sinceLastRun >= TimeSpan.Zero && sinceLastRun < _distinctRun)
+            {
+                await Task.Delay(_distinctRun - sinceLastRun, cancellationToken).ConfigureAwait(false);
+            }
 
             // Flags 0 and no user: the task runs as registered (the user, elevated).
             task.RunEx(values, 0, 0, string.Empty);

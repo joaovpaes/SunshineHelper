@@ -5,6 +5,7 @@ using SunshineHelper.Application.Controller;
 using SunshineHelper.Application.Diagnostics;
 using SunshineHelper.Application.Pause;
 using SunshineHelper.Application.Session;
+using SunshineHelper.Domain.Gamepad;
 using SunshineHelper.Domain.Keyboard;
 using SunshineHelper.Domain.Session;
 using SunshineHelper.Domain.Settings;
@@ -36,6 +37,7 @@ internal sealed class OverlayHost
     private bool _pauseRequested;
     private TimeSpan? _pausedSince;
     private bool _takeFocus;
+    private bool _closing;
     private bool _busy;
     private bool _checkingStatus;
     private TimeSpan _nextStatusCheck;
@@ -52,8 +54,9 @@ internal sealed class OverlayHost
         _timer.Tick += (_, _) => OnTick();
     }
 
-    /// <summary>True while the overlay window is on screen: the combo does not open it again.</summary>
-    public bool IsOpen => _window is not null;
+    /// <summary>True while the overlay window is on screen, or while it is closing (waiting for the
+    /// buttons to be released): the combo does not open it again.</summary>
+    public bool IsOpen => _window is not null || _closing;
 
     /// <summary>Opens the overlay. Does nothing when it is already open.</summary>
     public void Open()
@@ -135,25 +138,62 @@ internal sealed class OverlayHost
         bool takeFocus = _takeFocus;
         _previousForeground = 0;
 
-        if (_pauseRequested)
+        _closing = true;
+        try
         {
-            _pauseRequested = false;
-            _pausedSince = null;
-            await ResumeGameAsync("overlay closed");
-        }
+            // The button that closed the overlay (B, A on a shortcut, the combo) is still down:
+            // the game stays paused, and without the focus, until it is up, or it reads it as a
+            // press of its own.
+            await WaitForButtonsReleasedAsync();
 
-        if (takeFocus && previous != 0)
+            if (_pauseRequested)
+            {
+                _pauseRequested = false;
+                _pausedSince = null;
+                await ResumeGameAsync("overlay closed");
+            }
+
+            if (takeFocus && previous != 0)
+            {
+                var outcome = WindowsForegroundFocus.Focus(previous);
+                _host.Log(
+                    DiagnosticLevel.Info,
+                    "overlay",
+                    outcome == FocusOutcome.Refused
+                        ? "closed; Windows did not give the focus back to the window that had it"
+                        : "gave the focus back to the game (" + FocusText(outcome) + ")");
+            }
+        }
+        finally
         {
-            var outcome = WindowsForegroundFocus.Focus(previous);
-            _host.Log(
-                DiagnosticLevel.Info,
-                "overlay",
-                outcome == FocusOutcome.Refused
-                    ? "closed; Windows did not give the focus back to the window that had it"
-                    : "gave the focus back to the game (" + FocusText(outcome) + ")");
+            _closing = false;
         }
 
         _host.Log(DiagnosticLevel.Info, "overlay", "closed");
+    }
+
+    private async Task WaitForButtonsReleasedAsync()
+    {
+        if (_poller is not { } poller)
+        {
+            return;
+        }
+
+        bool released;
+        try
+        {
+            released = await ButtonRelease.WaitAsync(() => poller.Read(_clock.Elapsed), () => _clock.Elapsed, delay => Task.Delay(delay));
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            _host.Log(DiagnosticLevel.Warning, "overlay", "could not read the controller while closing: " + ex.Message);
+            return;
+        }
+
+        if (!released)
+        {
+            _host.Log(DiagnosticLevel.Info, "overlay", "a controller button was still held 3 s after closing; the game runs again anyway, and may get it");
+        }
     }
 
     /// <summary>Pauses the game that was in front when the overlay opened (the service decides
