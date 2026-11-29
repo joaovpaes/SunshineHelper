@@ -665,6 +665,19 @@ Abra o app (não precisa de transmissão) e vá em **Atalhos** (menu da esquerda
       `settings.json` fica com `shortcuts` sem `items`. Com a lista já de fábrica, avisa "já é a de fábrica".
 - [ ] **No overlay:** numa transmissão, a tela Atalhos do overlay mostra a mesma lista, na mesma ordem.
 
+## Foco firme do overlay (depois da `preview.7`)
+
+Use o **pacote de prévia** do PR, numa transmissão, com "Tirar o foco do jogo…" ligada (tela Controle). Abra e feche o
+overlay umas 10 vezes, em jogos diferentes (pelo menos um Unreal, como o God of War ou o Mortal Shell 2), e veja a tela **Log**.
+
+- [ ] **Abrir:** cada abertura tem `overlay: took the focus (…)` dizendo o caminho (`first request`, `after an unassigned
+      key press` ou `after joining the input…`). Anote quantas vezes aparece `opened without the focus`; o esperado é nenhuma
+      ou quase nenhuma (antes eram 2 de 6).
+- [ ] **Fechar:** cada fechamento tem `gave the focus back to the game (…)`, e o jogo volta a responder ao controle.
+- [ ] **Por jogo:** anote em quais jogos os botões **param** de chegar ao jogo com o overlay aberto e em quais continuam
+      chegando (o Super Mario Odyssey Recomp continua; é o caso da pausa, que vem depois).
+- [ ] **Nada estranho no jogo:** a tecla sem uso que o app manda (código 0xE8) não deve fazer nada no jogo nem no Windows.
+
 ## Automatizar isto (pendência, sem PR ainda)
 
 Pedido do autor: transformar estes itens em testes automáticos de verdade, em
