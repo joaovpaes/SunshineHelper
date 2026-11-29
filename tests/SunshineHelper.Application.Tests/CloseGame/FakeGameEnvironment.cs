@@ -151,6 +151,15 @@ internal sealed class FakeGameEnvironment : IGameWindowController, IProcessContr
 
     public string? DescribeWindowLayout(ProcessIdentity process) => WindowLayout;
 
+    /// <summary>What fitting the launcher to its monitor answers.</summary>
+    public LauncherFit Fit { get; set; } = LauncherFit.AlreadyCovers;
+
+    public LauncherFit FitToMonitor(ProcessIdentity process)
+    {
+        Calls.Add($"fit:{process.Name}");
+        return Fit;
+    }
+
     public IReadOnlyList<ProcessIdentity> FindByNames(IReadOnlyCollection<string> names) =>
         [.. Running.Where(process => names.Contains(process.Name, StringComparer.OrdinalIgnoreCase))];
 

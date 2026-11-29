@@ -431,6 +431,7 @@ public class CloseGameServiceTests
         (await HoldAsync()).Result.ShouldBe(CloseGameResult.Closed);
 
         _env.Calls.ShouldNotContain(c => c.StartsWith("front", StringComparison.Ordinal));
+        _env.Calls.ShouldNotContain(c => c.StartsWith("fit", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -442,6 +443,47 @@ public class CloseGameServiceTests
         (await HoldAsync()).Result.ShouldBe(CloseGameResult.Closed);
 
         _log.Contains(DiagnosticLevel.Info, "could not bring").ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task Launcher_deslocado_e_encaixado_no_monitor_depois_de_vir_para_a_frente()
+    {
+        _env.Fit = LauncherFit.Fitted;
+        _env.ClosesPolitely.Add(_game.Id);
+
+        (await HoldAsync()).Result.ShouldBe(CloseGameResult.Closed);
+
+        int front = _env.Calls.IndexOf("front:Playnite.FullscreenApp");
+        int fit = _env.Calls.IndexOf("fit:Playnite.FullscreenApp");
+        front.ShouldBeGreaterThanOrEqualTo(0);
+        fit.ShouldBeGreaterThan(front);
+        _log.Contains(DiagnosticLevel.Info, "fitted 'Playnite.FullscreenApp' to its monitor").ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task Launcher_que_nao_pode_ser_encaixado_vira_aviso_no_log()
+    {
+        _env.Fit = LauncherFit.Failed;
+        _env.ClosesPolitely.Add(_game.Id);
+
+        (await HoldAsync()).Result.ShouldBe(CloseGameResult.Closed);
+
+        _log.Contains(DiagnosticLevel.Warning, "could not be fitted").ShouldBeTrue();
+    }
+
+    [Theory]
+    [InlineData(LauncherFit.AlreadyCovers)]
+    [InlineData(LauncherFit.NotFullScreen)]
+    [InlineData(LauncherFit.NoWindow)]
+    public async Task Launcher_que_nao_precisa_de_ajuste_nao_escreve_nada(LauncherFit fit)
+    {
+        _env.Fit = fit;
+        _env.ClosesPolitely.Add(_game.Id);
+
+        (await HoldAsync()).Result.ShouldBe(CloseGameResult.Closed);
+
+        _log.Contains(DiagnosticLevel.Info, "fitted").ShouldBeFalse();
+        _log.Contains(DiagnosticLevel.Warning, "could not be fitted").ShouldBeFalse();
     }
 
     [Fact]

@@ -46,6 +46,18 @@ public sealed class WindowsGameWindowControllerTests : IDisposable
     }
 
     [Fact]
+    public void Encaixar_no_monitor_sem_janela_nao_faz_nada()
+    {
+        WindowLayout.InPhysicalPixels(() => WindowLayout.FitToMonitor(0)).ShouldBe(LauncherFit.NoWindow);
+    }
+
+    [Fact]
+    public void Medir_em_pixels_reais_devolve_o_resultado()
+    {
+        WindowLayout.InPhysicalPixels(() => 42).ShouldBe(42);
+    }
+
+    [Fact]
     public void Trazer_para_a_frente_sem_janela_nao_faz_nada()
     {
         WindowLayout.Raise(0).ShouldBeFalse();
