@@ -29,6 +29,13 @@ PostMessage
 RegisterWindowMessage
 SetForegroundWindow
 
+// CloseGame/WindowLayout.cs (diagnostic line: where a window and the taskbar sit on the screen)
+GetWindowRect
+MonitorFromWindow
+GetMonitorInfo
+FindWindow
+IsWindowVisible
+
 // Overlay/WindowsKeyboardSender.cs (keyboard shortcuts sent from the overlay's Shortcuts screen)
 SendInput
 

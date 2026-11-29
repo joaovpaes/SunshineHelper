@@ -97,4 +97,11 @@ public interface IGameWindowController
     /// <summary>Tries to put the main window of <paramref name="process"/> in the foreground.
     /// Windows may refuse a background program this; false then.</summary>
     bool BringToFront(ProcessIdentity process);
+
+    /// <summary>One line for the log about how the main window of <paramref name="process"/> sits
+    /// on the screen: its size and position, the monitor's, whether it covers the monitor, whether
+    /// it is in front, and the taskbar. For finding out why the taskbar stays over a full-screen
+    /// launcher after the resolution changed during a stream. Null when the window cannot be
+    /// read. Changes nothing.</summary>
+    string? DescribeWindowLayout(ProcessIdentity process);
 }

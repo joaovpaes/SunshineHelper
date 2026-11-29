@@ -274,4 +274,25 @@ public sealed class WindowsGameWindowController : IGameWindowController
             return false;
         }
     }
+
+    public string? DescribeWindowLayout(ProcessIdentity process)
+    {
+        ArgumentNullException.ThrowIfNull(process);
+
+        using Process? live = WindowsProcessController.FindLive(process);
+        if (live is null)
+        {
+            return null;
+        }
+
+        try
+        {
+            nint window = live.MainWindowHandle;
+            return window == 0 ? null : WindowLayout.Describe(window);
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or Win32Exception)
+        {
+            return null;
+        }
+    }
 }

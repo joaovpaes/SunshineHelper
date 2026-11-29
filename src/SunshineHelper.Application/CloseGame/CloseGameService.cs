@@ -571,6 +571,14 @@ public sealed class CloseGameService
             front
                 ? "brought '" + launchers[0].Name + "' to the front"
                 : "could not bring '" + launchers[0].Name + "' to the front (it may already be in front)");
+
+        // Diagnostic: with the resolution changed during the stream, the taskbar has been seen
+        // staying over the launcher; this is what Windows sees right after it came back.
+        string? layout = _windows.DescribeWindowLayout(launchers[0]);
+        if (layout is not null)
+        {
+            _log.Write(DiagnosticLevel.Info, Area, "launcher layout: " + layout);
+        }
     }
 
     private static string Describe(CloseGameProtectionReason reason) => reason switch

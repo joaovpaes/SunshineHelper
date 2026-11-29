@@ -146,6 +146,11 @@ internal sealed class FakeGameEnvironment : IGameWindowController, IProcessContr
         return BringToFrontWorks;
     }
 
+    /// <summary>What the layout diagnostic answers; null means the window cannot be read.</summary>
+    public string? WindowLayout { get; set; } = "window 0,0 2560x1440";
+
+    public string? DescribeWindowLayout(ProcessIdentity process) => WindowLayout;
+
     public IReadOnlyList<ProcessIdentity> FindByNames(IReadOnlyCollection<string> names) =>
         [.. Running.Where(process => names.Contains(process.Name, StringComparer.OrdinalIgnoreCase))];
 
