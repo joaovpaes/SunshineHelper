@@ -24,10 +24,10 @@ public sealed class WindowsProcessPauserTests : IDisposable
         var identity = IdentityOf(ping);
 
         _pauser.Freeze(identity).ShouldBe(ProcessPauseResult.Done);
-        AllThreadsSuspended(ping).ShouldBeTrue();
+        Eventually(() => AllThreadsSuspended(ping)).ShouldBeTrue();
 
         _pauser.Unfreeze(identity).ShouldBe(ProcessPauseResult.Done);
-        AnyThreadSuspended(ping).ShouldBeFalse();
+        Eventually(() => !AnyThreadSuspended(ping)).ShouldBeTrue();
         ping.HasExited.ShouldBeFalse();
     }
 
@@ -85,6 +85,24 @@ public sealed class WindowsProcessPauserTests : IDisposable
 
     private static ProcessIdentity IdentityOf(Process process) =>
         new(process.Id, process.ProcessName, new DateTimeOffset(process.StartTime));
+
+    /// <summary>Windows takes a moment to show the new thread states after a freeze or an unfreeze,
+    /// so the tests wait up to three seconds for them instead of reading once.</summary>
+    private static bool Eventually(Func<bool> condition)
+    {
+        var watch = Stopwatch.StartNew();
+        while (!condition())
+        {
+            if (watch.ElapsedMilliseconds > 3_000)
+            {
+                return false;
+            }
+
+            System.Threading.Thread.Sleep(50);
+        }
+
+        return true;
+    }
 
     private static bool AllThreadsSuspended(Process process)
     {
