@@ -7,13 +7,18 @@
   <ItemGroup>
     <!-- Testing -->
     <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
-    <PackageVersion Include="xunit.v3" Version="1.1.0" />
+    <PackageVersion Include="xunit.v3" Version="3.2.2" />
     <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.1" />
     <PackageVersion Include="coverlet.collector" Version="10.1.1" />
-    <PackageVersion Include="Shouldly" Version="4.2.1" />
+    <PackageVersion Include="Shouldly" Version="4.3.0" />
+
+    <!-- xunit.v3 stays on 3.x: 4.x only runs through the Microsoft.Testing.Platform test runner of the .NET 10 SDK,
+         which needs the CI test and coverage steps redone (backlog in docs/ESTADO.md). -->
 
     <!-- Windows interop -->
     <PackageVersion Include="Microsoft.Windows.CsWin32" Version="0.3.106" />
+    <!-- Held on purpose (see .github/dependabot.yml): 0.3.371 changes the generated signatures (void* handles,
+         Span parameters) and breaks the build in about 10 places. Bump it in a PR of its own. -->
 
     <!-- No entry for Microsoft.DotNet.ILCompiler: the SDK adds that reference itself for
          PublishAot, and Central Package Management rejects a PackageVersion for an
