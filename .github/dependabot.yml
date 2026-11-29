@@ -19,3 +19,8 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+    groups:
+      # init, autobuild and analyze must always be on the same version, or the CodeQL job fails
+      # ("configuration file for version X, but running version Y"). One PR for the three.
+      codeql-action:
+        patterns: ["github/codeql-action/*"]
