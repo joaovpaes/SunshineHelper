@@ -72,4 +72,29 @@ public class ControllerSettingsJsonTests
         settings.Controller.CloseGame.Combo.HoldMs.ShouldBe(5000);
         settings.Controller.Overlay.Combo.HoldMs.ShouldBe(3000);
     }
+
+    [Fact]
+    public void Pausa_do_jogo_vem_desligada_e_fica_gravada()
+    {
+        var defaults = SettingsSerializer.Deserialize(SettingsSerializer.ParseRaw("""{ "schemaVersion": 1 }"""));
+        defaults.Controller.Overlay.PauseGame.ShouldBeFalse();
+
+        var on = SettingsSerializer.Deserialize(SettingsSerializer.ParseRaw(
+            """{ "schemaVersion": 1, "controller": { "overlay": { "pauseGame": true } } }"""));
+        on.Controller.Overlay.PauseGame.ShouldBeTrue();
+        on.Controller.Overlay.TakeFocus.ShouldBeTrue();
+
+        var back = SettingsSerializer.Deserialize(SettingsSerializer.ParseRaw(SettingsSerializer.Serialize(on)));
+        back.Controller.Overlay.PauseGame.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void Combo_com_gatilhos_e_lido_e_valido()
+    {
+        var settings = SettingsSerializer.Deserialize(SettingsSerializer.ParseRaw(
+            """{ "schemaVersion": 1, "controller": { "overlay": { "combo": { "buttons": ["leftTrigger", "rightTrigger", "back"], "holdMs": 3000 } } } }"""));
+
+        settings.Controller.Overlay.Combo.ToMask().ShouldBe(GamepadButtons.LeftTrigger | GamepadButtons.RightTrigger | GamepadButtons.Back);
+        SettingsValidator.Validate(settings).IsValid.ShouldBeTrue();
+    }
 }

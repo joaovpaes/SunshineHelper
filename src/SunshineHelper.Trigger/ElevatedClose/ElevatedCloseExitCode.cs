@@ -8,7 +8,8 @@ namespace SunshineHelper.Trigger.ElevatedClose;
 /// </summary>
 internal enum ElevatedCloseExitCode
 {
-    /// <summary>The close was asked for (<c>close</c>) or the process was ended (<c>kill</c>).</summary>
+    /// <summary>The close was asked for (<c>close</c>), the process was ended (<c>kill</c>), frozen
+    /// (<c>suspend</c>) or unfrozen (<c>resume</c>).</summary>
     Done = 0,
 
     /// <summary>The arguments were not exactly <c>elevated-close</c>, an operation and two numbers.</summary>
@@ -39,7 +40,7 @@ internal enum ElevatedCloseExitCode
     /// <summary>The process has no visible top-level window.</summary>
     NoVisibleWindow = 18,
 
-    /// <summary>Every rule passed, but Windows refused the close or the kill.</summary>
+    /// <summary>Every rule passed, but Windows refused the action.</summary>
     ActionFailed = 20,
 
     /// <summary>Something unexpected went wrong; nothing more was done.</summary>

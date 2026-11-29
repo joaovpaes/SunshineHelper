@@ -11,11 +11,13 @@ internal sealed class FakeProcessSystem : IElevatedProcessSystem
 
     public OpenStatus OpenResult { get; set; } = OpenStatus.Opened;
 
-    public bool? OpenedForKill { get; private set; }
+    public ElevatedCloseOperation? OpenedFor { get; private set; }
 
-    public OpenStatus Open(int processId, bool forKill, out ITargetProcess? process)
+    public bool? OpenedForKill => OpenedFor is { } operation ? operation == ElevatedCloseOperation.Kill : null;
+
+    public OpenStatus Open(int processId, ElevatedCloseOperation operation, out ITargetProcess? process)
     {
-        OpenedForKill = forKill;
+        OpenedFor = operation;
         process = null;
         if (OpenResult != OpenStatus.Opened)
         {
@@ -64,6 +66,18 @@ internal sealed class FakeTarget(ProcessNode node) : ITargetProcess
     public bool Kill()
     {
         Actions.Add("kill");
+        return ActionSucceeds;
+    }
+
+    public bool Freeze()
+    {
+        Actions.Add("suspend");
+        return ActionSucceeds;
+    }
+
+    public bool Unfreeze()
+    {
+        Actions.Add("resume");
         return ActionSucceeds;
     }
 

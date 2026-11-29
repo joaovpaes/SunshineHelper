@@ -33,9 +33,9 @@ internal enum OpenStatus
 /// </summary>
 internal interface IElevatedProcessSystem
 {
-    /// <summary>Opens the process the request names; <paramref name="forKill"/> also asks for the right
-    /// to end it.</summary>
-    OpenStatus Open(int processId, bool forKill, out ITargetProcess? process);
+    /// <summary>Opens the process the request names, asking only for the rights
+    /// <paramref name="operation"/> needs (ending it, or freezing and unfreezing it).</summary>
+    OpenStatus Open(int processId, ElevatedCloseOperation operation, out ITargetProcess? process);
 
     /// <summary>Name, parent and start time of another process, for the ancestry walk; null when it
     /// is gone or cannot be read.</summary>
@@ -66,4 +66,10 @@ internal interface ITargetProcess : IDisposable
 
     /// <summary>Ends this process only and waits briefly for it to go; false when it did not.</summary>
     bool Kill();
+
+    /// <summary>Freezes every thread of this process; false when Windows refused.</summary>
+    bool Freeze();
+
+    /// <summary>Unfreezes this process; false when Windows refused.</summary>
+    bool Unfreeze();
 }
