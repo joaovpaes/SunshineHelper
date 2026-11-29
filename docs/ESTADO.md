@@ -1,7 +1,7 @@
 # Estado do projeto
 
 Uma página para retomar o trabalho sem reler tudo. O Claude atualiza este arquivo no fim de cada PR
-(regra no `CLAUDE.md`); não há trava no CI. Última atualização: **2026-11-29**, `main` após o PR 105.
+(regra no `CLAUDE.md`); não há trava no CI. Última atualização: **2026-11-29**, `main` após o PR 108.
 
 ## Onde estamos
 
@@ -11,7 +11,7 @@ leitor do log do Sunshine, bandeja e janela (Painel, Geral, Perfis), log de diag
 diagnóstico. As decisões D2 (falha de um módulo vira aviso) e D3 (sessão anterior presa é restaurada antes da
 nova) estão no ADR 0011 e passaram no teste do PC. Situação do portão: `docs/fase1-portao.md`.
 
-**Último PR mesclado:** #105 (ADR 0019: pausar o jogo com o overlay aberto e combos que incomodam menos). Antes, #104 (foco do overlay mais firme), #93 (Atalhos nas notas da `preview.7`), #92 (PR H2: tela Atalhos no app), #91 (PR H1: tela Atalhos no overlay, envia as teclas por SendInput), #90 (notas da `preview.7`). Antes, #89 (PR G3: telas Perfis e Ajustes na janela do overlay), #88 (ADR 0018, PR G2: lógica das telas Perfis e Ajustes), #87 (PR G1: núcleo da troca de perfil no meio da sessão, sem tela; o ADR 0018 veio no #86), #85 (texto do log), #84 (ADR 0015, PR F: janela do overlay com L3 + R3, tela Início e "Restaurar agora") e #83 (PR E: tela Controle para gravar os combos e testar o tempo de segurar), #82 (ESTADO) e #81 (notas da `preview.6`). Antes, #80 (README e guia atualizados com o combo, revisão do analisador) e #79 (resultados do teste do D2c). Antes, #78 (ADR 0017, D2c: o combo fecha jogos de administrador pela tarefa agendada; testado no PC com o Mario Recomp elevado, com o Playnite com e sem administrador). Antes, #77 (ADR 0017, D2b: permitir e remover pela tela Geral, com cópia em Program Files e tarefa agendada; testado no PC: a tarefa roda sem aviso do Windows). Antes, #76 (ADR 0017, D2a: modo `elevated-close` no auxiliar; testado à mão no PC com o MKW Recomp elevado: fechou), #75 (ADR 0017) e #74 (fechar o jogo pelo controle no Windows, desligado de fábrica; testado no PC com um jogo comum: fecha e o Playnite volta). Antes, #73 regras do "fechar o jogo", #72 regra A/B do overlay, #71 leitor XInput, #70 detector de combo e seção `controller`, #69 ADRs 0015 e 0016.
+**Último PR mesclado:** #108 (PR I3: LT e RT valem no combo, dica na tela Controle). Antes, #107 (PR I2: jogos de administrador também pausam, pela tarefa agendada) e #106 (PR I1: pausar o jogo com o overlay aberto, desligado de fábrica). Antes, #105 (ADR 0019). Antes, #104 (foco do overlay mais firme), #93 (Atalhos nas notas da `preview.7`), #92 (PR H2: tela Atalhos no app), #91 (PR H1: tela Atalhos no overlay, envia as teclas por SendInput), #90 (notas da `preview.7`). Antes, #89 (PR G3: telas Perfis e Ajustes na janela do overlay), #88 (ADR 0018, PR G2: lógica das telas Perfis e Ajustes), #87 (PR G1: núcleo da troca de perfil no meio da sessão, sem tela; o ADR 0018 veio no #86), #85 (texto do log), #84 (ADR 0015, PR F: janela do overlay com L3 + R3, tela Início e "Restaurar agora") e #83 (PR E: tela Controle para gravar os combos e testar o tempo de segurar), #82 (ESTADO) e #81 (notas da `preview.6`). Antes, #80 (README e guia atualizados com o combo, revisão do analisador) e #79 (resultados do teste do D2c). Antes, #78 (ADR 0017, D2c: o combo fecha jogos de administrador pela tarefa agendada; testado no PC com o Mario Recomp elevado, com o Playnite com e sem administrador). Antes, #77 (ADR 0017, D2b: permitir e remover pela tela Geral, com cópia em Program Files e tarefa agendada; testado no PC: a tarefa roda sem aviso do Windows). Antes, #76 (ADR 0017, D2a: modo `elevated-close` no auxiliar; testado à mão no PC com o MKW Recomp elevado: fechou), #75 (ADR 0017) e #74 (fechar o jogo pelo controle no Windows, desligado de fábrica; testado no PC com um jogo comum: fecha e o Playnite volta). Antes, #73 regras do "fechar o jogo", #72 regra A/B do overlay, #71 leitor XInput, #70 detector de combo e seção `controller`, #69 ADRs 0015 e 0016.
 **Versão de testes atual:** `v0.1.0-preview.7` (overlay com Perfis, Ajustes, Atalhos e Restaurar agora; telas Controle e Atalhos), publicada em 2026-11-28 pelo workflow `preview-release.yml`. Testada no PC do autor em 2026-11-29: overlay, troca de perfil, ajustes, troca de HDR no meio da transmissão (0,5 a 0,9 s por troca), atalhos, telas Controle e Atalhos e a volta no fim da sessão funcionaram. Problema achado: com o overlay aberto o jogo continua recebendo o controle (risco R8), mesmo quando o overlay pega o foco (o Super Mario Odyssey Recomp lê o controle em segundo plano); em 2 de 6 aberturas o Windows nem deu o foco. O Windows mostra o aviso do SmartScreen porque não há assinatura de código.
 
 ## Próximos PRs
@@ -28,9 +28,10 @@ Ordem completa e modelos em `docs/fase1-plano.md`, "Próximos PRs".
 | feito (#92) | PR H2: tela Atalhos no app (criar, gravar as teclas, editar, reordenar, apagar e restaurar o padrão de fábrica; roteiro "PR H2 do ADR 0015"; ainda sem teste no PC) | Sonnet · médio |
 | feito (#104) | Foco do overlay mais firme: pedido simples, depois com uma tecla sem uso, depois juntando a entrada da janela da frente; o log diz qual caminho funcionou | Opus · alto |
 | feito (#105) | ADR 0019: pausar o jogo com o overlay aberto (opção desligada de fábrica), jogos de administrador pela tarefa, LT e RT no combo, combo de fábrica novo, driver na Fase 4 | Opus · alto |
-| neste PR | PR I1 do ADR 0019: pausa no app (`paused.json`, volta ao fechar, ao sair, ao abrir depois de queda, no fim da sessão e depois de 10 minutos); jogos de administrador ainda não pausam (roteiro "PR I1 do ADR 0019") | Opus · alto |
-| depois | PR I2: jogos de administrador pausam pela tarefa (`suspend` e `resume` no modo elevado), com revisão de segurança | Opus · alto |
-| depois | PR I3: LT e RT no combo, dicas na tela Controle, combo de fábrica novo (escolhido no teste) | Sonnet · médio |
+| feito (#106) | PR I1 do ADR 0019: pausa no app (`paused.json`, volta ao fechar, ao sair, ao abrir depois de queda, no fim da sessão e depois de 10 minutos) (roteiro "PR I1 do ADR 0019"; ainda sem teste no PC) | Opus · alto |
+| feito (#107) | PR I2: jogos de administrador pausam pela tarefa (`suspend` e `resume` no modo elevado). Feito no Sonnet por escolha do autor; vale uma revisão de segurança com Opus. Precisa clicar em **Atualizar** na tela Geral (roteiro "PR I2 do ADR 0019"; ainda sem teste no PC) | Opus · alto |
+| feito (#108) | PR I3: LT e RT no combo e dica na tela Controle (roteiro "PR I3 do ADR 0019"; ainda sem teste no PC) | Sonnet · médio |
+| depois | Combo de fábrica novo do overlay, escolhido no teste do PC (candidatos LT + RT + Select ou LT + RT) | Sonnet · baixo |
 
 ## Decisões em aberto
 
@@ -53,6 +54,11 @@ Lista viva em `docs/testes-manuais.md`, "Ainda pendente":
 - No teste do PR D o log disse que o Windows não deixou trazer o Playnite para a frente (ele já estava na frente). Rever a
   mensagem para não parecer erro.
 - Opcional: relatório de diagnóstico com o caminho do log do Sunshine vazio.
+
+- Pausa do jogo (I1, I2) e LT/RT (I3): roteiros "PR I1", "PR I2" e "PR I3 do ADR 0019" em `docs/testes-manuais.md`, ainda sem
+  teste no PC (precisa de uma `preview.8`). O foco firme (#104) também ainda não foi testado.
+- Faixa de barra de tarefas: depois de fechar o God of War com Alt + Tab pelo teclado do PC, a barra ficou visível sobre o
+  Playnite. Sem causa confirmada; ver o `app.log` se repetir.
 
 ## Backlog (sem PR marcado)
 
