@@ -31,6 +31,12 @@ public sealed class WindowsGameWindowControllerTests : IDisposable
     }
 
     [Fact]
+    public void WindowLayout_sem_janela_diz_que_nao_leu()
+    {
+        WindowLayout.Describe(0).ShouldBe("window not readable");
+    }
+
+    [Fact]
     public async Task GetDescendants_acha_o_filho_do_processo()
     {
         var parent = StartTree();

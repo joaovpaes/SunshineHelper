@@ -445,6 +445,27 @@ public class CloseGameServiceTests
     }
 
     [Fact]
+    public async Task Ao_voltar_ao_launcher_o_tamanho_da_janela_vai_para_o_log()
+    {
+        _env.ClosesPolitely.Add(_game.Id);
+
+        (await HoldAsync()).Result.ShouldBe(CloseGameResult.Closed);
+
+        _log.Contains(DiagnosticLevel.Info, "launcher layout").ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task Sem_tamanho_da_janela_nada_e_escrito_no_log()
+    {
+        _env.WindowLayout = null;
+        _env.ClosesPolitely.Add(_game.Id);
+
+        (await HoldAsync()).Result.ShouldBe(CloseGameResult.Closed);
+
+        _log.Contains(DiagnosticLevel.Info, "launcher layout").ShouldBeFalse();
+    }
+
+    [Fact]
     public async Task Reset_esquece_a_confirmacao_e_a_pausa()
     {
         (await HoldAsync()).Result.ShouldBe(CloseGameResult.AwaitingConfirmation);
