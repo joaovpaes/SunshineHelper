@@ -168,6 +168,15 @@
     <sys:String x:Key="Profiles.Delay">Launcher delay for this profile (milliseconds)</sys:String>
     <sys:String x:Key="Profiles.Delay.Hint">Empty uses the delay from the General screen. 0 to 30000.</sys:String>
     <sys:String x:Key="Profiles.Saved">Profile saved. Takes effect from the next stream.</sys:String>
+    <sys:String x:Key="Profiles.Combos.Title">Controller combos for this profile</sys:String>
+    <sys:String x:Key="Profiles.Combos.Hint">Each combo uses the global one unless this profile has its own. Useful when the device's own controller already uses the same buttons (for example, Select + Y on the phone). It takes effect at once and leaves the other profiles alone.</sys:String>
+    <sys:String x:Key="Profiles.Combos.SaveFirst">Save the profile before recording combos for it.</sys:String>
+    <sys:String x:Key="Profiles.Combos.UsesGlobal">Uses the global one: {0} · hold {1} s</sys:String>
+    <sys:String x:Key="Profiles.Combos.Own">This profile's combo: {0} · hold {1} s</sys:String>
+    <sys:String x:Key="Profiles.Combos.Record">Record for this profile</sys:String>
+    <sys:String x:Key="Profiles.Combos.UseGlobal">Use the global one</sys:String>
+    <sys:String x:Key="Profiles.Combos.Saved">Saved. It takes effect at once.</sys:String>
+    <sys:String x:Key="Controller.ProfilesNotice">These are the global combos. Profiles with a combo of their own: {0}. Change them on the Profiles screen.</sys:String>
     <sys:String x:Key="Profiles.Deleted">Profile deleted.</sys:String>
     <sys:String x:Key="Profiles.DeleteConfirm">Delete the profile "{0}"? This cannot be undone (the file has a daily backup).</sys:String>
     <sys:String x:Key="Profiles.DeleteTitle">Delete profile</sys:String>

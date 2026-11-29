@@ -168,6 +168,15 @@
     <sys:String x:Key="Profiles.Delay">Atraso do launcher neste perfil (milissegundos)</sys:String>
     <sys:String x:Key="Profiles.Delay.Hint">Vazio usa o atraso da tela Geral. 0 a 30000.</sys:String>
     <sys:String x:Key="Profiles.Saved">Perfil salvo. Vale a partir da próxima transmissão.</sys:String>
+    <sys:String x:Key="Profiles.Combos.Title">Combos do controle neste perfil</sys:String>
+    <sys:String x:Key="Profiles.Combos.Hint">Cada combo usa o global, a menos que este perfil tenha o seu. Serve quando o controle do aparelho já usa os mesmos botões (por exemplo, Select + Y no celular). Vale na hora, sem mexer nos outros perfis.</sys:String>
+    <sys:String x:Key="Profiles.Combos.SaveFirst">Salve o perfil antes de gravar combos para ele.</sys:String>
+    <sys:String x:Key="Profiles.Combos.UsesGlobal">Usa o global: {0} · segurar {1} s</sys:String>
+    <sys:String x:Key="Profiles.Combos.Own">Combo deste perfil: {0} · segurar {1} s</sys:String>
+    <sys:String x:Key="Profiles.Combos.Record">Gravar para este perfil</sys:String>
+    <sys:String x:Key="Profiles.Combos.UseGlobal">Usar o global</sys:String>
+    <sys:String x:Key="Profiles.Combos.Saved">Salvo. Vale na hora.</sys:String>
+    <sys:String x:Key="Controller.ProfilesNotice">Aqui ficam os combos globais. Perfis com combo próprio: {0}. Eles se mudam na tela Perfis.</sys:String>
     <sys:String x:Key="Profiles.Deleted">Perfil excluído.</sys:String>
     <sys:String x:Key="Profiles.DeleteConfirm">Excluir o perfil "{0}"? Isso não pode ser desfeito (existe uma cópia de segurança diária do arquivo).</sys:String>
     <sys:String x:Key="Profiles.DeleteTitle">Excluir perfil</sys:String>

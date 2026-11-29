@@ -769,6 +769,21 @@ Precisa de uma transmissão com o controle do celular. O app ainda não tem a pa
 - [ ] Com a pausa do jogo ligada, o jogo fica pausado durante a gravação e volta ao fechar o overlay.
 - [ ] Tire a pilha do controle no meio da gravação: cancela com "o controle desconectou", nada muda.
 
+## PR J4 do ADR 0020 — combos por perfil na tela Perfis
+
+Precisa de um controle ligado ao PC para gravar pelo app (ou grave pelo overlay, roteiro do PR J3).
+
+- [ ] Na tela **Perfis**, com um perfil existente selecionado, aparece **Combos do controle neste perfil** com os dois combos ("Usa o global: ... · segurar ... s"). Com "Novo" (perfil ainda não salvo), aparece "Salve o perfil antes de gravar combos para ele".
+- [ ] **Gravar para este perfil** no combo de fechar o jogo: solte tudo, aperte e segure LB + RB + Y, solte: a linha passa a "Combo deste perfil: LB + RB + Y" e a mensagem diz "Salvo". Os outros perfis e a tela **Controle** (global) não mudam.
+- [ ] **−** e **+** mudam o tempo só do combo deste perfil (ficam apagados enquanto o perfil usa o global).
+- [ ] **Usar o global** apaga o combo do perfil e a linha volta a "Usa o global".
+- [ ] Gravar um combo igual ao outro combo em vigor no perfil (ex.: L3 + R3 para fechar o jogo): recusado, com o motivo.
+- [ ] Gravar o combo do **overlay** pelo app: depois de gravar pede para segurar o combo novo (mostra a porcentagem); sem segurar, cancela e fica o de antes.
+- [ ] **Salvar** o perfil (nome, resolução...) **não apaga** o combo próprio dele.
+- [ ] Na tela **Controle** do app, aparece a linha "Perfis com combo próprio: ..." quando algum perfil tem; some quando nenhum tem.
+- [ ] Em transmissão pelo celular com o combo próprio no perfil dele: Select + Y não fecha o jogo; o combo do perfil fecha. Trocar para outro perfil (tela Ajustes do overlay) volta ao combo global em até 1 s.
+- [ ] Trocar de tela com uma gravação em andamento cancela sem salvar.
+
 ## Automatizar isto (pendência, sem PR ainda)
 
 Pedido do autor: transformar estes itens em testes automáticos de verdade, em

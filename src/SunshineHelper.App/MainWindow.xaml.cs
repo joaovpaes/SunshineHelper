@@ -39,6 +39,8 @@ public partial class MainWindow : Window
         _statusTimer.Start();
         _controllerTimer.Tick += (_, _) => OnControllerTick();
         BuildControllerPanels();
+        _profileRecordTimer.Tick += (_, _) => OnProfileRecordTick();
+        BuildProfileCombos();
 
         // Not set in XAML: SelectionChanged would fire before PageTitle exists.
         NavList.SelectedIndex = 0;
@@ -92,6 +94,11 @@ public partial class MainWindow : Window
         else
         {
             StopControllerScreen();
+        }
+
+        if (!isProfiles)
+        {
+            CancelProfileRecording();
         }
 
         if (isShortcuts)

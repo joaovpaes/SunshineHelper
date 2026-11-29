@@ -142,6 +142,17 @@ demorar alguns segundos para voltar.
   você contar qual candidato não faz nada no seu launcher.
 - **Mudar ou desligar:** na tela **Controle** você grava outro combo, muda o tempo, desliga o overlay, desliga a troca
   de foco ou marca a pausa do jogo. O combo do overlay não pode ser igual ao de fechar o jogo.
+- **Gravar pelo próprio overlay (novo nesta versão):** o overlay tem a entrada **Controle**. Nela você vê os dois combos
+  (de onde vêm: global ou deste perfil), muda o tempo com esquerda/direita e grava com o mesmo controle que navega: **Gravar
+  para todos** ou **Gravar para este perfil**. Enquanto grava, o overlay não navega e os combos ficam parados. Solte tudo,
+  aperte e segure os botões novos e solte: **A** salva, **X** grava de novo, **B** cancela (10 s sem apertar cancela sozinho).
+  Um combo novo **do overlay** só vale depois de você segurá-lo uma vez (15 s); sem isso, fica o de antes, para você não
+  ficar trancado fora. O combo do overlay não pode ser desligado de dentro do overlay (só na tela do app).
+- **Combo por perfil (novo nesta versão):** na tela **Perfis**, cada perfil tem a parte **Combos do controle neste perfil**:
+  usa o global, ou um combo só dele (gravado com um controle ligado ao PC, ou pelo overlay durante a transmissão). Serve
+  para o controle do celular, que já usa **Select + Y** para parear: no perfil do celular, grave outro combo para fechar o
+  jogo (por exemplo LB + RB + Y). Trocar de perfil pela tela Ajustes do overlay troca os combos em até 1 s. A tela
+  **Controle** do app continua sendo a dos combos globais e avisa quais perfis têm combo próprio.
 - **Só controle estilo Xbox 360:** o overlay só lê esse tipo de controle; deixe a opção `gamepad` do Sunshine em `x360`.
 - **Jogo em tela cheia exclusiva:** nesse modo o Windows pode esconder o overlay. Se acontecer, use a tela cheia em
   janela do jogo.

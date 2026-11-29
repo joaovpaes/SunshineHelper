@@ -140,6 +140,9 @@ public static class ProfileForm
             Display = new DisplayProfileSettings { Resolution = resolution, Hdr = hdr, FpsLimit = fps },
             LauncherDelayMs = delay,
             RevertOnDisconnect = input.RevertOnDisconnect,
+            // Not editable here (docs/adr/0020-combos-por-perfil-e-gravacao-pelo-overlay.md): whatever
+            // the file or the overlay saved stays.
+            Controller = existing?.Controller,
         };
 
         return new ProfileFormResult(profile, []);

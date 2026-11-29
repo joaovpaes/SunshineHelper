@@ -251,6 +251,7 @@ public partial class MainWindow
         }
 
         ShowOverlayOptions();
+        ShowControllerProfilesNotice();
         _controllerTimer.Start();
     }
 

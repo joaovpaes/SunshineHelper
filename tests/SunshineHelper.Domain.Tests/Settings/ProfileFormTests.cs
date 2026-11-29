@@ -1,4 +1,5 @@
 using Shouldly;
+using SunshineHelper.Domain.Gamepad;
 using SunshineHelper.Domain.Settings;
 using Xunit;
 
@@ -21,6 +22,21 @@ public class ProfileFormTests
     };
 
     private static List<string> NoIds() => [];
+
+    [Fact]
+    public void Salvar_o_formulario_mantem_os_combos_proprios_do_perfil()
+    {
+        var combo = new ComboSettings { Buttons = [GamepadButtons.LeftShoulder, GamepadButtons.RightShoulder, GamepadButtons.Y], HoldMs = 5000 };
+        var existing = ProfileForm.Build(Valid(), null, NoIds()).Profile! with
+        {
+            Controller = new ProfileControllerSettings { CloseGameCombo = combo },
+        };
+
+        var result = ProfileForm.Build(Valid() with { Name = "Sala TV" }, existing, NoIds());
+
+        result.Profile!.Controller.ShouldNotBeNull().CloseGameCombo.ShouldBe(combo);
+        result.Profile.Controller!.OverlayCombo.ShouldBeNull();
+    }
 
     [Fact]
     public void Formulario_valido_vira_perfil_que_passa_no_validador()

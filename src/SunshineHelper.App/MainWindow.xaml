@@ -166,6 +166,9 @@
                     <TextBlock Margin="0,8,0,0" Style="{StaticResource Text.Dim}" TextWrapping="Wrap"
                                Text="{DynamicResource Profiles.Delay.Hint}" />
 
+                    <!-- The combos of this profile (docs/adr/0020-combos-por-perfil-e-gravacao-pelo-overlay.md); built in MainWindow.ProfileCombos.cs. -->
+                    <StackPanel x:Name="ProfileCombosHost" Margin="0,24,0,0" />
+
                     <Button Margin="0,16,0,0" Padding="16,8" HorizontalAlignment="Left"
                             Style="{StaticResource Button.Primary}"
                             Content="{DynamicResource Profiles.Save}" Click="OnSaveProfile" />
@@ -209,6 +212,7 @@
                     <TextBlock x:Name="ControllerStatusText" Style="{StaticResource Text.Label}" />
                     <TextBlock Margin="0,8,0,0" Style="{StaticResource Text.Dim}" TextWrapping="Wrap"
                                Text="{DynamicResource Controller.Hint}" />
+                    <TextBlock x:Name="ControllerProfilesNotice" Margin="0,16,0,0" Style="{StaticResource Text.Dim}" TextWrapping="Wrap" Visibility="Collapsed" />
                     <TextBlock x:Name="ControllerMessage" Margin="0,16,0,0" Style="{StaticResource Text.Dim}" TextWrapping="Wrap" />
                 </StackPanel>
             </Border>
