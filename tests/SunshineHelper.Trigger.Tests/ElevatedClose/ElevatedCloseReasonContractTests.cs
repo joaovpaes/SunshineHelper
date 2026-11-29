@@ -27,4 +27,13 @@ public sealed class ElevatedCloseReasonContractTests
             ((ElevatedCloseExitCode)(int)reason).ToString().ShouldBe(reason.ToString());
         }
     }
+
+    [Fact]
+    public void As_operacoes_do_app_e_do_auxiliar_sao_as_mesmas()
+    {
+        var app = Enum.GetNames<SunshineHelper.Application.CloseGame.ElevatedCloseOperation>();
+        var auxiliary = Enum.GetNames<SunshineHelper.Trigger.ElevatedClose.ElevatedCloseOperation>();
+
+        app.ShouldBe(auxiliary);
+    }
 }

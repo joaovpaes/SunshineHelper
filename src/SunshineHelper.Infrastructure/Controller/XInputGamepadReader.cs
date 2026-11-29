@@ -13,8 +13,8 @@ namespace SunshineHelper.Infrastructure.Controller;
 /// the guide explains the setting).
 /// </summary>
 /// <remarks>
-/// The Guide button is not read (it needs an undocumented call) and the triggers and sticks
-/// are analog, so only the digital button bits reach the detector. Never throws: a slot that
+/// The Guide button is not read (it needs an undocumented call). The triggers count as
+/// buttons past half their travel (ADR 0019); the sticks are not read. Never throws: a slot that
 /// XInput cannot answer for, or a system without the DLL, is "not connected".
 /// </remarks>
 public sealed class XInputGamepadReader : IGamepadReader
@@ -36,7 +36,9 @@ public sealed class XInputGamepadReader : IGamepadReader
                 return default;
             }
 
-            var buttons = (GamepadButtons)(uint)state.Gamepad.wButtons & GamepadButtonMask.AllDigital;
+            var buttons = ((GamepadButtons)(uint)state.Gamepad.wButtons
+                | GamepadButtonMask.FromTriggers(state.Gamepad.bLeftTrigger, state.Gamepad.bRightTrigger))
+                & GamepadButtonMask.AllDigital;
             return new GamepadSample(true, buttons);
         }
         catch (Exception ex) when (ex is DllNotFoundException or EntryPointNotFoundException)

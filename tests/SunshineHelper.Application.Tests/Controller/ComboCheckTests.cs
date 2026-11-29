@@ -95,4 +95,14 @@ public class ComboCheckTests
     {
         ComboCheck.Split(GamepadButtons.None).ShouldBeEmpty();
     }
+
+    [Fact]
+    public void Triggers_make_a_valid_combo_and_are_listed_after_the_shoulders()
+    {
+        const GamepadButtons triggersAndSelect = GamepadButtons.LeftTrigger | GamepadButtons.RightTrigger | GamepadButtons.Back;
+
+        ComboCheck.Check(triggersAndSelect, 3000, SelectY).ShouldBeEmpty();
+        ComboCheck.Split(triggersAndSelect | GamepadButtons.RightShoulder)
+            .ShouldBe([GamepadButtons.Back, GamepadButtons.RightShoulder, GamepadButtons.LeftTrigger, GamepadButtons.RightTrigger]);
+    }
 }
