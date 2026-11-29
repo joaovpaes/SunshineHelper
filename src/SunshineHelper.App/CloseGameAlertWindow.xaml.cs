@@ -18,8 +18,8 @@ namespace SunshineHelper.App;
 public partial class CloseGameAlertWindow : Window
 {
     private const double BaseHeight = 1080;
-    private const double BarWidth = 410;
-    private const double EdgeMargin = 32;
+    private const double BarWidth = 306;
+    private const double EdgeMargin = 24;
 
     private const int WmNcHitTest = 0x0084;
     private const int WmMouseActivate = 0x0021;
