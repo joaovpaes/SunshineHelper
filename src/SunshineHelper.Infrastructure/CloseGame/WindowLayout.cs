@@ -183,6 +183,12 @@ public static class WindowLayout
     {
         ArgumentNullException.ThrowIfNull(read);
 
+        // Per-thread DPI awareness exists from Windows 10 1607; older systems just read scaled.
+        if (!OperatingSystem.IsWindowsVersionAtLeast(10, 0, 14393))
+        {
+            return read();
+        }
+
         DPI_AWARENESS_CONTEXT previous = PInvoke.SetThreadDpiAwarenessContext(_perMonitorAwareV2);
         try
         {
