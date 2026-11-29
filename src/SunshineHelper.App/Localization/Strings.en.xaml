@@ -13,6 +13,34 @@
     <sys:String x:Key="Nav.Controller">Controller</sys:String>
     <sys:String x:Key="Nav.General">General</sys:String>
 
+    <sys:String x:Key="Nav.Shortcuts">Shortcuts</sys:String>
+    <sys:String x:Key="Page.Shortcuts.Title">Shortcuts</sys:String>
+    <sys:String x:Key="Page.Shortcuts.Description">Keyboard shortcuts the overlay sends to the game.</sys:String>
+    <sys:String x:Key="Shortcuts.Hint">These are the shortcuts on the overlay's Shortcuts screen. Choosing one there closes the overlay, gives the focus back to the game and sends the keys. A game running as administrator ignores them.</sys:String>
+    <sys:String x:Key="Shortcuts.Empty">No shortcuts. Add one, or restore the factory ones.</sys:String>
+    <sys:String x:Key="Shortcuts.Add">Add shortcut</sys:String>
+    <sys:String x:Key="Shortcuts.Restore">Restore factory shortcuts</sys:String>
+    <sys:String x:Key="Shortcuts.Restore.Title">Restore factory shortcuts</sys:String>
+    <sys:String x:Key="Shortcuts.Restore.Confirm">This replaces your list with the four factory shortcuts (Alt + F4, Alt + Tab, Win + D and Esc). The shortcuts you created or changed are lost. Continue?</sys:String>
+    <sys:String x:Key="Shortcuts.Restored">Factory shortcuts restored.</sys:String>
+    <sys:String x:Key="Shortcuts.AlreadyFactory">The list is already the factory one.</sys:String>
+    <sys:String x:Key="Shortcuts.Edit">Edit</sys:String>
+    <sys:String x:Key="Shortcuts.Delete">Delete</sys:String>
+    <sys:String x:Key="Shortcuts.Saved">Saved.</sys:String>
+    <sys:String x:Key="Shortcuts.Deleted">Deleted. You can restore the factory shortcuts at any time.</sys:String>
+    <sys:String x:Key="Shortcuts.Editor.Name">Name</sys:String>
+    <sys:String x:Key="Shortcuts.Editor.Keys">Keys</sys:String>
+    <sys:String x:Key="Shortcuts.Editor.WinHint">Windows intercepts most Win combinations, so tick Win here instead of pressing it. The main key can be picked from the list or recorded.</sys:String>
+    <sys:String x:Key="Shortcuts.Editor.Record">Record the keys</sys:String>
+    <sys:String x:Key="Shortcuts.Editor.Recording">Press the keys… (click to cancel)</sys:String>
+    <sys:String x:Key="Shortcuts.Editor.Save">Save</sys:String>
+    <sys:String x:Key="Shortcuts.Editor.Cancel">Cancel</sys:String>
+    <sys:String x:Key="Shortcuts.Error.Name">Give the shortcut a name.</sys:String>
+    <sys:String x:Key="Shortcuts.Error.NoKey">Pick the main key (the one pressed together with Ctrl, Alt, Shift or Win).</sys:String>
+    <sys:String x:Key="Shortcuts.Error.TooManyKeys">A shortcut has at most {0} keys.</sys:String>
+    <sys:String x:Key="Shortcuts.Error.TooMany">The list is full ({0} shortcuts). Delete one first.</sys:String>
+    <sys:String x:Key="Shortcuts.Error.NotAccepted">That key cannot be used in a shortcut. Pick another, or choose it from the list.</sys:String>
+
     <sys:String x:Key="Page.Panel.Title">Dashboard</sys:String>
     <sys:String x:Key="Page.Panel.Description">Stream state, device and profile in use.</sys:String>
     <sys:String x:Key="Page.Profiles.Title">Profiles</sys:String>

@@ -13,6 +13,34 @@
     <sys:String x:Key="Nav.Controller">Controle</sys:String>
     <sys:String x:Key="Nav.General">Geral</sys:String>
 
+    <sys:String x:Key="Nav.Shortcuts">Atalhos</sys:String>
+    <sys:String x:Key="Page.Shortcuts.Title">Atalhos</sys:String>
+    <sys:String x:Key="Page.Shortcuts.Description">Atalhos de teclado que o overlay manda para o jogo.</sys:String>
+    <sys:String x:Key="Shortcuts.Hint">Estes são os atalhos da tela Atalhos do overlay. Escolher um lá fecha o overlay, devolve o foco ao jogo e envia as teclas. Um jogo aberto como administrador ignora as teclas.</sys:String>
+    <sys:String x:Key="Shortcuts.Empty">Nenhum atalho. Adicione um ou restaure os de fábrica.</sys:String>
+    <sys:String x:Key="Shortcuts.Add">Adicionar atalho</sys:String>
+    <sys:String x:Key="Shortcuts.Restore">Restaurar os atalhos de fábrica</sys:String>
+    <sys:String x:Key="Shortcuts.Restore.Title">Restaurar os atalhos de fábrica</sys:String>
+    <sys:String x:Key="Shortcuts.Restore.Confirm">Isto troca a sua lista pelos quatro atalhos de fábrica (Alt + F4, Alt + Tab, Win + D e Esc). Os atalhos que você criou ou mudou serão perdidos. Continuar?</sys:String>
+    <sys:String x:Key="Shortcuts.Restored">Atalhos de fábrica restaurados.</sys:String>
+    <sys:String x:Key="Shortcuts.AlreadyFactory">A lista já é a de fábrica.</sys:String>
+    <sys:String x:Key="Shortcuts.Edit">Editar</sys:String>
+    <sys:String x:Key="Shortcuts.Delete">Apagar</sys:String>
+    <sys:String x:Key="Shortcuts.Saved">Salvo.</sys:String>
+    <sys:String x:Key="Shortcuts.Deleted">Apagado. Você pode restaurar os atalhos de fábrica quando quiser.</sys:String>
+    <sys:String x:Key="Shortcuts.Editor.Name">Nome</sys:String>
+    <sys:String x:Key="Shortcuts.Editor.Keys">Teclas</sys:String>
+    <sys:String x:Key="Shortcuts.Editor.WinHint">O Windows intercepta quase todas as combinações com Win, então marque Win aqui em vez de apertá-la. A tecla principal pode ser escolhida na lista ou gravada.</sys:String>
+    <sys:String x:Key="Shortcuts.Editor.Record">Gravar as teclas</sys:String>
+    <sys:String x:Key="Shortcuts.Editor.Recording">Aperte as teclas… (clique para cancelar)</sys:String>
+    <sys:String x:Key="Shortcuts.Editor.Save">Salvar</sys:String>
+    <sys:String x:Key="Shortcuts.Editor.Cancel">Cancelar</sys:String>
+    <sys:String x:Key="Shortcuts.Error.Name">Dê um nome ao atalho.</sys:String>
+    <sys:String x:Key="Shortcuts.Error.NoKey">Escolha a tecla principal (a que se aperta junto com Ctrl, Alt, Shift ou Win).</sys:String>
+    <sys:String x:Key="Shortcuts.Error.TooManyKeys">Um atalho tem no máximo {0} teclas.</sys:String>
+    <sys:String x:Key="Shortcuts.Error.TooMany">A lista está cheia ({0} atalhos). Apague um antes.</sys:String>
+    <sys:String x:Key="Shortcuts.Error.NotAccepted">Essa tecla não pode ser usada em atalho. Aperte outra ou escolha na lista.</sys:String>
+
     <sys:String x:Key="Page.Panel.Title">Painel</sys:String>
     <sys:String x:Key="Page.Panel.Description">Estado da transmissão, aparelho e perfil em uso.</sys:String>
     <sys:String x:Key="Page.Profiles.Title">Perfis</sys:String>

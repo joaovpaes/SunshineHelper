@@ -85,4 +85,36 @@ public class KeyCatalogTests
         KeyCatalog.IsExtended(KeyCatalog.VirtualKey("A")!.Value).ShouldBeFalse();
         KeyCatalog.IsExtended(KeyCatalog.VirtualKey("Alt")!.Value).ShouldBeFalse();
     }
+
+    [Theory]
+    [InlineData(0x12, "Alt")]
+    [InlineData(0xA4, "Alt")]
+    [InlineData(0xA5, "Alt")]
+    [InlineData(0xA2, "Ctrl")]
+    [InlineData(0xA3, "Ctrl")]
+    [InlineData(0xA0, "Shift")]
+    [InlineData(0xA1, "Shift")]
+    [InlineData(0x5B, "Win")]
+    [InlineData(0x5C, "Win")]
+    [InlineData(0x73, "F4")]
+    [InlineData(0x44, "D")]
+    public void Codigo_volta_para_o_nome_da_tecla(int code, string name)
+    {
+        KeyCatalog.NameOf(code).ShouldBe(name);
+    }
+
+    [Fact]
+    public void Codigo_desconhecido_nao_tem_nome()
+    {
+        KeyCatalog.NameOf(0xE8).ShouldBeNull();
+    }
+
+    [Fact]
+    public void Teclas_principais_nao_trazem_modificadoras()
+    {
+        KeyCatalog.MainKeys.ShouldNotContain("Ctrl");
+        KeyCatalog.MainKeys.ShouldNotContain("Win");
+        KeyCatalog.MainKeys.ShouldContain("F4");
+        KeyCatalog.MainKeys.Count.ShouldBe(KeyCatalog.Names.Count - 4);
+    }
 }
