@@ -24,5 +24,6 @@ Formato e modelo: `0000-template.md`. Um ADR por arquivo; quando um deles for tr
 | 0017 | Fechar jogos de administrador: modo elevado do auxiliar, chamado por tarefa agendada | proposta | 2026-11-27 |
 | 0018 | Trocar de perfil e ajustar no meio da sessão sem refazer a foto de antes (PR G do 0015) | proposta | 2026-11-28 |
 | 0019 | Pausar o jogo com o overlay aberto (também os de administrador) e combos que incomodam menos (LT e RT) | proposta | 2026-11-29 |
+| 0020 | Combos por perfil (com o global como padrão) e gravação dos combos pelo overlay, com confirmação para não ficar trancado fora | proposta | 2026-11-29 |
 
 Estado geral do projeto: `docs/ESTADO.md`.
