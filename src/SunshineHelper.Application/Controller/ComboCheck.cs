@@ -43,6 +43,8 @@ public static class ComboCheck
         GamepadButtons.Y,
         GamepadButtons.LeftShoulder,
         GamepadButtons.RightShoulder,
+        GamepadButtons.LeftTrigger,
+        GamepadButtons.RightTrigger,
         GamepadButtons.LeftThumb,
         GamepadButtons.RightThumb,
         GamepadButtons.DPadUp,

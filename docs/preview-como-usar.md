@@ -129,6 +129,9 @@ demorar alguns segundos para voltar.
 
 - **Foco:** o app tenta pôr o overlay na frente e devolver o foco ao jogo quando você fecha. Se o Windows recusar a
   troca, o overlay funciona assim mesmo, mas o jogo também pode receber os botões; o log diz quando isso acontece.
+- **Combo que incomoda menos:** os botões do combo também chegam ao jogo e ao launcher no instante em que você aperta (no
+  Playnite, R3 abre os filtros). Os gatilhos **LT** e **RT** valem no combo e quase nunca fazem algo em menus: experimente
+  gravar **LT + RT + Select** na tela **Controle**.
 - **Mudar ou desligar:** na tela **Controle** você grava outro combo, muda o tempo, desliga o overlay ou desliga a troca
   de foco. O combo do overlay não pode ser igual ao de fechar o jogo.
 - **Jogo em tela cheia exclusiva:** nesse modo o Windows pode esconder o overlay. Se acontecer, use a tela cheia em

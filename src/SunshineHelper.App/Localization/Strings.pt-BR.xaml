@@ -214,6 +214,8 @@
     <sys:String x:Key="Button.Y">Y</sys:String>
     <sys:String x:Key="Button.LeftShoulder">LB</sys:String>
     <sys:String x:Key="Button.RightShoulder">RB</sys:String>
+    <sys:String x:Key="Button.LeftTrigger">LT</sys:String>
+    <sys:String x:Key="Button.RightTrigger">RT</sys:String>
     <sys:String x:Key="Button.LeftThumb">L3</sys:String>
     <sys:String x:Key="Button.RightThumb">R3</sys:String>
     <sys:String x:Key="Button.DPadUp">Direcional ↑</sys:String>
@@ -292,6 +294,7 @@
     <sys:String x:Key="Overlay.Applied">Pronto: os valores novos estão valendo.</sys:String>
     <sys:String x:Key="Overlay.AppliedWithWarnings">Aplicado, com avisos: {0}</sys:String>
     <sys:String x:Key="Overlay.ChangeFailed">Não foi possível mudar: {0}</sys:String>
+    <sys:String x:Key="Controller.ComboTip">Dica: os botões do combo também chegam ao jogo e ao launcher no instante em que você aperta (no Playnite, por exemplo, R3 abre os filtros). Prefira botões que eles não usam: LT e RT quase nunca fazem algo em menus, como em LT + RT + Select.</sys:String>
     <sys:String x:Key="Controller.Overlay.Enable">Abrir o overlay segurando este combo durante a transmissão</sys:String>
     <sys:String x:Key="Controller.Overlay.TakeFocus">Tirar o foco do jogo quando o overlay abre e devolvê-lo quando fecha</sys:String>
     <sys:String x:Key="Controller.Overlay.TakeFocus.Hint">Se o Windows recusar a troca de foco, o overlay funciona assim mesmo, mas o jogo também pode receber os botões. Desligue para manter o jogo na frente.</sys:String>
