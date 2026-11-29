@@ -1,7 +1,7 @@
 # Estado do projeto
 
 Uma página para retomar o trabalho sem reler tudo. O Claude atualiza este arquivo no fim de cada PR
-(regra no `CLAUDE.md`); não há trava no CI. Última atualização: **2026-11-29**, `main` após o PR 108.
+(regra no `CLAUDE.md`); não há trava no CI. Última atualização: **2026-11-29**, `main` após o PR 120 (todos os PRs do Dependabot resolvidos; nenhum aberto).
 
 ## Onde estamos
 
@@ -12,7 +12,7 @@ diagnóstico. As decisões D2 (falha de um módulo vira aviso) e D3 (sessão ant
 nova) estão no ADR 0011 e passaram no teste do PC. Situação do portão: `docs/fase1-portao.md`.
 
 **Último PR mesclado:** #108 (PR I3: LT e RT valem no combo, dica na tela Controle). Antes, #107 (PR I2: jogos de administrador também pausam, pela tarefa agendada) e #106 (PR I1: pausar o jogo com o overlay aberto, desligado de fábrica). Antes, #105 (ADR 0019). Antes, #104 (foco do overlay mais firme), #93 (Atalhos nas notas da `preview.7`), #92 (PR H2: tela Atalhos no app), #91 (PR H1: tela Atalhos no overlay, envia as teclas por SendInput), #90 (notas da `preview.7`). Antes, #89 (PR G3: telas Perfis e Ajustes na janela do overlay), #88 (ADR 0018, PR G2: lógica das telas Perfis e Ajustes), #87 (PR G1: núcleo da troca de perfil no meio da sessão, sem tela; o ADR 0018 veio no #86), #85 (texto do log), #84 (ADR 0015, PR F: janela do overlay com L3 + R3, tela Início e "Restaurar agora") e #83 (PR E: tela Controle para gravar os combos e testar o tempo de segurar), #82 (ESTADO) e #81 (notas da `preview.6`). Antes, #80 (README e guia atualizados com o combo, revisão do analisador) e #79 (resultados do teste do D2c). Antes, #78 (ADR 0017, D2c: o combo fecha jogos de administrador pela tarefa agendada; testado no PC com o Mario Recomp elevado, com o Playnite com e sem administrador). Antes, #77 (ADR 0017, D2b: permitir e remover pela tela Geral, com cópia em Program Files e tarefa agendada; testado no PC: a tarefa roda sem aviso do Windows). Antes, #76 (ADR 0017, D2a: modo `elevated-close` no auxiliar; testado à mão no PC com o MKW Recomp elevado: fechou), #75 (ADR 0017) e #74 (fechar o jogo pelo controle no Windows, desligado de fábrica; testado no PC com um jogo comum: fecha e o Playnite volta). Antes, #73 regras do "fechar o jogo", #72 regra A/B do overlay, #71 leitor XInput, #70 detector de combo e seção `controller`, #69 ADRs 0015 e 0016.
-**Versão de testes atual:** `v0.1.0-preview.7` (overlay com Perfis, Ajustes, Atalhos e Restaurar agora; telas Controle e Atalhos), publicada em 2026-11-28 pelo workflow `preview-release.yml`. Testada no PC do autor em 2026-11-29: overlay, troca de perfil, ajustes, troca de HDR no meio da transmissão (0,5 a 0,9 s por troca), atalhos, telas Controle e Atalhos e a volta no fim da sessão funcionaram. Problema achado: com o overlay aberto o jogo continua recebendo o controle (risco R8), mesmo quando o overlay pega o foco (o Super Mario Odyssey Recomp lê o controle em segundo plano); em 2 de 6 aberturas o Windows nem deu o foco. O Windows mostra o aviso do SmartScreen porque não há assinatura de código.
+**Versão de testes atual:** `v0.1.0-preview.8` (foco do overlay mais firme, pausa opcional do jogo, inclusive de administrador, e LT/RT nos combos), publicada em 2026-11-29 pelo workflow `preview-release.yml`; **ainda sem teste no PC** (roteiros "PR I1", "PR I2" e "PR I3 do ADR 0019"). Antes dela, a `v0.1.0-preview.7` (overlay com Perfis, Ajustes, Atalhos e Restaurar agora; telas Controle e Atalhos), publicada em 2026-11-28. A `preview.7` foi testada no PC do autor em 2026-11-29: overlay, troca de perfil, ajustes, troca de HDR no meio da transmissão (0,5 a 0,9 s por troca), atalhos, telas Controle e Atalhos e a volta no fim da sessão funcionaram. Problema achado: com o overlay aberto o jogo continua recebendo o controle (risco R8), mesmo quando o overlay pega o foco (o Super Mario Odyssey Recomp lê o controle em segundo plano); em 2 de 6 aberturas o Windows nem deu o foco. O Windows mostra o aviso do SmartScreen porque não há assinatura de código.
 
 ## Próximos PRs
 
@@ -61,6 +61,8 @@ Lista viva em `docs/testes-manuais.md`, "Ainda pendente":
   Playnite. Sem causa confirmada; ver o `app.log` se repetir.
 
 ## Backlog (sem PR marcado)
+
+- **Dependências travadas de propósito** (`.github/dependabot.yml`): `Microsoft.Windows.CsWin32` em 0.3.106 (a 0.3.371 muda as assinaturas geradas, com handles `void*` e parâmetros `Span`, e quebra a compilação em cerca de 10 pontos; migrar à mão em PR próprio) e `xunit.v3` em 3.x (a 4.x só roda pelo executor Microsoft.Testing.Platform do SDK do .NET 10 e exige refazer os passos de teste e cobertura do CI). As ações `github/codeql-action/*` andam juntas num grupo, porque `init`, `autobuild` e `analyze` precisam da mesma versão.
 
 - Instalador (PR próprio, ainda não existe): tarefa agendada para o auxiliar iniciar o SunshineHelper quando ele não
   estiver aberto (ADR 0002 e 0003; hoje o auxiliar desiste em 2 s e a transmissão começa sem perfil, então o app
