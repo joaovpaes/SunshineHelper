@@ -68,6 +68,10 @@ Lista viva em `docs/testes-manuais.md`, "Ainda pendente":
   teste no PC (precisa de uma `preview.8`). O foco firme (#104) também ainda não foi testado.
 - Faixa de barra de tarefas: depois de fechar o God of War com Alt + Tab pelo teclado do PC, a barra ficou visível sobre o
   Playnite. Sem causa confirmada; ver o `app.log` se repetir.
+  **Pista do `preview.12` (2026-11-29):** a linha `launcher layout:` mostrou que `Process.MainWindowHandle` do Playnite aponta
+  para uma janela **minimizada** (`-32000,-32000 160x28`) em todos os casos, com e sem troca de resolução. Ou seja, o app
+  trazia "para a frente" uma janela minimizada, que não mostra nada. Correção em teste: escolher a janela visível e não
+  minimizada do processo (e restaurar se só houver a minimizada); o log agora lista todas as janelas do processo.
   **Repetiu em 2026-11-29 17:50 com o Resonance (Game Pass):** o autor mudou a resolução pelo overlay (2560x1440 para
   3840x2160, 17:50:14), o overlay fechou com "Windows did not give the focus back to the window that had it" (17:50:17),
   o combo fechou o jogo e o app trouxe o Playnite para a frente (17:50:42); a barra continuava visível às 17:50:59.
