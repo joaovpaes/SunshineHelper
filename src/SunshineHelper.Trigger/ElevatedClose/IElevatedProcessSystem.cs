@@ -68,8 +68,8 @@ internal interface ITargetProcess : IDisposable
     bool Kill();
 
     /// <summary>Freezes every thread of this process; false when Windows refused.</summary>
-    bool Suspend();
+    bool Freeze();
 
     /// <summary>Unfreezes this process; false when Windows refused.</summary>
-    bool Resume();
+    bool Unfreeze();
 }

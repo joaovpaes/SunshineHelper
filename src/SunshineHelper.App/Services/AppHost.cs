@@ -233,7 +233,8 @@ internal sealed class AppHost : IAsyncDisposable
             settings,
             status,
             TimeProvider.System,
-            diagnosticLog);
+            diagnosticLog,
+            new WindowsElevatedGameCloser());
         await pause.ResumeAsync("found paused when the app started", cancellationToken).ConfigureAwait(false);
 
         // Only for the Devices screen; a missing or broken devices.json just starts a new list.

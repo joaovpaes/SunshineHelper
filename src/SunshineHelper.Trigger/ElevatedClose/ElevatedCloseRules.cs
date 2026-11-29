@@ -81,8 +81,8 @@ internal static class ElevatedCloseRules
         bool acted = request.Operation switch
         {
             ElevatedCloseOperation.Kill => target.Kill(),
-            ElevatedCloseOperation.Suspend => target.Suspend(),
-            ElevatedCloseOperation.Resume => target.Resume(),
+            ElevatedCloseOperation.Suspend => target.Freeze(),
+            ElevatedCloseOperation.Resume => target.Unfreeze(),
             _ => target.RequestClose(),
         };
         return acted ? ElevatedCloseExitCode.Done : ElevatedCloseExitCode.ActionFailed;

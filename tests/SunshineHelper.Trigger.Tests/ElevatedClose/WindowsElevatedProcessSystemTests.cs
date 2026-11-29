@@ -136,10 +136,10 @@ public sealed class WindowsElevatedProcessSystemTests : IDisposable
         opened.ShouldNotBeNull();
         using ITargetProcess target = opened;
 
-        target.Suspend().ShouldBeTrue();
+        target.Freeze().ShouldBeTrue();
         ThreadsSuspended(ping).ShouldBeTrue();
 
-        target.Resume().ShouldBeTrue();
+        target.Unfreeze().ShouldBeTrue();
         ThreadsSuspended(ping).ShouldBeFalse();
         ping.HasExited.ShouldBeFalse();
     }

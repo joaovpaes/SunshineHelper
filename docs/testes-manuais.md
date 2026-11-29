@@ -694,8 +694,7 @@ aberto"** (vem desmarcada). Depois de cada item, veja a tela **Log** (linhas `pa
 - [ ] **Launcher na frente:** com o Playnite em tela cheia na frente e um jogo aberto por ele, o overlay pausa o **jogo**,
       nunca o Playnite.
 - [ ] **Nada a pausar:** sem jogo (só o Playnite), o overlay abre normal e o log diz `not paused: … is the launcher…`.
-- [ ] **Jogo de administrador:** com o Super Mario Odyssey Recomp, o overlay abre normal sem pausar e o log diz
-      `runs as administrator; pausing it is not available yet` (vem no PR I2).
+- [ ] **Jogo de administrador (PR I2):** veja o roteiro "PR I2 do ADR 0019".
 - [ ] **Fim da transmissão:** com o jogo pausado e o overlay aberto, encerre a transmissão no celular: o overlay fecha e o
       jogo volta.
 - [ ] **Fechar o jogo:** com o jogo pausado, segure Select + Y: o jogo volta e o pedido de fechar funciona.
@@ -705,6 +704,24 @@ aberto"** (vem desmarcada). Depois de cada item, veja a tela **Log** (linhas `pa
 - [ ] **Limite de 10 minutos:** deixe o overlay aberto com o jogo pausado por 10 minutos: o jogo volta sozinho e o overlay
       mostra "O jogo voltou: estava pausado havia 10 minutos."
 - [ ] **Desmarcado:** com a opção desmarcada, nada é pausado (comportamento de antes).
+
+## PR I2 do ADR 0019 — pausar jogos de administrador
+
+Precisa da permissão da tela Geral ("Permitir fechar jogos de administrador"). Se ela já estava dada, a tela mostra
+**Atualizar**: clique (o Windows pede confirmação uma vez). Com "Pausar o jogo…" marcada na tela Controle, numa transmissão
+com o Super Mario Odyssey Recomp aberto **pelo Sunshine/Playnite**:
+
+- [ ] **Pausa:** abra o overlay: o jogo para e os botões não chegam a ele. No log: `paused 'SuperOdysseyRecomp' while the
+      overlay is open`. O topo do overlay diz "· jogo pausado".
+- [ ] **Volta:** feche com **B**: o jogo volta. No log: `resumed 'SuperOdysseyRecomp' (overlay closed)`. Anote quanto tempo
+      leva para voltar (a tarefa agendada leva um instante).
+- [ ] **Queda:** com o jogo pausado, encerre o app pelo Gerenciador de Tarefas e abra de novo: o jogo volta.
+- [ ] **Sem a permissão:** clique em Remover na tela Geral e abra o overlay: o jogo **não** pausa e o log diz
+      `use 'Allow closing administrator games' to pause it too`.
+- [ ] **Permissão antiga:** (se der para testar) com a permissão de uma versão anterior, sem clicar em Atualizar, o log diz
+      `use 'Update'` e o jogo não pausa.
+- [ ] **Jogo aberto fora do Sunshine:** o jogo não pausa; o log diz `did not act on … not started by Sunshine`.
+- [ ] **Fechar o jogo** continua funcionando depois de atualizar a permissão.
 
 ## Automatizar isto (pendência, sem PR ainda)
 

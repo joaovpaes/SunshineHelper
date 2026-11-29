@@ -131,7 +131,7 @@ demorar alguns segundos para voltar.
   troca, o overlay funciona assim mesmo, mas o jogo também pode receber os botões; o log diz quando isso acontece.
 - **Pausar o jogo:** alguns jogos continuam lendo o controle mesmo com o overlay na frente. Na tela **Controle**, marque
   "Pausar o jogo enquanto o overlay está aberto" (vem desmarcada): o jogo congela (imagem e som) até o overlay fechar. Jogos
-  online podem cair e alguns jogos com anticheat não deixam; jogos abertos como administrador ainda não pausam. O jogo
+  online podem cair e alguns jogos com anticheat não deixam; jogos abertos como administrador pausam com a permissão da tela Geral ("Permitir fechar jogos de administrador"; se ela já estava dada, clique em **Atualizar**). O jogo
   sempre volta ao fechar o overlay, ao sair do app, ao abrir o app depois de uma queda ou depois de 10 minutos.
 - **Mudar ou desligar:** na tela **Controle** você grava outro combo, muda o tempo, desliga o overlay ou desliga a troca
   de foco. O combo do overlay não pode ser igual ao de fechar o jogo.

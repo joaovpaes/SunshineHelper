@@ -69,13 +69,13 @@ internal sealed class FakeTarget(ProcessNode node) : ITargetProcess
         return ActionSucceeds;
     }
 
-    public bool Suspend()
+    public bool Freeze()
     {
         Actions.Add("suspend");
         return ActionSucceeds;
     }
 
-    public bool Resume()
+    public bool Unfreeze()
     {
         Actions.Add("resume");
         return ActionSucceeds;

@@ -120,9 +120,9 @@ internal sealed partial class WindowsElevatedProcessSystem : IElevatedProcessSys
             && NativeMethods.WaitForSingleObject(_handle, KillWaitMs) == WaitObject0;
 
         // NTSTATUS: zero or positive is success.
-        public bool Suspend() => NativeMethods.NtSuspendProcess(_handle) >= 0;
+        public bool Freeze() => NativeMethods.NtSuspendProcess(_handle) >= 0;
 
-        public bool Resume() => NativeMethods.NtResumeProcess(_handle) >= 0;
+        public bool Unfreeze() => NativeMethods.NtResumeProcess(_handle) >= 0;
 
         public void Dispose()
         {
