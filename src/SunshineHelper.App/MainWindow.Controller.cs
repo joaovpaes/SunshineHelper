@@ -100,6 +100,12 @@ public partial class MainWindow
     /// pauses the game while open (docs/adr/0019-pausar-o-jogo-e-combos-menos-intrusivos.md).</summary>
     private void AddOverlayOptions()
     {
+        // ADR 0019, section 5: the app only listens to the controller, so the combo's buttons also
+        // reach the game and the launcher the moment they are pressed.
+        var comboTip = new TextBlock { Margin = new Thickness(0, 12, 0, 0), Style = (Style)FindResource("Text.Dim"), TextWrapping = TextWrapping.Wrap };
+        comboTip.SetResourceReference(TextBlock.TextProperty, "Controller.ComboTip");
+        ControllerHost.Children.Insert(ControllerHost.Children.IndexOf(ControllerMessage), comboTip);
+
         _overlayEnableBox.Margin = new Thickness(0, 16, 0, 0);
         _overlayEnableBox.SetResourceReference(ContentControl.ContentProperty, "Controller.Overlay.Enable");
         _overlayEnableBox.Checked += OnOverlayOptionsChanged;

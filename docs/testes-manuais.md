@@ -723,6 +723,18 @@ com o Super Mario Odyssey Recomp aberto **pelo Sunshine/Playnite**:
 - [ ] **Jogo aberto fora do Sunshine:** o jogo não pausa; o log diz `did not act on … not started by Sunshine`.
 - [ ] **Fechar o jogo** continua funcionando depois de atualizar a permissão.
 
+## PR I3 do ADR 0019 — LT e RT no combo
+
+Na tela **Controle**, com o controle ligado (não precisa de transmissão para gravar; precisa para testar o overlay):
+
+- [ ] **Gravar com gatilhos:** em "Abrir o overlay", clique em Gravar e segure **LT + RT + Select**: aparece "Salvo: Select +
+      LT + RT". Os gatilhos só contam apertados **além da metade**.
+- [ ] **Dica:** a tela mostra a dica de que os botões do combo também chegam ao jogo e ao launcher.
+- [ ] **Escolher o combo de fábrica novo:** numa transmissão com o Playnite na frente, experimente segurar cada candidato e
+      anote qual **não** faz nada no Playnite nem nos menus do jogo: **LT + RT + Select**, **LT + RT**, e algum outro que você
+      queira. O escolhido vira o combo de fábrica num PR pequeno.
+- [ ] **Fechar o jogo** também aceita gatilhos (por exemplo LT + RT + Y), e os dois combos continuam não podendo ser iguais.
+
 ## Automatizar isto (pendência, sem PR ainda)
 
 Pedido do autor: transformar estes itens em testes automáticos de verdade, em

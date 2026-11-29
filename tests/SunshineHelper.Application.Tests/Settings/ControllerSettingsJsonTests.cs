@@ -87,4 +87,14 @@ public class ControllerSettingsJsonTests
         var back = SettingsSerializer.Deserialize(SettingsSerializer.ParseRaw(SettingsSerializer.Serialize(on)));
         back.Controller.Overlay.PauseGame.ShouldBeTrue();
     }
+
+    [Fact]
+    public void Combo_com_gatilhos_e_lido_e_valido()
+    {
+        var settings = SettingsSerializer.Deserialize(SettingsSerializer.ParseRaw(
+            """{ "schemaVersion": 1, "controller": { "overlay": { "combo": { "buttons": ["leftTrigger", "rightTrigger", "back"], "holdMs": 3000 } } } }"""));
+
+        settings.Controller.Overlay.Combo.ToMask().ShouldBe(GamepadButtons.LeftTrigger | GamepadButtons.RightTrigger | GamepadButtons.Back);
+        SettingsValidator.Validate(settings).IsValid.ShouldBeTrue();
+    }
 }

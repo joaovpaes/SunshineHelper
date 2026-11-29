@@ -214,6 +214,8 @@
     <sys:String x:Key="Button.Y">Y</sys:String>
     <sys:String x:Key="Button.LeftShoulder">LB</sys:String>
     <sys:String x:Key="Button.RightShoulder">RB</sys:String>
+    <sys:String x:Key="Button.LeftTrigger">LT</sys:String>
+    <sys:String x:Key="Button.RightTrigger">RT</sys:String>
     <sys:String x:Key="Button.LeftThumb">L3</sys:String>
     <sys:String x:Key="Button.RightThumb">R3</sys:String>
     <sys:String x:Key="Button.DPadUp">D-pad up</sys:String>
@@ -294,6 +296,7 @@
     <sys:String x:Key="Overlay.Applied">Done: the new values are in effect.</sys:String>
     <sys:String x:Key="Overlay.AppliedWithWarnings">Applied, with warnings: {0}</sys:String>
     <sys:String x:Key="Overlay.ChangeFailed">Could not change: {0}</sys:String>
+    <sys:String x:Key="Controller.ComboTip">Tip: the combo's buttons also reach the game and the launcher the moment you press them (in Playnite, for example, R3 opens the filters). Prefer buttons they do not use: LT and RT rarely do anything in menus, as in LT + RT + Select.</sys:String>
     <sys:String x:Key="Controller.Overlay.Enable">Open the overlay by holding this combo during a stream</sys:String>
     <sys:String x:Key="Controller.Overlay.TakeFocus">Take the focus from the game when the overlay opens, and give it back when it closes</sys:String>
     <sys:String x:Key="Controller.Overlay.TakeFocus.Hint">If Windows refuses to switch the focus, the overlay works anyway, but the game may also receive the buttons. Turn this off to keep the game in front.</sys:String>
