@@ -72,6 +72,13 @@ Lista viva em `docs/testes-manuais.md`, "Ainda pendente":
   para uma janela **minimizada** (`-32000,-32000 160x28`) em todos os casos, com e sem troca de resolução. Ou seja, o app
   trazia "para a frente" uma janela minimizada, que não mostra nada. Correção em teste: escolher a janela visível e não
   minimizada do processo (e restaurar se só houver a minimizada); o log agora lista todas as janelas do processo.
+  **`preview.13` testada (2026-11-29):** a barra continuou. Agora o app pega a janela certa, e ela aparece como
+  `-8,-8 2576x1440` com o monitor `0,0 2560x1440` ("covers monitor: no"): tamanho de tela cheia, mas deslocada como uma
+  janela maximizada, então a borda de baixo não chega ao fim da tela e o Windows não a trata como tela cheia. Só acontece
+  quando a resolução muda com o jogo na frente; trocando com o Playnite na frente, ele se ajusta sozinho. Sem a ferramenta
+  externa à mão, o autor pediu a terceira correção: ao voltar ao launcher, se a janela for pelo menos do tamanho do
+  monitor mas não o cobrir, o app a encaixa no monitor (`SetWindowPos`), medindo em pixels reais. Janela menor que o
+  monitor (maximizada comum, que para na barra) fica como está.
   **Repetiu em 2026-11-29 17:50 com o Resonance (Game Pass):** o autor mudou a resolução pelo overlay (2560x1440 para
   3840x2160, 17:50:14), o overlay fechou com "Windows did not give the focus back to the window that had it" (17:50:17),
   o combo fechou o jogo e o app trouxe o Playnite para a frente (17:50:42); a barra continuava visível às 17:50:59.

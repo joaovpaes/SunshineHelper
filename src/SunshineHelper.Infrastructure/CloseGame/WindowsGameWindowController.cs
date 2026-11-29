@@ -306,12 +306,37 @@ public sealed class WindowsGameWindowController : IGameWindowController
                 window = live.MainWindowHandle;
             }
 
-            string windows = WindowLayout.DescribeProcessWindows(live.Id);
-            return string.Concat(window == 0 ? "no window on the screen" : WindowLayout.Describe(window), "; windows of the process: ", windows);
+            int processId = live.Id;
+            return WindowLayout.InPhysicalPixels(() =>
+            {
+                string windows = WindowLayout.DescribeProcessWindows(processId);
+                return string.Concat(window == 0 ? "no window on the screen" : WindowLayout.Describe(window), "; windows of the process: ", windows);
+            });
         }
         catch (Exception ex) when (ex is InvalidOperationException or Win32Exception)
         {
             return null;
+        }
+    }
+
+    public LauncherFit FitToMonitor(ProcessIdentity process)
+    {
+        ArgumentNullException.ThrowIfNull(process);
+
+        using Process? live = WindowsProcessController.FindLive(process);
+        if (live is null)
+        {
+            return LauncherFit.NoWindow;
+        }
+
+        try
+        {
+            int processId = live.Id;
+            return WindowLayout.InPhysicalPixels(() => WindowLayout.FitToMonitor(WindowLayout.PickShownWindow(processId)));
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or Win32Exception)
+        {
+            return LauncherFit.Failed;
         }
     }
 }

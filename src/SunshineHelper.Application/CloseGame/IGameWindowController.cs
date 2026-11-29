@@ -104,4 +104,12 @@ public interface IGameWindowController
     /// launcher after the resolution changed during a stream. Null when the window cannot be
     /// read. Changes nothing.</summary>
     string? DescribeWindowLayout(ProcessIdentity process);
+
+    /// <summary>Makes the window of a full-screen <paramref name="process"/> cover its monitor
+    /// exactly when it is full-screen sized but shifted. After the resolution changes while the
+    /// launcher is in the background, Windows can leave its window as a maximized one (starting
+    /// at -8,-8, so its bottom edge falls short of the screen); Windows then does not treat it as
+    /// full screen and the taskbar stays over it. A window smaller than its monitor (a normal
+    /// maximized window that stops at the taskbar) is left alone.</summary>
+    LauncherFit FitToMonitor(ProcessIdentity process);
 }
