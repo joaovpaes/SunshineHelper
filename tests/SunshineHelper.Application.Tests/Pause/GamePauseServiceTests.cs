@@ -37,7 +37,7 @@ public sealed class GamePauseServiceTests : IDisposable
         _pauser.Log = _order;
         _session.Content = SessionSnapshotSerializer.Serialize(
             SessionSnapshot.Create("sessao-1", BootIdentity.Unknown, _sessionStart, [], "tv-4k", "Sala").WithState(SessionState.Applied));
-        _service = new GamePauseService(_env, _pauser, _paused, _settings, new SessionStatusReader(_session), _time, _log);
+        _service = new GamePauseService(_env, _pauser, _paused, _settings, new SessionStatusReader(_session), _time, _log, _env);
 
         _playnite = _env.Start(100, "Playnite.FullscreenApp", _sessionStart.AddSeconds(2));
         _game = _env.Start(200, "SuperOdysseyRecomp", _sessionStart.AddMinutes(1));
@@ -162,14 +162,118 @@ public sealed class GamePauseServiceTests : IDisposable
     }
 
     [Fact]
-    public async Task Jogo_de_administrador_ainda_nao_congela()
+    public async Task Jogo_de_administrador_sem_a_tarefa_no_app_nao_congela()
+    {
+        using var service = new GamePauseService(_env, _pauser, _paused, _settings, new SessionStatusReader(_session), _time, _log);
+        _env.FocusElevated(_game);
+
+        (await service.PauseAsync(_env.Foreground, Token)).ShouldBe(PauseResult.Elevated);
+
+        _pauser.Calls.ShouldBeEmpty();
+        _paused.Content.ShouldBeNull();
+    }
+
+    [Fact]
+    public async Task Jogo_de_administrador_sem_a_permissao_nao_congela()
     {
         _env.FocusElevated(_game);
 
         (await PauseAsync()).ShouldBe(PauseResult.Elevated);
 
+        _env.Calls.ShouldContain("task:suspend:200");
         _pauser.Calls.ShouldBeEmpty();
         _paused.Content.ShouldBeNull();
+        _log.Contains(DiagnosticLevel.Info, "Allow closing administrator games").ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task Jogo_de_administrador_congela_e_solta_pela_tarefa()
+    {
+        _env.AllowTask();
+        _env.FocusElevated(_game);
+
+        (await PauseAsync()).ShouldBe(PauseResult.Paused);
+        PausedGameSerializer.TryDeserialize(_paused.Content!)!.Elevated.ShouldBeTrue();
+        _service.IsPaused.ShouldBeTrue();
+
+        (await ResumeAsync()).ShouldBe(ResumeResult.Resumed);
+
+        _env.Calls.ShouldContain("task:suspend:200");
+        _env.Calls.ShouldContain("task:resume:200");
+        _pauser.Calls.ShouldBeEmpty();
+        _paused.Content.ShouldBeNull();
+    }
+
+    [Fact]
+    public async Task Tarefa_de_versao_antiga_pede_para_atualizar()
+    {
+        _env.AllowTask(exitCode: 10);
+        _env.FocusElevated(_game);
+
+        (await PauseAsync()).ShouldBe(PauseResult.Elevated);
+
+        _paused.Content.ShouldBeNull();
+        _log.Contains(DiagnosticLevel.Info, "'Update'").ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task Tarefa_que_recusa_o_jogo_nao_congela()
+    {
+        _env.AllowTask(exitCode: 17);
+        _env.FocusElevated(_game);
+
+        (await PauseAsync()).ShouldBe(PauseResult.Failed);
+
+        _paused.Content.ShouldBeNull();
+        _log.Contains(DiagnosticLevel.Warning, "did not act on").ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task Tarefa_sem_resposta_conta_como_feito_e_guarda_o_registro()
+    {
+        _env.TaskStatus = ElevatedCloseStatus.Unknown;
+        _env.FocusElevated(_game);
+
+        (await PauseAsync()).ShouldBe(PauseResult.Paused);
+
+        _paused.Content.ShouldNotBeNull();
+    }
+
+    [Fact]
+    public async Task Tarefa_que_nao_inicia_nao_congela()
+    {
+        _env.TaskStatus = ElevatedCloseStatus.Failed;
+        _env.FocusElevated(_game);
+
+        (await PauseAsync()).ShouldBe(PauseResult.Failed);
+
+        _paused.Content.ShouldBeNull();
+    }
+
+    [Fact]
+    public async Task Jogo_de_administrador_que_sumiu_ao_soltar_apaga_o_registro()
+    {
+        _env.AllowTask();
+        _env.FocusElevated(_game);
+        await PauseAsync();
+
+        _env.AllowTask(exitCode: 11);
+        (await ResumeAsync()).ShouldBe(ResumeResult.Gone);
+
+        _paused.Content.ShouldBeNull();
+    }
+
+    [Fact]
+    public async Task Permissao_removida_com_o_jogo_congelado_guarda_o_registro()
+    {
+        _env.AllowTask();
+        _env.FocusElevated(_game);
+        await PauseAsync();
+
+        _env.TaskStatus = ElevatedCloseStatus.NotAllowed;
+        (await ResumeAsync()).ShouldBe(ResumeResult.Failed);
+
+        _paused.Content.ShouldNotBeNull();
     }
 
     [Fact]

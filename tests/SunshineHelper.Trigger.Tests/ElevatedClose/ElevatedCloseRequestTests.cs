@@ -8,6 +8,8 @@ public sealed class ElevatedCloseRequestTests
 {
     private static readonly string[] _closeArgs = ["elevated-close", "close", "1234", "133000000000000000"];
     private static readonly string[] _killArgs = ["elevated-close", "kill", "8", "1"];
+    private static readonly string[] _suspendArgs = ["elevated-close", "suspend", "8", "1"];
+    private static readonly string[] _resumeArgs = ["elevated-close", "resume", "8", "1"];
     private static readonly string[] _badNumberArgs = ["elevated-close", "kill", "abc", "1"];
 
     [Fact]
@@ -27,6 +29,16 @@ public sealed class ElevatedCloseRequestTests
     }
 
     [Fact]
+    public void Le_pedidos_de_congelar_e_soltar()
+    {
+        ElevatedCloseRequest.TryParse(_suspendArgs, out var suspend).ShouldBeTrue();
+        suspend.ShouldBe(new ElevatedCloseRequest(ElevatedCloseOperation.Suspend, 8, 1));
+
+        ElevatedCloseRequest.TryParse(_resumeArgs, out var resume).ShouldBeTrue();
+        resume.ShouldBe(new ElevatedCloseRequest(ElevatedCloseOperation.Resume, 8, 1));
+    }
+
+    [Fact]
     public void Recusa_sem_argumentos()
     {
         ElevatedCloseRequest.TryParse([], out var request).ShouldBeFalse();
@@ -42,6 +54,8 @@ public sealed class ElevatedCloseRequestTests
     [InlineData("Elevated-Close|close|1234|5")]
     [InlineData("elevated-close|Close|1234|5")]
     [InlineData("elevated-close|terminate|1234|5")]
+    [InlineData("elevated-close|Suspend|1234|5")]
+    [InlineData("elevated-close|pause|1234|5")]
     [InlineData("elevated-close|close|0|5")]
     [InlineData("elevated-close|close|-12|5")]
     [InlineData("elevated-close|close|+12|5")]

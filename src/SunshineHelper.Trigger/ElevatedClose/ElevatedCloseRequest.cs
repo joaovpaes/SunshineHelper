@@ -11,6 +11,13 @@ internal enum ElevatedCloseOperation
 
     /// <summary>End this one process (never its children).</summary>
     Kill,
+
+    /// <summary>Freeze every thread of this one process while the overlay is open
+    /// (docs/adr/0019-pausar-o-jogo-e-combos-menos-intrusivos.md).</summary>
+    Suspend,
+
+    /// <summary>Unfreeze this one process.</summary>
+    Resume,
 }
 
 /// <summary>
@@ -19,7 +26,7 @@ internal enum ElevatedCloseOperation
 /// (docs/adr/0017-fechar-jogo-de-administrador.md, "Riscos aceitos"), so parsing is strict: exactly
 /// the verb, an operation and two positive whole numbers written with digits only.
 /// </summary>
-/// <param name="Operation">Close or kill.</param>
+/// <param name="Operation">Close, kill, suspend or resume.</param>
 /// <param name="ProcessId">The target's process id.</param>
 /// <param name="StartTime">The target's creation time as a Windows FILETIME (UTC, 100 ns units since
 /// 1601), exactly as <c>GetProcessTimes</c> reports it.</param>
@@ -29,7 +36,7 @@ internal sealed record ElevatedCloseRequest(ElevatedCloseOperation Operation, in
     /// the task cannot reach any other mode of the auxiliary.</summary>
     public const string Verb = "elevated-close";
 
-    /// <summary>Reads <c>elevated-close close|kill &lt;pid&gt; &lt;start time&gt;</c>; anything else,
+    /// <summary>Reads <c>elevated-close close|kill|suspend|resume &lt;pid&gt; &lt;start time&gt;</c>; anything else,
     /// even one argument more or a sign or space in a number, fails.</summary>
     public static bool TryParse(IReadOnlyList<string> args, [NotNullWhen(true)] out ElevatedCloseRequest? request)
     {
@@ -40,17 +47,22 @@ internal sealed record ElevatedCloseRequest(ElevatedCloseOperation Operation, in
         }
 
         ElevatedCloseOperation operation;
-        if (string.Equals(args[1], "close", StringComparison.Ordinal))
+        switch (args[1])
         {
-            operation = ElevatedCloseOperation.Close;
-        }
-        else if (string.Equals(args[1], "kill", StringComparison.Ordinal))
-        {
-            operation = ElevatedCloseOperation.Kill;
-        }
-        else
-        {
-            return false;
+            case "close":
+                operation = ElevatedCloseOperation.Close;
+                break;
+            case "kill":
+                operation = ElevatedCloseOperation.Kill;
+                break;
+            case "suspend":
+                operation = ElevatedCloseOperation.Suspend;
+                break;
+            case "resume":
+                operation = ElevatedCloseOperation.Resume;
+                break;
+            default:
+                return false;
         }
 
         // NumberStyles.None: digits only, no sign, no spaces, no thousands separator.

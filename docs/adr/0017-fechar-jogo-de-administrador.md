@@ -38,6 +38,8 @@ O `SunshineHelper.Trigger.exe` passa a ter um terceiro modo, além de `start` e 
 
 - `close`: pedir para fechar as janelas dele (`WM_CLOSE`, o mesmo que clicar no X);
 - `kill`: encerrar **só esse processo** (sem a árvore; o app pede um por um, como já faz com a lista de protegidos).
+- (desde o ADR 0019) `suspend` e `resume`: congelar e soltar **esse processo** enquanto o overlay está aberto, com as
+  mesmas conferências da seção 3.
 
 O usuário continua vendo um programa só (o SunshineHelper), com os mesmos dois arquivos de hoje. O app em si continua
 **sem administrador** (ADRs 0008 e 0012 seguem valendo). O modo `elevated-close` não fala com o pipe, não lê

@@ -2,6 +2,7 @@ using System.Threading;
 using SunshineHelper.Application.Channel;
 using SunshineHelper.Application.CloseGame;
 using SunshineHelper.Application.Diagnostics;
+using SunshineHelper.Application.Launcher;
 using SunshineHelper.Application.Session;
 using SunshineHelper.Domain.Settings;
 
@@ -32,7 +33,8 @@ public enum PauseResult
     /// <summary>The launcher is in front and started more than one program with a window.</summary>
     AmbiguousTarget,
 
-    /// <summary>The game runs as administrator and the app cannot freeze it on its own.</summary>
+    /// <summary>The game runs as administrator and the permission on the General screen is not
+    /// there (or is from a version that cannot pause yet).</summary>
     Elevated,
 
     /// <summary><c>paused.json</c> could not be written, so nothing was frozen.</summary>
@@ -95,6 +97,7 @@ public sealed class GamePauseService : IDisposable
     private readonly SessionStatusReader _session;
     private readonly TimeProvider _time;
     private readonly IDiagnosticLog _log;
+    private readonly IElevatedGameCloser? _elevated;
     private readonly SemaphoreSlim _gate = new(1, 1);
     private volatile bool _isPaused;
 
@@ -105,7 +108,8 @@ public sealed class GamePauseService : IDisposable
         ICurrentSettingsProvider settings,
         SessionStatusReader session,
         TimeProvider? timeProvider = null,
-        IDiagnosticLog? log = null)
+        IDiagnosticLog? log = null,
+        IElevatedGameCloser? elevated = null)
     {
         ArgumentNullException.ThrowIfNull(windows);
         ArgumentNullException.ThrowIfNull(pauser);
@@ -120,6 +124,7 @@ public sealed class GamePauseService : IDisposable
         _session = session;
         _time = timeProvider ?? TimeProvider.System;
         _log = log ?? NullDiagnosticLog.Instance;
+        _elevated = elevated;
     }
 
     /// <summary>True while a game frozen by this app is frozen (for the overlay's status line).</summary>
@@ -159,9 +164,9 @@ public sealed class GamePauseService : IDisposable
                 return refused;
             }
 
-            if (game.Elevated)
+            if (game.Elevated && _elevated is null)
             {
-                _log.Write(DiagnosticLevel.Info, Area, "'" + game.Process.Name + "' runs as administrator; pausing it is not available yet, the overlay works without the pause");
+                _log.Write(DiagnosticLevel.Info, Area, "'" + game.Process.Name + "' runs as administrator and cannot be paused here; the overlay works without the pause");
                 return PauseResult.Elevated;
             }
 
@@ -274,7 +279,21 @@ public sealed class GamePauseService : IDisposable
             return PauseResult.NotSaved;
         }
 
-        ProcessPauseResult result = _pauser.Freeze(game.Process);
+        ProcessPauseResult result;
+        if (game.Elevated)
+        {
+            (result, bool allowed) = await RunTaskAsync(ElevatedCloseOperation.Suspend, game.Process, cancellationToken).ConfigureAwait(false);
+            if (!allowed)
+            {
+                await ForgetAsync(cancellationToken).ConfigureAwait(false);
+                return PauseResult.Elevated;
+            }
+        }
+        else
+        {
+            result = _pauser.Freeze(game.Process);
+        }
+
         if (result == ProcessPauseResult.Done)
         {
             _isPaused = true;
@@ -306,7 +325,9 @@ public sealed class GamePauseService : IDisposable
             return ResumeResult.NothingPaused;
         }
 
-        ProcessPauseResult result = _pauser.Unfreeze(paused.ToIdentity());
+        ProcessPauseResult result = paused.Elevated
+            ? (await RunTaskAsync(ElevatedCloseOperation.Resume, paused.ToIdentity(), cancellationToken).ConfigureAwait(false)).Result
+            : _pauser.Unfreeze(paused.ToIdentity());
         switch (result)
         {
             case ProcessPauseResult.Done:
@@ -322,6 +343,53 @@ public sealed class GamePauseService : IDisposable
             default:
                 _log.Write(DiagnosticLevel.Warning, Area, "could not resume '" + paused.Name + "' (" + why + "); the app tries again when the overlay opens and when the app starts");
                 return ResumeResult.Failed;
+        }
+    }
+
+    /// <summary>
+    /// Freezes or unfreezes a game that runs as administrator through the scheduled task the user
+    /// allowed on the General screen (docs/adr/0017-fechar-jogo-de-administrador.md); the auxiliary
+    /// checks its own rules again before acting. <c>Allowed</c> is false when the permission is not
+    /// there or is from a version that does not know the operation yet.
+    /// </summary>
+    /// <remarks>An answer that was not read in time counts as done: unfreezing a process that is not
+    /// frozen changes nothing, so keeping the record (after a freeze) or dropping it (after an
+    /// unfreeze) is the side that never leaves a game frozen by mistake for long.</remarks>
+    private async Task<(ProcessPauseResult Result, bool Allowed)> RunTaskAsync(
+        ElevatedCloseOperation operation, ProcessIdentity process, CancellationToken cancellationToken)
+    {
+        if (_elevated is null)
+        {
+            return (ProcessPauseResult.Denied, false);
+        }
+
+        ElevatedCloseAttempt attempt = await _elevated.RunAsync(operation, process, cancellationToken).ConfigureAwait(false);
+        switch (attempt.Status)
+        {
+            case ElevatedCloseStatus.NotAllowed:
+                _log.Write(DiagnosticLevel.Info, Area, "'" + process.Name + "' runs as administrator; on the General screen, use 'Allow closing administrator games' to pause it too");
+                return (ProcessPauseResult.Denied, false);
+            case ElevatedCloseStatus.Unknown:
+                _log.Write(DiagnosticLevel.Warning, Area, "the scheduled task did not answer in time for '" + process.Name + "'; counting it as done");
+                return (ProcessPauseResult.Done, true);
+            case ElevatedCloseStatus.Failed:
+                _log.Write(DiagnosticLevel.Warning, Area, "the Task Scheduler did not start the task for '" + process.Name + "'");
+                return (ProcessPauseResult.Failed, true);
+        }
+
+        int code = attempt.ExitCode ?? -1;
+        switch ((ElevatedCloseReason)code)
+        {
+            case ElevatedCloseReason.Done:
+                return (ProcessPauseResult.Done, true);
+            case ElevatedCloseReason.NotFound:
+                return (ProcessPauseResult.Gone, true);
+            case ElevatedCloseReason.BadArguments:
+                _log.Write(DiagnosticLevel.Info, Area, "the administrator permission is from an older version that cannot pause; on the General screen, use 'Update'");
+                return (ProcessPauseResult.Denied, false);
+            default:
+                _log.Write(DiagnosticLevel.Warning, Area, "the scheduled task did not act on '" + process.Name + "': " + ElevatedCloseReasons.Describe(code));
+                return (ProcessPauseResult.Failed, true);
         }
     }
 

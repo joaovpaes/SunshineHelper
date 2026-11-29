@@ -125,7 +125,7 @@
     <sys:String x:Key="General.CloseGame.On">Closing the game with the controller is on. It takes effect right away, in the current stream too.</sys:String>
     <sys:String x:Key="General.CloseGame.Off">Closing the game with the controller is off.</sys:String>
     <sys:String x:Key="General.CloseGame.Admin">Games that run as administrator</sys:String>
-    <sys:String x:Key="General.CloseGame.Admin.Hint">Some games only start as administrator, and Windows does not let this app (which runs without administrator) close them. Allowing copies SunshineHelper.Trigger.exe to the Program Files folder and creates a scheduled task that only closes games started by Sunshine that run as administrator. Windows asks for confirmation once; the app keeps running without administrator.</sys:String>
+    <sys:String x:Key="General.CloseGame.Admin.Hint">Some games only start as administrator, and Windows does not let this app (which runs without administrator) close them. Allowing copies SunshineHelper.Trigger.exe to the Program Files folder and creates a scheduled task that only closes (or pauses, with the overlay open) games started by Sunshine that run as administrator. Windows asks for confirmation once; the app keeps running without administrator.</sys:String>
     <sys:String x:Key="General.CloseGame.Admin.Checking">Checking…</sys:String>
     <sys:String x:Key="General.CloseGame.Admin.NotAllowed">Not allowed.</sys:String>
     <sys:String x:Key="General.CloseGame.Admin.Allowed">Allowed.</sys:String>
@@ -298,5 +298,5 @@
     <sys:String x:Key="Controller.Overlay.TakeFocus">Take the focus from the game when the overlay opens, and give it back when it closes</sys:String>
     <sys:String x:Key="Controller.Overlay.TakeFocus.Hint">If Windows refuses to switch the focus, the overlay works anyway, but the game may also receive the buttons. Turn this off to keep the game in front.</sys:String>
     <sys:String x:Key="Controller.Overlay.PauseGame">Pause the game while the overlay is open</sys:String>
-    <sys:String x:Key="Controller.Overlay.PauseGame.Hint">The game's picture and sound stop until the overlay closes, so a game that reads the controller in the background stops reacting. Online games may drop the connection and some anti-cheat does not allow it; games that run as administrator are not paused yet. The game always runs again when the overlay closes, when the app closes or after 10 minutes.</sys:String>
+    <sys:String x:Key="Controller.Overlay.PauseGame.Hint">The game's picture and sound stop until the overlay closes, so a game that reads the controller in the background stops reacting. Online games may drop the connection and some anti-cheat does not allow it; games that run as administrator are paused with the permission on the General screen ("Allow closing administrator games"). The game always runs again when the overlay closes, when the app closes or after 10 minutes.</sys:String>
 </ResourceDictionary>
