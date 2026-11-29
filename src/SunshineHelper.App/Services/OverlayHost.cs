@@ -77,10 +77,18 @@ internal sealed class OverlayHost
         _window = new OverlayWindow();
         _window.Open(_takeFocus);
 
-        if (_takeFocus && !WindowsForegroundFocus.TryFocus(_window.Handle))
+        if (_takeFocus)
         {
-            // Not an error: the overlay works either way, and the game may also get the buttons.
-            _host.Log(DiagnosticLevel.Info, "overlay", "opened without the focus: Windows kept the game in front, so the controller buttons may also reach the game");
+            var outcome = WindowsForegroundFocus.Focus(_window.Handle);
+            if (outcome == FocusOutcome.Refused)
+            {
+                // Not an error: the overlay works either way, and the game may also get the buttons.
+                _host.Log(DiagnosticLevel.Info, "overlay", "opened without the focus: Windows kept the game in front, so the controller buttons may also reach the game");
+            }
+            else
+            {
+                _host.Log(DiagnosticLevel.Info, "overlay", "took the focus (" + FocusText(outcome) + "); a game that reads the controller in the background may still get the buttons");
+            }
         }
 
         _poller ??= new GamepadPoller(_host.GamepadReader);
@@ -104,9 +112,15 @@ internal sealed class OverlayHost
         _window = null;
         window.Close();
 
-        if (_takeFocus && _previousForeground != 0 && !WindowsForegroundFocus.TryFocus(_previousForeground))
+        if (_takeFocus && _previousForeground != 0)
         {
-            _host.Log(DiagnosticLevel.Info, "overlay", "closed; Windows did not give the focus back to the window that had it");
+            var outcome = WindowsForegroundFocus.Focus(_previousForeground);
+            _host.Log(
+                DiagnosticLevel.Info,
+                "overlay",
+                outcome == FocusOutcome.Refused
+                    ? "closed; Windows did not give the focus back to the window that had it"
+                    : "gave the focus back to the game (" + FocusText(outcome) + ")");
         }
 
         _previousForeground = 0;
@@ -304,6 +318,15 @@ internal sealed class OverlayHost
             Render();
         }
     }
+
+    private static string FocusText(FocusOutcome outcome) => outcome switch
+    {
+        FocusOutcome.AlreadyInFront => "it was already in front",
+        FocusOutcome.Direct => "first request",
+        FocusOutcome.AfterInput => "after an unassigned key press",
+        FocusOutcome.AttachedInput => "after joining the input of the window in front",
+        _ => "refused",
+    };
 
     /// <summary>Closes the overlay so the focus goes back to the game, waits a moment for Windows
     /// to finish moving it, and only then sends the keys (they go to whatever is in front).</summary>

@@ -180,4 +180,11 @@ Como ficou:
   e o README dizem isso.
 - O risco R8 continua aberto na v1: o guia explica que, se o Windows recusar a troca de foco, o jogo pode receber
   os botões enquanto o overlay está aberto.
+- **Teste da `preview.7` (2026-11-29):** em 2 de 6 aberturas o Windows recusou o foco (o app só pedia uma vez). Nas
+  outras 4 o overlay pegou o foco e, mesmo assim, o Super Mario Odyssey Recomp continuou recebendo os botões: há jogos
+  que leem o controle (XInput) em segundo plano, então o foco reduz o R8 só nos jogos que param de ler sem foco (é o
+  padrão do Unreal e do SDL, por exemplo). O app passou a insistir no foco em três passos (pedido simples; o mesmo
+  depois de mandar uma tecla sem uso, porque o Windows deixa o programa que mandou a última entrada trocar o foco; e
+  juntar por um instante a entrada da janela da frente) e registra no log qual passo funcionou. Pausar o jogo enquanto
+  o overlay está aberto fica para um ADR próprio.
 - A troca de perfil no meio da sessão mexe no núcleo; está no [ADR 0018](0018-trocar-perfil-no-meio-da-sessao.md).
