@@ -35,6 +35,40 @@ public class CloseGameAlertModelTests
     }
 
     [Fact]
+    public void Nos_primeiros_meio_segundo_nada_aparece_mas_o_modelo_esta_ativo()
+    {
+        _model.IsActive.ShouldBeFalse();
+
+        _model.HoldStarted("Game", _hold);
+
+        _model.Snapshot().Kind.ShouldBe(CloseGameAlertKind.Hidden);
+        _model.IsActive.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void Aperto_rapido_cancelado_deixa_de_estar_ativo()
+    {
+        _model.HoldStarted("Game", _hold);
+        Wait(200);
+
+        _model.HoldCancelled();
+
+        _model.IsActive.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void Resultado_vencido_deixa_de_estar_ativo_depois_do_snapshot()
+    {
+        HoldUntilDone();
+        _model.Completed(new CloseGameOutcome(CloseGameResult.Closed));
+        Wait(4000);
+
+        _model.Snapshot().Kind.ShouldBe(CloseGameAlertKind.Hidden);
+
+        _model.IsActive.ShouldBeFalse();
+    }
+
+    [Fact]
     public void Aperto_rapido_nunca_aparece()
     {
         _model.HoldStarted("Game", _hold);

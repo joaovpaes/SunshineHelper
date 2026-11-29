@@ -179,6 +179,22 @@ public sealed class CloseGameAlertModel
         Changed?.Invoke();
     }
 
+    /// <summary>True while the model is in the middle of something, even when nothing shows
+    /// yet (a hold in its first <see cref="ShowAfter"/>). The window's timer must keep running
+    /// then: it is what makes the alert appear once the half second has passed. Call
+    /// <see cref="Snapshot"/> first, so a finished "cancelled", "working" or result has already
+    /// expired.</summary>
+    public bool IsActive
+    {
+        get
+        {
+            lock (_gate)
+            {
+                return _phase != Phase.Hidden;
+            }
+        }
+    }
+
     /// <summary>The picture right now, with the timeouts applied.</summary>
     public CloseGameAlertView Snapshot()
     {

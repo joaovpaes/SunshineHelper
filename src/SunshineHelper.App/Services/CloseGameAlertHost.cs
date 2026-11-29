@@ -38,14 +38,30 @@ internal sealed class CloseGameAlertHost
         var view = _model.Snapshot();
         if (view.Kind == CloseGameAlertKind.Hidden)
         {
-            _timer.Stop();
             _window?.Hide();
+
+            // A hold in its first half second shows nothing yet but must keep the timer
+            // running, or the alert would never appear while the combo is held.
+            if (_model.IsActive)
+            {
+                StartTimer();
+            }
+            else
+            {
+                _timer.Stop();
+            }
+
             return;
         }
 
         _window ??= new CloseGameAlertWindow();
         _window.Render(view);
         _window.Open();
+        StartTimer();
+    }
+
+    private void StartTimer()
+    {
         if (!_timer.IsEnabled)
         {
             _timer.Start();
