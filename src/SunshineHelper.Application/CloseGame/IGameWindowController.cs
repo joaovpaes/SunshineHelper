@@ -77,6 +77,11 @@ public interface IGameWindowController
     /// (<c>WM_CLOSE</c>).</summary>
     WindowCloseResult RequestCloseWindow(ProcessIdentity process, nint window);
 
+    /// <summary>Posts a harmless "nothing" message (<c>WM_NULL</c>) to <paramref name="window"/> to
+    /// learn whether this app can reach it: <see cref="WindowCloseResult.Denied"/> means the window
+    /// belongs to a program that runs as administrator. Never changes anything in the window.</summary>
+    WindowCloseResult ProbeWindow(ProcessIdentity process, nint window);
+
     /// <summary>Every process started by <paramref name="process"/>, children and their
     /// children. Processes that cannot be inspected are left out.</summary>
     IReadOnlyList<ProcessIdentity> GetDescendants(ProcessIdentity process);

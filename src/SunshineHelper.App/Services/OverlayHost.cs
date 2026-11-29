@@ -423,6 +423,16 @@ internal sealed class OverlayHost
         await CloseAsync();
         await Task.Delay(_shortcutDelay);
 
+        // The keys of this app never reach a window that runs as administrator (Windows drops them
+        // without an error), so for such a game "Close window" goes through the same path as the
+        // close-game combo instead of claiming the keys were sent.
+        if (string.Equals(shortcut.Id, "closeWindow", StringComparison.Ordinal)
+            && _host.CloseGame is { } closeGame
+            && await TryCloseElevatedAsync(closeGame, name))
+        {
+            return;
+        }
+
         var order = KeyCatalog.ToPressOrder(shortcut.Keys);
         if (order is null)
         {
@@ -444,6 +454,19 @@ internal sealed class OverlayHost
                 DiagnosticLevel.Warning,
                 "shortcut",
                 "'" + name + "' (" + shortcut.KeysText() + "): Windows accepted " + acceptedText + " of " + expectedText + " key events; a window running as administrator ignores keys from this app");
+        }
+    }
+
+    private async Task<bool> TryCloseElevatedAsync(CloseGameService closeGame, string name)
+    {
+        try
+        {
+            return await closeGame.CloseElevatedWindowAsync(_host.GetGameForeground(), CancellationToken.None);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            _host.Log(DiagnosticLevel.Warning, "shortcut", "'" + name + "' failed: " + ex.Message);
+            return true;
         }
     }
 
