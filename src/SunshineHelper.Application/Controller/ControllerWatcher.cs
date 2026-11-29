@@ -9,8 +9,8 @@ namespace SunshineHelper.Application.Controller;
 
 /// <summary>
 /// Watches the controllers while a stream is on and reports the combos the user turned on
-/// (docs/adr/0015-overlay-pelo-controle.md, "Leitura do controle"). In this first step the
-/// report is a line in <c>app.log</c>; the action behind each combo comes in later PRs.
+/// (docs/adr/0015-overlay-pelo-controle.md, "Leitura do controle"): when one fires, and also
+/// when a hold starts and when it is cancelled, so the screen can show the hold in progress.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -35,6 +35,10 @@ public sealed class ControllerWatcher
 
     /// <summary>How often the loop looks for a session, and for a controller in an empty slot.</summary>
     public static readonly TimeSpan SlowInterval = TimeSpan.FromSeconds(1);
+
+    /// <summary>A hold let go before this is a normal button press in the game, not someone
+    /// giving up on a combo, so it is not written to the log.</summary>
+    public static readonly TimeSpan CancelLogThreshold = TimeSpan.FromMilliseconds(500);
 
     private readonly IGamepadReader _reader;
     private readonly ISessionSnapshotStore _store;
@@ -73,6 +77,16 @@ public sealed class ControllerWatcher
     /// <summary>Raised on the loop's thread when a combo fires: the combo and the controller
     /// slot (0 to 3). Later PRs hang the real actions here.</summary>
     public event Action<ComboDefinition, int>? ComboFired;
+
+    /// <summary>Raised on the loop's thread when a controller starts holding exactly a
+    /// combo's buttons: the combo and the controller slot. Always ends with
+    /// <see cref="ComboFired"/> or <see cref="ComboHoldCancelled"/> for the same slot (also
+    /// when the session ends: the cancel comes before <see cref="SessionEnded"/>).</summary>
+    public event Action<ComboDefinition, int>? ComboHoldStarted;
+
+    /// <summary>Raised on the loop's thread when a hold stops before its time: a button was
+    /// let go or added, the controller went away, or the combo was turned off or changed.</summary>
+    public event Action<ComboDefinition, int>? ComboHoldCancelled;
 
     /// <summary>Raised on the loop's thread when the session the watcher was reading ends,
     /// so whatever a combo left half-done (a game waiting for a second hold) is forgotten.</summary>
@@ -165,8 +179,12 @@ public sealed class ControllerWatcher
             if (_connected[index])
             {
                 _connected[index] = false;
-                _detector.Disconnect(index);
+                ComboDefinition? dropped = _detector.Disconnect(index);
                 _log.Write(DiagnosticLevel.Info, "controller", string.Create(CultureInfo.InvariantCulture, $"controller {index} disconnected"));
+                if (dropped is not null)
+                {
+                    ComboHoldCancelled?.Invoke(dropped, index);
+                }
             }
 
             _nextLookup[index] = now + SlowInterval;
@@ -179,8 +197,29 @@ public sealed class ControllerWatcher
             _log.Write(DiagnosticLevel.Info, "controller", string.Create(CultureInfo.InvariantCulture, $"controller {index} connected (Xbox-style, read by XInput)"));
         }
 
-        ComboDefinition? fired = _detector.Update(index, sample.Buttons, now);
-        if (fired is not null)
+        ComboTransition transition = _detector.Step(index, sample.Buttons, now);
+        if (transition.Cancelled is { } cancelled)
+        {
+            if (transition.CancelledAfter >= CancelLogThreshold)
+            {
+                string heldText = transition.CancelledAfter.TotalMilliseconds.ToString("0", CultureInfo.InvariantCulture);
+                _log.Write(
+                    DiagnosticLevel.Info,
+                    "controller",
+                    string.Create(
+                        CultureInfo.InvariantCulture,
+                        $"combo '{cancelled.Id}' let go on controller {index} after {heldText} ms; nothing done"));
+            }
+
+            ComboHoldCancelled?.Invoke(cancelled, index);
+        }
+
+        if (transition.Started is { } started)
+        {
+            ComboHoldStarted?.Invoke(started, index);
+        }
+
+        if (transition.Fired is { } fired)
         {
             _log.Write(
                 DiagnosticLevel.Info,
@@ -194,6 +233,7 @@ public sealed class ControllerWatcher
 
     private void Adopt(IReadOnlyList<ComboDefinition> wanted)
     {
+        CancelHolds();
         _combos = wanted;
         _detector = new ComboDetector(wanted);
         string ids = string.Join(", ", wanted.Select(combo => combo.Id));
@@ -211,9 +251,23 @@ public sealed class ControllerWatcher
             return;
         }
 
+        CancelHolds();
         _combos = [];
         _detector = new ComboDetector([]);
         Array.Clear(_connected);
         Array.Clear(_nextLookup);
+    }
+
+    /// <summary>The detector is about to be replaced (combos changed or turned off, session
+    /// over): a hold in progress will never fire, so whoever shows it is told.</summary>
+    private void CancelHolds()
+    {
+        for (int index = 0; index < ComboDetector.MaxControllers; index++)
+        {
+            if (_detector.Holding(index) is { } holding)
+            {
+                ComboHoldCancelled?.Invoke(holding, index);
+            }
+        }
     }
 }

@@ -20,12 +20,19 @@ public class ControllerWatcherTests
     private readonly ListDiagnosticLog _log = new();
     private readonly FakeCurrentSettingsProvider _settings = new(WithCloseGame(enabled: true));
     private readonly List<(string Id, int Index)> _fired = [];
+    private readonly List<string> _holds = [];
     private readonly ControllerWatcher _watcher;
 
     public ControllerWatcherTests()
     {
         _watcher = new ControllerWatcher(_reader, _store, _settings, _time, _log);
-        _watcher.ComboFired += (combo, index) => _fired.Add((combo.Id, index));
+        _watcher.ComboFired += (combo, index) =>
+        {
+            _fired.Add((combo.Id, index));
+            _holds.Add($"fired:{combo.Id}:{index}");
+        };
+        _watcher.ComboHoldStarted += (combo, index) => _holds.Add($"started:{combo.Id}:{index}");
+        _watcher.ComboHoldCancelled += (combo, index) => _holds.Add($"cancelled:{combo.Id}:{index}");
     }
 
     private static AppSettings WithCloseGame(bool enabled) =>
@@ -39,6 +46,8 @@ public class ControllerWatcherTests
                 Overlay = new OverlaySettings { Enabled = false },
             },
         };
+
+    private string Holds() => string.Join(' ', _holds);
 
     private void StartSession() => _store.Content = "{}";
 
@@ -235,6 +244,107 @@ public class ControllerWatcherTests
 
         _fired.Count.ShouldBe(1);
         _fired[0].Index.ShouldBe(3);
+    }
+
+    [Fact]
+    public void Segurar_ate_o_fim_avisa_inicio_e_disparo()
+    {
+        StartSession();
+        _reader.Connect(0, SelectY);
+
+        Run(6000);
+
+        Holds().ShouldBe("started:closeGame:0 fired:closeGame:0");
+    }
+
+    [Fact]
+    public void Soltar_antes_avisa_o_cancelamento_e_registra_no_log()
+    {
+        StartSession();
+        _reader.Connect(0, SelectY);
+        Run(2000);
+
+        _reader.Connect(0, GamepadButtons.Back);
+        Run(100);
+
+        Holds().ShouldBe("started:closeGame:0 cancelled:closeGame:0");
+        _log.Contains(DiagnosticLevel.Info, "combo 'closeGame' let go on controller 0").ShouldBeTrue();
+        _fired.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void Aperto_rapido_cancela_sem_registrar_no_log()
+    {
+        StartSession();
+        _reader.Connect(0, GamepadButtons.None);
+        Run(100);
+        _reader.Connect(0, SelectY);
+        Run(200);
+
+        _reader.Connect(0, GamepadButtons.None);
+        Run(100);
+
+        Holds().ShouldBe("started:closeGame:0 cancelled:closeGame:0");
+        _log.Contains(DiagnosticLevel.Info, "let go").ShouldBeFalse();
+    }
+
+    [Fact]
+    public void Controle_desconectado_no_meio_avisa_o_cancelamento()
+    {
+        StartSession();
+        _reader.Connect(2, SelectY);
+        Run(2000);
+
+        _reader.Disconnect(2);
+        Run(100);
+
+        Holds().ShouldBe("started:closeGame:2 cancelled:closeGame:2");
+    }
+
+    [Fact]
+    public void Fim_da_sessao_no_meio_avisa_o_cancelamento_antes_do_fim()
+    {
+        _watcher.SessionEnded += () => _holds.Add("ended");
+        StartSession();
+        _reader.Connect(0, SelectY);
+        Run(2000);
+
+        EndSession();
+        Run(1100);
+
+        Holds().ShouldBe("started:closeGame:0 cancelled:closeGame:0 ended");
+    }
+
+    [Fact]
+    public void Desligar_o_combo_no_meio_avisa_o_cancelamento()
+    {
+        StartSession();
+        _reader.Connect(0, SelectY);
+        Run(2000);
+
+        _settings.Current = WithCloseGame(enabled: false);
+        Run(100);
+
+        Holds().ShouldBe("started:closeGame:0 cancelled:closeGame:0");
+    }
+
+    [Fact]
+    public void Mudar_os_combos_no_meio_cancela_e_conta_de_novo()
+    {
+        StartSession();
+        _reader.Connect(0, SelectY);
+        Run(2000);
+
+        _settings.Current = _settings.Current with
+        {
+            Controller = _settings.Current.Controller with
+            {
+                Overlay = new OverlaySettings { Enabled = true },
+            },
+        };
+        Run(100);
+
+        Holds().ShouldBe("started:closeGame:0 cancelled:closeGame:0 started:closeGame:0");
     }
 
     [Fact]

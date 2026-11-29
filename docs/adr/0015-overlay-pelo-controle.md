@@ -63,6 +63,12 @@ Domain, sem relógio nem Windows, para ser testado com sequências inventadas.
 - Os gatilhos analógicos (LT e RT) e os direcionais analógicos **não** entram no combo na v1: só botões digitais
   (A, B, X, Y, LB, RB, Start, Back, L3, R3 e o direcional).
 - Cada controle tem o seu estado; qualquer um dos quatro pode disparar.
+- **Progresso da segurada (acrescentado em 2026-11-29):** além de "disparou", o detector conta quando uma
+  contagem **começa** (exatamente os botões de um combo ficaram apertados) e quando é **cancelada** (soltou,
+  apertou botão a mais, o controle saiu, o combo foi desligado ou mudou, ou a sessão acabou), com quanto tempo
+  tinha sido segurado. Toda contagem que começa termina em "disparou" ou "cancelou". Serve para mostrar a
+  segurada na tela (o aviso ao segurar Select + Y) e para a gravação de combos pelo overlay. Cancelamentos com
+  mais de 0,5 s segurados vão para o `app.log`; apertos mais curtos são jogo normal e não entram.
 - O mesmo detector vigia **vários combos** (hoje dois: "fechar o jogo" e "abrir o overlay"); cada um tem o seu
   tempo de segurar. Como a combinação é exata, Select + Y e Select + Y + X são combos diferentes e não disparam
   um ao outro.

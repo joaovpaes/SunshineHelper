@@ -196,6 +196,125 @@ public class ComboDetectorTests
     }
 
     [Fact]
+    public void Step_avisa_o_inicio_da_contagem_uma_vez()
+    {
+        var detector = Detector();
+
+        detector.Step(0, SelectY, Ms(0)).ShouldBe(new ComboTransition { Started = _closeGame });
+        detector.Step(0, SelectY, Ms(1000)).ShouldBe(default);
+        detector.Step(0, SelectY, Ms(4999)).ShouldBe(default);
+        detector.Holding(0).ShouldBe(_closeGame);
+    }
+
+    [Fact]
+    public void Step_avisa_o_disparo_e_deixa_de_contar()
+    {
+        var detector = Detector();
+        detector.Step(0, SelectY, Ms(0));
+
+        detector.Step(0, SelectY, Ms(5000)).ShouldBe(new ComboTransition { Fired = _closeGame });
+        detector.Holding(0).ShouldBeNull();
+
+        // Esperando soltar: nada muda, nem ao soltar.
+        detector.Step(0, SelectY, Ms(9000)).ShouldBe(default);
+        detector.Step(0, GamepadButtons.None, Ms(9100)).ShouldBe(default);
+    }
+
+    [Fact]
+    public void Step_avisa_o_cancelamento_ao_soltar_com_o_tempo_segurado()
+    {
+        var detector = Detector();
+        detector.Step(0, SelectY, Ms(1000));
+
+        var transition = detector.Step(0, GamepadButtons.Back, Ms(3500));
+
+        transition.Cancelled.ShouldBe(_closeGame);
+        transition.CancelledAfter.ShouldBe(Ms(2500));
+        transition.Started.ShouldBeNull();
+        transition.Fired.ShouldBeNull();
+        detector.Holding(0).ShouldBeNull();
+    }
+
+    [Fact]
+    public void Step_avisa_o_cancelamento_ao_apertar_botao_a_mais()
+    {
+        var detector = Detector();
+        detector.Step(0, SelectY, Ms(0));
+
+        detector.Step(0, SelectY | GamepadButtons.A, Ms(700)).Cancelled.ShouldBe(_closeGame);
+
+        // Voltou ao combo exato: conta de novo, e o início é avisado de novo.
+        detector.Step(0, SelectY, Ms(900)).Started.ShouldBe(_closeGame);
+    }
+
+    [Fact]
+    public void Step_troca_direta_cancela_um_e_comeca_o_outro_na_mesma_leitura()
+    {
+        var detector = Detector();
+        detector.Step(0, SelectY, Ms(0));
+
+        var transition = detector.Step(0, L3R3, Ms(800));
+
+        transition.Cancelled.ShouldBe(_closeGame);
+        transition.CancelledAfter.ShouldBe(Ms(800));
+        transition.Started.ShouldBe(_overlay);
+        transition.Fired.ShouldBeNull();
+        detector.Holding(0).ShouldBe(_overlay);
+    }
+
+    [Fact]
+    public void Step_combo_sem_tempo_comeca_e_dispara_na_mesma_leitura()
+    {
+        var instant = new ComboDefinition("instant", GamepadButtons.A | GamepadButtons.B, TimeSpan.Zero);
+        var detector = new ComboDetector([instant]);
+
+        detector.Step(0, GamepadButtons.A | GamepadButtons.B, Ms(0))
+            .ShouldBe(new ComboTransition { Started = instant, Fired = instant });
+    }
+
+    [Fact]
+    public void Step_sem_combo_nao_muda_nada()
+    {
+        var detector = Detector();
+
+        detector.Step(0, GamepadButtons.A, Ms(0)).ShouldBe(default);
+        detector.Step(0, GamepadButtons.None, Ms(100)).ShouldBe(default);
+        detector.Holding(0).ShouldBeNull();
+    }
+
+    [Fact]
+    public void Desconectar_devolve_o_combo_que_estava_contando()
+    {
+        var detector = Detector();
+        detector.Step(1, L3R3, Ms(0));
+
+        detector.Disconnect(1).ShouldBe(_overlay);
+        detector.Disconnect(1).ShouldBeNull();
+        detector.Holding(1).ShouldBeNull();
+    }
+
+    [Fact]
+    public void Desconectar_depois_de_disparar_nao_devolve_nada()
+    {
+        var detector = Detector();
+        detector.Step(0, SelectY, Ms(0));
+        detector.Step(0, SelectY, Ms(5000));
+
+        detector.Disconnect(0).ShouldBeNull();
+    }
+
+    [Fact]
+    public void Indice_fora_da_faixa_e_recusado()
+    {
+        var detector = Detector();
+
+        Should.Throw<ArgumentOutOfRangeException>(() => detector.Step(-1, SelectY, Ms(0)));
+        Should.Throw<ArgumentOutOfRangeException>(() => detector.Step(ComboDetector.MaxControllers, SelectY, Ms(0)));
+        Should.Throw<ArgumentOutOfRangeException>(() => detector.Holding(4));
+        Should.Throw<ArgumentOutOfRangeException>(() => detector.Disconnect(-1));
+    }
+
+    [Fact]
     public void Combos_com_os_mesmos_botoes_sao_recusados()
     {
         var twin = new ComboDefinition("twin", SelectY, TimeSpan.FromSeconds(1));
