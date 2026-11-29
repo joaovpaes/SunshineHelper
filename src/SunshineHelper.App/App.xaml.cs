@@ -27,6 +27,7 @@ public partial class App : System.Windows.Application
     private TrayIcon? _tray;
     private MainWindow? _window;
     private OverlayHost? _overlay;
+    private CloseGameAlertHost? _closeAlert;
 
     /// <summary>True once the user chose Exit; until then closing the window only hides it.</summary>
     internal bool IsExiting { get; private set; }
@@ -65,6 +66,7 @@ public partial class App : System.Windows.Application
         var overlay = new OverlayHost(_host);
         _overlay = overlay;
         _host.OverlayRequested += () => Dispatcher.InvokeAsync(overlay.Open);
+        _closeAlert = new CloseGameAlertHost(_host.CloseGameAlert, Dispatcher);
 
         KeepStartupEntryCurrent();
 
@@ -84,6 +86,7 @@ public partial class App : System.Windows.Application
         SystemEvents.UserPreferenceChanged -= OnUserPreferenceChanged;
 
         _overlay?.Close();
+        _closeAlert?.Close();
         _tray?.Dispose();
 
         // Stops the pipe and the log reader. Blocking is safe: nothing in the host

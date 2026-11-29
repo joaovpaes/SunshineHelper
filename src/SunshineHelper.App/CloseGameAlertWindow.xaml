@@ -1,0 +1,24 @@
+<Window x:Class="SunshineHelper.App.CloseGameAlertWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="SunshineHelper"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        Topmost="True" ShowInTaskbar="False" ShowActivated="False" Focusable="False"
+        ResizeMode="NoResize" SizeToContent="WidthAndHeight"
+        WindowStartupLocation="Manual">
+    <!-- Same look as the overlay (always dark; colors fixed like in OverlayWindow). It never takes
+         the focus and ignores the mouse (see CloseGameAlertWindow.xaml.cs). -->
+    <Border x:Name="Card" Width="460" Padding="24,20" Margin="0"
+            Background="#F210151F" BorderBrush="#232B3A" BorderThickness="1" CornerRadius="12"
+            IsHitTestVisible="False" Focusable="False">
+        <StackPanel>
+            <TextBlock x:Name="TitleText" FontSize="22" FontWeight="SemiBold" Foreground="#E8ECF4"
+                       TextWrapping="Wrap" />
+            <Border x:Name="BarTrack" Height="8" CornerRadius="4" Background="#232B3A" Margin="0,14,0,0">
+                <Border x:Name="BarFill" HorizontalAlignment="Left" CornerRadius="4" Background="#FF5C6C" Width="0" />
+            </Border>
+            <TextBlock x:Name="HintText" FontSize="15" Foreground="#98A2B5" TextWrapping="Wrap"
+                       Margin="0,12,0,0" />
+        </StackPanel>
+    </Border>
+</Window>

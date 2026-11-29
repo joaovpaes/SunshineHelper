@@ -1,0 +1,245 @@
+using System.Threading;
+
+namespace SunshineHelper.Application.CloseGame;
+
+/// <summary>What the on-screen alert of the close-game combo is doing.</summary>
+public enum CloseGameAlertKind
+{
+    /// <summary>Nothing on screen.</summary>
+    Hidden,
+
+    /// <summary>The combo is held and the bar fills up to the hold time.</summary>
+    Holding,
+
+    /// <summary>The combo was let go before its time ("cancelled"), shown for a moment.</summary>
+    Cancelled,
+
+    /// <summary>The hold is complete and the game is being asked to close.</summary>
+    Working,
+
+    /// <summary>How the round ended, shown for a few seconds.</summary>
+    Result,
+}
+
+/// <summary>One picture of the alert for the window to draw.</summary>
+/// <param name="Kind">What to draw.</param>
+/// <param name="GameName">The program in front when the hold began, when known.</param>
+/// <param name="Progress">0 to 1, how much of the hold time has passed (<see cref="CloseGameAlertKind.Holding"/>).</param>
+/// <param name="Result">How the round ended (<see cref="CloseGameAlertKind.Result"/>).</param>
+public sealed record CloseGameAlertView(
+    CloseGameAlertKind Kind,
+    string? GameName = null,
+    double Progress = 0,
+    CloseGameResult Result = CloseGameResult.Disabled)
+{
+    public static CloseGameAlertView Hidden { get; } = new(CloseGameAlertKind.Hidden);
+}
+
+/// <summary>
+/// The rules of the alert shown while the close-game combo is held (top right of the screen,
+/// docs/adr/0016-fechar-jogo-pelo-controle.md). Pure and thread-safe: the controller loop feeds
+/// it the hold events and the outcome of the round, and the window asks for a
+/// <see cref="Snapshot"/> on a timer. No window, no Windows.
+/// </summary>
+/// <remarks>
+/// <para>It appears only after <see cref="ShowAfter"/> of holding, so a quick press in the game
+/// does not make it flash. If the hold stops before that, nothing was ever shown and nothing is.
+/// If it stops later, "cancelled" stays for <see cref="CancelledFor"/>.</para>
+/// <para>The outcome decides what is worth saying: results the user can act on or wonder about
+/// (closed, did not close, protected, needs administrator) are shown for
+/// <see cref="ResultFor"/>; the rest (turned off, no stream, ignored because a round is
+/// running or cooling down, no window) stay out of the way and only reach the log.</para>
+/// </remarks>
+public sealed class CloseGameAlertModel
+{
+    /// <summary>How long the combo must be held before the alert shows.</summary>
+    public static readonly TimeSpan ShowAfter = TimeSpan.FromMilliseconds(500);
+
+    /// <summary>How long "cancelled" stays.</summary>
+    public static readonly TimeSpan CancelledFor = TimeSpan.FromMilliseconds(1500);
+
+    /// <summary>How long a result stays.</summary>
+    public static readonly TimeSpan ResultFor = TimeSpan.FromSeconds(4);
+
+    /// <summary>The longest the alert waits for the outcome of a round before giving up (the
+    /// round has its own timeouts; this only keeps a lost answer from leaving it on screen).</summary>
+    public static readonly TimeSpan WorkingFor = TimeSpan.FromSeconds(30);
+
+    private readonly TimeProvider _time;
+    private readonly Lock _gate = new();
+
+    private Phase _phase;
+    private long _since;
+    private TimeSpan _hold;
+    private string? _gameName;
+    private CloseGameResult _result;
+
+    public CloseGameAlertModel(TimeProvider? timeProvider = null)
+    {
+        _time = timeProvider ?? TimeProvider.System;
+    }
+
+    /// <summary>Raised (on the caller's thread, outside the lock) when the picture may have
+    /// changed because of an event. The window also asks again on its timer, because the bar
+    /// and the timeouts move with time.</summary>
+    public event Action? Changed;
+
+    /// <summary>The combo started being held. <paramref name="gameName"/> is the program in
+    /// front, or null when it is not known.</summary>
+    public void HoldStarted(string? gameName, TimeSpan hold)
+    {
+        lock (_gate)
+        {
+            _phase = Phase.Holding;
+            _since = _time.GetTimestamp();
+            _hold = hold;
+            _gameName = gameName;
+        }
+
+        Changed?.Invoke();
+    }
+
+    /// <summary>The hold stopped before its time.</summary>
+    public void HoldCancelled()
+    {
+        lock (_gate)
+        {
+            if (_phase != Phase.Holding)
+            {
+                return;
+            }
+
+            // Only a hold that was already on screen is worth a "cancelled".
+            bool wasShown = HeldFor() >= ShowAfter;
+            _phase = wasShown ? Phase.Cancelled : Phase.Hidden;
+            _since = _time.GetTimestamp();
+        }
+
+        Changed?.Invoke();
+    }
+
+    /// <summary>The hold reached its time: the round is running now.</summary>
+    public void HoldCompleted()
+    {
+        lock (_gate)
+        {
+            if (_phase != Phase.Holding)
+            {
+                return;
+            }
+
+            _phase = Phase.Working;
+            _since = _time.GetTimestamp();
+        }
+
+        Changed?.Invoke();
+    }
+
+    /// <summary>The round ended with <paramref name="outcome"/>.</summary>
+    public void Completed(CloseGameOutcome outcome)
+    {
+        ArgumentNullException.ThrowIfNull(outcome);
+
+        lock (_gate)
+        {
+            if (_phase != Phase.Working)
+            {
+                return;
+            }
+
+            if (!IsWorthShowing(outcome.Result))
+            {
+                _phase = Phase.Hidden;
+            }
+            else
+            {
+                _phase = Phase.Result;
+                _result = outcome.Result;
+                _since = _time.GetTimestamp();
+                _gameName = outcome.ProcessName ?? _gameName;
+            }
+        }
+
+        Changed?.Invoke();
+    }
+
+    /// <summary>The stream ended: whatever was on screen goes away.</summary>
+    public void Reset()
+    {
+        lock (_gate)
+        {
+            if (_phase == Phase.Hidden)
+            {
+                return;
+            }
+
+            _phase = Phase.Hidden;
+        }
+
+        Changed?.Invoke();
+    }
+
+    /// <summary>The picture right now, with the timeouts applied.</summary>
+    public CloseGameAlertView Snapshot()
+    {
+        lock (_gate)
+        {
+            TimeSpan elapsed = HeldFor();
+            switch (_phase)
+            {
+                case Phase.Holding:
+                    if (elapsed < ShowAfter)
+                    {
+                        return CloseGameAlertView.Hidden;
+                    }
+
+                    double progress = _hold <= TimeSpan.Zero ? 1 : Math.Clamp(elapsed / _hold, 0, 1);
+                    return new CloseGameAlertView(CloseGameAlertKind.Holding, _gameName, progress);
+
+                case Phase.Cancelled:
+                    return Expire(elapsed, CancelledFor, new CloseGameAlertView(CloseGameAlertKind.Cancelled, _gameName));
+
+                case Phase.Working:
+                    return Expire(elapsed, WorkingFor, new CloseGameAlertView(CloseGameAlertKind.Working, _gameName, 1));
+
+                case Phase.Result:
+                    return Expire(elapsed, ResultFor, new CloseGameAlertView(CloseGameAlertKind.Result, _gameName, 1, _result));
+
+                default:
+                    return CloseGameAlertView.Hidden;
+            }
+        }
+    }
+
+    private static bool IsWorthShowing(CloseGameResult result) => result is
+        CloseGameResult.Closed
+        or CloseGameResult.AwaitingConfirmation
+        or CloseGameResult.Forced
+        or CloseGameResult.Protected
+        or CloseGameResult.AmbiguousTarget
+        or CloseGameResult.NotInspectable
+        or CloseGameResult.AccessDenied
+        or CloseGameResult.ForceFailed;
+
+    private TimeSpan HeldFor() => _time.GetElapsedTime(_since);
+
+    private CloseGameAlertView Expire(TimeSpan elapsed, TimeSpan limit, CloseGameAlertView view)
+    {
+        if (elapsed < limit)
+        {
+            return view;
+        }
+
+        _phase = Phase.Hidden;
+        return CloseGameAlertView.Hidden;
+    }
+
+    private enum Phase
+    {
+        Hidden,
+        Holding,
+        Cancelled,
+        Working,
+        Result,
+    }
+}

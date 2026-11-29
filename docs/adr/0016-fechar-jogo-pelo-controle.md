@@ -86,6 +86,22 @@ nada.
 - Somando as camadas, o Playnite fica protegido três vezes: pela lista do launcher, pela pausa e pela exigência de
   soltar os botões.
 
+### 3b. Aviso na tela enquanto o combo é segurado
+
+- Enquanto Select + Y está apertado, um aviso no **canto superior direito** (visual do overlay) mostra o nome do
+  programa que está na frente e uma barra até o tempo de segurar. Só aparece depois de **0,5 s** segurando, para um
+  aperto rápido no jogo não piscar nada. Soltar antes mostra "Cancelado" por 1,5 s; ao completar, "Fechando..." até a
+  rodada terminar e depois o resultado por 4 s (fechou, não fechou e pede nova segurada, protegido, sem permissão de
+  administrador, não sei qual é o jogo). Resultados sem o que dizer (desligado, sem transmissão, rodada em andamento,
+  esfriando, sem janela) só vão para o log.
+- A janela **não pega o foco** (`ShowActivated="False"` e `WM_MOUSEACTIVATE` responde "não ativar") e ignora o mouse
+  (`WM_NCHITTEST` responde "transparente"). Ela só existe enquanto há algo na tela; sem nada, não há janela nem
+  temporizador.
+- As regras do que mostrar ficam em `CloseGameAlertModel` (Application, testado sem janela); a janela só desenha.
+- Limite aceito: o nome mostrado é o do programa que estava na frente quando a segurada começou. Se for um programa
+  protegido (o launcher, por exemplo), o aviso diz "Fechando <nome>" durante a segurada e, no fim, "<nome> é
+  protegido": nada é fechado.
+
 ### 4. Voltar ao launcher (o que o AutoHotkey não garantia)
 
 Quando o jogo some e há um launcher da lista aberto, o app **tenta pôr a janela do launcher em primeiro plano**.
