@@ -69,7 +69,8 @@ Um jogo congelado esquecido é pior que o problema que a pausa resolve. Por isso
 - **Ao abrir**, se o `paused.json` existir (o app caiu ou foi fechado à força com o jogo congelado), o app retoma esse
   processo (se ainda for o mesmo PID com a mesma hora de início) e apaga o arquivo, antes de qualquer outra coisa.
 - **Ao sair do app** (bandeja → Sair, desligamento do Windows), retoma antes de fechar.
-- **Fim da sessão, "Restaurar agora" e o fechamento do overlay pela sessão encerrada** retomam como o B.
+- **Fim da sessão** (o overlay fecha sozinho, e o app também retoma quando o leitor do controle vê a sessão acabar)
+  retoma como o B. "Restaurar agora" **não** retoma: o overlay continua aberto (seção 2).
 - **Limite de tempo:** se o overlay ficar aberto mais de **10 minutos** com o jogo congelado, o app retoma o jogo
   sozinho (o overlay continua aberto) e registra no log. Evita um jogo parado por esquecimento.
 - O app nunca retoma um processo que ele mesmo não congelou (só o do `paused.json`), e congela no máximo um por vez.

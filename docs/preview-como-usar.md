@@ -129,6 +129,10 @@ demorar alguns segundos para voltar.
 
 - **Foco:** o app tenta pôr o overlay na frente e devolver o foco ao jogo quando você fecha. Se o Windows recusar a
   troca, o overlay funciona assim mesmo, mas o jogo também pode receber os botões; o log diz quando isso acontece.
+- **Pausar o jogo:** alguns jogos continuam lendo o controle mesmo com o overlay na frente. Na tela **Controle**, marque
+  "Pausar o jogo enquanto o overlay está aberto" (vem desmarcada): o jogo congela (imagem e som) até o overlay fechar. Jogos
+  online podem cair e alguns jogos com anticheat não deixam; jogos abertos como administrador pausam com a permissão da tela Geral ("Permitir fechar jogos de administrador"; se ela já estava dada, clique em **Atualizar**). O jogo
+  sempre volta ao fechar o overlay, ao sair do app, ao abrir o app depois de uma queda ou depois de 10 minutos.
 - **Combo que incomoda menos:** os botões do combo também chegam ao jogo e ao launcher no instante em que você aperta (no
   Playnite, R3 abre os filtros). Os gatilhos **LT** e **RT** valem no combo e quase nunca fazem algo em menus: experimente
   gravar **LT + RT + Select** na tela **Controle**.
