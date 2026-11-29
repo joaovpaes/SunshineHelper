@@ -1,6 +1,6 @@
 # SunshineHelper (versão de testes): como usar
 
-Esta é uma **versão de testes** (pré-lançamento). Ela já faz o trabalho principal: quando uma transmissão do
+Esta é uma **versão de testes** (pré-lançamento); este guia vale para a `v0.1.0-preview.8`. Ela já faz o trabalho principal: quando uma transmissão do
 Sunshine começa, aplica o perfil do aparelho (resolução, HDR, limite de FPS pelo RTSS) e, quando a transmissão
 acaba, devolve tudo como estava. Mas ainda **não tem instalador** e **não é assinada**.
 
@@ -127,17 +127,22 @@ transmissão sempre volta ao estado de antes de conectar, qualquer que seja o pe
 aberto como administrador ignora essas teclas. Janelas aparece apagada, "em breve". Trocar o HDR com a transmissão rolando faz a tela reconectar: a imagem pode
 demorar alguns segundos para voltar.
 
-- **Foco:** o app tenta pôr o overlay na frente e devolver o foco ao jogo quando você fecha. Se o Windows recusar a
-  troca, o overlay funciona assim mesmo, mas o jogo também pode receber os botões; o log diz quando isso acontece.
-- **Pausar o jogo:** alguns jogos continuam lendo o controle mesmo com o overlay na frente. Na tela **Controle**, marque
+- **Foco:** o app tenta pôr o overlay na frente e devolver o foco ao jogo quando você fecha. Se o Windows recusar,
+  ele tenta de novo de outras duas formas (um pedido simples, depois com uma tecla sem uso, depois juntando a entrada da
+  janela que está na frente), e o log diz qual funcionou (`took the focus (...)`). Se nenhuma funcionar, o overlay
+  funciona assim mesmo, mas o jogo também pode receber os botões. **Mesmo com o foco, alguns jogos continuam lendo o
+  controle em segundo plano** (o Super Mario Odyssey Recomp é um): para esses, use a pausa abaixo.
+- **Pausar o jogo (novo nesta versão):** alguns jogos continuam lendo o controle mesmo com o overlay na frente. Na tela **Controle**, marque
   "Pausar o jogo enquanto o overlay está aberto" (vem desmarcada): o jogo congela (imagem e som) até o overlay fechar. Jogos
   online podem cair e alguns jogos com anticheat não deixam; jogos abertos como administrador pausam com a permissão da tela Geral ("Permitir fechar jogos de administrador"; se ela já estava dada, clique em **Atualizar**). O jogo
   sempre volta ao fechar o overlay, ao sair do app, ao abrir o app depois de uma queda ou depois de 10 minutos.
-- **Combo que incomoda menos:** os botões do combo também chegam ao jogo e ao launcher no instante em que você aperta (no
+- **Combo que incomoda menos (novo nesta versão):** os botões do combo também chegam ao jogo e ao launcher no instante em que você aperta (no
   Playnite, R3 abre os filtros). Os gatilhos **LT** e **RT** valem no combo e quase nunca fazem algo em menus: experimente
-  gravar **LT + RT + Select** na tela **Controle**.
-- **Mudar ou desligar:** na tela **Controle** você grava outro combo, muda o tempo, desliga o overlay ou desliga a troca
-  de foco. O combo do overlay não pode ser igual ao de fechar o jogo.
+  gravar **LT + RT + Select** na tela **Controle**. O combo de fábrica continua **L3 + R3**; ele será trocado depois que
+  você contar qual candidato não faz nada no seu launcher.
+- **Mudar ou desligar:** na tela **Controle** você grava outro combo, muda o tempo, desliga o overlay, desliga a troca
+  de foco ou marca a pausa do jogo. O combo do overlay não pode ser igual ao de fechar o jogo.
+- **Só controle estilo Xbox 360:** o overlay só lê esse tipo de controle; deixe a opção `gamepad` do Sunshine em `x360`.
 - **Jogo em tela cheia exclusiva:** nesse modo o Windows pode esconder o overlay. Se acontecer, use a tela cheia em
   janela do jogo.
 
@@ -152,6 +157,9 @@ demorar alguns segundos para voltar.
   caso, deixe o HDR do perfil como "Deixar como está".
 - **Taxa de atualização:** o app não a muda (só resolução, HDR e limite de FPS).
 - Mais de um monitor: o app age só sobre o monitor principal.
+- **Overlay:** só lê controle estilo Xbox 360 (`gamepad` = `x360`); os atalhos de teclado não chegam a um jogo aberto como
+  administrador; em tela cheia exclusiva o Windows pode esconder o overlay; a pausa do jogo pode derrubar jogos online e
+  alguns anticheats não deixam. Nada da pausa nem dos gatilhos LT e RT foi testado num PC ainda.
 
 ## Como saber se funcionou
 
