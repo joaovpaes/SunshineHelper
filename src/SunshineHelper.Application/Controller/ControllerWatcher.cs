@@ -4,6 +4,7 @@ using SunshineHelper.Application.Channel;
 using SunshineHelper.Application.Diagnostics;
 using SunshineHelper.Application.Session;
 using SunshineHelper.Domain.Gamepad;
+using SunshineHelper.Domain.Settings;
 
 namespace SunshineHelper.Application.Controller;
 
@@ -23,6 +24,13 @@ namespace SunshineHelper.Application.Controller;
 /// Slots with no controller are looked at again only once a second: asking XInput about an
 /// empty slot is slow on some systems, and nobody plugs a controller in at 60 Hz.
 /// </para>
+/// <para><b>Combos of the profile in use</b> (docs/adr/0020-combos-por-perfil-e-gravacao-pelo-overlay.md):
+/// with the session check, about once a second, the watcher asks which profile is in use and
+/// watches that profile's combos (the global ones where the profile has none, and before a
+/// profile is known). A switch of profile cancels the holds in progress.</para>
+/// <para><b>Suspended</b> (<see cref="SuspendCombos"/>): while the overlay records a combo, no
+/// combo fires; afterwards each controller has to let go of every button before a combo counts
+/// again, so the buttons still held from the recording never fire one.</para>
 /// <para>Settings are read on every pass, so turning the close-game combo on or changing
 /// its buttons takes effect without restarting anything. Driven by one loop
 /// (<see cref="RunAsync"/>); not thread-safe across concurrent calls to
@@ -45,22 +53,28 @@ public sealed class ControllerWatcher
     private readonly ICurrentSettingsProvider _settings;
     private readonly TimeProvider _time;
     private readonly IDiagnosticLog _log;
+    private readonly IActiveProfileSource? _profiles;
     private readonly long _startedAt;
 
     private readonly bool[] _connected = new bool[ComboDetector.MaxControllers];
     private readonly TimeSpan[] _nextLookup = new TimeSpan[ComboDetector.MaxControllers];
+    private readonly bool[] _waitRelease = new bool[ComboDetector.MaxControllers];
 
     private ComboDetector _detector = new([]);
     private IReadOnlyList<ComboDefinition> _combos = [];
     private TimeSpan _nextSessionCheck;
     private bool _sessionActive;
+    private string? _profileId;
+    private int _suspensions;
+    private bool _suspended;
 
     public ControllerWatcher(
         IGamepadReader reader,
         ISessionSnapshotStore store,
         ICurrentSettingsProvider settings,
         TimeProvider? timeProvider = null,
-        IDiagnosticLog? log = null)
+        IDiagnosticLog? log = null,
+        IActiveProfileSource? profiles = null)
     {
         ArgumentNullException.ThrowIfNull(reader);
         ArgumentNullException.ThrowIfNull(store);
@@ -71,6 +85,7 @@ public sealed class ControllerWatcher
         _settings = settings;
         _time = timeProvider ?? TimeProvider.System;
         _log = log ?? NullDiagnosticLog.Instance;
+        _profiles = profiles;
         _startedAt = _time.GetTimestamp();
     }
 
@@ -91,6 +106,15 @@ public sealed class ControllerWatcher
     /// <summary>Raised on the loop's thread when the session the watcher was reading ends,
     /// so whatever a combo left half-done (a game waiting for a second hold) is forgotten.</summary>
     public event Action? SessionEnded;
+
+    /// <summary>Stops every combo from firing until the returned handle is disposed (ADR 0020:
+    /// recording a combo on the overlay). Holds in progress are cancelled on the next pass.
+    /// Safe to call from any thread; handles can overlap, and disposing one twice does nothing.</summary>
+    public IDisposable SuspendCombos()
+    {
+        Interlocked.Increment(ref _suspensions);
+        return new Suspension(this);
+    }
 
     /// <summary>Runs until <paramref name="cancellationToken"/> is cancelled. Meant to live
     /// for the whole life of the app, in the background.</summary>
@@ -126,8 +150,8 @@ public sealed class ControllerWatcher
     {
         TimeSpan now = _time.GetElapsedTime(_startedAt);
 
-        IReadOnlyList<ComboDefinition> wanted = _settings.Current.Controller.ActiveCombos();
-        if (wanted.Count == 0)
+        AppSettings settings = _settings.Current;
+        if (settings.Controller.ActiveCombos().Count == 0)
         {
             Stop();
             return SlowInterval;
@@ -146,6 +170,8 @@ public sealed class ControllerWatcher
                     SessionEnded?.Invoke();
                 }
             }
+
+            _profileId = active ? _profiles?.ReadActiveProfileId() : null;
         }
 
         if (!_sessionActive)
@@ -153,9 +179,29 @@ public sealed class ControllerWatcher
             return SlowInterval;
         }
 
-        if (!wanted.SequenceEqual(_combos))
+        if (Volatile.Read(ref _suspensions) > 0)
         {
-            Adopt(wanted);
+            if (!_suspended)
+            {
+                _suspended = true;
+                CancelHolds();
+                _detector = new ComboDetector(_combos);
+            }
+
+            return PollInterval;
+        }
+
+        ClientProfile? profile = FindProfile(settings, _profileId);
+        IReadOnlyList<ComboDefinition> wanted = settings.Controller.ActiveCombos(profile);
+        if (_suspended)
+        {
+            _suspended = false;
+            Array.Fill(_waitRelease, true);
+            Adopt(wanted, profile);
+        }
+        else if (!wanted.SequenceEqual(_combos))
+        {
+            Adopt(wanted, profile);
         }
 
         for (int index = 0; index < ComboDetector.MaxControllers; index++)
@@ -164,6 +210,24 @@ public sealed class ControllerWatcher
         }
 
         return PollInterval;
+    }
+
+    private static ClientProfile? FindProfile(AppSettings settings, string? profileId)
+    {
+        if (profileId is null)
+        {
+            return null;
+        }
+
+        foreach (ClientProfile profile in settings.Profiles)
+        {
+            if (string.Equals(profile.Id, profileId, StringComparison.Ordinal))
+            {
+                return profile;
+            }
+        }
+
+        return null;
     }
 
     private void ReadSlot(int index, TimeSpan now)
@@ -195,6 +259,16 @@ public sealed class ControllerWatcher
         {
             _connected[index] = true;
             _log.Write(DiagnosticLevel.Info, "controller", string.Create(CultureInfo.InvariantCulture, $"controller {index} connected (Xbox-style, read by XInput)"));
+        }
+
+        if (_waitRelease[index])
+        {
+            if (sample.Buttons != GamepadButtons.None)
+            {
+                return;
+            }
+
+            _waitRelease[index] = false;
         }
 
         ComboTransition transition = _detector.Step(index, sample.Buttons, now);
@@ -231,12 +305,16 @@ public sealed class ControllerWatcher
         }
     }
 
-    private void Adopt(IReadOnlyList<ComboDefinition> wanted)
+    private void Adopt(IReadOnlyList<ComboDefinition> wanted, ClientProfile? profile)
     {
         CancelHolds();
         _combos = wanted;
         _detector = new ComboDetector(wanted);
-        string ids = string.Join(", ", wanted.Select(combo => combo.Id));
+        string ids = string.Join(
+            ", ",
+            wanted.Select(combo => ControllerSettings.IsFromProfile(profile, combo.Id)
+                ? combo.Id + " (profile '" + profile!.Id + "')"
+                : combo.Id + " (global)"));
         _log.Write(
             DiagnosticLevel.Info,
             "controller",
@@ -256,6 +334,8 @@ public sealed class ControllerWatcher
         _detector = new ComboDetector([]);
         Array.Clear(_connected);
         Array.Clear(_nextLookup);
+        Array.Clear(_waitRelease);
+        _suspended = false;
     }
 
     /// <summary>The detector is about to be replaced (combos changed or turned off, session
@@ -267,6 +347,24 @@ public sealed class ControllerWatcher
             if (_detector.Holding(index) is { } holding)
             {
                 ComboHoldCancelled?.Invoke(holding, index);
+            }
+        }
+    }
+
+    private sealed class Suspension : IDisposable
+    {
+        private ControllerWatcher? _owner;
+
+        public Suspension(ControllerWatcher owner)
+        {
+            _owner = owner;
+        }
+
+        public void Dispose()
+        {
+            if (Interlocked.Exchange(ref _owner, null) is { } owner)
+            {
+                Interlocked.Decrement(ref owner._suspensions);
             }
         }
     }

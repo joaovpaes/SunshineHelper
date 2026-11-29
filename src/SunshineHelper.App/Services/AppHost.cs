@@ -364,7 +364,7 @@ internal sealed class AppHost : IAsyncDisposable
     /// second.</summary>
     private void StartControllerWatcher()
     {
-        var watcher = new ControllerWatcher(GamepadReader, _store, Settings, TimeProvider.System, _diagnosticLog);
+        var watcher = new ControllerWatcher(GamepadReader, _store, Settings, TimeProvider.System, _diagnosticLog, new SnapshotActiveProfileSource(_store));
         var closeGame = new CloseGameService(
             _gameWindows,
             new WindowsProcessController(),

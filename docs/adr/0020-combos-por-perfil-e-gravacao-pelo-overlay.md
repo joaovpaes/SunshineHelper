@@ -42,7 +42,7 @@ Cada perfil ganha uma seção **opcional** `controller` com os dois combos, cada
   {
     "id": "celular",
     "controller": {
-      "closeGameCombo": { "buttons": ["LeftShoulder", "RightShoulder", "Y"], "holdMs": 5000 }
+      "closeGameCombo": { "buttons": ["leftShoulder", "rightShoulder", "y"], "holdMs": 5000 }
     }
   }
 ]

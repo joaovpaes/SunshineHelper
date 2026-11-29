@@ -23,6 +23,7 @@ public static class SettingsValidator
         ValidateProfiles(settings, errors);
         ValidateLauncher(settings.Launcher, errors);
         ValidateController(settings.Controller, errors);
+        ValidateProfileCombos(settings, errors);
         ValidateShortcuts(settings.Shortcuts, errors);
 
         return errors.Count == 0 ? SettingsValidationResult.Valid : new SettingsValidationResult(errors);
@@ -203,6 +204,48 @@ public static class SettingsValidator
         }
 
         ValidateProcessNames(closeGame.ProtectedNames, "controller.closeGame.protectedNames", rejectForbidden: false, errors);
+    }
+
+    /// <summary>Combos a profile changes (ADR 0020): each follows the usual rules, and the
+    /// two combos in effect for the profile (its own or the global one) may not share the same
+    /// buttons. A global combo that clashes with a profile's combo is reported with the profile.</summary>
+    private static void ValidateProfileCombos(AppSettings settings, List<string> errors)
+    {
+        var controller = settings.Controller;
+        if (controller?.CloseGame?.Combo?.Buttons is null || controller.Overlay?.Combo?.Buttons is null || settings.Profiles is null)
+        {
+            return;
+        }
+
+        foreach (var profile in settings.Profiles)
+        {
+            if (profile?.Controller is not { } own)
+            {
+                continue;
+            }
+
+            string field = "Perfil '" + profile.Id + "': controller";
+            bool valid = true;
+            if (own.CloseGameCombo is { } closeGame)
+            {
+                var found = ValidateCombo(closeGame, field + ".closeGameCombo");
+                errors.AddRange(found);
+                valid &= found.Count == 0;
+            }
+
+            if (own.OverlayCombo is { } overlay)
+            {
+                var found = ValidateCombo(overlay, field + ".overlayCombo");
+                errors.AddRange(found);
+                valid &= found.Count == 0;
+            }
+
+            bool ownAny = own.CloseGameCombo is not null || own.OverlayCombo is not null;
+            if (valid && ownAny && controller.CloseGameCombo(profile).ToMask() == controller.OverlayCombo(profile).ToMask())
+            {
+                errors.Add($"No perfil '{profile.Id}', o combo de fechar o jogo e o do overlay não podem ter os mesmos botões.");
+            }
+        }
     }
 
     /// <summary>The rules every combo follows (ADR 0015): 2 to 4 distinct known buttons,

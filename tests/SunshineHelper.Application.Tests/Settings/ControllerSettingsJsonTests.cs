@@ -8,6 +8,54 @@ namespace SunshineHelper.Application.Tests.Settings;
 
 public class ControllerSettingsJsonTests
 {
+    private static ClientProfile Celular(ProfileControllerSettings? controller) => new()
+    {
+        Id = "celular",
+        Name = "Celular",
+        Display = new DisplayProfileSettings
+        {
+            Resolution = new ProfileValue<Resolution> { Mode = ProfileValueMode.FollowClient },
+            Hdr = new ProfileValue<bool> { Mode = ProfileValueMode.FollowClient },
+            FpsLimit = new ProfileValue<int> { Mode = ProfileValueMode.FollowClient },
+        },
+        Controller = controller,
+    };
+
+    [Fact]
+    public void Combo_do_perfil_vai_e_volta_do_arquivo()
+    {
+        var original = AppSettings.CreateDefault() with
+        {
+            Profiles =
+            [
+                Celular(new ProfileControllerSettings
+                {
+                    CloseGameCombo = new ComboSettings { Buttons = [GamepadButtons.LeftShoulder, GamepadButtons.RightShoulder, GamepadButtons.Y], HoldMs = 4000 },
+                }),
+            ],
+        };
+
+        string json = SettingsSerializer.Serialize(original);
+        var loaded = SettingsSerializer.Deserialize(SettingsSerializer.ParseRaw(json));
+
+        json.ShouldContain("closeGameCombo");
+        var own = loaded.Profiles[0].Controller.ShouldNotBeNull();
+        own.OverlayCombo.ShouldBeNull();
+        own.CloseGameCombo.ShouldNotBeNull().ToMask().ShouldBe(GamepadButtons.LeftShoulder | GamepadButtons.RightShoulder | GamepadButtons.Y);
+        own.CloseGameCombo.HoldMs.ShouldBe(4000);
+    }
+
+    [Fact]
+    public void Perfil_sem_controller_no_arquivo_usa_os_globais()
+    {
+        var original = AppSettings.CreateDefault() with { Profiles = [Celular(null)] };
+
+        var loaded = SettingsSerializer.Deserialize(SettingsSerializer.ParseRaw(SettingsSerializer.Serialize(original)));
+
+        loaded.Profiles[0].Controller.ShouldBeNull();
+        loaded.Controller.CloseGameCombo(loaded.Profiles[0]).ShouldBe(loaded.Controller.CloseGame.Combo);
+    }
+
     [Fact]
     public void Arquivo_sem_controller_carrega_os_padroes()
     {
