@@ -25,6 +25,7 @@ public partial class MainWindow
     private readonly ComboRecorder _recorder = new();
     private readonly System.Windows.Controls.CheckBox _overlayEnableBox = new();
     private readonly System.Windows.Controls.CheckBox _overlayFocusBox = new();
+    private readonly System.Windows.Controls.CheckBox _overlayPauseBox = new();
     private GamepadPoller? _controllerPoller;
     private bool _loadingController;
     private ComboPanel? _recording;
@@ -94,8 +95,9 @@ public partial class MainWindow
         AddOverlayOptions();
     }
 
-    /// <summary>The overlay's two switches, right under its combo: on or off, and whether it takes
-    /// the focus from the game (docs/adr/0015-overlay-pelo-controle.md, "Janela do overlay").</summary>
+    /// <summary>The overlay's switches, right under its combo: on or off, whether it takes the focus
+    /// from the game (docs/adr/0015-overlay-pelo-controle.md, "Janela do overlay"), and whether it
+    /// pauses the game while open (docs/adr/0019-pausar-o-jogo-e-combos-menos-intrusivos.md).</summary>
     private void AddOverlayOptions()
     {
         _overlayEnableBox.Margin = new Thickness(0, 16, 0, 0);
@@ -111,8 +113,16 @@ public partial class MainWindow
         var hint = new TextBlock { Margin = new Thickness(0, 8, 0, 0), Style = (Style)FindResource("Text.Dim"), TextWrapping = TextWrapping.Wrap };
         hint.SetResourceReference(TextBlock.TextProperty, "Controller.Overlay.TakeFocus.Hint");
 
+        _overlayPauseBox.Margin = new Thickness(0, 16, 0, 0);
+        _overlayPauseBox.SetResourceReference(ContentControl.ContentProperty, "Controller.Overlay.PauseGame");
+        _overlayPauseBox.Checked += OnOverlayOptionsChanged;
+        _overlayPauseBox.Unchecked += OnOverlayOptionsChanged;
+
+        var pauseHint = new TextBlock { Margin = new Thickness(0, 8, 0, 0), Style = (Style)FindResource("Text.Dim"), TextWrapping = TextWrapping.Wrap };
+        pauseHint.SetResourceReference(TextBlock.TextProperty, "Controller.Overlay.PauseGame.Hint");
+
         int at = ControllerHost.Children.IndexOf(ControllerMessage);
-        foreach (UIElement element in new UIElement[] { _overlayEnableBox, _overlayFocusBox, hint })
+        foreach (UIElement element in new UIElement[] { _overlayEnableBox, _overlayFocusBox, hint, _overlayPauseBox, pauseHint })
         {
             ControllerHost.Children.Insert(at++, element);
         }
@@ -127,11 +137,12 @@ public partial class MainWindow
 
         bool enabled = _overlayEnableBox.IsChecked == true;
         bool takeFocus = _overlayFocusBox.IsChecked == true;
+        bool pauseGame = _overlayPauseBox.IsChecked == true;
         bool saved = await TrySaveAsync(settings => settings with
         {
             Controller = settings.Controller with
             {
-                Overlay = settings.Controller.Overlay with { Enabled = enabled, TakeFocus = takeFocus },
+                Overlay = settings.Controller.Overlay with { Enabled = enabled, TakeFocus = takeFocus, PauseGame = pauseGame },
             },
         });
 
@@ -146,6 +157,7 @@ public partial class MainWindow
         var overlay = _host.Settings.Current.Controller.Overlay;
         _overlayEnableBox.IsChecked = overlay.Enabled;
         _overlayFocusBox.IsChecked = overlay.TakeFocus;
+        _overlayPauseBox.IsChecked = overlay.PauseGame;
         _loadingController = false;
     }
 

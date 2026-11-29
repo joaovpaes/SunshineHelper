@@ -8,6 +8,7 @@ using SunshineHelper.Application.Devices;
 using SunshineHelper.Application.Diagnostics;
 using SunshineHelper.Application.Launcher;
 using SunshineHelper.Application.Monitoring;
+using SunshineHelper.Application.Pause;
 using SunshineHelper.Application.Session;
 using SunshineHelper.Application.Settings;
 using SunshineHelper.Domain.Monitoring;
@@ -22,6 +23,7 @@ using SunshineHelper.Infrastructure.Fps;
 using SunshineHelper.Infrastructure.Launcher;
 using SunshineHelper.Infrastructure.Monitoring;
 using SunshineHelper.Infrastructure.Overlay;
+using SunshineHelper.Infrastructure.Pause;
 using SunshineHelper.Infrastructure.Session;
 using SunshineHelper.Infrastructure.Settings;
 using SunshineHelper.Protocol;
@@ -44,6 +46,7 @@ internal sealed class AppHost : IAsyncDisposable
     private readonly ISessionSnapshotStore _store;
     private readonly IDiagnosticLog _diagnosticLog;
     private readonly SemaphoreSlim _updateGate = new(1, 1);
+    private readonly IGameWindowController _gameWindows;
     private CancellationTokenSource? _monitorStopping;
     private Task? _monitorTask;
     private Task? _watchdogTask;
@@ -58,7 +61,9 @@ internal sealed class AppHost : IAsyncDisposable
         SettingsService settingsService,
         ISessionSnapshotStore store,
         IDiagnosticLog diagnosticLog,
-        DeviceRegistry devices)
+        DeviceRegistry devices,
+        GamePauseService pause,
+        IGameWindowController gameWindows)
     {
         Settings = settings;
         Status = status;
@@ -69,6 +74,8 @@ internal sealed class AppHost : IAsyncDisposable
         _store = store;
         _diagnosticLog = diagnosticLog;
         Devices = devices;
+        Pause = pause;
+        _gameWindows = gameWindows;
     }
 
     public CurrentSettingsHolder Settings { get; }
@@ -77,6 +84,14 @@ internal sealed class AppHost : IAsyncDisposable
     public DeviceRegistry Devices { get; }
 
     public SessionStatusReader Status { get; }
+
+    /// <summary>Pauses the game while the overlay is open and makes sure it runs again
+    /// (docs/adr/0019-pausar-o-jogo-e-combos-menos-intrusivos.md).</summary>
+    public GamePauseService Pause { get; }
+
+    /// <summary>The window in front and its process, the way closing the game sees it; the overlay
+    /// reads it before it opens, to know which game to pause.</summary>
+    public ForegroundWindow GetGameForeground() => _gameWindows.GetForeground();
 
     /// <summary>Raised (on a background thread) when the user holds the overlay combo during a
     /// stream. The window opens on the UI thread, in <see cref="OverlayHost"/>.</summary>
@@ -142,6 +157,11 @@ internal sealed class AppHost : IAsyncDisposable
         "SunshineHelper",
         "settings.json");
 
+    /// <summary>Where the record of a paused game lives (next to the session snapshot).</summary>
+    public static string PausedGamePath { get; } = Path.Combine(
+        Path.GetDirectoryName(FileSessionSnapshotStore.DefaultPath()) ?? string.Empty,
+        "paused.json");
+
     public static string DevicesPath { get; } = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
         "SunshineHelper",
@@ -203,13 +223,26 @@ internal sealed class AppHost : IAsyncDisposable
         var restore = await orchestrator.RestoreAsync(cancellationToken).ConfigureAwait(false);
         problems.AddRange(restore.Problems);
 
+        // A game left paused by a crash or a forced exit runs again before anything else.
+        var gameWindows = new WindowsGameWindowController();
+        var status = new SessionStatusReader(store);
+        var pause = new GamePauseService(
+            gameWindows,
+            new WindowsProcessPauser(),
+            new FileSessionSnapshotStore(PausedGamePath),
+            settings,
+            status,
+            TimeProvider.System,
+            diagnosticLog);
+        await pause.ResumeAsync("found paused when the app started", cancellationToken).ConfigureAwait(false);
+
         // Only for the Devices screen; a missing or broken devices.json just starts a new list.
         var devices = new DeviceRegistry(new FileSettingsFileStore(), DevicesPath, TimeProvider.System, diagnosticLog);
         await devices.LoadAsync(cancellationToken).ConfigureAwait(false);
 
         var handler = new TriggerChannelHandler(orchestrator, settings, diagnosticLog, devices);
         var pipeServer = new NamedPipeChannelServer(handler);
-        var host = new AppHost(settings, new SessionStatusReader(store), problems, handler, pipeServer, settingsService, store, diagnosticLog, devices);
+        var host = new AppHost(settings, status, problems, handler, pipeServer, settingsService, store, diagnosticLog, devices, pause, gameWindows);
 
         pipeServer.Start();
         host.StartLogMonitor();
@@ -283,6 +316,8 @@ internal sealed class AppHost : IAsyncDisposable
 
     public async ValueTask DisposeAsync()
     {
+        // A paused game must never outlive the app.
+        await Pause.ResumeAsync("the app is closing", CancellationToken.None).ConfigureAwait(false);
         await _stopping.CancelAsync().ConfigureAwait(false);
         await StopLogMonitorAsync().ConfigureAwait(false);
         if (_watchdogTask is not null)
@@ -299,6 +334,7 @@ internal sealed class AppHost : IAsyncDisposable
         _handler.Dispose();
         Devices.Dispose();
         _updateGate.Dispose();
+        Pause.Dispose();
         _stopping.Dispose();
     }
 
@@ -321,7 +357,7 @@ internal sealed class AppHost : IAsyncDisposable
     {
         var watcher = new ControllerWatcher(GamepadReader, _store, Settings, TimeProvider.System, _diagnosticLog);
         var closeGame = new CloseGameService(
-            new WindowsGameWindowController(),
+            _gameWindows,
             new WindowsProcessController(),
             Settings,
             Status,
@@ -345,6 +381,7 @@ internal sealed class AppHost : IAsyncDisposable
             }
         };
         watcher.SessionEnded += closeGame.Reset;
+        watcher.SessionEnded += () => _ = Pause.ResumeAsync("the stream ended", CancellationToken.None);
 
         _controllerTask = Task.Run(() => watcher.RunAsync(token), CancellationToken.None);
     }
@@ -353,6 +390,8 @@ internal sealed class AppHost : IAsyncDisposable
     {
         try
         {
+            // A paused game cannot answer "close your window"; it runs again first.
+            await Pause.ResumeAsync("the close-game combo", cancellationToken).ConfigureAwait(false);
             await closeGame.HandleComboAsync(cancellationToken).ConfigureAwait(false);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
