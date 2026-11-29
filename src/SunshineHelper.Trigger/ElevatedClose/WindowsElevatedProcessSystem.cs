@@ -15,6 +15,7 @@ namespace SunshineHelper.Trigger.ElevatedClose;
 internal sealed partial class WindowsElevatedProcessSystem : IElevatedProcessSystem
 {
     private const uint ProcessTerminate = 0x0001;
+    private const uint ProcessSuspendResume = 0x0800;
     private const uint ProcessQueryLimitedInformation = 0x1000;
     private const uint Synchronize = 0x0010_0000;
     private const int ErrorInvalidParameter = 87;
@@ -26,10 +27,16 @@ internal sealed partial class WindowsElevatedProcessSystem : IElevatedProcessSys
     public static byte[]? CurrentUserSid() => NativeMethods.UserSid(NativeMethods.CurrentProcess);
 
     /// <inheritdoc />
-    public OpenStatus Open(int processId, bool forKill, out ITargetProcess? process)
+    public OpenStatus Open(int processId, ElevatedCloseOperation operation, out ITargetProcess? process)
     {
         process = null;
-        uint access = ProcessQueryLimitedInformation | Synchronize | (forKill ? ProcessTerminate : 0u);
+        uint extra = operation switch
+        {
+            ElevatedCloseOperation.Kill => ProcessTerminate,
+            ElevatedCloseOperation.Suspend or ElevatedCloseOperation.Resume => ProcessSuspendResume,
+            _ => 0u,
+        };
+        uint access = ProcessQueryLimitedInformation | Synchronize | extra;
         nint handle = NativeMethods.OpenProcess(access, 0, (uint)processId);
         if (handle == 0)
         {
@@ -111,6 +118,11 @@ internal sealed partial class WindowsElevatedProcessSystem : IElevatedProcessSys
         public bool Kill() =>
             NativeMethods.TerminateProcess(_handle, KillExitCode) != 0
             && NativeMethods.WaitForSingleObject(_handle, KillWaitMs) == WaitObject0;
+
+        // NTSTATUS: zero or positive is success.
+        public bool Suspend() => NativeMethods.NtSuspendProcess(_handle) >= 0;
+
+        public bool Resume() => NativeMethods.NtResumeProcess(_handle) >= 0;
 
         public void Dispose()
         {
@@ -336,6 +348,14 @@ internal sealed partial class WindowsElevatedProcessSystem : IElevatedProcessSys
 
         [LibraryImport("kernel32.dll")]
         public static partial int TerminateProcess(nint process, uint exitCode);
+
+        // Not in the official documentation, but in ntdll since Windows XP (what Resource Monitor's
+        // "Suspend process" uses). Loaded from System32 like every other DLL here.
+        [LibraryImport("ntdll.dll")]
+        public static partial int NtSuspendProcess(nint process);
+
+        [LibraryImport("ntdll.dll")]
+        public static partial int NtResumeProcess(nint process);
 
         [LibraryImport("kernel32.dll")]
         public static partial uint WaitForSingleObject(nint handle, uint milliseconds);

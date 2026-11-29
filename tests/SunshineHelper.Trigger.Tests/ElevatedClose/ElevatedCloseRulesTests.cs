@@ -14,6 +14,8 @@ public sealed class ElevatedCloseRulesTests : IDisposable
 
     private static readonly string[] _closed = ["close"];
     private static readonly string[] _killed = ["kill"];
+    private static readonly string[] _suspended = ["suspend"];
+    private static readonly string[] _resumed = ["resume"];
 
     private readonly FakeProcessSystem _system = new();
     private readonly FakeTarget _game;
@@ -44,6 +46,42 @@ public sealed class ElevatedCloseRulesTests : IDisposable
 
         _game.Actions.ShouldBe(_killed);
         _system.OpenedForKill.ShouldBe(true);
+    }
+
+    [Fact]
+    public void Congela_e_solta_o_jogo_e_pede_so_esse_direito()
+    {
+        Run(ElevatedCloseOperation.Suspend).ShouldBe(ElevatedCloseExitCode.Done);
+        _game.Actions.ShouldBe(_suspended);
+        _system.OpenedFor.ShouldBe(ElevatedCloseOperation.Suspend);
+
+        _game.Actions.Clear();
+        Run(ElevatedCloseOperation.Resume).ShouldBe(ElevatedCloseExitCode.Done);
+        _game.Actions.ShouldBe(_resumed);
+        _system.OpenedFor.ShouldBe(ElevatedCloseOperation.Resume);
+    }
+
+    [Theory]
+    [InlineData(ElevatedCloseOperation.Suspend)]
+    [InlineData(ElevatedCloseOperation.Resume)]
+    public void Congelar_e_soltar_seguem_as_mesmas_regras(ElevatedCloseOperation operation)
+    {
+        _game.IsElevated = false;
+        Run(operation).ShouldBe(ElevatedCloseExitCode.NotElevated);
+
+        _game.IsElevated = true;
+        _system.Nodes.Remove(100);
+        Run(operation).ShouldBe(ElevatedCloseExitCode.NotStartedBySunshine);
+
+        _game.Actions.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void Congelar_processo_proibido_e_recusado()
+    {
+        _system.Target = Elevated("explorer");
+
+        Run(ElevatedCloseOperation.Suspend).ShouldBe(ElevatedCloseExitCode.ForbiddenName);
     }
 
     [Fact]

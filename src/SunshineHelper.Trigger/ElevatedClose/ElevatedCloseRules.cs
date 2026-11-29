@@ -51,14 +51,15 @@ internal static class ElevatedCloseRules
         "msiexec",
     };
 
-    /// <summary>Checks every rule and, only if all pass, does what <paramref name="request"/> asks.</summary>
+    /// <summary>Checks every rule and, only if all pass, does what <paramref name="request"/> asks. The
+    /// same rules hold for every operation: freezing and unfreezing (docs/adr/0019-pausar-o-jogo-e-combos-menos-intrusivos.md,
+    /// section 4) reach exactly the processes that closing and ending already reach, no more.</summary>
     public static ElevatedCloseExitCode Run(ElevatedCloseRequest request, IElevatedProcessSystem system)
     {
         ArgumentNullException.ThrowIfNull(request);
         ArgumentNullException.ThrowIfNull(system);
 
-        bool forKill = request.Operation == ElevatedCloseOperation.Kill;
-        OpenStatus status = system.Open(request.ProcessId, forKill, out ITargetProcess? opened);
+        OpenStatus status = system.Open(request.ProcessId, request.Operation, out ITargetProcess? opened);
         if (status == OpenStatus.NotFound)
         {
             return ElevatedCloseExitCode.NotFound;
@@ -77,7 +78,13 @@ internal static class ElevatedCloseRules
             return refusal;
         }
 
-        bool acted = forKill ? target.Kill() : target.RequestClose();
+        bool acted = request.Operation switch
+        {
+            ElevatedCloseOperation.Kill => target.Kill(),
+            ElevatedCloseOperation.Suspend => target.Suspend(),
+            ElevatedCloseOperation.Resume => target.Resume(),
+            _ => target.RequestClose(),
+        };
         return acted ? ElevatedCloseExitCode.Done : ElevatedCloseExitCode.ActionFailed;
     }
 
