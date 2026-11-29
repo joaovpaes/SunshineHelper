@@ -160,7 +160,7 @@ public partial class OverlayWindow
             case ComboRecordingStage.Confirming:
                 card.Children.Add(Block(Text("Overlay.Control.Record.Confirming"), 24, _text, bold: true));
                 card.Children.Add(Block(DescribeButtons(recording.Recorded), 30, _accent, bold: true, margin: new Thickness(0, 12, 0, 0)));
-                card.Children.Add(new ProgressBar
+                card.Children.Add(new System.Windows.Controls.ProgressBar
                 {
                     Minimum = 0,
                     Maximum = 1,
