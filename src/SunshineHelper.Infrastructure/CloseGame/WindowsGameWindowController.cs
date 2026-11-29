@@ -25,9 +25,15 @@ namespace SunshineHelper.Infrastructure.CloseGame;
 /// </remarks>
 public sealed class WindowsGameWindowController : IGameWindowController
 {
-    private const uint WmNull = 0x0000;
     private const uint WmClose = 0x0010;
     private const int ErrorAccessDenied = 5;
+
+    /// <summary>A message only this app knows, for <see cref="ProbeWindow"/>. Windows lets most
+    /// system messages below <c>WM_USER</c> (<c>WM_NULL</c> included) through to a window of a
+    /// program that runs as administrator, but blocks registered messages unless that program
+    /// allowed them, and then <c>PostMessage</c> fails with "access denied". A window that does get
+    /// it does not know it and ignores it.</summary>
+    private static readonly uint _probeMessage = PInvoke.RegisterWindowMessage("SunshineHelper.ReachProbe");
 
     private static readonly TimeSpan _killSettleTime = TimeSpan.FromSeconds(5);
 
@@ -83,7 +89,8 @@ public sealed class WindowsGameWindowController : IGameWindowController
 
     public WindowCloseResult RequestCloseWindow(ProcessIdentity process, nint window) => Post(process, window, WmClose);
 
-    public WindowCloseResult ProbeWindow(ProcessIdentity process, nint window) => Post(process, window, WmNull);
+    public WindowCloseResult ProbeWindow(ProcessIdentity process, nint window) =>
+        _probeMessage == 0 ? WindowCloseResult.Sent : Post(process, window, _probeMessage);
 
     private static WindowCloseResult Post(ProcessIdentity process, nint window, uint message)
     {
