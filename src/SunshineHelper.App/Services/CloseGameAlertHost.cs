@@ -1,0 +1,54 @@
+using System.Windows.Threading;
+using SunshineHelper.Application.CloseGame;
+
+namespace SunshineHelper.App.Services;
+
+/// <summary>
+/// Shows the close-game alert (<see cref="CloseGameAlertWindow"/>) from what
+/// <see cref="CloseGameAlertModel"/> says. The model changes on the controller's thread; this
+/// moves to the UI thread, draws, and while something is on screen keeps redrawing about 20
+/// times a second (the bar and the timeouts move with time). With nothing on screen there is
+/// no window and no timer, so the idle cost is nil.
+/// </summary>
+internal sealed class CloseGameAlertHost
+{
+    private readonly CloseGameAlertModel _model;
+    private readonly Dispatcher _dispatcher;
+    private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(50) };
+    private CloseGameAlertWindow? _window;
+
+    public CloseGameAlertHost(CloseGameAlertModel model, Dispatcher dispatcher)
+    {
+        _model = model;
+        _dispatcher = dispatcher;
+        _timer.Tick += (_, _) => Refresh();
+        _model.Changed += () => _dispatcher.InvokeAsync(Refresh);
+    }
+
+    /// <summary>Closes the window and stops the timer (the app is exiting).</summary>
+    public void Close()
+    {
+        _timer.Stop();
+        _window?.Close();
+        _window = null;
+    }
+
+    private void Refresh()
+    {
+        var view = _model.Snapshot();
+        if (view.Kind == CloseGameAlertKind.Hidden)
+        {
+            _timer.Stop();
+            _window?.Hide();
+            return;
+        }
+
+        _window ??= new CloseGameAlertWindow();
+        _window.Render(view);
+        _window.Open();
+        if (!_timer.IsEnabled)
+        {
+            _timer.Start();
+        }
+    }
+}

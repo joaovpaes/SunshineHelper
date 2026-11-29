@@ -93,6 +93,10 @@ internal sealed class AppHost : IAsyncDisposable
     /// reads it before it opens, to know which game to pause.</summary>
     public ForegroundWindow GetGameForeground() => _gameWindows.GetForeground();
 
+    /// <summary>What the on-screen alert of the close-game combo should show (held, cancelled,
+    /// result). Fed from the controller thread; <see cref="CloseGameAlertHost"/> draws it.</summary>
+    public CloseGameAlertModel CloseGameAlert { get; } = new();
+
     /// <summary>The close-game service, set when the controller watcher starts. The overlay's
     /// "close window" shortcut uses it for games that run as administrator.</summary>
     public CloseGameService? CloseGame { get; private set; }
@@ -375,10 +379,26 @@ internal sealed class AppHost : IAsyncDisposable
         // The watcher's loop must keep reading the controller while a game is being closed
         // (the wait for the game can take seconds), so the action runs on its own task; the
         // service lets only one round run at a time.
+        watcher.ComboHoldStarted += (combo, slot) =>
+        {
+            if (string.Equals(combo.Id, ControllerSettings.CloseGameComboId, StringComparison.Ordinal))
+            {
+                // The program in front now is the one the round will be about.
+                CloseGameAlert.HoldStarted(GetGameForeground().Process?.Name, combo.Hold);
+            }
+        };
+        watcher.ComboHoldCancelled += (combo, slot) =>
+        {
+            if (string.Equals(combo.Id, ControllerSettings.CloseGameComboId, StringComparison.Ordinal))
+            {
+                CloseGameAlert.HoldCancelled();
+            }
+        };
         watcher.ComboFired += (combo, slot) =>
         {
             if (string.Equals(combo.Id, ControllerSettings.CloseGameComboId, StringComparison.Ordinal))
             {
+                CloseGameAlert.HoldCompleted();
                 _ = Task.Run(() => RunCloseGameAsync(closeGame, token), CancellationToken.None);
             }
             else if (string.Equals(combo.Id, ControllerSettings.OverlayComboId, StringComparison.Ordinal))
@@ -387,6 +407,7 @@ internal sealed class AppHost : IAsyncDisposable
             }
         };
         watcher.SessionEnded += closeGame.Reset;
+        watcher.SessionEnded += CloseGameAlert.Reset;
         watcher.SessionEnded += () => _ = Pause.ResumeAsync("the stream ended", CancellationToken.None);
 
         _controllerTask = Task.Run(() => watcher.RunAsync(token), CancellationToken.None);
@@ -398,11 +419,13 @@ internal sealed class AppHost : IAsyncDisposable
         {
             // A paused game cannot answer "close your window"; it runs again first.
             await Pause.ResumeAsync("the close-game combo", cancellationToken).ConfigureAwait(false);
-            await closeGame.HandleComboAsync(cancellationToken).ConfigureAwait(false);
+            var outcome = await closeGame.HandleComboAsync(cancellationToken).ConfigureAwait(false);
+            CloseGameAlert.Completed(outcome);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
             _diagnosticLog.Write(DiagnosticLevel.Error, "closeGame", "failed: " + ex.Message);
+            CloseGameAlert.Reset();
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
