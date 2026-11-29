@@ -204,6 +204,8 @@
     <sys:String x:Key="Controller.Issue.TooManyButtons">um combo aceita no máximo 4 botões.</sys:String>
     <sys:String x:Key="Controller.Issue.StartAndBack">Start e Select juntos não são aceitos (é também o atalho de encerrar do Moonlight).</sys:String>
     <sys:String x:Key="Controller.Issue.SameAsOther">o outro combo já usa estes botões.</sys:String>
+    <sys:String x:Key="Controller.Issue.SameAsOtherInProfile">um perfil com combo próprio já usa estes botões no outro combo.</sys:String>
+    <sys:String x:Key="Controller.Issue.NotAccepted">as configurações não aceitaram este combo.</sys:String>
     <sys:String x:Key="Controller.Issue.HoldTooShort">o tempo de segurar precisa ser de pelo menos 0,5 s.</sys:String>
     <sys:String x:Key="Controller.Issue.HoldTooLong">o tempo de segurar precisa ser de no máximo 10 s.</sys:String>
     <sys:String x:Key="Button.Back">Select</sys:String>

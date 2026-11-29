@@ -204,6 +204,8 @@
     <sys:String x:Key="Controller.Issue.TooManyButtons">a combo takes at most 4 buttons.</sys:String>
     <sys:String x:Key="Controller.Issue.StartAndBack">Start and Select together are not allowed (it is also Moonlight's quit shortcut).</sys:String>
     <sys:String x:Key="Controller.Issue.SameAsOther">the other combo already uses these buttons.</sys:String>
+    <sys:String x:Key="Controller.Issue.SameAsOtherInProfile">a profile with its own combo already uses these buttons for the other combo.</sys:String>
+    <sys:String x:Key="Controller.Issue.NotAccepted">the settings did not accept this combo.</sys:String>
     <sys:String x:Key="Controller.Issue.HoldTooShort">the hold time must be at least 0.5 s.</sys:String>
     <sys:String x:Key="Controller.Issue.HoldTooLong">the hold time must be at most 10 s.</sys:String>
     <sys:String x:Key="Button.Back">Select</sys:String>

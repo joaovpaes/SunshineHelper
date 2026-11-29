@@ -18,6 +18,15 @@ public enum ComboIssue
     /// <summary>The same buttons as the other combo.</summary>
     SameAsOther,
 
+    /// <summary>A profile with its own combo already uses these buttons for the other combo
+    /// (docs/adr/0020-combos-por-perfil-e-gravacao-pelo-overlay.md); only when recording the
+    /// global combo.</summary>
+    SameAsOtherInProfile,
+
+    /// <summary>The settings file would not accept the combo for another reason; the screen
+    /// shows the generic message.</summary>
+    NotAccepted,
+
     /// <summary>Hold shorter than <see cref="ComboSettings.MinHoldMs"/>.</summary>
     HoldTooShort,
 
