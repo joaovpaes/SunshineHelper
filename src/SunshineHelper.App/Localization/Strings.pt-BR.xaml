@@ -125,7 +125,7 @@
     <sys:String x:Key="General.CloseGame.On">Fechar o jogo com o controle está ligado. Vale na hora, inclusive na transmissão atual.</sys:String>
     <sys:String x:Key="General.CloseGame.Off">Fechar o jogo com o controle está desligado.</sys:String>
     <sys:String x:Key="General.CloseGame.Admin">Jogos que rodam como administrador</sys:String>
-    <sys:String x:Key="General.CloseGame.Admin.Hint">Alguns jogos só abrem como administrador, e o Windows não deixa este app (que roda sem administrador) fechá-los. Permitir copia o SunshineHelper.Trigger.exe para a pasta Arquivos de Programas e cria uma tarefa agendada que só fecha jogos abertos pelo Sunshine que rodam como administrador. O Windows pede confirmação uma vez; o app continua sem administrador.</sys:String>
+    <sys:String x:Key="General.CloseGame.Admin.Hint">Alguns jogos só abrem como administrador, e o Windows não deixa este app (que roda sem administrador) fechá-los. Permitir copia o SunshineHelper.Trigger.exe para a pasta Arquivos de Programas e cria uma tarefa agendada que só fecha (ou pausa, com o overlay aberto) jogos abertos pelo Sunshine que rodam como administrador. O Windows pede confirmação uma vez; o app continua sem administrador.</sys:String>
     <sys:String x:Key="General.CloseGame.Admin.Checking">Verificando…</sys:String>
     <sys:String x:Key="General.CloseGame.Admin.NotAllowed">Não permitido.</sys:String>
     <sys:String x:Key="General.CloseGame.Admin.Allowed">Permitido.</sys:String>
@@ -187,7 +187,7 @@
     <sys:String x:Key="Controller.CloseGame.Title">Fechar o jogo</sys:String>
     <sys:String x:Key="Controller.CloseGame.Hint">Ligado na tela Geral. Pede ao jogo que está na frente para fechar; segure de novo para encerrá-lo.</sys:String>
     <sys:String x:Key="Controller.Overlay.Title">Abrir o overlay</sys:String>
-    <sys:String x:Key="Controller.Overlay.Hint">Abre o overlay na direita da tela durante a transmissão. Ele tem Perfis, Ajustes e Restaurar agora; janelas e atalhos vêm a seguir.</sys:String>
+    <sys:String x:Key="Controller.Overlay.Hint">Abre o overlay na direita da tela durante a transmissão. Ele tem Perfis, Ajustes, Atalhos e Restaurar agora; janelas vêm a seguir.</sys:String>
     <sys:String x:Key="Controller.Record">Gravar</sys:String>
     <sys:String x:Key="Controller.Record.Cancel">Cancelar</sys:String>
     <sys:String x:Key="Controller.Record.Prompt">Segure os botões do combo e depois solte tudo…</sys:String>
@@ -214,6 +214,8 @@
     <sys:String x:Key="Button.Y">Y</sys:String>
     <sys:String x:Key="Button.LeftShoulder">LB</sys:String>
     <sys:String x:Key="Button.RightShoulder">RB</sys:String>
+    <sys:String x:Key="Button.LeftTrigger">LT</sys:String>
+    <sys:String x:Key="Button.RightTrigger">RT</sys:String>
     <sys:String x:Key="Button.LeftThumb">L3</sys:String>
     <sys:String x:Key="Button.RightThumb">R3</sys:String>
     <sys:String x:Key="Button.DPadUp">Direcional ↑</sys:String>
@@ -288,11 +290,16 @@
     <sys:String x:Key="Overlay.Hint.Back">Voltar</sys:String>
     <sys:String x:Key="Overlay.Hint.BackToProfile">Valores do perfil</sys:String>
     <sys:String x:Key="Overlay.Status.Adjusted">ajustado</sys:String>
+    <sys:String x:Key="Overlay.Status.GamePaused">jogo pausado</sys:String>
+    <sys:String x:Key="Overlay.PauseExpired">O jogo voltou: estava pausado havia 10 minutos.</sys:String>
     <sys:String x:Key="Overlay.Applying">Aplicando…</sys:String>
     <sys:String x:Key="Overlay.Applied">Pronto: os valores novos estão valendo.</sys:String>
     <sys:String x:Key="Overlay.AppliedWithWarnings">Aplicado, com avisos: {0}</sys:String>
     <sys:String x:Key="Overlay.ChangeFailed">Não foi possível mudar: {0}</sys:String>
+    <sys:String x:Key="Controller.ComboTip">Dica: os botões do combo também chegam ao jogo e ao launcher no instante em que você aperta (no Playnite, por exemplo, R3 abre os filtros). Prefira botões que eles não usam: LT e RT quase nunca fazem algo em menus, como em LT + RT + Select.</sys:String>
     <sys:String x:Key="Controller.Overlay.Enable">Abrir o overlay segurando este combo durante a transmissão</sys:String>
     <sys:String x:Key="Controller.Overlay.TakeFocus">Tirar o foco do jogo quando o overlay abre e devolvê-lo quando fecha</sys:String>
     <sys:String x:Key="Controller.Overlay.TakeFocus.Hint">Se o Windows recusar a troca de foco, o overlay funciona assim mesmo, mas o jogo também pode receber os botões. Desligue para manter o jogo na frente.</sys:String>
+    <sys:String x:Key="Controller.Overlay.PauseGame">Pausar o jogo enquanto o overlay está aberto</sys:String>
+    <sys:String x:Key="Controller.Overlay.PauseGame.Hint">A imagem e o som do jogo param até o overlay fechar, então um jogo que lê o controle em segundo plano para de reagir. Jogos online podem cair e alguns jogos com anticheat não deixam; jogos abertos como administrador pausam com a permissão da tela Geral ("Permitir fechar jogos de administrador"). O jogo sempre volta quando o overlay fecha, quando o app fecha ou depois de 10 minutos.</sys:String>
 </ResourceDictionary>

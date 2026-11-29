@@ -11,6 +11,13 @@ public enum ElevatedCloseOperation
 
     /// <summary>End the game (the game alone, not the programs it started).</summary>
     Kill,
+
+    /// <summary>Freeze the game while the overlay is open
+    /// (docs/adr/0019-pausar-o-jogo-e-combos-menos-intrusivos.md, section 4).</summary>
+    Suspend,
+
+    /// <summary>Unfreeze the game.</summary>
+    Resume,
 }
 
 /// <summary>How a request to the scheduled task went, as far as the app can tell.</summary>

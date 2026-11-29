@@ -665,6 +665,76 @@ Abra o app (não precisa de transmissão) e vá em **Atalhos** (menu da esquerda
       `settings.json` fica com `shortcuts` sem `items`. Com a lista já de fábrica, avisa "já é a de fábrica".
 - [ ] **No overlay:** numa transmissão, a tela Atalhos do overlay mostra a mesma lista, na mesma ordem.
 
+## Foco firme do overlay (depois da `preview.7`)
+
+Use o **pacote de prévia** do PR, numa transmissão, com "Tirar o foco do jogo…" ligada (tela Controle). Abra e feche o
+overlay umas 10 vezes, em jogos diferentes (pelo menos um Unreal, como o God of War ou o Mortal Shell 2), e veja a tela **Log**.
+
+- [ ] **Abrir:** cada abertura tem `overlay: took the focus (…)` dizendo o caminho (`first request`, `after an unassigned
+      key press` ou `after joining the input…`). Anote quantas vezes aparece `opened without the focus`; o esperado é nenhuma
+      ou quase nenhuma (antes eram 2 de 6).
+- [ ] **Fechar:** cada fechamento tem `gave the focus back to the game (…)`, e o jogo volta a responder ao controle.
+- [ ] **Por jogo:** anote em quais jogos os botões **param** de chegar ao jogo com o overlay aberto e em quais continuam
+      chegando (o Super Mario Odyssey Recomp continua; é o caso da pausa, que vem depois).
+- [ ] **Nada estranho no jogo:** a tecla sem uso que o app manda (código 0xE8) não deve fazer nada no jogo nem no Windows.
+
+## PR I1 do ADR 0019 — pausar o jogo com o overlay aberto
+
+Use a versão de testes com este PR, numa transmissão. Na tela **Controle**, marque **"Pausar o jogo enquanto o overlay está
+aberto"** (vem desmarcada). Depois de cada item, veja a tela **Log** (linhas `pause: …`).
+
+- [ ] **Pausa:** com um jogo comum (não de administrador) na frente, abra o overlay: o jogo **para** (imagem e som) e os
+      botões do controle **não** mexem mais nele. O topo do overlay diz "… · jogo pausado". No log:
+      `pause: paused '<jogo>' while the overlay is open`.
+- [ ] **Volta com B:** feche com **B**: o jogo volta exatamente de onde parou, com som. No log: `resumed '<jogo>' (overlay closed)`.
+- [ ] **Atalho:** com o jogo pausado, mande um atalho (Alt + Tab): o jogo volta **antes** de as teclas chegarem.
+- [ ] **Troca de perfil pausado:** troque de perfil (resolução diferente) com o jogo pausado e feche o overlay: anote se o
+      jogo se ajusta à resolução nova, fica estranho ou fecha.
+- [ ] **Áudio:** anote se dá um estalo ao pausar ou ao voltar.
+- [ ] **Launcher na frente:** com o Playnite em tela cheia na frente e um jogo aberto por ele, o overlay pausa o **jogo**,
+      nunca o Playnite.
+- [ ] **Nada a pausar:** sem jogo (só o Playnite), o overlay abre normal e o log diz `not paused: … is the launcher…`.
+- [ ] **Jogo de administrador (PR I2):** veja o roteiro "PR I2 do ADR 0019".
+- [ ] **Fim da transmissão:** com o jogo pausado e o overlay aberto, encerre a transmissão no celular: o overlay fecha e o
+      jogo volta.
+- [ ] **Fechar o jogo:** com o jogo pausado, segure Select + Y: o jogo volta e o pedido de fechar funciona.
+- [ ] **Sair do app:** com o jogo pausado, saia do app pela bandeja: o jogo volta.
+- [ ] **Queda:** com o jogo pausado, encerre o app pelo Gerenciador de Tarefas: o jogo **fica parado**. Abra o app: o jogo
+      volta sozinho. No log: `resumed '<jogo>' (found paused when the app started)`.
+- [ ] **Limite de 10 minutos:** deixe o overlay aberto com o jogo pausado por 10 minutos: o jogo volta sozinho e o overlay
+      mostra "O jogo voltou: estava pausado havia 10 minutos."
+- [ ] **Desmarcado:** com a opção desmarcada, nada é pausado (comportamento de antes).
+
+## PR I2 do ADR 0019 — pausar jogos de administrador
+
+Precisa da permissão da tela Geral ("Permitir fechar jogos de administrador"). Se ela já estava dada, a tela mostra
+**Atualizar**: clique (o Windows pede confirmação uma vez). Com "Pausar o jogo…" marcada na tela Controle, numa transmissão
+com o Super Mario Odyssey Recomp aberto **pelo Sunshine/Playnite**:
+
+- [ ] **Pausa:** abra o overlay: o jogo para e os botões não chegam a ele. No log: `paused 'SuperOdysseyRecomp' while the
+      overlay is open`. O topo do overlay diz "· jogo pausado".
+- [ ] **Volta:** feche com **B**: o jogo volta. No log: `resumed 'SuperOdysseyRecomp' (overlay closed)`. Anote quanto tempo
+      leva para voltar (a tarefa agendada leva um instante).
+- [ ] **Queda:** com o jogo pausado, encerre o app pelo Gerenciador de Tarefas e abra de novo: o jogo volta.
+- [ ] **Sem a permissão:** clique em Remover na tela Geral e abra o overlay: o jogo **não** pausa e o log diz
+      `use 'Allow closing administrator games' to pause it too`.
+- [ ] **Permissão antiga:** (se der para testar) com a permissão de uma versão anterior, sem clicar em Atualizar, o log diz
+      `use 'Update'` e o jogo não pausa.
+- [ ] **Jogo aberto fora do Sunshine:** o jogo não pausa; o log diz `did not act on … not started by Sunshine`.
+- [ ] **Fechar o jogo** continua funcionando depois de atualizar a permissão.
+
+## PR I3 do ADR 0019 — LT e RT no combo
+
+Na tela **Controle**, com o controle ligado (não precisa de transmissão para gravar; precisa para testar o overlay):
+
+- [ ] **Gravar com gatilhos:** em "Abrir o overlay", clique em Gravar e segure **LT + RT + Select**: aparece "Salvo: Select +
+      LT + RT". Os gatilhos só contam apertados **além da metade**.
+- [ ] **Dica:** a tela mostra a dica de que os botões do combo também chegam ao jogo e ao launcher.
+- [ ] **Escolher o combo de fábrica novo:** numa transmissão com o Playnite na frente, experimente segurar cada candidato e
+      anote qual **não** faz nada no Playnite nem nos menus do jogo: **LT + RT + Select**, **LT + RT**, e algum outro que você
+      queira. O escolhido vira o combo de fábrica num PR pequeno.
+- [ ] **Fechar o jogo** também aceita gatilhos (por exemplo LT + RT + Y), e os dois combos continuam não podendo ser iguais.
+
 ## Automatizar isto (pendência, sem PR ainda)
 
 Pedido do autor: transformar estes itens em testes automáticos de verdade, em

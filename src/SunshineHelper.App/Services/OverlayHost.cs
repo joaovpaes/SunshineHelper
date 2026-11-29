@@ -1,7 +1,9 @@
 using System.Diagnostics;
 using System.Windows.Threading;
+using SunshineHelper.Application.CloseGame;
 using SunshineHelper.Application.Controller;
 using SunshineHelper.Application.Diagnostics;
+using SunshineHelper.Application.Pause;
 using SunshineHelper.Application.Session;
 using SunshineHelper.Domain.Keyboard;
 using SunshineHelper.Domain.Session;
@@ -31,6 +33,8 @@ internal sealed class OverlayHost
     private OverlayWindow? _window;
     private OverlayModel _model = new();
     private nint _previousForeground;
+    private bool _pauseRequested;
+    private TimeSpan? _pausedSince;
     private bool _takeFocus;
     private bool _busy;
     private bool _checkingStatus;
@@ -73,14 +77,27 @@ internal sealed class OverlayHost
 
         _model.ConfigureShortcuts(new ShortcutsModel(_host.Settings.Current.Shortcuts.Effective()));
 
+        // Read before the overlay is on screen: after that, the overlay is the window in front.
+        _pauseRequested = settings.PauseGame;
+        _pausedSince = null;
+        ForegroundWindow pauseTarget = _pauseRequested ? _host.GetGameForeground() : ForegroundWindow.Nothing;
+
         _previousForeground = _takeFocus ? WindowsForegroundFocus.GetForeground() : 0;
         _window = new OverlayWindow();
         _window.Open(_takeFocus);
 
-        if (_takeFocus && !WindowsForegroundFocus.TryFocus(_window.Handle))
+        if (_takeFocus)
         {
-            // Not an error: the overlay works either way, and the game may also get the buttons.
-            _host.Log(DiagnosticLevel.Info, "overlay", "opened without the focus: Windows kept the game in front, so the controller buttons may also reach the game");
+            var outcome = WindowsForegroundFocus.Focus(_window.Handle);
+            if (outcome == FocusOutcome.Refused)
+            {
+                // Not an error: the overlay works either way, and the game may also get the buttons.
+                _host.Log(DiagnosticLevel.Info, "overlay", "opened without the focus: Windows kept the game in front, so the controller buttons may also reach the game");
+            }
+            else
+            {
+                _host.Log(DiagnosticLevel.Info, "overlay", "took the focus (" + FocusText(outcome) + "); a game that reads the controller in the background may still get the buttons");
+            }
         }
 
         _poller ??= new GamepadPoller(_host.GamepadReader);
@@ -89,10 +106,20 @@ internal sealed class OverlayHost
         _host.Log(DiagnosticLevel.Info, "overlay", "opened");
         Render();
         _timer.Start();
+
+        if (_pauseRequested)
+        {
+            _ = PauseGameAsync(pauseTarget);
+        }
     }
 
-    /// <summary>Closes the overlay and, when it took the focus, gives it back.</summary>
-    public void Close()
+    /// <summary>Closes the overlay; see <see cref="CloseAsync"/>.</summary>
+    public void Close() => _ = CloseAsync();
+
+    /// <summary>Closes the overlay, lets a paused game run again and, when the overlay took the
+    /// focus, gives it back, in that order (docs/adr/0019-pausar-o-jogo-e-combos-menos-intrusivos.md,
+    /// section 2): a frozen game cannot take the focus or the keys of a shortcut.</summary>
+    public async Task CloseAsync()
     {
         if (_window is null)
         {
@@ -104,13 +131,86 @@ internal sealed class OverlayHost
         _window = null;
         window.Close();
 
-        if (_takeFocus && _previousForeground != 0 && !WindowsForegroundFocus.TryFocus(_previousForeground))
+        nint previous = _previousForeground;
+        bool takeFocus = _takeFocus;
+        _previousForeground = 0;
+
+        if (_pauseRequested)
         {
-            _host.Log(DiagnosticLevel.Info, "overlay", "closed; Windows did not give the focus back to the window that had it");
+            _pauseRequested = false;
+            _pausedSince = null;
+            await ResumeGameAsync("overlay closed");
         }
 
-        _previousForeground = 0;
+        if (takeFocus && previous != 0)
+        {
+            var outcome = WindowsForegroundFocus.Focus(previous);
+            _host.Log(
+                DiagnosticLevel.Info,
+                "overlay",
+                outcome == FocusOutcome.Refused
+                    ? "closed; Windows did not give the focus back to the window that had it"
+                    : "gave the focus back to the game (" + FocusText(outcome) + ")");
+        }
+
         _host.Log(DiagnosticLevel.Info, "overlay", "closed");
+    }
+
+    /// <summary>Pauses the game that was in front when the overlay opened (the service decides
+    /// whether it may, and logs why not).</summary>
+    private async Task PauseGameAsync(ForegroundWindow target)
+    {
+        try
+        {
+            if (await _host.Pause.PauseAsync(target, CancellationToken.None) == PauseResult.Paused)
+            {
+                _pausedSince = _clock.Elapsed;
+            }
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            _host.Log(DiagnosticLevel.Warning, "pause", "failed: " + ex.Message);
+        }
+
+        if (_window is not null)
+        {
+            Render();
+        }
+    }
+
+    private async Task ResumeGameAsync(string why)
+    {
+        try
+        {
+            await _host.Pause.ResumeAsync(why, CancellationToken.None);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            _host.Log(DiagnosticLevel.Warning, "pause", "resume failed: " + ex.Message);
+        }
+    }
+
+    /// <summary>The 10-minute limit of the pause, checked once a second while the overlay is open.</summary>
+    private async Task CheckPauseLimitAsync()
+    {
+        if (_pausedSince is not { } since || _clock.Elapsed - since < GamePauseService.MaxPause)
+        {
+            return;
+        }
+
+        _pausedSince = null;
+        try
+        {
+            if (await _host.Pause.ResumeIfExpiredAsync(CancellationToken.None) == ResumeResult.Resumed && _window is not null)
+            {
+                _note = Text("Overlay.PauseExpired");
+                _noteKind = OverlayNoteKind.Info;
+            }
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            _host.Log(DiagnosticLevel.Warning, "pause", "resume failed: " + ex.Message);
+        }
     }
 
     private void OnTick()
@@ -176,6 +276,7 @@ internal sealed class OverlayHost
         try
         {
             var status = await _host.Status.ReadAsync(CancellationToken.None);
+            await CheckPauseLimitAsync();
             if (_window is null)
             {
                 return;
@@ -305,12 +406,21 @@ internal sealed class OverlayHost
         }
     }
 
+    private static string FocusText(FocusOutcome outcome) => outcome switch
+    {
+        FocusOutcome.AlreadyInFront => "it was already in front",
+        FocusOutcome.Direct => "first request",
+        FocusOutcome.AfterInput => "after an unassigned key press",
+        FocusOutcome.AttachedInput => "after joining the input of the window in front",
+        _ => "refused",
+    };
+
     /// <summary>Closes the overlay so the focus goes back to the game, waits a moment for Windows
     /// to finish moving it, and only then sends the keys (they go to whatever is in front).</summary>
     private async Task SendShortcutAsync(KeyShortcut shortcut)
     {
         string name = ShortcutNames.Of(shortcut);
-        Close();
+        await CloseAsync();
         await Task.Delay(_shortcutDelay);
 
         var order = KeyCatalog.ToPressOrder(shortcut.Keys);
@@ -397,7 +507,12 @@ internal sealed class OverlayHost
                 : Text("Overlay.Status.Streaming");
         }
 
-        return status.Active is { Adjusted: true } ? text + " · " + Text("Overlay.Status.Adjusted") : text;
+        if (status.Active is { Adjusted: true })
+        {
+            text += " · " + Text("Overlay.Status.Adjusted");
+        }
+
+        return _host.Pause.IsPaused ? text + " · " + Text("Overlay.Status.GamePaused") : text;
     }
 
     private string? ProfileName(string? profileId)
