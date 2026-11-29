@@ -137,10 +137,10 @@ public sealed class WindowsElevatedProcessSystemTests : IDisposable
         using ITargetProcess target = opened;
 
         target.Freeze().ShouldBeTrue();
-        ThreadsSuspended(ping).ShouldBeTrue();
+        Eventually(() => ThreadsSuspended(ping)).ShouldBeTrue();
 
         target.Unfreeze().ShouldBeTrue();
-        ThreadsSuspended(ping).ShouldBeFalse();
+        Eventually(() => !ThreadsSuspended(ping)).ShouldBeTrue();
         ping.HasExited.ShouldBeFalse();
     }
 
@@ -163,6 +163,24 @@ public sealed class WindowsElevatedProcessSystemTests : IDisposable
 
             process.Dispose();
         }
+    }
+
+    /// <summary>Windows takes a moment to show the new thread states after a freeze or an unfreeze,
+    /// so the tests wait up to three seconds for them instead of reading once.</summary>
+    private static bool Eventually(Func<bool> condition)
+    {
+        var watch = Stopwatch.StartNew();
+        while (!condition())
+        {
+            if (watch.ElapsedMilliseconds > 3_000)
+            {
+                return false;
+            }
+
+            System.Threading.Thread.Sleep(50);
+        }
+
+        return true;
     }
 
     private static bool ThreadsSuspended(Process process)
