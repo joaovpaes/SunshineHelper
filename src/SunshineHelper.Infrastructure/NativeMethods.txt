@@ -42,7 +42,6 @@ ShowWindow
 // CloseGame/WindowLayout.cs (fit a full-screen launcher back onto its monitor, in real pixels)
 SetWindowPos
 SetThreadDpiAwarenessContext
-DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2
 
 // Overlay/WindowsKeyboardSender.cs (keyboard shortcuts sent from the overlay's Shortcuts screen)
 SendInput

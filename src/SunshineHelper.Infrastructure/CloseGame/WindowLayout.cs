@@ -20,6 +20,10 @@ public static class WindowLayout
 {
     private const string TaskbarClass = "Shell_TrayWnd";
 
+    // DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2 is defined in the Windows headers as the handle
+    // value -4; the CsWin32 version this project pins does not generate it by name.
+    private static readonly DPI_AWARENESS_CONTEXT _perMonitorAwareV2 = new((nint)(-4));
+
     /// <summary>For example
     /// <c>window 0,0 3840x2160; monitor 0,0 3840x2160; covers monitor: yes; in front: yes;
     /// taskbar 0,2100 3840x60 (visible)</c>.</summary>
@@ -179,7 +183,7 @@ public static class WindowLayout
     {
         ArgumentNullException.ThrowIfNull(read);
 
-        DPI_AWARENESS_CONTEXT previous = PInvoke.SetThreadDpiAwarenessContext(PInvoke.DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
+        DPI_AWARENESS_CONTEXT previous = PInvoke.SetThreadDpiAwarenessContext(_perMonitorAwareV2);
         try
         {
             return read();
