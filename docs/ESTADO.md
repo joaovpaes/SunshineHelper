@@ -68,6 +68,13 @@ Lista viva em `docs/testes-manuais.md`, "Ainda pendente":
   teste no PC (precisa de uma `preview.8`). O foco firme (#104) também ainda não foi testado.
 - Faixa de barra de tarefas: depois de fechar o God of War com Alt + Tab pelo teclado do PC, a barra ficou visível sobre o
   Playnite. Sem causa confirmada; ver o `app.log` se repetir.
+  **Repetiu em 2026-11-29 17:50 com o Resonance (Game Pass):** o autor mudou a resolução pelo overlay (2560x1440 para
+  3840x2160, 17:50:14), o overlay fechou com "Windows did not give the focus back to the window that had it" (17:50:17),
+  o combo fechou o jogo e o app trouxe o Playnite para a frente (17:50:42); a barra continuava visível às 17:50:59.
+  Suspeitas, nenhuma confirmada: (1) a mudança de resolução no meio da transmissão, com o Playnite ficando no tamanho
+  antigo; (2) o Windows não refazer a checagem de "tela cheia" quando o jogo fecha e o Playnite já está na frente. Testes
+  para separar: A) fechar o Resonance com Select + Y **sem** mudar a resolução; B) mudar a resolução e fechar **outro**
+  jogo. Se duas correções falharem, pedir o relatório de diagnóstico (regra do projeto).
 
 ## Backlog (sem PR marcado)
 
