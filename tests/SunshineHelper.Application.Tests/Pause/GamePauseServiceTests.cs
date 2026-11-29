@@ -240,6 +240,24 @@ public sealed class GamePauseServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task Soltar_sem_resposta_da_tarefa_guarda_o_registro_para_tentar_de_novo()
+    {
+        _env.AllowTask();
+        _env.FocusElevated(_game);
+        await PauseAsync();
+
+        _env.TaskStatus = ElevatedCloseStatus.Unknown;
+        (await ResumeAsync()).ShouldBe(ResumeResult.Failed);
+
+        _paused.Content.ShouldNotBeNull();
+        _log.Contains(DiagnosticLevel.Warning, "will be tried again").ShouldBeTrue();
+
+        _env.AllowTask();
+        (await ResumeAsync()).ShouldBe(ResumeResult.Resumed);
+        _paused.Content.ShouldBeNull();
+    }
+
+    [Fact]
     public async Task Tarefa_que_nao_inicia_nao_congela()
     {
         _env.TaskStatus = ElevatedCloseStatus.Failed;

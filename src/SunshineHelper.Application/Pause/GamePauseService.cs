@@ -368,9 +368,10 @@ public sealed class GamePauseService : IDisposable
     /// checks its own rules again before acting. <c>Allowed</c> is false when the permission is not
     /// there or is from a version that does not know the operation yet.
     /// </summary>
-    /// <remarks>An answer that was not read in time counts as done: unfreezing a process that is not
-    /// frozen changes nothing, so keeping the record (after a freeze) or dropping it (after an
-    /// unfreeze) is the side that never leaves a game frozen by mistake for long.</remarks>
+    /// <remarks>An answer that was not read in time counts as done after a freeze (the record stays,
+    /// so the game is unfrozen later either way) and as failed after an unfreeze (the record stays,
+    /// so the unfreeze is tried again): unfreezing a process that is not frozen changes nothing,
+    /// and a game is never left frozen with no record to undo it.</remarks>
     private async Task<(ProcessPauseResult Result, bool Allowed)> RunTaskAsync(
         ElevatedCloseOperation operation, ProcessIdentity process, CancellationToken cancellationToken)
     {
@@ -385,6 +386,12 @@ public sealed class GamePauseService : IDisposable
             case ElevatedCloseStatus.NotAllowed:
                 _log.Write(DiagnosticLevel.Info, Area, "'" + process.Name + "' runs as administrator; on the General screen, use 'Allow closing administrator games' to pause it too");
                 return (ProcessPauseResult.Denied, false);
+            case ElevatedCloseStatus.Unknown when operation == ElevatedCloseOperation.Resume:
+                // Unfreezing a process that is not frozen changes nothing, so the record stays and
+                // the resume is tried again (overlay opened, app started), rather than dropping it
+                // and leaving the game frozen with nothing to undo it.
+                _log.Write(DiagnosticLevel.Warning, Area, "the scheduled task did not answer in time for '" + process.Name + "'; the resume will be tried again");
+                return (ProcessPauseResult.Failed, true);
             case ElevatedCloseStatus.Unknown:
                 _log.Write(DiagnosticLevel.Warning, Area, "the scheduled task did not answer in time for '" + process.Name + "'; counting it as done");
                 return (ProcessPauseResult.Done, true);
