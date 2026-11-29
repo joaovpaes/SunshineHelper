@@ -11,6 +11,9 @@ public enum OverlayItem
     Windows,
     Shortcuts,
 
+    /// <summary>The Controle screen: the combos in effect and how to record them.</summary>
+    Control,
+
     /// <summary>Put the screen back to how it was before the stream, now, with the stream going on.</summary>
     Restore,
 }
@@ -33,6 +36,10 @@ public enum OverlayRequest
     /// <summary>Close the overlay, give the focus back to the game and send
     /// <see cref="OverlayModel.PendingShortcut"/> (docs/adr/0015-overlay-pelo-controle.md, PR H).</summary>
     SendShortcut,
+
+    /// <summary>Write <see cref="ControlModel.PendingEdit"/> to the settings now, from the Controle
+    /// screen. The model ignores every press until <see cref="OverlayModel.ControlSaveFinished"/>.</summary>
+    SaveControl,
 }
 
 /// <summary>The screens of the overlay that work with the controller.</summary>
@@ -42,6 +49,7 @@ public enum OverlayScreen
     Profiles,
     Adjust,
     Shortcuts,
+    Control,
 }
 
 /// <summary>
@@ -60,6 +68,7 @@ public sealed class OverlayModel
         OverlayItem.Adjust,
         OverlayItem.Windows,
         OverlayItem.Shortcuts,
+        OverlayItem.Control,
         OverlayItem.Restore,
     ];
 
@@ -89,6 +98,14 @@ public sealed class OverlayModel
     /// <summary>The Shortcuts screen; null until <see cref="ConfigureShortcuts"/>.</summary>
     public ShortcutsModel? Shortcuts { get; private set; }
 
+    /// <summary>The Controle screen; null until <see cref="ConfigureControl"/>.</summary>
+    public ControlModel? Control { get; private set; }
+
+    /// <summary>True while a recording on the Controle screen holds the controller's buttons:
+    /// the window keeps the watcher's combos suspended and feeds <see cref="FeedControl"/>
+    /// instead of navigating.</summary>
+    public bool ControlSuspendsCombos => Screen == OverlayScreen.Control && Control?.SuspendsCombos == true;
+
     /// <summary>What <see cref="OverlayRequest.SendShortcut"/> asked for; null otherwise.</summary>
     public KeyShortcut? PendingShortcut { get; private set; }
 
@@ -108,6 +125,7 @@ public sealed class OverlayModel
     public bool IsAvailable(OverlayItem item) => item switch
     {
         OverlayItem.Shortcuts => Shortcuts is not null,
+        OverlayItem.Control => !Restored && Control is not null,
         OverlayItem.Restore => !Restored,
         OverlayItem.Profiles => !Restored && Profiles is not null,
         OverlayItem.Adjust => !Restored && Adjust is not null,
@@ -130,6 +148,27 @@ public sealed class OverlayModel
         Shortcuts = shortcuts;
         Selected = FirstAvailable();
     }
+
+    /// <summary>Gives the Controle screen its data, which makes it available.</summary>
+    public void ConfigureControl(ControlModel? control)
+    {
+        Control = control;
+        Selected = FirstAvailable();
+    }
+
+    /// <summary>Takes the controller's raw buttons while <see cref="ControlSuspendsCombos"/>.</summary>
+    public OverlayRequest FeedControl(GamepadSample sample)
+    {
+        if (IsBusy || Screen != OverlayScreen.Control || Control is not { } control)
+        {
+            return OverlayRequest.None;
+        }
+
+        return control.Feed(sample) == ControlRequest.Save ? OverlayRequest.SaveControl : OverlayRequest.None;
+    }
+
+    /// <summary>Called by the window when the save it was asked for finished.</summary>
+    public void ControlSaveFinished(bool succeeded) => Control?.EditFinished(succeeded);
 
     /// <summary>Called by the window when the change it was asked for finished. When it went
     /// through, both screens show the new values; when it did not, what was picked stays pending.</summary>
@@ -166,6 +205,16 @@ public sealed class OverlayModel
                 default:
                     return OverlayRequest.None;
             }
+        }
+
+        if (Screen == OverlayScreen.Control && Control is { } control)
+        {
+            return control.Handle(input) switch
+            {
+                ControlRequest.Back => GoHome(),
+                ControlRequest.Save => OverlayRequest.SaveControl,
+                _ => OverlayRequest.None,
+            };
         }
 
         if (Screen == OverlayScreen.Profiles && Profiles is { } profiles)
@@ -224,6 +273,9 @@ public sealed class OverlayModel
                 return OverlayRequest.None;
             case NavInput.Confirm when Selected == OverlayItem.Shortcuts && Shortcuts is not null:
                 Screen = OverlayScreen.Shortcuts;
+                return OverlayRequest.None;
+            case NavInput.Confirm when Selected == OverlayItem.Control && Control is not null:
+                Screen = OverlayScreen.Control;
                 return OverlayRequest.None;
             default:
                 return OverlayRequest.None;

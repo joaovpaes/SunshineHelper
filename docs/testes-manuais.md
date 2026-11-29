@@ -750,6 +750,25 @@ Ainda não há tela para isso (vem nos PRs J3 e J4); o teste é editando o `sett
 - [ ] Ponha no perfil um `closeGameCombo` igual ao combo do overlay (`leftThumb`, `rightThumb`): o app recusa o arquivo com
       "No perfil 'celular', o combo de fechar o jogo e o do overlay não podem ter os mesmos botões."
 
+## PR J3 do ADR 0020 — tela "Controle" no overlay
+
+Precisa de uma transmissão com o controle do celular. O app ainda não tem a parte de perfis (PR J4); aqui o teste é só no overlay.
+
+- [ ] No overlay aparece a entrada **Controle** (entre Atalhos e Restaurar agora). Com **A** abre a tela, com **B** volta.
+- [ ] A tela mostra os dois combos (Fechar o jogo, Abrir o overlay) com os botões, o tempo e "global" ou "deste perfil: ...".
+- [ ] **Esquerda/direita** na linha de um combo muda o tempo de 0,5 em 0,5 s; aparece "Salvo." e a tela do app mostra o valor novo.
+- [ ] **Gravar para todos** no combo de fechar o jogo: pede para soltar tudo, depois para apertar e segurar. Aperte LB + RB + Y e solte: aparece o combo novo com Salvar (A), Gravar de novo (X) e Cancelar (B). Salvar grava na hora.
+- [ ] Durante a gravação o overlay não navega e gravar Select + Y **não** fecha o jogo; gravar L3 + R3 **não** fecha o overlay.
+- [ ] Grave só **um** botão ou Start + Select: o combo é recusado com o motivo; A ou X grava de novo, B cancela.
+- [ ] Grave um combo igual ao do outro (ex.: L3 + R3 para fechar o jogo): recusado com "o outro combo já usa estes botões".
+- [ ] Sem apertar nada por 10 s: cancela sozinho, nada muda.
+- [ ] **Gravar para todos** no combo do **overlay**: depois de Salvar, a tela pede para segurar o combo novo (barra de progresso). Segurando até o fim: salvo. Sem segurar por 15 s (ou fechando o overlay): fica o combo de antes, com a mensagem "não confirmado".
+- [ ] Depois de salvar o combo novo do overlay, feche o overlay e abra de novo com ele.
+- [ ] **Voltar ao padrão (todos)** só aparece quando o combo global não é o de fábrica, e volta ao de fábrica.
+- [ ] **Fechar o jogo pelo controle** liga e desliga (global). Não existe opção de desligar o combo do overlay.
+- [ ] Com a pausa do jogo ligada, o jogo fica pausado durante a gravação e volta ao fechar o overlay.
+- [ ] Tire a pilha do controle no meio da gravação: cancela com "o controle desconectou", nada muda.
+
 ## Automatizar isto (pendência, sem PR ainda)
 
 Pedido do autor: transformar estes itens em testes automáticos de verdade, em

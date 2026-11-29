@@ -47,6 +47,8 @@ internal sealed class OverlayHost
     private string? _sessionId;
     private string? _note;
     private OverlayNoteKind _noteKind;
+    private IDisposable? _suspension;
+    private string _controlSignature = string.Empty;
 
     public OverlayHost(AppHost host)
     {
@@ -79,6 +81,8 @@ internal sealed class OverlayHost
         _nextStatusCheck = TimeSpan.Zero;
 
         _model.ConfigureShortcuts(new ShortcutsModel(_host.Settings.Current.Shortcuts.Effective()));
+        _model.ConfigureControl(new ControlModel(_host.Settings.Current, null));
+        _controlSignature = string.Empty;
 
         // Read before the overlay is on screen: after that, the overlay is the window in front.
         _pauseRequested = settings.PauseGame;
@@ -130,6 +134,12 @@ internal sealed class OverlayHost
         }
 
         _timer.Stop();
+
+        // A recording in progress ends without saving, and the watcher's combos work again.
+        _model.Control?.AbortRecording();
+        ShowControlNotice();
+        ReleaseSuspension();
+
         var window = _window;
         _window = null;
         window.Close();
@@ -263,36 +273,55 @@ internal sealed class OverlayHost
         var now = _clock.Elapsed;
         var held = _poller.Read(now);
         bool changed = false;
-        foreach (var press in _navigator.Update(held, now))
+        if (_model.ControlSuspendsCombos)
         {
-            if (_busy)
+            // A recording owns the buttons: nothing is a press, and what is held now must not
+            // count as one when the recording is over.
+            _navigator.Reset(held);
+            if (!_busy)
             {
-                continue;
+                var request = _model.FeedControl(new GamepadSample(_poller.AnyConnected, held));
+                changed = AfterControl(request);
             }
-
-            switch (_model.Handle(press))
+        }
+        else
+        {
+            foreach (var press in _navigator.Update(held, now))
             {
-                case OverlayRequest.Close:
-                    Close();
-                    return;
-                case OverlayRequest.RestoreNow:
-                    _ = RestoreNowAsync();
-                    break;
-                case OverlayRequest.ApplyChange:
-                    _ = ApplyChangeAsync();
-                    break;
-                case OverlayRequest.SendShortcut:
-                    if (_model.PendingShortcut is { } shortcut)
-                    {
-                        _ = SendShortcutAsync(shortcut);
-                    }
+                if (_busy)
+                {
+                    continue;
+                }
 
-                    return;
-                default:
-                    break;
+                switch (_model.Handle(press))
+                {
+                    case OverlayRequest.Close:
+                        Close();
+                        return;
+                    case OverlayRequest.RestoreNow:
+                        _ = RestoreNowAsync();
+                        break;
+                    case OverlayRequest.ApplyChange:
+                        _ = ApplyChangeAsync();
+                        break;
+                    case OverlayRequest.SaveControl:
+                        _ = SaveControlAsync();
+                        break;
+                    case OverlayRequest.SendShortcut:
+                        if (_model.PendingShortcut is { } shortcut)
+                        {
+                            _ = SendShortcutAsync(shortcut);
+                        }
+
+                        return;
+                    default:
+                        break;
+                }
+
+                SyncSuspension();
+                ShowControlNotice();
+                changed = true;
             }
-
-            changed = true;
         }
 
         if (now >= _nextStatusCheck && !_checkingStatus)
@@ -339,6 +368,7 @@ internal sealed class OverlayHost
                     ConfigureScreens(status);
                 }
 
+                _model.Control?.Update(_host.Settings.Current, status.Active?.ProfileId ?? status.ProfileId);
                 _statusText = StatusText(status);
                 _statusIdle = false;
             }
@@ -384,6 +414,132 @@ internal sealed class OverlayHost
         _model.Configure(
             new ProfilesModel(settings.Profiles, client, active.ProfileId, deviceProfile),
             new AdjustModel(active, settings.Profiles, client, WindowsScreenResolutions.List()));
+    }
+
+    /// <summary>After a reading fed to a recording: keeps the watcher's combos suspended (or not)
+    /// as the recording needs, starts a save when one is asked for and shows how it ended. True
+    /// when what is on screen must be drawn again.</summary>
+    private bool AfterControl(OverlayRequest request)
+    {
+        SyncSuspension();
+        if (request == OverlayRequest.SaveControl)
+        {
+            _ = SaveControlAsync();
+        }
+
+        ShowControlNotice();
+
+        string signature = ControlSignature();
+        if (string.Equals(signature, _controlSignature, StringComparison.Ordinal))
+        {
+            return false;
+        }
+
+        _controlSignature = signature;
+        return true;
+    }
+
+    /// <summary>What on a recording changes what is drawn: the stage, the buttons, the bar and
+    /// the seconds left. Compared on each tick so the screen is drawn only when it changed.</summary>
+    private string ControlSignature()
+    {
+        if (_model.Control?.Recording is not { } recording)
+        {
+            return string.Empty;
+        }
+
+        int seconds = (int)(recording.TimeLeft?.TotalSeconds ?? -1);
+        int bar = (int)(recording.ConfirmProgress * 20);
+        return string.Create(
+            System.Globalization.CultureInfo.InvariantCulture,
+            $"{recording.Stage}|{(int)recording.Recorded}|{bar}|{seconds}");
+    }
+
+    /// <summary>The watcher's combos stay suspended exactly while a recording holds the buttons.</summary>
+    private void SyncSuspension()
+    {
+        bool wanted = _model.ControlSuspendsCombos;
+        if (wanted && _suspension is null)
+        {
+            _suspension = _host.SuspendCombos();
+            _host.Log(DiagnosticLevel.Info, "overlay", "recording a combo: the combos are suspended");
+        }
+        else if (!wanted)
+        {
+            ReleaseSuspension();
+        }
+    }
+
+    private void ReleaseSuspension()
+    {
+        if (_suspension is null)
+        {
+            return;
+        }
+
+        _suspension.Dispose();
+        _suspension = null;
+        _host.Log(DiagnosticLevel.Info, "overlay", "the combos work again");
+    }
+
+    private void ShowControlNotice()
+    {
+        var notice = _model.Control?.TakeNotice() ?? ControlNotice.None;
+        if (notice == ControlNotice.None)
+        {
+            return;
+        }
+
+        _note = Text("Overlay.Control.Notice." + notice);
+        _noteKind = notice is ControlNotice.Cancelled or ControlNotice.Aborted ? OverlayNoteKind.Info : OverlayNoteKind.Warn;
+        _host.Log(DiagnosticLevel.Info, "overlay", "combo recording ended without saving: " + notice);
+    }
+
+    private async Task SaveControlAsync()
+    {
+        var edit = _model.Control?.PendingEdit;
+        string log = _model.Control?.PendingEditLog ?? "settings";
+        if (edit is null)
+        {
+            _model.ControlSaveFinished(succeeded: false);
+            return;
+        }
+
+        _busy = true;
+        _note = Text("Overlay.Control.Saving");
+        _noteKind = OverlayNoteKind.Info;
+        Render();
+
+        string? error = null;
+        try
+        {
+            await _host.UpdateSettingsAsync(edit, CancellationToken.None);
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or System.IO.IOException or UnauthorizedAccessException)
+        {
+            error = ex.Message;
+        }
+
+        _busy = false;
+        _model.ControlSaveFinished(succeeded: error is null);
+        if (error is null)
+        {
+            _note = Text("Overlay.Control.Saved");
+            _noteKind = OverlayNoteKind.Ok;
+            _host.Log(DiagnosticLevel.Info, "overlay", "controller settings saved: " + log);
+        }
+        else
+        {
+            _note = Fill("Overlay.Control.SaveFailed", error);
+            _noteKind = OverlayNoteKind.Warn;
+            _host.Log(DiagnosticLevel.Warning, "overlay", "controller settings not saved (" + log + "): " + error);
+        }
+
+        _model.Control?.Update(_host.Settings.Current, _model.Control.ProfileId);
+        if (_window is not null)
+        {
+            Render();
+        }
     }
 
     private async Task ApplyChangeAsync()
