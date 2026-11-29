@@ -112,6 +112,11 @@ public sealed record OverlaySettings
     /// (the buttons then also reach the game).</summary>
     public bool TakeFocus { get; init; } = true;
 
+    /// <summary>Freeze the game in front while the overlay is open, so a game that reads the
+    /// controller in the background stops reacting (docs/adr/0019-pausar-o-jogo-e-combos-menos-intrusivos.md).
+    /// Off by default: online games may drop and some anti-cheat refuses it.</summary>
+    public bool PauseGame { get; init; }
+
     /// <summary>L3 + R3 held for 3 s: rarely pressed together on purpose, and opening the
     /// overlay destroys nothing, so it can be shorter than the close-game hold.</summary>
     public ComboSettings Combo { get; init; } = new()

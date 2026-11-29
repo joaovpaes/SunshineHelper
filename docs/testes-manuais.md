@@ -678,6 +678,34 @@ overlay umas 10 vezes, em jogos diferentes (pelo menos um Unreal, como o God of 
       chegando (o Super Mario Odyssey Recomp continua; é o caso da pausa, que vem depois).
 - [ ] **Nada estranho no jogo:** a tecla sem uso que o app manda (código 0xE8) não deve fazer nada no jogo nem no Windows.
 
+## PR I1 do ADR 0019 — pausar o jogo com o overlay aberto
+
+Use a versão de testes com este PR, numa transmissão. Na tela **Controle**, marque **"Pausar o jogo enquanto o overlay está
+aberto"** (vem desmarcada). Depois de cada item, veja a tela **Log** (linhas `pause: …`).
+
+- [ ] **Pausa:** com um jogo comum (não de administrador) na frente, abra o overlay: o jogo **para** (imagem e som) e os
+      botões do controle **não** mexem mais nele. O topo do overlay diz "… · jogo pausado". No log:
+      `pause: paused '<jogo>' while the overlay is open`.
+- [ ] **Volta com B:** feche com **B**: o jogo volta exatamente de onde parou, com som. No log: `resumed '<jogo>' (overlay closed)`.
+- [ ] **Atalho:** com o jogo pausado, mande um atalho (Alt + Tab): o jogo volta **antes** de as teclas chegarem.
+- [ ] **Troca de perfil pausado:** troque de perfil (resolução diferente) com o jogo pausado e feche o overlay: anote se o
+      jogo se ajusta à resolução nova, fica estranho ou fecha.
+- [ ] **Áudio:** anote se dá um estalo ao pausar ou ao voltar.
+- [ ] **Launcher na frente:** com o Playnite em tela cheia na frente e um jogo aberto por ele, o overlay pausa o **jogo**,
+      nunca o Playnite.
+- [ ] **Nada a pausar:** sem jogo (só o Playnite), o overlay abre normal e o log diz `not paused: … is the launcher…`.
+- [ ] **Jogo de administrador:** com o Super Mario Odyssey Recomp, o overlay abre normal sem pausar e o log diz
+      `runs as administrator; pausing it is not available yet` (vem no PR I2).
+- [ ] **Fim da transmissão:** com o jogo pausado e o overlay aberto, encerre a transmissão no celular: o overlay fecha e o
+      jogo volta.
+- [ ] **Fechar o jogo:** com o jogo pausado, segure Select + Y: o jogo volta e o pedido de fechar funciona.
+- [ ] **Sair do app:** com o jogo pausado, saia do app pela bandeja: o jogo volta.
+- [ ] **Queda:** com o jogo pausado, encerre o app pelo Gerenciador de Tarefas: o jogo **fica parado**. Abra o app: o jogo
+      volta sozinho. No log: `resumed '<jogo>' (found paused when the app started)`.
+- [ ] **Limite de 10 minutos:** deixe o overlay aberto com o jogo pausado por 10 minutos: o jogo volta sozinho e o overlay
+      mostra "O jogo voltou: estava pausado havia 10 minutos."
+- [ ] **Desmarcado:** com a opção desmarcada, nada é pausado (comportamento de antes).
+
 ## Automatizar isto (pendência, sem PR ainda)
 
 Pedido do autor: transformar estes itens em testes automáticos de verdade, em

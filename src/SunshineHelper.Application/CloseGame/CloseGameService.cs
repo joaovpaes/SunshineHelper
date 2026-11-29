@@ -352,22 +352,11 @@ public sealed class CloseGameService
     private (Target? Game, nint Window, CloseGameOutcome? Refused) FindLauncherGame(
         ProcessIdentity launcher, DateTimeOffset sessionStartedAt, AppSettings settings)
     {
-        LaunchedWindows launched = _windows.GetWindowedDescendants(launcher);
+        LauncherGames found = GameTargetFinder.FindLauncherGames(_windows, launcher, sessionStartedAt, settings);
         var games = new List<(Target Game, nint Window)>();
-        foreach (var candidate in launched.Windows)
+        foreach (var candidate in found.Games)
         {
-            if (CloseGameProtection.Check(candidate.Process, sessionStartedAt, settings) == CloseGameProtectionReason.None)
-            {
-                games.Add((new Target(candidate.Process, false), candidate.Window));
-            }
-        }
-
-        foreach (var candidate in launched.Elevated)
-        {
-            if (CloseGameProtection.Check(candidate.Process, sessionStartedAt, settings) == CloseGameProtectionReason.None)
-            {
-                games.Add((new Target(candidate.Process, true), candidate.Window));
-            }
+            games.Add((new Target(candidate.Process, candidate.Elevated), candidate.Window));
         }
 
         if (games.Count == 1)
@@ -390,7 +379,7 @@ public sealed class CloseGameService
             return (null, 0, new CloseGameOutcome(CloseGameResult.AmbiguousTarget, launcher.Name, CloseGameProtectionReason.Launcher));
         }
 
-        if (launched.NotInspectable > 0)
+        if (found.NotInspectable > 0)
         {
             _log.Write(
                 DiagnosticLevel.Warning,

@@ -59,6 +59,8 @@ O ambiente do Claude não compila, então cada erro aqui custa um ciclo de CI. A
 - **CA1861:** array constante em argumento (`new[] { "a", "b" }`) vira campo `static readonly`.
 - **CA1826 e CA1859:** usar o indexador ou propriedade em vez de LINQ em lista/array, e o tipo concreto em campo ou variável privada quando der.
 - **IDE1006:** campo privado `static readonly` também leva prefixo `_` (`_fakeSecret1`).
+- **CA1716:** nome de membro de interface pública não pode ser palavra reservada de outra língua .NET (`Resume`, `Next`, `Stop`...): usar `Unfreeze`, `MoveNext` etc.
+- **CA1001 também nos testes:** classe de teste que guarda um campo descartável (`SemaphoreSlim`, serviço `IDisposable`) precisa ser `IDisposable` e descartá-lo.
 - **xUnit1051:** nos testes, passar `TestContext.Current.CancellationToken` a quem aceita token.
 - **`T?` em tipo valor:** `int?` e `T?` com struct são `Nullable<T>`, não anotação. Conferir `.Value` e `is { } x`. Evitar `new(...)` de tipo-alvo quando o tipo for ambíguo.
 - **WPF e WinForms:** nomes ambíguos (`ComboBox`, `MessageBox`) pedem o nome completo (`System.Windows.Controls.ComboBox`). Os usings implícitos do projeto WPF não incluem `System.IO`.
