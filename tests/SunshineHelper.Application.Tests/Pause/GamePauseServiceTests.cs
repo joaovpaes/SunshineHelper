@@ -14,7 +14,7 @@ using Xunit;
 
 namespace SunshineHelper.Application.Tests.Pause;
 
-public class GamePauseServiceTests
+public sealed class GamePauseServiceTests : IDisposable
 {
     private static readonly DateTimeOffset _sessionStart = new(2026, 11, 29, 10, 0, 0, TimeSpan.Zero);
 
@@ -52,6 +52,8 @@ public class GamePauseServiceTests
         };
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
+
+    public void Dispose() => _service.Dispose();
 
     private Task<PauseResult> PauseAsync() => _service.PauseAsync(_env.Foreground, Token);
 
