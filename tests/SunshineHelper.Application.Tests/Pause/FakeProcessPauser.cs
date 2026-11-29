@@ -20,14 +20,14 @@ internal sealed class FakeProcessPauser : IProcessPauser
 
     public bool SuspendedWithRecord { get; private set; }
 
-    public ProcessPauseResult Suspend(ProcessIdentity process)
+    public ProcessPauseResult Freeze(ProcessIdentity process)
     {
         Calls.Add("suspend:" + process.Id.ToString(System.Globalization.CultureInfo.InvariantCulture));
         SuspendedWithRecord = Log is null || Log.Contains("store:write");
         return SuspendAnswer;
     }
 
-    public ProcessPauseResult Resume(ProcessIdentity process)
+    public ProcessPauseResult Unfreeze(ProcessIdentity process)
     {
         Calls.Add("resume:" + process.Id.ToString(System.Globalization.CultureInfo.InvariantCulture));
         LastResumed = process;

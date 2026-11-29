@@ -23,10 +23,10 @@ public sealed class WindowsProcessPauserTests : IDisposable
         var ping = StartPing();
         var identity = IdentityOf(ping);
 
-        _pauser.Suspend(identity).ShouldBe(ProcessPauseResult.Done);
+        _pauser.Freeze(identity).ShouldBe(ProcessPauseResult.Done);
         AllThreadsSuspended(ping).ShouldBeTrue();
 
-        _pauser.Resume(identity).ShouldBe(ProcessPauseResult.Done);
+        _pauser.Unfreeze(identity).ShouldBe(ProcessPauseResult.Done);
         AnyThreadSuspended(ping).ShouldBeFalse();
         ping.HasExited.ShouldBeFalse();
     }
@@ -37,7 +37,7 @@ public sealed class WindowsProcessPauserTests : IDisposable
         var ping = StartPing();
         var other = IdentityOf(ping) with { StartedAt = IdentityOf(ping).StartedAt.AddHours(-1) };
 
-        _pauser.Suspend(other).ShouldBe(ProcessPauseResult.Gone);
+        _pauser.Freeze(other).ShouldBe(ProcessPauseResult.Gone);
 
         AnyThreadSuspended(ping).ShouldBeFalse();
     }
@@ -47,8 +47,8 @@ public sealed class WindowsProcessPauserTests : IDisposable
     {
         var missing = new ProcessIdentity(MissingProcessId, "nada", DateTimeOffset.Now);
 
-        _pauser.Suspend(missing).ShouldBe(ProcessPauseResult.Gone);
-        _pauser.Resume(missing).ShouldBe(ProcessPauseResult.Gone);
+        _pauser.Freeze(missing).ShouldBe(ProcessPauseResult.Gone);
+        _pauser.Unfreeze(missing).ShouldBe(ProcessPauseResult.Gone);
     }
 
     [Fact]
@@ -58,7 +58,7 @@ public sealed class WindowsProcessPauserTests : IDisposable
         var identity = IdentityOf(ping);
         ping.WaitForExit(10_000).ShouldBeTrue();
 
-        _pauser.Resume(identity).ShouldBe(ProcessPauseResult.Gone);
+        _pauser.Unfreeze(identity).ShouldBe(ProcessPauseResult.Gone);
     }
 
     public void Dispose()
@@ -69,7 +69,7 @@ public sealed class WindowsProcessPauserTests : IDisposable
             {
                 if (!process.HasExited)
                 {
-                    _ = _pauser.Resume(IdentityOf(process));
+                    _ = _pauser.Unfreeze(IdentityOf(process));
                     process.Kill();
                     process.WaitForExit(5_000);
                 }

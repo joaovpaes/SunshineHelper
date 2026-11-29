@@ -274,7 +274,7 @@ public sealed class GamePauseService : IDisposable
             return PauseResult.NotSaved;
         }
 
-        ProcessPauseResult result = _pauser.Suspend(game.Process);
+        ProcessPauseResult result = _pauser.Freeze(game.Process);
         if (result == ProcessPauseResult.Done)
         {
             _isPaused = true;
@@ -306,7 +306,7 @@ public sealed class GamePauseService : IDisposable
             return ResumeResult.NothingPaused;
         }
 
-        ProcessPauseResult result = _pauser.Resume(paused.ToIdentity());
+        ProcessPauseResult result = _pauser.Unfreeze(paused.ToIdentity());
         switch (result)
         {
             case ProcessPauseResult.Done:

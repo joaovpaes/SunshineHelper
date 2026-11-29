@@ -28,9 +28,9 @@ public sealed partial class WindowsProcessPauser : IProcessPauser
     /// <summary>Same slack the launcher module allows between two readings of a start time.</summary>
     private static readonly TimeSpan _startTimeTolerance = TimeSpan.FromSeconds(1);
 
-    public ProcessPauseResult Suspend(ProcessIdentity process) => Run(process, suspend: true);
+    public ProcessPauseResult Freeze(ProcessIdentity process) => Run(process, suspend: true);
 
-    public ProcessPauseResult Resume(ProcessIdentity process) => Run(process, suspend: false);
+    public ProcessPauseResult Unfreeze(ProcessIdentity process) => Run(process, suspend: false);
 
     private static ProcessPauseResult Run(ProcessIdentity process, bool suspend)
     {
