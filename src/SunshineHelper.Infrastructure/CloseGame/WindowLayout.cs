@@ -1,6 +1,6 @@
 using System.Globalization;
-using System.Text;
 using System.Runtime.InteropServices;
+using System.Text;
 using Windows.Win32;
 using Windows.Win32.Foundation;
 using Windows.Win32.Graphics.Gdi;
@@ -64,7 +64,7 @@ public static class WindowLayout
         HWND current = default;
         for (int scanned = 0; scanned < MaxWindowsScanned; scanned++)
         {
-            current = PInvoke.FindWindowEx(default, current, null, null);
+            current = PInvoke.FindWindowEx(default, current, default(PCWSTR), default(PCWSTR));
             if (current.Value == 0)
             {
                 break;
