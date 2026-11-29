@@ -94,6 +94,9 @@ public partial class OverlayWindow : Window
             case OverlayScreen.Shortcuts when model.Shortcuts is { } shortcuts:
                 RenderShortcuts(shortcuts, view);
                 break;
+            case OverlayScreen.Control when model.Control is { } control:
+                RenderControl(control, view);
+                break;
             default:
                 RenderHome(model, view);
                 break;

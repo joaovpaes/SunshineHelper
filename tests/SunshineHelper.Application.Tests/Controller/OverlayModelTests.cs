@@ -14,7 +14,7 @@ public class OverlayModelTests
         var model = new OverlayModel();
 
         model.Selected.ShouldBe(OverlayItem.Restore);
-        OverlayModel.Items.Count.ShouldBe(5);
+        OverlayModel.Items.Count.ShouldBe(6);
         model.IsAvailable(OverlayItem.Profiles).ShouldBeFalse();
         model.IsAvailable(OverlayItem.Restore).ShouldBeTrue();
     }

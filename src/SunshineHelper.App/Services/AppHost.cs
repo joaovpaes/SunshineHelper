@@ -44,6 +44,7 @@ internal sealed class AppHost : IAsyncDisposable
     private readonly NamedPipeChannelServer _pipeServer;
     private readonly SettingsService _settingsService;
     private readonly ISessionSnapshotStore _store;
+    private ControllerWatcher? _watcher;
     private readonly IDiagnosticLog _diagnosticLog;
     private readonly SemaphoreSlim _updateGate = new(1, 1);
     private readonly IGameWindowController _gameWindows;
@@ -357,6 +358,20 @@ internal sealed class AppHost : IAsyncDisposable
         _watchdogTask = Task.Run(() => watchdog.RunAsync(SunshineProcessWatchdog.DefaultInterval, token), CancellationToken.None);
     }
 
+    /// <summary>Stops every combo from firing until the returned handle is disposed (the overlay
+    /// does this while it records a combo; docs/adr/0020-combos-por-perfil-e-gravacao-pelo-overlay.md).
+    /// Without a watcher there is nothing to stop.</summary>
+    public IDisposable SuspendCombos() => _watcher?.SuspendCombos() ?? NullDisposable.Instance;
+
+    private sealed class NullDisposable : IDisposable
+    {
+        public static readonly NullDisposable Instance = new();
+
+        public void Dispose()
+        {
+        }
+    }
+
     /// <summary>Reads the controllers during a session and runs the action behind each combo
     /// the user turned on (docs/adr/0015-overlay-pelo-controle.md). Today that is closing the
     /// game in the foreground (docs/adr/0016-fechar-jogo-pelo-controle.md); the overlay joins
@@ -365,6 +380,7 @@ internal sealed class AppHost : IAsyncDisposable
     private void StartControllerWatcher()
     {
         var watcher = new ControllerWatcher(GamepadReader, _store, Settings, TimeProvider.System, _diagnosticLog, new SnapshotActiveProfileSource(_store));
+        _watcher = watcher;
         var closeGame = new CloseGameService(
             _gameWindows,
             new WindowsProcessController(),
