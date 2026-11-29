@@ -19,23 +19,48 @@ public sealed record ControllerSettings
 
     public OverlaySettings Overlay { get; init; } = new();
 
-    /// <summary>The combos the detector should watch right now: the close-game one only
-    /// when the user turned it on, and the overlay one unless the user turned it off.</summary>
-    public IReadOnlyList<ComboDefinition> ActiveCombos()
+    /// <summary>The combos the detector should watch right now, with the global combos: the
+    /// close-game one only when the user turned it on, and the overlay one unless the user
+    /// turned it off.</summary>
+    public IReadOnlyList<ComboDefinition> ActiveCombos() => ActiveCombos(null);
+
+    /// <summary>Same as <see cref="ActiveCombos()"/>, but each combo the profile changes comes
+    /// from <paramref name="profile"/> (docs/adr/0020-combos-por-perfil-e-gravacao-pelo-overlay.md).
+    /// Null (no profile in use) gives the global combos.</summary>
+    public IReadOnlyList<ComboDefinition> ActiveCombos(ClientProfile? profile)
     {
         var combos = new List<ComboDefinition>();
         if (CloseGame.Enabled)
         {
-            combos.Add(CloseGame.Combo.ToDefinition(CloseGameComboId));
+            combos.Add(CloseGameCombo(profile).ToDefinition(CloseGameComboId));
         }
 
         if (Overlay.Enabled)
         {
-            combos.Add(Overlay.Combo.ToDefinition(OverlayComboId));
+            combos.Add(OverlayCombo(profile).ToDefinition(OverlayComboId));
         }
 
         return combos;
     }
+
+    /// <summary>The close-game combo in effect for <paramref name="profile"/>: its own, or the
+    /// global one.</summary>
+    public ComboSettings CloseGameCombo(ClientProfile? profile) =>
+        profile?.Controller?.CloseGameCombo ?? CloseGame.Combo;
+
+    /// <summary>The overlay combo in effect for <paramref name="profile"/>: its own, or the
+    /// global one.</summary>
+    public ComboSettings OverlayCombo(ClientProfile? profile) =>
+        profile?.Controller?.OverlayCombo ?? Overlay.Combo;
+
+    /// <summary>True when <paramref name="comboId"/> comes from <paramref name="profile"/>
+    /// instead of the global settings. For the log and the screens.</summary>
+    public static bool IsFromProfile(ClientProfile? profile, string comboId) => comboId switch
+    {
+        CloseGameComboId => profile?.Controller?.CloseGameCombo is not null,
+        OverlayComboId => profile?.Controller?.OverlayCombo is not null,
+        _ => false,
+    };
 }
 
 /// <summary>A combo as stored in settings.json: the buttons (by name) and how long to hold

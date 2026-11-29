@@ -23,4 +23,22 @@ public sealed record ClientProfile
     /// <c>true</c> reverts right away and reapplies this profile if the client sends
     /// <c>/resume</c> later.</summary>
     public bool RevertOnDisconnect { get; init; }
+
+    /// <summary>Combos of this profile that replace the global ones
+    /// (docs/adr/0020-combos-por-perfil-e-gravacao-pelo-overlay.md). Null, or a null combo
+    /// inside, means "use the global combo".</summary>
+    public ProfileControllerSettings? Controller { get; init; }
+}
+
+/// <summary>The combos a profile changes (ADR 0020). Only the buttons and the hold time:
+/// turning each combo on or off stays global.</summary>
+public sealed record ProfileControllerSettings
+{
+    /// <summary>Replaces <see cref="OverlaySettings.Combo"/> for this profile; null keeps the
+    /// global one.</summary>
+    public ComboSettings? OverlayCombo { get; init; }
+
+    /// <summary>Replaces <see cref="CloseGameSettings.Combo"/> for this profile; null keeps the
+    /// global one.</summary>
+    public ComboSettings? CloseGameCombo { get; init; }
 }

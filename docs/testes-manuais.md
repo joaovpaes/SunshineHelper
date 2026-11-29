@@ -735,6 +735,21 @@ Na tela **Controle**, com o controle ligado (não precisa de transmissão para g
       queira. O escolhido vira o combo de fábrica num PR pequeno.
 - [ ] **Fechar o jogo** também aceita gatilhos (por exemplo LT + RT + Y), e os dois combos continuam não podendo ser iguais.
 
+## PR J1 do ADR 0020 — combos por perfil (sem tela ainda)
+
+Ainda não há tela para isso (vem nos PRs J3 e J4); o teste é editando o `settings.json` com o app fechado.
+
+- [ ] Com o app fechado, em `%LOCALAPPDATA%\SunshineHelper\settings.json`, no perfil do celular, acrescente
+      `"controller": { "closeGameCombo": { "buttons": ["leftShoulder", "rightShoulder", "y"], "holdMs": 5000 } }`.
+      Abra o app: ele abre sem erro.
+- [ ] Numa transmissão pelo celular, o log mostra
+      `watching the controllers for 2 combo(s): closeGame (profile 'celular'), overlay (global)`.
+- [ ] **Select + Y** (o do pareamento) **não** fecha o jogo; **LB + RB + Y** por 5 s fecha.
+- [ ] Pela tela Ajustes do overlay, troque para um perfil sem `controller`: em até 1 s o log mostra
+      `closeGame (global)`, e Select + Y volta a fechar o jogo.
+- [ ] Ponha no perfil um `closeGameCombo` igual ao combo do overlay (`leftThumb`, `rightThumb`): o app recusa o arquivo com
+      "No perfil 'celular', o combo de fechar o jogo e o do overlay não podem ter os mesmos botões."
+
 ## Automatizar isto (pendência, sem PR ainda)
 
 Pedido do autor: transformar estes itens em testes automáticos de verdade, em
