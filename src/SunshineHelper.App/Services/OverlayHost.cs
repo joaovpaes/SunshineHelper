@@ -1,7 +1,7 @@
 using System.Diagnostics;
 using System.Windows.Threading;
-using SunshineHelper.Application.Controller;
 using SunshineHelper.Application.CloseGame;
+using SunshineHelper.Application.Controller;
 using SunshineHelper.Application.Diagnostics;
 using SunshineHelper.Application.Pause;
 using SunshineHelper.Application.Session;

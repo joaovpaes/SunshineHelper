@@ -28,7 +28,9 @@ public enum ProcessPauseResult
 /// </summary>
 public interface IProcessPauser
 {
-    ProcessPauseResult Suspend(ProcessIdentity process);
+    /// <summary>Freezes every thread of the process.</summary>
+    ProcessPauseResult Freeze(ProcessIdentity process);
 
-    ProcessPauseResult Resume(ProcessIdentity process);
+    /// <summary>Unfreezes the process.</summary>
+    ProcessPauseResult Unfreeze(ProcessIdentity process);
 }
