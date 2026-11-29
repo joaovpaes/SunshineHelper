@@ -119,6 +119,27 @@ public sealed class WindowsGameWindowControllerTests : IDisposable
     }
 
     [Fact]
+    public void ProbeWindow_com_identidade_velha_nao_faz_nada()
+    {
+        var parent = StartTree();
+        var stale = IdentityOf(parent, "cmd") with { StartedAt = DateTimeOffset.UtcNow.AddHours(-3) };
+
+        _controller.ProbeWindow(stale, 12345).ShouldBe(WindowCloseResult.Gone);
+
+        parent.HasExited.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void ProbeWindow_com_janela_que_nao_e_do_processo_devolve_gone()
+    {
+        var parent = StartTree();
+
+        _controller.ProbeWindow(IdentityOf(parent, "cmd"), 1).ShouldBe(WindowCloseResult.Gone);
+
+        parent.HasExited.ShouldBeFalse();
+    }
+
+    [Fact]
     public void RequestCloseWindow_com_janela_que_nao_e_do_processo_devolve_gone()
     {
         var parent = StartTree();
