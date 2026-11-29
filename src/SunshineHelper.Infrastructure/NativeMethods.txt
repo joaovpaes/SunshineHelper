@@ -34,7 +34,10 @@ GetWindowRect
 MonitorFromWindow
 GetMonitorInfo
 FindWindow
+FindWindowEx
 IsWindowVisible
+IsIconic
+ShowWindow
 
 // Overlay/WindowsKeyboardSender.cs (keyboard shortcuts sent from the overlay's Shortcuts screen)
 SendInput

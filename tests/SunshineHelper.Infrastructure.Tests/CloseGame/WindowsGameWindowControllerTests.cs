@@ -37,6 +37,21 @@ public sealed class WindowsGameWindowControllerTests : IDisposable
     }
 
     [Fact]
+    public void Processo_que_nao_existe_nao_tem_janelas()
+    {
+        WindowLayout.TopLevelWindows(int.MaxValue).ShouldBeEmpty();
+        WindowLayout.DescribeProcessWindows(int.MaxValue).ShouldBe("no windows");
+        WindowLayout.PickShownWindow(int.MaxValue).ShouldBe(0);
+        WindowLayout.FindMinimizedWindow(int.MaxValue).ShouldBe(0);
+    }
+
+    [Fact]
+    public void Trazer_para_a_frente_sem_janela_nao_faz_nada()
+    {
+        WindowLayout.Raise(0).ShouldBeFalse();
+    }
+
+    [Fact]
     public async Task GetDescendants_acha_o_filho_do_processo()
     {
         var parent = StartTree();

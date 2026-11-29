@@ -266,8 +266,21 @@ public sealed class WindowsGameWindowController : IGameWindowController
 
         try
         {
-            nint window = live.MainWindowHandle;
-            return window != 0 && PInvoke.SetForegroundWindow(new HWND(window));
+            // The window on the screen, not whatever MainWindowHandle points at: the launcher can
+            // also own a minimized window parked at -32000,-32000, and bringing that one to the
+            // front shows nothing. A minimized launcher is restored.
+            nint window = WindowLayout.PickShownWindow(live.Id);
+            if (window == 0)
+            {
+                window = WindowLayout.FindMinimizedWindow(live.Id);
+            }
+
+            if (window == 0)
+            {
+                window = live.MainWindowHandle;
+            }
+
+            return WindowLayout.Raise(window);
         }
         catch (Exception ex) when (ex is InvalidOperationException or Win32Exception)
         {
@@ -287,8 +300,14 @@ public sealed class WindowsGameWindowController : IGameWindowController
 
         try
         {
-            nint window = live.MainWindowHandle;
-            return window == 0 ? null : WindowLayout.Describe(window);
+            nint window = WindowLayout.PickShownWindow(live.Id);
+            if (window == 0)
+            {
+                window = live.MainWindowHandle;
+            }
+
+            string windows = WindowLayout.DescribeProcessWindows(live.Id);
+            return string.Concat(window == 0 ? "no window on the screen" : WindowLayout.Describe(window), "; windows of the process: ", windows);
         }
         catch (Exception ex) when (ex is InvalidOperationException or Win32Exception)
         {
