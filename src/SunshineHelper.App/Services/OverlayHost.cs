@@ -325,6 +325,9 @@ internal sealed class OverlayHost
                     case OverlayRequest.SaveControl:
                         _ = SaveControlAsync();
                         break;
+                    case OverlayRequest.SaveProfile:
+                        _ = SaveToProfileAsync();
+                        break;
                     case OverlayRequest.BringWindowToFront:
                         if (_model.PendingWindow is { } chosen)
                         {
@@ -349,6 +352,7 @@ internal sealed class OverlayHost
 
                 SyncSuspension();
                 ShowControlNotice();
+                ShowSaveRefusal();
                 changed = true;
             }
         }
@@ -815,6 +819,83 @@ internal sealed class OverlayHost
         {
             Render();
             await RefreshWindowsAsync();
+        }
+    }
+
+    /// <summary>X on the Adjust screen did nothing: says why, in the note line.</summary>
+    private void ShowSaveRefusal()
+    {
+        var refusal = _model.Adjust?.TakeRefusal() ?? AdjustSaveBlock.None;
+        if (refusal == AdjustSaveBlock.None)
+        {
+            return;
+        }
+
+        _note = Text("Overlay.Adjust.Block." + refusal);
+        _noteKind = OverlayNoteKind.Info;
+    }
+
+    /// <summary>
+    /// A on the "Save to profile?" question (docs/adr/0023-salvar-no-perfil-pelo-overlay.md). The
+    /// profile is read again from the settings at the moment of saving, so one edited from the app
+    /// in the meantime is not overwritten with old values; the session itself is not touched.
+    /// </summary>
+    private async Task SaveToProfileAsync()
+    {
+        if (_model.Adjust is not { } adjust || adjust.Active.ProfileId is not { } profileId)
+        {
+            return;
+        }
+
+        var edit = new ProfileSaveEdit(profileId, adjust.Client, adjust.Active.Environment);
+        _busy = true;
+        _note = Text("Overlay.Adjust.Saving");
+        _noteKind = OverlayNoteKind.Info;
+        Render();
+
+        string? error = null;
+        try
+        {
+            await _host.UpdateSettingsAsync(edit.Apply, CancellationToken.None);
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or System.IO.IOException or UnauthorizedAccessException)
+        {
+            error = ex.Message;
+        }
+
+        _busy = false;
+        string profileName = edit.Plan?.Profile.Name ?? profileId;
+        if (error is not null)
+        {
+            _note = Fill("Overlay.Adjust.SaveFailed", error);
+            _noteKind = OverlayNoteKind.Warn;
+            _host.Log(DiagnosticLevel.Warning, "overlay", "adjust: not saved to profile '" + profileName + "': " + error);
+        }
+        else if (edit.Outcome == ProfileSaveOutcome.Saved)
+        {
+            _model.ProfileSaved(_host.Settings.Current.Profiles);
+            _note = Fill("Overlay.Adjust.Saved", profileName);
+            _noteKind = OverlayNoteKind.Ok;
+            _host.Log(DiagnosticLevel.Info, "overlay", "adjust: saved to profile '" + profileName + "': " + edit.Describe());
+        }
+        else if (edit.Outcome == ProfileSaveOutcome.ProfileGone)
+        {
+            _note = Text("Overlay.Adjust.SaveGone");
+            _noteKind = OverlayNoteKind.Warn;
+            _host.Log(DiagnosticLevel.Warning, "overlay", "adjust: not saved: the profile is gone from the settings");
+        }
+        else
+        {
+            // Somebody saved the same values meanwhile: nothing was written.
+            _model.ProfileSaved(_host.Settings.Current.Profiles);
+            _note = Text("Overlay.Adjust.SaveNothing");
+            _noteKind = OverlayNoteKind.Info;
+            _host.Log(DiagnosticLevel.Info, "overlay", "adjust: nothing to save, the profile already asks for these values");
+        }
+
+        if (_window is not null)
+        {
+            Render();
         }
     }
 

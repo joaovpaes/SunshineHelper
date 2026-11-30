@@ -222,6 +222,15 @@ public partial class OverlayWindow : Window
             }
 
             hints.Children.Add(Hint("Y", _warn, Text("Overlay.Hint.BackToProfile")));
+
+            // X is dimmed while it cannot work; pressing it says why.
+            var save = Hint("X", _accent, Text("Overlay.Hint.SaveProfile"));
+            if (adjust.SaveBlock != AdjustSaveBlock.None)
+            {
+                save.Opacity = 0.35;
+            }
+
+            hints.Children.Add(save);
             hints.Children.Add(Hint("B", _danger, Text("Overlay.Hint.Back")));
         }
 
@@ -505,7 +514,7 @@ public partial class OverlayWindow : Window
 
     private void RenderConfirm(OverlayModel model)
     {
-        if (RenderWindowsConfirm(model))
+        if (RenderWindowsConfirm(model) || RenderSaveConfirm(model))
         {
             return;
         }
