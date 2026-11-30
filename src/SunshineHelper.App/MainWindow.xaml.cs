@@ -155,6 +155,7 @@ public partial class MainWindow : Window
         LauncherDelayBox.Text = current.Timing.LauncherDelayMs.ToString(CultureInfo.InvariantCulture);
         FillCloseGame(current);
         RefreshElevatedClose();
+        FillPlaynite(current);
         AppVersionText.Text = string.Format(CultureInfo.CurrentCulture, Text("General.About.Version"), AppHost.AppVersion);
         GeneralMessage.Text = string.Empty;
         _loadingGeneral = false;

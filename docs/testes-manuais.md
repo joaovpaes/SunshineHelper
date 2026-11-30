@@ -834,7 +834,7 @@ Com a **pausa do jogo** ligada, um jogo aberto pelo launcher e o navegador abert
 
 ## PR L1 do ADR 0022 — nome do jogo pela extensão do Playnite
 
-O botão de instalar vem no L2. Por enquanto a extensão é copiada à mão: copie a pasta
+Instale a extensão pelo botão do L2 (roteiro logo abaixo) ou à mão: copie a pasta
 `playnite-extension\SunshineHelper.PlayniteBridge` (do repositório ou do zip) para
 `%AppData%\Playnite\Extensions\` (na versão portátil, `Extensions` dentro da pasta do Playnite) e **reinicie o Playnite**.
 
@@ -846,6 +846,21 @@ O botão de instalar vem no L2. Por enquanto a extensão é copiada à mão: cop
 - [ ] No `app.log` aparece uma vez `'wonder' is the game '...' in Playnite`.
 - [ ] Sem a extensão (apague a pasta e reinicie o Playnite): tudo como antes, com o nome do processo.
 - [ ] No Playnite, nenhum erro ou aviso novo por causa da extensão (`%AppData%\Playnite\playnite.log`).
+
+## PR L2 do ADR 0022 — botão da extensão do Playnite na tela Geral
+
+Com o app que vem no zip (a pasta `playnite-extension` ao lado do `SunshineHelper.exe`).
+
+- [ ] Tela **Geral**, seção **Extensão do Playnite**: com o Playnite instalado, a pasta vem preenchida (`%AppData%\Playnite`) e o estado diz "Não instalada."
+- [ ] **Instalar**: a mensagem pede para reiniciar o Playnite; existe `%AppData%\Playnite\Extensions\SunshineHelper.PlayniteBridge` com `extension.yaml` e `SunshineHelper.PlayniteBridge.psm1`. O estado vira "Instalada." e **Remover** fica ativo.
+- [ ] Feche e abra o app: a pasta continua preenchida (ficou salva) e o estado continua "Instalada."
+- [ ] Reinicie o Playnite e abra um jogo: aparece `%LocalAppData%\SunshineHelper\playnite-game.json` (roteiro do L1).
+- [ ] Digite uma pasta qualquer (por exemplo `C:\Windows`): o estado diz que não parece a pasta do Playnite, e **Instalar** fica apagado.
+- [ ] **Escolher…** abre a janela de pastas e preenche a caixa.
+- [ ] Se tiver o Playnite portátil: aponte para a pasta dele e instale; a extensão vai para `Extensions` dentro dela.
+- [ ] **Remover**: a pasta da extensão some e o estado volta a "Não instalada."
+- [ ] Crie à mão uma pasta `Extensions\SunshineHelper.PlayniteBridge` com outro `extension.yaml` (Id diferente): o estado diz que já existe uma pasta que não é a nossa, e **Instalar** e **Remover** não mexem nela. Apague a pasta depois.
+- [ ] Idioma em inglês: os textos da seção aparecem em inglês.
 
 ## Automatizar isto (pendência, sem PR ainda)
 

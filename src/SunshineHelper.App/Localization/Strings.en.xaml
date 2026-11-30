@@ -142,6 +142,23 @@
     <sys:String x:Key="General.CloseGame.Admin.Canceled">Canceled at the Windows prompt. Nothing changed.</sys:String>
     <sys:String x:Key="General.CloseGame.Admin.Failed">It did not work (code {0}). The codes are in the guide (LEIA-ME), section "Fechar jogos de administrador".</sys:String>
 
+    <sys:String x:Key="General.Playnite">Playnite extension (game name)</sys:String>
+    <sys:String x:Key="General.Playnite.Hint">Makes the alerts show the game's name as in Playnite (for example "Super Mario Odyssey") instead of the program name. The app copies a small extension into Playnite's extensions folder; it only notes the game it started in a file of the app. After installing, restart Playnite. Enter Playnite's data folder (installed version: %AppData%\Playnite; portable version: the program's own folder).</sys:String>
+    <sys:String x:Key="General.Playnite.Browse">Choose…</sys:String>
+    <sys:String x:Key="General.Playnite.BrowseTitle">Playnite data folder</sys:String>
+    <sys:String x:Key="General.Playnite.Install">Install</sys:String>
+    <sys:String x:Key="General.Playnite.Update">Update</sys:String>
+    <sys:String x:Key="General.Playnite.Remove">Remove</sys:String>
+    <sys:String x:Key="General.Playnite.State.FolderNotSet">Enter the Playnite folder.</sys:String>
+    <sys:String x:Key="General.Playnite.State.FolderInvalid">This does not look like Playnite's data folder (it should have config.json or the library folder).</sys:String>
+    <sys:String x:Key="General.Playnite.State.SourceMissing">Unavailable: the playnite-extension folder is not next to the app.</sys:String>
+    <sys:String x:Key="General.Playnite.State.NotInstalled">Not installed.</sys:String>
+    <sys:String x:Key="General.Playnite.State.Installed">Installed. If you just installed it, restart Playnite.</sys:String>
+    <sys:String x:Key="General.Playnite.State.Outdated">Installed, but the app brings a newer version. Click Update and restart Playnite.</sys:String>
+    <sys:String x:Key="General.Playnite.State.NotOurs">A folder with the extension's name already exists and it is not this one. The app does not touch it.</sys:String>
+    <sys:String x:Key="General.Playnite.Done.Installed">Done: extension installed. Restart Playnite for it to work.</sys:String>
+    <sys:String x:Key="General.Playnite.Done.Removed">Extension removed. Restart Playnite.</sys:String>
+    <sys:String x:Key="General.Playnite.Error">It did not work: {0}</sys:String>
     <sys:String x:Key="General.Report">Diagnostic report</sys:String>
     <sys:String x:Key="General.Report.Hint">Describe the problem in your own words (what you did, what you expected and what happened). The button gathers that with your settings and the end of the logs into a text file you choose where to save. IP and MAC addresses, Sunshine keys and your Windows user name are replaced by placeholders. Nothing is sent over the internet: read the file before sharing it.</sys:String>
     <sys:String x:Key="General.Report.Generate">Generate diagnostic report</sys:String>

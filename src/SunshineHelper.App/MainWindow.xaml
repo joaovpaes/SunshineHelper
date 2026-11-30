@@ -361,6 +361,30 @@
                     </StackPanel>
 
                     <Border Margin="0,24,0,0" BorderBrush="{DynamicResource Brush.Line}" BorderThickness="0,1,0,0" />
+                    <TextBlock Margin="0,24,0,0" Style="{StaticResource Text.Label}" Text="{DynamicResource General.Playnite}" />
+                    <TextBlock Margin="0,8,0,0" Style="{StaticResource Text.Dim}" TextWrapping="Wrap"
+                               Text="{DynamicResource General.Playnite.Hint}" />
+                    <Grid Margin="0,8,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBox x:Name="PlayniteFolderBox" Padding="6,4" TextChanged="OnPlayniteFolderChanged" />
+                        <Button Grid.Column="1" Margin="8,0,0,0" Padding="12,6"
+                                Style="{StaticResource Button.Secondary}"
+                                Content="{DynamicResource General.Playnite.Browse}" Click="OnPlayniteBrowse" />
+                    </Grid>
+                    <TextBlock x:Name="PlayniteStatus" Margin="0,8,0,0" TextWrapping="Wrap" />
+                    <StackPanel Margin="0,8,0,0" Orientation="Horizontal">
+                        <Button x:Name="PlayniteInstallButton" Padding="12,6" IsEnabled="False"
+                                Style="{StaticResource Button.Secondary}"
+                                Content="{DynamicResource General.Playnite.Install}" Click="OnPlayniteInstall" />
+                        <Button x:Name="PlayniteRemoveButton" Margin="8,0,0,0" Padding="12,6" IsEnabled="False"
+                                Style="{StaticResource Button.Secondary}"
+                                Content="{DynamicResource General.Playnite.Remove}" Click="OnPlayniteRemove" />
+                    </StackPanel>
+
+                    <Border Margin="0,24,0,0" BorderBrush="{DynamicResource Brush.Line}" BorderThickness="0,1,0,0" />
                     <TextBlock Margin="0,24,0,0" Style="{StaticResource Text.Label}" Text="{DynamicResource General.Report}" />
                     <TextBlock Margin="0,8,0,0" Style="{StaticResource Text.Dim}" TextWrapping="Wrap"
                                Text="{DynamicResource General.Report.Hint}" />
