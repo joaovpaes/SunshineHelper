@@ -8,6 +8,7 @@ acaba, devolve tudo como estava. Mas ainda **não tem instalador** e **não é a
 
 - `SunshineHelper.exe`: o app (fica na bandeja do Windows). Não precisa instalar o .NET.
 - `SunshineHelper.Trigger.exe`: o auxiliar que o Sunshine chama no começo e no fim da transmissão (e que, se você permitir, fecha jogos de administrador; veja mais abaixo).
+- `playnite-extension`: a extensão do Playnite que dá o nome do jogo aos avisos (opcional; veja "Nome do jogo (Playnite)" abaixo).
 - `LICENSE` e este `LEIA-ME.md`.
 
 Confira o zip com o `SHA256SUMS.txt` da página da versão (no PowerShell: `Get-FileHash .\arquivo.zip`; o valor
@@ -112,6 +113,25 @@ confirme o aviso do Windows (uma vez só).
   do Windows; `45` o aviso do Windows foi aprovado com **outra** conta de administrador (aprove com a sua);
   `46` a pasta em `Program Files` não é segura (é um atalho para outro lugar) e nada foi instalado; `30` erro
   inesperado.
+
+## Nome do jogo como está no Playnite (opcional)
+
+Por padrão os avisos mostram o nome do programa (`SuperOdysseyRecomp`, `wonder`). Se você usa o Playnite, uma extensão
+pequena faz o app mostrar o nome que o Playnite mostra ("Super Mario Odyssey"), no aviso de fechar o jogo e nas perguntas da
+tela Janelas do overlay.
+
+1. Na tela **Geral**, na seção **Extensão do Playnite**, confira a pasta de dados do Playnite. No Playnite instalado, o app
+   já a preenche (`%AppData%\Playnite`); no portátil, é a própria pasta do programa. **Escolher…** abre a janela de pastas.
+   O app só aceita uma pasta que tenha `config.json` ou a pasta `library`.
+2. Clique em **Instalar** e **reinicie o Playnite**.
+3. Pronto. Para tirar, clique em **Remover** (e reinicie o Playnite). Quando o app trouxer uma versão nova da extensão, o
+   botão vira **Atualizar**.
+
+O que ela faz: quando um jogo abre, anota o nome dele, o número do processo e a pasta num arquivo do app
+(`%LocalAppData%\SunshineHelper\playnite-game.json`); quando o jogo fecha, apaga o arquivo. Não lê mais nada do Playnite,
+não usa a rede e só roda dentro do Playnite. O app só escreve na pasta `Extensions\SunshineHelper.PlayniteBridge` e nunca em
+uma pasta de mesmo nome que não seja a dele. O nome só aparece; ele nunca decide o que é fechado ou pausado. Sem a extensão,
+tudo funciona como antes. Jogos de administrador só casam pelo número do processo.
 
 ## Overlay pelo controle (L3 + R3)
 

@@ -88,7 +88,7 @@ The installer (planned) will check for Sunshine before it installs anything. If 
 
 Profiles per device, resolution, HDR and FPS cap with restore, a Devices screen (devices that have connected), a Log screen, start with Windows, interface in English and Portuguese, and closing the launcher at the end of a session ([Playnite](https://playnite.link) first, because it is what the author uses; other launchers are a goal for later).
 
-The controller combo to close the game, including games that run as administrator, is in the test versions since `v0.1.0-preview.6`. The overlay (Restore now, Profiles, Adjustments and Shortcuts, plus the Controller and Shortcuts screens and switching profile mid-session) is in `v0.1.0-preview.7`, and the optional pause of the game and the LT and RT triggers in combos are in `v0.1.0-preview.8`. Combos per profile and recording the combos from the overlay are in `v0.1.0-preview.15`; the Windows screen is in the next test version.
+The controller combo to close the game, including games that run as administrator, is in the test versions since `v0.1.0-preview.6`. The overlay (Restore now, Profiles, Adjustments and Shortcuts, plus the Controller and Shortcuts screens and switching profile mid-session) is in `v0.1.0-preview.7`, and the optional pause of the game and the LT and RT triggers in combos are in `v0.1.0-preview.8`. The game's name as Playnite shows it (an optional Playnite extension, installed from the General screen) is planned for the next test version. Combos per profile and recording the combos from the overlay are in `v0.1.0-preview.15`; the Windows screen is in the next test version.
 
 ## Planned
 
@@ -190,7 +190,7 @@ O instalador (planejado) vai verificar se o Sunshine está presente antes de ins
 
 Perfis por aparelho, resolução, HDR e limite de FPS com restauração, tela Dispositivos (aparelhos que já conectaram), tela Log, iniciar com o Windows, interface em português e inglês e fechamento do launcher ao fim da sessão (o [Playnite](https://playnite.link) vem primeiro, por ser o que o autor usa; outros launchers são objetivo futuro).
 
-O combo do controle para fechar o jogo, inclusive jogos que rodam como administrador, está nas versões de testes desde a `v0.1.0-preview.6`. O overlay (Restaurar agora, Perfis, Ajustes e Atalhos, mais as telas Controle e Atalhos e a troca de perfil no meio da sessão) está na `v0.1.0-preview.7`, e a pausa opcional do jogo e os gatilhos LT e RT nos combos estão na `v0.1.0-preview.8`. Combos por perfil e a gravação dos combos pelo overlay estão na `v0.1.0-preview.15`; a tela Janelas está na próxima versão de testes.
+O combo do controle para fechar o jogo, inclusive jogos que rodam como administrador, está nas versões de testes desde a `v0.1.0-preview.6`. O overlay (Restaurar agora, Perfis, Ajustes e Atalhos, mais as telas Controle e Atalhos e a troca de perfil no meio da sessão) está na `v0.1.0-preview.7`, e a pausa opcional do jogo e os gatilhos LT e RT nos combos estão na `v0.1.0-preview.8`. O nome do jogo como o Playnite mostra (uma extensão opcional do Playnite, instalada pela tela Geral) vem na próxima versão de testes. Combos por perfil e a gravação dos combos pelo overlay estão na `v0.1.0-preview.15`; a tela Janelas está na próxima versão de testes.
 
 ### Planejado
 

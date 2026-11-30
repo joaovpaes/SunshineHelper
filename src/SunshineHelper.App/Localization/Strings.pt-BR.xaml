@@ -142,6 +142,23 @@
     <sys:String x:Key="General.CloseGame.Admin.Canceled">Cancelado no aviso do Windows. Nada mudou.</sys:String>
     <sys:String x:Key="General.CloseGame.Admin.Failed">Não deu certo (código {0}). Os códigos estão no guia, em "Fechar jogos de administrador".</sys:String>
 
+    <sys:String x:Key="General.Playnite">Extensão do Playnite (nome do jogo)</sys:String>
+    <sys:String x:Key="General.Playnite.Hint">Faz os avisos mostrarem o nome do jogo como está no Playnite (por exemplo "Super Mario Odyssey") em vez do nome do programa. O app copia uma extensão pequena para a pasta de extensões do Playnite; ela só anota o jogo que abriu num arquivo do app. Depois de instalar, reinicie o Playnite. Informe a pasta de dados do Playnite (no instalado, %AppData%\Playnite; no portátil, a própria pasta do programa).</sys:String>
+    <sys:String x:Key="General.Playnite.Browse">Escolher…</sys:String>
+    <sys:String x:Key="General.Playnite.BrowseTitle">Pasta de dados do Playnite</sys:String>
+    <sys:String x:Key="General.Playnite.Install">Instalar</sys:String>
+    <sys:String x:Key="General.Playnite.Update">Atualizar</sys:String>
+    <sys:String x:Key="General.Playnite.Remove">Remover</sys:String>
+    <sys:String x:Key="General.Playnite.State.FolderNotSet">Informe a pasta do Playnite.</sys:String>
+    <sys:String x:Key="General.Playnite.State.FolderInvalid">Esta não parece a pasta de dados do Playnite (deveria ter config.json ou a pasta library).</sys:String>
+    <sys:String x:Key="General.Playnite.State.SourceMissing">Indisponível: a pasta playnite-extension não está junto do app.</sys:String>
+    <sys:String x:Key="General.Playnite.State.NotInstalled">Não instalada.</sys:String>
+    <sys:String x:Key="General.Playnite.State.Installed">Instalada. Se acabou de instalar, reinicie o Playnite.</sys:String>
+    <sys:String x:Key="General.Playnite.State.Outdated">Instalada, mas o app traz uma versão mais nova. Clique em Atualizar e reinicie o Playnite.</sys:String>
+    <sys:String x:Key="General.Playnite.State.NotOurs">Já existe uma pasta com o nome da extensão que não é esta. O app não mexe nela.</sys:String>
+    <sys:String x:Key="General.Playnite.Done.Installed">Pronto: extensão instalada. Reinicie o Playnite para ela valer.</sys:String>
+    <sys:String x:Key="General.Playnite.Done.Removed">Extensão removida. Reinicie o Playnite.</sys:String>
+    <sys:String x:Key="General.Playnite.Error">Não deu certo: {0}</sys:String>
     <sys:String x:Key="General.Report">Relatório de diagnóstico</sys:String>
     <sys:String x:Key="General.Report.Hint">Descreva o problema com suas palavras (o que você fez, o que esperava e o que aconteceu). O botão junta isso com suas configurações e o fim dos logs num arquivo de texto, que você escolhe onde salvar. Endereços IP e MAC, chaves do Sunshine e o seu nome de usuário do Windows são trocados por marcadores. Nada é enviado pela internet: leia o arquivo antes de compartilhar.</sys:String>
     <sys:String x:Key="General.Report.Generate">Gerar relatório de diagnóstico</sys:String>
