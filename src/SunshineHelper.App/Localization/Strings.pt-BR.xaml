@@ -282,6 +282,7 @@
     <sys:String x:Key="Overlay.Windows.Confirm.CloseText">Pede para a janela fechar, como clicar no X dela. O programa pode perguntar se você quer salvar.</sys:String>
     <sys:String x:Key="Overlay.Windows.Confirm.End">Finalizar '{0}'?</sys:String>
     <sys:String x:Key="Overlay.Windows.Confirm.EndText">Encerra o programa e o que ele abriu, sem perguntar: todas as janelas dele fecham e o que não foi salvo se perde.</sys:String>
+    <sys:String x:Key="Overlay.Windows.FocusRefused">O Windows não deixou trazer essa janela para a frente. Use Alt+Tab no PC.</sys:String>
     <sys:String x:Key="Overlay.Windows.Closing">Pedindo para fechar…</sys:String>
     <sys:String x:Key="Overlay.Windows.Ending">Finalizando…</sys:String>
     <sys:String x:Key="Overlay.Windows.Result.Requested">Pedido enviado: '{0}' decide se fecha.</sys:String>

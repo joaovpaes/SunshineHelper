@@ -99,7 +99,7 @@ public sealed class GamePauseService : IDisposable
     private readonly IDiagnosticLog _log;
     private readonly IElevatedGameCloser? _elevated;
     private readonly SemaphoreSlim _gate = new(1, 1);
-    private volatile bool _isPaused;
+    private volatile ProcessIdentity? _paused;
 
     public GamePauseService(
         IGameWindowController windows,
@@ -128,7 +128,28 @@ public sealed class GamePauseService : IDisposable
     }
 
     /// <summary>True while a game frozen by this app is frozen (for the overlay's status line).</summary>
-    public bool IsPaused => _isPaused;
+    public bool IsPaused => _paused is not null;
+
+    /// <summary>True when <paramref name="process"/> is the game this app froze (same process id
+    /// and name: a process id is only reused after the process is gone).</summary>
+    public bool IsPausedGame(ProcessIdentity? process) =>
+        process is not null && _paused is { } paused && IsSame(paused, process.Id, process.Name);
+
+    /// <summary>
+    /// Unfreezes the game when its window is in front again (docs/adr/0021-tela-janelas-do-overlay.md,
+    /// addendum): after A on the Windows screen brought another window to the front, the game
+    /// stays frozen until the person goes back to it, by any means.
+    /// </summary>
+    /// <param name="foregroundProcessId">The process of the window in front now (0 when none).</param>
+    public async Task<ResumeResult> ResumeIfInFrontAsync(int foregroundProcessId, CancellationToken cancellationToken)
+    {
+        if (foregroundProcessId <= 0 || _paused is not { } paused || paused.Id != foregroundProcessId)
+        {
+            return ResumeResult.NothingPaused;
+        }
+
+        return await ResumeAsync("the game is in front again", cancellationToken).ConfigureAwait(false);
+    }
 
     /// <summary>Freezes the game behind the overlay. <paramref name="foreground"/> is the window
     /// that was in front just before the overlay opened (after that, the overlay is in front).</summary>
@@ -312,7 +333,7 @@ public sealed class GamePauseService : IDisposable
 
         if (result == ProcessPauseResult.Done)
         {
-            _isPaused = true;
+            _paused = game.Process;
             _log.Write(DiagnosticLevel.Info, Area, "paused '" + game.Process.Name + "' while the overlay is open");
             return PauseResult.Paused;
         }
@@ -347,12 +368,12 @@ public sealed class GamePauseService : IDisposable
         switch (result)
         {
             case ProcessPauseResult.Done:
-                _isPaused = false;
+                _paused = null;
                 await ForgetAsync(cancellationToken).ConfigureAwait(false);
                 _log.Write(DiagnosticLevel.Info, Area, "resumed '" + paused.Name + "' (" + why + ")");
                 return ResumeResult.Resumed;
             case ProcessPauseResult.Gone:
-                _isPaused = false;
+                _paused = null;
                 await ForgetAsync(cancellationToken).ConfigureAwait(false);
                 _log.Write(DiagnosticLevel.Info, Area, "'" + paused.Name + "' is gone; nothing to resume (" + why + ")");
                 return ResumeResult.Gone;
@@ -456,6 +477,9 @@ public sealed class GamePauseService : IDisposable
             _log.Write(DiagnosticLevel.Warning, Area, "paused.json could not be deleted (" + ex.Message + ")");
         }
     }
+
+    private static bool IsSame(ProcessIdentity paused, int id, string name) =>
+        paused.Id == id && string.Equals(paused.Name, name, StringComparison.OrdinalIgnoreCase);
 
     private static string Describe(CloseGameProtectionReason reason) => reason switch
     {

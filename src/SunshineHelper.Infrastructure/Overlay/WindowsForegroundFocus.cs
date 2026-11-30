@@ -21,6 +21,10 @@ public enum FocusOutcome
 
     /// <summary>Accepted after the app joined the input of the window in front for a moment.</summary>
     AttachedInput,
+
+    /// <summary>Windows moved the focus a moment after the requests, when the app had already
+    /// looked once (the window in front answers first).</summary>
+    Delayed,
 }
 
 /// <summary>
@@ -38,10 +42,29 @@ public static class WindowsForegroundFocus
     /// in any program, but counts as input from this app.</summary>
     private const int UnassignedKey = 0xE8;
 
+    /// <summary>How long the last look waits for a switch Windows accepted but had not done yet.</summary>
+    private static readonly TimeSpan _lateSwitchWait = TimeSpan.FromMilliseconds(300);
+
+    private static readonly TimeSpan _lateSwitchStep = TimeSpan.FromMilliseconds(50);
+
     private static readonly int[] _unlockKey = [UnassignedKey];
 
     /// <summary>The window in front right now, or 0 when there is none.</summary>
     public static nint GetForeground() => PInvoke.GetForegroundWindow().Value;
+
+    /// <summary>The process of the window in front right now, or 0 when there is none.</summary>
+    public static unsafe int GetForegroundProcessId()
+    {
+        HWND front = PInvoke.GetForegroundWindow();
+        if (front.Value == 0)
+        {
+            return 0;
+        }
+
+        uint processId = 0;
+        _ = PInvoke.GetWindowThreadProcessId(front, &processId);
+        return (int)processId;
+    }
 
     /// <summary>Asks Windows to bring <paramref name="window"/> to the front and says how it went.</summary>
     public static FocusOutcome Focus(nint window)
@@ -73,10 +96,27 @@ public static class WindowsForegroundFocus
             return FocusOutcome.AttachedInput;
         }
 
-        return FocusOutcome.Refused;
+        return WaitInFront(target) ? FocusOutcome.Delayed : FocusOutcome.Refused;
     }
 
     private static bool IsInFront(HWND window) => PInvoke.GetForegroundWindow().Value == window.Value;
+
+    /// <summary>Looks again for a short moment: a switch Windows accepted can show up only after
+    /// the window that was in front answered (seen in the preview.16 test, where the window came
+    /// to the front although the first look said no).</summary>
+    private static bool WaitInFront(HWND window)
+    {
+        for (var waited = TimeSpan.Zero; waited < _lateSwitchWait; waited += _lateSwitchStep)
+        {
+            Thread.Sleep(_lateSwitchStep);
+            if (IsInFront(window))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
 
     /// <summary>Joins this thread's input to the thread of the window in front, asks for the
     /// focus, and separates them again (always, even if the request fails).</summary>

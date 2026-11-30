@@ -282,6 +282,7 @@
     <sys:String x:Key="Overlay.Windows.Confirm.CloseText">Asks the window to close, like clicking its X. The program may ask whether you want to save.</sys:String>
     <sys:String x:Key="Overlay.Windows.Confirm.End">End '{0}'?</sys:String>
     <sys:String x:Key="Overlay.Windows.Confirm.EndText">Ends the program and what it opened, without asking: all its windows close and anything not saved is lost.</sys:String>
+    <sys:String x:Key="Overlay.Windows.FocusRefused">Windows did not let the app bring this window to the front. Use Alt+Tab on the PC.</sys:String>
     <sys:String x:Key="Overlay.Windows.Closing">Asking it to close…</sys:String>
     <sys:String x:Key="Overlay.Windows.Ending">Ending…</sys:String>
     <sys:String x:Key="Overlay.Windows.Result.Requested">Request sent: '{0}' decides whether it closes.</sys:String>

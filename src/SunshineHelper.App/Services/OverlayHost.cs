@@ -28,9 +28,11 @@ internal sealed class OverlayHost
     private static readonly TimeSpan _statusInterval = TimeSpan.FromSeconds(1);
     private static readonly TimeSpan _shortcutDelay = TimeSpan.FromMilliseconds(250);
     private static readonly TimeSpan _windowsInterval = TimeSpan.FromSeconds(2);
+    private static readonly TimeSpan _holdInterval = TimeSpan.FromSeconds(1);
 
     private readonly AppHost _host;
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(16) };
+    private readonly DispatcherTimer _holdTimer = new() { Interval = _holdInterval };
     private readonly Stopwatch _clock = Stopwatch.StartNew();
     private readonly GamepadNavigator _navigator = new();
     private GamepadPoller? _poller;
@@ -38,6 +40,8 @@ internal sealed class OverlayHost
     private OverlayModel _model = new();
     private nint _previousForeground;
     private bool _pauseRequested;
+    private bool _holdingPause;
+    private bool _checkingHold;
     private TimeSpan? _pausedSince;
     private bool _takeFocus;
     private bool _closing;
@@ -60,6 +64,7 @@ internal sealed class OverlayHost
     {
         _host = host;
         _timer.Tick += (_, _) => OnTick();
+        _holdTimer.Tick += (_, _) => _ = CheckHeldPauseAsync();
     }
 
     /// <summary>True while the overlay window is on screen, or while it is closing (waiting for the
@@ -94,7 +99,10 @@ internal sealed class OverlayHost
         _controlSignature = string.Empty;
 
         // Read before the overlay is on screen: after that, the overlay is the window in front.
-        _pauseRequested = settings.PauseGame;
+        // A game kept paused while another window is in front (A on the Windows screen) is
+        // already frozen: the overlay does not pause the window in front now on top of it.
+        bool holding = _holdingPause && _host.Pause.IsPaused;
+        _pauseRequested = settings.PauseGame && !holding;
         _pausedSince = null;
         ForegroundWindow pauseTarget = _pauseRequested ? _host.GetGameForeground() : ForegroundWindow.Nothing;
 
@@ -624,23 +632,121 @@ internal sealed class OverlayHost
         }
     }
 
-    /// <summary>A on the Windows screen: the overlay closes the usual way (buttons let go, the game
-    /// runs again), and then the chosen window, not the one that was in front, gets the focus.</summary>
+    /// <summary>
+    /// A on the Windows screen (docs/adr/0021-tela-janelas-do-overlay.md, addendum of
+    /// 2026-11-29). The chosen window is asked for the focus while the overlay is still open:
+    /// the overlay is usually the window in front, and Windows lets the program in front give
+    /// the focus away, while a program in the background is often refused. If Windows refuses,
+    /// the overlay stays open and says so. A frozen game runs again first only when it is the
+    /// window chosen; for any other window it stays frozen until it is back in front.
+    /// </summary>
     private async Task BringWindowToFrontAsync(DesktopWindow chosen)
     {
         string name = chosen.Process?.Name ?? "an unknown program";
-        _previousForeground = 0;
-        await CloseAsync();
+        _busy = true;
+
+        bool toPausedGame = _host.Pause.IsPausedGame(chosen.Process);
+        if (toPausedGame)
+        {
+            // A frozen game cannot take the focus. The A that chose it is still down: the game
+            // stays frozen until it is up, or it reads it as a press of its own.
+            await WaitForButtonsReleasedAsync();
+            StopHolding();
+            _pauseRequested = false;
+            _pausedSince = null;
+            await ResumeGameAsync("the game is brought to the front");
+        }
+
+        if (_window is null)
+        {
+            // Closed meanwhile (the stream ended).
+            return;
+        }
 
         bool restored = WindowsDesktopWindowList.Restore(chosen.Handle);
         var outcome = WindowsForegroundFocus.Focus(chosen.Handle);
         string restoredText = restored ? ", restored from minimized" : string.Empty;
+        if (outcome == FocusOutcome.Refused)
+        {
+            _host.Log(DiagnosticLevel.Warning, "windows", "Windows did not bring '" + name + "' to the front" + restoredText + "; the overlay stays open");
+            _busy = false;
+            _model.Windows?.ActionFinished();
+            _note = Text("Overlay.Windows.FocusRefused");
+            _noteKind = OverlayNoteKind.Warn;
+            Render();
+            return;
+        }
+
+        _host.Log(DiagnosticLevel.Info, "windows", "brought '" + name + "' to the front (" + FocusText(outcome) + restoredText + ")");
+
+        if (!toPausedGame && _host.Pause.IsPaused)
+        {
+            _pauseRequested = false;
+            _pausedSince = null;
+            HoldPause(name);
+        }
+
+        _previousForeground = 0;
+        _busy = false;
+        await CloseAsync();
+    }
+
+    /// <summary>Keeps the frozen game frozen after the overlay closed on another window, and
+    /// looks once a second for the moment it should run again.</summary>
+    private void HoldPause(string inFront)
+    {
+        _holdingPause = true;
+        _holdTimer.Start();
         _host.Log(
-            outcome == FocusOutcome.Refused ? DiagnosticLevel.Warning : DiagnosticLevel.Info,
-            "windows",
-            outcome == FocusOutcome.Refused
-                ? "Windows did not bring '" + name + "' to the front" + restoredText
-                : "brought '" + name + "' to the front (" + FocusText(outcome) + restoredText + ")");
+            DiagnosticLevel.Info,
+            "pause",
+            "the game stays paused while '" + inFront + "' is in front; it runs again when the game is back in front, after 10 minutes of pause or when the stream ends");
+    }
+
+    private void StopHolding()
+    {
+        _holdingPause = false;
+        _holdTimer.Stop();
+    }
+
+    /// <summary>Once a second while a game is kept paused behind another window: the 10-minute
+    /// limit, and, with the overlay closed, whether the game is in front again (A on the Windows
+    /// screen, Alt+Tab or the mouse on the PC). The stream ending, the app closing and the
+    /// close-game combo already let it run again on their own.</summary>
+    private async Task CheckHeldPauseAsync()
+    {
+        if (_checkingHold)
+        {
+            return;
+        }
+
+        if (!_holdingPause || !_host.Pause.IsPaused)
+        {
+            StopHolding();
+            return;
+        }
+
+        _checkingHold = true;
+        try
+        {
+            if (await _host.Pause.ResumeIfExpiredAsync(CancellationToken.None) != ResumeResult.Resumed && _window is null && !_closing)
+            {
+                await _host.Pause.ResumeIfInFrontAsync(WindowsForegroundFocus.GetForegroundProcessId(), CancellationToken.None);
+            }
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            _host.Log(DiagnosticLevel.Warning, "pause", "could not check the game kept paused: " + ex.Message);
+        }
+        finally
+        {
+            _checkingHold = false;
+        }
+
+        if (!_host.Pause.IsPaused)
+        {
+            StopHolding();
+        }
     }
 
     /// <summary>X or Y on the Windows screen, after the confirmation. A paused game runs again
@@ -660,11 +766,14 @@ internal sealed class OverlayHost
         _noteKind = OverlayNoteKind.Info;
         Render();
 
-        if (_pauseRequested && _host.Pause.IsPaused)
+        // Only the frozen game itself runs again first: a frozen program does not answer a
+        // request to close. Closing or ending another window keeps the game paused.
+        if (_host.Pause.IsPausedGame(target.Process))
         {
+            StopHolding();
             _pauseRequested = false;
             _pausedSince = null;
-            await ResumeGameAsync("a window is closed from the overlay");
+            await ResumeGameAsync("the game is closed from the overlay");
         }
 
         WindowActionOutcome? outcome = null;
@@ -775,6 +884,7 @@ internal sealed class OverlayHost
         FocusOutcome.Direct => "first request",
         FocusOutcome.AfterInput => "after an unassigned key press",
         FocusOutcome.AttachedInput => "after joining the input of the window in front",
+        FocusOutcome.Delayed => "a moment after the request",
         _ => "refused",
     };
 
