@@ -802,6 +802,22 @@ Precisa de um controle ligado ao PC para gravar pelo app (ou grave pelo overlay,
 - [ ] Em transmissão pelo celular com o combo próprio no perfil dele: Select + Y não fecha o jogo; o combo do perfil fecha. Trocar para outro perfil (tela Ajustes do overlay) volta ao combo global em até 1 s.
 - [ ] Trocar de tela com uma gravação em andamento cancela sem salvar.
 
+## PR K2 do ADR 0021 — tela Janelas do overlay
+
+Numa transmissão, com um jogo aberto pelo launcher e, se puder, um navegador aberto **antes** da transmissão.
+
+- [ ] A entrada **Janelas** não está mais "em breve"; A abre a tela e B volta.
+- [ ] A lista mostra as janelas como o Alt+Tab, a da frente primeiro (o jogo), com etiquetas: LAUNCHER no Playnite, ABERTO ANTES no navegador, MINIMIZADA numa minimizada, ADMINISTRADOR num programa de administrador. O overlay e o próprio app não aparecem.
+- [ ] **A** numa janela: o overlay fecha e essa janela vem para a frente (restaurada, se minimizada). O log mostra `brought '...' to the front`.
+- [ ] **X** no navegador: pergunta "Fechar 'chrome'?"; B cancela; A confirma e o navegador fecha (ou pergunta se quer salvar). A lista atualiza.
+- [ ] **Y** no navegador: não pergunta e mostra "Aberto antes da transmissão: dá para fechar (X), não finalizar". O botão Y aparece apagado no rodapé.
+- [ ] **X** e **Y** no launcher: recusados ("O launcher não é fechado por aqui").
+- [ ] **Y** no jogo: pergunta "Finalizar ...?"; A confirma e o jogo fecha; o overlay continua aberto na lista.
+- [ ] Jogo de administrador (com a permissão da tela Geral): X e Y funcionam pela tarefa. Sem a permissão: a tela diz para permitir na tela Geral.
+- [ ] Com a pausa do jogo ligada: X ou Y no jogo pausado funciona (o jogo volta a rodar antes).
+- [ ] Abra uma janela nova com o overlay aberto (por exemplo pelo Alt+Tab no PC): em até 2 s ela aparece na lista, e a seleção continua na mesma janela.
+- [ ] No `app.log`, as linhas de `windows` mostram o nome do programa, **nunca o título da janela**.
+
 ## Automatizar isto (pendência, sem PR ainda)
 
 Pedido do autor: transformar estes itens em testes automáticos de verdade, em

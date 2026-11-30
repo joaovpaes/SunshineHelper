@@ -94,6 +94,9 @@ public partial class OverlayWindow : Window
             case OverlayScreen.Shortcuts when model.Shortcuts is { } shortcuts:
                 RenderShortcuts(shortcuts, view);
                 break;
+            case OverlayScreen.Windows when model.Windows is { } windows:
+                RenderWindows(windows, view);
+                break;
             case OverlayScreen.Control when model.Control is { } control:
                 RenderControl(control, view);
                 break;
@@ -498,6 +501,11 @@ public partial class OverlayWindow : Window
 
     private void RenderConfirm(OverlayModel model)
     {
+        if (RenderWindowsConfirm(model))
+        {
+            return;
+        }
+
         ConfirmLayer.Visibility = model.Confirming ? Visibility.Visible : Visibility.Collapsed;
         if (!model.Confirming)
         {
