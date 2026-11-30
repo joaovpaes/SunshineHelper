@@ -234,7 +234,7 @@ public sealed class WindowActionService
                     return new WindowActionOutcome(WindowActionStatus.Gone, process.Name);
                 }
 
-                _log.Write(DiagnosticLevel.Warning, Area, "the scheduled task refused '" + process.Name + "': " + ElevatedCloseReasons.Describe(code));
+                _log.Write(DiagnosticLevel.Warning, Area, "the scheduled task refused '" + process.Name + "': " + ElevatedCloseReasons.Describe(code, attempt.Detail));
                 return new WindowActionOutcome(WindowActionStatus.Refused, process.Name);
             default:
                 if (doneLog is not null)

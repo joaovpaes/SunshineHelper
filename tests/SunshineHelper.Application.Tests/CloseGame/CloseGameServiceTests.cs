@@ -808,6 +808,15 @@ public class CloseGameServiceTests
     }
 
     [Fact]
+    public void O_detalhe_da_tarefa_vai_entre_parenteses_quando_existe()
+    {
+        ElevatedCloseReasons.Describe(17, "ancestry: wonder 1 <- 2 (gone)")
+            .ShouldBe("the process was not started by Sunshine (ancestry: wonder 1 <- 2 (gone))");
+        ElevatedCloseReasons.Describe(17, null).ShouldBe("the process was not started by Sunshine");
+        ElevatedCloseReasons.Describe(17, " ").ShouldBe("the process was not started by Sunshine");
+    }
+
+    [Fact]
     public async Task Atalho_com_jogo_comum_na_frente_nao_faz_nada_e_deixa_as_teclas_irem()
     {
         _env.AllowTask();

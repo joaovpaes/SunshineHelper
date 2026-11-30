@@ -879,6 +879,14 @@ Durante uma transmissão, com um perfil em uso, abra o overlay e entre em **Ajus
 - [ ] Sessão sem perfil (valores à mão, sem perfil em uso): X diz que não há perfil em uso.
 - [ ] Idioma em inglês: textos do X, da pergunta e dos avisos em inglês.
 
+## Diagnóstico do jogo de administrador e do foco (2026-11-30)
+
+Não muda o que o app faz; só acrescenta linhas no `app.log` para achar a causa de dois problemas.
+
+- [ ] Quando a tarefa de administrador recusar um jogo por "not started by Sunshine", a linha termina com `(ancestry: …)`: o jogo e cada processo acima dele até o `sunshine`, ou até onde a família quebra (`(gone)` quando o processo de cima já fechou, ou "started after its child").
+- [ ] Depois de mudar HDR ou resolução pela tela Ajustes (ou de trocar de perfil pelo overlay), aparece 3 s depois uma linha `focus: in front before the change: '…'; 1 s after: '…'; 3 s after: '…'` com os nomes dos programas.
+- [ ] Se o problema do HDR (Playnite tocando música) ou da recusa voltar, mande o relatório de diagnóstico com essas linhas.
+
 ## Automatizar isto (pendência, sem PR ainda)
 
 Pedido do autor: transformar estes itens em testes automáticos de verdade, em

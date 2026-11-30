@@ -899,6 +899,55 @@ internal sealed class OverlayHost
         }
     }
 
+    /// <summary>
+    /// Diagnostics for a change of HDR or resolution from the overlay: which program is in front
+    /// before it and 1 s and 3 s after. Windows tells every program that the screen changed, and a
+    /// launcher may come to the front then (seen with Playnite after an HDR change, 2026-11-30).
+    /// Program names only, never window titles.
+    /// </summary>
+    private async Task LogFrontAfterChangeAsync(int frontBefore)
+    {
+        try
+        {
+            string before = ProgramName(frontBefore);
+            await Task.Delay(TimeSpan.FromSeconds(1));
+            string oneSecond = ProgramName(WindowsForegroundFocus.GetForegroundProcessId());
+            await Task.Delay(TimeSpan.FromSeconds(2));
+            string threeSeconds = ProgramName(WindowsForegroundFocus.GetForegroundProcessId());
+            _host.Log(
+                DiagnosticLevel.Info,
+                "focus",
+                "in front before the change: '" + before + "'; 1 s after: '" + oneSecond + "'; 3 s after: '" + threeSeconds + "'");
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            _host.Log(DiagnosticLevel.Warning, "focus", "could not read the program in front: " + ex.Message);
+        }
+    }
+
+    /// <summary>The program's name, or "-" when there is none or it is already gone.</summary>
+    private static string ProgramName(int processId)
+    {
+        if (processId <= 0)
+        {
+            return "-";
+        }
+
+        try
+        {
+            using var process = Process.GetProcessById(processId);
+            return process.ProcessName;
+        }
+        catch (ArgumentException)
+        {
+            return "-";
+        }
+        catch (InvalidOperationException)
+        {
+            return "-";
+        }
+    }
+
     private async Task ApplyChangeAsync()
     {
         var change = _model.PendingChange;
@@ -912,6 +961,7 @@ internal sealed class OverlayHost
         _note = Text("Overlay.Applying");
         _noteKind = OverlayNoteKind.Info;
         Render();
+        int frontBefore = WindowsForegroundFocus.GetForegroundProcessId();
 
         SessionChangeResult? result = null;
         string? error = null;
@@ -927,6 +977,7 @@ internal sealed class OverlayHost
         _busy = false;
         bool succeeded = result is { Status: SessionChangeStatus.Changed };
         _model.ChangeFinished(succeeded);
+        _ = LogFrontAfterChangeAsync(frontBefore);
 
         string profileText = change.ProfileId ?? "-";
         if (result is { Status: SessionChangeStatus.Changed } done)
