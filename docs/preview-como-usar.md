@@ -161,7 +161,7 @@ demorar alguns segundos para voltar.
 - **Foco:** o app tenta pôr o overlay na frente e devolver o foco ao jogo quando você fecha. Se o Windows recusar,
   ele tenta de novo de outras duas formas (um pedido simples, depois com uma tecla sem uso, depois juntando a entrada da
   janela que está na frente), e o log diz qual funcionou (`took the focus (...)`). Se nenhuma funcionar, o overlay
-  funciona assim mesmo, mas o jogo também pode receber os botões. *Próxima versão de testes:* com um **jogo de
+  funciona assim mesmo, mas o jogo também pode receber os botões. *Novo nesta versão:* com um **jogo de
   administrador** na frente, o Windows não deixa o app pegar a frente; com a permissão da tela Geral ("Permitir fechar
   jogos de administrador", clicando em **Atualizar** se ela já estava dada), a tarefa de administrador pede a frente
   para o overlay (com a pausa ligada, logo depois de pausar). Depois de trocar HDR ou resolução pelo overlay, se outro
