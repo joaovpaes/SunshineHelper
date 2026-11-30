@@ -938,6 +938,9 @@ Playnite em **tela cheia**, com a música de fundo ligada.
 - [ ] Silencie a música no Playnite antes de abrir o jogo, abra e feche o jogo: a música continua silenciada.
 - [ ] Com um jogo aberto, feche o Playnite à força (Gerenciador de Tarefas) e abra de novo: a música volta.
 - [ ] O nome do jogo continua aparecendo nos avisos, como na extensão 0.1.0.
+- [ ] (0.2.1) No `%AppData%\Playnite\playnite.log` aparecem as linhas `SunshineHelper bridge:`: `loaded, version 0.2.1,
+      mode 'Fullscreen'` ao abrir o Playnite, `game started: music muted (now muted: True)` ao abrir o jogo e `music turned
+      back on` ao fechar. Se a música tocar depois de trocar o HDR, mande esse arquivo junto do `app.log`.
 
 ## Automatizar isto (pendência, sem PR ainda)
 

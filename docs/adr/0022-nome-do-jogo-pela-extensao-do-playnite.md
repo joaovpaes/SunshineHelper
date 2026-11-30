@@ -93,6 +93,10 @@ de silenciar a música do modo tela cheia):
 5. **Dois jogos ao mesmo tempo:** o segundo não mexe em nada (a música já está silenciada); a música volta quando o
    primeiro fechar. Caso raro, aceito.
 6. Nada muda no app: ele não lê a nota. A extensão passa para a versão 0.2.0, e a tela Geral mostra **Atualizar**.
+7. (0.2.1, depois do teste da `preview.20`, em que a música continuou tocando depois da troca de HDR) Cada passo da música
+   e qualquer erro vão para o log do próprio Playnite (`%AppData%\Playnite\playnite.log`, linhas que começam com
+   `SunshineHelper bridge:`), com a versão carregada ao abrir o Playnite. Antes, o `try/catch` engolia tudo e o teste não
+   mostrava a causa.
 
 **Alternativas:** o app pausar ou silenciar o processo do Playnite pelo mixer de volume do Windows (mexe num programa que
 não é o jogo e no áudio do sistema); tirar a música nas configurações do Playnite (a pessoa perde a música no menu).
