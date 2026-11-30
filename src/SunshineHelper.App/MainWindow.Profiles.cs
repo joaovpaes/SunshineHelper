@@ -49,6 +49,7 @@ public partial class MainWindow
     /// device's name); ignored when an existing profile is shown.</param>
     private void FillProfileForm(ClientProfile? profile, ProfileFormInput? preset = null)
     {
+        CancelProfileRecording();
         _loadingProfiles = true;
         _editingProfileId = profile?.Id;
 
@@ -70,6 +71,7 @@ public partial class MainWindow
         ProfilesMessage.Text = string.Empty;
         _loadingProfiles = false;
         UpdateModeFields();
+        ShowProfileCombos();
     }
 
     private ProfileFormInput ReadProfileForm() => new()
