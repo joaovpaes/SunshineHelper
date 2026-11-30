@@ -735,6 +735,24 @@ Na tela **Controle**, com o controle ligado (não precisa de transmissão para g
       queira. O escolhido vira o combo de fábrica num PR pequeno.
 - [ ] **Fechar o jogo** também aceita gatilhos (por exemplo LT + RT + Y), e os dois combos continuam não podendo ser iguais.
 
+## Checklist da preview.15 — combos por perfil e gravação pelo overlay
+
+Faça nesta ordem; os detalhes de cada item estão nos três roteiros logo abaixo (PR J1, J3 e J4). Anote o que falhar e mande o `app.log`.
+
+1. [ ] **Abrir o app já atualizado** (substituindo os dois `.exe`): ele abre sem erro e os perfis continuam como estavam. (J1)
+2. [ ] **Perfil do celular com combo próprio** (tela Perfis → Combos do controle neste perfil → Gravar para este perfil, ou pelo overlay): LB + RB + Y fecha o jogo e Select + Y não. (J4, J1)
+3. [ ] **Salvar o perfil** depois disso não apaga o combo dele. (J4)
+4. [ ] **Transmissão pelo celular:** o log mostra `closeGame (profile 'celular'), overlay (global)`; trocar de perfil pela tela Ajustes do overlay volta ao combo global em até 1 s. (J1)
+5. [ ] **Overlay → Controle:** a entrada aparece, mostra os combos e de onde vêm; esquerda/direita muda o tempo e aparece "Salvo." (J3)
+6. [ ] **Gravar pelo overlay** o combo de fechar o jogo (para este perfil e para todos): solte, aperte, solte; A salva, X grava de novo, B cancela. Gravar Select + Y não fecha o jogo; gravar L3 + R3 não fecha o overlay. (J3)
+7. [ ] **Recusas:** um botão só, Start + Select e combo igual ao outro são recusados com o motivo. (J3)
+8. [ ] **Combo do overlay:** depois de Salvar, segurar o combo novo confirma; não segurar por 15 s mantém o de antes; fechar o overlay no meio mantém o de antes. (J3)
+9. [ ] **Sem apertar nada por 10 s** cancela; **tirar a pilha do controle** no meio cancela. (J3)
+10. [ ] **Usar o global** e **Voltar ao padrão (todos)** funcionam; ligar/desligar o fechar o jogo funciona; não há como desligar o combo do overlay pelo overlay. (J3)
+11. [ ] **Com a pausa do jogo ligada,** o jogo fica pausado durante a gravação e volta ao fechar o overlay. (J3)
+12. [ ] **Tela Controle do app** avisa quais perfis têm combo próprio. (J4)
+13. [ ] **Nada do que já funcionava quebrou:** fechar o jogo, Restaurar agora, Perfis e Ajustes do overlay, atalhos, a barra de tarefas sobre o Playnite (preview.14).
+
 ## PR J1 do ADR 0020 — combos por perfil (sem tela ainda)
 
 Ainda não há tela para isso (vem nos PRs J3 e J4); o teste é editando o `settings.json` com o app fechado.
