@@ -212,6 +212,9 @@ internal static class ElevatedCloseRules
             return ElevatedCloseExitCode.Critical;
         }
 
+        // An unreadable token answers "not elevated", the permissive side for this rule. It stays
+        // safe only because the next rule needs the same token and refuses when it cannot read it:
+        // keep both, in this order.
         if (target.IsElevated)
         {
             return ElevatedCloseExitCode.NotTheApp;

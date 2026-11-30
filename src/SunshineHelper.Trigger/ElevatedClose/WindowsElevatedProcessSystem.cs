@@ -318,17 +318,20 @@ internal sealed partial class WindowsElevatedProcessSystem : IElevatedProcessSys
         /// <summary>Looks up to <see cref="FrontWaitMs"/> for <paramref name="window"/> to be in front.</summary>
         public static bool WaitInFront(nint window)
         {
-            for (int waited = 0; waited <= FrontWaitMs; waited += FrontStepMs)
+            for (int waited = 0; ; waited += FrontStepMs)
             {
                 if (IsInFront(window))
                 {
                     return true;
                 }
 
+                if (waited >= FrontWaitMs)
+                {
+                    return false;
+                }
+
                 Thread.Sleep(FrontStepMs);
             }
-
-            return false;
         }
 
         /// <summary>One press (down and up) of <see cref="UnassignedKey"/>; false when Windows took

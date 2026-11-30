@@ -153,7 +153,7 @@ integridade (UIPI): um programa comum não manda tecla nem se liga a um programa
 frente pela tela Janelas. Com jogos comuns isso não acontece. O mesmo vale depois de uma troca de HDR com o overlay
 aberto sem foco: o app não consegue devolver a frente.
 
-**Decisão proposta:**
+**Decisão:**
 
 1. **Uma operação nova na tarefa: `focus`.** Os mesmos três valores de sempre: `focus`, o PID e o horário de início.
    O alvo é **só o próprio app**:
@@ -170,7 +170,8 @@ aberto sem foco: o app não consegue devolver a frente.
    - (P1) Recusas novas: nome errado ou app elevado saem com o código **19** ("não é o app"); sem a janela única, com
      o 18; o resto usa os códigos de sempre.
 2. **Como a tarefa pede a frente:** ela roda elevada, então pode mandar a mesma tecla sem uso (`0xE8`, que não faz nada)
-   para o jogo elevado e, em seguida, pedir a frente para a janela do overlay. Ela confere se a janela ficou na frente e
+   para a janela que estiver na frente (normalmente o jogo elevado, mas pode ser qualquer programa) e, em seguida,
+   pedir a frente para a janela do overlay. Ela confere se a janela ficou na frente e
    devolve "feito" ou "recusado" pelo código de saída. A tecla é só essa e só uma vez; nenhuma outra entrada é enviada.
 3. **Quando o app usa a tarefa:** só quando o pedido normal falha **e** o programa da frente roda como administrador. Com
    o overlay na frente, o resto já funciona sem a tarefa: a tela Janelas traz qualquer janela à frente, e o fechar do
@@ -187,9 +188,15 @@ aberto sem foco: o app não consegue devolver a frente.
    `focus: in front before the change…` (PR de diagnóstico, 2026-11-30) confirma no PC se isso basta.
 
 **Riscos:**
-- Qualquer programa do usuário pode disparar a tarefa (seção "Riscos aceitos"). Com `focus`, o máximo que ele consegue
-  é pôr o overlay do SunshineHelper na frente. Não fecha nada, não abre nada, não dá acesso.
-- A tecla `0xE8` vai para o jogo elevado. Ela não tem função no Windows e é a mesma que o app já usa com jogos comuns.
+- Qualquer programa do usuário pode disparar a tarefa (seção "Riscos aceitos"). Com `focus`, ele não fecha nada, não
+  abre nada e não ganha acesso a processo nenhum. Mas um programa que se chame `SunshineHelper` (em qualquer pasta)
+  e tenha uma janela "sempre por cima" consegue, pela tarefa, **tirar o foco do teclado da janela da frente, mesmo de
+  uma elevada** (um console de administrador, o Gerenciador de Tarefas), e ler o que a pessoa digitar em seguida. Sem
+  a tarefa, o Windows quase sempre impede isso. Risco aceito (revisão de segurança do P1): o programa já roda como o
+  usuário, e a tarefa só existe depois do "Permitir" na tela Geral. Endurecer (recusar janela transparente ou muito
+  pequena) fica como opção se aparecer abuso.
+- A tecla `0xE8` vai para a janela da frente, seja qual for. Ela não tem função no Windows e é a mesma que o app já
+  usa com jogos comuns.
 
 **PRs:**
 - **P1** (Opus · alto, com revisão de segurança por um agente separado):
