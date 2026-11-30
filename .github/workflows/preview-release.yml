@@ -107,6 +107,7 @@ jobs:
           Copy-Item 'publish/trigger/SunshineHelper.Trigger.exe' $stage
           Copy-Item 'docs/preview-como-usar.md' (Join-Path $stage 'LEIA-ME.md')
           Copy-Item 'LICENSE' $stage
+          Copy-Item 'playnite-extension' (Join-Path $stage 'playnite-extension') -Recurse
           Compress-Archive -Path $stage -DestinationPath "dist/$name.zip"
           Remove-Item $stage -Recurse -Force
           $sums = Get-ChildItem 'dist/*.zip' | ForEach-Object {

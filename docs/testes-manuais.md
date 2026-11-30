@@ -832,6 +832,21 @@ Com a **pausa do jogo** ligada, um jogo aberto pelo launcher e o navegador abert
       deixou trazer essa janela para a frente. Use Alt+Tab no PC."
 - [ ] Wonder: o log não mostra mais "did not bring" quando a janela veio à frente.
 
+## PR L1 do ADR 0022 — nome do jogo pela extensão do Playnite
+
+O botão de instalar vem no L2. Por enquanto a extensão é copiada à mão: copie a pasta
+`playnite-extension\SunshineHelper.PlayniteBridge` (do repositório ou do zip) para
+`%AppData%\Playnite\Extensions\` (na versão portátil, `Extensions` dentro da pasta do Playnite) e **reinicie o Playnite**.
+
+- [ ] Abra um jogo pelo Playnite e, no PC, veja o arquivo `%LocalAppData%\SunshineHelper\playnite-game.json`: tem o nome do jogo, o `processId` e a pasta de instalação.
+- [ ] Feche o jogo: o arquivo some.
+- [ ] Numa transmissão, segure o combo de fechar o jogo: o aviso diz o nome do Playnite (por exemplo "Super Mario Odyssey"), não o do processo. O resultado ("fechado") também.
+- [ ] Overlay → Janelas → X ou Y no jogo: a pergunta usa o nome do Playnite ("Finalizar 'Super Mario Odyssey'?").
+- [ ] Jogo de administrador (wonder, Odyssey): o nome também aparece.
+- [ ] No `app.log` aparece uma vez `'wonder' is the game '...' in Playnite`.
+- [ ] Sem a extensão (apague a pasta e reinicie o Playnite): tudo como antes, com o nome do processo.
+- [ ] No Playnite, nenhum erro ou aviso novo por causa da extensão (`%AppData%\Playnite\playnite.log`).
+
 ## Automatizar isto (pendência, sem PR ainda)
 
 Pedido do autor: transformar estes itens em testes automáticos de verdade, em

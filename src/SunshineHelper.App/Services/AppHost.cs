@@ -10,6 +10,7 @@ using SunshineHelper.Application.Diagnostics;
 using SunshineHelper.Application.Launcher;
 using SunshineHelper.Application.Monitoring;
 using SunshineHelper.Application.Pause;
+using SunshineHelper.Application.Playnite;
 using SunshineHelper.Application.Session;
 using SunshineHelper.Application.Settings;
 using SunshineHelper.Domain.Monitoring;
@@ -26,6 +27,7 @@ using SunshineHelper.Infrastructure.Launcher;
 using SunshineHelper.Infrastructure.Monitoring;
 using SunshineHelper.Infrastructure.Overlay;
 using SunshineHelper.Infrastructure.Pause;
+using SunshineHelper.Infrastructure.Playnite;
 using SunshineHelper.Infrastructure.Session;
 using SunshineHelper.Infrastructure.Settings;
 using SunshineHelper.Protocol;
@@ -80,9 +82,14 @@ internal sealed class AppHost : IAsyncDisposable
         Devices = devices;
         Pause = pause;
         _gameWindows = gameWindows;
+        GameNames = new GameNameResolver(new FilePlayniteGameSource(), new WindowsGameProcessLookup(), diagnosticLog);
     }
 
     public CurrentSettingsHolder Settings { get; }
+
+    /// <summary>The name Playnite shows for a game, from the extension's file, for alerts and
+    /// questions (docs/adr/0022-nome-do-jogo-pela-extensao-do-playnite.md). Display only.</summary>
+    public GameNameResolver GameNames { get; }
 
     /// <summary>The devices that have connected, for the Devices screen.</summary>
     public DeviceRegistry Devices { get; }
@@ -414,7 +421,8 @@ internal sealed class AppHost : IAsyncDisposable
             if (string.Equals(combo.Id, ControllerSettings.CloseGameComboId, StringComparison.Ordinal))
             {
                 // The program in front now is the one the round will be about.
-                CloseGameAlert.HoldStarted(GetGameForeground().Process?.Name, combo.Hold);
+                string? inFront = GetGameForeground().Process?.Name;
+                CloseGameAlert.HoldStarted(inFront is null ? null : GameNames.Display(inFront), combo.Hold);
             }
         };
         watcher.ComboHoldCancelled += (combo, slot) =>
@@ -450,7 +458,7 @@ internal sealed class AppHost : IAsyncDisposable
             // A paused game cannot answer "close your window"; it runs again first.
             await Pause.ResumeAsync("the close-game combo", cancellationToken).ConfigureAwait(false);
             var outcome = await closeGame.HandleComboAsync(cancellationToken).ConfigureAwait(false);
-            CloseGameAlert.Completed(outcome);
+            CloseGameAlert.Completed(outcome with { ProcessName = outcome.ProcessName is null ? null : GameNames.Display(outcome.ProcessName) });
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {

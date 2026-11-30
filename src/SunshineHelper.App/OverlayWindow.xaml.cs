@@ -37,6 +37,10 @@ public partial class OverlayWindow : Window
     private const double BaseHeight = 1080;
     private const double PanelBaseWidth = 640;
 
+    /// <summary>The name shown for a program in the questions (the game's name in Playnite when
+    /// the extension tells it, else the process name).</summary>
+    internal Func<string?, string> DisplayName { get; set; } = name => name ?? string.Empty;
+
     private static readonly System.Windows.Media.SolidColorBrush _surface = Rgb("#10151F");
     private static readonly System.Windows.Media.SolidColorBrush _surfaceRaised = Rgb("#161C28");
     private static readonly System.Windows.Media.SolidColorBrush _line = Rgb("#232B3A");
