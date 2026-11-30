@@ -27,5 +27,6 @@ Formato e modelo: `0000-template.md`. Um ADR por arquivo; quando um deles for tr
 | 0020 | Combos por perfil (com o global como padrão) e gravação dos combos pelo overlay, com confirmação para não ficar trancado fora | aceita | 2026-11-29 |
 | 0021 | Tela Janelas do overlay: lista como o Alt+Tab, trazer à frente, fechar (quase todas) e finalizar (regras do fechar o jogo), com confirmação | aceita | 2026-11-29 |
 | 0022 | Nome do jogo nos avisos, contado por uma extensão do Playnite (o banco do Playnite fica trancado com ele aberto) | aceita | 2026-11-29 |
+| 0023 | Salvar no perfil pelo overlay: só o perfil em uso, só os itens mudados à mão, com confirmação | proposta | 2026-11-30 |
 
 Estado geral do projeto: `docs/ESTADO.md`.
