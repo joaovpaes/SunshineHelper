@@ -133,6 +133,12 @@ não usa a rede e só roda dentro do Playnite. O app só escreve na pasta `Exten
 uma pasta de mesmo nome que não seja a dele. O nome só aparece; ele nunca decide o que é fechado ou pausado. Sem a extensão,
 tudo funciona como antes. Jogos de administrador só casam pelo número do processo.
 
+**Música do Playnite (novo na próxima versão de testes, extensão 0.2.0):** no modo tela cheia, a extensão silencia a música
+de fundo do Playnite enquanto o jogo roda e a liga de novo quando o jogo fecha. Sem isso, trocar o HDR com o jogo aberto
+fazia a música voltar por baixo do jogo. Ela só liga de novo a música que ela mesma silenciou: se você já deixava a música
+silenciada, continua assim. Se o Playnite fechar com o jogo aberto, a música volta na próxima vez que ele abrir. Na tela
+**Geral**, clique em **Atualizar** na seção da extensão e reinicie o Playnite.
+
 ## Overlay pelo controle (L3 + R3)
 
 Durante uma transmissão, segure **L3 + R3 por 3 segundos** (apertar os dois direcionais analógicos) e abre uma faixa

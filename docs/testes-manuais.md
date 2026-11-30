@@ -927,6 +927,18 @@ durante a transmissão (o `wonder` serve).
       frente, como antes, e o log diz para usar "Permitir fechar jogos de administrador".
 - [ ] Com um jogo comum, nada muda: o log não fala da tarefa de administrador.
 
+## Adendo do ADR 0022 — a extensão silencia a música do Playnite durante o jogo
+
+Antes: tela **Geral** → seção **Extensão do Playnite** → **Atualizar** (versão 0.2.0) e reinicie o Playnite. Use o
+Playnite em **tela cheia**, com a música de fundo ligada.
+
+- [ ] Abra um jogo pelo Playnite: a música para. Troque o HDR pelo overlay (ou com **Win + Alt + B**): a música **não**
+      volta.
+- [ ] Feche o jogo: a música do Playnite volta.
+- [ ] Silencie a música no Playnite antes de abrir o jogo, abra e feche o jogo: a música continua silenciada.
+- [ ] Com um jogo aberto, feche o Playnite à força (Gerenciador de Tarefas) e abra de novo: a música volta.
+- [ ] O nome do jogo continua aparecendo nos avisos, como na extensão 0.1.0.
+
 ## Automatizar isto (pendência, sem PR ainda)
 
 Pedido do autor: transformar estes itens em testes automáticos de verdade, em

@@ -73,6 +73,30 @@ Respostas do autor (2026-11-29):
 | L1 | A extensão (dois arquivos) no repositório e no zip; na Application, o leitor do registro e a regra do nome, com testes; o nome no aviso de fechar o jogo, nas confirmações da tela Janelas e no log | Sonnet · médio |
 | L2 | A seção da tela Geral (pasta, instalar, remover, situação), textos em pt-BR e en, README, guia e roteiro de teste | Sonnet · médio |
 
+### 5. Adendo (2026-11-30, aceito pelo autor): a extensão silencia a música do modo tela cheia durante o jogo
+
+**Problema (teste da `preview.19` no PC, 2026-11-30):** com um jogo aberto pelo Playnite em tela cheia, trocar o HDR
+(pelo overlay) faz a música de fundo do Playnite voltar a tocar por baixo do jogo. O log mostra o overlay na frente
+antes, 1 s e 3 s depois da troca (`focus: …`), e o Sunshine não registra nada de áudio: não é o foco, é o próprio
+Playnite reiniciando a música quando a tela muda de modo.
+
+**Decisão:** a extensão usa a opção pública do Playnite `ApplicationSettings.Fullscreen.IsMusicMuted` (a mesma do botão
+de silenciar a música do modo tela cheia):
+
+1. **`OnGameStarted`**, só no modo tela cheia (`ApplicationInfo.Mode`): se a música **não** está silenciada, grava a nota
+   `%LOCALAPPDATA%\SunshineHelper\playnite-music-muted.json` (`schemaVersion` 1 e a hora) e depois silencia. A nota vem
+   antes, para que uma falha no meio deixe no máximo uma nota com a música ainda ligada, o que não faz mal.
+2. **`OnGameStopped`:** se a nota existe, liga a música de novo e apaga a nota.
+3. **`OnApplicationStarted`:** o mesmo, para o caso de o Playnite fechar ou cair com o jogo aberto.
+4. **A escolha da pessoa fica:** música já silenciada antes do jogo não ganha nota e não é ligada depois. Se a pessoa
+   silenciar durante o jogo, a música volta ao fechar o jogo (não dá para separar as duas coisas; aceito).
+5. **Dois jogos ao mesmo tempo:** o segundo não mexe em nada (a música já está silenciada); a música volta quando o
+   primeiro fechar. Caso raro, aceito.
+6. Nada muda no app: ele não lê a nota. A extensão passa para a versão 0.2.0, e a tela Geral mostra **Atualizar**.
+
+**Alternativas:** o app pausar ou silenciar o processo do Playnite pelo mixer de volume do Windows (mexe num programa que
+não é o jogo e no áudio do sistema); tirar a música nas configurações do Playnite (a pessoa perde a música no menu).
+
 ## Alternativas consideradas
 
 - **Ler o `games.db`:** impossível com o Playnite aberto (trancado), e o formato é interno. Ver o contexto.
@@ -89,6 +113,7 @@ Respostas do autor (2026-11-29):
 
 - Quem usa o Playnite e instala a extensão vê o nome do jogo nos avisos; os outros, nada muda.
 - O app passa a escrever numa pasta do Playnite, só quando a pessoa aperta o botão, e só na pasta da extensão.
-- Um script do app roda dentro do Playnite. Ele é curto, aberto e só escreve um arquivo do próprio app.
+- Um script do app roda dentro do Playnite. Ele é curto, aberto e só escreve arquivos do próprio app; desde o adendo
+  da seção 5, também liga e desliga o "silenciar a música" do modo tela cheia, e só a música que ele mesmo silenciou.
 - No Playnite 11 a API de extensões pode mudar; se a extensão parar, o app volta ao nome do processo sem erro, e o
   ADR é revisto.
