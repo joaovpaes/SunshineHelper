@@ -1,0 +1,117 @@
+# 0021. Tela Janelas do overlay: trazer à frente, fechar e finalizar
+
+- Status: proposta
+- Data: 2026-11-29
+- Complementa: 0015 (overlay; "Janelas: X fecha, Y finaliza"), 0016 (fechar o jogo e a lista de proteção), 0017
+  (jogos de administrador pela tarefa agendada) e 0019 (pausar o jogo)
+
+## Contexto
+
+A entrada **Janelas** está no overlay desde a `preview.7`, apagada ("em breve"). O protótipo aprovado (ADR 0015) já
+fixou os botões: **A** traz a janela à frente, **X** fecha, **Y** finaliza. O ADR 0015 deixou para um ADR próprio, em
+Opus · alto, a lista de janelas e processos, reaproveitando a proteção do ADR 0016.
+
+O combo de fechar o jogo resolve o caso comum (o jogo da frente), mas não ajuda quando:
+
+- a janela certa está atrás (um jogo que perdeu o foco, o launcher escondido, um aviso do Windows);
+- há mais de um programa aberto pelo launcher (o combo recusa quando há dois candidatos);
+- um programa travou fora da frente, ou abriu uma janela que tampa o jogo (um navegador, um instalador).
+
+Respostas do autor (2026-11-29):
+
+1. A lista mostra **todas as janelas de programa, como o Alt+Tab**. As protegidas aparecem marcadas.
+2. O **X (fechar com educação)** vale para **quase todas**: menos Windows, Sunshine, este app e o launcher. Programas
+   abertos antes da transmissão também podem ser fechados assim.
+3. **X e Y pedem confirmação** (A Confirmar, B Cancelar). O A age direto.
+4. O combo de fábrica do overlay fica **L3 + R3** (agora que dá para mudar por perfil, não incomoda mais); sai do
+   roadmap o "combo de fábrica novo".
+
+## Decisão
+
+### 1. A lista
+
+- **Quais janelas:** as de primeiro nível que o Alt+Tab mostraria. Visível, com título, sem dono (`GW_OWNER`), sem
+  `WS_EX_TOOLWINDOW`, não escondida pelo DWM (`DWMWA_CLOAKED`, que esconde apps de outras áreas de trabalho e apps da
+  loja suspensos). Minimizadas entram, marcadas. O próprio overlay e as janelas deste app ficam de fora.
+- **Ordem:** a da pilha de janelas do Windows (a da frente primeiro), que é a ordem que a pessoa vê. Por isso o jogo
+  costuma ser a primeira linha.
+- **Cada linha:** o título (cortado se for longo), o nome do processo e etiquetas: **administrador**, **minimizada**,
+  **launcher**, **protegido** (lista fixa ou a lista do usuário), **aberto antes da transmissão**. Uma linha cujo
+  processo não pôde ser identificado aparece como "programa desconhecido" e só aceita **A**.
+- **Atualização:** ao abrir a tela, depois de cada ação e a cada 2 s com a tela aberta. A seleção fica na mesma janela
+  (pelo identificador da janela) se ela ainda existir; senão, na linha do mesmo lugar.
+- **Vários programas iguais:** cada janela é uma linha; duas janelas do mesmo processo são duas linhas. A confirmação
+  do Y diz que todas as janelas daquele programa fecham.
+
+### 2. O que cada botão pode fazer (regras na Application, puras e testadas)
+
+| Botão | Ação | Vale para | Fica de fora |
+|---|---|---|---|
+| **A** | Trazer à frente: o overlay fecha e o foco vai para **essa** janela (restaurando se minimizada), não para a que estava antes | Todas as janelas da lista | Nenhuma |
+| **X** | Fechar: pede para a janela fechar, como clicar no X dela (`WM_CLOSE`). O programa pode perguntar se quer salvar | Todas, inclusive as abertas antes da transmissão e as da lista de protegidos do usuário | Lista fixa (Windows, Sunshine, este app, `ApplicationFrameHost`) e o **launcher** (fechar o launcher pode encerrar a transmissão no Sunshine) |
+| **Y** | Finalizar: encerra o processo (com os filhos, como o "finalizar" do combo de fechar o jogo, sem tocar em filho protegido) | Só o que passaria na proteção do combo de fechar o jogo (ADR 0016): aberto **durante** a transmissão, fora do launcher, da lista do usuário e da lista fixa | Todo o resto, com o motivo na tela |
+
+- **Confirmação** para X e Y, com o nome do programa e o que vai acontecer ("Fechar 'chrome'? O programa pode pedir
+  para salvar." / "Finalizar 'game.exe'? Fecha todas as janelas dele e o que não foi salvo se perde."). Só **A
+  Confirmar** e **B Cancelar**, como manda o ADR 0015.
+- **As regras são conferidas de novo na hora de agir**, não só ao desenhar a lista: o processo é identificado de novo
+  pelo PID e pelo horário de início (o Windows reaproveita PIDs), e as configurações em uso são lidas naquele
+  instante. Se algo mudou, a ação é recusada e a lista é atualizada.
+- **Botão que não vale** naquela linha aparece apagado no rodapé e, se apertado, a tela diz por quê ("o launcher não
+  é fechado por aqui", "aberto antes da transmissão: só fechar").
+
+### 3. Programas de administrador
+
+- O app não consegue mandar `WM_CLOSE` nem encerrar um programa de administrador. Para **X** e **Y** usa a tarefa
+  agendada do ADR 0017 (`close` e `kill`), quando a permissão existe.
+- A tarefa confere tudo sozinha (ADR 0017, seção 3), inclusive **"foi aberto pelo Sunshine"**. Então um programa de
+  administrador aberto **fora** da transmissão não é fechado por aqui, nem com X: a tela diz "programa de
+  administrador aberto fora da transmissão: feche no PC". É o lado seguro, e não muda nada no auxiliar elevado.
+- Sem a permissão, X e Y ficam apagados nessas linhas, com "permita na tela Geral".
+- **A** funciona normalmente (trazer à frente não depende de permissão).
+
+### 4. Pausa, foco e launcher
+
+- Com a **pausa do jogo** ligada (ADR 0019), antes de X ou Y o jogo pausado volta a rodar: um processo congelado não
+  responde ao pedido de fechar. O overlay continua aberto.
+- **A** fecha o overlay pelo caminho de sempre (espera soltar os botões, despausa, devolve o foco), só que o foco vai
+  para a janela escolhida.
+- Depois de fechar ou finalizar, o overlay **continua aberto** na tela Janelas, com a lista atualizada. Não há volta
+  automática ao launcher: quem quiser, traz o launcher à frente com A. (O combo de fechar o jogo continua voltando ao
+  launcher como hoje.)
+
+### 5. Log e privacidade
+
+- Cada ação vai para o `app.log` com o **nome do processo** e o resultado, **nunca o título da janela**: títulos podem
+  ter nome de documento, página aberta ou conta. O relatório de diagnóstico não muda.
+
+### 6. PRs
+
+| PR | O que entra | Nível |
+|---|---|---|
+| K1 | Application: o modelo da lista (`DesktopWindow`), a interface que lista as janelas, a política por botão (pura), a máquina de estados da tela (seleção, confirmação, atualização mantendo a seleção) e o serviço que age (reconfere, despausa, fecha, finaliza, tarefa agendada), com testes com falsos | Opus · alto |
+| K2 | Infrastructure (listar as janelas como o Alt+Tab, trazer uma janela à frente) e a tela no overlay: ligar ao navegador e à janela, textos em pt-BR e en, README, guia do preview e roteiro de teste | Sonnet · médio |
+
+## Alternativas consideradas
+
+- **Listar só os programas da transmissão:** lista menor, mas não dá para trazer à frente um navegador ou um aviso
+  aberto antes, que é justamente o que tampa o jogo. O autor escolheu a lista completa.
+- **X só com as regras do combo:** seguro, mas impede fechar com educação um programa aberto antes (um navegador, um
+  chat), que a pessoa fecharia no PC com um clique no X. O `WM_CLOSE` deixa o programa decidir (perguntar se salva).
+  O launcher continua de fora porque fechá-lo pode encerrar a transmissão.
+- **Y com as mesmas regras do X:** finalizar um programa aberto antes da transmissão perde trabalho sem pergunta; fica
+  com as regras do ADR 0016.
+- **Sem confirmação no X:** o programa já pode perguntar se salva, mas muitos fecham na hora; um aperto errado no
+  controle não pode fechar o que a pessoa não queria.
+- **Pedir ao auxiliar elevado para fechar programas de administrador abertos fora da transmissão:** exigiria afrouxar
+  a regra "foi aberto pelo Sunshine" do ADR 0017, que é o que impede outro programa do usuário de usar a tarefa para
+  fechar qualquer coisa elevada. Não vale o risco.
+
+## Consequências
+
+- A entrada Janelas deixa de ser "em breve"; o overlay fica com o que o protótipo mostrava.
+- O app passa a listar as janelas de todo o desktop quando a tela abre e a cada 2 s com ela aberta. Fora dessa tela
+  nada muda.
+- Títulos de janela aparecem na tela da transmissão (o que já acontece no Alt+Tab), mas não vão para o log.
+- Um programa de administrador aberto fora da transmissão aparece na lista, mas só aceita A.
+- Programas da loja (UWP) aparecem com o processo `ApplicationFrameHost` em muitos casos e, por isso, só aceitam A.
