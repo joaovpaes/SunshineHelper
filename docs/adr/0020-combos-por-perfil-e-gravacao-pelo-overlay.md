@@ -1,6 +1,6 @@
 # 0020. Combos por perfil e gravação pelo overlay
 
-- Status: proposta
+- Status: aceita (feito nos PRs #145 a #148, `preview.15`)
 - Data: 2026-11-29
 - Complementa: 0015 (overlay e combos), 0016 (fechar o jogo), 0018 (trocar de perfil no meio da sessão) e 0019
   (LT e RT nos combos)
