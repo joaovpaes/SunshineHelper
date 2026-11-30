@@ -1,3 +1,4 @@
+using SunshineHelper.Application.DesktopWindows;
 using SunshineHelper.Domain.Session;
 using SunshineHelper.Domain.Settings;
 
@@ -40,6 +41,16 @@ public enum OverlayRequest
     /// <summary>Write <see cref="ControlModel.PendingEdit"/> to the settings now, from the Controle
     /// screen. The model ignores every press until <see cref="OverlayModel.ControlSaveFinished"/>.</summary>
     SaveControl,
+
+    /// <summary>Close the overlay and put <see cref="OverlayModel.PendingWindow"/> in front
+    /// (docs/adr/0021-tela-janelas-do-overlay.md).</summary>
+    BringWindowToFront,
+
+    /// <summary>Ask <see cref="OverlayModel.PendingWindow"/> to close (confirmed on screen).</summary>
+    CloseWindow,
+
+    /// <summary>End the program of <see cref="OverlayModel.PendingWindow"/> (confirmed on screen).</summary>
+    EndWindow,
 }
 
 /// <summary>The screens of the overlay that work with the controller.</summary>
@@ -50,6 +61,7 @@ public enum OverlayScreen
     Adjust,
     Shortcuts,
     Control,
+    Windows,
 }
 
 /// <summary>
@@ -57,7 +69,7 @@ public enum OverlayScreen
 /// PR F): which row is selected, and the confirmation of "Restore now". Profiles and Adjust
 /// (docs/adr/0018-trocar-perfil-no-meio-da-sessao.md) are screens of their own, available once
 /// <see cref="Configure"/> gives them their data. Shortcuts (PR H) is a screen of its own too and
-/// does not depend on the session. Windows is listed but not available yet; the selection skips it.
+/// does not depend on the session, and neither does Windows (docs/adr/0021-tela-janelas-do-overlay.md).
 /// Pure, so every press is tested without a window.
 /// </summary>
 public sealed class OverlayModel
@@ -98,6 +110,12 @@ public sealed class OverlayModel
     /// <summary>The Shortcuts screen; null until <see cref="ConfigureShortcuts"/>.</summary>
     public ShortcutsModel? Shortcuts { get; private set; }
 
+    /// <summary>The Windows screen; null until <see cref="ConfigureWindows"/>.</summary>
+    public WindowsModel? Windows { get; private set; }
+
+    /// <summary>The window a Windows-screen request is about; null otherwise.</summary>
+    public DesktopWindow? PendingWindow => Windows?.Target;
+
     /// <summary>The Controle screen; null until <see cref="ConfigureControl"/>.</summary>
     public ControlModel? Control { get; private set; }
 
@@ -126,6 +144,7 @@ public sealed class OverlayModel
     {
         OverlayItem.Shortcuts => Shortcuts is not null,
         OverlayItem.Control => !Restored && Control is not null,
+        OverlayItem.Windows => Windows is not null,
         OverlayItem.Restore => !Restored,
         OverlayItem.Profiles => !Restored && Profiles is not null,
         OverlayItem.Adjust => !Restored && Adjust is not null,
@@ -146,6 +165,14 @@ public sealed class OverlayModel
     public void ConfigureShortcuts(ShortcutsModel? shortcuts)
     {
         Shortcuts = shortcuts;
+        Selected = FirstAvailable();
+    }
+
+    /// <summary>Gives the Windows screen its list, which makes it available. Like Shortcuts it
+    /// works without a session (finishing a program then needs a stream, see the rules).</summary>
+    public void ConfigureWindows(WindowsModel? windows)
+    {
+        Windows = windows;
         Selected = FirstAvailable();
     }
 
@@ -205,6 +232,18 @@ public sealed class OverlayModel
                 default:
                     return OverlayRequest.None;
             }
+        }
+
+        if (Screen == OverlayScreen.Windows && Windows is { } windows)
+        {
+            return windows.Handle(input) switch
+            {
+                WindowsRequest.Back => GoHome(),
+                WindowsRequest.BringToFront => OverlayRequest.BringWindowToFront,
+                WindowsRequest.Close => OverlayRequest.CloseWindow,
+                WindowsRequest.End => OverlayRequest.EndWindow,
+                _ => OverlayRequest.None,
+            };
         }
 
         if (Screen == OverlayScreen.Control && Control is { } control)
@@ -274,6 +313,9 @@ public sealed class OverlayModel
             case NavInput.Confirm when Selected == OverlayItem.Shortcuts && Shortcuts is not null:
                 Screen = OverlayScreen.Shortcuts;
                 return OverlayRequest.None;
+            case NavInput.Confirm when Selected == OverlayItem.Windows && Windows is not null:
+                Screen = OverlayScreen.Windows;
+                return OverlayRequest.None;
             case NavInput.Confirm when Selected == OverlayItem.Control && Control is not null:
                 Screen = OverlayScreen.Control;
                 return OverlayRequest.None;
@@ -287,7 +329,7 @@ public sealed class OverlayModel
     {
         Restored = true;
         Confirming = false;
-        if (Screen != OverlayScreen.Shortcuts)
+        if (Screen is not (OverlayScreen.Shortcuts or OverlayScreen.Windows))
         {
             Screen = OverlayScreen.Home;
         }
