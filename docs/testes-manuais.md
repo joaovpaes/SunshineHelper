@@ -887,6 +887,27 @@ Não muda o que o app faz; só acrescenta linhas no `app.log` para achar a causa
 - [ ] Depois de mudar HDR ou resolução pela tela Ajustes (ou de trocar de perfil pelo overlay), aparece 3 s depois uma linha `focus: in front before the change: '…'; 1 s after: '…'; 3 s after: '…'` com os nomes dos programas.
 - [ ] Se o problema do HDR (Playnite tocando música) ou da recusa voltar, mande o relatório de diagnóstico com essas linhas.
 
+## PR P1 do adendo do ADR 0017 — a tarefa de administrador ganha a operação `focus`
+
+Ainda não muda nada no uso normal: o app só passa a usar a operação no P2. Este teste confere que o auxiliar novo
+foi instalado e responde.
+
+- [ ] Na tela **Geral**, seção "Fechar o jogo", aparece **Atualizar** (o auxiliar mudou). Clique, aceite o UAC e o
+      botão volta para o estado normal.
+- [ ] Com o app aberto e o overlay **fechado**, rode no PowerShell (sem administrador):
+
+      ```powershell
+      $p = Get-Process SunshineHelper | Select-Object -First 1
+      $svc = New-Object -ComObject Schedule.Service; $svc.Connect()
+      $t = $svc.GetFolder('\').GetTask('SunshineHelper Close Elevated Game')
+      $null = $t.RunEx(@('focus', "$($p.Id)", "$($p.StartTime.ToFileTime())"), 0, 0, '')
+      Start-Sleep 3; $t.LastTaskResult
+      ```
+
+      O resultado é **18** (o app não tem o overlay aberto, então não há janela para trazer). Trocar `focus` por
+      `close` na mesma linha dá **13** (o app nunca é fechado pela tarefa).
+- [ ] Fechar, pausar e "Janelas" com um jogo de administrador continuam iguais ao roteiro do D2c e do PR I2.
+
 ## Automatizar isto (pendência, sem PR ainda)
 
 Pedido do autor: transformar estes itens em testes automáticos de verdade, em

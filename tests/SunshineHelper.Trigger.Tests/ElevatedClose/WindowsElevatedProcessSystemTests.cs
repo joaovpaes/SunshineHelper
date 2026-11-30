@@ -50,6 +50,31 @@ public sealed class WindowsElevatedProcessSystemTests : IDisposable
     }
 
     [Fact]
+    public void Processo_sem_janela_nao_tem_janela_sempre_por_cima_nem_vem_para_a_frente()
+    {
+        var ping = StartPing();
+
+        _system.Open(ping.Id, ElevatedCloseOperation.Focus, out ITargetProcess? opened).ShouldBe(OpenStatus.Opened);
+        opened.ShouldNotBeNull();
+        using ITargetProcess target = opened;
+
+        target.HasSingleTopmostWindow.ShouldBeFalse();
+        target.BringTopmostWindowToFront().ShouldBeFalse();
+        ping.HasExited.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void O_modo_inteiro_recusa_trazer_para_a_frente_um_processo_que_nao_e_o_app()
+    {
+        var ping = StartPing();
+        string id = ping.Id.ToString(CultureInfo.InvariantCulture);
+        string start = StartTimeOf(ping).ToString(CultureInfo.InvariantCulture);
+
+        ElevatedCloseMode.Run(["elevated-close", "focus", id, start]).ShouldBe((int)ElevatedCloseExitCode.NotTheApp);
+        ping.HasExited.ShouldBeFalse();
+    }
+
+    [Fact]
     public void Kill_encerra_o_processo()
     {
         var ping = StartPing();

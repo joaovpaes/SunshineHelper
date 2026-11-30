@@ -20,6 +20,7 @@ public enum ElevatedCloseReason
     OtherUser = 16,
     NotStartedBySunshine = 17,
     NoVisibleWindow = 18,
+    NotTheApp = 19,
     ActionFailed = 20,
     UnexpectedError = 30,
 }
@@ -38,8 +39,9 @@ public static class ElevatedCloseReasons
         ElevatedCloseReason.NotElevated => "the process does not run as administrator",
         ElevatedCloseReason.OtherUser => "the process belongs to another user or session",
         ElevatedCloseReason.NotStartedBySunshine => "the process was not started by Sunshine",
-        ElevatedCloseReason.NoVisibleWindow => "the process has no visible window",
-        ElevatedCloseReason.ActionFailed => "Windows refused the close or the kill",
+        ElevatedCloseReason.NoVisibleWindow => "the process has no visible window (for focus: not exactly one always-on-top window)",
+        ElevatedCloseReason.NotTheApp => "the process is not this app running without administrator",
+        ElevatedCloseReason.ActionFailed => "Windows refused the action",
         ElevatedCloseReason.UnexpectedError => "something unexpected went wrong in the auxiliary",
         _ => Unknown(exitCode),
     };

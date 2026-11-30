@@ -143,7 +143,7 @@ processo elevado também aumentaria o que pode dar errado lá dentro.
   teste mantém as duas listas iguais.
 - A função "fechar o jogo" continua desligada de fábrica, e a permissão de administrador também (não instalada).
 
-### 7. Adendo (2026-11-30, proposta): a tarefa pede a frente para o overlay
+### 7. Adendo (2026-11-30, aceito pelo autor): a tarefa pede a frente para o overlay
 
 **Problema (teste no PC, 2026-11-30, `preview.18`):** com um jogo de administrador na frente, o Windows quase nunca
 deixa o app (sem administrador) pegar a frente. As formas que o app usa para pedir o foco (uma tecla sem uso enviada
@@ -163,6 +163,12 @@ aberto sem foco: o app não consegue devolver a frente.
    - PID e horário de início batem exatamente.
    A tarefa traz para a frente a janela visível de primeiro nível desse processo que está "sempre por cima" (o overlay).
    Ela não aceita outra janela, e as regras da seção 3 para `close`/`kill`/`suspend`/`resume` não mudam.
+   - (P1) A janela tem de ser **a única** visível, habilitada e "sempre por cima" do processo, com ou sem dono (o WPF
+     dá um dono oculto às janelas fora da barra de tarefas). Com zero ou duas (o overlay e o aviso do fechar o jogo
+     ao mesmo tempo), a tarefa recusa em vez de escolher. A regra 5 (aberto pelo Sunshine) não vale aqui: o app é
+     aberto pelo usuário.
+   - (P1) Recusas novas: nome errado ou app elevado saem com o código **19** ("não é o app"); sem a janela única, com
+     o 18; o resto usa os códigos de sempre.
 2. **Como a tarefa pede a frente:** ela roda elevada, então pode mandar a mesma tecla sem uso (`0xE8`, que não faz nada)
    para o jogo elevado e, em seguida, pedir a frente para a janela do overlay. Ela confere se a janela ficou na frente e
    devolve "feito" ou "recusado" pelo código de saída. A tecla é só essa e só uma vez; nenhuma outra entrada é enviada.

@@ -48,7 +48,7 @@ Ordem completa e modelos em `docs/fase1-plano.md`, "Próximos PRs".
 - **Bugs achados no PC em 2026-11-30 (em investigação):**
   1. Um jogo de administrador (`wonder`) passou a ser recusado pela tarefa ("not started by Sunshine"): não fechava nem pausava. Provável causa: a família do processo quebrou (um processo do meio fechou), ou cópias extras abertas pelo Playnite. O Playnite não acompanhava o jogo aberto por atalho como administrador; o autor mudou os atalhos para o modo de rastreamento "Nome do processo".
   2. Depois de trocar o HDR, o Playnite toca a música e o app perde o jogo da frente. Com um jogo de administrador na frente, o Windows não deixa o app (sem administrador) pegar a frente.
-  - Plano combinado: PR de diagnóstico (família do processo na recusa; programa da frente antes e depois de uma troca), depois um adendo ao ADR 0017 para a tarefa de administrador pedir a frente quando um jogo de administrador está nela (overlay, tela Janelas e volta do jogo depois de uma troca de HDR). Opus · alto.
+  - Plano combinado: PR de diagnóstico (#163, mesclado), adendo ao ADR 0017, seção 7 (#164, mesclado), **P1** (a operação `focus` no auxiliar, com revisão de segurança; precisa clicar em **Atualizar** na tela Geral; roteiro "PR P1 do adendo do ADR 0017") e **P2** (o app usa a operação ao abrir o overlay com um jogo de administrador na frente). Opus · alto. A regra "aberto pelo Sunshine" só muda depois de ler as linhas `ancestry:` do log, em adendo próprio.
 
 ## Pendências de teste manual
 

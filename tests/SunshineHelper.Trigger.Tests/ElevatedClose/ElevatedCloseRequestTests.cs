@@ -10,6 +10,7 @@ public sealed class ElevatedCloseRequestTests
     private static readonly string[] _killArgs = ["elevated-close", "kill", "8", "1"];
     private static readonly string[] _suspendArgs = ["elevated-close", "suspend", "8", "1"];
     private static readonly string[] _resumeArgs = ["elevated-close", "resume", "8", "1"];
+    private static readonly string[] _focusArgs = ["elevated-close", "focus", "8", "1"];
     private static readonly string[] _badNumberArgs = ["elevated-close", "kill", "abc", "1"];
 
     [Fact]
@@ -39,6 +40,14 @@ public sealed class ElevatedCloseRequestTests
     }
 
     [Fact]
+    public void Le_um_pedido_de_trazer_o_overlay_para_a_frente()
+    {
+        ElevatedCloseRequest.TryParse(_focusArgs, out var request).ShouldBeTrue();
+
+        request.ShouldBe(new ElevatedCloseRequest(ElevatedCloseOperation.Focus, 8, 1));
+    }
+
+    [Fact]
     public void Recusa_sem_argumentos()
     {
         ElevatedCloseRequest.TryParse([], out var request).ShouldBeFalse();
@@ -56,6 +65,9 @@ public sealed class ElevatedCloseRequestTests
     [InlineData("elevated-close|terminate|1234|5")]
     [InlineData("elevated-close|Suspend|1234|5")]
     [InlineData("elevated-close|pause|1234|5")]
+    [InlineData("elevated-close|Focus|1234|5")]
+    [InlineData("elevated-close|focus|1234")]
+    [InlineData("elevated-close|focus|1234|5|close")]
     [InlineData("elevated-close|close|0|5")]
     [InlineData("elevated-close|close|-12|5")]
     [InlineData("elevated-close|close|+12|5")]
