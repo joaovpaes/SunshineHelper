@@ -432,7 +432,7 @@ public sealed class GamePauseService : IDisposable
                 _log.Write(DiagnosticLevel.Info, Area, "the administrator permission is from an older version that cannot pause; on the General screen, use 'Update'");
                 return (ProcessPauseResult.Denied, false);
             default:
-                _log.Write(DiagnosticLevel.Warning, Area, "the scheduled task did not act on '" + process.Name + "': " + ElevatedCloseReasons.Describe(code));
+                _log.Write(DiagnosticLevel.Warning, Area, "the scheduled task did not act on '" + process.Name + "': " + ElevatedCloseReasons.Describe(code, attempt.Detail));
                 return (ProcessPauseResult.Failed, true);
         }
     }

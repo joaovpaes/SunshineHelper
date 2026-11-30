@@ -44,7 +44,9 @@ public enum ElevatedCloseStatus
 /// <param name="ExitCode">With <see cref="ElevatedCloseStatus.Finished"/>, the exit code of the
 /// auxiliary's <c>elevated-close</c> mode (<see cref="ElevatedCloseReason"/>), or a Windows code
 /// when the task itself could not run.</param>
-public sealed record ElevatedCloseAttempt(ElevatedCloseStatus Status, int? ExitCode = null);
+/// <param name="Detail">Extra facts for the log when the task refused (the process's ancestry when it
+/// was "not started by Sunshine"); null otherwise.</param>
+public sealed record ElevatedCloseAttempt(ElevatedCloseStatus Status, int? ExitCode = null, string? Detail = null);
 
 /// <summary>
 /// Closes or ends a game that runs as administrator through the scheduled task the user allowed

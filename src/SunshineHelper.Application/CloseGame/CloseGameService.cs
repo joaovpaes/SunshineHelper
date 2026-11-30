@@ -414,7 +414,7 @@ public sealed class CloseGameService
         _log.Write(
             DiagnosticLevel.Warning,
             Area,
-            "the scheduled task did not " + verb + " '" + name + "': " + ElevatedCloseReasons.Describe(code));
+            "the scheduled task did not " + verb + " '" + name + "': " + ElevatedCloseReasons.Describe(code, attempt.Detail));
         return TaskAnswer.Refused;
     }
 

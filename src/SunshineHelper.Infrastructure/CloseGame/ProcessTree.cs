@@ -71,6 +71,41 @@ internal static partial class ProcessTree
         return result;
     }
 
+    /// <summary>Every process now: its parent id and its executable name without <c>.exe</c>.
+    /// Empty when the snapshot fails.</summary>
+    public static unsafe IReadOnlyDictionary<int, (int ParentId, string Name)> ReadAll()
+    {
+        var all = new Dictionary<int, (int ParentId, string Name)>();
+        nint snapshot = CreateToolhelp32Snapshot(SnapProcess, 0);
+        if (snapshot == InvalidHandle || snapshot == 0)
+        {
+            return all;
+        }
+
+        try
+        {
+            var entry = new ProcessEntry { Size = (uint)Marshal.SizeOf<ProcessEntry>() };
+            bool more = Process32FirstW(snapshot, ref entry);
+            while (more)
+            {
+                string name = new(entry.ExeFile);
+                if (name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
+                {
+                    name = name[..^4];
+                }
+
+                all[(int)entry.ProcessId] = ((int)entry.ParentProcessId, name);
+                more = Process32NextW(snapshot, ref entry);
+            }
+        }
+        finally
+        {
+            CloseHandle(snapshot);
+        }
+
+        return all;
+    }
+
     [LibraryImport("kernel32.dll")]
     private static partial nint CreateToolhelp32Snapshot(uint flags, uint processId);
 

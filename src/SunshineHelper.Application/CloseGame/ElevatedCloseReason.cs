@@ -44,6 +44,11 @@ public static class ElevatedCloseReasons
         _ => Unknown(exitCode),
     };
 
+    /// <summary>The same text, followed by <paramref name="detail"/> in parentheses when there is one.</summary>
+    public static string Describe(int exitCode, string? detail) => string.IsNullOrWhiteSpace(detail)
+        ? Describe(exitCode)
+        : Describe(exitCode) + " (" + detail + ")";
+
     private static string Unknown(int exitCode)
     {
         string hex = exitCode.ToString("X8", CultureInfo.InvariantCulture);

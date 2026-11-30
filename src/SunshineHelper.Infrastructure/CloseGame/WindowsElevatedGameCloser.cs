@@ -95,7 +95,12 @@ public sealed class WindowsElevatedGameCloser : IElevatedGameCloser
                 // when two reads in a row agree, so a value left from the previous run is not.
                 if (finished is { } code && finishedOnce == code)
                 {
-                    return new ElevatedCloseAttempt(ElevatedCloseStatus.Finished, code);
+                    // "Not started by Sunshine": say where the family breaks, so the log shows why
+                    // (a parent that is gone, a launcher started by hand...). Names and ids only.
+                    string? detail = code == (int)ElevatedCloseReason.NotStartedBySunshine
+                        ? ProcessAncestry.Describe(process.Id)
+                        : null;
+                    return new ElevatedCloseAttempt(ElevatedCloseStatus.Finished, code, detail);
                 }
 
                 finishedOnce = finished;
