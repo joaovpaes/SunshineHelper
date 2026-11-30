@@ -207,6 +207,13 @@ aberto sem foco: o app não consegue devolver a frente.
 - **P2** (Opus · alto): o app usa a tarefa ao abrir o overlay quando o pedido normal falha com um jogo de administrador
   na frente; ordem com a pausa; roteiro de teste.
 
+**Feito no P2:** o app pede a frente pela tarefa ao abrir o overlay, só quando o pedido normal foi recusado e o programa
+da frente roda como administrador (o app não consegue abri-lo), depois da pausa quando ela está ligada. Depois de uma
+troca de HDR ou resolução pelo overlay, 1 s depois, se o overlay pegou o foco ao abrir e não está mais na frente, o app
+pede a frente de novo (pela tarefa quando o programa da frente roda como administrador); assim fechar o overlay ainda
+devolve o jogo. Um auxiliar instalado antes do P1 responde "pedido malformado" e o log pede para clicar em
+**Atualizar**.
+
 **Sobre a recusa "not started by Sunshine" (o outro bug do mesmo teste):** a seção 3 já aceita que um jogo cujo
 launcher fechou perde o caminho até o Sunshine e é recusado. O PR de diagnóstico mostra no log onde a família quebra.
 Qualquer mudança na regra 5 fica para depois dessa leitura, em adendo próprio.

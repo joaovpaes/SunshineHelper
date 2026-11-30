@@ -908,6 +908,25 @@ foi instalado e responde.
       `close` na mesma linha dá **13** (o app nunca é fechado pela tarefa).
 - [ ] Fechar, pausar e "Janelas" com um jogo de administrador continuam iguais ao roteiro do D2c e do PR I2.
 
+## PR P2 do adendo do ADR 0017 — o overlay pega a frente sobre um jogo de administrador
+
+Antes: clicar em **Atualizar** na tela Geral (roteiro do P1). Use um jogo aberto como administrador pelo Playnite
+durante a transmissão (o `wonder` serve).
+
+- [ ] Sem a pausa: abra o overlay (L3 + R3). Ele vem para a frente em cerca de 1 s, e os botões do controle mexem no
+      overlay, não no jogo. No `app.log`: `opened without the focus: the program in front runs as administrator; asking
+      the administrator task for the front` e depois `took the front over '…' through the administrator task (when it opened)`.
+- [ ] Com a pausa ligada: o jogo congela primeiro e o overlay vem para a frente logo depois (cerca de 1,5 s). Feche com
+      **B**: o jogo volta a rodar e fica na frente.
+- [ ] Tela **Janelas**: com o overlay na frente, **A** traz outra janela (o Playnite, por exemplo) para a frente.
+- [ ] Mude o HDR pela tela **Ajustes**. Se o Playnite pegar a frente, 1 s depois aparece `took the front back after the
+      change (…)` ou, com o jogo de administrador na frente, `… through the administrator task (after the change)`.
+      Feche o overlay: o jogo volta para a frente, sem precisar trocar de janela. A linha `focus: in front before the change…`
+      continua mostrando os programas.
+- [ ] Sem a permissão (clique em **Remover** na tela Geral, e depois em **Permitir** de novo no fim): o overlay abre sem a
+      frente, como antes, e o log diz para usar "Permitir fechar jogos de administrador".
+- [ ] Com um jogo comum, nada muda: o log não fala da tarefa de administrador.
+
 ## Automatizar isto (pendência, sem PR ainda)
 
 Pedido do autor: transformar estes itens em testes automáticos de verdade, em
