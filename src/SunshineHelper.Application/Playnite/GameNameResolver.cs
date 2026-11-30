@@ -1,0 +1,130 @@
+using System.Threading;
+using SunshineHelper.Application.Diagnostics;
+
+namespace SunshineHelper.Application.Playnite;
+
+/// <summary>Where the extension's file is read from (the app's data folder).</summary>
+public interface IPlayniteGameSource
+{
+    /// <summary>The file's text, or null when there is none (the extension is not installed, or
+    /// no game it knows is running) or it is too big or cannot be read. Never throws.</summary>
+    string? Read();
+}
+
+/// <summary>What the resolver needs to know about running programs.</summary>
+public interface IGameProcessLookup
+{
+    /// <summary>The name of process <paramref name="processId"/> when it is running and started
+    /// no later than <paramref name="startedNoLaterThan"/> (the id may have been reused), else null.</summary>
+    string? NameOfProcess(int processId, DateTimeOffset startedNoLaterThan);
+
+    /// <summary>The executable paths of the programs called <paramref name="processName"/> that
+    /// can be read (a program that runs as administrator usually cannot be).</summary>
+    IReadOnlyList<string> ExecutablePathsOf(string processName);
+}
+
+/// <summary>
+/// Turns the name of a process into the name Playnite shows for the game
+/// (docs/adr/0022-nome-do-jogo-pela-extensao-do-playnite.md). Without the extension, or when the
+/// record is not about that program, the answer is simply "not known" and the caller keeps the
+/// process name, as before. The name is for display only.
+/// </summary>
+public sealed class GameNameResolver
+{
+    private const string Area = "playnite";
+
+    private readonly IPlayniteGameSource _source;
+    private readonly IGameProcessLookup _processes;
+    private readonly IDiagnosticLog _log;
+    private readonly Dictionary<string, string> _known = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Lock _gate = new();
+
+    public GameNameResolver(IPlayniteGameSource source, IGameProcessLookup processes, IDiagnosticLog? log = null)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        ArgumentNullException.ThrowIfNull(processes);
+
+        _source = source;
+        _processes = processes;
+        _log = log ?? NullDiagnosticLog.Instance;
+    }
+
+    /// <summary>The game's name for <paramref name="processName"/>, or null when it is not known.
+    /// A name found once is remembered, so it still works after the game is gone (the extension
+    /// deletes its file when the game stops, and the closing alert is shown after that).</summary>
+    public string? Resolve(string? processName)
+    {
+        string key = Normalize(processName);
+        if (key.Length == 0)
+        {
+            return null;
+        }
+
+        string? fresh = Match(key);
+        lock (_gate)
+        {
+            if (fresh is not null)
+            {
+                if (!_known.TryGetValue(key, out string? before) || !string.Equals(before, fresh, StringComparison.Ordinal))
+                {
+                    _log.Write(DiagnosticLevel.Info, Area, "'" + key + "' is the game '" + fresh + "' in Playnite");
+                }
+
+                _known[key] = fresh;
+                return fresh;
+            }
+
+            return _known.TryGetValue(key, out string? remembered) ? remembered : null;
+        }
+    }
+
+    /// <summary>The game's name when known, else the process name as given (for text shown to the person).</summary>
+    public string Display(string? processName) => Resolve(processName) ?? processName ?? string.Empty;
+
+    private string? Match(string key)
+    {
+        PlayniteGameRecord? record;
+        try
+        {
+            record = PlayniteGameRecord.TryParse(_source.Read());
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
+        {
+            return null;
+        }
+
+        if (record is null)
+        {
+            return null;
+        }
+
+        if (record.ProcessId > 0
+            && _processes.NameOfProcess(record.ProcessId, record.StartedAt.AddMinutes(1)) is { } running
+            && string.Equals(Normalize(running), key, StringComparison.OrdinalIgnoreCase))
+        {
+            return record.Name;
+        }
+
+        if (record.InstallDirectory.Length == 0)
+        {
+            return null;
+        }
+
+        string folder = record.InstallDirectory.TrimEnd('\\', '/') + "\\";
+        foreach (string path in _processes.ExecutablePathsOf(key))
+        {
+            if (path.StartsWith(folder, StringComparison.OrdinalIgnoreCase))
+            {
+                return record.Name;
+            }
+        }
+
+        return null;
+    }
+
+    private static string Normalize(string? processName)
+    {
+        string name = (processName ?? string.Empty).Trim();
+        return name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) ? name[..^4] : name;
+    }
+}

@@ -114,7 +114,7 @@ public partial class OverlayWindow
             return false;
         }
 
-        string program = target.Process?.Name ?? Text("Overlay.Windows.UnknownProgram");
+        string program = target.Process is { } identity ? DisplayName(identity.Name) : Text("Overlay.Windows.UnknownProgram");
         bool close = action == WindowAction.Close;
         var hints = new WrapPanel { Margin = new Thickness(0, 12, 0, 0) };
         hints.Children.Add(Hint("A", _ok, Text("Overlay.Confirm.Confirm")));

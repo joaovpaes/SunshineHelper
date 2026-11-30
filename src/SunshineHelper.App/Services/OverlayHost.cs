@@ -107,7 +107,7 @@ internal sealed class OverlayHost
         ForegroundWindow pauseTarget = _pauseRequested ? _host.GetGameForeground() : ForegroundWindow.Nothing;
 
         _previousForeground = _takeFocus ? WindowsForegroundFocus.GetForeground() : 0;
-        _window = new OverlayWindow();
+        _window = new OverlayWindow { DisplayName = _host.GameNames.Display };
         _window.Open(_takeFocus);
 
         if (_takeFocus)
