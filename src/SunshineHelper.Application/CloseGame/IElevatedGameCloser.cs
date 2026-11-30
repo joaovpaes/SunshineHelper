@@ -18,6 +18,11 @@ public enum ElevatedCloseOperation
 
     /// <summary>Unfreeze the game.</summary>
     Resume,
+
+    /// <summary>Bring the app's own overlay to the front when a game that runs as administrator
+    /// keeps the app from doing it (docs/adr/0017-fechar-jogo-de-administrador.md, section 7). The
+    /// process given is the app itself.</summary>
+    Focus,
 }
 
 /// <summary>How a request to the scheduled task went, as far as the app can tell.</summary>

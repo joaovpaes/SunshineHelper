@@ -9,7 +9,7 @@ namespace SunshineHelper.Trigger.ElevatedClose;
 internal enum ElevatedCloseExitCode
 {
     /// <summary>The close was asked for (<c>close</c>), the process was ended (<c>kill</c>), frozen
-    /// (<c>suspend</c>) or unfrozen (<c>resume</c>).</summary>
+    /// (<c>suspend</c>), unfrozen (<c>resume</c>), or the app's overlay is in front (<c>focus</c>).</summary>
     Done = 0,
 
     /// <summary>The arguments were not exactly <c>elevated-close</c>, an operation and two numbers.</summary>
@@ -37,8 +37,13 @@ internal enum ElevatedCloseExitCode
     /// <summary>No running <c>sunshine.exe</c> among the process's ancestors.</summary>
     NotStartedBySunshine = 17,
 
-    /// <summary>The process has no visible top-level window.</summary>
+    /// <summary>The process has no visible top-level window; for <c>focus</c>, not exactly one visible,
+    /// enabled, always-on-top window (the overlay).</summary>
     NoVisibleWindow = 18,
+
+    /// <summary><c>focus</c> only: the process is not the SunshineHelper app running as the user without
+    /// administrator (another name, or elevated).</summary>
+    NotTheApp = 19,
 
     /// <summary>Every rule passed, but Windows refused the action.</summary>
     ActionFailed = 20,

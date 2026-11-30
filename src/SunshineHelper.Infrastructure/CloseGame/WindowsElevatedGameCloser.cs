@@ -47,6 +47,7 @@ public sealed class WindowsElevatedGameCloser : IElevatedGameCloser
                 ElevatedCloseOperation.Kill => "kill",
                 ElevatedCloseOperation.Suspend => "suspend",
                 ElevatedCloseOperation.Resume => "resume",
+                ElevatedCloseOperation.Focus => "focus",
                 _ => "close",
             },
             process.Id.ToString(CultureInfo.InvariantCulture),

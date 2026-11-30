@@ -34,7 +34,8 @@ internal enum OpenStatus
 internal interface IElevatedProcessSystem
 {
     /// <summary>Opens the process the request names, asking only for the rights
-    /// <paramref name="operation"/> needs (ending it, or freezing and unfreezing it).</summary>
+    /// <paramref name="operation"/> needs (ending it, or freezing and unfreezing it; closing and
+    /// focus only need to look at it).</summary>
     OpenStatus Open(int processId, ElevatedCloseOperation operation, out ITargetProcess? process);
 
     /// <summary>Name, parent and start time of another process, for the ancestry walk; null when it
@@ -61,6 +62,10 @@ internal interface ITargetProcess : IDisposable
     /// <summary>Whether it owns a visible, unowned top-level window.</summary>
     bool HasVisibleWindow { get; }
 
+    /// <summary>Whether it owns exactly one visible, enabled, always-on-top top-level window (owned or
+    /// not): the overlay, for <c>focus</c>. None, or more than one, is false.</summary>
+    bool HasSingleTopmostWindow { get; }
+
     /// <summary>Posts <c>WM_CLOSE</c> to its visible top-level windows; false when none took it.</summary>
     bool RequestClose();
 
@@ -72,4 +77,8 @@ internal interface ITargetProcess : IDisposable
 
     /// <summary>Unfreezes this process; false when Windows refused.</summary>
     bool Unfreeze();
+
+    /// <summary>Brings the one window of <see cref="HasSingleTopmostWindow"/> to the front and checks
+    /// that it got there; false when it did not.</summary>
+    bool BringTopmostWindowToFront();
 }

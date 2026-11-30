@@ -51,6 +51,8 @@ internal sealed class FakeTarget(ProcessNode node) : ITargetProcess
 
     public bool HasVisibleWindow { get; set; } = true;
 
+    public bool HasSingleTopmostWindow { get; set; } = true;
+
     public bool ActionSucceeds { get; set; } = true;
 
     public List<string> Actions { get; } = [];
@@ -78,6 +80,12 @@ internal sealed class FakeTarget(ProcessNode node) : ITargetProcess
     public bool Unfreeze()
     {
         Actions.Add("resume");
+        return ActionSucceeds;
+    }
+
+    public bool BringTopmostWindowToFront()
+    {
+        Actions.Add("focus");
         return ActionSucceeds;
     }
 

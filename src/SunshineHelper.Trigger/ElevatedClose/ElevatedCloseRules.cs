@@ -5,7 +5,8 @@ namespace SunshineHelper.Trigger.ElevatedClose;
 /// (docs/adr/0017-fechar-jogo-de-administrador.md, section 3). It trusts nothing from the caller but the
 /// process id and start time, reads no file of the user, and refuses at the first rule that fails.
 /// The user's own lists (launcher, protected names, started before the session) are the app's job,
-/// before it starts the task (ADR 0016).
+/// before it starts the task (ADR 0016). The <c>focus</c> operation (section 7) has rules of its own:
+/// its only possible target is the SunshineHelper app itself, never a game.
 /// </summary>
 internal static class ElevatedCloseRules
 {
@@ -15,6 +16,9 @@ internal static class ElevatedCloseRules
 
     /// <summary>The executable name the ancestry walk looks for.</summary>
     public const string SunshineName = "sunshine";
+
+    /// <summary>The executable name of the app, the only process <c>focus</c> accepts.</summary>
+    public const string AppName = "SunshineHelper";
 
     /// <summary>Names never closed, compiled in because this mode reads no settings. Must contain every
     /// name of <c>LauncherSettings.ForbiddenNames</c> and <c>CloseGameProtection.ExtraFixedNames</c>;
@@ -53,7 +57,8 @@ internal static class ElevatedCloseRules
 
     /// <summary>Checks every rule and, only if all pass, does what <paramref name="request"/> asks. The
     /// same rules hold for every operation: freezing and unfreezing (docs/adr/0019-pausar-o-jogo-e-combos-menos-intrusivos.md,
-    /// section 4) reach exactly the processes that closing and ending already reach, no more.</summary>
+    /// section 4) reach exactly the processes that closing and ending already reach, no more. Focus
+    /// reaches only the app (<see cref="CheckFocus"/>).</summary>
     public static ElevatedCloseExitCode Run(ElevatedCloseRequest request, IElevatedProcessSystem system)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -72,7 +77,9 @@ internal static class ElevatedCloseRules
         }
 
         using ITargetProcess target = opened;
-        ElevatedCloseExitCode refusal = Check(request, target, system);
+        ElevatedCloseExitCode refusal = request.Operation == ElevatedCloseOperation.Focus
+            ? CheckFocus(request, target)
+            : Check(request, target, system);
         if (refusal != ElevatedCloseExitCode.Done)
         {
             return refusal;
@@ -83,6 +90,7 @@ internal static class ElevatedCloseRules
             ElevatedCloseOperation.Kill => target.Kill(),
             ElevatedCloseOperation.Suspend => target.Freeze(),
             ElevatedCloseOperation.Resume => target.Unfreeze(),
+            ElevatedCloseOperation.Focus => target.BringTopmostWindowToFront(),
             _ => target.RequestClose(),
         };
         return acted ? ElevatedCloseExitCode.Done : ElevatedCloseExitCode.ActionFailed;
@@ -94,6 +102,10 @@ internal static class ElevatedCloseRules
         string normalized = NormalizeName(name);
         return normalized.Length == 0 || ForbiddenNames.Contains(normalized);
     }
+
+    /// <summary>Whether <paramref name="name"/> is the app's executable, with or without <c>.exe</c>.</summary>
+    public static bool IsTheApp(string name) =>
+        string.Equals(NormalizeName(name), AppName, StringComparison.OrdinalIgnoreCase);
 
     /// <summary>
     /// Whether a running <c>sunshine.exe</c> that runs as LocalSystem or elevated is among the ancestors
@@ -168,6 +180,52 @@ internal static class ElevatedCloseRules
         }
 
         if (!target.HasVisibleWindow)
+        {
+            return ElevatedCloseExitCode.NoVisibleWindow;
+        }
+
+        return ElevatedCloseExitCode.Done;
+    }
+
+    /// <summary>
+    /// The rules of <c>focus</c> (docs/adr/0017-fechar-jogo-de-administrador.md, section 7). The target
+    /// must be the app: named <see cref="AppName"/>, not elevated (the app never runs as administrator),
+    /// of the same user and session, with exactly one always-on-top window to bring forward (the
+    /// overlay). The app is started by the user, not by Sunshine, so the ancestry rule does not apply;
+    /// the most this operation can do is put that one window of the app in front.
+    /// </summary>
+    private static ElevatedCloseExitCode CheckFocus(ElevatedCloseRequest request, ITargetProcess target)
+    {
+        ProcessNode node = target.Node;
+        if (node.ProcessId != request.ProcessId || node.StartTime != request.StartTime)
+        {
+            return ElevatedCloseExitCode.NotFound;
+        }
+
+        if (!IsTheApp(node.Name))
+        {
+            return ElevatedCloseExitCode.NotTheApp;
+        }
+
+        if (target.IsCritical)
+        {
+            return ElevatedCloseExitCode.Critical;
+        }
+
+        // An unreadable token answers "not elevated", the permissive side for this rule. It stays
+        // safe only because the next rule needs the same token and refuses when it cannot read it:
+        // keep both, in this order.
+        if (target.IsElevated)
+        {
+            return ElevatedCloseExitCode.NotTheApp;
+        }
+
+        if (!target.BelongsToCaller)
+        {
+            return ElevatedCloseExitCode.OtherUser;
+        }
+
+        if (!target.HasSingleTopmostWindow)
         {
             return ElevatedCloseExitCode.NoVisibleWindow;
         }

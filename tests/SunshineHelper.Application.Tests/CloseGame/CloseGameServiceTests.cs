@@ -683,7 +683,7 @@ public class CloseGameServiceTests
         var outcome = await HoldAsync();
 
         outcome.Result.ShouldBe(CloseGameResult.ForceFailed);
-        _log.Contains(DiagnosticLevel.Warning, "Windows refused the close or the kill").ShouldBeTrue();
+        _log.Contains(DiagnosticLevel.Warning, "Windows refused the action").ShouldBeTrue();
         (await HoldAsync()).Result.ShouldBe(CloseGameResult.CoolingDown);
     }
 
@@ -799,7 +799,8 @@ public class CloseGameServiceTests
     [InlineData(16, "another user")]
     [InlineData(17, "not started by Sunshine")]
     [InlineData(18, "no visible window")]
-    [InlineData(20, "refused")]
+    [InlineData(19, "not this app")]
+    [InlineData(20, "refused the action")]
     [InlineData(30, "unexpected")]
     [InlineData(unchecked((int)0x80070002), "0x80070002")]
     public void Cada_resultado_da_tarefa_tem_um_motivo_no_log(int code, string expected)

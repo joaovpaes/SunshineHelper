@@ -34,6 +34,8 @@ internal sealed partial class WindowsElevatedProcessSystem : IElevatedProcessSys
         {
             ElevatedCloseOperation.Kill => ProcessTerminate,
             ElevatedCloseOperation.Suspend or ElevatedCloseOperation.Resume => ProcessSuspendResume,
+
+            // Close and focus only look at the process; both act through its windows.
             _ => 0u,
         };
         uint access = ProcessQueryLimitedInformation | Synchronize | extra;
@@ -104,6 +106,8 @@ internal sealed partial class WindowsElevatedProcessSystem : IElevatedProcessSys
 
         public bool HasVisibleWindow => NativeMethods.TopLevelWindowsOf(Node.ProcessId).Count > 0;
 
+        public bool HasSingleTopmostWindow => NativeMethods.SingleTopmostWindowOf(Node.ProcessId) != 0;
+
         public bool RequestClose()
         {
             bool posted = false;
@@ -123,6 +127,30 @@ internal sealed partial class WindowsElevatedProcessSystem : IElevatedProcessSys
         public bool Freeze() => NativeMethods.NtSuspendProcess(_handle) >= 0;
 
         public bool Unfreeze() => NativeMethods.NtResumeProcess(_handle) >= 0;
+
+        /// <summary>
+        /// Windows lets the program that sent the last input move the focus, and this process may send
+        /// input to an elevated game, which the app may not (UIPI). So: one press of a key Windows leaves
+        /// unassigned (the same the app sends to ordinary games), then the request, then a short look to
+        /// see that the window is in front. No other input is ever sent.
+        /// </summary>
+        public bool BringTopmostWindowToFront()
+        {
+            nint window = NativeMethods.SingleTopmostWindowOf(Node.ProcessId);
+            if (window == 0)
+            {
+                return false;
+            }
+
+            if (NativeMethods.IsInFront(window))
+            {
+                return true;
+            }
+
+            _ = NativeMethods.PressUnassignedKey();
+            _ = NativeMethods.SetForegroundWindow(window);
+            return NativeMethods.WaitInFront(window);
+        }
 
         public void Dispose()
         {
@@ -145,7 +173,20 @@ internal sealed partial class WindowsElevatedProcessSystem : IElevatedProcessSys
         private const int TokenUserClass = 1;
         private const int TokenElevationClass = 20;
         private const uint GwOwner = 4;
+        private const int GwlExStyle = -20;
+        private const int WsExTopmost = 0x0000_0008;
         private const uint WmClose = 0x0010;
+        private const uint InputKeyboard = 1;
+        private const uint KeyEventKeyUp = 0x0002;
+
+        /// <summary>A virtual-key code Windows leaves unassigned: pressing it changes nothing in any
+        /// program, but counts as input from this process.</summary>
+        private const ushort UnassignedKey = 0xE8;
+
+        /// <summary>How long <see cref="WaitInFront"/> looks, and how often: a switch Windows accepted
+        /// can show only after the window that was in front answers.</summary>
+        private const int FrontWaitMs = 500;
+        private const int FrontStepMs = 50;
         private const int MaxPath = 32_768;
 
         /// <summary>S-1-5-18 (LocalSystem), the account Sunshine's service runs <c>sunshine.exe</c> as.</summary>
@@ -261,20 +302,46 @@ internal sealed partial class WindowsElevatedProcessSystem : IElevatedProcessSys
 
         /// <summary>The visible top-level windows that belong to <paramref name="processId"/> and have
         /// no owner (dialogs owned by another window are left out).</summary>
-        public static List<nint> TopLevelWindowsOf(int processId)
-        {
-            var search = new WindowSearch((uint)processId);
-            GCHandle state = GCHandle.Alloc(search);
-            try
-            {
-                _ = EnumWindows(&CollectWindow, GCHandle.ToIntPtr(state));
-            }
-            finally
-            {
-                state.Free();
-            }
+        public static List<nint> TopLevelWindowsOf(int processId) => FindWindows(processId, topmostOnly: false);
 
-            return search.Windows;
+        /// <summary>The one visible, enabled, always-on-top top-level window of <paramref name="processId"/>
+        /// (owned or not: WPF gives a window outside the taskbar a hidden owner); 0 when there is none
+        /// or more than one, so the choice is never a guess.</summary>
+        public static nint SingleTopmostWindowOf(int processId)
+        {
+            List<nint> windows = FindWindows(processId, topmostOnly: true);
+            return windows.Count == 1 ? windows[0] : 0;
+        }
+
+        public static bool IsInFront(nint window) => GetForegroundWindow() == window;
+
+        /// <summary>Looks up to <see cref="FrontWaitMs"/> for <paramref name="window"/> to be in front.</summary>
+        public static bool WaitInFront(nint window)
+        {
+            for (int waited = 0; ; waited += FrontStepMs)
+            {
+                if (IsInFront(window))
+                {
+                    return true;
+                }
+
+                if (waited >= FrontWaitMs)
+                {
+                    return false;
+                }
+
+                Thread.Sleep(FrontStepMs);
+            }
+        }
+
+        /// <summary>One press (down and up) of <see cref="UnassignedKey"/>; false when Windows took
+        /// neither.</summary>
+        public static bool PressUnassignedKey()
+        {
+            Input* inputs = stackalloc Input[2];
+            inputs[0] = KeyInput(0);
+            inputs[1] = KeyInput(KeyEventKeyUp);
+            return SendInput(2, inputs, sizeof(Input)) == 2;
         }
 
         public static bool PostClose(nint window) => PostMessageW(window, WmClose, 0, 0) != 0;
@@ -322,6 +389,29 @@ internal sealed partial class WindowsElevatedProcessSystem : IElevatedProcessSys
             }
         }
 
+        private static List<nint> FindWindows(int processId, bool topmostOnly)
+        {
+            var search = new WindowSearch((uint)processId, topmostOnly);
+            GCHandle state = GCHandle.Alloc(search);
+            try
+            {
+                _ = EnumWindows(&CollectWindow, GCHandle.ToIntPtr(state));
+            }
+            finally
+            {
+                state.Free();
+            }
+
+            return search.Windows;
+        }
+
+        private static Input KeyInput(uint flags)
+        {
+            var input = new Input { Type = InputKeyboard };
+            input.Data.Keyboard = new KeyboardInput { VirtualKey = UnassignedKey, Flags = flags };
+            return input;
+        }
+
         [UnmanagedCallersOnly]
         private static int CollectWindow(nint window, nint state)
         {
@@ -332,7 +422,16 @@ internal sealed partial class WindowsElevatedProcessSystem : IElevatedProcessSys
 
             uint owner;
             _ = GetWindowThreadProcessId(window, &owner);
-            if (owner == search.ProcessId && IsWindowVisible(window) != 0 && GetWindow(window, GwOwner) == 0)
+            if (owner != search.ProcessId || IsWindowVisible(window) == 0)
+            {
+                return 1;
+            }
+
+            // The style fits in 32 bits, so GetWindowLongW works the same on every Windows build.
+            bool wanted = search.TopmostOnly
+                ? IsWindowEnabled(window) != 0 && (GetWindowLongW(window, GwlExStyle) & WsExTopmost) != 0
+                : GetWindow(window, GwOwner) == 0;
+            if (wanted)
             {
                 search.Windows.Add(window);
             }
@@ -408,12 +507,73 @@ internal sealed partial class WindowsElevatedProcessSystem : IElevatedProcessSys
         [LibraryImport("user32.dll")]
         private static partial int PostMessageW(nint window, uint message, nuint wParam, nint lParam);
 
-        private sealed class WindowSearch(uint processId)
+        [LibraryImport("user32.dll")]
+        private static partial int IsWindowEnabled(nint window);
+
+        [LibraryImport("user32.dll")]
+        private static partial int GetWindowLongW(nint window, int index);
+
+        [LibraryImport("user32.dll")]
+        private static partial nint GetForegroundWindow();
+
+        [LibraryImport("user32.dll")]
+        public static partial int SetForegroundWindow(nint window);
+
+        [LibraryImport("user32.dll")]
+        private static partial uint SendInput(uint count, Input* inputs, int size);
+
+        private sealed class WindowSearch(uint processId, bool topmostOnly)
         {
             public uint ProcessId { get; } = processId;
 
+            public bool TopmostOnly { get; } = topmostOnly;
+
             public List<nint> Windows { get; } = [];
         }
+
+        /// <summary>INPUT. Only the keyboard part is filled; the mouse part is there so the size is
+        /// the one Windows expects (the union's largest member).</summary>
+#pragma warning disable CS0649 // Fields only there for the layout.
+        [StructLayout(LayoutKind.Sequential)]
+        private struct Input
+        {
+            public uint Type;
+            public InputData Data;
+        }
+
+        [StructLayout(LayoutKind.Explicit)]
+        private struct InputData
+        {
+            [FieldOffset(0)]
+            public KeyboardInput Keyboard;
+
+            [FieldOffset(0)]
+            public MouseInput Mouse;
+        }
+
+        /// <summary>KEYBDINPUT.</summary>
+        [StructLayout(LayoutKind.Sequential)]
+        private struct KeyboardInput
+        {
+            public ushort VirtualKey;
+            public ushort ScanCode;
+            public uint Flags;
+            public uint Time;
+            public nuint ExtraInfo;
+        }
+
+        /// <summary>MOUSEINPUT, never sent.</summary>
+        [StructLayout(LayoutKind.Sequential)]
+        private struct MouseInput
+        {
+            public int X;
+            public int Y;
+            public uint MouseData;
+            public uint Flags;
+            public uint Time;
+            public nuint ExtraInfo;
+        }
+#pragma warning restore CS0649
 
         /// <summary>PROCESSENTRY32W. Only the ids are read; the rest keeps the layout right.</summary>
 #pragma warning disable CS0649 // Fields the native call fills in; only some are read.
