@@ -92,6 +92,27 @@ Respostas do autor (2026-11-29):
 | K1 | Application: o modelo da lista (`DesktopWindow`), a interface que lista as janelas, a política por botão (pura), a máquina de estados da tela (seleção, confirmação, atualização mantendo a seleção) e o serviço que age (reconfere, despausa, fecha, finaliza, tarefa agendada), com testes com falsos | Opus · alto |
 | K2 | Infrastructure (listar as janelas como o Alt+Tab, trazer uma janela à frente) e a tela no overlay: ligar ao navegador e à janela, textos em pt-BR e en, README, guia do preview e roteiro de teste | Sonnet · médio |
 
+### 7. Adendo (2026-11-29, teste da `preview.16`)
+
+O teste no PC achou dois problemas, e o autor decidiu como resolver:
+
+1. **A pausa se perdia.** O A fechava o overlay pelo caminho de sempre, que despausa o jogo. Com o navegador na frente,
+   o jogo (que lê o controle em segundo plano) voltava a receber os botões. **Decisão:** ao trazer à frente **outra**
+   janela, o jogo **continua pausado**. Ele volta a rodar quando a janela dele volta à frente (pelo A na tela Janelas,
+   Alt+Tab ou o mouse no PC; o app olha uma vez por segundo com o overlay fechado), depois de 10 min de pausa (o limite
+   do ADR 0019), quando a transmissão acaba, quando o app fecha ou pelo combo de fechar o jogo. Abrir o overlay de
+   novo nesse meio tempo não pausa outra coisa: o jogo já está pausado. O A **no próprio jogo** espera soltar os
+   botões, despausa e só então pede o foco.
+2. **A janela não vinha à frente com o Odyssey** (administrador, tela cheia sem bordas). O app pedia o foco depois de
+   fechar o overlay, já em segundo plano, e o Windows recusava; com o Odyssey o overlay nem chegou a pegar o foco.
+   **Decisão:** o foco é pedido **com o overlay ainda aberto** (o programa da frente pode passar o foco adiante). Se o
+   Windows recusar, o overlay fica aberto e avisa "use Alt+Tab no PC". Usar o auxiliar elevado para trocar a janela
+   foi descartado (mexeria nas regras do ADR 0017). A leitura de "quem está na frente" também espera até 300 ms antes
+   de dizer que não deu: no teste, o log dizia "não trouxe" e a janela vinha logo depois.
+
+Também muda a seção 4: antes de X ou Y, só o **próprio jogo pausado** volta a rodar. Fechar ou finalizar outra janela
+mantém o jogo pausado.
+
 ## Alternativas consideradas
 
 - **Listar só os programas da transmissão:** lista menor, mas não dá para trazer à frente um navegador ou um aviso

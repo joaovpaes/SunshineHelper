@@ -818,6 +818,20 @@ Numa transmissão, com um jogo aberto pelo launcher e, se puder, um navegador ab
 - [ ] Abra uma janela nova com o overlay aberto (por exemplo pelo Alt+Tab no PC): em até 2 s ela aparece na lista, e a seleção continua na mesma janela.
 - [ ] No `app.log`, as linhas de `windows` mostram o nome do programa, **nunca o título da janela**.
 
+## Adendo do ADR 0021 — pausa mantida e foco com o overlay aberto
+
+Com a **pausa do jogo** ligada, um jogo aberto pelo launcher e o navegador aberto.
+
+- [ ] Overlay → Janelas → A no navegador: o navegador vem à frente e o jogo **continua pausado** (não reage ao
+      controle). O log mostra `the game stays paused while 'msedge' is in front`.
+- [ ] Volte ao jogo por Alt+Tab ou pelo mouse no PC: em até 1 s ele volta a rodar (`resumed '...' (the game is in front again)`).
+- [ ] Repita, mas volte pelo overlay: Janelas → A no jogo. O jogo despausa e vem à frente, sem ler o A como aperto dele.
+- [ ] Com o jogo pausado atrás do navegador, abra e feche o overlay (B): o jogo continua pausado, e nada novo é pausado.
+- [ ] X no navegador com o jogo pausado: o navegador fecha e o jogo continua pausado.
+- [ ] Odyssey (ou outro jogo em que o overlay abre sem o foco): A numa janela deixa o overlay aberto com "O Windows não
+      deixou trazer essa janela para a frente. Use Alt+Tab no PC."
+- [ ] Wonder: o log não mostra mais "did not bring" quando a janela veio à frente.
+
 ## Automatizar isto (pendência, sem PR ainda)
 
 Pedido do autor: transformar estes itens em testes automáticos de verdade, em

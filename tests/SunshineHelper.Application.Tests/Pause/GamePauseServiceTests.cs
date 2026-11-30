@@ -474,6 +474,56 @@ public sealed class GamePauseServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task Reconhece_o_jogo_congelado_pelo_processo()
+    {
+        _service.IsPausedGame(_game).ShouldBeFalse();
+
+        await PauseAsync();
+
+        _service.IsPausedGame(_game).ShouldBeTrue();
+        _service.IsPausedGame(_game with { Name = "superodysseyrecomp" }).ShouldBeTrue();
+        _service.IsPausedGame(_playnite).ShouldBeFalse();
+        _service.IsPausedGame(_game with { Name = "outro" }).ShouldBeFalse();
+        _service.IsPausedGame(null).ShouldBeFalse();
+
+        await ResumeAsync();
+        _service.IsPausedGame(_game).ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task Outra_janela_na_frente_mantem_o_jogo_congelado()
+    {
+        await PauseAsync();
+
+        (await _service.ResumeIfInFrontAsync(_playnite.Id, Token)).ShouldBe(ResumeResult.NothingPaused);
+        (await _service.ResumeIfInFrontAsync(0, Token)).ShouldBe(ResumeResult.NothingPaused);
+
+        _service.IsPaused.ShouldBeTrue();
+        _pauser.Calls.ShouldBe(["suspend:200"]);
+    }
+
+    [Fact]
+    public async Task Jogo_de_volta_na_frente_e_solto()
+    {
+        await PauseAsync();
+
+        (await _service.ResumeIfInFrontAsync(_game.Id, Token)).ShouldBe(ResumeResult.Resumed);
+
+        _pauser.Calls.ShouldBe(["suspend:200", "resume:200"]);
+        _service.IsPaused.ShouldBeFalse();
+        _paused.Content.ShouldBeNull();
+        _log.Contains(DiagnosticLevel.Info, "the game is in front again").ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task Jogo_na_frente_sem_nada_congelado_nao_faz_nada()
+    {
+        (await _service.ResumeIfInFrontAsync(_game.Id, Token)).ShouldBe(ResumeResult.NothingPaused);
+
+        _pauser.Calls.ShouldBeEmpty();
+    }
+
+    [Fact]
     public async Task Limite_de_tempo_sem_nada_congelado_nao_faz_nada()
     {
         (await _service.ResumeIfExpiredAsync(Token)).ShouldBe(ResumeResult.NothingPaused);
