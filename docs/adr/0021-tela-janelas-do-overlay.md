@@ -1,6 +1,6 @@
 # 0021. Tela Janelas do overlay: trazer à frente, fechar e finalizar
 
-- Status: proposta
+- Status: aceita (2026-11-29)
 - Data: 2026-11-29
 - Complementa: 0015 (overlay; "Janelas: X fecha, Y finaliza"), 0016 (fechar o jogo e a lista de proteção), 0017
   (jogos de administrador pela tarefa agendada) e 0019 (pausar o jogo)
