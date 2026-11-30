@@ -110,13 +110,25 @@ internal sealed class OverlayHost
         _window = new OverlayWindow { DisplayName = _host.GameNames.Display };
         _window.Open(_takeFocus);
 
+        ForegroundWindow? elevatedFront = null;
         if (_takeFocus)
         {
             var outcome = WindowsForegroundFocus.Focus(_window.Handle);
             if (outcome == FocusOutcome.Refused)
             {
-                // Not an error: the overlay works either way, and the game may also get the buttons.
-                _host.Log(DiagnosticLevel.Info, "overlay", "opened without the focus: Windows kept the game in front, so the controller buttons may also reach the game");
+                ForegroundWindow front = _host.GetGameForeground();
+                if (OverlayFrontService.NeedsTask(front))
+                {
+                    // Windows blocks every request of the app over a program that runs as
+                    // administrator; the administrator task may do it (ADR 0017, section 7).
+                    elevatedFront = front;
+                    _host.Log(DiagnosticLevel.Info, "overlay", "opened without the focus: the program in front runs as administrator; asking the administrator task for the front");
+                }
+                else
+                {
+                    // Not an error: the overlay works either way, and the game may also get the buttons.
+                    _host.Log(DiagnosticLevel.Info, "overlay", "opened without the focus: Windows kept the game in front, so the controller buttons may also reach the game");
+                }
             }
             else
             {
@@ -131,9 +143,44 @@ internal sealed class OverlayHost
         Render();
         _timer.Start();
 
-        if (_pauseRequested)
+        if (_pauseRequested || elevatedFront is not null)
         {
-            _ = PauseGameAsync(pauseTarget);
+            _ = AfterOpenAsync(_pauseRequested, pauseTarget, elevatedFront);
+        }
+    }
+
+    /// <summary>What follows the opening, in this order (ADR 0017, section 7): the pause first, so a
+    /// button pressed meanwhile does not reach the frozen game, then the front through the task. The
+    /// task never runs twice at once, so the second request waits for the first.</summary>
+    private async Task AfterOpenAsync(bool pause, ForegroundWindow pauseTarget, ForegroundWindow? elevatedFront)
+    {
+        if (pause)
+        {
+            await PauseGameAsync(pauseTarget);
+        }
+
+        if (elevatedFront is not null)
+        {
+            await TakeFrontThroughTaskAsync(elevatedFront, "when it opened");
+        }
+    }
+
+    /// <summary>Asks the administrator task to bring the overlay over <paramref name="front"/>. Does
+    /// nothing when the overlay closed meanwhile; the service logs how it went.</summary>
+    private async Task TakeFrontThroughTaskAsync(ForegroundWindow front, string moment)
+    {
+        if (_window is null)
+        {
+            return;
+        }
+
+        try
+        {
+            _ = await _host.OverlayFront.BringForwardAsync(front, moment, CancellationToken.None);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            _host.Log(DiagnosticLevel.Warning, "overlay", "could not ask the administrator task for the front: " + ex.Message);
         }
     }
 
@@ -900,18 +947,22 @@ internal sealed class OverlayHost
     }
 
     /// <summary>
-    /// Diagnostics for a change of HDR or resolution from the overlay: which program is in front
-    /// before it and 1 s and 3 s after. Windows tells every program that the screen changed, and a
-    /// launcher may come to the front then (seen with Playnite after an HDR change, 2026-11-30).
-    /// Program names only, never window titles.
+    /// After a change of HDR or resolution from the overlay. Windows tells every program that the
+    /// screen changed, and a launcher may come to the front then (seen with Playnite after an HDR
+    /// change, 2026-11-30): 1 s after, if the overlay took the focus when it opened and is no
+    /// longer in front, it asks for the front again (through the administrator task when the
+    /// program in front runs as administrator), so closing it still gives the front back to the
+    /// game. Also logs which program is in front before, 1 s and 3 s after. Program names only,
+    /// never window titles.
     /// </summary>
-    private async Task LogFrontAfterChangeAsync(int frontBefore)
+    private async Task FollowFrontAfterChangeAsync(int frontBefore)
     {
         try
         {
             string before = ProgramName(frontBefore);
             await Task.Delay(TimeSpan.FromSeconds(1));
             string oneSecond = ProgramName(WindowsForegroundFocus.GetForegroundProcessId());
+            await TakeFrontBackAsync();
             await Task.Delay(TimeSpan.FromSeconds(2));
             string threeSeconds = ProgramName(WindowsForegroundFocus.GetForegroundProcessId());
             _host.Log(
@@ -922,6 +973,32 @@ internal sealed class OverlayHost
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {
             _host.Log(DiagnosticLevel.Warning, "focus", "could not read the program in front: " + ex.Message);
+        }
+    }
+
+    /// <summary>Asks for the front again for the open overlay when another program took it.</summary>
+    private async Task TakeFrontBackAsync()
+    {
+        if (_window is not { } window || !_takeFocus || WindowsForegroundFocus.GetForeground() == window.Handle)
+        {
+            return;
+        }
+
+        var outcome = WindowsForegroundFocus.Focus(window.Handle);
+        if (outcome != FocusOutcome.Refused)
+        {
+            _host.Log(DiagnosticLevel.Info, "overlay", "took the front back after the change (" + FocusText(outcome) + ")");
+            return;
+        }
+
+        ForegroundWindow front = _host.GetGameForeground();
+        if (OverlayFrontService.NeedsTask(front))
+        {
+            await TakeFrontThroughTaskAsync(front, "after the change");
+        }
+        else
+        {
+            _host.Log(DiagnosticLevel.Info, "overlay", "Windows did not give the front back to the overlay after the change");
         }
     }
 
@@ -977,7 +1054,7 @@ internal sealed class OverlayHost
         _busy = false;
         bool succeeded = result is { Status: SessionChangeStatus.Changed };
         _model.ChangeFinished(succeeded);
-        _ = LogFrontAfterChangeAsync(frontBefore);
+        _ = FollowFrontAfterChangeAsync(frontBefore);
 
         string profileText = change.ProfileId ?? "-";
         if (result is { Status: SessionChangeStatus.Changed } done)

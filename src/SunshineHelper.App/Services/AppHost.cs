@@ -50,6 +50,7 @@ internal sealed class AppHost : IAsyncDisposable
     private readonly ISessionSnapshotStore _store;
     private ControllerWatcher? _watcher;
     private WindowActionService? _windowActions;
+    private OverlayFrontService? _overlayFront;
     private readonly IDiagnosticLog _diagnosticLog;
     private readonly SemaphoreSlim _updateGate = new(1, 1);
     private readonly IGameWindowController _gameWindows;
@@ -113,6 +114,14 @@ internal sealed class AppHost : IAsyncDisposable
         Settings,
         Status,
         new WindowsElevatedGameCloser(),
+        _diagnosticLog);
+
+    /// <summary>Brings the overlay to the front through the administrator task when a game that runs
+    /// as administrator keeps the app from doing it (docs/adr/0017-fechar-jogo-de-administrador.md,
+    /// section 7). Created on first use; UI thread only.</summary>
+    public OverlayFrontService OverlayFront => _overlayFront ??= new OverlayFrontService(
+        new WindowsElevatedGameCloser(),
+        OwnProcess.Identity,
         _diagnosticLog);
 
     /// <summary>What the on-screen alert of the close-game combo should show (held, cancelled,
