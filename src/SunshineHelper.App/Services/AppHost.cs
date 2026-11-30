@@ -4,6 +4,7 @@ using System.Threading;
 using SunshineHelper.Application.Channel;
 using SunshineHelper.Application.CloseGame;
 using SunshineHelper.Application.Controller;
+using SunshineHelper.Application.DesktopWindows;
 using SunshineHelper.Application.Devices;
 using SunshineHelper.Application.Diagnostics;
 using SunshineHelper.Application.Launcher;
@@ -17,6 +18,7 @@ using SunshineHelper.Domain.Settings;
 using SunshineHelper.Infrastructure.Channel;
 using SunshineHelper.Infrastructure.CloseGame;
 using SunshineHelper.Infrastructure.Controller;
+using SunshineHelper.Infrastructure.DesktopWindows;
 using SunshineHelper.Infrastructure.Diagnostics;
 using SunshineHelper.Infrastructure.Display;
 using SunshineHelper.Infrastructure.Fps;
@@ -45,6 +47,7 @@ internal sealed class AppHost : IAsyncDisposable
     private readonly SettingsService _settingsService;
     private readonly ISessionSnapshotStore _store;
     private ControllerWatcher? _watcher;
+    private WindowActionService? _windowActions;
     private readonly IDiagnosticLog _diagnosticLog;
     private readonly SemaphoreSlim _updateGate = new(1, 1);
     private readonly IGameWindowController _gameWindows;
@@ -93,6 +96,17 @@ internal sealed class AppHost : IAsyncDisposable
     /// <summary>The window in front and its process, the way closing the game sees it; the overlay
     /// reads it before it opens, to know which game to pause.</summary>
     public ForegroundWindow GetGameForeground() => _gameWindows.GetForeground();
+
+    /// <summary>The overlay's Windows screen: the list of windows and what X and Y do
+    /// (docs/adr/0021-tela-janelas-do-overlay.md). Created on first use; UI thread only.</summary>
+    public WindowActionService WindowActions => _windowActions ??= new WindowActionService(
+        new WindowsDesktopWindowList(),
+        _gameWindows,
+        new WindowsProcessController(),
+        Settings,
+        Status,
+        new WindowsElevatedGameCloser(),
+        _diagnosticLog);
 
     /// <summary>What the on-screen alert of the close-game combo should show (held, cancelled,
     /// result). Fed from the controller thread; <see cref="CloseGameAlertHost"/> draws it.</summary>

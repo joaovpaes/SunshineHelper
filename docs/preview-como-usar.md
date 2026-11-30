@@ -124,7 +124,13 @@ muda a resolução, o HDR e o limite de FPS (esquerda e direita mudam o valor, *
 valores do perfil, **B** sai sem aplicar). Em qualquer linha, **Original** é como estava antes da transmissão. O fim da
 transmissão sempre volta ao estado de antes de conectar, qualquer que seja o perfil ou o ajuste em uso. **Atalhos** envia um atalho de teclado ao jogo (**A**): o overlay fecha, o foco volta ao jogo e as teclas são enviadas
 (de fábrica: Alt + F4, Alt + Tab, Win + D e Esc; você cria, edita, apaga e restaura na tela **Atalhos** do app). Um jogo
-aberto como administrador ignora essas teclas. Janelas aparece apagada, "em breve". Trocar o HDR com a transmissão rolando faz a tela reconectar: a imagem pode
+aberto como administrador ignora essas teclas. **Janelas (novo nesta versão)** lista as janelas abertas como o Alt+Tab, a da
+frente primeiro, com etiquetas (administrador, minimizada, launcher, protegido, aberto antes). **A** traz a janela à frente
+(o overlay fecha e o foco vai para ela), **X** pede para ela fechar, como clicar no X (todas, menos Windows, Sunshine, este app
+e o launcher), e **Y** finaliza o programa (só o que o combo de fechar o jogo finalizaria: aberto durante a transmissão, fora
+do launcher e da sua lista de protegidos). X e Y perguntam antes (A confirma, B cancela); quando um botão não vale, a tela diz
+por quê. Programas de administrador vão pela permissão da tela Geral e só os abertos pelo Sunshine. Com a pausa do jogo
+ligada, o jogo volta a rodar antes de X ou Y. O título das janelas não vai para o log. Trocar o HDR com a transmissão rolando faz a tela reconectar: a imagem pode
 demorar alguns segundos para voltar.
 
 - **Foco:** o app tenta pôr o overlay na frente e devolver o foco ao jogo quando você fecha. Se o Windows recusar,

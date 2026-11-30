@@ -50,3 +50,10 @@ SendInput
 AttachThreadInput
 BringWindowToTop
 GetCurrentThreadId
+
+// DesktopWindows/WindowsDesktopWindowList.cs (the overlay's Windows screen: windows like Alt+Tab)
+GetWindow
+GetWindowLong
+GetWindowText
+GetWindowTextLength
+DwmGetWindowAttribute

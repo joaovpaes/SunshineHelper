@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Windows.Threading;
 using SunshineHelper.Application.CloseGame;
 using SunshineHelper.Application.Controller;
+using SunshineHelper.Application.DesktopWindows;
 using SunshineHelper.Application.Diagnostics;
 using SunshineHelper.Application.Pause;
 using SunshineHelper.Application.Session;
@@ -9,6 +10,7 @@ using SunshineHelper.Domain.Gamepad;
 using SunshineHelper.Domain.Keyboard;
 using SunshineHelper.Domain.Session;
 using SunshineHelper.Domain.Settings;
+using SunshineHelper.Infrastructure.DesktopWindows;
 using SunshineHelper.Infrastructure.Display;
 using SunshineHelper.Infrastructure.Overlay;
 
@@ -25,6 +27,7 @@ internal sealed class OverlayHost
 {
     private static readonly TimeSpan _statusInterval = TimeSpan.FromSeconds(1);
     private static readonly TimeSpan _shortcutDelay = TimeSpan.FromMilliseconds(250);
+    private static readonly TimeSpan _windowsInterval = TimeSpan.FromSeconds(2);
 
     private readonly AppHost _host;
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(16) };
@@ -49,6 +52,9 @@ internal sealed class OverlayHost
     private OverlayNoteKind _noteKind;
     private IDisposable? _suspension;
     private string _controlSignature = string.Empty;
+    private OverlayScreen _lastScreen;
+    private TimeSpan _nextWindowsRefresh;
+    private bool _refreshingWindows;
 
     public OverlayHost(AppHost host)
     {
@@ -82,6 +88,9 @@ internal sealed class OverlayHost
 
         _model.ConfigureShortcuts(new ShortcutsModel(_host.Settings.Current.Shortcuts.Effective()));
         _model.ConfigureControl(new ControlModel(_host.Settings.Current, null));
+        _model.ConfigureWindows(new WindowsModel(ListWindows(), new WindowRules(_host.Settings.Current, null)));
+        _lastScreen = OverlayScreen.Home;
+        _nextWindowsRefresh = TimeSpan.Zero;
         _controlSignature = string.Empty;
 
         // Read before the overlay is on screen: after that, the overlay is the window in front.
@@ -293,7 +302,8 @@ internal sealed class OverlayHost
                     continue;
                 }
 
-                switch (_model.Handle(press))
+                var request = _model.Handle(press);
+                switch (request)
                 {
                     case OverlayRequest.Close:
                         Close();
@@ -306,6 +316,17 @@ internal sealed class OverlayHost
                         break;
                     case OverlayRequest.SaveControl:
                         _ = SaveControlAsync();
+                        break;
+                    case OverlayRequest.BringWindowToFront:
+                        if (_model.PendingWindow is { } chosen)
+                        {
+                            _ = BringWindowToFrontAsync(chosen);
+                        }
+
+                        return;
+                    case OverlayRequest.CloseWindow:
+                    case OverlayRequest.EndWindow:
+                        _ = RunWindowActionAsync(request);
                         break;
                     case OverlayRequest.SendShortcut:
                         if (_model.PendingShortcut is { } shortcut)
@@ -322,6 +343,19 @@ internal sealed class OverlayHost
                 ShowControlNotice();
                 changed = true;
             }
+        }
+
+        if (_model.Screen != _lastScreen)
+        {
+            _lastScreen = _model.Screen;
+            if (_model.Screen == OverlayScreen.Windows)
+            {
+                _ = RefreshWindowsAsync();
+            }
+        }
+        else if (_model.Screen == OverlayScreen.Windows && now >= _nextWindowsRefresh && !_refreshingWindows && !_busy)
+        {
+            _ = RefreshWindowsAsync();
         }
 
         if (now >= _nextStatusCheck && !_checkingStatus)
@@ -539,6 +573,139 @@ internal sealed class OverlayHost
         if (_window is not null)
         {
             Render();
+        }
+    }
+
+    /// <summary>The windows on the desktop now; empty (with a line in the log) when Windows
+    /// refuses to list them.</summary>
+    private IReadOnlyList<DesktopWindow> ListWindows()
+    {
+        try
+        {
+            return _host.WindowActions.List();
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            _host.Log(DiagnosticLevel.Warning, "windows", "could not list the windows: " + ex.Message);
+            return [];
+        }
+    }
+
+    /// <summary>Reads the list and the rules again (on opening the screen, every 2 s while it is
+    /// on, and after each action); the selection stays on the same window.</summary>
+    private async Task RefreshWindowsAsync()
+    {
+        if (_refreshingWindows)
+        {
+            return;
+        }
+
+        _refreshingWindows = true;
+        try
+        {
+            WindowRules rules = await _host.WindowActions.ReadRulesAsync(CancellationToken.None);
+            var list = ListWindows();
+            if (_window is null || _model.Windows is not { } windows)
+            {
+                return;
+            }
+
+            windows.Update(list, rules);
+            Render();
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            _host.Log(DiagnosticLevel.Warning, "windows", "could not refresh the list: " + ex.Message);
+        }
+        finally
+        {
+            _refreshingWindows = false;
+            _nextWindowsRefresh = _clock.Elapsed + _windowsInterval;
+        }
+    }
+
+    /// <summary>A on the Windows screen: the overlay closes the usual way (buttons let go, the game
+    /// runs again), and then the chosen window, not the one that was in front, gets the focus.</summary>
+    private async Task BringWindowToFrontAsync(DesktopWindow chosen)
+    {
+        string name = chosen.Process?.Name ?? "an unknown program";
+        _previousForeground = 0;
+        await CloseAsync();
+
+        bool restored = WindowsDesktopWindowList.Restore(chosen.Handle);
+        var outcome = WindowsForegroundFocus.Focus(chosen.Handle);
+        string restoredText = restored ? ", restored from minimized" : string.Empty;
+        _host.Log(
+            outcome == FocusOutcome.Refused ? DiagnosticLevel.Warning : DiagnosticLevel.Info,
+            "windows",
+            outcome == FocusOutcome.Refused
+                ? "Windows did not bring '" + name + "' to the front" + restoredText
+                : "brought '" + name + "' to the front (" + FocusText(outcome) + restoredText + ")");
+    }
+
+    /// <summary>X or Y on the Windows screen, after the confirmation. A paused game runs again
+    /// first: a frozen program does not answer a request to close.</summary>
+    private async Task RunWindowActionAsync(OverlayRequest request)
+    {
+        var windows = _model.Windows;
+        if (windows?.Target is not { } target)
+        {
+            windows?.ActionFinished();
+            return;
+        }
+
+        bool close = request == OverlayRequest.CloseWindow;
+        _busy = true;
+        _note = Text(close ? "Overlay.Windows.Closing" : "Overlay.Windows.Ending");
+        _noteKind = OverlayNoteKind.Info;
+        Render();
+
+        if (_pauseRequested && _host.Pause.IsPaused)
+        {
+            _pauseRequested = false;
+            _pausedSince = null;
+            await ResumeGameAsync("a window is closed from the overlay");
+        }
+
+        WindowActionOutcome? outcome = null;
+        string? error = null;
+        try
+        {
+            outcome = close
+                ? await _host.WindowActions.CloseAsync(target, CancellationToken.None)
+                : await _host.WindowActions.EndAsync(target, CancellationToken.None);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            error = ex.Message;
+            _host.Log(DiagnosticLevel.Warning, "windows", (close ? "close" : "end") + " failed: " + ex.Message);
+        }
+
+        _busy = false;
+        windows.ActionFinished();
+        if (outcome is { } done)
+        {
+            string program = done.ProcessName ?? "?";
+            _note = done.Status == WindowActionStatus.Blocked
+                ? Text("Overlay.Windows.Block." + done.Block)
+                : Fill("Overlay.Windows.Result." + done.Status, program);
+            _noteKind = done.Status switch
+            {
+                WindowActionStatus.Requested or WindowActionStatus.Ended => OverlayNoteKind.Ok,
+                WindowActionStatus.Gone => OverlayNoteKind.Info,
+                _ => OverlayNoteKind.Warn,
+            };
+        }
+        else
+        {
+            _note = Fill("Overlay.Windows.Error", error ?? string.Empty);
+            _noteKind = OverlayNoteKind.Warn;
+        }
+
+        if (_window is not null)
+        {
+            Render();
+            await RefreshWindowsAsync();
         }
     }
 
