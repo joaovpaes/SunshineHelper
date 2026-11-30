@@ -143,6 +143,61 @@ processo elevado também aumentaria o que pode dar errado lá dentro.
   teste mantém as duas listas iguais.
 - A função "fechar o jogo" continua desligada de fábrica, e a permissão de administrador também (não instalada).
 
+### 7. Adendo (2026-11-30, proposta): a tarefa pede a frente para o overlay
+
+**Problema (teste no PC, 2026-11-30, `preview.18`):** com um jogo de administrador na frente, o Windows quase nunca
+deixa o app (sem administrador) pegar a frente. As formas que o app usa para pedir o foco (uma tecla sem uso enviada
+com `SendInput`, ligar a fila de entrada com `AttachThreadInput`) são barradas pela proteção do Windows entre níveis de
+integridade (UIPI): um programa comum não manda tecla nem se liga a um programa elevado. O log mostra o overlay abrindo
+"sem o foco" várias vezes seguidas com o `wonder` elevado na frente, e o Windows recusando trazer outras janelas para a
+frente pela tela Janelas. Com jogos comuns isso não acontece. O mesmo vale depois de uma troca de HDR com o overlay
+aberto sem foco: o app não consegue devolver a frente.
+
+**Decisão proposta:**
+
+1. **Uma operação nova na tarefa: `focus`.** Os mesmos três valores de sempre: `focus`, o PID e o horário de início.
+   O alvo é **só o próprio app**:
+   - o processo se chama `SunshineHelper`;
+   - é do mesmo usuário e da mesma sessão;
+   - **não** roda como administrador (o app nunca roda);
+   - PID e horário de início batem exatamente.
+   A tarefa traz para a frente a janela visível de primeiro nível desse processo que está "sempre por cima" (o overlay).
+   Ela não aceita outra janela, e as regras da seção 3 para `close`/`kill`/`suspend`/`resume` não mudam.
+2. **Como a tarefa pede a frente:** ela roda elevada, então pode mandar a mesma tecla sem uso (`0xE8`, que não faz nada)
+   para o jogo elevado e, em seguida, pedir a frente para a janela do overlay. Ela confere se a janela ficou na frente e
+   devolve "feito" ou "recusado" pelo código de saída. A tecla é só essa e só uma vez; nenhuma outra entrada é enviada.
+3. **Quando o app usa a tarefa:** só quando o pedido normal falha **e** o programa da frente roda como administrador. Com
+   o overlay na frente, o resto já funciona sem a tarefa: a tela Janelas traz qualquer janela à frente, e o fechar do
+   overlay devolve a frente ao jogo. Por isso um pedido só (para o overlay) cobre:
+   - abrir o overlay com um jogo de administrador na frente;
+   - a tela Janelas;
+   - a volta do jogo à frente depois de uma troca de HDR.
+4. **Ordem com a pausa:** com a pausa ligada, o app primeiro pausa o jogo (pela tarefa, como hoje) e depois pede a frente
+   pela tarefa. Com o jogo congelado, o botão apertado nesse meio tempo não chega a ele. A tarefa não roda duas vezes ao
+   mesmo tempo, e o app já espera 1,1 s entre duas chamadas. A frente chega cerca de 1,5 s depois de abrir o overlay
+   nesse caso, e logo depois sem a pausa.
+5. **Devolver a frente depois de uma troca de HDR ou resolução:** se, 1 s depois da troca, o programa da frente for o
+   launcher e antes era o jogo, o app devolve a frente ao jogo ao fechar o overlay, como já faz. A linha
+   `focus: in front before the change…` (PR de diagnóstico, 2026-11-30) confirma no PC se isso basta.
+
+**Riscos:**
+- Qualquer programa do usuário pode disparar a tarefa (seção "Riscos aceitos"). Com `focus`, o máximo que ele consegue
+  é pôr o overlay do SunshineHelper na frente. Não fecha nada, não abre nada, não dá acesso.
+- A tecla `0xE8` vai para o jogo elevado. Ela não tem função no Windows e é a mesma que o app já usa com jogos comuns.
+
+**PRs:**
+- **P1** (Opus · alto, com revisão de segurança por um agente separado):
+  - a operação `focus` no auxiliar, com as regras numa parte pura testada;
+  - o novo código de saída;
+  - `SECURITY.md`.
+  Como o auxiliar instalado muda, a tela Geral mostra **Atualizar** (um UAC).
+- **P2** (Opus · alto): o app usa a tarefa ao abrir o overlay quando o pedido normal falha com um jogo de administrador
+  na frente; ordem com a pausa; roteiro de teste.
+
+**Sobre a recusa "not started by Sunshine" (o outro bug do mesmo teste):** a seção 3 já aceita que um jogo cujo
+launcher fechou perde o caminho até o Sunshine e é recusado. O PR de diagnóstico mostra no log onde a família quebra.
+Qualquer mudança na regra 5 fica para depois dessa leitura, em adendo próprio.
+
 ## Riscos aceitos
 
 - **Qualquer programa rodando como o usuário pode disparar a tarefa.** O Windows não deixa restringir isso só ao app. O
