@@ -15,6 +15,12 @@ public partial class MainWindow
 
     private bool _loadingProfiles;
 
+    /// <summary>The profile as it was when the form was filled, and what the form held then: to tell
+    /// whether the profile changed elsewhere and whether the form has edits not saved yet.</summary>
+    private ClientProfile? _shownProfile;
+
+    private ProfileFormInput? _shownInput;
+
     private void LoadProfiles(string? selectId)
     {
         _loadingProfiles = true;
@@ -72,6 +78,30 @@ public partial class MainWindow
         _loadingProfiles = false;
         UpdateModeFields();
         ShowProfileCombos();
+
+        _shownProfile = profile;
+        _shownInput = ReadProfileForm();
+    }
+
+    /// <summary>The settings were saved from somewhere else (the overlay's "Save to profile",
+    /// docs/adr/0023-salvar-no-perfil-pelo-overlay.md). If the profile on screen changed, the form
+    /// shows it now, so a later save does not put old values over it; with edits not saved yet it only
+    /// warns and leaves them alone.</summary>
+    private void OnSettingsPublished(AppSettings settings)
+    {
+        if (_editingProfileId is not { } id || Equals(FindProfile(settings, id), _shownProfile))
+        {
+            return;
+        }
+
+        if (!Equals(ReadProfileForm(), _shownInput))
+        {
+            ProfilesMessage.Text = Text("Profiles.ChangedElsewhereDirty");
+            return;
+        }
+
+        LoadProfiles(FindProfile(settings, id) is null ? null : id);
+        ProfilesMessage.Text = Text("Profiles.ChangedElsewhere");
     }
 
     private ProfileFormInput ReadProfileForm() => new()

@@ -149,4 +149,18 @@ public class ProfilesModelTests
         model.Entries[0].IsActive.ShouldBeFalse();
         model.Entries[1].IsActive.ShouldBeTrue();
     }
+
+    [Fact]
+    public void After_a_save_the_list_is_the_new_one_and_the_selection_stays_in_range()
+    {
+        var model = Create(active: "c");
+        var saved = Profile("a", Fixed(2560, 1440));
+
+        model.UpdateProfiles([saved]);
+
+        model.Entries.Count.ShouldBe(1);
+        model.Entries[0].Profile.ShouldBe(saved);
+        model.SelectedIndex.ShouldBe(0);
+        Should.Throw<ArgumentNullException>(() => model.UpdateProfiles(null!));
+    }
 }

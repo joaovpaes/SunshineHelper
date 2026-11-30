@@ -1,6 +1,6 @@
 # 0023. Salvar no perfil pelo overlay
 
-- Status: proposta (2026-11-30)
+- Status: aceita (2026-11-30, implementada no PR M1)
 - Data: 2026-11-30
 - Complementa: 0018 (trocar de perfil e ajustar no meio da sessão) e 0015 (overlay)
 
@@ -33,7 +33,8 @@ Respostas do autor (2026-11-30):
 - Fica **apagado**, e a tela diz por quê se apertado, quando:
   - há mudança pendente não aplicada ("aplique antes com A": só se grava o que está valendo e foi testado na tela);
   - não há perfil em uso (sessão sem perfil) ou o perfil não existe mais no `settings.json`;
-  - nada difere do perfil ("nada para salvar").
+  - nada difere do perfil ("nada para salvar");
+  - a única diferença é "Sem limite" de FPS (veja a seção 2).
 
 ### 2. O que é gravado
 
@@ -42,6 +43,9 @@ Respostas do autor (2026-11-30):
 - Cada item que entra vira, no perfil:
   - um valor (`1920x1080`, Ligado, `60`, Sem limite) → **Fixo** com esse valor;
   - **Original** (como antes da transmissão) → **Deixar como está**.
+  - **Sem limite** de FPS não entra: o perfil não guarda esse valor (um limite fixo vale de 1 em diante, e "deixar como
+    está" não é a mesma coisa). A pergunta avisa que ele ficou de fora. Se for a única diferença, o botão fica apagado
+    e diz isso. Achado ao implementar o M1.
 - Os outros campos do perfil (nome, regras de aparelho, atraso do launcher, combos, desconexão) não mudam.
 - Sem o `client` no snapshot (sessão de versão antiga), um item em "Seguir o dispositivo" é comparado como "deixar como
   está"; na prática, a sessão já não podia segui-lo.

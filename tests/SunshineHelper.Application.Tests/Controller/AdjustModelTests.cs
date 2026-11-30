@@ -338,13 +338,162 @@ public class AdjustModelTests
     }
 
     [Fact]
-    public void X_does_nothing()
+    public void X_with_the_values_of_the_profile_says_there_is_nothing_to_save()
     {
         var model = Create();
 
         model.Handle(NavInput.X).ShouldBe(AdjustRequest.None);
 
+        model.SavePlan.ShouldBeNull();
+        model.SaveBlock.ShouldBe(AdjustSaveBlock.NothingToSave);
+        model.TakeRefusal().ShouldBe(AdjustSaveBlock.NothingToSave);
+        model.TakeRefusal().ShouldBe(AdjustSaveBlock.None);
+    }
+
+    [Fact]
+    public void X_with_a_change_still_pending_asks_to_apply_it_first()
+    {
+        var model = Create();
+        model.Handle(NavInput.Right);
+
+        model.Handle(NavInput.X).ShouldBe(AdjustRequest.None);
+
+        model.SavePlan.ShouldBeNull();
+        model.TakeRefusal().ShouldBe(AdjustSaveBlock.Pending);
+    }
+
+    [Fact]
+    public void X_without_a_profile_in_use_has_nowhere_to_save()
+    {
+        var active = new ActiveEnvironment { Environment = new DesiredEnvironment { Resolution = new Resolution(1920, 1080) } };
+        var model = new AdjustModel(active, [_tv, _phone], _client, _screen);
+
+        model.Handle(NavInput.X);
+
+        model.TakeRefusal().ShouldBe(AdjustSaveBlock.NoProfile);
+    }
+
+    [Fact]
+    public void X_when_the_profile_is_gone_has_nowhere_to_save()
+    {
+        var model = new AdjustModel(ActiveEnvironment.FromProfile(_phone, _client), [_tv], _client, _screen);
+
+        model.SaveBlock.ShouldBe(AdjustSaveBlock.NoProfile);
+    }
+
+    [Fact]
+    public void X_when_only_no_limit_differs_says_a_profile_cannot_hold_it()
+    {
+        var model = Applied(fpsSteps: 1);
+
+        model.Active.Environment.FpsLimit.ShouldBe(0);
+        model.SaveBlock.ShouldBe(AdjustSaveBlock.NoLimitOnly);
+    }
+
+    [Fact]
+    public void X_after_an_applied_change_asks_with_only_what_changed()
+    {
+        var model = Applied(hdrSteps: 2);
+
+        model.Handle(NavInput.X).ShouldBe(AdjustRequest.None);
+
+        var plan = model.SavePlan!;
+        plan.Profile.Id.ShouldBe("phone");
+        plan.ResolutionChange.ShouldBeNull();
+        plan.FpsChange.ShouldBeNull();
+        plan.HdrChange!.To.ShouldBe(new ProfileValue<bool> { Mode = ProfileValueMode.Fixed, FixedValue = false });
+    }
+
+    [Fact]
+    public void A_on_the_question_asks_to_save_and_closes_it()
+    {
+        var model = Applied(hdrSteps: 2);
+        model.Handle(NavInput.X);
+
+        model.Handle(NavInput.Confirm).ShouldBe(AdjustRequest.Save);
+
+        model.SavePlan.ShouldBeNull();
+        model.Change.ShouldBeNull();
+    }
+
+    [Fact]
+    public void B_on_the_question_cancels_and_stays_on_the_screen()
+    {
+        var model = Applied(hdrSteps: 2);
+        model.Handle(NavInput.X);
+
+        model.Handle(NavInput.Back).ShouldBe(AdjustRequest.None);
+
+        model.SavePlan.ShouldBeNull();
+    }
+
+    [Fact]
+    public void The_question_ignores_every_other_button()
+    {
+        var model = Applied(hdrSteps: 2);
+        model.Handle(NavInput.X);
+
+        model.Handle(NavInput.Down).ShouldBe(AdjustRequest.None);
+        model.Handle(NavInput.Right).ShouldBe(AdjustRequest.None);
+        model.Handle(NavInput.Y).ShouldBe(AdjustRequest.None);
+        model.Handle(NavInput.X).ShouldBe(AdjustRequest.None);
+
+        model.SavePlan.ShouldNotBeNull();
         model.HasPending.ShouldBeFalse();
+        model.Selected.ShouldBe(AdjustField.Hdr);
+    }
+
+    [Fact]
+    public void Once_saved_the_values_are_no_longer_adjusted_and_there_is_nothing_to_save()
+    {
+        var model = Applied(hdrSteps: 2);
+        model.Handle(NavInput.X);
+        var saved = model.SavePlan!.Profile;
+        model.Handle(NavInput.Confirm);
+
+        model.MarkSaved([_tv, saved]);
+
+        model.Active.Adjusted.ShouldBeFalse();
+        model.SaveBlock.ShouldBe(AdjustSaveBlock.NothingToSave);
+        Should.Throw<ArgumentNullException>(() => model.MarkSaved(null!));
+    }
+
+    [Fact]
+    public void The_client_of_the_session_is_known()
+    {
+        Create().Client.ShouldBe(_client);
+    }
+
+    /// <summary>A model on the phone profile where HDR (row 2) or the FPS cap (row 3) was moved
+    /// the given steps to the right and applied.</summary>
+    private static AdjustModel Applied(int hdrSteps = 0, int fpsSteps = 0)
+    {
+        var model = Create();
+        model.Handle(NavInput.Down);
+        for (int i = 0; i < hdrSteps; i++)
+        {
+            model.Handle(NavInput.Right);
+        }
+
+        if (fpsSteps > 0)
+        {
+            model.Handle(NavInput.Down);
+
+            // From the phone's 90 FPS back to "no limit" (0).
+            while (model.PendingFpsLimit != 0)
+            {
+                model.Handle(NavInput.Left);
+            }
+        }
+
+        model.Handle(NavInput.Confirm).ShouldBe(AdjustRequest.Apply);
+        model.MarkApplied(model.Change!);
+        if (fpsSteps > 0)
+        {
+            model.Handle(NavInput.Up);
+        }
+
+        return model;
     }
 
     [Fact]

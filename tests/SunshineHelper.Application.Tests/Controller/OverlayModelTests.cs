@@ -266,6 +266,47 @@ public class OverlayModelTests
     }
 
     [Fact]
+    public void Saving_to_the_profile_asks_the_window_and_then_shows_the_saved_profiles()
+    {
+        var model = Configured();
+        model.Handle(NavInput.Down);
+        model.Handle(NavInput.Confirm);
+        model.Handle(NavInput.Down);
+        model.Handle(NavInput.Right);
+        model.Handle(NavInput.Confirm).ShouldBe(OverlayRequest.ApplyChange);
+        model.ChangeFinished(succeeded: true);
+
+        model.Handle(NavInput.X).ShouldBe(OverlayRequest.None);
+        var saved = model.Adjust!.SavePlan!.Profile;
+        model.Handle(NavInput.Confirm).ShouldBe(OverlayRequest.SaveProfile);
+        model.Screen.ShouldBe(OverlayScreen.Adjust);
+
+        model.ProfileSaved([saved, ProfileOf("b", 2560, 1440)]);
+
+        model.Profiles!.Entries[0].Profile.ShouldBe(saved);
+        model.Adjust.SaveBlock.ShouldBe(AdjustSaveBlock.NothingToSave);
+        model.Adjust.Active.Adjusted.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void B_on_the_save_question_stays_on_the_adjust_screen()
+    {
+        var model = Configured();
+        model.Handle(NavInput.Down);
+        model.Handle(NavInput.Confirm);
+        model.Handle(NavInput.Down);
+        model.Handle(NavInput.Right);
+        model.Handle(NavInput.Confirm);
+        model.ChangeFinished(succeeded: true);
+        model.Handle(NavInput.X);
+
+        model.Handle(NavInput.Back).ShouldBe(OverlayRequest.None);
+
+        model.Screen.ShouldBe(OverlayScreen.Adjust);
+        model.Adjust!.SavePlan.ShouldBeNull();
+    }
+
+    [Fact]
     public void Restoring_closes_the_screens_and_makes_them_unavailable()
     {
         var model = Configured();

@@ -862,6 +862,23 @@ Com o app que vem no zip (a pasta `playnite-extension` ao lado do `SunshineHelpe
 - [ ] Crie à mão uma pasta `Extensions\SunshineHelper.PlayniteBridge` com outro `extension.yaml` (Id diferente): o estado diz que já existe uma pasta que não é a nossa, e **Instalar** e **Remover** não mexem nela. Apague a pasta depois.
 - [ ] Idioma em inglês: os textos da seção aparecem em inglês.
 
+## PR M1 do ADR 0023 — salvar no perfil pelo overlay
+
+Durante uma transmissão, com um perfil em uso, abra o overlay e entre em **Ajustes**.
+
+- [ ] Sem mudar nada: o **X** aparece apagado no rodapé; apertar X diz "Nada para salvar".
+- [ ] Mude a resolução com a direita e **não** aplique: X diz "Aplique antes com A".
+- [ ] Aplique com **A** e aperte **X**: aparece "Salvar no perfil <nome>?" com só a linha da resolução (do valor do perfil para o novo). **B** cancela e volta à tela Ajustes sem gravar.
+- [ ] X de novo e **A**: aparece "Salvo no perfil <nome>." e o X apaga. No `app.log`: `adjust: saved to profile '<nome>': resolution …`.
+- [ ] Na tela **Perfis** do app, o perfil mostra a resolução nova em "Valor fixo"; HDR e FPS continuam como estavam (por exemplo "Seguir o dispositivo").
+- [ ] Mude o HDR para **Original** e o FPS para outro valor, aplique e salve: o HDR vira "Deixar como está" e o FPS vira valor fixo.
+- [ ] Escolha **Sem limite** no FPS, aplique e aperte X: se for a única diferença, a tela diz que "Sem limite" não pode ser salvo; com outra mudança junto, a pergunta avisa que ele fica de fora.
+- [ ] Com a tela **Perfis** do app aberta nesse perfil e sem edição: salve pelo overlay; a tela mostra os valores novos e o aviso de que o perfil foi alterado fora dela.
+- [ ] Com a tela **Perfis** aberta e uma edição não salva no formulário: salve pelo overlay; a tela só avisa e não apaga a sua edição.
+- [ ] Fim da transmissão: resolução, HDR e FPS voltam ao que eram antes de conectar (o salvar não muda a volta). Na próxima transmissão, o perfil já aplica os valores salvos.
+- [ ] Sessão sem perfil (valores à mão, sem perfil em uso): X diz que não há perfil em uso.
+- [ ] Idioma em inglês: textos do X, da pergunta e dos avisos em inglês.
+
 ## Automatizar isto (pendência, sem PR ainda)
 
 Pedido do autor: transformar estes itens em testes automáticos de verdade, em

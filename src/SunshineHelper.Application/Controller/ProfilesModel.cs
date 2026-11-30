@@ -28,7 +28,7 @@ public enum ProfilesRequest
 /// </summary>
 public sealed class ProfilesModel
 {
-    private readonly IReadOnlyList<ClientProfile> _profiles;
+    private IReadOnlyList<ClientProfile> _profiles;
     private readonly ClientRequest? _client;
     private readonly string? _deviceProfileId;
     private string? _activeProfileId;
@@ -99,6 +99,16 @@ public sealed class ProfilesModel
         ArgumentNullException.ThrowIfNull(applied);
 
         _activeProfileId = applied.ProfileId;
+    }
+
+    /// <summary>Called once a profile was saved from the Adjust screen: the list is the one now in
+    /// the settings, with the same profile selected.</summary>
+    public void UpdateProfiles(IReadOnlyList<ClientProfile> profiles)
+    {
+        ArgumentNullException.ThrowIfNull(profiles);
+
+        _profiles = profiles;
+        SelectedIndex = Math.Clamp(SelectedIndex, 0, Math.Max(0, profiles.Count - 1));
     }
 
     private int IndexOf(string? profileId)

@@ -21,21 +21,45 @@ public enum AdjustRequest
 
     /// <summary>Put <see cref="AdjustModel.Change"/> in place now.</summary>
     Apply,
+
+    /// <summary>The user confirmed "Save to profile": write it to the profile in use now
+    /// (docs/adr/0023-salvar-no-perfil-pelo-overlay.md).</summary>
+    Save,
+}
+
+/// <summary>Why "Save to profile" does not work right now (the button is dimmed and X says why).</summary>
+public enum AdjustSaveBlock
+{
+    /// <summary>It works.</summary>
+    None,
+
+    /// <summary>A change is still pending: apply it with A first.</summary>
+    Pending,
+
+    /// <summary>There is no profile in use, or it is gone from the settings.</summary>
+    NoProfile,
+
+    /// <summary>The values in use are the ones the profile already asks for.</summary>
+    NothingToSave,
+
+    /// <summary>The only difference is "no limit" for FPS, which a profile cannot hold.</summary>
+    NoLimitOnly,
 }
 
 /// <summary>
 /// The overlay's Adjust screen as a state machine (docs/adr/0018-trocar-perfil-no-meio-da-sessao.md).
 /// Left and right change the value of the selected row without applying it (the row is marked as
 /// pending); A applies every pending row in one go, so HDR and resolution still go in the right
-/// order; Y puts the values of the profile in use back as pending; B leaves and drops what was not
-/// applied. The first option of every row is "Original": leave it as it was before the stream.
+/// order; Y puts the values of the profile in use back as pending; X asks to save what was changed
+/// by hand into the profile in use (a question with A Confirm and B Cancel, ADR 0023); B leaves and
+/// drops what was not applied. The first option of every row is "Original": leave it as it was before the stream.
 /// Pure, so every press is tested without a window.
 /// </summary>
 public sealed class AdjustModel
 {
     private static readonly int[] _fpsSteps = [30, 40, 45, 60, 90, 120, 144];
 
-    private readonly IReadOnlyList<ClientProfile> _profiles;
+    private IReadOnlyList<ClientProfile> _profiles;
     private readonly ClientRequest? _client;
     private readonly List<Resolution?> _resolutions;
     private readonly List<bool?> _hdrs = [null, true, false];
@@ -43,6 +67,7 @@ public sealed class AdjustModel
     private readonly int[] _current = new int[3];
     private readonly int[] _pending = new int[3];
     private ActiveEnvironment _active;
+    private AdjustSaveBlock _refusal;
 
     public AdjustModel(
         ActiveEnvironment active,
@@ -98,6 +123,47 @@ public sealed class AdjustModel
     /// <summary>What <see cref="AdjustRequest.Apply"/> asked for; null otherwise.</summary>
     public ActiveEnvironment? Change { get; private set; }
 
+    /// <summary>What the client asked for when the stream began; null for a session from an old version.</summary>
+    public ClientRequest? Client => _client;
+
+    /// <summary>The "Save to profile?" question on screen: what is about to be written. Null when
+    /// no question is on screen.</summary>
+    public ProfileSavePlan? SavePlan { get; private set; }
+
+    /// <summary>Why X does nothing right now, or <see cref="AdjustSaveBlock.None"/> when it works.</summary>
+    public AdjustSaveBlock SaveBlock
+    {
+        get
+        {
+            if (HasPending)
+            {
+                return AdjustSaveBlock.Pending;
+            }
+
+            if (FindProfile(_active.ProfileId) is not { } profile)
+            {
+                return AdjustSaveBlock.NoProfile;
+            }
+
+            var plan = ProfileSaveRule.Build(profile, _client, _active.Environment);
+            if (plan.HasChanges)
+            {
+                return AdjustSaveBlock.None;
+            }
+
+            return plan.FpsNoLimitSkipped ? AdjustSaveBlock.NoLimitOnly : AdjustSaveBlock.NothingToSave;
+        }
+    }
+
+    /// <summary>The reason the last press on X was refused, once; <see cref="AdjustSaveBlock.None"/>
+    /// when there is nothing to tell.</summary>
+    public AdjustSaveBlock TakeRefusal()
+    {
+        var refusal = _refusal;
+        _refusal = AdjustSaveBlock.None;
+        return refusal;
+    }
+
     /// <summary>Every resolution that can be picked; the first (null) is "Original".</summary>
     public IReadOnlyList<Resolution?> ResolutionOptions => _resolutions;
 
@@ -124,9 +190,18 @@ public sealed class AdjustModel
     public AdjustRequest Handle(NavInput input)
     {
         Change = null;
+        _refusal = AdjustSaveBlock.None;
+
+        if (SavePlan is not null)
+        {
+            return HandleQuestion(input);
+        }
 
         switch (input)
         {
+            case NavInput.X:
+                AskToSave();
+                return AdjustRequest.None;
             case NavInput.Up:
                 Selected = (AdjustField)Math.Max(0, (int)Selected - 1);
                 return AdjustRequest.None;
@@ -161,6 +236,57 @@ public sealed class AdjustModel
 
         _active = applied;
         Sync(applied.Environment);
+    }
+
+    /// <summary>Called once the profile was saved: the profiles are the ones now in the settings, and
+    /// the values in use count as adjusted only while they still differ from the profile.</summary>
+    public void MarkSaved(IReadOnlyList<ClientProfile> profiles)
+    {
+        ArgumentNullException.ThrowIfNull(profiles);
+
+        _profiles = profiles;
+        _active = _active with { Adjusted = IsAdjusted(_active.Environment) };
+    }
+
+    private void AskToSave()
+    {
+        var block = SaveBlock;
+        if (block != AdjustSaveBlock.None)
+        {
+            _refusal = block;
+            return;
+        }
+
+        SavePlan = ProfileSaveRule.Build(FindProfile(_active.ProfileId)!, _client, _active.Environment);
+    }
+
+    private AdjustRequest HandleQuestion(NavInput input)
+    {
+        switch (input)
+        {
+            case NavInput.Confirm:
+                SavePlan = null;
+                return AdjustRequest.Save;
+            case NavInput.Back:
+                SavePlan = null;
+                return AdjustRequest.None;
+            default:
+                return AdjustRequest.None;
+        }
+    }
+
+    private bool IsAdjusted(DesiredEnvironment environment)
+    {
+        // Matching the profile exactly means nothing was adjusted by hand, whatever got it there.
+        if (FindProfile(_active.ProfileId) is not { } profile)
+        {
+            return true;
+        }
+
+        var fromProfile = DesiredEnvironmentResolver.Resolve(profile, _client ?? new ClientRequest());
+        return fromProfile.Resolution != environment.Resolution
+            || fromProfile.Hdr != environment.Hdr
+            || fromProfile.FpsLimit != environment.FpsLimit;
     }
 
     private static void Collect(DesiredEnvironment environment, List<Resolution> resolutions, List<int> fps)
@@ -231,20 +357,10 @@ public sealed class AdjustModel
             FpsLimit = PendingFpsLimit,
         };
 
-        // Matching the profile exactly means nothing was adjusted by hand, whatever got it there.
-        bool adjusted = true;
-        if (FindProfile(_active.ProfileId) is { } profile)
-        {
-            var fromProfile = DesiredEnvironmentResolver.Resolve(profile, _client ?? new ClientRequest());
-            adjusted = fromProfile.Resolution != environment.Resolution
-                || fromProfile.Hdr != environment.Hdr
-                || fromProfile.FpsLimit != environment.FpsLimit;
-        }
-
         return new ActiveEnvironment
         {
             ProfileId = _active.ProfileId,
-            Adjusted = adjusted,
+            Adjusted = IsAdjusted(environment),
             Environment = environment,
         };
     }

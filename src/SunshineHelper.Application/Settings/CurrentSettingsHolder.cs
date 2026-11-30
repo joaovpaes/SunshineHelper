@@ -22,10 +22,16 @@ public sealed class CurrentSettingsHolder : ICurrentSettingsProvider
 
     public AppSettings Current => _current;
 
+    /// <summary>Raised after <see cref="Publish"/>, from the thread that published. A screen that
+    /// shows part of the settings uses it to notice a change made from somewhere else (the overlay
+    /// saving a profile, docs/adr/0023-salvar-no-perfil-pelo-overlay.md).</summary>
+    public event Action<AppSettings>? Changed;
+
     /// <summary>Replaces the settings in use. Callers must have validated them first.</summary>
     public void Publish(AppSettings settings)
     {
         ArgumentNullException.ThrowIfNull(settings);
         _current = settings;
+        Changed?.Invoke(settings);
     }
 }

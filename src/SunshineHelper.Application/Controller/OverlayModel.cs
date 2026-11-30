@@ -46,6 +46,10 @@ public enum OverlayRequest
     /// (docs/adr/0021-tela-janelas-do-overlay.md).</summary>
     BringWindowToFront,
 
+    /// <summary>Write what the Adjust screen changed into the profile in use (confirmed on screen,
+    /// docs/adr/0023-salvar-no-perfil-pelo-overlay.md).</summary>
+    SaveProfile,
+
     /// <summary>Ask <see cref="OverlayModel.PendingWindow"/> to close (confirmed on screen).</summary>
     CloseWindow,
 
@@ -197,6 +201,14 @@ public sealed class OverlayModel
     /// <summary>Called by the window when the save it was asked for finished.</summary>
     public void ControlSaveFinished(bool succeeded) => Control?.EditFinished(succeeded);
 
+    /// <summary>Called by the window once the profile was saved: the Profiles and Adjust screens
+    /// show the profiles now in the settings.</summary>
+    public void ProfileSaved(IReadOnlyList<ClientProfile> profiles)
+    {
+        Profiles?.UpdateProfiles(profiles);
+        Adjust?.MarkSaved(profiles);
+    }
+
     /// <summary>Called by the window when the change it was asked for finished. When it went
     /// through, both screens show the new values; when it did not, what was picked stays pending.</summary>
     public void ChangeFinished(bool succeeded)
@@ -272,6 +284,7 @@ public sealed class OverlayModel
             {
                 AdjustRequest.Back => GoHome(),
                 AdjustRequest.Apply => StartChange(adjust.Change),
+                AdjustRequest.Save => OverlayRequest.SaveProfile,
                 _ => OverlayRequest.None,
             };
         }

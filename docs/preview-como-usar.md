@@ -141,7 +141,12 @@ escolhe e **B** volta ou fecha. Ela tem quatro ações. **Restaurar agora** devo
 limite de FPS ao que eram antes da transmissão **sem encerrar a transmissão** (o launcher continua aberto, e os
 combos só voltam na próxima transmissão). **Perfis** troca de perfil na hora (**A** aplica, sem pergunta) e **Ajustes**
 muda a resolução, o HDR e o limite de FPS (esquerda e direita mudam o valor, **A** aplica tudo junto, **Y** volta aos
-valores do perfil, **B** sai sem aplicar). Em qualquer linha, **Original** é como estava antes da transmissão. O fim da
+valores do perfil, **X** salva no perfil, **B** sai sem aplicar). Em qualquer linha, **Original** é como estava antes da transmissão.
+**Salvar no perfil (novo nesta versão):** depois de aplicar com **A**, o **X** grava no perfil em uso só o que você mudou à
+mão, para valer nas próximas transmissões. Ele pergunta antes, mostrando cada mudança (A confirma, B cancela). O resto do
+perfil não muda, inclusive o que segue o aparelho. "Original" vira "Deixar como está", e "Sem limite" de FPS fica de fora,
+porque o perfil não guarda esse valor. O X fica apagado (e diz por quê) quando há mudança ainda não aplicada, quando não
+há perfil em uso ou quando nada difere do perfil. Se a tela Perfis do app estiver aberta, ela mostra o perfil novo. O fim da
 transmissão sempre volta ao estado de antes de conectar, qualquer que seja o perfil ou o ajuste em uso. **Atalhos** envia um atalho de teclado ao jogo (**A**): o overlay fecha, o foco volta ao jogo e as teclas são enviadas
 (de fábrica: Alt + F4, Alt + Tab, Win + D e Esc; você cria, edita, apaga e restaura na tela **Atalhos** do app). Um jogo
 aberto como administrador ignora essas teclas. **Janelas (novo nesta versão)** lista as janelas abertas como o Alt+Tab, a da

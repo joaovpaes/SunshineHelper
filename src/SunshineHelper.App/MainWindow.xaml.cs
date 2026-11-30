@@ -41,6 +41,7 @@ public partial class MainWindow : Window
         BuildControllerPanels();
         _profileRecordTimer.Tick += (_, _) => OnProfileRecordTick();
         BuildProfileCombos();
+        _host.Settings.Changed += settings => Dispatcher.InvokeAsync(() => OnSettingsPublished(settings));
 
         // Not set in XAML: SelectionChanged would fire before PageTitle exists.
         NavList.SelectedIndex = 0;
