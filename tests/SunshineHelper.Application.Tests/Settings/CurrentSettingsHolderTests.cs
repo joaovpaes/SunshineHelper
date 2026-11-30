@@ -32,4 +32,17 @@ public class CurrentSettingsHolderTests
         Should.Throw<ArgumentNullException>(() => new CurrentSettingsHolder(null!));
         Should.Throw<ArgumentNullException>(() => new CurrentSettingsHolder(AppSettings.CreateDefault()).Publish(null!));
     }
+
+    [Fact]
+    public void Publish_avisa_quem_acompanha_as_mudancas()
+    {
+        var holder = new CurrentSettingsHolder(AppSettings.CreateDefault());
+        var edited = AppSettings.CreateDefault() with { SunshineLogPath = @"C:\caminho\sunshine.log" };
+        AppSettings? seen = null;
+        holder.Changed += settings => seen = settings;
+
+        holder.Publish(edited);
+
+        seen.ShouldBeSameAs(edited);
+    }
 }
