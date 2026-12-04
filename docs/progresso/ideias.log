@@ -1,1 +1,3 @@
 # data | ID | status | origem | marco | resumo | destino
+2026-12-04 | I-A8-1 | nova | claude | adaptação | filtro do job mudancas incluir global.json, scripts/** e .editorconfig (hoje mudá-los não roda o windows) | —
+2026-12-04 | I-A8-2 | nova | claude | 0.1 | marcar por categoria os testes só de Windows (LogPathRuleTests, PlayniteExtensionServiceTests) e tirar a lista fixa do job rapido | —
