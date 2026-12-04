@@ -7,14 +7,13 @@
 - Ciclo: C1 (a partir de sexta: data a confirmar, 17h) · Itens: ADRs 0024/0025/0029, Q0, T9
 - Resultado do teste no PC da semana: o autor testou e usa até a `preview.20` (informado em 2026-12-04); log em `%LOCALAPPDATA%\SunshineHelper\logs\app.log`
 - Fase do ciclo: adaptação · Cota informada: 2% da semana e 11% da janela (2026-12-04, fim do A3)
-- Ideias sem triagem: 1 (`docs/progresso/ideias.log`)
-- Em andamento: A8, PR #175 (aberto; `windows` e `pr-title` verdes, `rapido` vermelho no Linux; faltam as evidências A8.1 a A8.5 e L3)
+- Ideias sem triagem: 2 (`docs/progresso/ideias.log`)
+- Em andamento: A8, PR #175 (aberto; no `rapido` ficam de fora dois grupos de testes só de Windows, decisão do autor; juntando evidências)
 - Próxima tarefa: A8, briefing `docs/plano/briefings/PR_A8.md` (ordem: A1 → A2 → A3 → A8 → A9 → A7 → A4 → A5 → A6 → A10)
 - Bloqueios: —
 - A resolver na adaptação: modelo de PR e `CONTRIBUTING.md` citam regras antigas (A5); `--diagnose` não existe no código (A5, bloco do `bug.yml`, e T9); PR #171 fica ignorado (o projeto será reestruturado)
 
 ## Aguardando o João (máx. 5 linhas: ID · o quê · tipo · bloqueia?)
-- A8 · como o `rapido` trata os 19 testes presos ao Windows · DECISÃO · bloqueia: sim
 - A8 · antes de mesclar: trocar os checks obrigatórios no ruleset · AÇÃO · bloqueia: sim
 
 ## Últimos PRs

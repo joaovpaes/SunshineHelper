@@ -117,10 +117,13 @@ jobs:
 
       - name: Test Domain and Application
         # Both projects run even when the first fails, so the summary shows every failure.
+        # The two classes left out assume Windows paths; the windows job runs every test.
+        env:
+          LINUX_FILTER: FullyQualifiedName!~LogPathRuleTests&FullyQualifiedName!~PlayniteExtensionServiceTests
         run: |
           status=0
           for project in tests/SunshineHelper.Domain.Tests tests/SunshineHelper.Application.Tests; do
-            dotnet test "$project" --configuration Release --no-build --nologo -v q               --logger "console;verbosity=minimal" 2>&1 | tee -a ci.log || status=1
+            dotnet test "$project" --configuration Release --no-build --nologo -v q --filter "$LINUX_FILTER"               --logger "console;verbosity=minimal" 2>&1 | tee -a ci.log || status=1
           done
           exit $status
 
