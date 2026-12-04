@@ -1,7 +1,19 @@
 # Estado do projeto
 
 Uma página para retomar o trabalho sem reler tudo. O Claude atualiza este arquivo no fim de cada PR
-(regra no `CLAUDE.md`); não há trava no CI. Última atualização: **2026-11-30**, `main` após o PR 169.
+(regra no `CLAUDE.md`); não há trava no CI. Última atualização: **2026-12-04**, PR A1 da adaptação.
+
+## Agora: adaptação à nova visão (A1 a A10)
+
+- **Congelado até o fim da adaptação:** nada em `src/` nem em `tests/`.
+- **Feito:** A0 (plano aprovado) e A1 (novo `CLAUDE.md`, `docs/regras/`, 8 skills; o `CLAUDE.md` anterior está em
+  `docs/historico/`). **Próximo:** A2 (`docs/a2-estado`). Ordem: A1 → A2 → A3 → A8 → A9 → A7 → A4 → A5 → A6 → A10.
+- **Informado pelo autor (2026-12-04):** testou e usa até a `preview.20`; ADRs 0014 a 0019 devem passar a "aceita"; o
+  PR #171 fica ignorado, porque o projeto vai ser reestruturado.
+- **A resolver nos próximos PRs:** o modelo de PR e o `CONTRIBUTING.md` ainda citam as regras antigas (A5). O briefing
+  diz que `SunshineHelper.exe --diagnose` já existe, mas não existe no código (rever no A5, bloco do `bug.yml`, e no T9).
+
+O texto abaixo é o estado anterior à adaptação; o A2 o move para `docs/historico/`.
 
 ## Onde estamos
 
