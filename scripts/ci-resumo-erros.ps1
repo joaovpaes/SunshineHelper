@@ -21,7 +21,8 @@ function Get-ShortPath([string] $path) {
     if ($normalized.StartsWith($workspace, [System.StringComparison]::OrdinalIgnoreCase)) {
         return $normalized.Substring($workspace.Length)
     }
-    return $normalized
+    # Deterministic CI builds write the repository root as "/_/".
+    return $normalized -replace '^/_/', ''
 }
 
 function Get-ShortText([string] $text) {
@@ -33,6 +34,7 @@ function Get-ShortText([string] $text) {
 $found = [System.Collections.Generic.List[string]]::new()
 $seen = [System.Collections.Generic.HashSet[string]]::new()
 $failedTest = $null
+$failedAt = -1
 
 function Add-Entry([string] $entry) {
     if ($seen.Add($entry)) { $found.Add($entry) }
@@ -51,10 +53,12 @@ if (Test-Path -LiteralPath $LogPath) {
         # A failed test, and then the first line of its stack that points into a source file.
         elseif ($line -match '^\s*Failed\s+(?<name>\S.*?)\s+\[[^\]]*(ms|s|m)\]\s*$') {
             $failedTest = $Matches.name
+            $failedAt = $found.Count
             Add-Entry "teste · FAIL · $(Get-ShortText $failedTest)"
         }
         elseif ($failedTest -and $line -match '\sin\s+(?<file>.+?):line\s+(?<line>\d+)') {
-            Add-Entry "$(Get-ShortPath $Matches.file):$($Matches.line) · FAIL · $(Get-ShortText $failedTest)"
+            # One line per test: the place replaces the entry that had only the name.
+            $found[$failedAt] = "$(Get-ShortPath $Matches.file):$($Matches.line) · FAIL · $(Get-ShortText $failedTest)"
             $failedTest = $null
         }
         # Messages the repository's own scripts raise (coverage gate, large PR).

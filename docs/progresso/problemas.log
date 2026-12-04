@@ -1,1 +1,2 @@
 # data | ID | aberto/resolvido/descartado | tentativas | resumo | evidência
+2026-12-04 | A8 | aberto | 1 | job rapido (Linux): 19 testes de Domain e Application presumem caminhos do Windows (LogPathRuleTests 4, PlayniteExtensionServiceTests 15); passam no windows; aguarda decisão | PR #175, run 47424784496

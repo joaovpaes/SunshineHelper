@@ -1,1 +1,2 @@
 # data | ID | status | origem | marco | resumo | destino
+2026-12-04 | I-A8-1 | nova | claude | adaptação | filtro do job mudancas incluir global.json, scripts/** e .editorconfig (hoje mudá-los não roda o windows) | —
