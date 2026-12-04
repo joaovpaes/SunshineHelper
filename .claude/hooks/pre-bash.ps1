@@ -10,6 +10,8 @@ function Block([string] $reason) {
 # Splits a command line into simple commands, each one a list of words. Quotes are respected,
 # so a commit message that mentions "git push --force" is not mistaken for the command.
 function Split-Command([string] $text) {
+    # PowerShell here-strings are data too.
+    $text = [regex]::Replace($text, '(?ms)@([''"])[ \t]*\r?\n.*?^\1@', '""')
     # Here-document bodies are data, not commands.
     $text = [regex]::Replace($text, '(?ms)<<-?\s*([''"]?)(\w+)\1([^\n]*)\n.*?^\s*\2\s*$', '$3')
     $text = $text -replace '\\\r?\n', ' '
@@ -69,7 +71,7 @@ function Test-Commands([string] $text, [string] $dir, [int] $depth) {
         $name = (($w[0] -split '[\\/]')[-1] -replace '\.exe$', '').ToLowerInvariant()
         $rest = @($w | Select-Object -Skip 1)
 
-        if ($name -in 'cd', 'pushd', 'set-location' -and $rest.Count -gt 0) {
+        if ($name -in 'cd', 'sl', 'chdir', 'pushd', 'set-location' -and $rest.Count -gt 0) {
             $next = Resolve-Target $rest[-1] $dir
             if ($next) { $dir = $next } else { $dir = 'C:\__unknown__' }
             continue
@@ -128,7 +130,7 @@ function Test-Commands([string] $text, [string] $dir, [int] $depth) {
             $recursive = @($rest | Where-Object { $_ -match '^(-r(e(c(u(r(s(e)?)?)?)?)?)?(:.*)?|/s)$' }).Count -gt 0
         }
         if ($recursive) {
-            $targets = @($rest | Where-Object { $_ -notmatch '^(-|/[sqfa]$|\d*[<>])' })
+            $targets = @($rest | Where-Object { $_ -notmatch '^(-|/[sqfa]$|\d*[<>]|[{}]$)' } | ForEach-Object { $_ -split ',' } | Where-Object { $_ })
             if ($targets.Count -eq 0) { Block 'remoção recursiva sem destino verificável.' }
             foreach ($t in $targets) {
                 if (-not (Test-InsideRepo (Resolve-Target $t $dir))) { Block "remoção recursiva fora do repositório: $t" }
@@ -141,7 +143,12 @@ $data = Read-HookInput
 if (-not $data -or -not $data.tool_input.command) { exit 0 }
 $cwd = if ($data.cwd) { [string]$data.cwd } else { $Root }
 
-Test-Commands ([string]$data.tool_input.command) $cwd 0
+$command = [string]$data.tool_input.command
+if ($data.tool_name -eq 'PowerShell') {
+    # Script blocks hold commands: "if ($?) {git push}". "${name}" is a variable and stays.
+    $command = $command -replace '(?<!\$)\{', ';' -replace '(?<!\$\{\w{0,60})\}', ';' -replace '`\r?\n', ' '
+}
+Test-Commands $command $cwd 0
 
 $ask = $null
 if (($script:isCommit -or $script:isPush) -and (Test-Frozen)) {

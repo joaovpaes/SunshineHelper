@@ -8,13 +8,12 @@
 - Resultado do teste no PC da semana: o autor testou e usa até a `preview.20` (informado em 2026-12-04); log em `%LOCALAPPDATA%\SunshineHelper\logs\app.log`
 - Fase do ciclo: adaptação · Cota informada: 3% da semana e 17% da janela (2026-12-04, fim do A8)
 - Ideias sem triagem: 2 (`docs/progresso/ideias.log`)
-- Em andamento: A9 (PR #179, aberto; falta decidir o item abaixo, CI e "pode mesclar")
+- Em andamento: A9 (PR #179, aberto; falta "pode mesclar"); trava de comandos em `Bash` e `PowerShell` (decisão do autor)
 - Próxima tarefa: terminar o A9; depois A7 (ordem: A1 → A2 → A3 → A8 → A9 → A7 → A4 → A5 → A6 → A10)
 - Bloqueios: —
 - A resolver na adaptação: modelo de PR e `CONTRIBUTING.md` citam regras antigas (A5); `--diagnose` não existe no código (A5, bloco do `bug.yml`, e T9); PR #171 fica ignorado (o projeto será reestruturado)
 
 ## Aguardando o João (máx. 5 linhas: ID · o quê · tipo · bloqueia?)
-- A9 · a trava de comandos também na ferramenta PowerShell? (hoje só Bash, como no briefing) · DECISÃO · bloqueia: sim
 - A9 · ideias `I-A8-1/2` fora do formato que o `fechar_pr.py` lê (`I1`, `I2`) · DECISÃO · bloqueia: não
 - A9 · % da semana e da janela de 5 h (`/usage`) · DADO · bloqueia: não
 - A8 · apagar os ramos de teste dos PRs #176 e #177 · DECISÃO · bloqueia: não
