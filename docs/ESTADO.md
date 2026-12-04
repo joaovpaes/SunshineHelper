@@ -8,7 +8,7 @@
 - Resultado do teste no PC da semana: o autor testou e usa até a `preview.20` (informado em 2026-12-04); log em `%LOCALAPPDATA%\SunshineHelper\logs\app.log`
 - Fase do ciclo: adaptação · Cota informada: 3% da semana e 21% da janela (2026-12-04, fim do A9; registrada no diário)
 - Ideias sem triagem: 2 (`docs/progresso/ideias.log`)
-- Em andamento: A7 (PR em rascunho): skill `sunrise-ds` instalada (15 arquivos OK) e checagens L1 em `tools/ui/`; `rapido` vermelho até a decisão sobre 3 falhas do próprio design system (contraste `Info` e `Danger` sobre o tint em `SurfaceRaised`, tema escuro; opção marcada do segmentado sem contorno de foco)
+- Em andamento: A7 (PR #180 em rascunho): skill `sunrise-ds` instalada (15 arquivos OK) e checagens L1 em `tools/ui/`; `rapido` vermelho até a decisão sobre 3 falhas do próprio design system (contraste `Info` e `Danger` sobre o tint em `SurfaceRaised`, tema escuro; opção marcada do segmentado sem contorno de foco)
 - Próxima tarefa: concluir o A7 (briefing `docs/plano/briefings/PR_A7.md`); depois A4 → A5 → A6 → A10; resumo de abertura (A9.5) conferido no A7
 - Bloqueios: —
 - A resolver na adaptação: modelo de PR e `CONTRIBUTING.md` citam regras antigas (A5); `--diagnose` não existe no código (A5, bloco do `bug.yml`, e T9); PR #171 fica ignorado (o projeto será reestruturado)
