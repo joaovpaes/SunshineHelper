@@ -116,10 +116,13 @@ jobs:
           done
 
       - name: Test Domain and Application
+        # Both projects run even when the first fails, so the summary shows every failure.
         run: |
+          status=0
           for project in tests/SunshineHelper.Domain.Tests tests/SunshineHelper.Application.Tests; do
-            dotnet test "$project" --configuration Release --no-build --nologo -v q 2>&1 | tee -a ci.log
+            dotnet test "$project" --configuration Release --no-build --nologo -v q               --logger "console;verbosity=minimal" 2>&1 | tee -a ci.log || status=1
           done
+          exit $status
 
       - name: Error summary
         if: failure()
@@ -181,6 +184,7 @@ jobs:
       - name: Test
         run: >
           dotnet test --configuration Release --no-build --nologo -v q
+          --logger "console;verbosity=minimal"
           --logger "trx;LogFileName=test-results.trx"
           --collect:"XPlat Code Coverage"
           --results-directory TestResults
