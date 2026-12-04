@@ -1,6 +1,6 @@
 # 0017. Fechar jogos que rodam como administrador: modo elevado do auxiliar
 
-- Status: proposta
+- Status: aceita (2026-12-04, pelo autor)
 - Data: 2026-11-27 (revista no mesmo dia: sem programa novo, a pedido do autor)
 - Complementa: 0016 (seção 6, "Administrador: limite aceito e explicado")
 

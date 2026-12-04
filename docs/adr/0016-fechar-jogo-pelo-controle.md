@@ -1,6 +1,6 @@
 # 0016. Fechar o jogo pelo controle sem atingir outro programa
 
-- Status: proposta
+- Status: aceita (2026-12-04, pelo autor)
 - Data: 2026-11-27 (revista no mesmo dia, depois do primeiro teste no PC: jogo do launcher em foco)
 
 ## Contexto

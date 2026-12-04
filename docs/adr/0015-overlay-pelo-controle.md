@@ -1,6 +1,6 @@
 # 0015. Overlay pelo controle: leitura do controle, combo e janela (Fase 2)
 
-- Status: proposta
+- Status: aceita (2026-12-04, pelo autor)
 - Data: 2026-11-23 (revista em 2026-11-27 com as respostas do autor)
 
 ## Contexto

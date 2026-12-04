@@ -18,15 +18,55 @@ Formato e modelo: `0000-template.md`. Um ADR por arquivo; quando um deles for tr
 | 0011 | Falha de um módulo vira aviso e sessão anterior presa é restaurada (complementa o 0002) | aceita | 2026-11-23 |
 | 0012 | Permissão de escrita só no perfil global do RTSS; o app não é elevado | aceita | 2026-11-23 |
 | 0013 | Restaurar sozinho quando o Sunshine encerra no meio da sessão (PR 16) | aceita | 2026-11-23 |
-| 0014 | Registro dos aparelhos que conectaram (`devices.json`) | proposta | 2026-11-23 |
-| 0015 | Overlay pelo controle: leitura do controle (XInput), máquina de estados do combo e janela (Fase 2) | proposta | 2026-11-23 |
-| 0016 | Fechar o jogo pelo controle sem atingir outro programa (Select + Y, proteções, confirmação, pausa) | proposta | 2026-11-27 |
-| 0017 | Fechar jogos de administrador: modo elevado do auxiliar, chamado por tarefa agendada | proposta | 2026-11-27 |
-| 0018 | Trocar de perfil e ajustar no meio da sessão sem refazer a foto de antes (PR G do 0015) | proposta | 2026-11-28 |
-| 0019 | Pausar o jogo com o overlay aberto (também os de administrador) e combos que incomodam menos (LT e RT) | proposta | 2026-11-29 |
+| 0014 | Registro dos aparelhos que conectaram (`devices.json`) | aceita | 2026-11-23 |
+| 0015 | Overlay pelo controle: leitura do controle (XInput), máquina de estados do combo e janela (Fase 2) | aceita | 2026-11-23 |
+| 0016 | Fechar o jogo pelo controle sem atingir outro programa (Select + Y, proteções, confirmação, pausa) | aceita | 2026-11-27 |
+| 0017 | Fechar jogos de administrador: modo elevado do auxiliar, chamado por tarefa agendada | aceita | 2026-11-27 |
+| 0018 | Trocar de perfil e ajustar no meio da sessão sem refazer a foto de antes (PR G do 0015) | aceita | 2026-11-28 |
+| 0019 | Pausar o jogo com o overlay aberto (também os de administrador) e combos que incomodam menos (LT e RT) | aceita | 2026-11-29 |
 | 0020 | Combos por perfil (com o global como padrão) e gravação dos combos pelo overlay, com confirmação para não ficar trancado fora | aceita | 2026-11-29 |
 | 0021 | Tela Janelas do overlay: lista como o Alt+Tab, trazer à frente, fechar (quase todas) e finalizar (regras do fechar o jogo), com confirmação | aceita | 2026-11-29 |
 | 0022 | Nome do jogo nos avisos, contado por uma extensão do Playnite (o banco do Playnite fica trancado com ele aberto) | aceita | 2026-11-29 |
 | 0023 | Salvar no perfil pelo overlay: só o perfil em uso, só os itens mudados à mão, com confirmação | aceita | 2026-11-30 |
+| 0024 | RTSS como único limitador de FPS (exceção consciente ao código aberto) | aceita | 2026-12-01 |
+| 0025 | Escopo exclusivo Playnite | aceita | — |
+| 0026 | Monitor virtual como complemento opcional por provedor (Nenhum e Driver; sem hardware) | planejada | — |
+| 0027 | Instalação completa e smart wizard (dependências, apps do Sunshine, Playnite, modo resgate) | planejada | — |
+| 0028 | Instalador e atualização com Velopack | planejada | — |
+| 0029 | Overlay congela antes de aparecer; pausa obrigatória; alvo pela extensão | proposta | — |
+| 0030 | Congelar o Playnite com o overlay aberto | proposta | — |
+| 0031 | Leitura de controles HID / Windows.Gaming.Input | planejada | — |
+| 0032 | Memória do projeto em camadas, protocolo de sessão e relatório de progresso | aceita | — |
+| 0033 | Sunrise DS v2 (linguagem Xbox Series) como padrão visual | aceita | — |
+| 0034 | Transições sem Windows: cortina do app; Playnite e launchers configurados pelo app só durante a sessão, com reversão | planejada | — |
+| 0035 | Extensão do Playnite em C# (Playnite 11 remove PowerShell); canal de eventos com o app | planejada | — |
+| 0036 | Esteira automatizada: CI em dois níveis, auto-merge, Dependabot, release-please, hooks e scripts de bastão | aceita | — |
+| 0037 | Testes manuais medidos pelo app: autoverificação, simulador, marcar problema, teste da semana como issue | aceita | — |
+| 0038 | Pacote de diagnóstico v2: coleta de logs das dependências, linha do tempo e resumo, com dados sensíveis ocultos | planejada | — |
+| 0039 | Processo de código: receitas e exemplos de referência, teste antes do código, interruptor de recurso, PR pequeno, auto-revisão e métricas por PR | aceita | — |
+| 0040 | Regra de lançamento: degraus preview, candidata e estável; critérios, gravidade, volta atrás e correção urgente | aceita | — |
+| 0041 | Dependências só originais e estáveis; host = Sunshine oficial; clientes Moonlight oficiais (o do Xbox, da comunidade, é testado sem promessa de suporte: 0053); critério de "fork que virou a linha principal"; exceções RTSS, ViGEmBus e monitor virtual | aceita | — |
+| 0042 | Controle virtual: ViGEmBus Xbox 360 como padrão; DualShock 4 só depois do E14 (E34); driver pago excluído; escolha única para o PC | aceita | — |
+| 0043 | Performance como requisito: orçamento de custo, medição automática, teste de fumaça na CI e relatório | aceita | — |
+| 0044 | Persistência de dados e regras de log | aceita | — |
+| 0045 | Recuperação após desligamento e queda de energia, antes do login (R1 a R3) | aceita | — |
+| 0046 | Faixa de correção no meio do ciclo | aceita | — |
+| 0047 | Assinatura gratuita (SignPath Foundation) contra o SmartScreen; WDSI por versão estável | aceita | — |
+| 0048 | Testes automatizados de UI/UX sem tokens (L1 a L4; aprovação visual pelo autor) | aceita | — |
+| 0049 | Plugins e MCP no Claude: dotnet, dotnet-diag, dotnet-advanced e Microsoft Learn; conferência automática; regra de permanência | aceita | — |
+| 0050 | Vários monitores: monitor de transmissão por ID estável; perfis Exclusivo, Principal e Preservar, sempre escolhidos pelo usuário; topologia temporária no snapshot | proposta | — |
+| 0051 | Pré-requisitos e plataforma (P14): hardware do Sunshine; Windows 11 x64 atual, sem legado; nada a mais; pré-requisitos no README e nas notas | aceita | — |
+| 0052 | Limite declarado: o ajuste por jogo e por aparelho é do usuário; o app não configura jogos | aceita | 2026-12-03 |
+| 0053 | Aparelhos de referência (AP1 a AP6) e política de clientes (esclarece o 0041) | aceita | 2026-12-03 |
+| 0054 | Aviso de sessão: o Claude diz quando abrir sessão nova, compactar ou continuar, por eventos | aceita | 2026-12-03 |
+| 0055 | Ciclo guiado pela cota (construção, fechamento, teste), janela de 5 horas e limite de falhas flexível | aceita | 2026-12-03 |
+| 0056 | Registro e triagem de ideias (`ideias.log`, issue "Ideia", triagem na abertura do ciclo) | aceita | 2026-12-03 |
+| 0057 | Cobertura de teste: launchers testados (Steam, app Xbox) e previstos por modelo; anticheat e multiplayer online adiados | aceita | 2026-12-03 |
+| 0058 | Monitor virtual por driver existente no método do Vibepollo; exceção ao 0041 só para este item, com condições C1 a C8; sem adaptador HDMI | aceita (direção; o driver sai do S9) | 2026-12-04 |
+| 0059 | Cartão de pedido: um por mensagem, no fim, quatro tipos com resposta fixa; palavras exatas para mesclar, publicar e apagar; "Aguardando o João" | aceita | 2026-12-04 |
+| 0060 | Identidade visual: ícone do app (desenho óptico por tamanho e 4 estados de bandeja) e cartões da cortina (4 fontes de capa, sem baixar imagens; cartão do aparelho no perfil) | proposta (o autor revisa) | — |
+
+Os ADRs 0024 a 0060 vêm do plano da adaptação; os arquivos são escritos no PR A6. Data "—": ainda sem data
+de decisão registrada.
 
 Estado geral do projeto: `docs/ESTADO.md`.
