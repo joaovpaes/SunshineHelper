@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     Writes a short list of CI errors to the job summary (ADR 0036, PR A8).
 
