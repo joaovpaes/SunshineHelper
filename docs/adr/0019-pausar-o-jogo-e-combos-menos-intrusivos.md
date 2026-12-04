@@ -1,6 +1,6 @@
 # 0019. Pausar o jogo com o overlay aberto e combos que incomodam menos
 
-- Status: proposta
+- Status: aceita (2026-12-04, pelo autor)
 - Data: 2026-11-29
 - Complementa: 0015 (risco R8), 0016 (quem é "o jogo" e as proteções) e 0017 (modo elevado do auxiliar)
 

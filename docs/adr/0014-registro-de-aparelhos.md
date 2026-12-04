@@ -1,6 +1,6 @@
 # 0014. Registro dos aparelhos que conectaram
 
-- Status: proposta (a aceitar depois do teste no PC do autor)
+- Status: aceita (2026-12-04, pelo autor)
 - Data: 2026-11-23
 
 ## Contexto

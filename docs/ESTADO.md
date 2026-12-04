@@ -1,5 +1,5 @@
 # Estado do projeto
-Última atualização: 2026-12-04 · `main` após o PR #173
+Última atualização: 2026-12-04 · `main` após o PR #173 · A3 no PR #174
 
 ## Agora
 - Marco: 0.1.0 · Estável (overlay controla a transmissão sem falhas)
@@ -8,15 +8,16 @@
 - Resultado do teste no PC da semana: o autor testou e usa até a `preview.20` (informado em 2026-12-04); log em `%LOCALAPPDATA%\SunshineHelper\logs\app.log`
 - Fase do ciclo: adaptação · Cota informada: 1% da semana e 7% da janela (2026-12-04, fim do A2)
 - Ideias sem triagem: 0 (`docs/progresso/ideias.log`)
-- Em andamento: —
-- Próxima tarefa: A3, briefing `docs/plano/briefings/PR_A3.md` (ordem: A1 → A2 → A3 → A8 → A9 → A7 → A4 → A5 → A6 → A10)
+- Em andamento: A3 (PR #174, aguarda "pode mesclar")
+- Próxima tarefa: A8, briefing `docs/plano/briefings/PR_A8.md` (ordem: A1 → A2 → A3 → A8 → A9 → A7 → A4 → A5 → A6 → A10)
 - Bloqueios: —
-- A resolver na adaptação: ADRs 0014 a 0019 passam a "aceita" (autor, 2026-12-04); modelo de PR e `CONTRIBUTING.md` citam regras antigas (A5); `--diagnose` não existe no código (A5, bloco do `bug.yml`, e T9); PR #171 fica ignorado (o projeto será reestruturado)
+- A resolver na adaptação: modelo de PR e `CONTRIBUTING.md` citam regras antigas (A5); `--diagnose` não existe no código (A5, bloco do `bug.yml`, e T9); PR #171 fica ignorado (o projeto será reestruturado)
 
 ## Aguardando o João (máx. 5 linhas: ID · o quê · tipo · bloqueia?)
-- —
+- A3 · "pode mesclar" o PR #174 · AÇÃO · sim (o A8 espera)
 
 ## Últimos PRs
+- #174 — `ROADMAP.md`, `MAPA-DO-CODIGO.md` e índice de ADRs até 0060 (A3; aberto)
 - #173 — `ESTADO.md` enxuto, diários e relatório de progresso (A2)
 - #172 — novo `CLAUDE.md`, `docs/regras/` e skills do projeto (A1)
 - #170 — notas da `v0.1.0-preview.20`

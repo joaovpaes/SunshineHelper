@@ -1,6 +1,6 @@
 # 0018. Trocar de perfil e ajustar no meio da sessão sem perder a volta
 
-- Status: proposta
+- Status: aceita (2026-12-04, pelo autor)
 - Data: 2026-11-28
 - Complementa: 0002 (snapshot e orquestrador), 0010 (HDR antes da resolução), 0011 (falha parcial) e 0015 (PR G)
 
