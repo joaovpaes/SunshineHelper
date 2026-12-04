@@ -9,3 +9,4 @@
 2026-12-04 | adaptação | A8 | aberto | #175 | — | checks verdes e evidências colhidas; aguarda ruleset e mesclagem | | |
 2026-12-04 | adaptação | A8 | mesclado | #175 | semana 3%, janela 17% | mesclagem aprovada pelo autor; auto-merge sem ação adicional (A8.5) | | |
 2026-12-04 | C1 | A9 | em andamento | #179 | - | PR aberto; hooks e scripts testados no PC; 2 decisões pendentes | 635 | 0 | nao
+2026-12-04 | C1 | A9 | feito | #179 | - | mesclagem aprovada pelo autor; trava de comandos em Bash e PowerShell; cota a informar | 653 | 0 | nao
