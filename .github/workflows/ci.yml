@@ -3,6 +3,8 @@ name: CI
 on:
   pull_request:
     branches: [main]
+    # ready_for_review: a draft skips the windows job. labeled: the testar-pr package.
+    types: [opened, synchronize, reopened, ready_for_review, labeled]
   push:
     branches: [main]
 
@@ -14,11 +16,139 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build-and-test:
-    name: Build and test (windows-latest)
-    runs-on: windows-latest
+  # Always runs. The filter lives here and not in "on.paths": a required check that never
+  # starts would block the pull request (ADR 0036).
+  mudancas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
     permissions:
       contents: read
+      pull-requests: read
+    outputs:
+      code: ${{ steps.filter.outputs.code }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v5.1.0
+
+      - name: Did the code change?
+        id: filter
+        uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        with:
+          filters: |
+            code:
+              - 'src/**'
+              - 'tests/**'
+              - '*.props'
+              - '*.sln'
+              - '.github/workflows/ci.yml'
+
+  # Always runs: what can be checked on Linux, in a few minutes.
+  rapido:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    defaults:
+      run:
+        shell: bash
+    env:
+      PORTABLE_PROJECTS: >-
+        src/SunshineHelper.Domain
+        src/SunshineHelper.Protocol
+        src/SunshineHelper.Application
+        tests/SunshineHelper.Domain.Tests
+        tests/SunshineHelper.Application.Tests
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v5.1.0
+        with:
+          fetch-depth: 0
+
+      - name: Warn about a large pull request (PC4)
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          lines=$(git diff --numstat "origin/$BASE_REF...HEAD" -- . ':(exclude)tests/' |
+            awk '$1 != "-" { total += $1 + $2 } END { print total + 0 }')
+          echo "Lines changed outside tests/: $lines"
+          if [ "$lines" -gt 400 ]; then
+            echo "::warning::PR grande: $lines linhas alteradas fora de tests/ (alvo: até 400). Considere dividir."
+            {
+              echo "## ⚠️ PR grande"
+              echo
+              echo "$lines linhas alteradas fora de \`tests/\` (alvo: até 400). Considere dividir."
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - name: Cache NuGet packages
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('Directory.Packages.props', 'global.json', '**/*.csproj') }}
+          restore-keys: nuget-${{ runner.os }}-
+
+      - name: Restore (projects that build on Linux)
+        run: |
+          for project in $PORTABLE_PROJECTS; do
+            dotnet restore "$project" -v q 2>&1 | tee -a ci.log
+          done
+
+      - name: Check formatting (whitespace in every file)
+        run: dotnet format whitespace . --folder --verify-no-changes 2>&1 | tee -a ci.log
+
+      - name: Check formatting (style and analyzers, projects that build on Linux)
+        run: |
+          for project in $PORTABLE_PROJECTS; do
+            dotnet format "$project" --verify-no-changes --no-restore 2>&1 | tee -a ci.log
+          done
+
+      - name: Build Domain, Application and Protocol (warnings are errors)
+        run: |
+          for project in tests/SunshineHelper.Domain.Tests tests/SunshineHelper.Application.Tests; do
+            dotnet build "$project" --configuration Release --no-restore -v q -clp:ErrorsOnly \
+              "-bl:binlogs/$(basename "$project").binlog" 2>&1 | tee -a ci.log
+          done
+
+      - name: Test Domain and Application
+        run: |
+          for project in tests/SunshineHelper.Domain.Tests tests/SunshineHelper.Application.Tests; do
+            dotnet test "$project" --configuration Release --no-build --nologo -v q 2>&1 | tee -a ci.log
+          done
+
+      - name: Error summary
+        if: failure()
+        shell: pwsh
+        run: ./scripts/ci-resumo-erros.ps1 -LogPath ci.log
+
+      - name: Upload the binary logs
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: binlogs-rapido
+          path: binlogs/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  # Everything that needs Windows. Skipped (which counts as passed) when no code changed
+  # or the pull request is a draft. If "mudancas" itself fails, this job runs.
+  windows:
+    needs: mudancas
+    if: >-
+      ${{ !cancelled() && needs.mudancas.outputs.code != 'false' &&
+      github.event.pull_request.draft != true }}
+    runs-on: windows-2025
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    defaults:
+      run:
+        shell: bash
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v5.1.0
@@ -28,23 +158,37 @@ jobs:
         with:
           global-json-file: global.json
 
+      - name: Cache NuGet packages
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('Directory.Packages.props', 'global.json', '**/*.csproj') }}
+          restore-keys: nuget-${{ runner.os }}-
+
       - name: Restore
-        run: dotnet restore
+        run: dotnet restore -v q 2>&1 | tee -a ci.log
 
       - name: Build (Release, treat warnings as errors)
-        run: dotnet build --configuration Release --no-restore
+        # Directory.Build.props sets TreatWarningsAsErrors + EnforceCodeStyleInBuild + AnalysisLevel,
+        # so analyzer and style violations already fail this step.
+        run: >
+          dotnet build --configuration Release --no-restore -v q -clp:ErrorsOnly
+          -bl:binlogs/build.binlog 2>&1 | tee -a ci.log
+
+      - name: Check formatting (dotnet format --verify-no-changes)
+        run: dotnet format --verify-no-changes --no-restore 2>&1 | tee -a ci.log
 
       - name: Test
         run: >
-          dotnet test --configuration Release --no-build
+          dotnet test --configuration Release --no-build --nologo -v q
           --logger "trx;LogFileName=test-results.trx"
           --collect:"XPlat Code Coverage"
           --results-directory TestResults
           -- DataCollectionRunSettings.DataCollectors.DataCollector.Configuration.Format=cobertura
+          2>&1 | tee -a ci.log
 
       - name: Check coverage (Phase 1 gate, item 5)
-        shell: pwsh
-        run: ./scripts/check-coverage.ps1 -ResultsDirectory TestResults -Minimum 80
+        run: pwsh -NoProfile -File ./scripts/check-coverage.ps1 -ResultsDirectory TestResults -Minimum 80 2>&1 | tee -a ci.log
 
       - name: Publish SunshineHelper.Trigger with NativeAOT
         # SunshineHelper.Trigger is meant to publish as a native binary
@@ -61,6 +205,7 @@ jobs:
           dotnet publish src/SunshineHelper.Trigger/SunshineHelper.Trigger.csproj
           --configuration Release
           --runtime win-x64
+          -v q -bl:binlogs/trigger.binlog 2>&1 | tee -a ci.log
 
       - name: The published auxiliary ignores variables that load DLLs (ADR 0017)
         # The elevated-close mode runs elevated with the user's environment, which any program of the
@@ -98,30 +243,49 @@ jobs:
           path: TestResults/
           retention-days: 14
 
-  format-and-analyzers:
-    name: Format and analyzers
-    runs-on: windows-latest
-    permissions:
-      contents: read
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v5.1.0
+      # L3: a risky pull request labeled "testar-pr" gets a package to try on the PC. Not a release.
+      - name: Make the pull request package
+        if: contains(github.event.pull_request.labels.*.name, 'testar-pr')
+        shell: pwsh
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          RUN_NUMBER: ${{ github.run_number }}
+        run: |
+          $version = "0.0.0-pr.$env:PR_NUMBER.$env:RUN_NUMBER"
+          $stage = "dist/SunshineHelper-pr$env:PR_NUMBER-win-x64"
+          dotnet publish src/SunshineHelper.App/SunshineHelper.App.csproj --configuration Release --runtime win-x64 --self-contained true --output publish/app -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=none -p:DebugSymbols=false "-p:Version=$version" -v q
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          dotnet publish src/SunshineHelper.Trigger/SunshineHelper.Trigger.csproj --configuration Release --runtime win-x64 --output publish/trigger "-p:Version=$version" -v q
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          New-Item -ItemType Directory -Path $stage -Force | Out-Null
+          Copy-Item 'publish/app/SunshineHelper.exe' $stage
+          Copy-Item 'publish/trigger/SunshineHelper.Trigger.exe' $stage
+          Copy-Item 'docs/preview-como-usar.md' (Join-Path $stage 'LEIA-ME.md')
+          Copy-Item 'LICENSE' $stage
+          Copy-Item 'playnite-extension' (Join-Path $stage 'playnite-extension') -Recurse
 
-      - name: Set up .NET
-        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+      - name: Upload the pull request package
+        if: contains(github.event.pull_request.labels.*.name, 'testar-pr')
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          global-json-file: global.json
+          name: pr-package-${{ github.event.pull_request.number }}
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7
 
-      - name: Restore
-        run: dotnet restore
+      - name: Error summary
+        if: failure()
+        shell: pwsh
+        run: ./scripts/ci-resumo-erros.ps1 -LogPath ci.log
 
-      - name: Check formatting (dotnet format --verify-no-changes)
-        run: dotnet format --verify-no-changes --no-restore
-
-      - name: Build with analyzers as errors
-        run: dotnet build --configuration Release --no-restore
-        # Directory.Build.props sets TreatWarningsAsErrors + EnforceCodeStyleInBuild + AnalysisLevel,
-        # so analyzer and style violations already fail this step.
+      - name: Upload the binary logs
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: binlogs-windows
+          path: binlogs/
+          if-no-files-found: ignore
+          retention-days: 7
 
   vulnerable-packages:
     name: Vulnerable packages
