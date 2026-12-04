@@ -1,0 +1,56 @@
+/* Sunrise DS · tokens.css · v2.3.0 (linguagem Xbox Series) · gerado de tokens.json (não editar à mão) */
+:root, [data-theme="dark"] {
+  color-scheme: dark;
+  --color-bg: #0F0F10;          --color-surface: #1B1B1D;     --color-surface-raised: #26262A;
+  --color-surface-overlay: rgba(22, 22, 24, .94);             --color-line: #2E2E33;
+  --color-line-strong: #45454C; --color-text: #FFFFFF;        --color-text-dim: #B4B4BA;
+  --color-text-mute: #97979F;  --color-control-stroke: #74747C;
+  --color-accent: #107C10;      --color-accent-hover: #0E6B0E; --color-on-accent: #FFFFFF;
+  --color-accent-text: #6CCB5F; --color-accent-tint: rgba(16, 124, 16, .24); --color-focus: #FFFFFF;
+  --color-info: #4FA8F0;        --color-info-tint: rgba(79, 168, 240, .16);
+  --color-ok: #6CCB5F;          --color-ok-tint: rgba(108, 203, 95, .16);
+  --color-warn: #FFD600;        --color-warn-tint: rgba(255, 214, 0, .14); --color-on-warn: #1A1206;
+  --color-danger: #FF6B6B;      --color-danger-tint: rgba(255, 107, 107, .16);
+  --color-frozen: #8FD3FF;      --color-frozen-tint: rgba(143, 211, 255, .14);
+  --shadow-1: 0 1px 2px rgba(0,0,0,.45);
+  --shadow-2: 0 6px 20px rgba(0,0,0,.45);
+  --shadow-3: 0 18px 56px rgba(0,0,0,.60);
+}
+[data-theme="light"] {
+  color-scheme: light;
+  --color-bg: #F2F2F2;          --color-surface: #FFFFFF;     --color-surface-raised: #E9E9EB;
+  --color-surface-overlay: rgba(250, 250, 250, .95);          --color-line: #D6D6D9;
+  --color-line-strong: #BDBDC2; --color-text: #111111;        --color-text-dim: #4D4D4D;
+  --color-text-mute: #616161;  --color-control-stroke: #85858B;
+  --color-accent: #107C10;      --color-accent-hover: #0E6B0E; --color-on-accent: #FFFFFF;
+  --color-accent-text: #0E6B0E; --color-accent-tint: #E3F1E3;  --color-focus: #000000;
+  --color-info: #0B5FA8;        --color-info-tint: #E1EEFA;
+  --color-ok: #0E6B0E;          --color-ok-tint: #E3F1E3;
+  --color-warn: #7A5E00;        --color-warn-tint: #FFF6CC;  --color-on-warn: #FFFFFF;
+  --color-danger: #C50F1F;      --color-danger-tint: #FDE3E5;
+  --color-frozen: #0E6AA0;      --color-frozen-tint: #E3F4FD;
+  --shadow-1: 0 1px 2px rgba(0,0,0,.06);
+  --shadow-2: 0 6px 20px rgba(0,0,0,.08);
+  --shadow-3: 0 18px 56px rgba(0,0,0,.16);
+}
+:root {
+  /* Interface do Xbox Series: Bahnschrift nos títulos, Segoe UI no texto (ambas vêm com o Windows 10/11) */
+  --font-display: "Bahnschrift", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  --font-text: "Segoe UI", "Segoe UI Variable Text", system-ui, sans-serif;
+  --font-mono: "Cascadia Mono", "Cascadia Code", Consolas, monospace;
+  --text-caption: 12px/16px var(--font-text);   --text-body: 14px/22px var(--font-text);
+  --text-subtitle: 600 16px/22px var(--font-text); --text-title: 600 22px/28px var(--font-display);
+  --text-heading: 600 32px/40px var(--font-display); --text-display: 600 44px/52px var(--font-display);
+  --tv-body: 18px/26px var(--font-text);       --tv-item: 600 20px/28px var(--font-text);
+  --tv-title: 600 30px/38px var(--font-display);
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 20px;
+  --space-6: 24px; --space-8: 32px; --space-10: 40px; --space-12: 48px; --space-16: 64px;
+  /* Cantos discretos como no dashboard do Xbox; pill só para glifos, toggles e pontos */
+  --radius-xs: 2px; --radius-sm: 4px; --radius-md: 4px; --radius-lg: 6px; --radius-xl: 8px; --radius-pill: 999px;
+  --motion-fast: 120ms; --motion-base: 200ms; --motion-slow: 320ms; --ease: cubic-bezier(.2,0,0,1);
+  /* Foco no estilo Xbox: contorno sólido (branco no escuro, preto no claro) e leve aumento */
+  --focus-width: 3px; --focus-ring: 0 0 0 var(--focus-width) var(--color-focus); --focus-scale: 1.03;
+  /* Botões do controle (letras coloridas sobre botão escuro, como no controle Series) */
+  --pad-face: #1E1E20; --pad-a: #6CCB5F; --pad-b: #FF5E5E; --pad-x: #4FA8F0; --pad-y: #FFD600;
+}
+@media (prefers-reduced-motion: reduce) { :root { --motion-fast: 0ms; --motion-base: 0ms; --motion-slow: 0ms; --focus-scale: 1; } }

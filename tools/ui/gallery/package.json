@@ -1,0 +1,14 @@
+{
+  "name": "sunrise-ds-gallery",
+  "private": true,
+  "description": "L1 checks of the Sunrise DS gallery (UX1, ADR 0048). Development tool only; nothing here ships.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "test": "node gallery.mjs"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "playwright": "1.65.2"
+  }
+}

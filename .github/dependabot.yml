@@ -15,6 +15,14 @@ updates:
     groups:
       minor-and-patch:
         update-types: ["minor", "patch"]
+  # Development tools of the UI checks (tools/ui/gallery); nothing here ships.
+  - package-ecosystem: "npm"
+    directory: "/tools/ui/gallery"
+    schedule:
+      interval: "weekly"
+    groups:
+      minor-and-patch:
+        update-types: ["minor", "patch"]
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
