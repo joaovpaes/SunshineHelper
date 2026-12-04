@@ -1,0 +1,3 @@
+# data | ciclo | ID | status | PR | cota | obs | linhas | falhas CI | reversão
+2026-12-04 | adaptação | A1-A10 | em andamento | — | — | adaptação à nova visão (PRs A1 a A10); src/ e tests/ congelados | | |
+2026-12-04 | adaptação | A1 | mesclado | #172 | semana 1%, janela 5% | novo CLAUDE.md, docs/regras e skills | | |
