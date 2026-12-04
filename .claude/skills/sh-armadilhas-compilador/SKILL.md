@@ -1,0 +1,47 @@
+---
+name: sh-armadilhas-compilador
+description: Armadilhas conhecidas do compilador e do CI do SunshineHelper (C# 14, .NET 10, WPF, avisos como erros) e dependências travadas. Use antes do push de um PR que muda código, quando o compilador, o dotnet format ou a CI der erro, e antes de atualizar CsWin32 ou xunit.v3.
+---
+
+# Armadilhas do compilador e do CI
+
+Em sessão local (PC com SDK .NET 10) dá para compilar antes do push; em sessão na nuvem, não. Nos dois casos, quem
+confirma é o CI.
+
+## Armadilhas conhecidas
+
+O ambiente do Claude não compila, então cada erro aqui custa um ciclo de CI. Antes de dar push, reler o código novo contra esta lista. Avisos são erros (`TreatWarningsAsErrors`).
+
+- **Ordem dos `using`** (`dotnet format`): `System.*` primeiro, depois `SunshineHelper.*`. Nos testes: `Shouldly`, `SunshineHelper.*`, `Xunit`.
+- **CA1305:** texto com número ou data usa `string.Create(CultureInfo.InvariantCulture, $"...")`. Sem interpolação aninhada: calcular antes em variáveis locais (`clientText`, `elapsedText`).
+- **CA1861:** array constante em argumento (`new[] { "a", "b" }`) vira campo `static readonly`.
+- **CA1826 e CA1859:** usar o indexador ou propriedade em vez de LINQ em lista/array, e o tipo concreto em campo ou variável privada quando der.
+- **IDE1006:** campo privado `static readonly` também leva prefixo `_` (`_fakeSecret1`).
+- **CA1716:** nome de membro de interface pública não pode ser palavra reservada de outra língua .NET (`Resume`, `Next`, `Stop`...): usar `Unfreeze`, `MoveNext` etc.
+- **CA1001 também nos testes:** classe de teste que guarda um campo descartável (`SemaphoreSlim`, serviço `IDisposable`) precisa ser `IDisposable` e descartá-lo.
+- **xUnit1051:** nos testes, passar `TestContext.Current.CancellationToken` a quem aceita token.
+- **`T?` em tipo valor:** `int?` e `T?` com struct são `Nullable<T>`, não anotação. Conferir `.Value` e `is { } x`. Evitar `new(...)` de tipo-alvo quando o tipo for ambíguo.
+- **WPF e WinForms:** nomes ambíguos (`ComboBox`, `MessageBox`) pedem o nome completo (`System.Windows.Controls.ComboBox`). Os usings implícitos do projeto WPF não incluem `System.IO`.
+- **Cobertura:** o CI exige 80% em Domain e Application (`scripts/check-coverage.ps1`). Código novo nessas camadas sem teste derruba o CI.
+- **gitleaks lê todos os commits do PR**, não só o último. Texto falso de teste que pareça segredo (`rikey=ABC...`) precisa ser plano e de pouca variedade (`qqqqqqqqqqqqqqqq`). Se um valor ruim já entrou num commit, recriar o branch a partir de um commit limpo e abrir outro PR. Nunca force-push nem arquivo de ignorar.
+- **Actions e permissões:** ação nova fixada por SHA e `permissions:` mínimo por job.
+- **CI só roda em PR com base `main`:** não empilhar PRs. Depois de outro merge, atualizar o branch (`update-branch`) antes de mesclar.
+
+## Dependências travadas (de propósito)
+
+A trava está em `.github/dependabot.yml` e em `Directory.Packages.props`.
+
+| Pacote | Fica em | Por quê |
+|---|---|---|
+| `Microsoft.Windows.CsWin32` | 0.3.106 | A 0.3.371 muda as assinaturas geradas (handles `void*`, parâmetros `Span`) e quebra a compilação em cerca de 10 pontos |
+| `xunit.v3` | 3.x (hoje 3.2.2) | A 4.x só roda pelo executor Microsoft.Testing.Platform do SDK do .NET 10 |
+
+As ações `github/codeql-action/*` andam juntas num grupo: `init`, `autobuild` e `analyze` precisam da mesma versão.
+
+## Como migrar (só quando o usuário pedir; um PR próprio para cada pacote)
+
+- **CsWin32:** subir a versão em `Directory.Packages.props`, corrigir à mão cada chamada que mudou de assinatura,
+  tirar a entrada em `ignore` do `.github/dependabot.yml` e o comentário da trava no mesmo PR.
+- **xunit.v3 4.x:** primeiro refazer os passos de teste e de cobertura do CI para o Microsoft.Testing.Platform; depois
+  subir a versão e tirar a trava.
+- Falhou 2 vezes: parar (seção "Diagnóstico antes de correção" do `CLAUDE.md`).

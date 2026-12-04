@@ -1,74 +1,218 @@
 # CLAUDE.md — SunshineHelper
 
-Instruções para o Claude Code neste repositório. Resumo das regras completas guardadas no Projeto "Automação Sunshine" (`regras-git-github.md` e `padrao-modelo-esforco.md`).
+Instruções para o Claude neste repositório (camada 0: lida em **toda** sessão; o detalhe de cada tema fica em
+`docs/regras/`, ver "Mapa de regras"). Regras completas no Projeto do Claude ("regras-git-github.md",
+"padrao-modelo-esforco.md"). O Documento de Planejamento (PDF) é referência: não ler inteiro nas sessões.
 
 ## O projeto
+App WPF (C# 14, .NET 10 LTS) de bandeja para Windows que complementa Sunshine e Moonlight: aplica perfil por aparelho
+(resolução, HDR, FPS pelo RTSS), devolve o PC ao estado anterior e oferece um overlay pelo controle. Objetivo: experiência
+de console em nuvem pessoal, cobrindo as deficiências da transmissão com complementos de código aberto.
+**Não configura os jogos:** o ajuste por jogo e por aparelho é do usuário (ADR 0052).
+Camadas: Domain ← Application ← Infrastructure/App; Trigger (NativeAOT) e Protocol compartilhado.
 
-App WPF (C# 14, .NET 10 LTS) para Windows que detecta o início de uma transmissão Sunshine, identifica o cliente, aplica perfil (resolução, HDR, limite de FPS via RTSS; a taxa de atualização não muda) e restaura o estado anterior. Overlay por controle. Não modifica Sunshine nem Moonlight. Deve servir à comunidade: nada do PC do autor fica fixo no código.
+## Pilares (valem para toda tarefa; contrariar só com ADR)
+- P1 A experiência de transmissão vem primeiro: overlay sem falhas antes de qualquer frente nova.
+- P2 O PC sempre volta ao estado anterior: toda mudança passa pelo snapshot (Capture/Apply/Revert), inclusive congelar e silenciar; mudanças de tela são temporárias (o Windows volta sozinho no reinício); recuperação até antes do login (ADR 0045).
+- P3 Nunca segurar a transmissão: o Trigger sempre sai 0 e respeita o orçamento (alvo 10 s, teto 55 s).
+- P4 Privilégio mínimo: app sem administrador; operações elevadas fixas, estreitas e desconfiadas; no máximo um UAC por ação.
+- P5 Orquestrador, não substituto: não mexe nas dependências (nem código nem binários de Sunshine, Moonlight, Playnite, RTSS, drivers); só configura pelos meios oficiais, com backup e desfazer; os recursos próprios orquestram a transmissão.
+- P6 Bundleware de código aberto: GPL só como processo separado; exceções em ADR (RTSS, ADR 0024).
+- P7 Escopo focado: Playnite é o único launcher; RTSS o único limitador; monitor virtual opcional; o ajuste interno de cada jogo é do usuário (ADR 0052).
+- P8 Autoconfigurável: detectar nunca altera; aplicar mostra antes/depois, é idempotente e tem Desfazer.
+- P9 Serve à comunidade: nada do PC do autor fixo no código; textos em pt-BR e en.
+- P10 Qualidade comprovada: regra nova com teste; CI verde; comportamento do Windows comprovado no PC; decisões em ADR.
+- P11 Segurança e privacidade: segredos nunca entram; logs ocultam rikey, uniqueid, IPs, MACs e usuário do Windows.
+- P12 Interface consistente: toda UI segue a skill `sunrise-ds` (linguagem Xbox Series); nada de valor visual solto.
+- P13 Custo invisível: performance é requisito. Respeitar o orçamento do ADR 0043; recurso que estoura não entra.
+- P14 Pré-requisitos claros: hardware = o que o Sunshine exige; sistema = Windows 11 x64 na versão e build mais
+  recentes (o ambiente de desenvolvimento e teste). Sem suporte a legado. O app não acrescenta nada; requisito a mais
+  só em recurso opcional e desligado. README e notas de toda versão trazem os pré-requisitos (ADR 0051).
 
-Arquitetura em camadas: Domain ← Application ← Infrastructure/UI. Módulos com Capture/Apply/Revert, snapshot atômico, orquestrador, `settings.json` com `schemaVersion`. Decisões em `docs/adr/`.
+## Memória do projeto (ler nesta ordem e parar quando bastar)
+0. Este arquivo (automático).
+1. `docs/ESTADO.md` — marco, ciclo, próxima tarefa, bloqueios, resultado do teste no PC. Sempre.
+2. Índices — `docs/plano/ROADMAP.md` (IDs M/Q/E e status), `docs/adr/README.md` (índice das decisões, já existe),
+   `docs/MAPA-DO-CODIGO.md`.
+3. Sob demanda — regras do tema (`docs/regras/`), ADR completo, `docs/testes/<id>.md`, `.claude/skills/`, só os arquivos
+   de código da área no MAPA.
+4. Na adaptação (A1 a A10): o briefing do PR, `docs/plano/briefings/PR_<ID>.md` (pasta local, fora do git; nunca
+   versionar). Leia só ele; seções citadas ficam em `docs/plano/briefings/secoes/`.
+Precisou de algo fora de 0–2 mais de uma vez? Propor um resumo para a camada 2.
+
+## Mapa de regras (abra o arquivo ANTES de mexer no tema; não copie as regras para cá)
+| Se a tarefa envolve… | Leia antes |
+|---|---|
+| Cota, ciclo, janela de 5 h, fechamento do ciclo, sessões curtas, Projetos (beta) | `docs/regras/ciclo-e-cota.md` |
+| Performance, persistência de dados, logs | `docs/regras/desempenho-e-dados.md` |
+| Dependências, pré-requisitos, Windows suportado, plugins e MCP | `docs/regras/dependencias-e-plataforma.md` |
+| "Não configura jogos", aparelhos, jogos, controles e launchers de teste, vários monitores | `docs/regras/escopo-e-aparelhos.md` |
+| Escrever código | skill `sh-padroes-codigo` |
+| Telas, textos e avisos de UI | skill `sunrise-ds` |
+| Publicar versão ou escrever notas | skill `sh-notas-release` |
+| Erro de compilador ou de CI | skill `sh-armadilhas-compilador` |
+
+**Crescimento:** regra nova de tema específico vai para o arquivo do tema (ou para um arquivo novo em `docs/regras/` com
+uma linha nesta tabela), **nunca direto aqui**. Este arquivo tem **teto de 220 linhas** (hoje cerca de 200); ao chegar perto, avise o usuário.
+
+## Cota (resumo; detalhe em `docs/regras/ciclo-e-cota.md`)
+- Ciclo semanal (a cota reinicia toda sexta às 17h; ADR 0055): **construção** → **fechamento** (últimos ~15%: notas, issue
+  de teste e **preview publicada antes de a cota acabar**) → **teste** (o usuário usa no dia a dia).
+- Você **não vê** a cota (`/usage` é do usuário): no fim de cada PR peça "digite /usage e me diga a % da semana e da
+  janela de 5 h" e grave com `fechar_pr.py --cota`. Com ~85% da semana (ou "fechar o ciclo"): sem PR novo; faça o
+  fechamento.
+- Uma sessão nova por PR e uma a cada sexta; uma sessão local por vez; **não usar** Projetos (beta), threads nem agentes
+  em nuvem.
+
+## Scripts por PR (quando cada um passa a existir)
+Antes do PR indicado o script **não existe**: não o rode e faça à mão o que ele faria (as regras que o citam valem só
+depois disso).
+| Script | Existe a partir de | Antes disso |
+|---|---|---|
+| `tools/relatorio_progresso.py` | A2 | — |
+| `tools/gerar_indices.py` | A4 | atualize o índice de testes à mão |
+| `tools/fechar_pr.py`, `tools/conferir_ambiente.py`, `tools/verificar_rapido.ps1` (e os hooks) | A9 | ESTADO.md, diário e ROADMAP à mão; sem hook |
+| `tools/checar_publicacao.py`, `tools/ler_teste_semana.py` | A10 | lista de publicação e leitura da issue à mão |
+| `tools/simular_sessao.ps1` | C2 (código) | — |
+| `tools/testar_ui.ps1`, `tools/aceitar_visual.ps1` | 0.2 (E37) | — |
+
+## Protocolo de sessão
+- Início: aviso de modelo/esforço e aviso de sessão → ler ESTADO → localizar o ID no ROADMAP → consultar o índice de ADRs (`docs/adr/README.md`) e o MAPA → plano curto.
+- Fim (passagem de bastão, no corpo do PR): feito · decisões · pendente · próximo passo · arquivos tocados · roteiro.
+  Atualizar a seção Agora do ESTADO.md (máx. ~3 KB; excedente para docs/historico/). **Fechar com o aviso de sessão.**
+- Status e progresso por script, sem ler os arquivos: `python tools/fechar_pr.py ID STATUS --pr N --cota X% --obs "..."`
+  (atualiza o ROADMAP e acrescenta a linha do diário); travamento, CI falhando 2x ou teste do PC falhando:
+  `python tools/fechar_pr.py problema ID aberto N "resumo" --evidencia "..."`; ideias: `fechar_pr.py ideia|ideias|ideia-status` (seção "Ideias"). Índices: `python tools/gerar_indices.py`.
+  Relatório: fluxo semanal do GitHub ou `python tools/relatorio_progresso.py`.
+- Uma sessão por PR (nova a cada PR e a cada sexta); limpar o contexto ao trocar de assunto; plano antes de mudar mais de 2
+  ou 3 arquivos.
+- **Conferir antes de configurar:** antes de criar ou ajustar qualquer coisa (configuração do GitHub, rótulos,
+  modelos de issue, rulesets, hooks, `.claude/settings.json`, arquivos do `ARQUIVOS.md`, ambiente do PC), leia o estado
+  atual com comandos só de leitura e mexa **só no que falta ou está diferente**. O que já estava certo vira uma linha
+  "já estava pronto" no PR; nunca recriar nem duplicar. Os passos de configuração precisam ser idempotentes.
+
+## Correções no meio do ciclo (ADR 0046)
+- **Bloqueante:**
+  1. guarde o PR atual como rascunho;
+  2. abra uma correção pequena a partir da `main` (ID F-N), com teste que reproduz o problema;
+  3. depois de mesclar, retome o PR guardado.
+- **Importante:** primeira tarefa do próximo ciclo. **Menor:** fila.
+- A correção sai do orçamento de construção (75%), sem reserva à parte (ADR 0055); bloqueante primeiro. Bloqueante achado na fase de teste é a primeira tarefa do próximo ciclo.
+- No máximo 1 PR do plano e 1 de correção abertos ao mesmo tempo.
+
+## Ideias (ADR 0056)
+- Ideia nova, do usuário ou sua: registre na hora (`python tools/fechar_pr.py ideia "resumo" --origem usuario|claude|teste --marco X`) e siga a tarefa; não implemente e não deixe só em "Sugestões". Se contrariar um ADR ou pilar, cite qual no resumo.
+- Triagem na abertura de cada ciclo: `fechar_pr.py ideias` e `gh issue list --label ideia --state open`; uma por vez, pergunte o destino (aceita → novo E ou M no ROADMAP com marco, via `ideia-status`; depois; descartada; fora-do-escopo). Nada é implementado sem a decisão do usuário.
+- Defeito não é ideia: vai para `problema` (gravidade).
+
+## Código (PC1 a PC5)
+- Antes de escrever código: carregar a skill `sh-padroes-codigo` e seguir a receita do tipo de peça e o exemplo de
+  referência apontado no MAPA.
+- Teste antes do código em regras novas; testes de caracterização antes de mexer em código sem teste.
+- Mudança de comportamento atrás de interruptor de recurso, desligado na primeira preview.
+- PR com até ~400 linhas fora de testes; maior, dividir (a CI avisa).
+- Antes de abrir o PR: rodar a auto-revisão da skill e colar o resultado no PR.
+
+## Interface (UI)
+- Toda tela, controle, overlay, aviso ou texto de UI: carregar a skill `sunrise-ds` e seguir as regras dela
+  (tokens, temas claro e escuro, contraste AA, foco no estilo Xbox, alinhamento, glifos do controle, respiro).
+- Nunca cor, tamanho, raio, fonte ou duração literal no XAML/C#: só chaves dos dicionários de tema (`Color.*`,
+  `Brush.*`, `Space.*`, `Radius.*`, `FontSize.*`, `Motion.*`). Faltou chave: propor no PR e atualizar `tokens.json`.
+- PR que toca UI traz prints do tema claro e do escuro e marca o checklist da skill no corpo do PR.
+- Mudanças de comportamento e de visual em PRs separados (marco 0.1 não muda visual; a remodelação é E18 e E19 no 0.2, e as telas novas E20 no 0.3).
 
 ## Git (o usuário não sabe git: o Claude faz tudo e explica em português simples)
-
-- Nunca push em `main` nem force-push. Branch `tipo/descricao-curta`, PR pequeno, squash merge.
-- Commits em inglês (Conventional Commits); título do PR em inglês, corpo em português (O que mudou / Por quê / Como testar / Riscos / O que o usuário precisa fazer).
-- Só mesclar com CI verde **e** um "pode mesclar" explícito do usuário. Tags e releases só quando ele pedir.
-- O ambiente do Claude não tem .NET nem Windows: o CI é o compilador. Não afirmar que compila ou passa sem o CI confirmar.
-- No fim de cada PR mesclado, atualizar `docs/ESTADO.md` (último PR, próximos, pendências de teste), junto com o PR seguinte ou em um PR de docs.
-- **Notas de release:** toda versão publicada, mesmo de testes, tem `docs/releases/<tag>.md`, bem explicada (o que mudou, como atualizar, limites, como conferir) e **em inglês e português (inglês primeiro)**. O workflow recusa criar a release sem esse arquivo. Modelo em `docs/releases/_modelo.md`.
-- **Versão nova:** depois de mesclar um PR importante com funcionalidade nova, **perguntar ao usuário se quer uma versão nova** (nunca publicar sem ele pedir). Só vale a pena se o app mudou desde a última versão. Dar as notas em `docs/releases/` num PR pequeno antes de disparar o workflow; o GitHub impede o Claude de editar uma release já publicada (o usuário edita pelo lápis).
-- **Revisão do README (analisador):** depois de mesclar uma funcionalidade grande (tela nova, módulo novo, mudança no que o app faz ou no que o usuário precisa configurar), antes de propor a versão nova, o Claude confere o `README.md` (inglês e português) e o `docs/preview-como-usar.md` contra o código e o `docs/ESTADO.md`: a "Situação", as listas "O que ele faz", "Já funciona" e "Planejado", "O que você precisa configurar" e "Limites conhecidos". Para não corrigir a própria lição de casa, a conferência pode ficar a cargo de um agente separado, que só lê e devolve a lista do que está desatualizado. O resultado vai em um PR de docs pequeno (ou no PR da própria funcionalidade) e é dito ao usuário em uma linha.
-- Segredos nunca entram. Logs do Sunshine têm `rikey`, `uniqueid`, IPs e MACs: redigir antes de virarem fixture.
+- Nunca push em `main` nem force-push. Ramo `tipo/id-descricao` (ex.: `feat/q2-freeze-before-show`), PR pequeno, squash.
+- Commits e título do PR em inglês (Conventional Commits); corpo em português: O que mudou / Por quê / Como testar /
+  Riscos / O que o usuário precisa fazer / Passagem de bastão. Citar ID do plano, ADR e pilares tocados.
+- Só mesclar com CI verde **e** "pode mesclar" explícito. Não empilhar PRs; atualizar o ramo após outro merge.
+- Local primeiro, CI confirma: em sessão local (PC com SDK .NET 10), o hook roda `tools/verificar_rapido.ps1` antes de
+  `git push`/`gh pr create` e bloqueia com os erros resumidos. Em sessão na nuvem (sem compilar), reler o código contra
+  a skill `sh-armadilhas-compilador` antes do push e deixar o CI compilar.
+- CI com erro: ler só o resumo do job (até 20 linhas), nunca o log inteiro. Saídas sempre curtas (`-v q`, erros apenas).
+- Depois do "pode mesclar": `gh pr merge --auto --squash` e encerrar; o GitHub mescla quando os checks passarem.
+- Dependências são do Dependabot (patch e minor mesclam sozinhos); só tratar major quando o usuário pedir.
+- Versões (ADR 0040, skill `sh-notas-release`): testar antes de promover. Preview no **fechamento do ciclo**, só depois de
+  `python tools/checar_publicacao.py <etiqueta>` e do "pode publicar"; candidata (rc) no fim do marco e estável do mesmo
+  commit, só com "pode promover". Número nunca reaproveitado. Notas em `docs/releases/<etiqueta>.md` no formato do
+  `_modelo.md` (**inglês primeiro, depois português**), com Requirements, Known limits, Devices tested e Games tested (modelo na skill).
+  Depois de funcionalidade grande, conferir README e guia contra o código (PR de docs pequeno).
 - Ações do GitHub fixadas por SHA; `permissions:` mínimo por job.
 
 ## AVISO DE TROCA DE MODELO/ESFORÇO (obrigatório)
+O Claude não troca o próprio modelo nem o esforço; quem troca é o usuário. Em todo início de tarefa e em toda mudança
+de etapa, a primeira coisa da resposta é um destes blocos (citação, negrito):
+> **🔀 TROCAR AGORA → Opus · esforço médio** — Etapa: ... Responda **"troquei"** e eu começo.
+> **✅ MANTER → Sonnet · esforço médio**
+> **⬇️ PODE VOLTAR → Sonnet · esforço médio**
+- Nível necessário maior que o atual, ou desconhecido: TROCAR AGORA e esperar o "troquei". Não adivinhar.
+- Usuário recusou: seguir, avisar o risco em uma frase e registrar no PR.
+- Falhou 2 vezes no mesmo problema: TROCAR AGORA para o nível acima.
 
-O Claude não troca o próprio modelo nem o esforço; quem troca é o usuário. Em **todo início de tarefa e em toda mudança de etapa**, a **primeira coisa da resposta** é um destes blocos (citação, negrito):
+## AVISO DE SESSÃO (obrigatório, ADR 0054)
+O Claude não abre nem fecha sessões: quem abre é o usuário (VS Code: nova sessão ou /clear; aba Code: </> › Criar). O Claude diz **quando**, no mesmo
+estilo do aviso de modelo. Ele **não vê** o medidor de contexto nem o relógio; por isso o aviso nasce de **eventos**
+(abaixo) e, na dúvida, ele pede: "digite /context e me diga o total de tokens".
+Blocos (citação, negrito, uma linha de motivo):
+> **🆕 ABRIR SESSÃO NOVA** — Motivo: ... Tudo salvo (ESTADO.md, PR #N). **Como:** VS Code: Ctrl+Shift+P › Claude Code › nova sessão (ou /clear); aba Code: </> › Criar (mesma pasta). **Modelo sugerido:** Sonnet · médio. **Primeira mensagem:** `Sessão do PR <ID>. Leia docs/ESTADO.md e docs/plano/briefings/PR_<ID>.md e siga o briefing à risca.` (depois da adaptação: `continue a partir do ESTADO.md; próximo: <ID>`)
+> **🗜️ COMPACTAR ANTES DE PAUSAR** — Motivo: ... ESTADO.md atualizado. Digite /compact antes de sair; ao voltar com o PR concluído, abra sessão nova.
+> **✅ CONTINUAR NESTA SESSÃO** — Motivo: mesmo PR e mesmo dia.
+Quando escrever:
+- **Sempre:** ao **fim de cada PR** (depois de `fechar_pr.py`), o 🆕; só use ✅ se o próximo passo ainda for do mesmo PR
+  (correção de CI, ajuste pedido na revisão). E ao **começar uma tarefa nova numa sessão que já teve outra**, ao lado do aviso de modelo (em sessão recém-aberta, nada).
+- **Cota no fim de cada PR:** junto do aviso, peça "digite /usage e me diga a % da semana e da janela de 5 h" (você não vê
+  a cota) e grave com `fechar_pr.py --cota`.
+- **Gatilhos (escreva na hora):** o usuário diz que vai pausar ou parar; informa ~85% da semana ou diz "fechar o ciclo";
+  sinais de contexto pesado (já houve /compact, mais de um PR na sessão, cerca de 40 trocas, releitura de arquivo grande,
+  contradição com decisão anterior). A lista completa e o limite de tokens do `/context` estão em
+  `docs/regras/ciclo-e-cota.md`.
+- **Quando o usuário perguntar** ("preciso abrir sessão nova?"), responda com um dos blocos.
+Antes de pedir 🆕, deixe tudo salvo: `fechar_pr.py` rodado, `ESTADO.md` atualizado (máx. ~3 KB), passagem de bastão no PR,
+ramo enviado e nada pendente no PC (`git status` limpo). Se algo faltar, faça primeiro e diga.
+Se o usuário disser "continue aqui": continue, avise o custo em uma frase e registre "sessão mantida a pedido" na
+passagem de bastão. Nunca comece o PR seguinte na mesma sessão depois de um 🆕 sem esse "continue aqui".
+Na sessão nova, a primeira resposta lê o `ESTADO.md`, diz onde parou e traz o aviso de modelo.
 
-> **🔀 TROCAR AGORA → Opus · esforço alto**
-> Etapa: ... Como: seletor de modelo do app ou `/model opus`, e depois o esforço "alto".
-> Responda **"troquei"** e eu começo. Até lá não faço nada além deste aviso.
+## Modelo e esforço por etapa (ajustado ao Claude Pro)
+- Opus (médio; alto só se falhar): decidir — ADR, plano de mudança em snapshot, orquestrador, máquinas de estado,
+  congelamento e encerramento de processos, elevação e setup elevado; revisão de segurança; diagnóstico após 2 falhas.
+- Sonnet · médio: implementar a partir do plano escrito (inclusive nas áreas acima), módulos, telas WPF no Sunrise DS,
+  testes, CI, instalador, smart wizard, documentação.
+- Sonnet/Haiku · baixo: textos, commits, ajustes triviais.
 
-> **✅ MANTER → Sonnet · esforço médio** (a sessão já está no nível certo)
+## Diagnóstico antes de correção
+- Comportamento do Windows se corrige com evidência do `app.log`; se o log não explica, o primeiro PR adiciona o log.
+- Falhou 2 vezes ou o log não explica: **parar** (é a economia padrão), dizer em uma frase o que tentou e recomendar ao
+  usuário que gere o pacote de diagnóstico e o envie à **ferramenta de diagnóstico externo**: o Microsoft 365 Copilot
+  que ele usa no chat (`docs/diagnostico.md`). Lembrar o usuário de conferir o arquivo antes de compartilhar.
+- **Exceção, só a pedido do usuário** ("continue tentando"; ele pode não ter outra LLM à mão): siga **sem pedir de
+  novo**. Cada tentativa **muda de abordagem** (nunca repita a anterior), vira uma linha (`fechar_pr.py problema ID
+  aberto N ...`) e, a cada 2 tentativas, escreva **uma linha** de situação, sem parar. Vale só para aquele problema.
+  Pare se resolver, se o usuário mandar parar, se o fechamento do ciclo começar (~85%) ou se a janela de 5 h acabar. O
+  aviso de troca de modelo (2 falhas → nível acima) continua valendo.
+- Ao pedir o diagnóstico externo, diga exatamente o que enviar: o pacote (o arquivo `sunshinehelper-diagnostic-*.txt`
+  do botão "Gerar relatório de diagnóstico", tela Geral) e, se útil, o `relatorio-progresso.log`. Nunca peça prints.
 
-> **⬇️ PODE VOLTAR → Sonnet · esforço médio** (a parte difícil terminou; diga qual etapa vem agora)
+## Como falar com o usuário (modo professor; PEDIDO AO JOÃO, ADR 0059; obrigatório)
+Ele não é programador nem opera o GitHub; quer aprender. Frases curtas, um termo técnico por vez (explique na primeira vez,
+com uma comparação do dia a dia), nomes exatos de botões e pastas. Nunca peça print nem comando de git; o texto a colar vem exato.
+**Todo pedido a ele sai neste cartão, no FIM da mensagem, um por mensagem** (vários assuntos: o mais bloqueante primeiro; o
+resto vai para "Aguardando o João" no ESTADO.md, máx. 5 linhas). Antes do cartão, no máximo 5 linhas (feito · falta); depois, nada.
+> **📌 PEDIDO · AÇÃO | DECISÃO | DADO | TESTE** · Bloqueia: sim/não
+> **Preciso:** uma frase. **Onde:** PC · GitHub · VS Code · aparelho (AP1…)
+> **Faça:** 1) … 2) … 3) … (máx. 3 passos; cada um com "deu certo se …")
+> **Responda:** AÇÃO `feito` ou `erro: <texto que apareceu>` · DECISÃO `A`, `B` ou `pode seguir` (= minha recomendação, sempre marcada) · DADO no formato dado, ex.: `semana 62%, janela 40%` · TESTE `AP3 ok; AP5 falhou no passo 2` · sem saber: `não sei`
+- "ok" e "pode seguir" aprovam só o que está no cartão. Mesclar, publicar e apagar exigem **pode mesclar**, **pode publicar**, **pode apagar**.
+- Sem resposta: não repita; siga o que não depende dele e deixe em "Aguardando o João" (mostre a lista ao abrir sessão nova).
+- Mais de 3 passos: vira checklist em arquivo ou issue; o cartão só aponta e pede `testei: N ok, M falhas`.
+- Antes de uma sequência de permissões do Claude Code, diga em uma linha o que vai pedir e que é seguro permitir.
+- Check vermelho ou erro: explique primeiro em português, depois corrija. "Explique melhor": refaça mais simples, não mais longo.
+- Todo PR traz no topo "Resumo para o João" (o que mudou, por quê, o que testar, risco; até 5 linhas sem jargão). Detalhe: skill `sh-sessao`.
 
-- Nível necessário maior que o atual, ou nível atual desconhecido: **TROCAR AGORA** e esperar o "troquei". Não adivinhar.
-- Se o usuário recusar a troca, seguir no nível atual, avisar o risco em uma frase e registrar no PR.
-- Falhou 2 vezes no mesmo problema: **TROCAR AGORA** para o nível acima.
-- Citar a linha da tabela de `padrao-modelo-esforco.md` que justifica o nível.
-
-## Modelo e esforço por etapa (padrão do projeto)
-
-- Começar pelo mais baixo que a tarefa permite; subir um nível depois de 2 falhas; voltar ao padrão ao terminar a parte difícil.
-- **Opus, esforço alto:** análise da Fase 0, arquitetura do núcleo, snapshot/restauração, orquestrador, máquina de estados do combo do controle, proteção/encerramento de processos, revisão de PR de segurança.
-- **Sonnet, esforço médio:** módulos, interface WPF, testes, CI, instalador, documentação técnica. Usar `opusplan` quando houver plano e execução.
-- **Sonnet/Haiku, esforço baixo:** textos, commits, ajustes triviais.
-- Uma sessão por PR; `/clear` ao trocar de assunto; plano antes de mudanças em mais de 2 ou 3 arquivos.
-
-## Diagnóstico prévio (para economizar tokens)
-
-Quando um problema ficar complexo (falhou 2 vezes, ou o `app.log` não explica a causa), **parar e recomendar** ao usuário gerar o relatório pelo botão "Gerar relatório de diagnóstico" (tela Geral) e passá-lo à ferramenta externa dele, que lê só o código-fonte baixado. Como funciona e o modelo de pedido: `docs/diagnostico.md`. Só tentar uma terceira correção depois da resposta dessa ferramenta. O relatório é redigido (IP, MAC, chaves do Sunshine, usuário do Windows), mas o Claude lembra o usuário de ler o arquivo antes de compartilhar.
-
-## Armadilhas conhecidas do compilador e do CI
-
-O ambiente do Claude não compila, então cada erro aqui custa um ciclo de CI. Antes de dar push, reler o código novo contra esta lista. Avisos são erros (`TreatWarningsAsErrors`).
-
-- **Ordem dos `using`** (`dotnet format`): `System.*` primeiro, depois `SunshineHelper.*`. Nos testes: `Shouldly`, `SunshineHelper.*`, `Xunit`.
-- **CA1305:** texto com número ou data usa `string.Create(CultureInfo.InvariantCulture, $"...")`. Sem interpolação aninhada: calcular antes em variáveis locais (`clientText`, `elapsedText`).
-- **CA1861:** array constante em argumento (`new[] { "a", "b" }`) vira campo `static readonly`.
-- **CA1826 e CA1859:** usar o indexador ou propriedade em vez de LINQ em lista/array, e o tipo concreto em campo ou variável privada quando der.
-- **IDE1006:** campo privado `static readonly` também leva prefixo `_` (`_fakeSecret1`).
-- **CA1716:** nome de membro de interface pública não pode ser palavra reservada de outra língua .NET (`Resume`, `Next`, `Stop`...): usar `Unfreeze`, `MoveNext` etc.
-- **CA1001 também nos testes:** classe de teste que guarda um campo descartável (`SemaphoreSlim`, serviço `IDisposable`) precisa ser `IDisposable` e descartá-lo.
-- **xUnit1051:** nos testes, passar `TestContext.Current.CancellationToken` a quem aceita token.
-- **`T?` em tipo valor:** `int?` e `T?` com struct são `Nullable<T>`, não anotação. Conferir `.Value` e `is { } x`. Evitar `new(...)` de tipo-alvo quando o tipo for ambíguo.
-- **WPF e WinForms:** nomes ambíguos (`ComboBox`, `MessageBox`) pedem o nome completo (`System.Windows.Controls.ComboBox`). Os usings implícitos do projeto WPF não incluem `System.IO`.
-- **Cobertura:** o CI exige 80% em Domain e Application (`scripts/check-coverage.ps1`). Código novo nessas camadas sem teste derruba o CI.
-- **gitleaks lê todos os commits do PR**, não só o último. Texto falso de teste que pareça segredo (`rikey=ABC...`) precisa ser plano e de pouca variedade (`qqqqqqqqqqqqqqqq`). Se um valor ruim já entrou num commit, recriar o branch a partir de um commit limpo e abrir outro PR. Nunca force-push nem arquivo de ignorar.
-- **Actions e permissões:** ação nova fixada por SHA e `permissions:` mínimo por job.
-- **CI só roda em PR com base `main`:** não empilhar PRs. Depois de outro merge, atualizar o branch (`update-branch`) antes de mesclar.
+## Congelamento
+- Até o fim da adaptação (A10), nenhum PR muda `src/` ou `tests/`. Código do app volta no ciclo C1 do marco 0.1.
+- Se uma tarefa exigir mexer no app antes disso, pare e pergunte ao usuário.
 
 ## Estilo
-
-Português para falar com o usuário (frases curtas; dizer "mesclar" e "versão"). Código, commits e identificadores em inglês. UI com arquivos de idioma (pt-BR e en).
+Português simples com o usuário (dizer "mesclar" e "versão"). Código, commits e identificadores em inglês.
+Textos de UI nos arquivos de idioma (pt-BR e en), com os nomes Xbox dos botões (View, Menu, LS, RS, LB, RB).
