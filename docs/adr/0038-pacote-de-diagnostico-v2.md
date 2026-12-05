@@ -71,4 +71,7 @@ presentes, o resumo aponta o erro injetado e nenhum dado sensível dos exemplos 
   (`session-end` ou a restauração do app), ou até agora se segue aberta; sem sessão em 7 dias, 2 h. Dos logs de eventos
   entram só avisos e erros: falhas e travamentos de Sunshine, Playnite, RTSS e do app, reinício do driver de vídeo e erros
   do serviço do Sunshine. Pacote novo: `System.Diagnostics.EventLog` (Microsoft, MIT), embutido; sem pré-requisito novo.
+- T9c em 2 PRs (limite de tamanho): parte 1, botão na tela Log e a lista do que foi ocultado (contagem por tipo; o
+  arquivo fica no PC, nada é enviado); parte 2, bandeja e overlay. O gatilho do **modo resgate** vai com o E13 (0.3),
+  porque o modo resgate ainda não existe.
 - Este ADR passa a "aceita" quando o T9d for mesclado.

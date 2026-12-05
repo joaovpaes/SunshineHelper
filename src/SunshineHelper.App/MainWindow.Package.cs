@@ -1,0 +1,96 @@
+using System.Diagnostics;
+using System.Globalization;
+using System.IO;
+using System.Threading;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Controls;
+using SunshineHelper.App.Services;
+using SunshineHelper.Application.Diagnostics;
+using SunshineHelper.Domain.Diagnostics;
+
+namespace SunshineHelper.App;
+
+/// <summary>The diagnostic package on the Log screen (ADR 0038): makes it on request, then
+/// shows what was hidden, so the user reads it before sharing. Nothing is sent anywhere.</summary>
+public partial class MainWindow
+{
+    private string? _packagePath;
+
+    private async void OnCreatePackage(object sender, RoutedEventArgs e)
+    {
+        string tag = (PackageWindowBox.SelectedItem as ComboBoxItem)?.Tag as string ?? string.Empty;
+        int? hours = int.TryParse(tag, NumberStyles.None, CultureInfo.InvariantCulture, out int value) ? value : null;
+
+        PackageButton.IsEnabled = false;
+        PackageResult.Visibility = Visibility.Collapsed;
+        PackageMessage.Text = Text("Package.Working");
+        try
+        {
+            // Event logs and the other programs' files take a while: off the window's thread.
+            var package = await Task.Run(() => DiagnosticPackageCreator.CreateAsync(hours, "Log screen", CancellationToken.None));
+            _packagePath = package.Path;
+            PackageMessage.Text = string.Format(CultureInfo.CurrentCulture, Text("Package.Saved"), package.Path);
+            PackageHiddenText.Text = DescribeHidden(package.Hidden);
+            PackageResult.Visibility = Visibility.Visible;
+            _host.Log(DiagnosticLevel.Info, "diagnostics", string.Create(CultureInfo.InvariantCulture, $"package made from the Log screen; {package.Hidden.Total} items hidden"));
+        }
+        catch (Exception ex)
+        {
+            // An event handler must never throw: it would close the app.
+            PackageMessage.Text = string.Format(CultureInfo.CurrentCulture, Text("Package.Failed"), ex.Message);
+            _host.Log(DiagnosticLevel.Warning, "diagnostics", "package from the Log screen failed: " + ex.GetType().Name);
+        }
+        finally
+        {
+            PackageButton.IsEnabled = true;
+        }
+    }
+
+    private string DescribeHidden(HiddenCounts hidden)
+    {
+        if (hidden.Total == 0)
+        {
+            return Text("Package.Hidden.None");
+        }
+
+        (string Key, int Count)[] kinds =
+        [
+            ("Package.Hidden.Ips", hidden.Ips),
+            ("Package.Hidden.Macs", hidden.Macs),
+            ("Package.Hidden.Secrets", hidden.Secrets),
+            ("Package.Hidden.Emails", hidden.Emails),
+            ("Package.Hidden.Users", hidden.Users),
+            ("Package.Hidden.Machines", hidden.Machines),
+        ];
+        var lines = kinds.Where(kind => kind.Count > 0)
+            .Select(kind => string.Create(CultureInfo.CurrentCulture, $"• {Text(kind.Key)}: {kind.Count}"));
+        return Text("Package.Hidden.Title") + Environment.NewLine + string.Join(Environment.NewLine, lines);
+    }
+
+    private void OnOpenPackage(object sender, RoutedEventArgs e) => OpenPackageItem(_packagePath);
+
+    private void OnOpenPackageFolder(object sender, RoutedEventArgs e) => OpenPackageItem(Path.GetDirectoryName(_packagePath));
+
+    private void OpenPackageItem(string? path)
+    {
+        if (path is null || (!File.Exists(path) && !Directory.Exists(path)))
+        {
+            PackageMessage.Text = Text("Package.Missing");
+            return;
+        }
+
+        try
+        {
+            // A .md file may have no program of its own: Notepad is always there.
+            var start = File.Exists(path)
+                ? new ProcessStartInfo("notepad.exe", "\"" + path + "\"")
+                : new ProcessStartInfo { FileName = path, UseShellExecute = true };
+            Process.Start(start)?.Dispose();
+        }
+        catch (System.ComponentModel.Win32Exception ex)
+        {
+            PackageMessage.Text = string.Format(CultureInfo.CurrentCulture, Text("Package.Failed"), ex.Message);
+        }
+    }
+}

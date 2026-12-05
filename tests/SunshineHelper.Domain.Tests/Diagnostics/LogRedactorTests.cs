@@ -7,6 +7,22 @@ namespace SunshineHelper.Domain.Tests.Diagnostics;
 public class LogRedactorTests
 {
     [Fact]
+    public void CountHidden_conta_cada_tipo_de_marcador_do_texto()
+    {
+        var counts = LogRedactor.CountHidden("<ip> -> <ip> <mac> rikey=<redacted> <email> C:\\Users\\<user> on <pc> <pc> <pc>");
+
+        counts.ShouldBe(new HiddenCounts(Ips: 2, Macs: 1, Secrets: 1, Emails: 1, Users: 1, Machines: 3));
+        counts.Total.ShouldBe(9);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("nada escondido aqui <outro>")]
+    public void CountHidden_sem_marcadores_conta_zero(string? text) =>
+        LogRedactor.CountHidden(text).Total.ShouldBe(0);
+
+    [Fact]
     public void Redact_oculta_enderecos_de_email() =>
         LogRedactor.Redact("account some.one+x@mail.example.com signed in").ShouldBe("account <email> signed in");
 
