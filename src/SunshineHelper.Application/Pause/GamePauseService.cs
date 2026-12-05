@@ -50,6 +50,9 @@ public enum PauseResult
     Failed,
 }
 
+/// <summary>A <see cref="PauseResult"/> and, when the program in front is protected, why.</summary>
+public sealed record PauseOutcome(PauseResult Result, string? Detail = null);
+
 /// <summary>What one request to unfreeze did.</summary>
 public enum ResumeResult
 {
@@ -153,14 +156,19 @@ public sealed class GamePauseService : IDisposable
 
     /// <summary>Freezes the game behind the overlay. <paramref name="foreground"/> is the window
     /// that was in front just before the overlay opened (after that, the overlay is in front).</summary>
-    public async Task<PauseResult> PauseAsync(ForegroundWindow foreground, CancellationToken cancellationToken)
+    public async Task<PauseResult> PauseAsync(ForegroundWindow foreground, CancellationToken cancellationToken) =>
+        (await PauseWithDetailAsync(foreground, cancellationToken).ConfigureAwait(false)).Result;
+
+    /// <summary>Same as <see cref="PauseAsync"/>, with the reason of a refusal by protection (for the
+    /// diagnostic line of each opening of the overlay).</summary>
+    public async Task<PauseOutcome> PauseWithDetailAsync(ForegroundWindow foreground, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(foreground);
 
         AppSettings settings = _settings.Current;
         if (!settings.Controller.Overlay.PauseGame)
         {
-            return PauseResult.Disabled;
+            return new PauseOutcome(PauseResult.Disabled);
         }
 
         await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
@@ -170,16 +178,16 @@ public sealed class GamePauseService : IDisposable
             if (await ResumeCoreAsync("before a new pause", cancellationToken).ConfigureAwait(false) == ResumeResult.Failed)
             {
                 _log.Write(DiagnosticLevel.Warning, Area, "not paused: a game paused earlier could not be resumed yet");
-                return PauseResult.PreviousStillPaused;
+                return new PauseOutcome(PauseResult.PreviousStillPaused);
             }
 
             SessionStatus status = await _session.ReadAsync(cancellationToken).ConfigureAwait(false);
             if (status.Kind != SessionStatusKind.Active || status.Since is not { } sessionStartedAt)
             {
-                return PauseResult.NoSession;
+                return new PauseOutcome(PauseResult.NoSession);
             }
 
-            (GameCandidate? game, PauseResult refused) = FindGame(foreground, sessionStartedAt, settings);
+            (GameCandidate? game, PauseOutcome refused) = FindGame(foreground, sessionStartedAt, settings);
             if (game is null)
             {
                 return refused;
@@ -188,10 +196,10 @@ public sealed class GamePauseService : IDisposable
             if (game.Elevated && _elevated is null)
             {
                 _log.Write(DiagnosticLevel.Info, Area, "'" + game.Process.Name + "' runs as administrator and cannot be paused here; the overlay works without the pause");
-                return PauseResult.Elevated;
+                return new PauseOutcome(PauseResult.Elevated);
             }
 
-            return await FreezeAsync(game, cancellationToken).ConfigureAwait(false);
+            return new PauseOutcome(await FreezeAsync(game, cancellationToken).ConfigureAwait(false));
         }
         finally
         {
@@ -236,52 +244,52 @@ public sealed class GamePauseService : IDisposable
 
     public void Dispose() => _gate.Dispose();
 
-    private (GameCandidate? Game, PauseResult Refused) FindGame(ForegroundWindow foreground, DateTimeOffset sessionStartedAt, AppSettings settings)
+    private (GameCandidate? Game, PauseOutcome Refused) FindGame(ForegroundWindow foreground, DateTimeOffset sessionStartedAt, AppSettings settings)
     {
         if (foreground.Status == ForegroundStatus.NotInspectable)
         {
             _log.Write(DiagnosticLevel.Info, Area, "not paused: the program in front could not be identified");
-            return (null, PauseResult.NotInspectable);
+            return (null, new PauseOutcome(PauseResult.NotInspectable));
         }
 
         if (foreground.Status is not (ForegroundStatus.Found or ForegroundStatus.Elevated) || foreground.Process is not { } process)
         {
             _log.Write(DiagnosticLevel.Info, Area, "not paused: no window was in front");
-            return (null, PauseResult.NoTarget);
+            return (null, new PauseOutcome(PauseResult.NoTarget));
         }
 
         CloseGameProtectionReason reason = CloseGameProtection.Check(process, sessionStartedAt, settings);
         if (reason == CloseGameProtectionReason.None)
         {
-            return (new GameCandidate(process, foreground.Window, foreground.Status == ForegroundStatus.Elevated), PauseResult.Paused);
+            return (new GameCandidate(process, foreground.Window, foreground.Status == ForegroundStatus.Elevated), new PauseOutcome(PauseResult.Paused));
         }
 
         if (reason != CloseGameProtectionReason.Launcher)
         {
             _log.Write(DiagnosticLevel.Info, Area, "not paused: '" + process.Name + "' is protected (" + Describe(reason) + ")");
-            return (null, PauseResult.Protected);
+            return (null, new PauseOutcome(PauseResult.Protected, Describe(reason)));
         }
 
         LauncherGames found = GameTargetFinder.FindLauncherGames(_windows, process, sessionStartedAt, settings);
         if (found.Games.Count == 1)
         {
-            return (found.Games[0], PauseResult.Paused);
+            return (found.Games[0], new PauseOutcome(PauseResult.Paused));
         }
 
         if (found.Games.Count > 1)
         {
             _log.Write(DiagnosticLevel.Info, Area, "not paused: the launcher started more than one program with a window; the app does not guess");
-            return (null, PauseResult.AmbiguousTarget);
+            return (null, new PauseOutcome(PauseResult.AmbiguousTarget));
         }
 
         if (found.NotInspectable > 0)
         {
             _log.Write(DiagnosticLevel.Info, Area, "not paused: the game the launcher started could not be identified");
-            return (null, PauseResult.NotInspectable);
+            return (null, new PauseOutcome(PauseResult.NotInspectable));
         }
 
         _log.Write(DiagnosticLevel.Info, Area, "not paused: '" + process.Name + "' is the launcher and started no game with a window");
-        return (null, PauseResult.Protected);
+        return (null, new PauseOutcome(PauseResult.Protected, "the launcher started no game with a window"));
     }
 
     private async Task<PauseResult> FreezeAsync(GameCandidate game, CancellationToken cancellationToken)

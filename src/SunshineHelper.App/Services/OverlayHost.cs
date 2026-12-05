@@ -106,14 +106,17 @@ internal sealed class OverlayHost
         _pausedSince = null;
         ForegroundWindow pauseTarget = _pauseRequested ? _host.GetGameForeground() : ForegroundWindow.Nothing;
 
+        int frontBefore = WindowsForegroundFocus.GetForegroundProcessId();
         _previousForeground = _takeFocus ? WindowsForegroundFocus.GetForeground() : 0;
         _window = new OverlayWindow { DisplayName = _host.GameNames.Display };
         _window.Open(_takeFocus);
 
         ForegroundWindow? elevatedFront = null;
+        string focus = "off";
         if (_takeFocus)
         {
             var outcome = WindowsForegroundFocus.Focus(_window.Handle);
+            focus = FocusToken(outcome);
             if (outcome == FocusOutcome.Refused)
             {
                 ForegroundWindow front = _host.GetGameForeground();
@@ -122,6 +125,7 @@ internal sealed class OverlayHost
                     // Windows blocks every request of the app over a program that runs as
                     // administrator; the administrator task may do it (ADR 0017, section 7).
                     elevatedFront = front;
+                    focus = "refused-asked-task";
                     _host.Log(DiagnosticLevel.Info, "overlay", "opened without the focus: the program in front runs as administrator; asking the administrator task for the front");
                 }
                 else
@@ -143,20 +147,51 @@ internal sealed class OverlayHost
         Render();
         _timer.Start();
 
+        var pauseReport = new TaskCompletionSource<string>();
+        if (!_pauseRequested)
+        {
+            pauseReport.SetResult(holding ? "kept-from-before" : "off");
+        }
+
+        _ = LogOpenReportAsync(_window, focus, ProgramName(frontBefore), pauseReport.Task);
+
         if (_pauseRequested || elevatedFront is not null)
         {
-            _ = AfterOpenAsync(_pauseRequested, pauseTarget, elevatedFront);
+            _ = AfterOpenAsync(_pauseRequested, pauseTarget, elevatedFront, pauseReport);
+        }
+    }
+
+    /// <summary>Writes the line of this opening (<see cref="OverlayOpenReport"/>).</summary>
+    private async Task LogOpenReportAsync(OverlayWindow window, string focus, string before, Task<string> pause)
+    {
+        try
+        {
+            nint overlay = window.Handle;
+            string line = await OverlayOpenReport.BuildAsync(
+                focus,
+                before,
+                () => new FrontSample(
+                    ProgramName(WindowsForegroundFocus.GetForegroundProcessId()),
+                    WindowsForegroundFocus.GetForeground() == overlay,
+                    !ReferenceEquals(_window, window)),
+                delay => Task.Delay(delay),
+                pause);
+            _host.Log(DiagnosticLevel.Info, "overlay", line);
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            _host.Log(DiagnosticLevel.Warning, "overlay", "could not write the open report: " + ex.Message);
         }
     }
 
     /// <summary>What follows the opening, in this order (ADR 0017, section 7): the pause first, so a
     /// button pressed meanwhile does not reach the frozen game, then the front through the task. The
     /// task never runs twice at once, so the second request waits for the first.</summary>
-    private async Task AfterOpenAsync(bool pause, ForegroundWindow pauseTarget, ForegroundWindow? elevatedFront)
+    private async Task AfterOpenAsync(bool pause, ForegroundWindow pauseTarget, ForegroundWindow? elevatedFront, TaskCompletionSource<string> pauseReport)
     {
         if (pause)
         {
-            await PauseGameAsync(pauseTarget);
+            await PauseGameAsync(pauseTarget, pauseReport);
         }
 
         if (elevatedFront is not null)
@@ -272,17 +307,20 @@ internal sealed class OverlayHost
 
     /// <summary>Pauses the game that was in front when the overlay opened (the service decides
     /// whether it may, and logs why not).</summary>
-    private async Task PauseGameAsync(ForegroundWindow target)
+    private async Task PauseGameAsync(ForegroundWindow target, TaskCompletionSource<string> report)
     {
         try
         {
-            if (await _host.Pause.PauseAsync(target, CancellationToken.None) == PauseResult.Paused)
+            PauseOutcome outcome = await _host.Pause.PauseWithDetailAsync(target, CancellationToken.None);
+            report.TrySetResult(OverlayOpenReport.PauseText(outcome));
+            if (outcome.Result == PauseResult.Paused)
             {
                 _pausedSince = _clock.Elapsed;
             }
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
+            report.TrySetResult("error");
             _host.Log(DiagnosticLevel.Warning, "pause", "failed: " + ex.Message);
         }
 
@@ -1086,6 +1124,16 @@ internal sealed class OverlayHost
             Render();
         }
     }
+
+    private static string FocusToken(FocusOutcome outcome) => outcome switch
+    {
+        FocusOutcome.AlreadyInFront => "already-in-front",
+        FocusOutcome.Direct => "direct",
+        FocusOutcome.AfterInput => "after-input",
+        FocusOutcome.AttachedInput => "attached-input",
+        FocusOutcome.Delayed => "delayed",
+        _ => "refused",
+    };
 
     private static string FocusText(FocusOutcome outcome) => outcome switch
     {

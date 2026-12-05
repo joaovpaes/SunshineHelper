@@ -108,6 +108,26 @@ public sealed class GamePauseServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task A_recusa_por_protecao_diz_o_motivo()
+    {
+        _env.Focus(_env.Start(300, "Discord", _sessionStart.AddHours(-2)));
+
+        PauseOutcome outcome = await _service.PauseWithDetailAsync(_env.Foreground, Token);
+
+        outcome.ShouldBe(new PauseOutcome(PauseResult.Protected, "it was open before the stream"));
+    }
+
+    [Fact]
+    public async Task Launcher_sozinho_diz_o_motivo()
+    {
+        _env.Focus(_playnite);
+
+        PauseOutcome outcome = await _service.PauseWithDetailAsync(_env.Foreground, Token);
+
+        outcome.ShouldBe(new PauseOutcome(PauseResult.Protected, "the launcher started no game with a window"));
+    }
+
+    [Fact]
     public async Task Windows_nunca_congela()
     {
         var explorer = _env.Start(300, "explorer", _sessionStart.AddMinutes(5));
