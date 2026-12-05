@@ -20,11 +20,11 @@
 - S4 · rodar o roteiro `s4-controles-1.md` no celular (AP2) · TESTE · bloqueia: não
 
 ## Últimos PRs
+- #214 — triagem das ideias do C1 e cota do #213, aberto
 - #213 — roteiros do S4 e cota do SS0, mesclado
 - #212 — texto da inscrição SignPath com os campos reais, mesclado
 - #211 — política de assinatura e texto da inscrição SignPath (SS0), mesclado
 - #210 — caracterização do overlay (PC2a-2), mesclado
-- #209 — tomadas do overlay (PC2a-1), mesclado
 
 ## Pendente de teste no PC
 - Issue #206 "Teste da v0.1.0-preview.21"; roteiros em `docs/testes/INDICE.md` (Q0, T9a a T9d, M25, F-2, F-3, BT-A e BT-B); o que a `preview.20` já cobriu: a confirmar
