@@ -1,0 +1,50 @@
+# Area labels by changed files (actions/labeler). Test issues and release notes use them (T4).
+area:overlay:
+  - changed-files:
+      - any-glob-to-any-file:
+          - "src/**/Overlay*"
+          - "src/**/Overlay/**"
+          - "src/**/Controller/**"
+          - "src/**/Gamepad/**"
+          - "src/**/Pause/**"
+
+area:sessao:
+  - changed-files:
+      - any-glob-to-any-file:
+          - "src/**/Session/**"
+          - "src/**/Display/**"
+          - "src/**/Fps/**"
+          - "src/SunshineHelper.Protocol/**"
+          - "src/SunshineHelper.Trigger/**"
+
+area:ui:
+  - changed-files:
+      - any-glob-to-any-file:
+          - "src/SunshineHelper.App/**/*.xaml"
+          - "src/SunshineHelper.App/**/*.xaml.cs"
+          - "src/SunshineHelper.App/Themes/**"
+          - "src/SunshineHelper.App/Localization/**"
+          - "tools/ui/**"
+          - ".claude/skills/sunrise-ds/**"
+
+area:playnite:
+  - changed-files:
+      - any-glob-to-any-file:
+          - "src/**/Playnite/**"
+          - "src/**/*Playnite*"
+          - "playnite-extension/**"
+
+area:docs:
+  - changed-files:
+      - any-glob-to-any-file:
+          - "docs/**"
+          - "**/*.md"
+
+area:ci:
+  - changed-files:
+      - any-glob-to-any-file:
+          - ".github/**"
+          - "scripts/**"
+          - "tools/*.py"
+          - "tools/*.ps1"
+          - ".claude/hooks/**"

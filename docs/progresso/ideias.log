@@ -1,3 +1,6 @@
 # data | ID | status | origem | marco | resumo | destino
 2026-12-04 | I-A8-1 | nova | claude | adaptação | filtro do job mudancas incluir global.json, scripts/** e .editorconfig (hoje mudá-los não roda o windows) | —
 2026-12-04 | I-A8-2 | nova | claude | 0.1 | marcar por categoria os testes só de Windows (LogPathRuleTests, PlayniteExtensionServiceTests) e tirar a lista fixa do job rapido | —
+2026-12-05 | I1 | nova | claude | 0.1 | checar_publicacao.py ainda diz que o -rc.N entra no A10 (texto fixo do bloco); atualizar a mensagem e aceitar rc | -
+2026-12-05 | I2 | nova | claude | 0.1 | depois da limpeza das previews, conferir etiqueta repetida pelas tags do git (workflow e checar_publicacao), nao so pelas releases | -
+2026-12-05 | I3 | nova | claude | 0.1 | auditoria do A10: linhas no ROADMAP para T4-T6, T8, R3, SS4 e UX1, criterio do marco 0.2 e titulo Limite declarado no CLAUDE.md | -

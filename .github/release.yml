@@ -1,0 +1,22 @@
+# Categories of GitHub's automatic release notes, by pull request label. The preview releases use
+# the hand-written file in docs/releases/; these are used when notes are generated on GitHub.
+changelog:
+  categories:
+    - title: Fixes
+      labels: [correcao, bug]
+    - title: Overlay and controller
+      labels: ["area:overlay"]
+    - title: Session and restore
+      labels: ["area:sessao"]
+    - title: Interface
+      labels: ["area:ui", visual]
+    - title: Playnite
+      labels: ["area:playnite"]
+    - title: Performance
+      labels: [perf]
+    - title: Documentation
+      labels: ["area:docs", documentation]
+    - title: Build, CI and dependencies
+      labels: ["area:ci", dependencies]
+    - title: Other changes
+      labels: ["*"]

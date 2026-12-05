@@ -21,3 +21,5 @@
 2026-12-05 | C1 | A6 | em andamento | #185 | semana 6%, janela 8% (fim do A5) | PR aberto; 37 ADRs e checagem do indice; aguarda CI e pode mesclar | 1552 | 0 | nao
 2026-12-05 | C1 | A6 | feito | #185 | - | mesclado; 37 ADRs e checagem do indice; cota a informar | 1564 | 0 | nao
 2026-12-05 | C1 | A6 | feito | #185 | semana 7%, janela 18% | cota do fim do A6 | 1564 | 0 | nao
+2026-12-05 | C1 | A10 | em andamento | #188 | - | PR aberto; manutencao automatica; aguarda CI e pode mesclar | 580 | 0 | nao
+2026-12-05 | C1 | A10 | feito | #188 | - | mesclagem aprovada pelo autor; fim da adaptacao; faltas da auditoria em I3; cota a informar | 583 | 0 | nao
