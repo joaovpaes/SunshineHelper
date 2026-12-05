@@ -1,0 +1,52 @@
+name: "Teste da candidata"
+description: Regressão completa da candidata antes de promover a estável
+title: "Teste da vX.Y.0-rc.N"
+body:
+  - type: textarea
+    id: regression
+    attributes:
+      label: Checklist completo de regressão (todos os roteiros do marco)
+      description: Um roteiro de docs/testes/ por linha. Marque o que passou.
+      value: |
+        - [ ] <roteiro>
+    validations:
+      required: true
+  - type: checkboxes
+    id: gate
+    attributes:
+      label: Matriz de compatibilidade com os seis aparelhos (portão da candidata)
+      description: AP1 a AP4 passam em BT-A e BT-B sem problema bloqueante. AP5 e AP6 rodam e têm o resultado registrado; só bloqueiam se o app piorar o resultado na comparação com e sem ele.
+      options:
+        - label: Matriz de compatibilidade atualizada
+        - label: AP1 · BT-A e BT-B (JR1 a JR4) sem bloqueante
+        - label: AP2 · BT-A e BT-B (JR1 e JR2) sem bloqueante
+        - label: AP3 · BT-A e BT-B (JR1 e JR2) sem bloqueante
+        - label: AP4 · BT-A e BT-B (JR1 e JR2) sem bloqueante
+        - label: AP5 · bateria rodada (JR1) e resultado registrado
+        - label: AP6 · bateria rodada (JR1) e resultado registrado
+  - type: textarea
+    id: devices
+    attributes:
+      label: Aparelho(s) testado(s)
+      description: O resultado de cada um. Jogos só pelo ID (JR1 a JR4).
+      value: |
+        AP1 · Xbox Series X — resultado:
+        AP2 · Samsung Galaxy S25 Ultra (também DeX) — resultado:
+        AP3 · Notebook — resultado:
+        AP4 · Tablet Redmi — resultado:
+        AP5 · Google TV (TCL) — resultado:
+        AP6 · Fire TV Stick 4K — resultado:
+    validations:
+      required: true
+  - type: checkboxes
+    id: use
+    attributes:
+      label: Uso
+      options:
+        - label: 1 semana de uso real
+        - label: "Teste rápido de 5 min (abrir, transmitir, abrir o overlay, fechar)"
+  - type: textarea
+    id: notes
+    attributes:
+      label: Observações
+      description: Não cole logs brutos do Sunshine (contêm chaves e IPs).

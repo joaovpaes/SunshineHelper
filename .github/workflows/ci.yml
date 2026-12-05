@@ -127,6 +127,13 @@ jobs:
           done
           exit $status
 
+      # A4: the generated indexes match the files they come from.
+      - name: Documentation indexes
+        if: ${{ !cancelled() }}
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python3 tools/gerar_indices.py --check 2>&1 | tee -a ci.log
+
       # UX1 (ADR 0048): the design system checks run even when a .NET step failed.
       - name: UI tokens (L1)
         if: ${{ !cancelled() }}
