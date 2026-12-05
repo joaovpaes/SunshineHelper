@@ -14,3 +14,11 @@ Como escrever / How to write: copie `_modelo.md`, troque o nome pela tag (por ex
 preencha as duas partes (`## English` primeiro, depois `## Português`) com o mesmo conteúdo. Liste o que o usuário vai **ver ou notar**, não só nomes de PR.
 Copy `_modelo.md`, rename it to the tag, and fill in both parts (`## English` first, then `## Português`) with the same content. List what the user will
 **see or notice**, not just PR names.
+
+Toda versão traz, nos dois idiomas, **Pré-requisitos / Requirements**, **Limites conhecidos / Known limits**,
+**Aparelhos testados / Devices tested** e **Jogos testados / Games tested** (jogos só por categoria, nunca pelo nome).
+Os textos fixos e as regras estão na skill `sh-notas-release`; nunca invente resultado de teste.
+
+Every release carries, in both languages, **Requirements**, **Known limits**, **Devices tested** and **Games tested**
+(games by category only, never by name). The fixed wording and rules live in the `sh-notas-release` skill; never make up
+a test result.

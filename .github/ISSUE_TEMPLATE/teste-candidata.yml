@@ -2,6 +2,13 @@ name: "Teste da candidata"
 description: Regressão completa da candidata antes de promover a estável
 title: "Teste da vX.Y.0-rc.N"
 body:
+  - type: input
+    id: windows
+    attributes:
+      label: "Windows: versão e build"
+      description: "Copie de Configurações › Sistema › Sobre."
+    validations:
+      required: true
   - type: textarea
     id: regression
     attributes:

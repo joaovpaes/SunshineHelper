@@ -1,7 +1,38 @@
-name: Bug / Erro
+name: "Problema / Bug"
 description: Algo não funcionou como esperado
 labels: ["bug"]
 body:
+  - type: dropdown
+    id: severity
+    attributes:
+      label: "Gravidade"
+      options:
+        - "bloqueante"
+        - "importante"
+        - "menor"
+    validations:
+      required: true
+  - type: dropdown
+    id: device
+    attributes:
+      label: "Aparelho"
+      options:
+        - "AP1"
+        - "AP2"
+        - "AP3"
+        - "AP4"
+        - "AP5"
+        - "AP6"
+        - "no PC"
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: "Windows: versão e build"
+      description: "Copie de Configurações › Sistema › Sobre."
+    validations:
+      required: true
   - type: input
     id: version
     attributes:
@@ -21,7 +52,13 @@ body:
     validations:
       required: true
   - type: textarea
+    id: expected
+    attributes:
+      label: "O que eu esperava"
+    validations:
+      required: true
+  - type: textarea
     id: diagnose
     attributes:
-      label: Pacote de diagnóstico (SunshineHelper.exe --diagnose)
+      label: "Pacote de diagnóstico (tela Geral › Gerar relatório de diagnóstico)"
       description: O pacote já vem sem segredos. Não cole logs brutos do Sunshine (contêm chaves e IPs).
