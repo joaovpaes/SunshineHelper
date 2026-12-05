@@ -19,3 +19,5 @@
 2026-12-05 | I8 | depois | claude | 0.1 | aposentar o relatorio antigo (tela Geral, ADR 0014) quando o pacote v2 cobrir descricao do problema e configuracoes | -
 2026-12-05 | I9 | nova | claude | 0.1 | filtro do job mudancas incluir global.json, scripts/** e .editorconfig (hoje muda-los nao roda o windows); regravacao da I-A8-1 | -
 2026-12-05 | I9 | aceita | claude | 0.1 | filtro do job mudancas incluir global.json, scripts/** e .editorconfig (hoje muda-los nao roda o windows); regravacao da I-A8-1 | E45
+2026-12-05 | I10 | nova | claude | 0.1 | marcar por categoria os testes so de Windows e tirar a lista fixa do job rapido; regravacao da I-A8-2 | -
+2026-12-05 | I10 | depois | claude | 0.1 | marcar por categoria os testes so de Windows e tirar a lista fixa do job rapido; regravacao da I-A8-2 | -
