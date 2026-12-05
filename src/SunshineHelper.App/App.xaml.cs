@@ -4,6 +4,7 @@ using System.Threading;
 using System.Windows;
 using Microsoft.Win32;
 using SunshineHelper.App.Services;
+using SunshineHelper.Application.Diagnostics;
 using SunshineHelper.Infrastructure.Startup;
 
 // "Application" is qualified below because this project transitively references
@@ -35,6 +36,14 @@ public partial class App : System.Windows.Application
     protected override async void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+
+        // A one-shot command line: no mutex (works while the app runs), no window, no tray.
+        if (DiagnoseRequest.IsRequested(e.Args))
+        {
+            ShutdownMode = ShutdownMode.OnExplicitShutdown;
+            Shutdown(await DiagnoseCommand.RunAsync(e.Args, CancellationToken.None));
+            return;
+        }
 
         // The window is only hidden when closed; the tray's Exit is the one way out.
         ShutdownMode = ShutdownMode.OnExplicitShutdown;

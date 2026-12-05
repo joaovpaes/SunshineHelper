@@ -79,3 +79,4 @@ Gerado por `python tools/gerar_indices.py`: não edite à mão. Matriz por jogo:
 | [Preview.15: gravação pelo overlay](preview15-regressao-2.md) | preview.15 (PR J3) | preview.15 | pendente |
 | [Preview.15: pausa, tela Controle e regressão](preview15-regressao-3.md) | preview.15 (PRs J3, J4) | preview.15 | pendente |
 | [Linha de diagnóstico por abertura do overlay](q0-linha-abertura.md) | Q0 | próxima preview (fechamento do C1) | pendente |
+| [Pacote de diagnóstico v2 pela linha de comando](t9a-diagnose-comando.md) | T9a | próxima preview (fechamento do C1) | pendente |

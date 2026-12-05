@@ -30,7 +30,15 @@ public sealed class SettingsService
     /// cannot be parsed or does not match the expected shape is not an error either:
     /// it comes back as defaults with the problem in <c>Validation</c>, so a corrupt
     /// settings.json never blocks the app from starting.</summary>
-    public async Task<SettingsLoadResult> LoadAsync(string path, CancellationToken cancellationToken = default)
+    public Task<SettingsLoadResult> LoadAsync(string path, CancellationToken cancellationToken = default) =>
+        LoadAsync(path, saveMigration: true, cancellationToken);
+
+    /// <summary>Like <see cref="LoadAsync(string, CancellationToken)"/>, but never writes: an
+    /// old schema is migrated in memory only. For read-only callers such as the diagnostics.</summary>
+    public Task<SettingsLoadResult> ReadAsync(string path, CancellationToken cancellationToken = default) =>
+        LoadAsync(path, saveMigration: false, cancellationToken);
+
+    private async Task<SettingsLoadResult> LoadAsync(string path, bool saveMigration, CancellationToken cancellationToken)
     {
         var text = await _fileStore.ReadAllTextAsync(path, cancellationToken).ConfigureAwait(false);
 
@@ -46,7 +54,7 @@ public sealed class SettingsService
             var settings = SettingsSerializer.Deserialize(migration.Document);
             var validation = SettingsValidator.Validate(settings);
 
-            if (migration.Migrated && validation.IsValid)
+            if (saveMigration && migration.Migrated && validation.IsValid)
             {
                 await SaveAsync(path, settings, cancellationToken).ConfigureAwait(false);
             }
