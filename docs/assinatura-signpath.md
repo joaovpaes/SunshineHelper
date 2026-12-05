@@ -1,40 +1,40 @@
 # Inscrição na SignPath Foundation (SS0, ADR 0047)
 
-Texto pronto para o formulário de assinatura gratuita. Exigências conferidas em 2026-12-05 em
-<https://signpath.org/terms>. Os nomes dos campos vêm da planilha oficial do repositório do site deles
-(`SignPath/fdn-website`, `OSSRequestForm-v4.xlsx`); a página <https://signpath.org/apply> pode mostrar nomes um pouco
-diferentes ou menos campos. Preencha pelo sentido.
+Texto pronto para o formulário de <https://signpath.org/apply>, na ordem em que os campos aparecem (conferido pelo autor
+em 2026-12-05). Exigências: <https://signpath.org/terms>. Campo com `*` é obrigatório.
 
 ## Antes de enviar
 
 - Confirme que a sua conta do GitHub tem **verificação em duas etapas** ligada (foto do perfil › **Settings** ›
   **Password and authentication**). A SignPath exige.
-- **Expectativa honesta:** eles pedem "reputação verificável" para programas, e o projeto é novo (repositório de
-  novembro de 2026, ainda sem estrelas nem forks). Podem recusar, sem recurso. Sem aprovação, o projeto segue sem
-  assinatura.
-- Se perguntarem sobre o nome: "Sunshine" é o nome de outro projeto. A descrição abaixo já diz que este é um
-  complemento independente. Se pedirem um nome mais específico, não aceite nem troque na hora: é uma decisão nova.
+- **Expectativa honesta:** o campo **Reputation** pede prova de que o projeto é muito usado ou confiável, e o projeto é
+  novo (repositório de novembro de 2026, sem estrelas nem forks, pouquíssimos downloads). Podem recusar. Sem aprovação,
+  o projeto segue sem assinatura.
+- Se pedirem um nome mais específico (porque "Sunshine" é o nome de outro projeto), não troque na hora: é uma decisão
+  nova.
 
 ## Campos
 
 | Campo | O que preencher |
 |---|---|
-| Name | `SunshineHelper` |
-| Handle | `SunshineHelper` |
-| Type | `Program` |
-| License | `MIT License, https://opensource.org/license/mit` |
-| Repository URL | `https://github.com/joaovpaes/SunshineHelper` |
-| Homepage URL | `https://github.com/joaovpaes/SunshineHelper` |
-| Download URL | `https://github.com/joaovpaes/SunshineHelper/releases` |
+| Project Name* | `SunshineHelper` |
+| Repository URL* | `https://github.com/joaovpaes/SunshineHelper` |
+| Homepage URL* | `https://github.com/joaovpaes/SunshineHelper` |
+| Download URL | **deixe vazio**: a página indicada precisa citar a SignPath, e a de Releases ainda não cita; a página principal cita e leva às Releases |
 | Privacy Policy URL | `https://github.com/joaovpaes/SunshineHelper#code-signing-policy` |
 | Wikipedia URL | deixe vazio |
-| Tagline | `Per-device display profiles for Sunshine game streaming on Windows` |
-| Description | texto abaixo |
-| Reputation | texto abaixo |
-| User Full Name | o seu nome completo |
-| User Email | o seu e-mail |
-| Build System | `GitHub Actions` |
-| Accept terms of use | leia os termos e, se concordar, digite `I hereby accept the terms of use` |
+| Tagline* | `Per-device display profiles for Sunshine game streaming on Windows` |
+| Category* | na lista, a opção mais próxima de jogos ou utilitário de área de trabalho (*gaming*, *desktop*, *utilities*) |
+| Description* | texto abaixo |
+| Reputation* | texto abaixo |
+| Maintainer Type | a opção de pessoa só (*individual*) |
+| Build System* | `GitHub Actions` |
+| First Name* | o seu primeiro nome |
+| Last Name* | o seu sobrenome |
+| Email* | o seu e-mail |
+| Company Name | deixe vazio |
+| Primary Discovery Channel* | a verdade; se foi nesta conversa, a opção de assistente de IA (ou *Other*) |
+| Please specify the exact source | opcional; no mesmo caso: `Claude (AI assistant)` |
 
 ### Description
 
@@ -48,12 +48,23 @@ controller. It does not modify or redistribute Sunshine, Moonlight or any other 
 ### Reputation
 
 ```text
-This is an early-stage project and we want to be upfront about it: the public repository was created in November 2026
-and does not have significant stars, forks or download numbers yet. What can be verified today: the full source code
-and history on GitHub under the MIT license; development through pull requests checked by GitHub Actions (build, tests,
-CodeQL, secret scanning and vulnerable package checks); test releases built by GitHub Actions and published with
-SHA256 checksums; documented design decisions (docs/adr), security policy (SECURITY.md) and uninstall instructions.
+This is an early-stage project and we want to be upfront about it: it is not widely used yet. The public repository
+was created in November 2026 and has no significant stars, forks or download numbers. What can be verified today:
+- Full source code and history under the MIT license: https://github.com/joaovpaes/SunshineHelper
+- Activity through pull requests: https://github.com/joaovpaes/SunshineHelper/pulls?q=is%3Apr
+- Every change is checked by GitHub Actions (build, tests, CodeQL, secret scanning, vulnerable packages):
+  https://github.com/joaovpaes/SunshineHelper/actions
+- Test releases built by GitHub Actions, with SHA256 checksums: https://github.com/joaovpaes/SunshineHelper/releases
+- Documented design decisions (docs/adr), security policy (SECURITY.md) and uninstall instructions.
 ```
+
+## Caixas no fim do formulário
+
+| Caixa | Marcar? |
+|---|---|
+| I have read and agree to the SignPath Foundation Code of Conduct…* | sim, **depois de ler** (o link está nos termos) |
+| I agree to receive other communications from SignPath | opcional (propaganda); pode deixar desmarcada |
+| I agree to allow SignPath to store and process my personal data* | sim, se concordar; sem ela o formulário não é enviado |
 
 ## Depois de enviar
 
