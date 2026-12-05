@@ -91,6 +91,7 @@
     <sys:String x:Key="Package.Hidden.Emails">E-mails</sys:String>
     <sys:String x:Key="Package.Hidden.Users">Nome de usuário do Windows</sys:String>
     <sys:String x:Key="Package.Hidden.Machines">Nome do PC</sys:String>
+    <sys:String x:Key="Package.Hidden.SteamIds">Identificação da conta Steam</sys:String>
     <sys:String x:Key="Package.ReadFirst">Leia o arquivo antes de compartilhar: outros dados pessoais podem aparecer nos registros de outros programas.</sys:String>
     <sys:String x:Key="Package.Open">Abrir o arquivo</sys:String>
     <sys:String x:Key="Package.OpenFolder">Abrir a pasta</sys:String>

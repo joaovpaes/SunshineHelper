@@ -9,10 +9,10 @@ public class LogRedactorTests
     [Fact]
     public void CountHidden_conta_cada_tipo_de_marcador_do_texto()
     {
-        var counts = LogRedactor.CountHidden("<ip> -> <ip> <mac> rikey=<redacted> <email> C:\\Users\\<user> on <pc> <pc> <pc>");
+        var counts = LogRedactor.CountHidden("<ip> -> <ip> <mac> rikey=<redacted> <email> C:\\Users\\<user> on <pc> <pc> <pc> <steamid>");
 
-        counts.ShouldBe(new HiddenCounts(Ips: 2, Macs: 1, Secrets: 1, Emails: 1, Users: 1, Machines: 3));
-        counts.Total.ShouldBe(9);
+        counts.ShouldBe(new HiddenCounts(Ips: 2, Macs: 1, Secrets: 1, Emails: 1, Users: 1, Machines: 3, SteamIds: 1));
+        counts.Total.ShouldBe(10);
     }
 
     [Theory]
@@ -69,6 +69,23 @@ public class LogRedactorTests
     {
         LogRedactor.Redact(input).ShouldBe(expected);
     }
+
+    [Theory]
+    [InlineData("SteamLibrary#SteamLibrary:Returning Steam user ID: 76561198000000001", "SteamLibrary#SteamLibrary:Returning Steam user ID: <steamid>")]
+    [InlineData("owner=76561200000000001;x", "owner=<steamid>;x")]
+    [InlineData("C:\\Steam\\userdata\\123456789\\config", "C:\\Steam\\userdata\\<steamid>\\config")]
+    [InlineData("d:/games/steam/userdata/42/config", "d:/games/steam/userdata/<steamid>/config")]
+    [InlineData("logged on [U:1:123456789] ok", "logged on <steamid> ok")]
+    public void Redact_esconde_o_id_do_usuario_da_steam(string input, string expected)
+    {
+        LogRedactor.Redact(input).ShouldBe(expected);
+    }
+
+    [Theory]
+    [InlineData("rungameid/1091500")]
+    [InlineData("ticks 1765611980000000012345")]
+    public void Redact_nao_confunde_outros_numeros_com_o_id_da_steam(string text) =>
+        LogRedactor.Redact(text).ShouldBe(text);
 
     [Fact]
     public void RedactNames_esconde_o_nome_do_pc_e_do_usuario_em_qualquer_lugar()

@@ -5,7 +5,8 @@ namespace SunshineHelper.Domain.Diagnostics;
 /// <summary>
 /// Removes what must never leave the PC from a line of text before it is written to the
 /// app's own log or to a diagnostic report: IP addresses, MAC addresses, Sunshine's
-/// <c>rikey</c> and <c>uniqueid</c>, e-mail addresses, and the Windows account name inside a profile path.
+/// <c>rikey</c> and <c>uniqueid</c>, e-mail addresses, Steam user IDs, and the Windows account name inside a
+/// profile path.
 /// Pure, so the rules are testable on their own.
 /// </summary>
 public static partial class LogRedactor
@@ -16,6 +17,7 @@ public static partial class LogRedactor
     public const string UserPlaceholder = "<user>";
     public const string MachinePlaceholder = "<pc>";
     public const string EmailPlaceholder = "<email>";
+    public const string SteamIdPlaceholder = "<steamid>";
 
     /// <summary>Names shorter than this are left alone: hiding "an" would wreck the text.</summary>
     public const int MinNameLength = 3;
@@ -31,6 +33,8 @@ public static partial class LogRedactor
         result = EmailPattern().Replace(result, EmailPlaceholder);
         result = MacPattern().Replace(result, MacPlaceholder);
         result = Ipv4Pattern().Replace(result, IpPlaceholder);
+        result = SteamIdPattern().Replace(result, SteamIdPlaceholder);
+        result = SteamUserDataPattern().Replace(result, match => match.Groups["prefix"].Value + SteamIdPlaceholder);
         result = UserPathPattern().Replace(result, match => match.Groups["prefix"].Value + UserPlaceholder);
         return result;
     }
@@ -59,7 +63,8 @@ public static partial class LogRedactor
             Count(SecretPlaceholder),
             Count(EmailPlaceholder),
             Count(UserPlaceholder),
-            Count(MachinePlaceholder));
+            Count(MachinePlaceholder),
+            Count(SteamIdPlaceholder));
 
         int Count(string placeholder) => text.AsSpan().Count(placeholder);
     }
@@ -85,6 +90,13 @@ public static partial class LogRedactor
 
     [GeneratedRegex(@"\b(?:\d{1,3}\.){3}\d{1,3}\b", RegexOptions.CultureInvariant)]
     private static partial Regex Ipv4Pattern();
+
+    // SteamID64 of a personal account (7656119..., 7656120...) or the bracketed SteamID3.
+    [GeneratedRegex(@"(?<!\d)765(?:6119|6120)\d{10}(?!\d)|\[U:1:\d+\]", RegexOptions.CultureInvariant)]
+    private static partial Regex SteamIdPattern();
+
+    [GeneratedRegex(@"(?<prefix>Steam[\\/]+userdata[\\/]+)\d+", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex SteamUserDataPattern();
 
     [GeneratedRegex(@"(?<prefix>[A-Za-z]:[\\/]+Users[\\/]+)[^\\/""'\s]+", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex UserPathPattern();
