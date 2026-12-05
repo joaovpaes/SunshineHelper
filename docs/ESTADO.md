@@ -5,7 +5,7 @@
 - Marco: 0.1.0 · Estável (overlay controla a transmissão sem falhas)
 - Situação: ciclo C1 aberto; o app voltou a mudar
 - Ciclo: C1 (desde sexta 2026-12-04, 17h) · Itens: Q0, T9, M25, PF0 e os testes/tarefas do C1 no ROADMAP
-- Resultado do teste no PC da semana: em 2026-12-05 o autor não percebeu erro na `preview.21` (#206; roteiros não confirmados um a um); log em `%LOCALAPPDATA%\SunshineHelper\logspp.log`
+- Resultado do teste no PC da semana: em 2026-12-05 o autor não percebeu erro na `preview.21` (#206; roteiros não confirmados um a um); log em `%LOCALAPPDATA%\SunshineHelper\logs\app.log`
 - Fase do ciclo: construção do C1 · Cota informada: 19% da semana e 38% da janela (2026-12-05, fim do SS0, #212)
 - Ideias sem triagem: 10 (`docs/progresso/ideias.log`: I-A8-1, I-A8-2, I1 a I8)
 - Em andamento: S4 (roteiros prontos, falta o teste). SS0 feito (resposta da SignPath pendente). PC2a-2 mesclado (#210; `ShortcutNames` fora das tomadas: levar no Q1). `pc2a-overlay-tomadas.md` entra na preview.22. F-3 (#202) com teste no PC pendente. Fila de defeitos: vazia. PF0 (#199): fora do orçamento (memória em repouso 246 MB, meta < 120; p95 do overlay)
