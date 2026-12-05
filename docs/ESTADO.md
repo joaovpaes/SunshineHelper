@@ -7,7 +7,7 @@
 - Ciclo: C1 (a partir de sexta: data a confirmar, 17h) · Itens: ADRs 0024/0025/0029, Q0, T9
 - Resultado do teste no PC da semana: o autor testou e usa até a `preview.20` (informado em 2026-12-04); log em `%LOCALAPPDATA%\SunshineHelper\logs\app.log`
 - Fase do ciclo: construção do C1 (abre depois do merge do A10) · Cota informada: 7% da semana e 18% da janela (2026-12-05, fim do A6)
-- Ideias sem triagem: 4 (`docs/progresso/ideias.log`: I-A8-1, I-A8-2, I1, I2)
+- Ideias sem triagem: 5 (`docs/progresso/ideias.log`: I-A8-1, I-A8-2, I1, I2, I3)
 - Em andamento: A10 (manutenção automática: Dependabot, rótulos, fluxo semanal, publicação)
 - Próxima tarefa: abrir o ciclo C1 (ADRs 0024/0025/0029, Q0, T9), em sessão nova
 - Bloqueios: —
@@ -18,6 +18,7 @@
 - A10 · Dependabot pode abrir mais de 2 PRs por semana sem mudar o `dependabot.yml` · DECISÃO · bloqueia: não
 - A9 · ideias `I-A8-1/2` fora do formato que o `fechar_pr.py` lê (`I1`, `I2`) · DECISÃO · bloqueia: não
 - A8 · apagar os ramos de teste dos PRs #176 e #177 · DECISÃO · bloqueia: não
+- A10 · auditoria: completar IDs no ROADMAP, critério do 0.2 e título "Limite declarado"; instalar 3 plugins `dotnet` · DECISÃO/AÇÃO · bloqueia: não
 
 ## Últimos PRs
 - A10 — auto-merge do Dependabot, rótulos de área, fluxo semanal, `checar_publicacao.py` e `ler_teste_semana.py`
