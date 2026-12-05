@@ -13,15 +13,25 @@ public sealed class AppLogSource(string logPath) : IDiagnosticSource
 
     public Task<DiagnosticSourceResult> CollectAsync(DiagnosticWindow window, CancellationToken cancellationToken)
     {
-        var older = DiagnosticFiles.ReadLastLines(logPath + ".1", MaxLinesPerFile) ?? [];
-        var current = DiagnosticFiles.ReadLastLines(logPath, MaxLinesPerFile);
-        List<string> warnings = current is null ? ["app.log is missing or unreadable"] : [];
+        var (lines, found) = ReadLines(logPath);
+        List<string> warnings = found ? [] : ["app.log is missing or unreadable"];
 
         return Task.FromResult(new DiagnosticSourceResult(Name)
         {
-            Entries = InWindow(older.Concat(current ?? []), DiagnosticLogParsers.ParseAppLine, window),
+            Entries = InWindow(lines, DiagnosticLogParsers.ParseAppLine, window),
             Warnings = warnings,
         });
+    }
+
+    /// <summary>Every line of the app's logs, whatever its time (to find the last session).</summary>
+    public static IReadOnlyList<DiagnosticEntry> ReadEntries(string logPath) =>
+        [.. ReadLines(logPath).Lines.Select(DiagnosticLogParsers.ParseAppLine).OfType<DiagnosticEntry>()];
+
+    private static (IEnumerable<string> Lines, bool Found) ReadLines(string logPath)
+    {
+        var older = DiagnosticFiles.ReadLastLines(logPath + ".1", MaxLinesPerFile) ?? [];
+        var current = DiagnosticFiles.ReadLastLines(logPath, MaxLinesPerFile);
+        return (older.Concat(current ?? []), current is not null);
     }
 
     internal static List<DiagnosticEntry> InWindow(IEnumerable<string> lines, Func<string, DiagnosticEntry?> parse, DiagnosticWindow window) =>

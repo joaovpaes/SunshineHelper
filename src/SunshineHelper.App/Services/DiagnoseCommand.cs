@@ -12,7 +12,7 @@ namespace SunshineHelper.App.Services;
 
 /// <summary>
 /// <c>SunshineHelper.exe --diagnose [--horas N]</c> (ADR 0038, T9): writes a v2 diagnostic
-/// package of the last N hours to <c>%LOCALAPPDATA%\SunshineHelper\diagnosticos</c>, prints its
+/// package of the last N hours (without it, of the last session) to <c>%LOCALAPPDATA%\SunshineHelper\diagnosticos</c>, prints its
 /// path on the standard output (seen when the caller redirects it, e.g. <c>| Out-String</c>)
 /// and exits. Read-only: it opens no window, starts no pipe and changes nothing on the PC,
 /// so it also works while the app is running.
@@ -33,7 +33,11 @@ internal static class DiagnoseCommand
         }
 
         var now = DateTimeOffset.Now;
-        var window = new DiagnosticWindow(now.LocalDateTime.AddHours(-request.Hours), now.LocalDateTime);
+        var choice = LastSessionWindow.Choose(
+            request.Hours,
+            LastSessionWindow.Find(AppLogSource.ReadEntries(FileDiagnosticLog.DefaultPath)),
+            now.LocalDateTime);
+        var window = choice.Window;
         var settings = await ReadSettingsAsync(cancellationToken).ConfigureAwait(false);
         string? playnite = settings?.Playnite?.Folder;
         var collector = new DiagnosticPackageCollector(
@@ -42,6 +46,7 @@ internal static class DiagnoseCommand
             new SunshineSource(settings?.SunshineLogPath),
             new PlayniteSource(playnite ?? InstalledPlayniteData(), PlayniteProgramFolders(playnite)),
             new StateSource(FileSessionSnapshotStore.DefaultPath(), AppHost.PausedGamePath),
+            new WindowsEventSource(new WindowsEventLogReader()),
         ]);
 
         string text = DiagnosticPackageBuilder.Build(new DiagnosticPackageInput
@@ -50,7 +55,7 @@ internal static class DiagnoseCommand
             AppVersion = AppHost.AppVersion,
             OsVersion = Environment.OSVersion.Version.ToString(),
             Window = window,
-            Reason = "--diagnose --horas " + request.Hours.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            Reason = "--diagnose (" + choice.Description + ")",
             Sources = await collector.CollectAsync(window, cancellationToken).ConfigureAwait(false),
             MachineName = Environment.MachineName,
             UserName = Environment.UserName,
