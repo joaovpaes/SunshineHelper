@@ -20,6 +20,7 @@
 - S4 · rodar o roteiro `s4-controles-1.md` no celular (AP2) · TESTE · bloqueia: não
 
 ## Últimos PRs
+- #213 — roteiros do S4 e cota do SS0, aberto
 - #212 — texto da inscrição SignPath com os campos reais, mesclado
 - #211 — política de assinatura e texto da inscrição SignPath (SS0), mesclado
 - #210 — caracterização do overlay (PC2a-2), mesclado
