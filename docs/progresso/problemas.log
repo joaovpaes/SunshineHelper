@@ -4,3 +4,4 @@
 2026-12-05 | A7 | aberto | 1 | design system (minor): Info e Danger sobre o tint em SurfaceRaised no tema escuro (4,47 e 4,27:1) e opção marcada do segmentado sem contorno de foco; aceitos como exceção no L1 até o E18 (opção A, decidida pelo autor) | PR #180
 2026-12-05 | F-1 | aberto | 1 | PRs do Dependabot falham no pr-title (titulo fora do Conventional Commits) | PR #181, run 47477311624
 2026-12-05 | F-1 | resolvido | 1 | PRs do Dependabot falham no pr-title (titulo fora do Conventional Commits) | PR #183 mesclado; #181 renomeado e mesclado
+2026-12-05 | PF0 | aberto | 1 | memória em repouso de 246 MB (orçamento < 120 MB) na preview.20; o heap do .NET responde por cerca de 18 MB; causa a medir | docs/desempenho/linha-de-base.md
