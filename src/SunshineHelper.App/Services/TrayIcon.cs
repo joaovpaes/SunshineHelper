@@ -47,6 +47,10 @@ internal sealed class TrayIcon : IDisposable
         _exitItem.Dispose();
     }
 
+    /// <summary>A Windows notification from the tray icon, with texts from the string tables.</summary>
+    public void ShowWarning(string titleKey, string textKey) =>
+        _icon.ShowBalloonTip(0, Text(titleKey), Text(textKey), System.Windows.Forms.ToolTipIcon.Warning);
+
     /// <summary>Loads the small size from the icon embedded in the assembly; falls back to the
     /// system icon so a resource problem can never keep the app out of the tray.</summary>
     private static System.Drawing.Icon LoadIcon()

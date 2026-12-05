@@ -2,9 +2,11 @@ using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Threading;
 using System.Windows;
+using System.Windows.Threading;
 using Microsoft.Win32;
 using SunshineHelper.App.Services;
 using SunshineHelper.Application.Diagnostics;
+using SunshineHelper.Infrastructure.Diagnostics;
 using SunshineHelper.Infrastructure.Startup;
 
 // "Application" is qualified below because this project transitively references
@@ -21,6 +23,17 @@ public partial class App : System.Windows.Application
     // One copy only: a second would fail to open the pipe and fight over the snapshot.
     private const string SingleInstanceName = @"Local\SunshineHelper.SingleInstance";
 
+    // Enough to put the screen back (HDR plus resolution take a few seconds), short enough that
+    // a stuck module cannot keep a dying process around. The next start covers the rest.
+    private static readonly TimeSpan CrashRecoveryBudget = TimeSpan.FromSeconds(10);
+
+    // Long enough to read the notification before the icon, and with it the notice, goes away.
+    private static readonly TimeSpan StartupFailureNoticeTime = TimeSpan.FromSeconds(10);
+
+    // Made before anything else, so the safety net can write even when the start fails.
+    private readonly FileDiagnosticLog _log = new(FileDiagnosticLog.DefaultPath);
+    private readonly CrashGuard _crashGuard;
+
     private Mutex? _singleInstance;
     private ThemeManager? _theme;
     private LocalizationManager? _localization;
@@ -33,10 +46,32 @@ public partial class App : System.Windows.Application
     /// <summary>True once the user chose Exit; until then closing the window only hides it.</summary>
     internal bool IsExiting { get; private set; }
 
+    public App()
+    {
+        // The safety net for exceptions nobody handled (M25). These live as long as the process.
+        _crashGuard = new CrashGuard(_log, TimeProvider.System, CrashRecoveryBudget);
+        DispatcherUnhandledException += OnDispatcherUnhandledException;
+        TaskScheduler.UnobservedTaskException += OnUnobservedTaskException;
+        AppDomain.CurrentDomain.UnhandledException += OnFatalException;
+    }
+
     protected override async void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
 
+        try
+        {
+            await StartAsync(e);
+        }
+        catch (Exception ex)
+        {
+            // The edge of the app: whatever failed, the user hears about it and the app closes clean.
+            await FailStartupAsync(ex);
+        }
+    }
+
+    private async Task StartAsync(StartupEventArgs e)
+    {
         // A one-shot command line: no mutex (works while the app runs), no window, no tray.
         if (DiagnoseRequest.IsRequested(e.Args))
         {
@@ -66,7 +101,8 @@ public partial class App : System.Windows.Application
         // Windows switching between light and dark while the app is open.
         SystemEvents.UserPreferenceChanged += OnUserPreferenceChanged;
 
-        _host = await AppHost.StartAsync(CancellationToken.None);
+        _host = await AppHost.StartAsync(_log, CancellationToken.None);
+        _crashGuard.SetRecoveryTarget(_host);
         // Settings are loaded by now: the saved language wins over Windows' own.
         ApplyLanguage(_host.Settings.Current.Language);
         _tray = new TrayIcon(ShowMainWindow, CreatePackageFromTray, ExitApp);
@@ -76,6 +112,7 @@ public partial class App : System.Windows.Application
         _overlay = overlay;
         overlay.PackageCreated += package => _window?.ShowPackage(package);
         _host.OverlayRequested += () => Dispatcher.InvokeAsync(overlay.Open);
+        WireCrashTest(CrashTestModes.Parse(e.Args), _host);
         _closeAlert = new CloseGameAlertHost(_host.CloseGameAlert, Dispatcher);
 
         KeepStartupEntryCurrent();
@@ -94,6 +131,9 @@ public partial class App : System.Windows.Application
     {
         // A static event: left subscribed, it would keep this object alive.
         SystemEvents.UserPreferenceChanged -= OnUserPreferenceChanged;
+
+        // From here on the host is going away; a crash now is left to the next start.
+        _crashGuard.SetRecoveryTarget(null);
 
         _overlay?.Close();
         _closeAlert?.Close();
@@ -158,6 +198,86 @@ public partial class App : System.Windows.Application
         IsExiting = true;
         Shutdown();
     }
+
+    /// <summary>Logs why, warns in the tray, stops what had started and closes after a short
+    /// notice. OnExit releases the rest.</summary>
+    private async Task FailStartupAsync(Exception exception)
+    {
+        _crashGuard.OnStartupFailed(exception);
+        _crashGuard.SetRecoveryTarget(null);
+
+        // Stopped now, not in OnExit: the pipe must not take a session while the notice shows.
+        if (_host is { } host)
+        {
+            _host = null;
+            try
+            {
+                await host.DisposeAsync();
+            }
+            catch (Exception ex)
+            {
+                _crashGuard.OnStartupFailed(ex);
+            }
+        }
+
+        try
+        {
+            _tray ??= new TrayIcon(() => { }, () => { }, ExitApp);
+            _tray.ShowWarning("Crash.Startup.Title", "Crash.Startup.Text");
+            await Task.Delay(StartupFailureNoticeTime);
+        }
+        finally
+        {
+            // Even with no notice, the app never stays open half-started.
+            Shutdown(1);
+        }
+    }
+
+    /// <summary>An exception on the UI thread: the app and the stream go on, unless the UI keeps
+    /// failing; then the process goes down and <see cref="OnFatalException"/> puts the PC back.</summary>
+    private void OnDispatcherUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
+    {
+        if (_crashGuard.OnUiException(e.Exception) == CrashAction.Fatal)
+        {
+            return;
+        }
+
+        e.Handled = true;
+        _tray?.ShowWarning("Crash.Ui.Title", "Crash.Ui.Text");
+    }
+
+    /// <summary>The deliberate crash of the PC test (<c>--crash-test</c>), fired by the overlay
+    /// combo so it happens mid-stream. Nothing at all without the flag.</summary>
+    private void WireCrashTest(CrashTestMode mode, AppHost host)
+    {
+        if (mode == CrashTestMode.None)
+        {
+            return;
+        }
+
+        host.Log(DiagnosticLevel.Warning, CrashGuard.Area, "crash test on: " + mode);
+        host.OverlayRequested += mode == CrashTestMode.Ui
+            ? () => Dispatcher.BeginInvoke(() => throw new InvalidOperationException("crash test (ui)"))
+            : () => new Thread(() =>
+            {
+                // Time for the overlay to open and freeze the game first.
+                Thread.Sleep(TimeSpan.FromSeconds(3));
+                throw new InvalidOperationException("crash test (fatal)");
+            })
+            { IsBackground = true }.Start();
+    }
+
+    private void OnUnobservedTaskException(object? sender, UnobservedTaskExceptionEventArgs e)
+    {
+        _crashGuard.OnUnobservedTaskException(e.Exception);
+        e.SetObserved();
+    }
+
+    /// <summary>The process ends as soon as this returns, so waiting here is the only way to put
+    /// the PC back first. On the thread pool: nothing in the host needs the crashing thread, and
+    /// the guard never throws and never waits past its budget.</summary>
+    private void OnFatalException(object sender, UnhandledExceptionEventArgs e) =>
+        Task.Run(() => _crashGuard.OnFatalAsync(e.ExceptionObject as Exception)).GetAwaiter().GetResult();
 
     private void OnUserPreferenceChanged(object sender, UserPreferenceChangedEventArgs e)
     {
