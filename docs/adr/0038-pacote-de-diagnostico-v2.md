@@ -61,4 +61,7 @@ presentes, o resumo aponta o erro injetado e nenhum dado sensível dos exemplos 
 
 - O T9 entrega: coletor e fontes, o arquivo acima, os gatilhos (inclusive o `--diagnose` novo), a skill
   `sh-diagnostico`, o rótulo do `bug.yml` atualizado e `docs/diagnostico.md` revisto.
-- Este ADR passa a "aceita" quando o T9 for mesclado.
+- Dividido em 4 PRs (decisão do autor, 2026-12-05): T9a núcleo e `--diagnose` (em 2 PRs pelo limite de tamanho); T9b mais fontes e Estado; T9c gatilhos na
+  interface e tela do que foi ocultado; T9d skill, `docs/diagnostico.md` e aceite. Sem interruptor: o pacote só lê e
+  só roda quando pedido. Padrão do `--diagnose` sem `--horas`: 2 h (a "última sessão" chega com o T9b).
+- Este ADR passa a "aceita" quando o T9d for mesclado.
