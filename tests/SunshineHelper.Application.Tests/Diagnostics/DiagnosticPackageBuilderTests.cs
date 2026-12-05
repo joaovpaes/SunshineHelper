@@ -7,14 +7,14 @@ namespace SunshineHelper.Application.Tests.Diagnostics;
 
 public class DiagnosticPackageBuilderTests
 {
-    private static readonly DateTime Start = new(2026, 12, 5, 10, 0, 0);
+    private static readonly DateTime _start = new(2026, 12, 5, 10, 0, 0);
 
     private static DiagnosticPackageInput Input(params DiagnosticSourceResult[] sources) => new()
     {
-        GeneratedAt = new DateTimeOffset(Start.AddHours(2), TimeSpan.FromHours(-3)),
+        GeneratedAt = new DateTimeOffset(_start.AddHours(2), TimeSpan.FromHours(-3)),
         AppVersion = "0.1.0-preview.21",
         OsVersion = "10.0.26300",
-        Window = new DiagnosticWindow(Start, Start.AddHours(2)),
+        Window = new DiagnosticWindow(_start, _start.AddHours(2)),
         Reason = "--diagnose --horas 2",
         Sources = sources,
         MachineName = "DESKTOP-FAKE01",
@@ -22,7 +22,7 @@ public class DiagnosticPackageBuilderTests
     };
 
     private static DiagnosticEntry Entry(int second, EntryLevel level, string message, string source = "app", string area = "overlay") =>
-        new(Start.AddSeconds(second), source, level, area, message);
+        new(_start.AddSeconds(second), source, level, area, message);
 
     // Privacy gate (ADR 0038, P11): fake sensitive data in every section must not survive.
     [Fact]
@@ -116,7 +116,7 @@ public class DiagnosticPackageBuilderTests
     public void Build_mostra_o_dia_quando_a_janela_passa_da_meia_noite()
     {
         var app = new DiagnosticSourceResult("app") { Entries = [Entry(5, EntryLevel.Info, "overlay opened")] };
-        var input = Input(app) with { Window = new DiagnosticWindow(Start.AddHours(-24), Start.AddHours(1)) };
+        var input = Input(app) with { Window = new DiagnosticWindow(_start.AddHours(-24), _start.AddHours(1)) };
 
         DiagnosticPackageBuilder.Build(input).ShouldContain("12-05 10:00:05.000 · app · Info");
     }
