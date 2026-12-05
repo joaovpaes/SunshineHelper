@@ -41,7 +41,7 @@ namespace SunshineHelper.App.Services;
 /// left behind, and only then the pipe — so a client connecting during recovery never
 /// races with it.
 /// </summary>
-internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget
+internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlayServices
 {
     private readonly CancellationTokenSource _stopping = new();
     private readonly TriggerChannelHandler _handler;
