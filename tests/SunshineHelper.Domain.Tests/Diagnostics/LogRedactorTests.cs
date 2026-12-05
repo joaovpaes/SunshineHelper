@@ -40,6 +40,30 @@ public class LogRedactorTests
         LogRedactor.Redact(input).ShouldBe(expected);
     }
 
+    [Theory]
+    [InlineData("password = hunter2", "password = <redacted>")]
+    [InlineData("access_token: abc.def.ghi", "access_token: <redacted>")]
+    [InlineData("\"api_key\": \"K-123\"", "\"api_key\": \"<redacted>\"")]
+    [InlineData("secret=xyz;next", "secret=<redacted>;next")]
+    public void Redact_apaga_senhas_e_tokens(string input, string expected)
+    {
+        LogRedactor.Redact(input).ShouldBe(expected);
+    }
+
+    [Fact]
+    public void RedactNames_esconde_o_nome_do_pc_e_do_usuario_em_qualquer_lugar()
+    {
+        string result = LogRedactor.RedactNames("host DESKTOP-JOAO user joaop; desktop-joao again", "DESKTOP-JOAO", "joaop");
+
+        result.ShouldBe("host <pc> user <user>; <pc> again");
+    }
+
+    [Fact]
+    public void RedactNames_ignora_nomes_curtos_demais_para_nao_apagar_palavras_comuns()
+    {
+        LogRedactor.RedactNames("an app is open", "an", "is").ShouldBe("an app is open");
+    }
+
     [Fact]
     public void Redact_nao_mexe_em_texto_comum_nem_em_versao_de_tres_numeros()
     {
