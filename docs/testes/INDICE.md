@@ -60,6 +60,7 @@ Gerado por `python tools/gerar_indices.py`: não edite à mão. Matriz por jogo:
 | [Foco firme do overlay](foco-overlay.md) | depois da preview.7 | depois da preview.7 | pendente |
 | [Tratador global de exceções: erro na tela e erro fatal no meio da transmissão](m25-tratador-global.md) | M25 | próxima preview (fechamento do C1) | pendente |
 | [Pendências da rodada de 2026-11-23](pendencias-2026-11-23.md) | PR 12d, PR 56 | preview.2 | pendente |
+| [Linha de base de performance durante uma sessão](pf0-linha-de-base.md) | PF0 | v0.1.0-preview.20 | pendente |
 | [Launcher: campos e fechamento](pr-10b-launcher-1.md) | PR 10b | — | a confirmar |
 | [Launcher: transmissão e calibração do atraso](pr-10b-launcher-2.md) | PR 10b | — | pendente |
 | [Tela Perfis: criar e validar](pr-11b-perfis-1.md) | PR 11b | — | a confirmar |
