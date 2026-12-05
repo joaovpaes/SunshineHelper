@@ -1,6 +1,6 @@
 # SunshineHelper (versão de testes): como usar
 
-Esta é uma **versão de testes** (pré-lançamento); este guia vale para a `v0.1.0-preview.21`. Ela já faz o trabalho principal: quando uma transmissão do
+Esta é uma **versão de testes** (pré-lançamento); este guia vale para a `v0.1.0-preview.22`. Ela já faz o trabalho principal: quando uma transmissão do
 Sunshine começa, aplica o perfil do aparelho (resolução, HDR, limite de FPS pelo RTSS) e, quando a transmissão
 acaba, devolve tudo como estava. Mas ainda **não tem instalador** e **não é assinada**.
 
@@ -10,7 +10,7 @@ São três degraus, como um prato que vai do teste na cozinha até o cardápio:
 
 | Degrau | Nome no GitHub (exemplo) | O que é |
 |---|---|---|
-| **Preview** (prévia) | `v0.1.0-preview.21` | Versão de teste, publicada no fim de cada ciclo para você usar no dia a dia |
+| **Preview** (prévia) | `v0.1.0-preview.22` | Versão de teste, publicada no fim de cada ciclo para você usar no dia a dia |
 | **Candidata** | `v0.1.0-rc.1` | A que pode virar a definitiva; daqui em diante só entram correções |
 | **Estável** | `v0.1.0` | A aprovada no teste completo; é a mesma candidata, sem mudanças. Ainda não existe nenhuma |
 
