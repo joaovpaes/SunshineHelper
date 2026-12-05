@@ -1,0 +1,44 @@
+name: "Teste da semana"
+description: Teste da preview do ciclo, para marcar pelo celular
+title: "Teste da vX.Y.0-preview.N"
+body:
+  - type: textarea
+    id: changed
+    attributes:
+      label: O que mudou (uma caixa por roteiro)
+      description: Um roteiro de docs/testes/ por linha. Marque o que passou.
+      value: |
+        - [ ] <roteiro>
+    validations:
+      required: true
+  - type: checkboxes
+    id: exploration
+    attributes:
+      label: Exploração
+      options:
+        - label: 10 min de exploração livre
+  - type: textarea
+    id: switches
+    attributes:
+      label: Interruptores ligados para testar
+      value: |
+        - [ ] <interruptor> (ou "nenhum")
+  - type: textarea
+    id: devices
+    attributes:
+      label: Aparelho(s) testado(s)
+      description: Marque os que usou e escreva o resultado de cada um. Jogos só pelo ID (JR1 a JR4).
+      value: |
+        - [ ] AP1 · Xbox Series X — resultado:
+        - [ ] AP2 · Samsung Galaxy S25 Ultra (também DeX) — resultado:
+        - [ ] AP3 · Notebook — resultado:
+        - [ ] AP4 · Tablet Redmi — resultado:
+        - [ ] AP5 · Google TV (TCL) — resultado:
+        - [ ] AP6 · Fire TV Stick 4K — resultado:
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Observações
+      description: Não cole logs brutos do Sunshine (contêm chaves e IPs).
