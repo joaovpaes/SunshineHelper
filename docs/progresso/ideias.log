@@ -21,3 +21,4 @@
 2026-12-05 | I9 | aceita | claude | 0.1 | filtro do job mudancas incluir global.json, scripts/** e .editorconfig (hoje muda-los nao roda o windows); regravacao da I-A8-1 | E45
 2026-12-05 | I10 | nova | claude | 0.1 | marcar por categoria os testes so de Windows e tirar a lista fixa do job rapido; regravacao da I-A8-2 | -
 2026-12-05 | I10 | depois | claude | 0.1 | marcar por categoria os testes so de Windows e tirar a lista fixa do job rapido; regravacao da I-A8-2 | -
+2026-12-05 | I11 | nova | usuario | 0.1 | Teste automatizado da transmissão em aparelhos Android (celular e tablet) pela depuração do Android (adb): abrir o Moonlight, iniciar e encerrar sessão e capturar o log do Moonlight (logcat) com dados sensíveis ocultos; só ferramenta de desenvolvimento, fora do app | -
