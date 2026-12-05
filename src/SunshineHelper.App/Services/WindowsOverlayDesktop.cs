@@ -1,0 +1,54 @@
+using System.Diagnostics;
+using SunshineHelper.Domain.Settings;
+using SunshineHelper.Infrastructure.DesktopWindows;
+using SunshineHelper.Infrastructure.Display;
+using SunshineHelper.Infrastructure.Overlay;
+
+namespace SunshineHelper.App.Services;
+
+/// <summary>The Windows calls of the overlay in the app; each member only forwards to what
+/// <see cref="OverlayHost"/> called directly before (ROADMAP PC2a).</summary>
+internal sealed class WindowsOverlayDesktop : IOverlayDesktop
+{
+    public nint GetForeground() => WindowsForegroundFocus.GetForeground();
+
+    public int GetForegroundProcessId() => WindowsForegroundFocus.GetForegroundProcessId();
+
+    public FocusOutcome Focus(nint window) => WindowsForegroundFocus.Focus(window);
+
+    public bool Restore(nint window) => WindowsDesktopWindowList.Restore(window);
+
+    public IReadOnlyList<Resolution> ScreenResolutions() => WindowsScreenResolutions.List();
+
+    public string ProgramName(int processId)
+    {
+        if (processId <= 0)
+        {
+            return "-";
+        }
+
+        try
+        {
+            using var process = Process.GetProcessById(processId);
+            return process.ProcessName;
+        }
+        catch (ArgumentException)
+        {
+            return "-";
+        }
+        catch (InvalidOperationException)
+        {
+            return "-";
+        }
+    }
+
+    public string Text(string key) =>
+        System.Windows.Application.Current.TryFindResource(key) as string ?? key;
+
+    public IOverlaySurface CreateSurface(Func<string?, string> displayName) =>
+        new OverlayWindow { DisplayName = displayName };
+
+    public Task<CreatedPackage> CreatePackageAsync() =>
+        // Event logs and the other programs' files take a while: off the overlay's thread.
+        Task.Run(() => DiagnosticPackageCreator.CreateAsync(null, "overlay", CancellationToken.None));
+}

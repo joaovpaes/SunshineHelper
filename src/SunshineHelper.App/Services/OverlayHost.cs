@@ -1,5 +1,3 @@
-using System.Diagnostics;
-using System.Windows.Threading;
 using SunshineHelper.Application.CloseGame;
 using SunshineHelper.Application.Controller;
 using SunshineHelper.Application.DesktopWindows;
@@ -10,8 +8,6 @@ using SunshineHelper.Domain.Gamepad;
 using SunshineHelper.Domain.Keyboard;
 using SunshineHelper.Domain.Session;
 using SunshineHelper.Domain.Settings;
-using SunshineHelper.Infrastructure.DesktopWindows;
-using SunshineHelper.Infrastructure.Display;
 using SunshineHelper.Infrastructure.Overlay;
 
 namespace SunshineHelper.App.Services;
@@ -30,13 +26,14 @@ internal sealed partial class OverlayHost
     private static readonly TimeSpan _windowsInterval = TimeSpan.FromSeconds(2);
     private static readonly TimeSpan _holdInterval = TimeSpan.FromSeconds(1);
 
-    private readonly AppHost _host;
-    private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(16) };
-    private readonly DispatcherTimer _holdTimer = new() { Interval = _holdInterval };
-    private readonly Stopwatch _clock = Stopwatch.StartNew();
+    private readonly IOverlayServices _host;
+    private readonly IOverlayDesktop _desktop;
+    private readonly IOverlayClock _clock;
+    private readonly IOverlayTicker _timer;
+    private readonly IOverlayTicker _holdTimer;
     private readonly GamepadNavigator _navigator = new();
     private GamepadPoller? _poller;
-    private OverlayWindow? _window;
+    private IOverlaySurface? _window;
     private OverlayModel _model = new();
     private nint _previousForeground;
     private bool _pauseRequested;
@@ -61,11 +58,17 @@ internal sealed partial class OverlayHost
     private bool _refreshingWindows;
     private bool _makingPackage;
 
-    public OverlayHost(AppHost host)
+    /// <summary>The app passes itself, <see cref="WindowsOverlayDesktop"/> and
+    /// <see cref="DispatcherOverlayClock"/>; the characterization tests pass fakes (ROADMAP PC2a).</summary>
+    public OverlayHost(IOverlayServices host, IOverlayDesktop desktop, IOverlayClock clock)
     {
         _host = host;
-        _timer.Tick += (_, _) => OnTick();
-        _holdTimer.Tick += (_, _) => _ = CheckHeldPauseAsync();
+        _desktop = desktop;
+        _clock = clock;
+        _timer = clock.CreateTicker(TimeSpan.FromMilliseconds(16));
+        _holdTimer = clock.CreateTicker(_holdInterval);
+        _timer.Tick += OnTick;
+        _holdTimer.Tick += () => _ = CheckHeldPauseAsync();
     }
 
     /// <summary>True while the overlay window is on screen, or while it is closing (waiting for the
@@ -111,16 +114,16 @@ internal sealed partial class OverlayHost
         _pausedSince = null;
         ForegroundWindow pauseTarget = _pauseRequested ? _host.GetGameForeground() : ForegroundWindow.Nothing;
 
-        int frontBefore = WindowsForegroundFocus.GetForegroundProcessId();
-        _previousForeground = _takeFocus ? WindowsForegroundFocus.GetForeground() : 0;
-        _window = new OverlayWindow { DisplayName = _host.GameNames.Display };
+        int frontBefore = _desktop.GetForegroundProcessId();
+        _previousForeground = _takeFocus ? _desktop.GetForeground() : 0;
+        _window = _desktop.CreateSurface(_host.GameNames.Display);
         _window.Open(_takeFocus);
 
         ForegroundWindow? elevatedFront = null;
         string focus = "off";
         if (_takeFocus)
         {
-            var outcome = WindowsForegroundFocus.Focus(_window.Handle);
+            var outcome = _desktop.Focus(_window.Handle);
             focus = FocusToken(outcome);
             if (outcome == FocusOutcome.Refused)
             {
@@ -158,7 +161,7 @@ internal sealed partial class OverlayHost
             pauseReport.SetResult(holding ? "kept-from-before" : "off");
         }
 
-        _ = LogOpenReportAsync(_window, focus, ProgramName(frontBefore), pauseReport.Task);
+        _ = LogOpenReportAsync(_window, focus, _desktop.ProgramName(frontBefore), pauseReport.Task);
 
         if (_pauseRequested || elevatedFront is not null)
         {
@@ -167,7 +170,7 @@ internal sealed partial class OverlayHost
     }
 
     /// <summary>Writes the line of this opening (<see cref="OverlayOpenReport"/>).</summary>
-    private async Task LogOpenReportAsync(OverlayWindow window, string focus, string before, Task<string> pause)
+    private async Task LogOpenReportAsync(IOverlaySurface window, string focus, string before, Task<string> pause)
     {
         try
         {
@@ -176,10 +179,10 @@ internal sealed partial class OverlayHost
                 focus,
                 before,
                 () => new FrontSample(
-                    ProgramName(WindowsForegroundFocus.GetForegroundProcessId()),
-                    WindowsForegroundFocus.GetForeground() == overlay,
+                    _desktop.ProgramName(_desktop.GetForegroundProcessId()),
+                    _desktop.GetForeground() == overlay,
                     !ReferenceEquals(_window, window)),
-                delay => Task.Delay(delay),
+                _clock.Delay,
                 pause);
             _host.Log(DiagnosticLevel.Info, "overlay", line);
         }
@@ -269,7 +272,7 @@ internal sealed partial class OverlayHost
 
             if (takeFocus && previous != 0)
             {
-                var outcome = WindowsForegroundFocus.Focus(previous);
+                var outcome = _desktop.Focus(previous);
                 _host.Log(
                     DiagnosticLevel.Info,
                     "overlay",
@@ -296,7 +299,7 @@ internal sealed partial class OverlayHost
         bool released;
         try
         {
-            released = await ButtonRelease.WaitAsync(() => poller.Read(_clock.Elapsed), () => _clock.Elapsed, delay => Task.Delay(delay));
+            released = await ButtonRelease.WaitAsync(() => poller.Read(_clock.Elapsed), () => _clock.Elapsed, _clock.Delay);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
@@ -552,7 +555,7 @@ internal sealed partial class OverlayHost
         _sessionId = status.SessionId;
         _model.Configure(
             new ProfilesModel(settings.Profiles, client, active.ProfileId, deviceProfile),
-            new AdjustModel(active, settings.Profiles, client, WindowsScreenResolutions.List()));
+            new AdjustModel(active, settings.Profiles, client, _desktop.ScreenResolutions()));
     }
 
     /// <summary>After a reading fed to a recording: keeps the watcher's combos suspended (or not)
@@ -760,8 +763,8 @@ internal sealed partial class OverlayHost
             return;
         }
 
-        bool restored = WindowsDesktopWindowList.Restore(chosen.Handle);
-        var outcome = WindowsForegroundFocus.Focus(chosen.Handle);
+        bool restored = _desktop.Restore(chosen.Handle);
+        var outcome = _desktop.Focus(chosen.Handle);
         string restoredText = restored ? ", restored from minimized" : string.Empty;
         if (outcome == FocusOutcome.Refused)
         {
@@ -828,7 +831,7 @@ internal sealed partial class OverlayHost
         {
             if (await _host.Pause.ResumeIfExpiredAsync(CancellationToken.None) != ResumeResult.Resumed && _window is null && !_closing)
             {
-                await _host.Pause.ResumeIfInFrontAsync(WindowsForegroundFocus.GetForegroundProcessId(), CancellationToken.None);
+                await _host.Pause.ResumeIfInFrontAsync(_desktop.GetForegroundProcessId(), CancellationToken.None);
             }
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
@@ -1005,12 +1008,12 @@ internal sealed partial class OverlayHost
     {
         try
         {
-            string before = ProgramName(frontBefore);
-            await Task.Delay(TimeSpan.FromSeconds(1));
-            string oneSecond = ProgramName(WindowsForegroundFocus.GetForegroundProcessId());
+            string before = _desktop.ProgramName(frontBefore);
+            await _clock.Delay(TimeSpan.FromSeconds(1));
+            string oneSecond = _desktop.ProgramName(_desktop.GetForegroundProcessId());
             await TakeFrontBackAsync();
-            await Task.Delay(TimeSpan.FromSeconds(2));
-            string threeSeconds = ProgramName(WindowsForegroundFocus.GetForegroundProcessId());
+            await _clock.Delay(TimeSpan.FromSeconds(2));
+            string threeSeconds = _desktop.ProgramName(_desktop.GetForegroundProcessId());
             _host.Log(
                 DiagnosticLevel.Info,
                 "focus",
@@ -1025,12 +1028,12 @@ internal sealed partial class OverlayHost
     /// <summary>Asks for the front again for the open overlay when another program took it.</summary>
     private async Task TakeFrontBackAsync()
     {
-        if (_window is not { } window || !_takeFocus || WindowsForegroundFocus.GetForeground() == window.Handle)
+        if (_window is not { } window || !_takeFocus || _desktop.GetForeground() == window.Handle)
         {
             return;
         }
 
-        var outcome = WindowsForegroundFocus.Focus(window.Handle);
+        var outcome = _desktop.Focus(window.Handle);
         if (outcome != FocusOutcome.Refused)
         {
             _host.Log(DiagnosticLevel.Info, "overlay", "took the front back after the change (" + FocusText(outcome) + ")");
@@ -1048,29 +1051,6 @@ internal sealed partial class OverlayHost
         }
     }
 
-    /// <summary>The program's name, or "-" when there is none or it is already gone.</summary>
-    private static string ProgramName(int processId)
-    {
-        if (processId <= 0)
-        {
-            return "-";
-        }
-
-        try
-        {
-            using var process = Process.GetProcessById(processId);
-            return process.ProcessName;
-        }
-        catch (ArgumentException)
-        {
-            return "-";
-        }
-        catch (InvalidOperationException)
-        {
-            return "-";
-        }
-    }
-
     private async Task ApplyChangeAsync()
     {
         var change = _model.PendingChange;
@@ -1084,7 +1064,7 @@ internal sealed partial class OverlayHost
         _note = Text("Overlay.Applying");
         _noteKind = OverlayNoteKind.Info;
         Render();
-        int frontBefore = WindowsForegroundFocus.GetForegroundProcessId();
+        int frontBefore = _desktop.GetForegroundProcessId();
 
         SessionChangeResult? result = null;
         string? error = null;
@@ -1159,7 +1139,7 @@ internal sealed partial class OverlayHost
     {
         string name = ShortcutNames.Of(shortcut);
         await CloseAsync();
-        await Task.Delay(_shortcutDelay);
+        await _clock.Delay(_shortcutDelay);
 
         // The keys of this app never reach a window that runs as administrator (Windows drops them
         // without an error), so for such a game "Close window" goes through the same path as the
@@ -1303,11 +1283,10 @@ internal sealed partial class OverlayHost
     }
 
     /// <summary>A text with its <c>{0}</c> and <c>{1}</c> filled in.</summary>
-    private static string Fill(string key, string first, string second = "") =>
+    private string Fill(string key, string first, string second = "") =>
         Text(key)
             .Replace("{0}", first, StringComparison.Ordinal)
             .Replace("{1}", second, StringComparison.Ordinal);
 
-    private static string Text(string key) =>
-        System.Windows.Application.Current.TryFindResource(key) as string ?? key;
+    private string Text(string key) => _desktop.Text(key);
 }

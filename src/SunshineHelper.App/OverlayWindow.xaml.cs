@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Interop;
+using SunshineHelper.App.Services;
 using SunshineHelper.Application.Controller;
 
 namespace SunshineHelper.App;
@@ -32,7 +33,7 @@ internal sealed record OverlayView(
 /// the controller moves through it (see <see cref="OverlayHost"/>), so it never needs the focus
 /// to work. Everything is drawn from an <see cref="OverlayModel"/> on each change.
 /// </summary>
-public partial class OverlayWindow : Window
+public partial class OverlayWindow : Window, IOverlaySurface
 {
     private const double BaseHeight = 1080;
     private const double PanelBaseWidth = 640;
@@ -72,6 +73,14 @@ public partial class OverlayWindow : Window
 
     /// <summary>The window's handle, to give it the focus. Created on first use.</summary>
     internal nint Handle => new WindowInteropHelper(this).EnsureHandle();
+
+    nint IOverlaySurface.Handle => Handle;
+
+    void IOverlaySurface.Open(bool takeFocus) => Open(takeFocus);
+
+    void IOverlaySurface.Render(OverlayModel model, OverlayView view) => Render(model, view);
+
+    void IOverlaySurface.Close() => Close();
 
     /// <summary>Shows the window. With <paramref name="takeFocus"/> false it opens without being
     /// activated, so the game keeps the focus.</summary>

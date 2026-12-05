@@ -108,7 +108,7 @@ public partial class App : System.Windows.Application
         _tray = new TrayIcon(ShowMainWindow, CreatePackageFromTray, ExitApp);
 
         // The combo fires on a background thread; the window must open on this one.
-        var overlay = new OverlayHost(_host);
+        var overlay = new OverlayHost(_host, new WindowsOverlayDesktop(), new DispatcherOverlayClock());
         _overlay = overlay;
         overlay.PackageCreated += package => _window?.ShowPackage(package);
         _host.OverlayRequested += () => Dispatcher.InvokeAsync(overlay.Open);

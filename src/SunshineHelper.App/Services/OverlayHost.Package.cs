@@ -21,7 +21,7 @@ internal sealed partial class OverlayHost
         try
         {
             // Event logs and the other programs' files take a while: off the overlay's thread.
-            var package = await Task.Run(() => DiagnosticPackageCreator.CreateAsync(null, "overlay", CancellationToken.None));
+            var package = await _desktop.CreatePackageAsync();
             _host.Log(DiagnosticLevel.Info, "diagnostics", string.Create(System.Globalization.CultureInfo.InvariantCulture, $"package made from the overlay; {package.Hidden.Total} items hidden"));
             PackageCreated?.Invoke(package);
             _note = Text("Overlay.Package.Saved");
