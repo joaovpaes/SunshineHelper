@@ -6,7 +6,7 @@
 - Situação: ciclo C1 aberto; o app voltou a mudar
 - Ciclo: C1 (desde sexta 2026-12-04, 17h) · Itens: Q0, T9, M25, PF0 e os testes/tarefas do C1 no ROADMAP
 - Resultado do teste no PC da semana: o autor testou e usa até a `preview.20` (informado em 2026-12-04); log em `%LOCALAPPDATA%\SunshineHelper\logs\app.log`
-- Fase do ciclo: construção do C1 · Cota informada: 16% da semana e 14% da janela (2026-12-05, fim do F-3)
+- Fase do ciclo: construção do C1 · Cota informada: 17% da semana e 16% da janela (2026-12-05, fim do D-LOG-VER, #204)
 - Ideias sem triagem: 10 (`docs/progresso/ideias.log`: I-A8-1, I-A8-2, I1 a I8)
 - Em andamento: — (F-3 mesclado, #202: espera de 300 ms depois do HDR e reaplicação única da resolução; teste no PC pendente). Fila de defeitos: vazia (D-LOG-VER já estava corrigido desde o #37). PF0 (#199): fora do orçamento (memória em repouso 246 MB, meta < 120; p95 do overlay)
 - Próxima tarefa: escolher no C1 (os itens de código estão feitos; restam testes e tarefas do João: S4, T7, T10, PF7, SS0, CQ1, AMB1)
