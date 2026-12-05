@@ -30,7 +30,7 @@ Windows, e quando o ambiente do Claude (plugins e MCP) for assunto.
   avise o usuário na primeira resposta, em modo professor, com o passo a passo de instalação ou remoção (onde
   clicar, o que vai aparecer, "deu certo se…"). Não instale nem remova nada sozinho: peça ao usuário.
 - Recomendados:
-  - plugins `dotnet`, `dotnet-diag` e `dotnet-advanced` (marketplace `dotnet/skills`), a partir do C1;
+  - plugins `dotnet`, `dotnet-diag` e `dotnet-advanced` (marketplace `dotnet/skills`), a partir do C1 (o analisador de C# do `dotnet` é pré-versão: exceção no adendo do ADR 0049);
   - MCP Microsoft Learn, a partir do C2.
 - `NÃO VERIFICADO · sem acesso ao comando claude` não é FALTA: o usuário usa o VS Code e o comando `claude` não está no
   PATH (a extensão traz uma cópia própria, sem o comando). Não cobre plugin nem MCP por isso: peça a instalação do
