@@ -12,3 +12,4 @@
 2026-12-05 | I1 | aceita | claude | 0.1 | checar_publicacao.py ainda diz que o -rc.N entra no A10 (texto fixo do bloco); atualizar a mensagem e aceitar rc | E41
 2026-12-05 | I2 | aceita | claude | 0.1 | depois da limpeza das previews, conferir etiqueta repetida pelas tags do git (workflow e checar_publicacao), nao so pelas releases | E41
 2026-12-05 | I3 | aceita | claude | 0.1 | auditoria do A10: linhas no ROADMAP para T4-T6, T8, R3, SS4 e UX1, criterio do marco 0.2 e titulo Limite declarado no CLAUDE.md | E42
+2026-12-05 | I4 | aceita | claude | 0.1 | resumo do pacote de diagnostico com os dados da sessao (aparelho, perfil, duracao, aplicacao e reversao) e itens do painel de saude (limite do ADR 0038) | E43

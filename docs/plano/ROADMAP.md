@@ -60,6 +60,7 @@ As referências "seção N" apontam para o documento da adaptação. Decisões: 
 | E41 | Verificador de publicação aceita a candidata: tirar a mensagem desatualizada sobre `-rc.N` do `tools/checar_publicacao.py` (o `preview-release.yml` já aceita) (ideia I1); conferir número repetido também pelas etiquetas do git, no verificador e no workflow, não só pelas releases (ideia I2) | E | 0.1 | C6 | a fazer | — | 0040 | — |
 | A11 | release-please em rascunho + workflow `promover` (estável do mesmo commit da candidata aprovada; L6) e primeira candidata `0.1.0-rc.1`; **SS1**: Trigger, app e DLLs próprias assinados na CI pela SignPath (previews e candidatas), se a inscrição já foi aprovada | — | 0.1 | C6 | a fazer | SS0 (só para o SS1) | 0040, 0047 | — |
 | M19 | Log estruturado com código de evento e resumo por sessão | M | 0.1 | C6 | a fazer | — | — | — |
+| E43 | Pacote de diagnóstico: o resumo traz os dados da sessão (aparelho, perfil, duração, se aplicou e reverteu bem), junto do M19; os itens do painel de saúde entram quando a tela existir (E5, 0.3) (ideia I4; limite do ADR 0038) | E | 0.1 | C6 | a fazer | M19 | 0038 | — |
 | PF4 | Microbenchmarks (BenchmarkDotNet) dos caminhos quentes, no fluxo semanal; aviso se piorar mais de 10% | — | 0.1 | C6 | a fazer | — | 0043 | — |
 | PF5 | Seção PERFORMANCE no relatório semanal (tendência e o que passou do orçamento); a candidata só é promovida dentro do orçamento | — | 0.1 | C6 | a fazer | — | 0043 | — |
 
