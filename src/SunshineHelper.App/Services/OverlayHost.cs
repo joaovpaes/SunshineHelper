@@ -21,6 +21,8 @@ namespace SunshineHelper.App.Services;
 /// </summary>
 internal sealed partial class OverlayHost
 {
+    private static readonly TimeSpan _frontTraceLength = TimeSpan.FromSeconds(6);
+    private static readonly TimeSpan _frontTraceStep = TimeSpan.FromMilliseconds(100);
     private static readonly TimeSpan _statusInterval = TimeSpan.FromSeconds(1);
     private static readonly TimeSpan _shortcutDelay = TimeSpan.FromMilliseconds(250);
     private static readonly TimeSpan _windowsInterval = TimeSpan.FromSeconds(2);
@@ -287,6 +289,44 @@ internal sealed partial class OverlayHost
         }
 
         _host.Log(DiagnosticLevel.Info, "overlay", "closed");
+        _ = TraceFrontAsync("after the overlay closed");
+    }
+
+    /// <summary>
+    /// Logs every program that passes in front for 6 s, sampled each 100 ms: evidence for
+    /// D-MUSICA-TELA (Playnite starts its music again when its window is activated). The name is
+    /// only read again when the process in front changes (P13).
+    /// </summary>
+    private async Task TraceFrontAsync(string moment)
+    {
+        try
+        {
+            var trace = new FrontTrace();
+            int process = 0;
+            string name = "-";
+            for (var at = TimeSpan.Zero; at <= _frontTraceLength; at += _frontTraceStep)
+            {
+                if (at > TimeSpan.Zero)
+                {
+                    await _clock.Delay(_frontTraceStep);
+                }
+
+                int front = _desktop.GetForegroundProcessId();
+                if (at == TimeSpan.Zero || front != process)
+                {
+                    process = front;
+                    name = _desktop.ProgramName(front);
+                }
+
+                trace.Add(at, name);
+            }
+
+            _host.Log(DiagnosticLevel.Info, "focus", "front trace " + moment + ": " + trace.Describe());
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            _host.Log(DiagnosticLevel.Warning, "focus", "could not trace the program in front: " + ex.Message);
+        }
     }
 
     private async Task WaitForButtonsReleasedAsync()
@@ -1081,6 +1121,7 @@ internal sealed partial class OverlayHost
         bool succeeded = result is { Status: SessionChangeStatus.Changed };
         _model.ChangeFinished(succeeded);
         _ = FollowFrontAfterChangeAsync(frontBefore);
+        _ = TraceFrontAsync("after the change");
 
         string profileText = change.ProfileId ?? "-";
         if (result is { Status: SessionChangeStatus.Changed } done)

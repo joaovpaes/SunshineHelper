@@ -152,4 +152,33 @@ public sealed class OverlayHostActionsTests : OverlayHostTest
         Clock.Advance(TimeSpan.FromSeconds(2));
         Logged("in front before the change: 'Hades2'; 1 s after: 'chrome'").ShouldBeTrue();
     }
+
+    [Fact]
+    public void Depois_de_fechar_registra_quem_passou_pela_frente()
+    {
+        OpenReady();
+        Press(GamepadButtons.B);
+
+        Clock.Advance(TimeSpan.FromMilliseconds(500));
+        Desktop.ForegroundProcessId = Other.Id;
+        Clock.Advance(TimeSpan.FromMilliseconds(500));
+        Desktop.ForegroundProcessId = Game.Id;
+        Clock.Advance(TimeSpan.FromSeconds(6));
+
+        Logged("front trace after the overlay closed: 0 ms 'Hades2'; ").ShouldBeTrue();
+        Logged("'chrome'; ").ShouldBeTrue();
+    }
+
+    [Fact]
+    public void Depois_de_uma_troca_registra_quem_passou_pela_frente()
+    {
+        OpenReady();
+        Choose(OverlayItem.Profiles);
+        Press(GamepadButtons.DPadDown);
+        Press(GamepadButtons.A);
+
+        Clock.Advance(TimeSpan.FromSeconds(7));
+
+        Logged("front trace after the change: 0 ms 'Hades2'").ShouldBeTrue();
+    }
 }
