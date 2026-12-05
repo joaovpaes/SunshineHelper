@@ -1,5 +1,5 @@
 # Estado do projeto
-Última atualização: 2026-12-05 · PC2a completo (#210, aguardando "pode mesclar")
+Última atualização: 2026-12-05 · PC2a completo (#210, mesclado)
 
 ## Agora
 - Marco: 0.1.0 · Estável (overlay controla a transmissão sem falhas)
@@ -8,7 +8,7 @@
 - Resultado do teste no PC da semana: o autor informou em 2026-12-05 não ter percebido erro na `preview.21` (issue #206 marcada a pedido; roteiros passo a passo não confirmados um a um); log em `%LOCALAPPDATA%\SunshineHelper\logspp.log`
 - Fase do ciclo: construção do C1 · Cota informada: 19% da semana e 33% da janela (2026-12-05, fim do PC2a-2, #210)
 - Ideias sem triagem: 10 (`docs/progresso/ideias.log`: I-A8-1, I-A8-2, I1 a I8)
-- Em andamento: #210 (PC2a-2, 20 testes de caracterização; CI verde), falta mesclar. Limites no corpo do #210 (`ShortcutNames` fora das tomadas: levar no Q1). Roteiro `pc2a-overlay-tomadas.md` na preview.22. F-3 (#202) com teste no PC pendente. Fila de defeitos: vazia. PF0 (#199): fora do orçamento (memória em repouso 246 MB, meta < 120; p95 do overlay)
+- Em andamento: nada. PC2a-2 mesclado (#210, 20 testes de caracterização). Limites no corpo do #210 (`ShortcutNames` fora das tomadas: levar no Q1). Roteiro `pc2a-overlay-tomadas.md` na preview.22. F-3 (#202) com teste no PC pendente. Fila de defeitos: vazia. PF0 (#199): fora do orçamento (memória em repouso 246 MB, meta < 120; p95 do overlay)
 - Próxima tarefa: restantes do C1: S4, T7, T10, PF7, SS0, CQ1, AMB1 (a maioria depende do autor); Q1 é do C2
 - Bloqueios: —
 - A resolver: RTSS 7.3.7 e .NET do Playnite na fonte oficial (README); PR #171 ignorado; 2 testes de Infrastructure falham com a tarefa elevada instalada; A8: apagar ramos de teste dos #176 e #177?
@@ -20,7 +20,7 @@
 - A10 · auditoria: completar IDs no ROADMAP, critério do 0.2 e título "Limite declarado"; instalar 3 plugins `dotnet` · DECISÃO/AÇÃO · bloqueia: não
 
 ## Últimos PRs
-- #210 — caracterização do overlay (PC2a-2)
+- #210 — caracterização do overlay (PC2a-2), mesclado
 - #209 — tomadas do overlay (PC2a-1), mesclado
 - #205 — notas da preview.21 (publicada em 2026-12-05), mesclado
 - #202 — resolução mantida depois de trocar o HDR (F-3), mesclado
