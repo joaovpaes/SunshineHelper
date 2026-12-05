@@ -57,7 +57,7 @@ Formato e modelo: `0000-template.md`. Um ADR por arquivo; quando um deles for tr
 | 0050 | Vários monitores: monitor de transmissão por ID estável; perfis Exclusivo, Principal e Preservar, sempre escolhidos pelo usuário; topologia temporária no snapshot | proposta | — |
 | 0051 | Pré-requisitos e plataforma (P14): hardware do Sunshine; Windows 11 x64 atual, sem legado; nada a mais; pré-requisitos no README e nas notas | aceita | — |
 | 0052 | Limite declarado: o ajuste por jogo e por aparelho é do usuário; o app não configura jogos | aceita | 2026-12-03 |
-| 0053 | Aparelhos de referência (AP1 a AP6) e política de clientes (esclarece o 0041) | aceita | 2026-12-03 |
+| 0053 | Aparelhos de referência (AP1 a AP6) e política de clientes (esclarece o 0041); adendo: testes rápidos só no celular, demais no teste prático | aceita | 2026-12-03 |
 | 0054 | Aviso de sessão: o Claude diz quando abrir sessão nova, compactar ou continuar, por eventos | aceita | 2026-12-03 |
 | 0055 | Ciclo guiado pela cota (construção, fechamento, teste), janela de 5 horas e limite de falhas flexível | aceita | 2026-12-03 |
 | 0056 | Registro e triagem de ideias (`ideias.log`, issue "Ideia", triagem na abertura do ciclo) | aceita | 2026-12-03 |

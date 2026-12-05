@@ -34,14 +34,17 @@ body:
     id: devices
     attributes:
       label: Aparelho(s) testado(s)
-      description: Marque os que usou e escreva o resultado de cada um. Jogos só pelo ID (JR1 a JR4).
+      description: A caixa do celular é a do teste rápido. Os outros são do teste prático, depois que a cota acaba, e vão sem caixa. Jogos só pelo ID (JR1 a JR4).
       value: |
-        - [ ] AP1 · Xbox Series X — resultado:
-        - [ ] AP2 · Samsung Galaxy S25 Ultra (também DeX) — resultado:
-        - [ ] AP3 · Notebook — resultado:
-        - [ ] AP4 · Tablet Redmi — resultado:
-        - [ ] AP5 · Google TV (TCL) — resultado:
-        - [ ] AP6 · Fire TV Stick 4K — resultado:
+        - [ ] AP2 · Samsung Galaxy S25 Ultra (sem DeX) — resultado:
+
+        Teste prático (opcional, depois que a cota acabar):
+        - AP1 · Xbox Series X:
+        - AP2 em DeX:
+        - AP3 · Notebook:
+        - AP4 · Tablet Redmi:
+        - AP5 · Google TV (TCL):
+        - AP6 · Fire TV Stick 4K:
     validations:
       required: true
   - type: textarea

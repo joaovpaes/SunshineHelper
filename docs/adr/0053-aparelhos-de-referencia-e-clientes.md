@@ -28,6 +28,22 @@ originais e estáveis, o que deixava dúvida sobre os clientes.
   lugar, fica melhor sem o SunshineHelper** (Prep Command desligado, com a mesma resolução, HDR e limite de FPS ajustados
   à mão). Se fica **igual com e sem o app**, é **limite do aparelho, do cliente, da rede ou do jogo** (ADR 0052).
 
+## Adendo (2026-12-05, aceito pelo autor): testes rápidos no celular, demais aparelhos no teste prático
+
+**Problema:** testar no Xbox e no notebook durante a construção do ciclo é pouco prático.
+
+**Decisão (substitui a frequência da Decisão 1; o resto fica):**
+
+- **Durante a construção (enquanto há cota do Claude):** os testes são **só no AP2** (celular, sem DeX). Só o AP2 vira
+  caixa obrigatória na issue "Teste da <etiqueta>".
+- **Fase de teste (depois que a cota acaba, até a sexta):** teste prático, no uso do dia a dia, no AP1 e no aparelho
+  rotativo (C1 AP3 · C2 nenhum além do AP2 · C3 AP4 · C4 AP2 em DeX · C5 AP5, com diagnóstico). O que for visto vai nas
+  observações da issue ou numa issue de problema; não trava a aprovação da preview, salvo problema `bloqueante`.
+- **Candidata:** sem mudança (todos os aparelhos; mesmo portão).
+
+**Riscos:** um defeito que só aparece no Xbox ou no notebook é achado mais tarde. Bloqueante achado na fase de teste é a
+primeira tarefa do ciclo seguinte (ADR 0046). As notas continuam listando só o que foi realmente testado.
+
 ## Alternativas consideradas
 
 - **Só clientes oficiais:** deixaria de fora o aparelho principal do autor.
