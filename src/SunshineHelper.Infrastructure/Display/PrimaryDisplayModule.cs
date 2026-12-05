@@ -5,6 +5,7 @@ using System.Threading;
 using SunshineHelper.Application.Diagnostics;
 using SunshineHelper.Application.Session;
 using SunshineHelper.Domain.Session;
+using SunshineHelper.Domain.Settings;
 using Windows.Win32;
 using Windows.Win32.Foundation;
 using Windows.Win32.Graphics.Gdi;
@@ -43,6 +44,13 @@ public sealed class PrimaryDisplayModule : IEnvironmentModule
     private const int LateReadbackDelayMs = 3_000;
 
     private readonly IDiagnosticLog _log;
+
+    // Guards the mode changes, so the late readback never re-applies the streaming
+    // resolution in the middle of a revert or of a newer change.
+    private readonly Lock _gate = new();
+
+    // Bumped by every change and revert: a late readback acts only while it still matches.
+    private int _generation;
 
     public PrimaryDisplayModule(IDiagnosticLog? log = null)
     {
@@ -96,7 +104,14 @@ public sealed class PrimaryDisplayModule : IEnvironmentModule
             return Task.FromResult(ApplyOutcome.Changed());
         }
 
-        var outcome = ChangeMode(target.Width, target.Height, (int)current.dmDisplayFrequency);
+        ApplyOutcome outcome;
+        int generation;
+        lock (_gate)
+        {
+            generation = ++_generation;
+            outcome = ChangeMode(target.Width, target.Height, (int)current.dmDisplayFrequency);
+        }
+
         Log(
             outcome.Status == ApplyStatus.Failed ? DiagnosticLevel.Error : DiagnosticLevel.Info,
             string.Create(
@@ -105,24 +120,54 @@ public sealed class PrimaryDisplayModule : IEnvironmentModule
 
         if (outcome.Status == ApplyStatus.Changed)
         {
-            _ = ReadBackLaterAsync(target.Width, target.Height);
+            var previous = new Resolution((int)current.dmPelsWidth, (int)current.dmPelsHeight);
+            _ = ReadBackLaterAsync(target, previous, (int)current.dmDisplayFrequency, generation, alreadyReapplied: false);
         }
 
         return Task.FromResult(outcome);
     }
 
-    private async Task ReadBackLaterAsync(int expectedWidth, int expectedHeight)
+    private async Task ReadBackLaterAsync(Resolution expected, Resolution previous, int refreshRateHz, int generation, bool alreadyReapplied)
     {
         try
         {
             await Task.Delay(LateReadbackDelayMs).ConfigureAwait(false);
-            var later = QueryCurrentMode();
-            bool stillThere = later.dmPelsWidth == (uint)expectedWidth && later.dmPelsHeight == (uint)expectedHeight;
+
+            LateModeAction action;
+            ApplyOutcome? reapplied = null;
+            DEVMODEW later;
+            lock (_gate)
+            {
+                later = QueryCurrentMode();
+                var now = new Resolution((int)later.dmPelsWidth, (int)later.dmPelsHeight);
+                action = DisplayModeRecovery.DecideLateCheck(expected, previous, now, generation == _generation, alreadyReapplied);
+                if (action == LateModeAction.Reapply)
+                {
+                    reapplied = ChangeMode(expected.Width, expected.Height, refreshRateHz);
+                }
+            }
+
             Log(
-                stillThere ? DiagnosticLevel.Info : DiagnosticLevel.Warning,
+                action == LateModeAction.Keep ? DiagnosticLevel.Info : DiagnosticLevel.Warning,
                 string.Create(
                     CultureInfo.InvariantCulture,
-                    $"mode {LateReadbackDelayMs} ms after the change: {later.dmPelsWidth}x{later.dmPelsHeight} (expected {expectedWidth}x{expectedHeight}) - {(stillThere ? "unchanged since" : "SOMETHING CHANGED IT")}"));
+                    $"mode {LateReadbackDelayMs} ms after the change: {later.dmPelsWidth}x{later.dmPelsHeight} (expected {expected.Width}x{expected.Height}) - {(action == LateModeAction.Keep ? "unchanged since" : "SOMETHING CHANGED IT")}"));
+
+            if (reapplied is { } outcome)
+            {
+                // D-HDR-RES (F-3): Windows put the previous mode back after an HDR
+                // switch; the streaming resolution is set again once, then checked again.
+                Log(
+                    outcome.Status == ApplyStatus.Failed ? DiagnosticLevel.Error : DiagnosticLevel.Warning,
+                    string.Create(
+                        CultureInfo.InvariantCulture,
+                        $"back to the previous mode by itself: set {expected.Width}x{expected.Height} again: {outcome.Status}{(outcome.ErrorMessage is { } failure ? " - " + failure : string.Empty)}"));
+
+                if (outcome.Status == ApplyStatus.Changed)
+                {
+                    await ReadBackLaterAsync(expected, previous, refreshRateHz, generation, alreadyReapplied: true).ConfigureAwait(false);
+                }
+            }
         }
         catch (Exception ex)
         {
@@ -134,6 +179,13 @@ public sealed class PrimaryDisplayModule : IEnvironmentModule
 
     public Task<RevertOutcome> RevertAsync(ModuleSnapshot snapshot, CancellationToken cancellationToken)
     {
+        // First of all, even when nothing is sent to Windows below: a late readback still
+        // pending must never set the streaming resolution again after the session ended.
+        lock (_gate)
+        {
+            _generation++;
+        }
+
         if (snapshot.PayloadVersion != CurrentPayloadVersion)
         {
             return Task.FromResult(RevertOutcome.Failed(
@@ -155,7 +207,12 @@ public sealed class PrimaryDisplayModule : IEnvironmentModule
             return Task.FromResult(RevertOutcome.Success());
         }
 
-        var outcome = ChangeMode(width, height, refreshRateHz);
+        ApplyOutcome outcome;
+        lock (_gate)
+        {
+            outcome = ChangeMode(width, height, refreshRateHz);
+        }
+
         return Task.FromResult(outcome.Status == ApplyStatus.Failed
             ? RevertOutcome.Failed(outcome.ErrorMessage ?? "Falha desconhecida ao restaurar o vídeo.")
             : RevertOutcome.Success());

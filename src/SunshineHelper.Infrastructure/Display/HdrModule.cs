@@ -231,6 +231,8 @@ public sealed class HdrModule : IEnvironmentModule
         };
         setState.Anonymous.value = enable ? 1u : 0u;
 
+        long switchedAt = _timeProvider.GetTimestamp();
+
         // Same offset-0 reasoning as the read above; this one takes the packet as "in"
         // because the native side only reads it.
         int result = PInvoke.DisplayConfigSetDeviceInfo(in setState.header);
@@ -244,6 +246,15 @@ public sealed class HdrModule : IEnvironmentModule
             return ApplyOutcome.Failed(
                 $"O driver relatou sucesso, mas depois de {ConfirmTimeoutSeconds} s o HDR lido de volta "
                 + $"continua {(enable ? "desligado" : "ligado")}.");
+        }
+
+        // The new state can read back before the display finishes re-training; a
+        // resolution set in that gap is undone when Windows re-applies the saved mode
+        // (D-HDR-RES, docs/adr/0010-hdr-antes-da-resolucao.md, addendum F-3).
+        var settle = DisplayModeRecovery.RemainingSettle(_timeProvider.GetElapsedTime(switchedAt));
+        if (settle > TimeSpan.Zero)
+        {
+            await Task.Delay(settle, _timeProvider, cancellationToken).ConfigureAwait(false);
         }
 
         return ApplyOutcome.Changed();

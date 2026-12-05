@@ -39,3 +39,20 @@ depois de a tela se reconectar. Então a resolução aplicada em seguida não é
 - Um snapshot gravado por uma versão anterior guarda a ordem antiga de cada módulo e é revertido
   nessa ordem. Isso continua correto, porque a ordem gravada é a que foi usada para aplicar.
 - `ModuleOrderTests` (Infrastructure.Tests) protege a ordem contra uma troca acidental.
+
+## Adendo (2026-12-05, aceito pelo autor): esperar a tela assentar e reaplicar uma vez (F-3)
+
+A ordem não bastou em todos os casos: em 3 de 32 sessões com HDR **e** resolução trocados, a tela voltou à resolução
+nativa cerca de 3 s depois (`SOMETHING CHANGED IT`, defeito D-HDR-RES). No `app.log`, as duas falhas recentes
+trocaram a resolução 58 e 67 ms depois de o HDR ligar; todas as sessões com 134 ms ou mais ficaram certas. O HDR pode
+ser lido como ligado antes de a tela terminar de se reconectar.
+
+1. **Espera mínima:** depois de trocar o HDR de fato, o módulo de HDR só retorna 300 ms depois da troca (a confirmação
+   conta nesse tempo). Custa até 0,3 s no início, longe do orçamento do P3.
+2. **Rede de segurança:** na releitura de 3 s, se a tela voltou **exatamente** ao modo de antes e a sessão ainda vale,
+   o módulo de vídeo reaplica a resolução **uma vez** e relê de novo. Não reaplica depois da reversão (inclusive
+   quando ela não precisou mandar nada ao Windows), nem quando outro programa ou o usuário escolheu outro modo.
+
+A regra fica em `DisplayModeRecovery` (Domain), com testes; o comportamento real no Windows se prova pelo roteiro
+`docs/testes/f3-hdr-e-resolucao.md`. Sem interruptor de recurso: é correção de defeito (ADR 0046).
+
