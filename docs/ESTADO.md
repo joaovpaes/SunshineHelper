@@ -6,7 +6,7 @@
 - Situação: ciclo C1 aberto; o app voltou a mudar
 - Ciclo: C1 (desde sexta 2026-12-04, 17h) · Itens: Q0, T9, M25, PF0 e os testes/tarefas do C1 no ROADMAP
 - Resultado do teste no PC da semana: o autor testou e usa até a `preview.20` (informado em 2026-12-04); log em `%LOCALAPPDATA%\SunshineHelper\logs\app.log`
-- Fase do ciclo: construção do C1 · Cota informada: 14% da semana e 71% da janela (2026-12-05, fim do M25)
+- Fase do ciclo: construção do C1 · Cota informada: 15% da semana e 1% da janela (2026-12-05, fim do PF0; janela reiniciada às 12:20)
 - Ideias sem triagem: 10 (`docs/progresso/ideias.log`: I-A8-1, I-A8-2, I1 a I8)
 - Em andamento: PF0, PR #199, medido em repouso e em sessão no AP2 (`docs/desempenho/linha-de-base.md`); fora do orçamento: memória em repouso 246 MB (< 120) e p95 do overlay (222 ms no log da preview.20; 291 ms em 1 de 10 na sessão). M25 mesclado (#198)
 - Próxima tarefa: mesclar o PF0; depois o próximo item do C1 no ROADMAP, em sessão nova
