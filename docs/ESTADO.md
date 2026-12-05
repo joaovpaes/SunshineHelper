@@ -1,5 +1,5 @@
 # Estado do projeto
-Última atualização: 2026-12-05 · T7 (jogos de referência)
+Última atualização: 2026-12-05 · CQ1 (medição de cota)
 
 ## Agora
 - Marco: 0.1.0 · Estável (overlay controla a transmissão sem falhas)
@@ -9,12 +9,13 @@
 - Fase do ciclo: construção do C1 · Cota informada: 21% da semana e 8% da janela (2026-12-05, fim do #218)
 - Ideias sem triagem: 0. Triagem de 2026-12-05: aceitas E41 a E45 (C2, C3 e C6, ver ROADMAP); I6, I7, I8 e I10 para depois (I-A8-1/2 regravadas como I9/I10)
 - Em andamento: T7 feito (#218; API de JR3 e JR4 e abertura do JR3 pelo Playnite a confirmar). S4 (AP2 testado em 2026-12-05, na matriz; `s4-controles-2.md` (AP1, AP3) na fase de teste). SS0 feito (resposta da SignPath pendente). PC2a-2 mesclado (#210; `ShortcutNames` fora das tomadas: levar no Q1). `pc2a-overlay-tomadas.md` entra na preview.22. F-3 (#202) com teste no PC pendente. T10: BT-A, BT-B e a rodada sem o app (PF7) feitas no AP2: mesmo comportamento; faltam os outros aparelhos. Defeitos importantes abertos: D-MUSICA-TELA e D-DIAG-STEAMID. PF0 (#199): fora do orçamento (memória em repouso 246 MB, meta < 120; p95 do overlay)
-- Próxima tarefa: restantes do C1: CQ1, AMB1 (dependem do autor); S4, T10 e PF7 no AP1 e AP3 na fase de teste; Q1 é do C2, com D-MUSICA-TELA e D-DIAG-STEAMID primeiro
+- Próxima tarefa: restantes do C1: AMB1 (depende do autor); CQ1 só falta enviar ao Copilot (segunda, 2026-12-07); S4, T10 e PF7 no AP1 e AP3 na fase de teste; Q1 é do C2, com D-MUSICA-TELA e D-DIAG-STEAMID primeiro
 - Bloqueios: —
 - A resolver: RTSS 7.3.7 e .NET do Playnite na fonte oficial (README); 2 testes de Infrastructure falham com a tarefa elevada instalada
 
 ## Aguardando o João (máx. 5 linhas: ID · o quê · tipo · bloqueia?)
 - SS0 · avisar quando a SignPath responder por e-mail (formulário enviado em 2026-12-05) · DADO · bloqueia: não (só o SS1)
+- CQ1 · segunda (2026-12-07): enviar `cota-semana.txt` e `cota-blocos.txt` (Downloads) e `relatorio-progresso.log` ao Copilot · AÇÃO · bloqueia: não
 - A6 · revisar as propostas ADR 0029, 0030, 0050 e 0060 · DECISÃO · bloqueia: não (0029 e 0030 antes do Q1 do C1)
 - A9/A10 · Dependabot pode passar de 2 PRs/semana · 3 plugins `dotnet` · DECISÃO/AÇÃO · bloqueia: não
 - S4 · fase de teste: `s4-controles-2.md` no Xbox (AP1) e no notebook (AP3) · TESTE · bloqueia: não
