@@ -8,6 +8,17 @@ namespace SunshineHelper.Application.Diagnostics;
 /// <summary>Turns the app's state files into the lines of the State section (ADR 0038).</summary>
 public static class DiagnosticState
 {
+    public const int MaxFocusLines = 5;
+
+    /// <summary>The last results of bringing the overlay to the front, from the lines of <c>app.log</c>.</summary>
+    public static IReadOnlyList<string> FocusLines(IEnumerable<DiagnosticEntry> appEntries) =>
+        [.. appEntries
+            .Where(entry => entry.Area == "focus"
+                || (entry.Area == "overlay" && (entry.Message.StartsWith("open report:", StringComparison.Ordinal)
+                    || entry.Message.StartsWith("opened without the focus", StringComparison.Ordinal))))
+            .TakeLast(MaxFocusLines)
+            .Select(entry => string.Create(CultureInfo.InvariantCulture, $"focus {entry.Time:HH:mm:ss}: {entry.Message}"))];
+
     /// <summary>From <c>current-session.json</c>; null when the file does not exist.</summary>
     public static IReadOnlyList<string> SnapshotLines(string? json)
     {

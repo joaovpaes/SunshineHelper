@@ -16,9 +16,11 @@ public sealed class AppLogSource(string logPath) : IDiagnosticSource
         var (lines, found) = ReadLines(logPath);
         List<string> warnings = found ? [] : ["app.log is missing or unreadable"];
 
+        var entries = InWindow(lines, DiagnosticLogParsers.ParseAppLine, window);
         return Task.FromResult(new DiagnosticSourceResult(Name)
         {
-            Entries = InWindow(lines, DiagnosticLogParsers.ParseAppLine, window),
+            Entries = entries,
+            State = DiagnosticState.FocusLines(entries),
             Warnings = warnings,
         });
     }

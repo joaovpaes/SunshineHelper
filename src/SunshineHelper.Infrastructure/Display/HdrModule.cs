@@ -172,7 +172,7 @@ public sealed class HdrModule : IEnvironmentModule
         return new DisplayTarget(target.adapterId, target.id);
     }
 
-    private static (bool Supported, bool Enabled) QueryAdvancedColorState(DisplayTarget target)
+    internal static (bool Supported, bool Enabled) QueryAdvancedColorState(DisplayTarget target)
     {
         var colorInfo = new DISPLAYCONFIG_GET_ADVANCED_COLOR_INFO
         {
@@ -271,5 +271,5 @@ public sealed class HdrModule : IEnvironmentModule
         }
     }
 
-    private readonly record struct DisplayTarget(LUID AdapterId, uint TargetId);
+    internal readonly record struct DisplayTarget(LUID AdapterId, uint TargetId);
 }
