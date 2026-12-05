@@ -28,9 +28,6 @@
 - #192 — pacote de diagnóstico: Playnite, seção Estado e ocultação de e-mails (T9b, parte 1)
 - #191 — comando `--diagnose` e fontes do app e do Sunshine (T9a, parte 2)
 - #190 — pacote de diagnóstico v2, regras puras e portão de privacidade (T9a, parte 1)
-- #189 — uma linha de diagnóstico por abertura do overlay (Q0)
-- #188 — auto-merge do Dependabot, rótulos de área, fluxo semanal, `checar_publicacao.py` e `ler_teste_semana.py` (A10)
-- #185 — ADRs 0024 a 0060 escritos e índice conferido pela CI (A6)
 
 ## Pendente de teste no PC
 - `docs/testes/INDICE.md` (situação por roteiro); na próxima preview: `q0-linha-abertura.md`, `t9a-diagnose-comando.md`, `t9b-diagnose-playnite.md`, `t9b-diagnose-sessao-eventos.md`, `t9b-diagnose-sistema.md`, `t9c-pacote-tela-log.md` e `t9c-gatilhos-bandeja-overlay.md`; o que a `preview.20` já cobriu: a confirmar
