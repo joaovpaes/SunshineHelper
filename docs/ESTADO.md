@@ -13,13 +13,14 @@
 - A resolver: RTSS 7.3.7 e .NET do Playnite na fonte oficial; 2 testes de Infrastructure falham com a tarefa elevada instalada
 
 ## Aguardando o João (máx. 5 linhas: ID · o quê · tipo · bloqueia?)
-- #225 · dizer "pode mesclar" (aviso do Defender já nas notas, opção A) · DECISÃO · bloqueia: sim · SS0: avisar resposta da SignPath
+- SS0 · avisar quando a SignPath responder (formulário de 2026-12-05) · DADO · bloqueia: não (só o SS1)
 - CQ1 · segunda (2026-12-07): enviar `cota-semana.txt`, `cota-blocos.txt` e `relatorio-progresso.log` ao Copilot · AÇÃO · bloqueia: não
 - A6 · revisar as propostas ADR 0029, 0030, 0050 e 0060 · DECISÃO · bloqueia: não (0029 e 0030 antes do Q1 do C1)
 - Defender · enviar o Trigger à Microsoft como falso positivo (WDSI) · AÇÃO · bloqueia: sim · A9/A10: Dependabot pode passar de 2 PRs/semana · DECISÃO
 - S4: Xbox (AP1) e notebook (AP3) no teste prático (`s4-controles-2.md`) · TESTE · e a % de cota (`/usage`) · DADO
 
 ## Últimos PRs
+- #225 — publicação e teste da preview.22; aviso do Defender nas notas
 - #223 — notas da v0.1.0-preview.22
 - #222 — F-5: registra quem passa pela frente (D-MUSICA-TELA)
 - #221 — F-4: oculta o ID da Steam no pacote de diagnóstico
