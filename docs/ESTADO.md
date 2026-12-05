@@ -1,5 +1,5 @@
 # Estado do projeto
-Última atualização: 2026-12-05 · T9c parte 1
+Última atualização: 2026-12-05 · PR #195 aberto
 
 ## Agora
 - Marco: 0.1.0 · Estável (overlay controla a transmissão sem falhas)
@@ -8,7 +8,7 @@
 - Resultado do teste no PC da semana: o autor testou e usa até a `preview.20` (informado em 2026-12-04); log em `%LOCALAPPDATA%\SunshineHelper\logs\app.log`
 - Fase do ciclo: construção do C1 · Cota informada: 12% da semana e 52% da janela (2026-12-05, início do T9c)
 - Ideias sem triagem: 5 (`docs/progresso/ideias.log`: I-A8-1, I-A8-2, I1, I2, I3)
-- Em andamento: T9c parte 1 (botão na tela Log e lista do que foi ocultado), PR aguardando CI e "pode mesclar"
+- Em andamento: T9c parte 1 (botão na tela Log e lista do que foi ocultado), PR #195 aguardando CI e "pode mesclar"
 - Próxima tarefa: T9c parte 2 (gatilhos na bandeja e no overlay), em sessão nova; depois T9d. O gatilho do modo resgate foi para o E13
 - Bloqueios: —
 - A resolver: conferir RTSS 7.3.7 e o .NET do Playnite na fonte oficial (README); PR #171 fica ignorado (o projeto será reestruturado); 2 testes de Infrastructure falham em PC com a tarefa elevada instalada (CI não afetada)
@@ -21,7 +21,7 @@
 - A10 · auditoria: completar IDs no ROADMAP, critério do 0.2 e título "Limite declarado"; instalar 3 plugins `dotnet` · DECISÃO/AÇÃO · bloqueia: não
 
 ## Últimos PRs
-- T9c parte 1 — pacote de diagnóstico pela tela Log
+- #195 — pacote de diagnóstico pela tela Log (T9c, parte 1)
 - #194 — pacote de diagnóstico: telas, GPU, controle e processos (T9b, parte 2b)
 - #193 — pacote de diagnóstico: última sessão e logs de eventos do Windows (T9b, parte 2a)
 - #192 — pacote de diagnóstico: Playnite, seção Estado e ocultação de e-mails (T9b, parte 1)
