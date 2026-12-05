@@ -111,6 +111,10 @@
 
     <sys:String x:Key="Tray.Open">Open</sys:String>
     <sys:String x:Key="Tray.Exit">Exit</sys:String>
+    <sys:String x:Key="Crash.Ui.Title">Something went wrong</sys:String>
+    <sys:String x:Key="Crash.Ui.Text">A SunshineHelper screen had an error. Your stream goes on. The details are in app.log.</sys:String>
+    <sys:String x:Key="Crash.Startup.Title">SunshineHelper did not start</sys:String>
+    <sys:String x:Key="Crash.Startup.Text">The app closes now. Open it again; if this repeats, make a diagnostic package. The details are in app.log.</sys:String>
 
     <sys:String x:Key="General.Language">Language</sys:String>
     <sys:String x:Key="General.Language.System">Follow Windows</sys:String>

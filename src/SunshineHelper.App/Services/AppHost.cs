@@ -41,7 +41,7 @@ namespace SunshineHelper.App.Services;
 /// left behind, and only then the pipe — so a client connecting during recovery never
 /// races with it.
 /// </summary>
-internal sealed class AppHost : IAsyncDisposable
+internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget
 {
     private readonly CancellationTokenSource _stopping = new();
     private readonly TriggerChannelHandler _handler;
@@ -147,6 +147,24 @@ internal sealed class AppHost : IAsyncDisposable
     public Task<ChannelResponse> RestoreNowAsync(CancellationToken cancellationToken) =>
         _handler.HandleAsync(new TriggerRequest { Op = TriggerOp.SessionEnd, Reason = SessionEndReason.Disconnect }, cancellationToken);
 
+    /// <inheritdoc/>
+    public Task ResumePausedGameAsync(CancellationToken cancellationToken) =>
+        Pause.ResumeAsync("the app is going down", cancellationToken);
+
+    /// <inheritdoc/>
+    /// <remarks>Like "Restore now": the screen goes back and the launcher stays, because the
+    /// stream may go on without the app. Waits up to the barrier ceiling; the crash guard's own
+    /// budget is shorter and decides.</remarks>
+    public Task RestoreSessionAsync(CancellationToken cancellationToken) =>
+        _handler.HandleAsync(
+            new TriggerRequest
+            {
+                Op = TriggerOp.SessionEnd,
+                Reason = SessionEndReason.Disconnect,
+                WaitMs = Settings.Current.Timing.BarrierCeilingMs,
+            },
+            cancellationToken);
+
     /// <summary>Profiles and Adjust from the overlay: puts <paramref name="active"/> in place in the
     /// session <paramref name="sessionId"/>, through the same queue as the start and the end of a
     /// session (docs/adr/0018-trocar-perfil-no-meio-da-sessao.md).</summary>
@@ -206,7 +224,9 @@ internal sealed class AppHost : IAsyncDisposable
         "SunshineHelper",
         "devices.json");
 
-    public static async Task<AppHost> StartAsync(CancellationToken cancellationToken)
+    /// <param name="diagnosticLog">The app log, created by the app before anything else so the
+    /// crash guard can write to it even when this start fails.</param>
+    public static async Task<AppHost> StartAsync(IDiagnosticLog diagnosticLog, CancellationToken cancellationToken)
     {
         List<string> problems = [];
 
@@ -233,7 +253,6 @@ internal sealed class AppHost : IAsyncDisposable
         }
 
         var settings = new CurrentSettingsHolder(loadedSettings);
-        var diagnosticLog = new FileDiagnosticLog(FileDiagnosticLog.DefaultPath);
         diagnosticLog.Write(
             DiagnosticLevel.Info,
             "app",

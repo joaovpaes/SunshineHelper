@@ -1,15 +1,15 @@
 # Estado do projeto
-Última atualização: 2026-12-05 · PR #197 aberto (T9d)
+Última atualização: 2026-12-05 · PR #198 aberto (M25)
 
 ## Agora
 - Marco: 0.1.0 · Estável (overlay controla a transmissão sem falhas)
 - Situação: ciclo C1 aberto; o app voltou a mudar
 - Ciclo: C1 (desde sexta 2026-12-04, 17h) · Itens: Q0, T9, M25, PF0 e os testes/tarefas do C1 no ROADMAP
 - Resultado do teste no PC da semana: o autor testou e usa até a `preview.20` (informado em 2026-12-04); log em `%LOCALAPPDATA%\SunshineHelper\logs\app.log`
-- Fase do ciclo: construção do C1 · Cota informada: 12% da semana e 58% da janela (2026-12-05, fim do T9c parte 2)
+- Fase do ciclo: construção do C1 · Cota informada: 14% da semana e 71% da janela (2026-12-05, fim do M25)
 - Ideias sem triagem: 10 (`docs/progresso/ideias.log`: I-A8-1, I-A8-2, I1 a I8)
-- Em andamento: T9d (fecha o T9), PR #197 aguardando "pode mesclar"
-- Próxima tarefa: M25 (tratador global de exceções), em sessão nova
+- Em andamento: M25 (tratador global de exceções), PR #198 com "pode mesclar" (mescla automática ao passar a CI); decisões 1A (erro na tela não fecha o app) e 2A (sem interruptor)
+- Próxima tarefa: PF0 (linha de base de performance), em sessão nova
 - Bloqueios: —
 - A resolver: conferir RTSS 7.3.7 e o .NET do Playnite na fonte oficial (README); PR #171 fica ignorado (o projeto será reestruturado); 2 testes de Infrastructure falham em PC com a tarefa elevada instalada (CI não afetada)
 
@@ -21,6 +21,7 @@
 - A10 · auditoria: completar IDs no ROADMAP, critério do 0.2 e título "Limite declarado"; instalar 3 plugins `dotnet` · DECISÃO/AÇÃO · bloqueia: não
 
 ## Últimos PRs
+- #198 — tratador global de exceções que devolve o PC (M25)
 - #197 — pacote de diagnóstico: skill, guia e aceite (T9d)
 - #196 — pacote de diagnóstico pela bandeja e pelo overlay (T9c, parte 2)
 - #195 — pacote de diagnóstico pela tela Log (T9c, parte 1)
@@ -30,7 +31,7 @@
 - #191 — comando `--diagnose` e fontes do app e do Sunshine (T9a, parte 2)
 
 ## Pendente de teste no PC
-- `docs/testes/INDICE.md` (situação por roteiro); na próxima preview: `q0-linha-abertura.md`, `t9a-diagnose-comando.md`, `t9b-diagnose-playnite.md`, `t9b-diagnose-sessao-eventos.md`, `t9b-diagnose-sistema.md`, `t9c-pacote-tela-log.md`, `t9c-gatilhos-bandeja-overlay.md` e `t9d-aceite-cenarios.md`; o que a `preview.20` já cobriu: a confirmar
+- `docs/testes/INDICE.md` (situação por roteiro); na próxima preview: `q0-linha-abertura.md`, `t9a-diagnose-comando.md`, `t9b-diagnose-playnite.md`, `t9b-diagnose-sessao-eventos.md`, `t9b-diagnose-sistema.md`, `t9c-pacote-tela-log.md`, `t9c-gatilhos-bandeja-overlay.md` e `t9d-aceite-cenarios.md` e `m25-tratador-global.md`; o que a `preview.20` já cobriu: a confirmar
 
 ## Versões
 - Estável atual: (nenhuma ainda) · Candidata: (nenhuma)
