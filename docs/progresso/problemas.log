@@ -5,3 +5,6 @@
 2026-12-05 | F-1 | aberto | 1 | PRs do Dependabot falham no pr-title (titulo fora do Conventional Commits) | PR #181, run 47477311624
 2026-12-05 | F-1 | resolvido | 1 | PRs do Dependabot falham no pr-title (titulo fora do Conventional Commits) | PR #183 mesclado; #181 renomeado e mesclado
 2026-12-05 | PF0 | aberto | 1 | memória em repouso de 246 MB (orçamento < 120 MB) na preview.20; o heap do .NET responde por cerca de 18 MB; causa a medir | docs/desempenho/linha-de-base.md
+2026-12-05 | R1 | aberto | 0 | HdrModule.SurvivesReboot=false: após queda de energia o HDR não é revertido (P2) | app.log 2026-12-02 06:20 restore 1 module; MonitorDataStore HDREnabled
+2026-12-05 | D-HDR-RES | aberto | 0 | ligar HDR e trocar resolução: Windows volta à nativa ~3 s depois (3 de 32) | app.log SOMETHING CHANGED IT 11-23, 11-30, 12-01
+2026-12-05 | D-LOG-VER | aberto | 0 | versão a.b.c.d mascarada como IP na linha de abertura do log (P11) | app.log 2026-11-23 14:06 version <ip>
