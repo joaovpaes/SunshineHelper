@@ -1,0 +1,52 @@
+# 0055. Ciclo guiado pela cota (construção, fechamento, teste), janela de 5 horas e limite de falhas flexível
+
+- Status: aceita (decisão do autor, 2026-12-03; valores a calibrar com o CQ1)
+- Data: 2026-12-03
+- Marco: adaptação
+- Relacionados: 0040 (lançamento), 0046 (correções), 0054 (aviso de sessão), 0056 (ideias)
+
+## Contexto
+
+O trabalho do Claude é limitado pela cota semanal (reinicia toda sexta às 17h) e pela janela de 5 horas. O ciclo
+anterior era por calendário e deixava a preview para depois de a cota acabar.
+
+## Decisão
+
+**O ciclo é a semana da cota (de uma sexta 17h à seguinte):**
+
+| Fase | Começa quando | O que acontece | Quem gasta cota |
+|---|---|---|---|
+| Abertura (cerca de 10%) | Sexta 17h, a cota reinicia | Ler o `ESTADO.md` e o resultado do teste; triagem de ideias; escolher as issues do ciclo | Claude |
+| Construção (cerca de 75%) | Logo depois | Vários PRs por dia, uma sessão por PR; correções (ADR 0046) e ideias aceitas entram aqui | Claude |
+| Fechamento (cerca de 15%) | O autor informa cerca de 85% da semana ou diz "fechar o ciclo" | Terminar o PR em andamento; notas; issue de teste; `checar_publicacao.py`; "pode publicar"; `ESTADO.md`; publicar antes de a cota acabar. O que sobrar vira correção pequena, nunca PR novo do plano | Claude |
+| Teste | A cota semanal acabou | O autor usa a preview, roda as baterias, marca problemas e abre issues pelo celular | Ninguém |
+
+- **Sem reserva parada:** os 15% finais são o orçamento do fechamento; a correção sai dos 75% de construção, bloqueante
+  primeiro (a regra antiga de "cerca de 20%" somava mais de 100%).
+- **O Claude não vê a cota:** no fim de cada PR pede "digite /usage e me diga a % da semana e a da janela de 5 horas" e
+  grava com `fechar_pr.py --cota`; sem valor novo, usa o último do `ESTADO.md` e pergunta antes de PR grande.
+- **Se a cota acabar antes de publicar:** o fechamento vira a primeira tarefa da sexta 17h; ou, com notas e issue já na
+  `main`, o autor roda o workflow manual (Actions › Preview release › Run workflow › campo "Tag of the preview").
+- **Janela de 5 horas não é o fim do ciclo:** em PR com mais de uma etapa, ao fim de cada etapa: commit, push e
+  `fechar_pr.py ID "em andamento" --obs "etapa N de M; ramo X; próximo: Y"`; na sessão nova, ler o `ESTADO.md`, o
+  `git log` do ramo e só a última linha do `diario.log`.
+- **Teste de hora (CQ2):** nos dias úteis das 13h às 19h (Brasília), preferir tarefas leves; manter só se o ccusage
+  mostrar ganho.
+- **Bloqueante achado na fase de teste:** primeira tarefa do próximo ciclo; enquanto isso, interruptor desligado ou
+  preview anterior.
+
+**Limite de falhas (substitui a regra "Diagnóstico antes de correção" anterior):**
+- **Padrão:** depois de **2 falhas** no mesmo problema, parar, dizer em uma frase o que tentou e recomendar o diagnóstico
+  externo (o Microsoft 365 Copilot do autor). O aviso de troca de modelo continua.
+- **Exceção, só a pedido do autor** ("continue tentando"): seguir sem pedir de novo; cada tentativa muda de abordagem,
+  vira uma linha (`fechar_pr.py problema ...`) e, a cada 2 tentativas, uma linha de situação. Vale só para aquele
+  problema. Parar se resolver, se o autor mandar, se o fechamento começar ou se a janela acabar.
+
+## Alternativas consideradas
+
+- **Ciclo por calendário fixo:** a preview saía depois de a cota acabar.
+- **Reserva de cota para correções:** fica parada e soma mais de 100%.
+
+## Consequências
+
+`docs/regras/ciclo-e-cota.md` traz o detalhe; o `CLAUDE.md` resume em "Cota".

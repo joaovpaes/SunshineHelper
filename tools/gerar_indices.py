@@ -12,7 +12,10 @@ Uso, na raiz do repositório:
     - Versão: ...
     - Situação: testado no PC | pendente | a confirmar
 Cada roteiro tem de 1 a 5 passos (lista numerada ou, sem ela, linhas de tabela "| 1 |").
-O índice de ADRs entra no PR A6.
+
+Índice de ADRs (docs/adr/README.md): escrito à mão, só conferido. Cada docs/adr/NNNN-*.md (menos o 0000) tem o
+cabeçalho padrão ("# NNNN. Título", "- Status: ...", "- Data: ...") e uma linha na tabela do índice, e vice-versa;
+a primeira palavra do status no arquivo e no índice é a mesma.
 """
 import os, re, sys
 
@@ -77,9 +80,55 @@ def indice_testes():
     return os.path.join(TESTES, "INDICE.md"), texto, erros
 
 
+ADR = os.path.join(RAIZ, "docs", "adr")
+STATUS_ADR = ("proposta", "aceita", "planejada", "substituída", "rejeitada")
+
+
+def palavra_status(texto):
+    m = re.match(r"\s*([^\W\d_]+)", texto)
+    return m.group(1).lower() if m else ""
+
+
+def conferir_adrs():
+    """Devolve a lista de erros entre os arquivos de ADR e a tabela de docs/adr/README.md."""
+    erros, arquivos = [], {}
+    for nome in sorted(os.listdir(ADR)):
+        m = re.match(r"(\d{4})-[a-z0-9-]+\.md$", nome)
+        if not m or m.group(1) == "0000":
+            continue
+        numero = m.group(1)
+        if numero in arquivos:
+            erros.append(f"docs/adr: dois arquivos com o número {numero}")
+        texto = ler(os.path.join(ADR, nome))
+        if not re.search(rf"(?m)^# {numero}\. \S", texto):
+            erros.append(f"docs/adr/{nome}: falta o título '# {numero}. ...'")
+        status = re.search(r"(?m)^- Status:[ \t]*(\S.*)$", texto)
+        if not re.search(r"(?m)^- Data:[ \t]*\S", texto):
+            erros.append(f"docs/adr/{nome}: falta a linha '- Data: ...'")
+        if not status:
+            erros.append(f"docs/adr/{nome}: falta a linha '- Status: ...'")
+        arquivos[numero] = palavra_status(status.group(1)) if status else ""
+    indice = {}
+    for numero, situacao in re.findall(r"(?m)^\| (\d{4}) \|[^|]*\| ([^|]*) \|[^|]*\|\s*$", ler(os.path.join(ADR, "README.md"))):
+        if numero in indice:
+            erros.append(f"docs/adr/README.md: o ADR {numero} aparece duas vezes")
+        indice[numero] = palavra_status(situacao)
+    for numero in sorted(set(arquivos) | set(indice)):
+        if numero not in indice:
+            erros.append(f"docs/adr/README.md: falta a linha do ADR {numero}")
+        elif numero not in arquivos:
+            erros.append(f"docs/adr: a linha {numero} do índice não tem arquivo")
+        elif indice[numero] not in STATUS_ADR:
+            erros.append(f"docs/adr/README.md: status do ADR {numero} deve começar por {', '.join(STATUS_ADR)}")
+        elif arquivos[numero] != indice[numero]:
+            erros.append(f"ADR {numero}: status '{arquivos[numero]}' no arquivo e '{indice[numero]}' no índice")
+    return erros
+
+
 def main(argv):
     conferir = "--check" in argv
     caminho, texto, erros = indice_testes()
+    erros += conferir_adrs()
     for erro in erros:
         print("ERRO:", erro)
     if erros:
@@ -90,7 +139,7 @@ def main(argv):
         if atual != texto:
             print(f"ERRO: {rel} está desatualizado; rode: python tools/gerar_indices.py")
             return 1
-        print(f"OK: {rel} em dia.")
+        print(f"OK: {rel} em dia; docs/adr/README.md confere com os arquivos.")
         return 0
     with open(caminho, "w", encoding="utf-8", newline="\n") as f:
         f.write(texto)

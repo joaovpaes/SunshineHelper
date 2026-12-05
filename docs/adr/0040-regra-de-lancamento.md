@@ -1,0 +1,41 @@
+# 0040. Regra de lançamento: degraus preview, candidata e estável; critérios, gravidade, volta atrás e correção urgente
+
+- Status: aceita
+- Data: — (sem data de decisão registrada; escrito no PR A6, 2026-12-05)
+- Marco: adaptação (A1, A4, A5, A8, A10) e 0.1 · C6 (A11)
+- Relacionados: 0036 (esteira), 0037 (teste da semana), 0046 (correções), 0051 (pré-requisitos nas notas)
+
+## Contexto
+
+As previews saíam sem critério fixo de aprovação e sem degraus até a estável.
+
+## Decisão
+
+**Princípio:** testar antes de promover. Uma versão só sobe de degrau depois de passar no teste do degrau anterior.
+Publicar a preview antes do teste é normal: ela é o veículo do teste. O detalhe está na skill `sh-notas-release`.
+
+| Degrau | Etiqueta | Quando | Aprovação |
+|---|---|---|---|
+| 1 · Pacote de PR | — | PR arriscado com rótulo `testar-pr` (artefato da CI por 7 dias; não é versão) | — |
+| 2 · Preview | `vX.Y.0-preview.N` | Fechamento de cada ciclo (antes de a cota acabar), como pré-versão | "pode publicar" |
+| 3 · Candidata | `vX.Y.0-rc.N` | Itens do marco feitos e última preview aprovada; daqui em diante só correções | "pode promover" |
+| 4 · Estável | `vX.Y.0` | Candidata aprovada no teste completo; mesmo commit | "pode promover" + teste rápido de 5 min |
+
+- **Gravidade:** rótulos `bloqueante`, `importante`, `menor`; bloqueante impede subir de degrau.
+- **Volta atrás:** desligar o interruptor ou voltar à preview anterior; número de versão nunca é reaproveitado.
+- **Correção urgente:** segue o ADR 0046.
+- **Notas:** `docs/releases/<etiqueta>.md` no formato do `_modelo.md`, **`## English` primeiro e `## Português`
+  depois**, pelo menos 800 caracteres, com Requirements, Known limits, Devices tested e Games tested. O workflow recusa
+  notas fora disso; `tools/checar_publicacao.py` confere antes.
+- **Primeira aplicação:** `v0.1.0-preview.21` (ciclo C1); `v0.1.0-rc.1` no fim do C6; `v0.1.0` só depois de uma semana de
+  teste completo da candidata.
+
+## Alternativas consideradas
+
+- **Publicar estável direto da `main`:** sem teste no PC, contraria P10.
+- **release-please para tudo:** não lida bem com pré-versões (risco C11 do ADR 0036).
+
+## Consequências
+
+- `preview-release.yml` passa a aceitar `-rc.N` no A10; release-please e o workflow `promover` entram no A11.
+- Promover, publicar e mesclar exigem as palavras exatas do autor (ADR 0059).
