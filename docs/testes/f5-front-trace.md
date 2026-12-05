@@ -2,7 +2,7 @@
 
 - ID ou PR: F-5
 - Versão: v0.1.0-preview.22
-- Situação: passou o registro (2026-12-05, preview.22): a música voltou; evidência no app.log
+- Situação: testado no PC
 
 **Antes:** prévia que inclui o F-5 instalada, Playnite em tela cheia com a música ligada, extensão 0.2.0.
 

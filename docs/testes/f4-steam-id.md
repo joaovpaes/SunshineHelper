@@ -2,7 +2,7 @@
 
 - ID ou PR: F-4
 - Versão: v0.1.0-preview.22
-- Situação: passou (2026-12-05, preview.22; relato do autor)
+- Situação: testado no PC
 
 **Antes:** prévia que inclui o F-4 instalada, Playnite com a biblioteca da Steam já aberta ao menos uma vez nas últimas horas.
 

@@ -2,7 +2,7 @@
 
 - ID ou PR: PC2a
 - Versão: v0.1.0-preview.22
-- Situação: passou (2026-12-05, preview.22; relato do autor)
+- Situação: testado no PC
 
 **Antes:** pacote de prévia instalado, transmissão aberta no celular (AP2) com um jogo em tela cheia e as opções
 "Pausar o jogo" e "Pegar o foco" do overlay ligadas. Nada aqui é novo: o comportamento deve ser **o mesmo** da `preview.21`.
