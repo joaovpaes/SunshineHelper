@@ -13,7 +13,7 @@ aparelhos usam Wi-Fi. A confirmar: satélite de cada aparelho, tipo de ligação
 | ID | Aparelho | Cliente Moonlight (origem) | Conexão | Controle usado | Observado pelo autor |
 |---|---|---|---|---|---|
 | AP1 | Xbox Series X em TV 4K 60 Hz | Moonlight Xbox (comunidade, beta) | Cabo | CT1 ou CT2 (qual: a confirmar) | Perfeito; aparelho principal |
-| AP2 | Samsung Galaxy S25 Ultra (também em DeX) | Moonlight Android (oficial) | Wi-Fi | CT3 (GameSir X5 Lite) | Perfeito; DeX a testar |
+| AP2 | Samsung Galaxy S25 Ultra (também em DeX) | Moonlight Android (oficial) | Wi-Fi | CT3 (GameSir X5 Lite); CT1 e CT2 no S4 | Perfeito; DeX a testar |
 | AP3 | Notebook Ryzen 5, 16 GB, vídeo integrado; telas 1080p e 4K 60 Hz de 32" | Moonlight PC (oficial) | Wi-Fi | CT1 ou CT2 (qual: a confirmar) | Perfeito |
 | AP4 | Tablet Redmi (modelo a confirmar) | Moonlight Android (oficial) | Wi-Fi | a confirmar | Perfeito |
 | AP5 | TV TCL 75P755 (Google TV), cliente na TV | Moonlight Android/Google TV (oficial; versão a confirmar) | Wi-Fi | CT1 ou CT2 (qual: a confirmar) | Latência nos comandos e imagem oscilando; causa não confirmada |
@@ -28,7 +28,18 @@ aparelhos usam Wi-Fi. A confirmar: satélite de cada aparelho, tipo de ligação
 | CT3 | GameSir X5 Lite | 1 | Celular (AP2) |
 
 O combo de fechar o jogo (View + Y) dispara um recurso do CT3; o limite é do controle e foi resolvido trocando o combo no
-perfil do celular. Não há controle PlayStation: giroscópio e touchpad do modo DualShock 4 ficam não testados.
+perfil do celular (View + B). Não há controle PlayStation: giroscópio e touchpad do modo DualShock 4 ficam não testados.
+
+### S4 · controles no AP2 (05/12/2026, v0.1.0-preview.21, JR1)
+| Item | Observado (CT1, CT2 e CT3) |
+|---|---|
+| Como o PC vê o controle | "Controller (XBOX 360 for Windows)" no `joy.cpl` |
+| Botões | O autor viu todos responderem |
+| Traseiros do CT2 (mapeados no próprio controle) | Funcionaram |
+| Resposta no jogo | Sem atraso percebido (sensação, sem medição); nota de 1 a 5: a confirmar |
+| Vibração | A confirmar |
+| Share | A confirmar (o Xbox 360 emulado não tem esse botão) |
+| Combos LS + RS (overlay) e fechar o jogo | Funcionaram, sem disparar nada do Moonlight nem do controle; combo de fechar do celular: View + B |
 
 ## Jogos de referência
 
@@ -76,7 +87,7 @@ uses Wi-Fi. To confirm: which node each device uses, how the nodes are linked (c
 | ID | Device | Moonlight client (origin) | Connection | Controller used | Observed by the author |
 |---|---|---|---|---|---|
 | AP1 | Xbox Series X on a 4K 60 Hz TV | Moonlight Xbox (community, beta) | Wired | CT1 or CT2 (which: to confirm) | Perfect; main device |
-| AP2 | Samsung Galaxy S25 Ultra (also in DeX) | Moonlight Android (official) | Wi-Fi | CT3 (GameSir X5 Lite) | Perfect; DeX to be tested |
+| AP2 | Samsung Galaxy S25 Ultra (also in DeX) | Moonlight Android (official) | Wi-Fi | CT3 (GameSir X5 Lite); CT1 and CT2 in S4 | Perfect; DeX to be tested |
 | AP3 | Ryzen 5 laptop, 16 GB, integrated graphics; 1080p and 32" 4K 60 Hz screens | Moonlight PC (official) | Wi-Fi | CT1 or CT2 (which: to confirm) | Perfect |
 | AP4 | Redmi tablet (exact model to confirm) | Moonlight Android (official) | Wi-Fi | to confirm | Perfect |
 | AP5 | TCL 75P755 TV (Google TV), client on the TV | Moonlight Android/Google TV (official; version to confirm) | Wi-Fi | CT1 or CT2 (which: to confirm) | Input latency and unstable image; cause not confirmed |
@@ -90,7 +101,18 @@ uses Wi-Fi. To confirm: which node each device uses, how the nodes are linked (c
 | CT2 | Xbox Elite Series 2 | 1 | Same; back paddles |
 | CT3 | GameSir X5 Lite | 1 | Phone (AP2) |
 
-The close-game combo (View + Y) triggers a feature of the CT3 itself; the limit is the controller's and was solved by changing the combo in the phone profile. There is no PlayStation controller: gyro and touchpad of the DualShock 4 mode are untested.
+The close-game combo (View + Y) triggers a feature of the CT3 itself; the limit is the controller's and was solved by changing the combo in the phone profile (View + B). There is no PlayStation controller: gyro and touchpad of the DualShock 4 mode are untested.
+
+### S4 · controllers on AP2 (2026-12-05, v0.1.0-preview.21, JR1)
+| Item | Observed (CT1, CT2 and CT3) |
+|---|---|
+| How the PC sees the controller | "Controller (XBOX 360 for Windows)" in `joy.cpl` |
+| Buttons | The author saw all of them respond |
+| CT2 back paddles (mapped on the controller itself) | Worked |
+| In-game response | No lag noticed (by feel, not measured); 1 to 5 score: to confirm |
+| Rumble | To confirm |
+| Share | To confirm (the emulated Xbox 360 pad has no such button) |
+| LS + RS (overlay) and close-game combos | Worked, nothing from Moonlight or the controller was triggered; phone close combo: View + B |
 
 ## Reference games
 
