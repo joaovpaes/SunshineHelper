@@ -22,8 +22,8 @@ namespace SunshineHelper.Infrastructure.Fps;
 /// without RTSS is a failure, because there would be nothing to honor it with.
 /// </para>
 /// <para>
-/// The profile lives in a file on disk, so unlike <see cref="Display.PrimaryDisplayModule"/>
-/// and <see cref="Display.HdrModule"/>, <see cref="SurvivesReboot"/> is <c>true</c>: a
+/// The profile lives in a file on disk, so like <see cref="Display.HdrModule"/> and unlike
+/// <see cref="Display.PrimaryDisplayModule"/>, <see cref="SurvivesReboot"/> is <c>true</c>: a
 /// reboot does not put it back by itself, so a crash-recovery reboot still needs this
 /// module reverted (docs/adr/0002-arquitetura-do-nucleo.md, "Boot diferente").
 /// </para>

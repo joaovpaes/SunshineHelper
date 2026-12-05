@@ -149,6 +149,17 @@ O Sunshine encerra o app **antes** de rodar os Undo Commands, então o auxiliar 
 
 **Ponto em aberto que a Fase 1 precisa medir:** o teste A/B mostrou que um atraso antes do Playnite abrir faz ele fechar direito depois. Se a causa for mesmo o atraso, reduzir a aplicação para menos de 10 s traz o problema de volta. Por isso o perfil ganha um **atraso configurável antes de liberar o app** (`launcherDelayMs`), separado do tempo de aplicação, com o valor padrão a calibrar. Se a rede de segurança acima resolver sozinha, o atraso fica em zero.
 
+## Adendo (2026-12-05, aceito pelo autor): o HDR sobrevive ao reinício
+
+- **Problema:** "Recuperação após queda" dizia que o HDR voltava sozinho no reinício. Não volta: o Windows grava o HDR
+  de cada monitor. Numa queda de energia no meio de uma sessão, a recuperação desfez só o FPS (`app.log`:
+  `restore start: 1 module(s) to revert, reboot detected: True`; estudo em `docs/r1a-estudo-queda-de-energia.md`).
+- **Decisão:** o módulo de HDR declara `SurvivesReboot` verdadeiro e é revertido também depois de um reinício. A
+  resolução continua temporária e não é revertida.
+- **Riscos:** se o usuário mudar o HDR à mão depois do reinício e antes de o app abrir, volta o valor capturado antes da
+  sessão. Um snapshot gravado por uma versão anterior mantém o comportamento antigo.
+- **PR:** correção F-2.
+
 ## Consequências
 
 - O caminho principal não depende de ler log, o que o torna rápido e previsível; o leitor de log continua necessário para retomada e desconexão.

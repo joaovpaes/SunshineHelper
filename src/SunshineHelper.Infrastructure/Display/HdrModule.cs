@@ -72,9 +72,9 @@ public sealed class HdrModule : IEnvironmentModule
     // (docs/adr/0010-hdr-antes-da-resolucao.md). PrimaryDisplayModule comes right after.
     public int Order => 1;
 
-    // Windows restores the user's own HDR setting by itself; this module's state does
-    // not survive a reboot.
-    public bool SurvivesReboot => false;
+    // Windows stores the HDR switch per monitor, so it outlives a reboot or a power
+    // loss and recovery has to put it back (docs/r1a-estudo-queda-de-energia.md).
+    public bool SurvivesReboot => true;
 
     public Task<ModuleSnapshot> CaptureAsync(CancellationToken cancellationToken)
     {

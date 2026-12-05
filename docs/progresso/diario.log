@@ -44,3 +44,5 @@
 2026-12-05 | C1 | PF0 | em andamento | - | - | linha de base em repouso e pelo log; falta medir em sessão | - | - | -
 2026-12-05 | C1 | PF0 | testado no PC | #199 | semana 15%, janela 1% | linha de base em repouso e em sessão (AP2); memória e p95 do overlay fora do orçamento; janela reiniciou 12h20 | 340 | 0 | nao
 2026-12-05 | C1 | R1a | feito | #200 | - | HDR gravado pelo Windows; SurvivesReboot=false no HdrModule; 2 defeitos na fila | 59 | 0 | nao
+2026-12-05 | C1 | R1a | feito | #200 | semana 15%, janela 6% | decisão: correção do HDR antecipada (F-N no C1) | 62 | 0 | nao
+2026-12-05 | C1 | F-2 | feito | #201 | semana 16%, janela 9% | HDR revertido tambem apos reinicio; teste no PC pendente | 47 | 0 | nao
