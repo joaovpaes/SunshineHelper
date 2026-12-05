@@ -23,4 +23,4 @@
 2026-12-05 | C1 | A6 | feito | #185 | semana 7%, janela 18% | cota do fim do A6 | 1564 | 0 | nao
 2026-12-05 | C1 | A10 | em andamento | #188 | - | PR aberto; manutencao automatica; aguarda CI e pode mesclar | 580 | 0 | nao
 2026-12-05 | C1 | A10 | feito | #188 | - | mesclagem aprovada pelo autor; fim da adaptacao; faltas da auditoria em I3; cota a informar | 583 | 0 | nao
-2026-12-05 | C1 | Q0 | feito | #189 | - | linha de diagnóstico por abertura do overlay; sessão aberta com semana 8% e janela 24% | 167 | 0 | nao
+2026-12-05 | C1 | Q0 | feito | #189 | 8% | linha de diagnóstico por abertura do overlay; janela 24% no início e 28% no fim | 167 | 0 | nao

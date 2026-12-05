@@ -1,14 +1,14 @@
 # Estado do projeto
-Última atualização: 2026-12-05 · PR #189 aberto (Q0)
+Última atualização: 2026-12-05 · `main` após o PR #189
 
 ## Agora
 - Marco: 0.1.0 · Estável (overlay controla a transmissão sem falhas)
 - Situação: ciclo C1 aberto; o app voltou a mudar
 - Ciclo: C1 (desde sexta 2026-12-04, 17h) · Itens: Q0, T9, M25, PF0 e os testes/tarefas do C1 no ROADMAP
 - Resultado do teste no PC da semana: o autor testou e usa até a `preview.20` (informado em 2026-12-04); log em `%LOCALAPPDATA%\SunshineHelper\logs\app.log`
-- Fase do ciclo: construção do C1 · Cota informada: 8% da semana e 24% da janela (2026-12-05, início do Q0)
+- Fase do ciclo: construção do C1 · Cota informada: 8% da semana e 28% da janela (2026-12-05, fim do Q0)
 - Ideias sem triagem: 5 (`docs/progresso/ideias.log`: I-A8-1, I-A8-2, I1, I2, I3)
-- Em andamento: Q0 pronto no PR #189, aguardando CI e "pode mesclar"
+- Em andamento: — (Q0 mesclado, PR #189)
 - Próxima tarefa: T9 (pacote de diagnóstico v2 e `--diagnose`), em sessão nova
 - Bloqueios: —
 - A resolver: no T9 (C1), **criar** o `--diagnose` (não existe; registrado no ADR 0038 e no ROADMAP) e atualizar o rótulo do `bug.yml`; conferir RTSS 7.3.7 e o .NET do Playnite na fonte oficial (README); PR #171 fica ignorado (o projeto será reestruturado)
