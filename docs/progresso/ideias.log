@@ -4,3 +4,8 @@
 2026-12-05 | I1 | nova | claude | 0.1 | checar_publicacao.py ainda diz que o -rc.N entra no A10 (texto fixo do bloco); atualizar a mensagem e aceitar rc | -
 2026-12-05 | I2 | nova | claude | 0.1 | depois da limpeza das previews, conferir etiqueta repetida pelas tags do git (workflow e checar_publicacao), nao so pelas releases | -
 2026-12-05 | I3 | nova | claude | 0.1 | auditoria do A10: linhas no ROADMAP para T4-T6, T8, R3, SS4 e UX1, criterio do marco 0.2 e titulo Limite declarado no CLAUDE.md | -
+2026-12-05 | I4 | nova | claude | 0.1 | resumo do pacote de diagnostico com os dados da sessao (aparelho, perfil, duracao, aplicacao e reversao) e itens do painel de saude (limite do ADR 0038) | -
+2026-12-05 | I5 | nova | claude | 0.1 | pacote de diagnostico incluir settings.json sem segredos (hoje so no relatorio antigo; limite do ADR 0038) | -
+2026-12-05 | I6 | nova | claude | 0.1 | pacote de diagnostico com trechos da Steam e do driver de monitor virtual (limite do ADR 0038) | -
+2026-12-05 | I7 | nova | claude | 0.1 | opcao incluir arquivos completos: zip com os logs inteiros ja ocultados (limite do ADR 0038) | -
+2026-12-05 | I8 | nova | claude | 0.1 | aposentar o relatorio antigo (tela Geral, ADR 0014) quando o pacote v2 cobrir descricao do problema e configuracoes | -

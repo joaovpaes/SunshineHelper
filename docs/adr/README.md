@@ -42,7 +42,7 @@ Formato e modelo: `0000-template.md`. Um ADR por arquivo; quando um deles for tr
 | 0035 | Extensão do Playnite em C# (Playnite 11 remove PowerShell); canal de eventos com o app | planejada | — |
 | 0036 | Esteira automatizada: CI em dois níveis, auto-merge, Dependabot, release-please, hooks e scripts de bastão | aceita | — |
 | 0037 | Testes manuais medidos pelo app: autoverificação, simulador, marcar problema, teste da semana como issue | aceita | — |
-| 0038 | Pacote de diagnóstico v2: coleta de logs das dependências, linha do tempo e resumo, com dados sensíveis ocultos | planejada | — |
+| 0038 | Pacote de diagnóstico v2: coleta de logs das dependências, linha do tempo e resumo, com dados sensíveis ocultos | aceita | 2026-12-05 |
 | 0039 | Processo de código: receitas e exemplos de referência, teste antes do código, interruptor de recurso, PR pequeno, auto-revisão e métricas por PR | aceita | — |
 | 0040 | Regra de lançamento: degraus preview, candidata e estável; critérios, gravidade, volta atrás e correção urgente | aceita | — |
 | 0041 | Dependências só originais e estáveis; host = Sunshine oficial; clientes Moonlight oficiais (o do Xbox, da comunidade, é testado sem promessa de suporte: 0053); critério de "fork que virou a linha principal"; exceções RTSS, ViGEmBus e monitor virtual | aceita | — |

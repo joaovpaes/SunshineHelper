@@ -60,5 +60,5 @@ body:
   - type: textarea
     id: diagnose
     attributes:
-      label: "Pacote de diagnóstico (tela Geral › Gerar relatório de diagnóstico, ou SunshineHelper.exe --diagnose)"
-      description: O pacote já vem sem segredos. Não cole logs brutos do Sunshine (contêm chaves e IPs).
+      label: "Pacote de diagnóstico (tela Log › Gerar pacote de diagnóstico, ou SunshineHelper.exe --diagnose)"
+      description: O app oculta segredos, mas leia o arquivo antes de anexar. Não cole logs brutos do Sunshine (contêm chaves e IPs).
