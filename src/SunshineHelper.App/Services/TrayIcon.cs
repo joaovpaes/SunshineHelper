@@ -11,15 +11,18 @@ internal sealed class TrayIcon : IDisposable
 {
     private readonly System.Windows.Forms.NotifyIcon _icon;
     private readonly System.Windows.Forms.ToolStripMenuItem _openItem = new();
+    private readonly System.Windows.Forms.ToolStripMenuItem _packageItem = new();
     private readonly System.Windows.Forms.ToolStripMenuItem _exitItem = new();
 
-    public TrayIcon(Action open, Action exit)
+    public TrayIcon(Action open, Action createPackage, Action exit)
     {
         _openItem.Click += (_, _) => open();
+        _packageItem.Click += (_, _) => createPackage();
         _exitItem.Click += (_, _) => exit();
 
         var menu = new System.Windows.Forms.ContextMenuStrip();
         menu.Items.Add(_openItem);
+        menu.Items.Add(_packageItem);
         menu.Items.Add(_exitItem);
         menu.Opening += (_, _) => RefreshTexts();
 
@@ -40,6 +43,7 @@ internal sealed class TrayIcon : IDisposable
         _icon.ContextMenuStrip?.Dispose();
         _icon.Dispose();
         _openItem.Dispose();
+        _packageItem.Dispose();
         _exitItem.Dispose();
     }
 
@@ -70,6 +74,7 @@ internal sealed class TrayIcon : IDisposable
     private void RefreshTexts()
     {
         _openItem.Text = Text("Tray.Open");
+        _packageItem.Text = Text("Package.Generate");
         _exitItem.Text = Text("Tray.Exit");
         _icon.Text = Text("App.Title");
     }

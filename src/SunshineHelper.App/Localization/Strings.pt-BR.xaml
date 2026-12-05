@@ -413,6 +413,11 @@
     <sys:String x:Key="Overlay.Adjust.Save.NoLimitSkipped">"Sem limite" de FPS fica de fora: o perfil não guarda esse valor.</sys:String>
     <sys:String x:Key="Overlay.Item.Control">Controle</sys:String>
     <sys:String x:Key="Overlay.Item.Control.Description">Combos de abrir o overlay e de fechar o jogo</sys:String>
+    <sys:String x:Key="Overlay.Item.Package">Pacote de diagnóstico</sys:String>
+    <sys:String x:Key="Overlay.Item.Package.Description">Junta os registros da última sessão num arquivo no PC</sys:String>
+    <sys:String x:Key="Overlay.Package.Working">Gerando o pacote… pode fechar o menu.</sys:String>
+    <sys:String x:Key="Overlay.Package.Saved">Pacote salvo no PC. Veja o que foi ocultado na tela Log.</sys:String>
+    <sys:String x:Key="Overlay.Package.Failed">Não foi possível gerar o pacote: {0}</sys:String>
     <sys:String x:Key="Overlay.Control.Title">Controle</sys:String>
     <sys:String x:Key="Overlay.Control.Subtitle">Os botões que abrem o overlay e fecham o jogo</sys:String>
     <sys:String x:Key="Overlay.Control.InUse">Perfil em uso: {0}</sys:String>
