@@ -50,3 +50,4 @@
 2026-12-05 | C1 | D-LOG-VER | feito | #204 | - | ja estava corrigido (#37); so documentacao | 9 | 0 | nao
 2026-12-05 | C1 | D-LOG-VER | feito | #204 | semana 17%, janela 16% | cota informada; mesclagem autorizada | 10 | 0 | nao
 2026-12-05 | C1 | PC2a | em andamento | #209 | - | parte 1 de 2: tomadas do OverlayHost; testes no PC2a-2 | 360 | 0 | nao
+2026-12-05 | C1 | PC2a | em andamento | #209 | 18% | parte 1 mesclada; janela 28%; parte 2 (testes) no próximo PR | 370 | 0 | nao
