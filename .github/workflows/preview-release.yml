@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Tag of the preview, e.g. v0.1.0-preview.1"
+        description: "Tag of the preview or release candidate, e.g. v0.1.0-preview.1 or v0.1.0-rc.1"
         required: true
         default: v0.1.0-preview.1
   pull_request:
@@ -38,8 +38,8 @@ jobs:
         shell: pwsh
         # The tag is typed by a person: only this exact shape goes any further.
         run: |
-          if ($env:TAG -notmatch '^v\d+\.\d+\.\d+-preview\.\d+$') {
-            throw "Invalid tag '$env:TAG': use the shape v0.1.0-preview.1"
+          if ($env:TAG -notmatch '^v\d+\.\d+\.\d+-(preview|rc)\.\d+$') {
+            throw "Invalid tag '$env:TAG': use the shape v0.1.0-preview.1 or v0.1.0-rc.1"
           }
           "VERSION=$($env:TAG.Substring(1))" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
 
@@ -151,9 +151,23 @@ jobs:
 
       - name: Create the pre-release
         run: |
+          kind=preview
+          if [[ "$TAG" == *-rc.* ]]; then kind="release candidate"; fi
           gh release create "$TAG" dist/* \
             --repo "$REPO" \
             --target "$SHA" \
             --prerelease \
-            --title "SunshineHelper $TAG (preview)" \
+            --title "SunshineHelper $TAG ($kind)" \
             --notes-file "docs/releases/$TAG.md"
+
+      # Only the three newest previews stay published; candidates and stable releases all stay
+      # (ADR 0040). The git tags are kept, so a number is never used again.
+      - name: Keep the three newest previews
+        run: |
+          gh release list --repo "$REPO" --limit 200 --json tagName,createdAt \
+            --jq '[.[] | select(.tagName | test("^v[0-9]+\\.[0-9]+\\.[0-9]+-preview\\.[0-9]+$"))]
+                  | sort_by(.createdAt) | reverse | .[3:] | .[].tagName' > old-previews.txt
+          while read -r old; do
+            echo "Removing the release of $old (the tag stays)"
+            gh release delete "$old" --repo "$REPO" --yes
+          done < old-previews.txt
