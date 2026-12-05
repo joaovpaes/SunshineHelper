@@ -36,6 +36,12 @@ settings.local.json
 # Project progress logs are versioned (no personal data, P11)
 !docs/progresso/*.log
 
+# UI check tools (tools/ui)
+node_modules/
+tools/ui/gallery/out/
+tools/ui/gallery/playwright-install.log
+__pycache__/
+
 # Local progress report (tools/relatorio_progresso.py)
 relatorio-progresso.log
 

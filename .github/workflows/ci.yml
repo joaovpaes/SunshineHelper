@@ -127,6 +127,29 @@ jobs:
           done
           exit $status
 
+      # UX1 (ADR 0048): the design system checks run even when a .NET step failed.
+      - name: UI tokens (L1)
+        if: ${{ !cancelled() }}
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python3 -m unittest discover -s tools/ui 2>&1 | tee -a ci.log
+          python3 tools/ui/check_tokens.py 2>&1 | tee -a ci.log
+
+      - name: Set up Node.js
+        if: ${{ !cancelled() }}
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+
+      - name: UI gallery (L1)
+        if: ${{ !cancelled() }}
+        working-directory: tools/ui/gallery
+        run: |
+          npm ci --no-audit --no-fund 2>&1 | tee -a "$GITHUB_WORKSPACE/ci.log"
+          npx playwright install --with-deps chromium > playwright-install.log 2>&1 || { tail -20 playwright-install.log; exit 1; }
+          npm test --silent 2>&1 | tee -a "$GITHUB_WORKSPACE/ci.log"
+
       - name: Error summary
         if: failure()
         shell: pwsh
