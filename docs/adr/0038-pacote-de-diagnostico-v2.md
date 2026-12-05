@@ -64,4 +64,6 @@ presentes, o resumo aponta o erro injetado e nenhum dado sensível dos exemplos 
 - Dividido em 4 PRs (decisão do autor, 2026-12-05): T9a núcleo e `--diagnose` (em 2 PRs pelo limite de tamanho); T9b mais fontes e Estado; T9c gatilhos na
   interface e tela do que foi ocultado; T9d skill, `docs/diagnostico.md` e aceite. Sem interruptor: o pacote só lê e
   só roda quando pedido. Padrão do `--diagnose` sem `--horas`: 2 h (a "última sessão" chega com o T9b).
+- T9b também em 2 PRs: parte 1, Playnite, seção Estado e ocultação de e-mails; parte 2, eventos do Windows, telas, GPU,
+  controle, processos e a janela "última sessão". As linhas de depuração do Playnite ficam fora do pacote.
 - Este ADR passa a "aceita" quando o T9d for mesclado.

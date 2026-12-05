@@ -5,7 +5,7 @@ namespace SunshineHelper.Domain.Diagnostics;
 /// <summary>
 /// Removes what must never leave the PC from a line of text before it is written to the
 /// app's own log or to a diagnostic report: IP addresses, MAC addresses, Sunshine's
-/// <c>rikey</c> and <c>uniqueid</c>, and the Windows account name inside a profile path.
+/// <c>rikey</c> and <c>uniqueid</c>, e-mail addresses, and the Windows account name inside a profile path.
 /// Pure, so the rules are testable on their own.
 /// </summary>
 public static partial class LogRedactor
@@ -15,6 +15,7 @@ public static partial class LogRedactor
     public const string SecretPlaceholder = "<redacted>";
     public const string UserPlaceholder = "<user>";
     public const string MachinePlaceholder = "<pc>";
+    public const string EmailPlaceholder = "<email>";
 
     /// <summary>Names shorter than this are left alone: hiding "an" would wreck the text.</summary>
     public const int MinNameLength = 3;
@@ -27,6 +28,7 @@ public static partial class LogRedactor
         }
 
         string result = SecretPattern().Replace(text, match => match.Groups["key"].Value + match.Groups["sep"].Value + SecretPlaceholder);
+        result = EmailPattern().Replace(result, EmailPlaceholder);
         result = MacPattern().Replace(result, MacPlaceholder);
         result = Ipv4Pattern().Replace(result, IpPlaceholder);
         result = UserPathPattern().Replace(result, match => match.Groups["prefix"].Value + UserPlaceholder);
@@ -57,6 +59,9 @@ public static partial class LogRedactor
 
     [GeneratedRegex(@"(?<key>rikey|uniqueid|rikeyid|password|passwd|access_token|token|api_key|apikey|secret)(?<sep>\s*[=:]\s*|"":\s*""|\s+--\s+)[^\s&"",;]+", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex SecretPattern();
+
+    [GeneratedRegex(@"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}", RegexOptions.CultureInvariant)]
+    private static partial Regex EmailPattern();
 
     [GeneratedRegex(@"\b[0-9A-Fa-f]{2}([:-])(?:[0-9A-Fa-f]{2}\1){4}[0-9A-Fa-f]{2}\b", RegexOptions.CultureInvariant)]
     private static partial Regex MacPattern();

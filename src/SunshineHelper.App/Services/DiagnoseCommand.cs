@@ -3,7 +3,9 @@ using System.Threading;
 using System.Threading.Tasks;
 using SunshineHelper.Application.Diagnostics;
 using SunshineHelper.Application.Settings;
+using SunshineHelper.Domain.Settings;
 using SunshineHelper.Infrastructure.Diagnostics;
+using SunshineHelper.Infrastructure.Session;
 using SunshineHelper.Infrastructure.Settings;
 
 namespace SunshineHelper.App.Services;
@@ -32,8 +34,15 @@ internal static class DiagnoseCommand
 
         var now = DateTimeOffset.Now;
         var window = new DiagnosticWindow(now.LocalDateTime.AddHours(-request.Hours), now.LocalDateTime);
+        var settings = await ReadSettingsAsync(cancellationToken).ConfigureAwait(false);
+        string? playnite = settings?.Playnite?.Folder;
         var collector = new DiagnosticPackageCollector(
-            [new AppLogSource(FileDiagnosticLog.DefaultPath), new SunshineSource(await ReadSunshineLogPathAsync(cancellationToken).ConfigureAwait(false))]);
+        [
+            new AppLogSource(FileDiagnosticLog.DefaultPath),
+            new SunshineSource(settings?.SunshineLogPath),
+            new PlayniteSource(playnite ?? InstalledPlayniteData(), PlayniteProgramFolders(playnite)),
+            new StateSource(FileSessionSnapshotStore.DefaultPath(), AppHost.PausedGamePath),
+        ]);
 
         string text = DiagnosticPackageBuilder.Build(new DiagnosticPackageInput
         {
@@ -60,18 +69,28 @@ internal static class DiagnoseCommand
         }
     }
 
-    /// <summary>The Sunshine log path from settings.json; null when unset or unreadable.</summary>
-    private static async Task<string?> ReadSunshineLogPathAsync(CancellationToken cancellationToken)
+    /// <summary>settings.json; null when unreadable.</summary>
+    private static async Task<AppSettings?> ReadSettingsAsync(CancellationToken cancellationToken)
     {
         try
         {
             var loaded = await new SettingsService(new FileSettingsFileStore())
                 .ReadAsync(AppHost.SettingsPath, cancellationToken).ConfigureAwait(false);
-            return loaded.Settings.SunshineLogPath;
+            return loaded.Settings;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             return null;
         }
+    }
+
+    private static string InstalledPlayniteData() =>
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Playnite");
+
+    // Portable: the program sits with the data. Installed: in the local application data.
+    private static List<string> PlayniteProgramFolders(string? chosen)
+    {
+        string installed = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Playnite");
+        return chosen is null ? [installed] : [chosen, installed];
     }
 }

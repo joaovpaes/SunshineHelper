@@ -7,6 +7,10 @@ namespace SunshineHelper.Domain.Tests.Diagnostics;
 public class LogRedactorTests
 {
     [Fact]
+    public void Redact_oculta_enderecos_de_email() =>
+        LogRedactor.Redact("account some.one+x@mail.example.com signed in").ShouldBe("account <email> signed in");
+
+    [Fact]
     public void Redact_troca_enderecos_ip()
     {
         string result = LogRedactor.Redact("RAISE: 192.168.5.146:43597 :: VIDEO");
