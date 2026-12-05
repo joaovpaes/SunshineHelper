@@ -47,3 +47,4 @@
 2026-12-05 | C1 | R1a | feito | #200 | semana 15%, janela 6% | decisão: correção do HDR antecipada (F-N no C1) | 62 | 0 | nao
 2026-12-05 | C1 | F-2 | feito | #201 | semana 16%, janela 9% | HDR revertido tambem apos reinicio; teste no PC pendente | 47 | 0 | nao
 2026-12-05 | C1 | F-3 | feito | #202 | semana 16%, janela 14% | espera de 300 ms apos o HDR e reaplicacao unica da resolucao; teste no PC pendente | 179 | 0 | nao
+2026-12-05 | C1 | D-LOG-VER | feito | #204 | - | ja estava corrigido (#37); so documentacao | 9 | 0 | nao
