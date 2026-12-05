@@ -2,6 +2,10 @@ version: 2
 updates:
   - package-ecosystem: "nuget"
     directory: "/"
+    # The pull request title has to be a Conventional Commit (pr-title check): "build(deps): bump ...".
+    commit-message:
+      prefix: "build"
+      include: "scope"
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 5
@@ -18,6 +22,9 @@ updates:
   # Development tools of the UI checks (tools/ui/gallery); nothing here ships.
   - package-ecosystem: "npm"
     directory: "/tools/ui/gallery"
+    commit-message:
+      prefix: "build"
+      include: "scope"
     schedule:
       interval: "weekly"
     groups:
@@ -25,6 +32,9 @@ updates:
         update-types: ["minor", "patch"]
   - package-ecosystem: "github-actions"
     directory: "/"
+    commit-message:
+      prefix: "build"
+      include: "scope"
     schedule:
       interval: "weekly"
     groups:
