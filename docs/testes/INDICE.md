@@ -85,3 +85,4 @@ Gerado por `python tools/gerar_indices.py`: não edite à mão. Matriz por jogo:
 | [Pacote de diagnóstico v2: telas, GPU, controle e programas](t9b-diagnose-sistema.md) | T9b | próxima preview (fechamento do C1) | pendente |
 | [Pacote de diagnóstico v2: pela bandeja e pelo overlay](t9c-gatilhos-bandeja-overlay.md) | T9c | próxima preview (fechamento do C1) | pendente |
 | [Pacote de diagnóstico v2: botão na tela Log](t9c-pacote-tela-log.md) | T9c | próxima preview (fechamento do C1) | pendente |
+| [Pacote de diagnóstico v2: aceite nos três cenários](t9d-aceite-cenarios.md) | T9d | próxima preview (fechamento do C1) | pendente |

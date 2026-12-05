@@ -1,9 +1,12 @@
-# Relatório de diagnóstico
+# Diagnóstico
 
-Quando algo não funciona e a causa não é óbvia, o app gera **um arquivo de texto** com tudo o que ajuda a
-entender o problema. Esse arquivo pode ser lido por uma pessoa, pelo Claude ou por uma ferramenta externa
-que só analisa o código-fonte. Serve para diagnosticar **antes** de gastar muito tempo e muitos tokens
-tentando consertar às cegas.
+Quando algo não funciona e a causa não é óbvia, o app gera **um arquivo de texto** com o que o app, o Sunshine, o
+Playnite e o Windows registraram no mesmo intervalo: o **pacote de diagnóstico** (ADR 0038). Esse arquivo pode ser lido
+por uma pessoa, pelo Claude ou por uma ferramenta externa. Serve para diagnosticar **antes** de gastar muito tempo e
+muitos tokens tentando consertar às cegas.
+
+O pacote chega na prévia seguinte à `v0.1.0-preview.20`. Até instalar essa prévia, use o "Relatório antigo", no fim
+desta página.
 
 ## Ferramenta de diagnóstico externo
 
@@ -14,9 +17,10 @@ tentando consertar às cegas.
 - Ou quando o Claude ou você pedir.
 
 ### O que enviar
-| Arquivo | Como gerar |
+| O quê | Como gerar |
 |---|---|
-| Pacote de diagnóstico (`sunshinehelper-diagnostic-*.txt`) | App, tela **Geral** › **Relatório de diagnóstico** › **Gerar relatório de diagnóstico** |
+| Pacote de diagnóstico (`diagnostico-AAAAMMDD-HHMM.md`) | Ver "Como gerar o pacote", abaixo |
+| Uma frase do problema | O que você fez, o que esperava e o que aconteceu (o pacote não pergunta isso) |
 | `relatorio-progresso.log` (se o Claude pedir ou for útil) | Peça ao Claude; ele fica na pasta principal do projeto |
 | `relatorio-sessao.md` | Ainda não existe: o app passa a gravá-lo no ciclo C2 |
 
@@ -29,45 +33,61 @@ seção "Privacidade" abaixo. Se achar algo, apague aquele trecho e salve.
 2. O Copilot termina com um bloco **texto para o Claude**. Copie só esse bloco e cole na conversa com o Claude.
 3. Deu certo se o Claude responder citando as causas e conferindo cada uma no código. Nunca precisa de print.
 
-## Como gerar
+## Como gerar o pacote
 
-1. Abra o app, tela **Geral**, e role até **Relatório de diagnóstico**.
-2. Escreva o problema com suas palavras: o que você fez, o que esperava e o que aconteceu.
-3. Clique em **Gerar relatório de diagnóstico** e escolha onde salvar (a área de trabalho já vem sugerida).
-4. **Leia o arquivo** antes de compartilhar.
+Três caminhos, o mesmo arquivo:
 
-Nada é enviado pela internet. O app só grava o arquivo que você escolheu.
-
-## O que o arquivo tem
-
-| Parte | De onde vem | Tamanho |
+| Onde | O que fazer | Janela de tempo |
 |---|---|---|
-| Versão do app e do Windows, data | o próprio app | 3 linhas |
-| Descrição do problema | o que você digitou | livre |
-| Problemas de inicialização | o app (por exemplo, `settings.json` ignorado) | poucas linhas |
-| `settings.json` | `%LOCALAPPDATA%\SunshineHelper\settings.json` | até 256 KB |
-| Log do app | `%LOCALAPPDATA%\SunshineHelper\logs\app.log` | últimas 400 linhas |
-| Log do Sunshine | o caminho configurado na tela Geral | últimas 1500 linhas |
+| Janela do app, tela **Log** | Escolha a janela e clique em **Gerar pacote de diagnóstico** | Última sessão, 1, 2 ou 24 horas |
+| Ícone do app na bandeja (perto do relógio) | Botão direito › **Gerar pacote de diagnóstico** | Última sessão |
+| Overlay, durante a transmissão | **Pacote de diagnóstico** › A | Última sessão |
 
-Se uma parte não existir (log do Sunshine não configurado, arquivo apagado), o relatório diz isso na própria
-seção e segue com o resto.
+O arquivo fica em `%LOCALAPPDATA%\SunshineHelper\diagnosticos`. Na tela **Log** há os botões **Abrir o arquivo** e
+**Abrir a pasta**, e a lista **Ocultado neste pacote**. Nada é enviado pela internet.
+
+Para quem usa linha de comando (é o que o Claude faz no PC): `SunshineHelper.exe --diagnose` gera o pacote da última
+sessão; `--diagnose --horas N` (1 a 168) gera o das últimas N horas.
+
+"Última sessão" vai de 2 minutos antes do início até 10 minutos depois do fim. Sem sessão nos últimos 7 dias, o app usa
+as últimas 2 horas.
+
+## O que o pacote tem
+
+| Seção | Conteúdo |
+|---|---|
+| Cabeçalho | Versão do app e do Windows, data, fuso e janela coletada |
+| 1 · Summary (resumo) | Erros e avisos por fonte e os 5 mais frequentes |
+| 2 · Environment (ambiente) | Telas, GPU, controle, versões, algumas chaves do `sunshine.conf`, nomes e comandos do `apps.json`, modo e extensões do Playnite |
+| 3 · Timeline (linha do tempo) | Todas as fontes em ordem de horário (até 300 linhas) |
+| 4 · Excerpts (trechos) | Cada aviso ou erro com 5 linhas antes e depois |
+| 5 · State (estado) | Sessão ou jogo pausado pendente, processos relevantes, últimos resultados de foco |
+| 6 · Collection warnings | O que faltou ou foi cortado |
+
+Os títulos do arquivo são em inglês. Ele não passa de 200 KB. Uma fonte ausente não impede a geração: aparece na seção 6.
+
+**Ainda não entra:** aparelho, perfil e duração no resumo; itens do painel de saúde; configurações do app
+(`settings.json`); trechos da Steam e de monitor virtual; um `.zip` com os logs inteiros.
 
 ## Privacidade
 
-O texto inteiro passa pelo `LogRedactor` no fim, incluindo o que você digitou:
+O texto inteiro é limpo antes de ser gravado:
 
-- endereços IPv4 viram `<ip>`;
-- endereços MAC viram `<mac>`;
-- `rikey`, `uniqueid` e `rikeyid` do Sunshine viram `<redacted>`;
-- o nome da conta do Windows em `C:\Users\<nome>\...` vira `<user>`.
+- endereços IP e MAC;
+- chaves de pareamento do Sunshine (`rikey`, `uniqueid`, `rikeyid`), senhas e tokens;
+- e-mails;
+- o nome da conta do Windows e o nome do PC.
 
-**O que não é redigido:** o nome do aparelho (por exemplo "Celular"), nomes de perfis, nomes de programas e
-qualquer coisa que você escreva por extenso na descrição (como um endereço de e-mail). Por isso, leia o
-arquivo antes de compartilhar. O log do Sunshine em nível Debug é longo e pode conter detalhes do seu
-PC; o relatório só leva o fim dele.
+O app **nunca** lê o `sunshine_state.json` nem credenciais.
 
-O `sunshine.log` completo **nunca** entra no repositório. Se um trecho virar arquivo de teste, ele é
-redigido antes e revisado.
+**O que não é ocultado:** nomes de aparelhos, perfis, jogos e programas, e outros textos que outros programas escrevam
+nos próprios registros. Por isso, **leia o arquivo antes de compartilhar**. O pacote real nunca entra no repositório.
+
+## Relatório antigo
+
+Continua no app, tela **Geral** › **Relatório de diagnóstico** (arquivo `sunshinehelper-diagnostic-*.txt`). Cobre só o
+app: a descrição que você digitar, o `settings.json`, as últimas 400 linhas do `app.log` e as últimas 1500 do log do
+Sunshine. Use quando a prévia instalada ainda não tiver o pacote, ou quando o Claude precisar das configurações do app.
 
 ## Modelo de pedido para a ferramenta externa
 
@@ -76,28 +96,29 @@ o relatório e a pasta do código:
 
 ```text
 Você vai diagnosticar um problema do SunshineHelper (app WPF, C# 14, .NET 10, Windows).
-Você tem: o código-fonte desta versão (pasta anexada) e o relatório de diagnóstico (arquivo anexado).
+Você tem: o código-fonte desta versão (pasta anexada) e o pacote de diagnóstico (arquivo anexado) e a descrição do problema.
 Você NÃO tem o histórico do git e NÃO pode executar o app.
 
 Leia primeiro: CLAUDE.md, docs/fase1-plano.md e docs/adr/.
 
 Tarefa:
-1. Resuma o problema em uma frase, com base na descrição do relatório.
-2. Ligue o que o app.log mostra (linhas "orchestrator", "display", "hdr", "channel", "monitor") ao código
-   responsável. Cite arquivo e método.
-3. Liste até 3 causas prováveis, da mais para a menos provável, e para cada uma diga que linha do relatório
+1. Resuma o problema em uma frase, com base na descrição.
+2. No pacote, leia "1 · Summary", depois "3 · Timeline" e "4 · Excerpts". Ligue o que a fonte "app" mostra
+   (áreas "orchestrator", "display", "hdr", "channel", "monitor", "overlay") ao código responsável. Cite arquivo e método.
+3. Liste até 3 causas prováveis, da mais para a menos provável, e para cada uma diga que linha do pacote
    a sustenta e que linha a enfraqueceria.
 4. Proponha a menor correção para a causa mais provável (arquivos e o que muda), sem refatorar o resto.
 5. Diga o que falta saber e que teste manual no PC do autor responderia isso.
 
-Regras: não invente comportamento do Sunshine ou do Moonlight; se não está no relatório nem no código,
+Regras: não invente comportamento do Sunshine ou do Moonlight; se não está no pacote nem no código,
 diga que não sabe. Responda em português, com frases curtas.
 Termine com um bloco chamado "texto para o Claude": resumo, causas, arquivos e o próximo teste, sem dados pessoais.
 ```
 
 Depois, cole a resposta na conversa com o Claude, que confere contra o código e abre o PR pequeno.
 
-## Quando o Claude deve recomendar este relatório
+## Quando o Claude deve recomendar o pacote
 
-Está no `CLAUDE.md`: quando um problema não se resolve em duas tentativas, ou o `app.log` não explica a
-causa, o Claude recomenda gerar o relatório e usar a ferramenta externa antes de tentar uma terceira correção.
+Está no `CLAUDE.md`: quando um problema não se resolve em duas tentativas, ou o `app.log` não explica a causa, o Claude
+recomenda gerar o pacote e usar a ferramenta externa antes de tentar uma terceira correção. Como o Claude lê o pacote:
+skill `sh-diagnostico`.

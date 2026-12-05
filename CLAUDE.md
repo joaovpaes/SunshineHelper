@@ -51,6 +51,7 @@ Precisou de algo fora de 0–2 mais de uma vez? Propor um resumo para a camada 2
 | Telas, textos e avisos de UI | skill `sunrise-ds` |
 | Publicar versão ou escrever notas | skill `sh-notas-release` |
 | Erro de compilador ou de CI | skill `sh-armadilhas-compilador` |
+| Defeito, teste que falhou no PC, pacote de diagnóstico | skill `sh-diagnostico` |
 
 **Crescimento:** regra nova de tema específico vai para o arquivo do tema (ou para um arquivo novo em `docs/regras/` com
 uma linha nesta tabela), **nunca direto aqui**. Este arquivo tem **teto de 220 linhas** (hoje cerca de 200); ao chegar perto, avise o usuário.
@@ -190,8 +191,8 @@ Na sessão nova, a primeira resposta lê o `ESTADO.md`, diz onde parou e traz o 
   aberto N ...`) e, a cada 2 tentativas, escreva **uma linha** de situação, sem parar. Vale só para aquele problema.
   Pare se resolver, se o usuário mandar parar, se o fechamento do ciclo começar (~85%) ou se a janela de 5 h acabar. O
   aviso de troca de modelo (2 falhas → nível acima) continua valendo.
-- Ao pedir o diagnóstico externo, diga exatamente o que enviar: o pacote (o arquivo `sunshinehelper-diagnostic-*.txt`
-  do botão "Gerar relatório de diagnóstico", tela Geral) e, se útil, o `relatorio-progresso.log`. Nunca peça prints.
+- Ao pedir o diagnóstico externo, diga exatamente o que enviar: o pacote (`diagnostico-*.md`, botão "Gerar pacote de
+  diagnóstico", tela Log), uma frase do problema e, se útil, o `relatorio-progresso.log`. Nunca peça prints.
 
 ## Como falar com o usuário (modo professor; PEDIDO AO JOÃO, ADR 0059; obrigatório)
 Ele não é programador nem opera o GitHub; quer aprender. Frases curtas, um termo técnico por vez (explique na primeira vez,

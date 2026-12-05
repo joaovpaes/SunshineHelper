@@ -1,7 +1,7 @@
 # 0038. Pacote de diagnóstico v2: coleta de logs das dependências, linha do tempo e resumo, com dados sensíveis ocultos
 
-- Status: planejada (implementação no ciclo C1 do 0.1, item T9)
-- Data: —
+- Status: aceita (com os limites declarados no adendo)
+- Data: 2026-12-05
 - Marco: 0.1 · C1 (T9)
 - Relacionados: 0014 (relatório de diagnóstico atual), 0037 (testes medidos), 0044 (persistência e logs), pilar P11
 
@@ -75,3 +75,19 @@ presentes, o resumo aponta o erro injetado e nenhum dado sensível dos exemplos 
   arquivo fica no PC, nada é enviado); parte 2, bandeja e overlay. O gatilho do **modo resgate** vai com o E13 (0.3),
   porque o modo resgate ainda não existe.
 - Este ADR passa a "aceita" quando o T9d for mesclado.
+
+## Adendo (2026-12-05, aceito pelo autor): fechamento do T9 e limites declarados
+
+**Problema:** comparando o código mesclado (T9a a T9c) com a tabela acima, parte do planejado não foi entregue.
+
+**Decisão:** aceitar o pacote como está e fechar o T9. Ficam de fora, cada um como ideia a triar: dados da sessão no
+resumo (aparelho, perfil, duração, aplicação e reversão); itens do painel de saúde; `settings.json` sem segredos;
+trechos da Steam e do driver de monitor virtual; o `.zip` com os logs completos. Métricas da autoverificação e o pacote
+curto do "Marcar problema" seguem com T1 e T3; o gatilho do modo resgate, com o E13. O relatório antigo (tela Geral,
+ADR 0014) continua no app.
+
+**Aceite:** os três cenários do Q0 (jogo comum, administrador, só Playnite) viraram teste automático com as fontes de
+arquivo (app, estado, Sunshine, Playnite): erro injetado no resumo, nenhum dado sensível falso no texto e arquivo abaixo
+de 200 KB. Logs de eventos, telas, GPU e controle só se provam no PC (`docs/testes/t9d-aceite-cenarios.md`).
+
+**Risco:** o resumo não diz o aparelho nem o perfil; quem diagnostica pergunta ou usa o relatório antigo.
