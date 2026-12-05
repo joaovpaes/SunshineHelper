@@ -11,7 +11,7 @@
 - Em andamento: S4 (roteiros prontos, falta o teste). SS0 feito (resposta da SignPath pendente). PC2a-2 mesclado (#210; `ShortcutNames` fora das tomadas: levar no Q1). `pc2a-overlay-tomadas.md` entra na preview.22. F-3 (#202) com teste no PC pendente. Fila de defeitos: vazia. PF0 (#199): fora do orçamento (memória em repouso 246 MB, meta < 120; p95 do overlay)
 - Próxima tarefa: restantes do C1: S4 (roteiro pronto: `s4-controles-1.md` no AP2), T7, T10, PF7, CQ1, AMB1 (a maioria depende do autor); Q1 é do C2
 - Bloqueios: —
-- A resolver: RTSS 7.3.7 e .NET do Playnite na fonte oficial (README); PR #171 ignorado; 2 testes de Infrastructure falham com a tarefa elevada instalada; A8: apagar ramos de teste dos #176 e #177?
+- A resolver: RTSS 7.3.7 e .NET do Playnite na fonte oficial (README); 2 testes de Infrastructure falham com a tarefa elevada instalada
 
 ## Aguardando o João (máx. 5 linhas: ID · o quê · tipo · bloqueia?)
 - SS0 · avisar quando a SignPath responder por e-mail (formulário enviado em 2026-12-05) · DADO · bloqueia: não (só o SS1)
