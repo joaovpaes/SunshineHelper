@@ -6,7 +6,7 @@
 - Situação: ciclo C1 aberto; o app voltou a mudar
 - Ciclo: C1 (desde sexta 2026-12-04, 17h) · Itens: Q0, T9, M25, PF0 e os testes/tarefas do C1 no ROADMAP
 - Resultado do teste no PC da semana: o autor informou em 2026-12-05 não ter percebido erro na `preview.21` (issue #206 marcada a pedido; roteiros passo a passo não confirmados um a um); log em `%LOCALAPPDATA%\SunshineHelper\logspp.log`
-- Fase do ciclo: construção do C1 · Cota informada: 19% da semana e 33% da janela (2026-12-05, fim do PC2a-2, #210)
+- Fase do ciclo: construção do C1 · Cota informada: 19% da semana e 37% da janela (2026-12-05, fim do texto do SS0, #211)
 - Ideias sem triagem: 10 (`docs/progresso/ideias.log`: I-A8-1, I-A8-2, I1 a I8)
 - Em andamento: SS0 (#211 mesclado; texto em `docs/assinatura-signpath.md`, falta o envio pelo autor). PC2a-2 mesclado (#210, 20 testes de caracterização). Limites no corpo do #210 (`ShortcutNames` fora das tomadas: levar no Q1). Roteiro `pc2a-overlay-tomadas.md` na preview.22. F-3 (#202) com teste no PC pendente. Fila de defeitos: vazia. PF0 (#199): fora do orçamento (memória em repouso 246 MB, meta < 120; p95 do overlay)
 - Próxima tarefa: restantes do C1: S4, T7, T10, PF7, CQ1, AMB1 (a maioria depende do autor); Q1 é do C2
