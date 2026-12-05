@@ -15,6 +15,9 @@ public enum OverlayItem
     /// <summary>The Controle screen: the combos in effect and how to record them.</summary>
     Control,
 
+    /// <summary>Make a diagnostic package, without leaving the stream (ADR 0038).</summary>
+    Package,
+
     /// <summary>Put the screen back to how it was before the stream, now, with the stream going on.</summary>
     Restore,
 }
@@ -55,6 +58,9 @@ public enum OverlayRequest
 
     /// <summary>End the program of <see cref="OverlayModel.PendingWindow"/> (confirmed on screen).</summary>
     EndWindow,
+
+    /// <summary>Make a diagnostic package in the background: the overlay keeps answering.</summary>
+    CreatePackage,
 }
 
 /// <summary>The screens of the overlay that work with the controller.</summary>
@@ -85,6 +91,7 @@ public sealed class OverlayModel
         OverlayItem.Windows,
         OverlayItem.Shortcuts,
         OverlayItem.Control,
+        OverlayItem.Package,
         OverlayItem.Restore,
     ];
 
@@ -138,6 +145,9 @@ public sealed class OverlayModel
     /// the window shows "Applying" and the presses are ignored.</summary>
     public bool IsBusy { get; private set; }
 
+    /// <summary>True once <see cref="ConfigurePackage"/> was called.</summary>
+    private bool _canPackage;
+
     /// <summary>True once the environment was restored from here: there is nothing left to
     /// restore, and the stream goes on without the profile.</summary>
     public bool Restored { get; private set; }
@@ -149,6 +159,7 @@ public sealed class OverlayModel
         OverlayItem.Shortcuts => Shortcuts is not null,
         OverlayItem.Control => !Restored && Control is not null,
         OverlayItem.Windows => Windows is not null,
+        OverlayItem.Package => _canPackage,
         OverlayItem.Restore => !Restored,
         OverlayItem.Profiles => !Restored && Profiles is not null,
         OverlayItem.Adjust => !Restored && Adjust is not null,
@@ -184,6 +195,14 @@ public sealed class OverlayModel
     public void ConfigureControl(ControlModel? control)
     {
         Control = control;
+        Selected = FirstAvailable();
+    }
+
+    /// <summary>Makes the diagnostic package entry available. It does not depend on the
+    /// session.</summary>
+    public void ConfigurePackage()
+    {
+        _canPackage = true;
         Selected = FirstAvailable();
     }
 
@@ -332,6 +351,8 @@ public sealed class OverlayModel
             case NavInput.Confirm when Selected == OverlayItem.Control && Control is not null:
                 Screen = OverlayScreen.Control;
                 return OverlayRequest.None;
+            case NavInput.Confirm when Selected == OverlayItem.Package && _canPackage:
+                return OverlayRequest.CreatePackage;
             default:
                 return OverlayRequest.None;
         }

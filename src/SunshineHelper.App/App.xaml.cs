@@ -69,11 +69,12 @@ public partial class App : System.Windows.Application
         _host = await AppHost.StartAsync(CancellationToken.None);
         // Settings are loaded by now: the saved language wins over Windows' own.
         ApplyLanguage(_host.Settings.Current.Language);
-        _tray = new TrayIcon(ShowMainWindow, ExitApp);
+        _tray = new TrayIcon(ShowMainWindow, CreatePackageFromTray, ExitApp);
 
         // The combo fires on a background thread; the window must open on this one.
         var overlay = new OverlayHost(_host);
         _overlay = overlay;
+        overlay.PackageCreated += package => _window?.ShowPackage(package);
         _host.OverlayRequested += () => Dispatcher.InvokeAsync(overlay.Open);
         _closeAlert = new CloseGameAlertHost(_host.CloseGameAlert, Dispatcher);
 
@@ -144,6 +145,12 @@ public partial class App : System.Windows.Application
         _window.Show();
         _window.WindowState = WindowState.Normal;
         _window.Activate();
+    }
+
+    private void CreatePackageFromTray()
+    {
+        ShowMainWindow();
+        _window?.CreatePackageFromTray();
     }
 
     private void ExitApp()

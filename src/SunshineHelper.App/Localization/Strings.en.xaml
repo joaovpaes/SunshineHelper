@@ -413,6 +413,11 @@
     <sys:String x:Key="Overlay.Adjust.Save.NoLimitSkipped">"No limit" for FPS is left out: a profile cannot hold that value.</sys:String>
     <sys:String x:Key="Overlay.Item.Control">Controller</sys:String>
     <sys:String x:Key="Overlay.Item.Control.Description">Combos to open the overlay and close the game</sys:String>
+    <sys:String x:Key="Overlay.Item.Package">Diagnostic package</sys:String>
+    <sys:String x:Key="Overlay.Item.Package.Description">Puts the last session's logs into one file on the PC</sys:String>
+    <sys:String x:Key="Overlay.Package.Working">Generating the package… you can close the menu.</sys:String>
+    <sys:String x:Key="Overlay.Package.Saved">Package saved on the PC. See what was hidden on the Log screen.</sys:String>
+    <sys:String x:Key="Overlay.Package.Failed">Could not generate the package: {0}</sys:String>
     <sys:String x:Key="Overlay.Control.Title">Controller</sys:String>
     <sys:String x:Key="Overlay.Control.Subtitle">The buttons that open the overlay and close the game</sys:String>
     <sys:String x:Key="Overlay.Control.InUse">Profile in use: {0}</sys:String>

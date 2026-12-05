@@ -23,7 +23,7 @@ namespace SunshineHelper.App.Services;
 /// here runs on the UI thread. The rules of the menu are in <see cref="OverlayModel"/> and
 /// <see cref="GamepadNavigator"/>, tested without a window.
 /// </summary>
-internal sealed class OverlayHost
+internal sealed partial class OverlayHost
 {
     private static readonly TimeSpan _statusInterval = TimeSpan.FromSeconds(1);
     private static readonly TimeSpan _shortcutDelay = TimeSpan.FromMilliseconds(250);
@@ -59,6 +59,7 @@ internal sealed class OverlayHost
     private OverlayScreen _lastScreen;
     private TimeSpan _nextWindowsRefresh;
     private bool _refreshingWindows;
+    private bool _makingPackage;
 
     public OverlayHost(AppHost host)
     {
@@ -70,6 +71,9 @@ internal sealed class OverlayHost
     /// <summary>True while the overlay window is on screen, or while it is closing (waiting for the
     /// buttons to be released): the combo does not open it again.</summary>
     public bool IsOpen => _window is not null || _closing;
+
+    /// <summary>A diagnostic package was made from here; the app window shows what was hidden.</summary>
+    public event Action<CreatedPackage>? PackageCreated;
 
     /// <summary>Opens the overlay. Does nothing when it is already open.</summary>
     public void Open()
@@ -94,6 +98,7 @@ internal sealed class OverlayHost
         _model.ConfigureShortcuts(new ShortcutsModel(_host.Settings.Current.Shortcuts.Effective()));
         _model.ConfigureControl(new ControlModel(_host.Settings.Current, null));
         _model.ConfigureWindows(new WindowsModel(ListWindows(), new WindowRules(_host.Settings.Current, null)));
+        _model.ConfigurePackage();
         _lastScreen = OverlayScreen.Home;
         _nextWindowsRefresh = TimeSpan.Zero;
         _controlSignature = string.Empty;
@@ -412,6 +417,9 @@ internal sealed class OverlayHost
                         break;
                     case OverlayRequest.SaveProfile:
                         _ = SaveToProfileAsync();
+                        break;
+                    case OverlayRequest.CreatePackage:
+                        _ = CreatePackageAsync();
                         break;
                     case OverlayRequest.BringWindowToFront:
                         if (_model.PendingWindow is { } chosen)
