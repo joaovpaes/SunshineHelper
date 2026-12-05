@@ -36,9 +36,9 @@ perfil do celular (View + B). Não há controle PlayStation: giroscópio e touch
 | Como o PC vê o controle | "Controller (XBOX 360 for Windows)" no `joy.cpl` |
 | Botões | O autor viu todos responderem |
 | Traseiros do CT2 (mapeados no próprio controle) | Funcionaram |
-| Resposta no jogo | Sem atraso percebido (sensação, sem medição); nota de 1 a 5: a confirmar |
-| Vibração | A confirmar |
-| Share | A confirmar (o Xbox 360 emulado não tem esse botão) |
+| Resposta no jogo | Nota 4,5 de 5 (sensação, sem medição): na tela do PC, resposta imediata; na tela do celular, atraso muito pequeno, que o autor atribui à transmissão, não ao controle |
+| Vibração | Vibrou (gatilhos não distinguidos; o Xbox 360 emulado não vibra neles) |
+| Share (CT1 ou CT2) | Nada acende no `joy.cpl` (o Xbox 360 emulado não tem esse botão) |
 | Combos LS + RS (overlay) e fechar o jogo | Funcionaram, sem disparar nada do Moonlight nem do controle; combo de fechar do celular: View + B |
 
 ## Jogos de referência
@@ -109,9 +109,9 @@ The close-game combo (View + Y) triggers a feature of the CT3 itself; the limit 
 | How the PC sees the controller | "Controller (XBOX 360 for Windows)" in `joy.cpl` |
 | Buttons | The author saw all of them respond |
 | CT2 back paddles (mapped on the controller itself) | Worked |
-| In-game response | No lag noticed (by feel, not measured); 1 to 5 score: to confirm |
-| Rumble | To confirm |
-| Share | To confirm (the emulated Xbox 360 pad has no such button) |
+| In-game response | Score 4.5 of 5 (by feel, not measured): immediate on the PC screen; very small lag on the phone screen, which the author attributes to the stream, not the controller |
+| Rumble | It rumbled (triggers not told apart; the emulated Xbox 360 pad does not rumble them) |
+| Share (CT1 or CT2) | Nothing lights up in `joy.cpl` (the emulated Xbox 360 pad has no such button) |
 | LS + RS (overlay) and close-game combos | Worked, nothing from Moonlight or the controller was triggered; phone close combo: View + B |
 
 ## Reference games

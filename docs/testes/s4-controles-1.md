@@ -2,7 +2,7 @@
 
 - ID ou PR: S4 (ADR 0042, 0053)
 - Versão: v0.1.0-preview.21
-- Situação: a confirmar
+- Situação: testado no PC
 
 **Antes:** AP2 (celular, sem DeX) com um CT1 ou CT2 pareado por Bluetooth; JR1; no Sunshine, `gamepad` em `x360`; na tela **Geral**, **Fechar o jogo com o controle** ligado. Só teste: nada de código. Anote qual controle usou. Se você não tiver como parear CT1 ou CT2, rode com o CT3 e diga isso.
 

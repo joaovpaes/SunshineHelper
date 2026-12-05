@@ -84,7 +84,7 @@ Gerado por `python tools/gerar_indices.py`: não edite à mão. Matriz por jogo:
 | [Preview.15: gravação pelo overlay](preview15-regressao-2.md) | preview.15 (PR J3) | preview.15 | pendente |
 | [Preview.15: pausa, tela Controle e regressão](preview15-regressao-3.md) | preview.15 (PRs J3, J4) | preview.15 | pendente |
 | [Linha de diagnóstico por abertura do overlay](q0-linha-abertura.md) | Q0 | v0.1.0-preview.21 | pendente |
-| [S4 · Controles no celular: botões, traseiros, vibração e resposta (cerca de 15 min)](s4-controles-1.md) | S4 (ADR 0042, 0053) | v0.1.0-preview.21 | a confirmar |
+| [S4 · Controles no celular: botões, traseiros, vibração e resposta (cerca de 15 min)](s4-controles-1.md) | S4 (ADR 0042, 0053) | v0.1.0-preview.21 | testado no PC |
 | [S4 · Controles no Xbox e no notebook: caminho do controle e combos com View](s4-controles-2.md) | S4 estendido (ADR 0053) | — | pendente |
 | [Pacote de diagnóstico v2 pela linha de comando](t9a-diagnose-comando.md) | T9a | v0.1.0-preview.21 | pendente |
 | [Pacote de diagnóstico v2: Playnite e estado](t9b-diagnose-playnite.md) | T9b | v0.1.0-preview.21 | pendente |
