@@ -1,14 +1,14 @@
 # Estado do projeto
-Última atualização: 2026-12-05 · PR #196 aberto
+Última atualização: 2026-12-05 · PR #196 aprovado para mesclar
 
 ## Agora
 - Marco: 0.1.0 · Estável (overlay controla a transmissão sem falhas)
 - Situação: ciclo C1 aberto; o app voltou a mudar
 - Ciclo: C1 (desde sexta 2026-12-04, 17h) · Itens: Q0, T9, M25, PF0 e os testes/tarefas do C1 no ROADMAP
 - Resultado do teste no PC da semana: o autor testou e usa até a `preview.20` (informado em 2026-12-04); log em `%LOCALAPPDATA%\SunshineHelper\logs\app.log`
-- Fase do ciclo: construção do C1 · Cota informada: 12% da semana e 55% da janela (2026-12-05, fim do T9c parte 1)
+- Fase do ciclo: construção do C1 · Cota informada: 12% da semana e 58% da janela (2026-12-05, fim do T9c parte 2)
 - Ideias sem triagem: 5 (`docs/progresso/ideias.log`: I-A8-1, I-A8-2, I1, I2, I3)
-- Em andamento: T9c parte 2 (gatilhos na bandeja e no overlay), PR #196 aguardando "pode mesclar"
+- Em andamento: T9c parte 2 (gatilhos na bandeja e no overlay), PR #196 aprovado para mesclar
 - Próxima tarefa: T9d (skill `sh-diagnostico`, `docs/diagnostico.md`, ADR 0038 aceita), em sessão nova. O gatilho do modo resgate foi para o E13
 - Bloqueios: —
 - A resolver: conferir RTSS 7.3.7 e o .NET do Playnite na fonte oficial (README); PR #171 fica ignorado (o projeto será reestruturado); 2 testes de Infrastructure falham em PC com a tarefa elevada instalada (CI não afetada)
