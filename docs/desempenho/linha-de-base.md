@@ -37,7 +37,22 @@ medir o desenho na tela. Com 23 vezes, o p95 depende de uma ou duas aberturas le
 Leitura: o coletor do .NET responde por cerca de 18 MB; a maior parte da memória está fora dele (a causa ainda não foi
 medida). O app estava aberto havia cerca de 4 horas, já tendo atendido sessões e aberto janelas.
 
-## Durante uma sessão
+## Durante uma sessão (15 minutos, 2026-12-05, AP2: celular, perfil `Celular`)
 
-Pendente: roteiro [pf0-linha-de-base.md](../testes/pf0-linha-de-base.md). Orçamento com o overlay fechado: CPU média
-< 0,5% (pico < 2%) e GPU 0%.
+Sessão de 12:19 a 12:34, com o overlay aberto 10 vezes nos últimos minutos. 287 amostras: 274 com o overlay fechado e
+13 com ele aberto.
+
+| Métrica | Overlay fechado (média / máximo) | Overlay aberto (média / máximo) | Orçamento (fechado) | Situação |
+|---|---|---|---|---|
+| CPU (do PC inteiro) | 0,08% / 1,40% | 0,28% / 0,52% | < 0,5% (pico < 2%) | dentro |
+| GPU | 0,001% / 0,18% | 0,03% / 0,08% | 0% | praticamente zero, com picos curtos |
+| Memória (conjunto de trabalho) | 262 MB / 335 MB | 333 MB / 349 MB | — (o limite de 120 MB é o de repouso) | para comparar |
+| Memória privada | 185 MB / 270 MB | 264 MB / 278 MB | — | para comparar |
+
+| Medida | Vezes | Mediana | p95 | Máximo | Orçamento | Situação |
+|---|---|---|---|---|---|---|
+| Aplicar o perfil | 1 | 326 ms | — | 326 ms | < 10 s | dentro |
+| Abrir o overlay | 10 | 101 ms | 291 ms | 291 ms | < 150 ms | 9 de 10 dentro (98 a 105 ms); 1 de 291 ms |
+
+Na sessão toda: threads 23 em média (máximo 33), identificadores 892 (máximo 1931), alocação do .NET cerca de 106 KB/s
+(pico 1,6 MB/s), memória do coletor do .NET 18 a 19 MB. O `app.log` não teve aviso nem erro no período.
