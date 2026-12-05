@@ -17,3 +17,5 @@
 2026-12-05 | I6 | depois | claude | 0.1 | pacote de diagnostico com trechos da Steam e do driver de monitor virtual (limite do ADR 0038) | -
 2026-12-05 | I7 | depois | claude | 0.1 | opcao incluir arquivos completos: zip com os logs inteiros ja ocultados (limite do ADR 0038) | -
 2026-12-05 | I8 | depois | claude | 0.1 | aposentar o relatorio antigo (tela Geral, ADR 0014) quando o pacote v2 cobrir descricao do problema e configuracoes | -
+2026-12-05 | I9 | nova | claude | 0.1 | filtro do job mudancas incluir global.json, scripts/** e .editorconfig (hoje muda-los nao roda o windows); regravacao da I-A8-1 | -
+2026-12-05 | I9 | aceita | claude | 0.1 | filtro do job mudancas incluir global.json, scripts/** e .editorconfig (hoje muda-los nao roda o windows); regravacao da I-A8-1 | E45
