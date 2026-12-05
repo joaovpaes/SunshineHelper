@@ -8,7 +8,7 @@
 - Resultado do teste no PC da semana: o autor testou e usa até a `preview.20` (informado em 2026-12-04); log em `%LOCALAPPDATA%\SunshineHelper\logs\app.log`
 - Fase do ciclo: construção do C1 · Cota informada: 11% da semana e 44% da janela (2026-12-05, fim do T9b parte 1)
 - Ideias sem triagem: 5 (`docs/progresso/ideias.log`: I-A8-1, I-A8-2, I1, I2, I3)
-- Em andamento: T9b parte 2a (última sessão e eventos do Windows), PR aberto, aguarda "pode mesclar"
+- Em andamento: T9b parte 2a (última sessão e eventos do Windows), PR #193 aberto, aguarda "pode mesclar"
 - Próxima tarefa: T9b parte 2b (telas, GPU, controle, processos), em sessão nova; depois T9c, T9d
 - Bloqueios: —
 - A resolver: conferir RTSS 7.3.7 e o .NET do Playnite na fonte oficial (README); PR #171 fica ignorado (o projeto será reestruturado); 2 testes de Infrastructure falham em PC com a tarefa elevada instalada (CI não afetada)
