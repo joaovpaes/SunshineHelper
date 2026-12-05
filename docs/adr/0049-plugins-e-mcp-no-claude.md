@@ -31,6 +31,16 @@ estável (ADR 0041).
 - **Regra de permanência:** o autor roda `/usage` antes e depois de instalar; a coluna cota do diário mostra a
   tendência; se num ciclo a cota por PR subir sem queda nas falhas da CI, propor a remoção e um adendo neste ADR.
 
+## Adendo (2026-12-05, aceito pelo autor): analisador de C# em pré-versão no plugin `dotnet`
+
+- **Problema:** o `lsp.json` do plugin `dotnet` 0.2.7 baixa o `roslyn-language-server` com `--prerelease`; no NuGet, em
+  2026-12-05, o pacote não tinha nenhuma versão estável. Contraria "só original e estável" (esta decisão e o ADR 0041).
+- **Decisão:** exceção só para esse analisador. É da Microsoft, roda apenas na sessão de desenvolvimento e não entra no
+  app, no instalador nem na CI. Os três plugins ficam, no escopo do projeto.
+- **Riscos:** a versão baixada pode mudar sem aviso e falhar; a saída é desligar o plugin `dotnet` (os outros dois não
+  dependem dele). Quando houver versão estável e o plugin a usar, a exceção acaba.
+- **PR:** AMB1.
+
 ## Alternativas consideradas
 
 - **Instalar o pacote completo de skills .NET:** custo de contexto alto, pouco uso.

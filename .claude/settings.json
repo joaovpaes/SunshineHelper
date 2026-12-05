@@ -6,7 +6,11 @@
           {
             "type": "command",
             "command": "powershell",
-            "args": ["-NoProfile", "-File", "${CLAUDE_PROJECT_DIR}/.claude/hooks/session-start.ps1"],
+            "args": [
+              "-NoProfile",
+              "-File",
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/session-start.ps1"
+            ],
             "timeout": 60
           }
         ]
@@ -19,7 +23,11 @@
           {
             "type": "command",
             "command": "powershell",
-            "args": ["-NoProfile", "-File", "${CLAUDE_PROJECT_DIR}/.claude/hooks/pre-bash.ps1"],
+            "args": [
+              "-NoProfile",
+              "-File",
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/pre-bash.ps1"
+            ],
             "timeout": 600
           }
         ]
@@ -32,11 +40,20 @@
           {
             "type": "command",
             "command": "powershell",
-            "args": ["-NoProfile", "-File", "${CLAUDE_PROJECT_DIR}/.claude/hooks/post-format.ps1"],
+            "args": [
+              "-NoProfile",
+              "-File",
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/post-format.ps1"
+            ],
             "timeout": 120
           }
         ]
       }
     ]
+  },
+  "enabledPlugins": {
+    "dotnet@dotnet-agent-skills": true,
+    "dotnet-diag@dotnet-agent-skills": true,
+    "dotnet-advanced@dotnet-agent-skills": true
   }
 }
