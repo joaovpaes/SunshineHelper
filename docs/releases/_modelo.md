@@ -29,6 +29,9 @@ Devices tested in this version: <AP1 to AP6 really tested, with the result color
 ### Games tested
 Games tested: <JR1 to JR4 by category, never the game names>. Launchers tested: Steam and the Xbox app. Predicted, untested: GOG Galaxy, EA app, Ubisoft Connect, Epic and Battle.net. Online games with anti-cheat: not tested.
 
+### Code signing policy
+Say whether this version is signed, and link the policy: https://github.com/joaovpaes/SunshineHelper#code-signing-policy
+
 ### How to check the file
 Compare the zip's SHA256 with the `SHA256SUMS.txt` on this page (in PowerShell: `Get-FileHash .\file.zip`).
 
@@ -62,6 +65,9 @@ Aparelhos testados nesta versão: <AP1 a AP6 realmente testados, com a cor do re
 
 ### Jogos testados
 Jogos testados: <JR1 a JR4 por categoria, nunca o nome dos jogos>. Launchers testados: Steam e app Xbox. Previstos, sem teste: GOG Galaxy, EA app, Ubisoft Connect, Epic e Battle.net. Jogos online com anticheat: não testados.
+
+### Política de assinatura de código
+Diga se esta versão é assinada e aponte a política: https://github.com/joaovpaes/SunshineHelper#code-signing-policy
 
 ### Como conferir o arquivo
 Compare o SHA256 do zip com o `SHA256SUMS.txt` desta página (no PowerShell: `Get-FileHash .\arquivo.zip`).
