@@ -1,5 +1,5 @@
 # Estado do projeto
-Última atualização: 2026-12-05 · PF0 em andamento
+Última atualização: 2026-12-05 · PR #199 (PF0) aguardando mesclagem
 
 ## Agora
 - Marco: 0.1.0 · Estável (overlay controla a transmissão sem falhas)
@@ -8,8 +8,8 @@
 - Resultado do teste no PC da semana: o autor testou e usa até a `preview.20` (informado em 2026-12-04); log em `%LOCALAPPDATA%\SunshineHelper\logs\app.log`
 - Fase do ciclo: construção do C1 · Cota informada: 14% da semana e 71% da janela (2026-12-05, fim do M25)
 - Ideias sem triagem: 10 (`docs/progresso/ideias.log`: I-A8-1, I-A8-2, I1 a I8)
-- Em andamento: PF0 no ramo `chore/pf0-performance-baseline`: ferramentas e linha de base em repouso prontas (`docs/desempenho/linha-de-base.md`); fora do orçamento: memória 246 MB (< 120) e p95 do overlay 222 ms na preview.20 (< 150). M25 mesclado (#198)
-- Próxima tarefa: medir o PF0 durante uma sessão (`docs/testes/pf0-linha-de-base.md`)
+- Em andamento: PF0, PR #199, medido em repouso e em sessão no AP2 (`docs/desempenho/linha-de-base.md`); fora do orçamento: memória em repouso 246 MB (< 120) e p95 do overlay (222 ms no log da preview.20; 291 ms em 1 de 10 na sessão). M25 mesclado (#198)
+- Próxima tarefa: mesclar o PF0; depois o próximo item do C1 no ROADMAP, em sessão nova
 - Bloqueios: —
 - A resolver: conferir RTSS 7.3.7 e o .NET do Playnite na fonte oficial (README); PR #171 fica ignorado (o projeto será reestruturado); 2 testes de Infrastructure falham em PC com a tarefa elevada instalada (CI não afetada)
 
@@ -21,14 +21,12 @@
 - A10 · auditoria: completar IDs no ROADMAP, critério do 0.2 e título "Limite declarado"; instalar 3 plugins `dotnet` · DECISÃO/AÇÃO · bloqueia: não
 
 ## Últimos PRs
+- #199 — ferramentas de medição e linha de base de performance (PF0), a mesclar
 - #198 — tratador global de exceções que devolve o PC (M25), mesclado
 - #197 — pacote de diagnóstico: skill, guia e aceite (T9d)
 - #196 — pacote de diagnóstico pela bandeja e pelo overlay (T9c, parte 2)
 - #195 — pacote de diagnóstico pela tela Log (T9c, parte 1)
 - #194 — pacote de diagnóstico: telas, GPU, controle e processos (T9b, parte 2b)
-- #193 — pacote de diagnóstico: última sessão e logs de eventos do Windows (T9b, parte 2a)
-- #192 — pacote de diagnóstico: Playnite, seção Estado e ocultação de e-mails (T9b, parte 1)
-- #191 — comando `--diagnose` e fontes do app e do Sunshine (T9a, parte 2)
 
 ## Pendente de teste no PC
 - `docs/testes/INDICE.md` (situação por roteiro); na próxima preview: `q0-linha-abertura.md`, `t9a-diagnose-comando.md`, `t9b-diagnose-playnite.md`, `t9b-diagnose-sessao-eventos.md`, `t9b-diagnose-sistema.md`, `t9c-pacote-tela-log.md`, `t9c-gatilhos-bandeja-overlay.md` e `t9d-aceite-cenarios.md` e `m25-tratador-global.md`; o que a `preview.20` já cobriu: a confirmar

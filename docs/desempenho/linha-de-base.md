@@ -40,7 +40,7 @@ medida). O app estava aberto havia cerca de 4 horas, já tendo atendido sessões
 ## Durante uma sessão (15 minutos, 2026-12-05, AP2: celular, perfil `Celular`)
 
 Sessão de 12:19 a 12:34, com o overlay aberto 10 vezes nos últimos minutos. 287 amostras: 274 com o overlay fechado e
-13 com ele aberto.
+13 com ele aberto. Com o JR1; o autor relatou que o jogo rodou como sempre e que o overlay respondeu bem.
 
 | Métrica | Overlay fechado (média / máximo) | Overlay aberto (média / máximo) | Orçamento (fechado) | Situação |
 |---|---|---|---|---|
