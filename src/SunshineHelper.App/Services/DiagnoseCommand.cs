@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using SunshineHelper.Application.Diagnostics;
 using SunshineHelper.Application.Settings;
 using SunshineHelper.Domain.Settings;
+using SunshineHelper.Infrastructure.Controller;
 using SunshineHelper.Infrastructure.Diagnostics;
 using SunshineHelper.Infrastructure.Session;
 using SunshineHelper.Infrastructure.Settings;
@@ -43,9 +44,12 @@ internal static class DiagnoseCommand
         var collector = new DiagnosticPackageCollector(
         [
             new AppLogSource(FileDiagnosticLog.DefaultPath),
+            new StateSource(FileSessionSnapshotStore.DefaultPath(), AppHost.PausedGamePath),
+
+            // Before the other programs: their environment lines are the first to be cut.
+            new SystemSource(new WindowsSystemFactsReader(), new XInputGamepadReader(), InstalledVersions.Read(settings?.SunshineLogPath), Environment.ProcessId),
             new SunshineSource(settings?.SunshineLogPath),
             new PlayniteSource(playnite ?? InstalledPlayniteData(), PlayniteProgramFolders(playnite)),
-            new StateSource(FileSessionSnapshotStore.DefaultPath(), AppHost.PausedGamePath),
             new WindowsEventSource(new WindowsEventLogReader()),
         ]);
 

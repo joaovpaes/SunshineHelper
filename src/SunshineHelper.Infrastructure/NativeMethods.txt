@@ -19,6 +19,9 @@ DisplayConfigSetDeviceInfo
 DISPLAYCONFIG_GET_ADVANCED_COLOR_INFO
 DISPLAYCONFIG_SET_ADVANCED_COLOR_STATE
 
+// Diagnostics/WindowsSystemFactsReader.cs (the monitor names in the diagnostic package)
+DISPLAYCONFIG_TARGET_DEVICE_NAME
+
 // Controller/XInputGamepadReader.cs (digital buttons of Xbox-style controllers)
 XInputGetState
 
