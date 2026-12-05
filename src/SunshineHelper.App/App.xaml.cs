@@ -25,10 +25,10 @@ public partial class App : System.Windows.Application
 
     // Enough to put the screen back (HDR plus resolution take a few seconds), short enough that
     // a stuck module cannot keep a dying process around. The next start covers the rest.
-    private static readonly TimeSpan CrashRecoveryBudget = TimeSpan.FromSeconds(10);
+    private static readonly TimeSpan _crashRecoveryBudget = TimeSpan.FromSeconds(10);
 
     // Long enough to read the notification before the icon, and with it the notice, goes away.
-    private static readonly TimeSpan StartupFailureNoticeTime = TimeSpan.FromSeconds(10);
+    private static readonly TimeSpan _startupFailureNoticeTime = TimeSpan.FromSeconds(10);
 
     // Made before anything else, so the safety net can write even when the start fails.
     private readonly FileDiagnosticLog _log = new(FileDiagnosticLog.DefaultPath);
@@ -49,7 +49,7 @@ public partial class App : System.Windows.Application
     public App()
     {
         // The safety net for exceptions nobody handled (M25). These live as long as the process.
-        _crashGuard = new CrashGuard(_log, TimeProvider.System, CrashRecoveryBudget);
+        _crashGuard = new CrashGuard(_log, TimeProvider.System, _crashRecoveryBudget);
         DispatcherUnhandledException += OnDispatcherUnhandledException;
         TaskScheduler.UnobservedTaskException += OnUnobservedTaskException;
         AppDomain.CurrentDomain.UnhandledException += OnFatalException;
@@ -224,7 +224,7 @@ public partial class App : System.Windows.Application
         {
             _tray ??= new TrayIcon(() => { }, () => { }, ExitApp);
             _tray.ShowWarning("Crash.Startup.Title", "Crash.Startup.Text");
-            await Task.Delay(StartupFailureNoticeTime);
+            await Task.Delay(_startupFailureNoticeTime);
         }
         finally
         {
