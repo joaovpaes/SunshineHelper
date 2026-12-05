@@ -1,7 +1,7 @@
 # Linha de diagnóstico por abertura do overlay
 
 - ID ou PR: Q0
-- Versão: próxima preview (fechamento do C1)
+- Versão: v0.1.0-preview.21
 - Situação: pendente
 
 **Antes:** pacote de prévia, transmissão ligada, "Tirar o foco do jogo…" e "Pausar o jogo…" ligadas. Depois de cada passo, veja a tela **Log**.

@@ -1,7 +1,7 @@
 # Tratador global de exceções: erro na tela e erro fatal no meio da transmissão
 
 - ID ou PR: M25
-- Versão: próxima preview (fechamento do C1)
+- Versão: v0.1.0-preview.21
 - Situação: pendente
 
 **Antes:** pacote de prévia instalado, um perfil que muda a resolução (e o HDR, se a TV tiver), a pausa do jogo ligada e uma

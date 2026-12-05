@@ -57,10 +57,10 @@ Gerado por `python tools/gerar_indices.py`: não edite à mão. Matriz por jogo:
 | [BT-A · Sessão (cerca de 15 min por aparelho)](bt-a-sessao.md) | BT-A (ADR 0053) | — | pendente |
 | [BT-B · Medidas e comparação (cerca de 10 min por aparelho)](bt-b-medidas.md) | BT-B (ADR 0053) | — | pendente |
 | [Diagnóstico do jogo de administrador e do foco](diagnostico-admin-foco.md) | diagnóstico de 2026-11-30 | — | pendente |
-| [HDR devolvido depois de uma queda de energia](f2-hdr-apos-reinicio.md) | F-2 | próxima preview (fechamento do C1) | pendente |
-| [HDR e resolução trocados juntos ficam na resolução da transmissão](f3-hdr-e-resolucao.md) | F-3 | próxima preview (fechamento do C1) | pendente |
+| [HDR devolvido depois de uma queda de energia](f2-hdr-apos-reinicio.md) | F-2 | v0.1.0-preview.21 | pendente |
+| [HDR e resolução trocados juntos ficam na resolução da transmissão](f3-hdr-e-resolucao.md) | F-3 | v0.1.0-preview.21 | pendente |
 | [Foco firme do overlay](foco-overlay.md) | depois da preview.7 | depois da preview.7 | pendente |
-| [Tratador global de exceções: erro na tela e erro fatal no meio da transmissão](m25-tratador-global.md) | M25 | próxima preview (fechamento do C1) | pendente |
+| [Tratador global de exceções: erro na tela e erro fatal no meio da transmissão](m25-tratador-global.md) | M25 | v0.1.0-preview.21 | pendente |
 | [Pendências da rodada de 2026-11-23](pendencias-2026-11-23.md) | PR 12d, PR 56 | preview.2 | pendente |
 | [Linha de base de performance durante uma sessão](pf0-linha-de-base.md) | PF0 | v0.1.0-preview.20 | testado no PC |
 | [Launcher: campos e fechamento](pr-10b-launcher-1.md) | PR 10b | — | a confirmar |
@@ -82,11 +82,11 @@ Gerado por `python tools/gerar_indices.py`: não edite à mão. Matriz por jogo:
 | [Preview.15: abrir, perfil do celular e overlay](preview15-regressao-1.md) | preview.15 (PRs J1, J3, J4) | preview.15 | pendente |
 | [Preview.15: gravação pelo overlay](preview15-regressao-2.md) | preview.15 (PR J3) | preview.15 | pendente |
 | [Preview.15: pausa, tela Controle e regressão](preview15-regressao-3.md) | preview.15 (PRs J3, J4) | preview.15 | pendente |
-| [Linha de diagnóstico por abertura do overlay](q0-linha-abertura.md) | Q0 | próxima preview (fechamento do C1) | pendente |
-| [Pacote de diagnóstico v2 pela linha de comando](t9a-diagnose-comando.md) | T9a | próxima preview (fechamento do C1) | pendente |
-| [Pacote de diagnóstico v2: Playnite e estado](t9b-diagnose-playnite.md) | T9b | próxima preview (fechamento do C1) | pendente |
-| [Pacote de diagnóstico v2: última sessão e eventos do Windows](t9b-diagnose-sessao-eventos.md) | T9b | próxima preview (fechamento do C1) | pendente |
-| [Pacote de diagnóstico v2: telas, GPU, controle e programas](t9b-diagnose-sistema.md) | T9b | próxima preview (fechamento do C1) | pendente |
-| [Pacote de diagnóstico v2: pela bandeja e pelo overlay](t9c-gatilhos-bandeja-overlay.md) | T9c | próxima preview (fechamento do C1) | pendente |
-| [Pacote de diagnóstico v2: botão na tela Log](t9c-pacote-tela-log.md) | T9c | próxima preview (fechamento do C1) | pendente |
-| [Pacote de diagnóstico v2: aceite nos três cenários](t9d-aceite-cenarios.md) | T9d | próxima preview (fechamento do C1) | pendente |
+| [Linha de diagnóstico por abertura do overlay](q0-linha-abertura.md) | Q0 | v0.1.0-preview.21 | pendente |
+| [Pacote de diagnóstico v2 pela linha de comando](t9a-diagnose-comando.md) | T9a | v0.1.0-preview.21 | pendente |
+| [Pacote de diagnóstico v2: Playnite e estado](t9b-diagnose-playnite.md) | T9b | v0.1.0-preview.21 | pendente |
+| [Pacote de diagnóstico v2: última sessão e eventos do Windows](t9b-diagnose-sessao-eventos.md) | T9b | v0.1.0-preview.21 | pendente |
+| [Pacote de diagnóstico v2: telas, GPU, controle e programas](t9b-diagnose-sistema.md) | T9b | v0.1.0-preview.21 | pendente |
+| [Pacote de diagnóstico v2: pela bandeja e pelo overlay](t9c-gatilhos-bandeja-overlay.md) | T9c | v0.1.0-preview.21 | pendente |
+| [Pacote de diagnóstico v2: botão na tela Log](t9c-pacote-tela-log.md) | T9c | v0.1.0-preview.21 | pendente |
+| [Pacote de diagnóstico v2: aceite nos três cenários](t9d-aceite-cenarios.md) | T9d | v0.1.0-preview.21 | pendente |

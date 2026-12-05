@@ -1,7 +1,7 @@
 # Pacote de diagnóstico v2 pela linha de comando
 
 - ID ou PR: T9a
-- Versão: próxima preview (fechamento do C1)
+- Versão: v0.1.0-preview.21
 - Situação: pendente
 
 **Antes:** pacote de prévia instalado e o caminho do log do Sunshine preenchido. Abra o **PowerShell** na pasta do app.

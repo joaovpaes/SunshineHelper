@@ -1,7 +1,7 @@
 # Pacote de diagnóstico v2: botão na tela Log
 
 - ID ou PR: T9c
-- Versão: próxima preview (fechamento do C1)
+- Versão: v0.1.0-preview.21
 - Situação: pendente
 
 **Antes:** pacote de prévia instalado. Abra a janela do app e vá em **Log**.

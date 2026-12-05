@@ -1,7 +1,7 @@
 # HDR e resolução trocados juntos ficam na resolução da transmissão
 
 - ID ou PR: F-3
-- Versão: próxima preview (fechamento do C1)
+- Versão: v0.1.0-preview.21
 - Situação: pendente
 
 **Antes:** pacote de prévia instalado, HDR **desligado** no Windows e um perfil que liga o HDR **e** troca a resolução
