@@ -1,7 +1,7 @@
 # Pacote de diagnóstico v2: aceite nos três cenários
 
 - ID ou PR: T9d
-- Versão: próxima preview (fechamento do C1)
+- Versão: v0.1.0-preview.21
 - Situação: pendente
 
 **Antes:** pacote de prévia instalado. Depois de cada transmissão, gere o pacote na tela **Log** com "Última sessão".

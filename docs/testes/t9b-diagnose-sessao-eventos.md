@@ -1,7 +1,7 @@
 # Pacote de diagnóstico v2: última sessão e eventos do Windows
 
 - ID ou PR: T9b
-- Versão: próxima preview (fechamento do C1)
+- Versão: v0.1.0-preview.21
 - Situação: pendente
 
 **Antes:** pacote de prévia instalado. Abra o **PowerShell** na pasta do app.
