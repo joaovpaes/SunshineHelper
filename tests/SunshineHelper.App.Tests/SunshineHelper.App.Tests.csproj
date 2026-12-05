@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <!-- The app is WPF: its internal types (OverlayView) need the desktop framework. -->
+    <UseWPF>true</UseWPF>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="coverlet.collector" />
+    <PackageReference Include="Shouldly" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\SunshineHelper.App\SunshineHelper.App.csproj" />
+  </ItemGroup>
+
+  <!-- UseWPF takes System.IO out of the implicit usings; the shared fakes expect it. -->
+  <ItemGroup>
+    <Using Include="System.IO" />
+  </ItemGroup>
+
+  <!-- The fakes of Windows already written for the Application tests. -->
+  <ItemGroup>
+    <Compile Include="..\SunshineHelper.Application.Tests\CloseGame\FakeGameEnvironment.cs" Link="Shared\FakeGameEnvironment.cs" />
+    <Compile Include="..\SunshineHelper.Application.Tests\DesktopWindows\FakeDesktopWindowList.cs" Link="Shared\FakeDesktopWindowList.cs" />
+    <Compile Include="..\SunshineHelper.Application.Tests\Session\FakeSessionSnapshotStore.cs" Link="Shared\FakeSessionSnapshotStore.cs" />
+    <Compile Include="..\SunshineHelper.Application.Tests\Session\ListDiagnosticLog.cs" Link="Shared\ListDiagnosticLog.cs" />
+    <Compile Include="..\SunshineHelper.Application.Tests\Session\TestProfiles.cs" Link="Shared\TestProfiles.cs" />
+    <Compile Include="..\SunshineHelper.Application.Tests\Settings\FakeTimeProvider.cs" Link="Shared\FakeTimeProvider.cs" />
+  </ItemGroup>
+
+</Project>

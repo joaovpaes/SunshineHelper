@@ -12,6 +12,11 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- The characterization tests of the overlay (ROADMAP PC2a). -->
+    <InternalsVisibleTo Include="SunshineHelper.App.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Resource Include="Assets\app.ico" />
   </ItemGroup>
 
