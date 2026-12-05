@@ -27,3 +27,5 @@
 2026-12-05 | C1 | T9a | em andamento | #190 | - | parte 1 de 2: regras puras do pacote v2; parte 2 no ramo local backup/t9a-full | 458 | 0 | nao
 2026-12-05 | C1 | T9a | em andamento | #191 | 10% | parte 2 de 2: fontes, gravacao e --diagnose; aguarda CI e pode mesclar; janela 38% no inicio | 266 | 0 | nao
 2026-12-05 | C1 | T9a | feito | #191 | - | mesclagem aprovada pelo autor; teste no PC na proxima preview | 280 | 0 | nao
+2026-12-05 | C1 | T9b | em andamento | #192 | - | parte 1: Playnite, seção Estado e e-mails ocultos; falta a parte 2 | 365 | 0 | nao
+2026-12-05 | C1 | T9b | em andamento | #192 | 11% | parte 1 mesclada com 'pode mesclar'; janela de 5 h em 44% | 381 | 0 | nao

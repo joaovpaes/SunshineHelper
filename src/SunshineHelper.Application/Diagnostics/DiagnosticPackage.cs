@@ -40,6 +40,7 @@ public static partial class DiagnosticPackageBuilder
     public const int TimelineLimit = 300;
     public const int ExcerptLimitPerSource = 80;
     public const int EnvironmentLimit = 40;
+    public const int StateLimit = 40;
     public const int ExcerptContext = 5;
     public const int TopSignatures = 5;
     private const int MessageLimit = 300;
@@ -66,7 +67,7 @@ public static partial class DiagnosticPackageBuilder
 
         // Over midnight the time alone is ambiguous: the day goes in front.
         string timeFormat = input.Window.From.Date == input.Window.To.Date ? "HH:mm:ss.fff" : "MM-dd HH:mm:ss.fff";
-        var timeline = input.Sources.SelectMany(source => source.Entries).OrderBy(entry => entry.Time).ToList();
+        var timeline = Grouped([.. input.Sources.SelectMany(source => source.Entries).OrderBy(entry => entry.Time)]);
         Section(text, Invariant($"3 · Timeline ({Math.Min(timeline.Count, TimelineLimit)} of {timeline.Count} lines)"));
         if (timeline.Count > TimelineLimit)
         {
@@ -74,7 +75,7 @@ public static partial class DiagnosticPackageBuilder
             timeline = timeline.GetRange(timeline.Count - TimelineLimit, TimelineLimit);
         }
 
-        Fenced(text, timeline.Select(entry => Format(entry, timeFormat)).ToList(), "(nothing in the window)");
+        Fenced(text, timeline.Select(line => Format(line.Entry, timeFormat) + Repeats(line.Count)).ToList(), "(nothing in the window)");
 
         Section(text, "4 · Excerpts (warnings and errors with context)");
         foreach (var source in input.Sources.Where(source => source.Entries.Count > 0))
@@ -84,7 +85,7 @@ public static partial class DiagnosticPackageBuilder
         }
 
         Section(text, "5 · State");
-        Line(text, "(not collected yet)");
+        Limited(text, [.. input.Sources.SelectMany(source => source.State)], StateLimit, "state", warnings);
 
         Section(text, "6 · Collection warnings");
         Limited(text, warnings, int.MaxValue, "warnings", []);
@@ -93,13 +94,13 @@ public static partial class DiagnosticPackageBuilder
         return Cap(result);
     }
 
-    /// <summary>What two lines that differ only in numbers (ids, counts, times) share.</summary>
+    /// <summary>What two lines that differ only in numbers or identifiers (ids, counts, times) share.</summary>
     public static string Signature(DiagnosticEntry entry) =>
-        entry.Source + " · " + entry.Area + " · " + Digits().Replace(entry.Message, "#");
+        entry.Source + " · " + entry.Area + " · " + Digits().Replace(Identifiers().Replace(entry.Message, "#"), "#");
 
     private static void Summary(StringBuilder text, IReadOnlyList<DiagnosticSourceResult> sources)
     {
-        foreach (var source in sources)
+        foreach (var source in sources.Where(source => source.HasLog))
         {
             int errors = source.Entries.Count(e => e.Level == EntryLevel.Error);
             int warnings = source.Entries.Count(e => e.Level == EntryLevel.Warning);
@@ -159,7 +160,7 @@ public static partial class DiagnosticPackageBuilder
                 repeats++;
             }
 
-            lines.Add(repeats == 1 ? Format(entries[i], timeFormat) : Format(entries[i], timeFormat) + Invariant($" (×{repeats} in a row)"));
+            lines.Add(Format(entries[i], timeFormat) + Repeats(repeats));
             i += repeats - 1;
         }
 
@@ -171,6 +172,27 @@ public static partial class DiagnosticPackageBuilder
 
         return lines;
     }
+
+    // Lines in a row that are the same problem take one line of the timeline.
+    private static List<(DiagnosticEntry Entry, int Count)> Grouped(List<DiagnosticEntry> entries)
+    {
+        List<(DiagnosticEntry Entry, int Count)> lines = [];
+        foreach (var entry in entries)
+        {
+            if (lines.Count > 0 && lines[^1].Entry.Source == entry.Source && IsRepeat(lines[^1].Entry, entry))
+            {
+                lines[^1] = (lines[^1].Entry, lines[^1].Count + 1);
+            }
+            else
+            {
+                lines.Add((entry, 1));
+            }
+        }
+
+        return lines;
+    }
+
+    private static string Repeats(int count) => count == 1 ? string.Empty : Invariant($" (×{count} in a row)");
 
     // Warnings and errors that differ only in numbers are one problem; context lines must
     // stay apart unless they are exactly the same, or the context would be lost.
@@ -245,6 +267,9 @@ public static partial class DiagnosticPackageBuilder
 
     // Always "\n", so the package looks the same wherever it was built.
     private static void Line(StringBuilder text, string line) => text.Append(line).Append('\n');
+
+    [GeneratedRegex(@"[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}", RegexOptions.CultureInvariant)]
+    private static partial Regex Identifiers();
 
     [GeneratedRegex(@"\d+", RegexOptions.CultureInvariant)]
     private static partial Regex Digits();
