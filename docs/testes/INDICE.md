@@ -78,3 +78,4 @@ Gerado por `python tools/gerar_indices.py`: não edite à mão. Matriz por jogo:
 | [Preview.15: abrir, perfil do celular e overlay](preview15-regressao-1.md) | preview.15 (PRs J1, J3, J4) | preview.15 | pendente |
 | [Preview.15: gravação pelo overlay](preview15-regressao-2.md) | preview.15 (PR J3) | preview.15 | pendente |
 | [Preview.15: pausa, tela Controle e regressão](preview15-regressao-3.md) | preview.15 (PRs J3, J4) | preview.15 | pendente |
+| [Linha de diagnóstico por abertura do overlay](q0-linha-abertura.md) | Q0 | próxima preview (fechamento do C1) | pendente |
