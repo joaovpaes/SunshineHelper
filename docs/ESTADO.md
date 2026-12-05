@@ -1,5 +1,5 @@
 # Estado do projeto
-Última atualização: 2026-12-05 · S4 no celular testado (#215)
+Última atualização: 2026-12-05 · T10 e PF7 no celular
 
 ## Agora
 - Marco: 0.1.0 · Estável (overlay controla a transmissão sem falhas)
@@ -8,7 +8,7 @@
 - Resultado do teste no PC da semana: em 2026-12-05 o autor não percebeu erro na `preview.21` (#206; roteiros não confirmados um a um); log em `%LOCALAPPDATA%\SunshineHelper\logs\app.log`
 - Fase do ciclo: construção do C1 · Cota informada: 21% da semana e 0% da janela (2026-12-05, fim do #215; janela reiniciada às 17:20)
 - Ideias sem triagem: 0. Triagem de 2026-12-05: aceitas E41 a E45 (C2, C3 e C6, ver ROADMAP); I6, I7, I8 e I10 para depois (I-A8-1/2 regravadas como I9/I10)
-- Em andamento: S4 (AP2 testado em 2026-12-05, na matriz; `s4-controles-2.md` (AP1, AP3) na fase de teste). SS0 feito (resposta da SignPath pendente). PC2a-2 mesclado (#210; `ShortcutNames` fora das tomadas: levar no Q1). `pc2a-overlay-tomadas.md` entra na preview.22. F-3 (#202) com teste no PC pendente. Fila de defeitos: vazia. PF0 (#199): fora do orçamento (memória em repouso 246 MB, meta < 120; p95 do overlay)
+- Em andamento: S4 (AP2 testado em 2026-12-05, na matriz; `s4-controles-2.md` (AP1, AP3) na fase de teste). SS0 feito (resposta da SignPath pendente). PC2a-2 mesclado (#210; `ShortcutNames` fora das tomadas: levar no Q1). `pc2a-overlay-tomadas.md` entra na preview.22. F-3 (#202) com teste no PC pendente. T10: BT-A, BT-B e a rodada sem o app (PF7) feitas no AP2: mesmo comportamento; faltam os outros aparelhos. Defeitos importantes abertos: D-MUSICA-TELA e D-DIAG-STEAMID. PF0 (#199): fora do orçamento (memória em repouso 246 MB, meta < 120; p95 do overlay)
 - Próxima tarefa: restantes do C1: S4 (AP1 e AP3), T7, T10, PF7, CQ1, AMB1 (a maioria depende do autor); Q1 é do C2
 - Bloqueios: —
 - A resolver: RTSS 7.3.7 e .NET do Playnite na fonte oficial (README); 2 testes de Infrastructure falham com a tarefa elevada instalada
@@ -20,11 +20,11 @@
 - S4 · fase de teste: `s4-controles-2.md` no Xbox (AP1) e no notebook (AP3) · TESTE · bloqueia: não
 
 ## Últimos PRs
+- #216 — T10 e PF7 no celular (AP2), aberto, aguardando "pode mesclar"
 - #215 — resultado do S4 no celular e cotas do #214 e #215, mesclado
 - #214 — triagem das ideias do C1 e cota do #213, mesclado
 - #213 — roteiros do S4 e cota do SS0, mesclado
 - #212 — texto da inscrição SignPath com os campos reais, mesclado
-- #211 — política de assinatura e texto da inscrição SignPath (SS0), mesclado
 
 ## Pendente de teste no PC
 - Issue #206 "Teste da v0.1.0-preview.21"; roteiros em `docs/testes/INDICE.md` (Q0, T9a a T9d, M25, F-2, F-3, BT-A e BT-B); o que a `preview.20` já cobriu: a confirmar

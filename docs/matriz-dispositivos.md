@@ -64,11 +64,15 @@ jogar; **vermelho** = atrapalha. "Limite do aparelho" quer dizer que é igual **
 
 | Versão | Aparelho | Jogo | Roteiro A | Overlay (jogo pausou · Playnite reagiu · música voltou) | Fps / decodificação / host / frames perdidos | Comandos (1-5) | Imagem (1-5) | Com e sem o app | Conclusão |
 |---|---|---|---|---|---|---|---|---|---|
-| (a testar) | | | | | | | | | |
+| v0.1.0-preview.21 (05/12/2026) | AP2 (CT1, Xbox Series) | JR1 | Perfil, jogo, overlay e fechar o jogo ok; encerrar pelo celular restaurou tudo; queda do Wi-Fi manteve o perfil (esperado, ADR 0004) | Pausou: sim · Playnite reagiu: não · Música: **voltou a tocar** com o jogo pausado depois de trocar resolução e HDR juntos pelo overlay (alternar para o Playnite e voltar ao jogo parou) | Com o app: 101,49 fps recebidos (igual à telemetria do RTSS; limite 120) · decodificação 4,93 ms · host 8,5/9,2/8,8 ms (mín/máx/média) · 0,00% perdidos · rede 4 ms (variação 0) | 5 | 5 | Mesmo comportamento, no relato do autor. Rodada sem o app conferida no log do Sunshine (18:22 a 18:24, stream 2560x1440, PC em 3840x2160 HDR, 120 fps pedidos); os números enviados repetem os da rodada com o app (medida separada: a confirmar) | Amarelo: defeito D-MUSICA-TELA. Repetição da BT-A com "Restaurar a tela ao desconectar" ligado: ok (na desconexão restaurou; no retorno reaplicou) |
 
 ## Como medir
 Estatísticas do Moonlight: PC `Ctrl+Alt+Shift+S`; Android, nas configurações; Xbox, no Menu rápido (segurar View ou
 Menu). Confirme o caminho na primeira bateria e anote aqui.
+
+No AP2 (05/12/2026) o Moonlight Android mostrou: resolução da transmissão, taxa de quadros recebidos pela rede, quadros
+perdidos pela rede, latência média da rede (e variação), latência de processamento do host (mín/máx/média) e tempo médio
+de decodificação. Não foram anotados fps mostrados nem taxa de bits.
 
 ---
 
