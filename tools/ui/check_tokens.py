@@ -214,6 +214,13 @@ TINTED = (
 )
 SOLID = (("OnAccent", "Accent"), ("OnAccent", "AccentHover"), ("OnWarn", "Warn"))
 GRAPHIC = ("ControlStroke", "Focus")
+# Defects of the design system itself that the author accepted until E18 (decision of 2026-12-05, PR #180;
+# docs/progresso/problemas.log). The value is the measured ratio: getting worse fails, and so does an
+# entry that is no longer needed. Never add one without the author's decision.
+KNOWN_CONTRAST = {
+    ("dark", "Info", "InfoTint em SurfaceRaised"): 4.47,
+    ("dark", "Danger", "DangerTint em SurfaceRaised"): 4.27,
+}
 
 
 def over(top, bottom):
@@ -241,7 +248,10 @@ def check_contrast(tokens):
 
         def need(foreground, background_name, background, minimum):
             ratio = contrast(over(colors[foreground], background), background)
-            if ratio < minimum:
+            known = KNOWN_CONTRAST.get((theme, foreground, background_name))
+            if known and ratio >= minimum:
+                errors.append(f"check_tokens.py ({theme}) · exceção sem uso: {foreground} sobre {background_name}")
+            elif ratio < minimum and not (known and ratio >= known - 0.005):
                 errors.append(
                     f"tokens.json ({theme}) · {foreground} sobre {background_name}: "
                     f"{ratio:.2f}:1, mínimo {minimum}:1")
@@ -295,7 +305,8 @@ def main(argv):
         "grade": check_grid(tokens),
     }
     for name, errors in checks.items():
-        print(f"L1 tokens · {name}: {'OK' if not errors else f'{len(errors)} problema(s)'}")
+        accepted = f" ({len(KNOWN_CONTRAST)} exceções conhecidas até o E18)" if name == "contraste" else ""
+        print(f"L1 tokens · {name}: {'OK' if not errors else f'{len(errors)} problema(s)'}{accepted}")
         for error in errors:
             print(f"::error::{error}")
     return 1 if any(checks.values()) else 0

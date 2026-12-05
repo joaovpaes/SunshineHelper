@@ -60,8 +60,12 @@ function smallTargets(targets) {
   return errors;
 }
 
+// Defect of the design system accepted until E18 (decision of 2026-12-05, PR #180): the pressed
+// segmented option replaces the focus ring with its shadow. It fails here once it is fixed.
+const KNOWN_NO_RING = '.segctl button[aria-pressed="true"]';
+
 // Runs in the page: does the element that has the keyboard focus show the solid 3 px ring?
-function focusState() {
+function focusState(knownSelector) {
   const element = document.activeElement;
   if (!element || element === document.body) return null;
   const style = getComputedStyle(element);
@@ -75,19 +79,21 @@ function focusState() {
   const shadow = style.boxShadow.includes(`${color} 0px 0px 0px 3px`);
   const index = [...document.querySelectorAll('button, [tabindex]')].indexOf(element);
   const name = element.className ? `.${element.className.replaceAll(' ', '.')}` : `${element.parentElement.className} > ${element.tagName.toLowerCase()}`;
-  return { index, visible: outline || shadow, name: `${name} "${element.textContent.trim().slice(0, 30)}"` };
+  const known = !!knownSelector && element.matches(knownSelector);
+  return { index, known, visible: outline || shadow, name: `${name} "${element.textContent.trim().slice(0, 30)}"` };
 }
 
-async function checkFocus(page) {
+async function checkFocus(page, knownSelector) {
   const total = await page.locator('button, [tabindex]').count();
   const seen = new Set();
   const errors = [];
   for (let press = 0; press < total + 5 && seen.size < total; press++) {
     await page.keyboard.press('Tab');
-    const state = await page.evaluate(focusState);
+    const state = await page.evaluate(focusState, knownSelector);
     if (!state || seen.has(state.index)) continue;
     seen.add(state.index);
-    if (!state.visible) errors.push(`foco: ${state.name} sem contorno de 3 px`);
+    if (state.known && state.visible) errors.push(`foco: exceção sem uso: ${state.name}`);
+    else if (!state.known && !state.visible) errors.push(`foco: ${state.name} sem contorno de 3 px`);
   }
   if (seen.size < total) errors.push(`foco: só ${seen.size} de ${total} controles alcançados com Tab`);
   return errors;
@@ -136,9 +142,9 @@ try {
       ...alignment.errors,
       ...axe.violations.flatMap((v) => v.nodes.map((n) => `axe: ${v.id} em ${n.target.join(' ')}: ${(n.any[0] ?? n.all[0] ?? n.none[0])?.message ?? v.help}`)),
       ...await page.evaluate(smallTargets, TARGETS),
-      ...await checkFocus(page),
+      ...await checkFocus(page, KNOWN_NO_RING),
     ];
-    console.log(`L1 galeria (${theme}): ${alignment.rows} linhas alinhadas conferidas, ${errors.length} problema(s)`);
+    console.log(`L1 galeria (${theme}): ${alignment.rows} linhas alinhadas conferidas, ${errors.length} problema(s) (1 exceção de foco até o E18)`);
     for (const error of errors) console.log(`::error::${theme} · ${error.replaceAll('\n', ' ').slice(0, 180)}`);
     failures += errors.length;
     await context.close();

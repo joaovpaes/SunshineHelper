@@ -57,6 +57,13 @@ class Tokens(unittest.TestCase):
         self.tokens["color"]["light"]["Text"]["$value"] = "#EEEEEE"
         self.assertTrue(any("(light) · Text sobre Bg" in e for e in ct.check_contrast(self.tokens)))
 
+    def test_a_known_exception_fails_when_worse_or_no_longer_needed(self):
+        self.assertEqual(ct.check_contrast(self.tokens), [])
+        self.tokens["color"]["dark"]["Danger"]["$value"] = "#E05050"
+        self.assertTrue(any("Danger sobre DangerTint em SurfaceRaised" in e for e in ct.check_contrast(self.tokens)))
+        self.tokens["color"]["dark"]["Danger"]["$value"] = "#FFB0B0"
+        self.assertTrue(any("exceção sem uso" in e for e in ct.check_contrast(self.tokens)))
+
     def test_contrast_of_black_on_white(self):
         self.assertAlmostEqual(ct.contrast(ct.rgba("#000000"), ct.rgba("#FFFFFF")), 21.0, places=1)
 

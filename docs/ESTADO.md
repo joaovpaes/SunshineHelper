@@ -1,5 +1,5 @@
 # Estado do projeto
-Última atualização: 2026-12-04 · A7 em andamento (ramo `docs/a7-sunrise-ds`)
+Última atualização: 2026-12-05 · A7 pronto para mesclar (PR #180)
 
 ## Agora
 - Marco: 0.1.0 · Estável (overlay controla a transmissão sem falhas)
@@ -8,14 +8,13 @@
 - Resultado do teste no PC da semana: o autor testou e usa até a `preview.20` (informado em 2026-12-04); log em `%LOCALAPPDATA%\SunshineHelper\logs\app.log`
 - Fase do ciclo: adaptação · Cota informada: 3% da semana e 21% da janela (2026-12-04, fim do A9; registrada no diário)
 - Ideias sem triagem: 2 (`docs/progresso/ideias.log`)
-- Em andamento: A7 (PR #180 em rascunho): skill `sunrise-ds` instalada (15 arquivos OK) e checagens L1 em `tools/ui/`; `rapido` vermelho até a decisão sobre 3 falhas do próprio design system (contraste `Info` e `Danger` sobre o tint em `SurfaceRaised`, tema escuro; opção marcada do segmentado sem contorno de foco)
+- Em andamento: A7 (PR #180): skill `sunrise-ds` instalada e checagens L1 em `tools/ui/`; 3 falhas do design system aceitas como exceção até o E18; falta CI verde e "pode mesclar"
 - Próxima tarefa: concluir o A7 (briefing `docs/plano/briefings/PR_A7.md`); depois A4 → A5 → A6 → A10; resumo de abertura (A9.5) conferido no A7
 - Bloqueios: —
 - A resolver na adaptação: modelo de PR e `CONTRIBUTING.md` citam regras antigas (A5); `--diagnose` não existe no código (A5, bloco do `bug.yml`, e T9); PR #171 fica ignorado (o projeto será reestruturado)
 
 ## Aguardando o João (máx. 5 linhas: ID · o quê · tipo · bloqueia?)
 - A9 · ideias `I-A8-1/2` fora do formato que o `fechar_pr.py` lê (`I1`, `I2`) · DECISÃO · bloqueia: não
-- A7 · o que fazer com as 3 falhas do design system · DECISÃO · bloqueia: sim (mesclar o A7)
 - A8 · apagar os ramos de teste dos PRs #176 e #177 · DECISÃO · bloqueia: não
 
 ## Últimos PRs
