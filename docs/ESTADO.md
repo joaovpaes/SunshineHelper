@@ -1,5 +1,5 @@
 # Estado do projeto
-Última atualização: 2026-12-05 · SS0: texto da inscrição (#211, mesclado)
+Última atualização: 2026-12-05 · SS0: texto ajustado ao formulário (#212)
 
 ## Agora
 - Marco: 0.1.0 · Estável (overlay controla a transmissão sem falhas)
@@ -14,12 +14,13 @@
 - A resolver: RTSS 7.3.7 e .NET do Playnite na fonte oficial (README); PR #171 ignorado; 2 testes de Infrastructure falham com a tarefa elevada instalada; A8: apagar ramos de teste dos #176 e #177?
 
 ## Aguardando o João (máx. 5 linhas: ID · o quê · tipo · bloqueia?)
-- SS0 · ligar 2FA no GitHub e enviar o formulário (`docs/assinatura-signpath.md`) · AÇÃO · bloqueia: não (só o SS1)
+- SS0 · ligar 2FA, enviar o formulário (`docs/assinatura-signpath.md`) e "pode mesclar" o #212 · AÇÃO · bloqueia: não (só o SS1)
 - A6 · revisar as propostas ADR 0029, 0030, 0050 e 0060 · DECISÃO · bloqueia: não (0029 e 0030 antes do Q1 do C1)
 - A10 · Dependabot pode abrir mais de 2 PRs por semana sem mudar o `dependabot.yml` · DECISÃO · bloqueia: não
 - A9/A10 · ideias `I-A8-1/2` fora do formato do `fechar_pr.py` · auditoria: completar IDs no ROADMAP, critério do 0.2 e título "Limite declarado"; instalar 3 plugins `dotnet` · DECISÃO/AÇÃO · bloqueia: não
 
 ## Últimos PRs
+- #212 — texto da inscrição SignPath com os campos reais, aberto
 - #211 — política de assinatura e texto da inscrição SignPath (SS0), mesclado
 - #210 — caracterização do overlay (PC2a-2), mesclado
 - #209 — tomadas do overlay (PC2a-1), mesclado
