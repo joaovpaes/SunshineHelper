@@ -6,7 +6,7 @@
 - Situação: congelado até o fim da adaptação (A1 a A10); app sem mudanças até o ciclo C1
 - Ciclo: C1 (a partir de sexta: data a confirmar, 17h) · Itens: ADRs 0024/0025/0029, Q0, T9
 - Resultado do teste no PC da semana: o autor testou e usa até a `preview.20` (informado em 2026-12-04); log em `%LOCALAPPDATA%\SunshineHelper\logs\app.log`
-- Fase do ciclo: adaptação · Cota informada: 6% da semana e 8% da janela (2026-12-05, fim do A5; registrada no diário)
+- Fase do ciclo: adaptação · Cota informada: 7% da semana e 18% da janela (2026-12-05, fim do A6; registrada no diário)
 - Ideias sem triagem: 2 (`docs/progresso/ideias.log`)
 - Em andamento: — (A6 mesclado, PR #185: ADRs 0024 a 0060 e checagem do índice na CI)
 - Próxima tarefa: A10, briefing `docs/plano/briefings/PR_A10.md`
