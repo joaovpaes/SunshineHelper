@@ -13,6 +13,13 @@
     <sys:Double x:Key="Space.8">32</sys:Double>
     <sys:Double x:Key="Space.12">48</sys:Double>
 
+    <!-- The same grid as margins and paddings, where XAML asks for a Thickness. -->
+    <Thickness x:Key="Space.Top.2">0,8,0,0</Thickness>
+    <Thickness x:Key="Space.Top.4">0,16,0,0</Thickness>
+    <Thickness x:Key="Space.Top.8">0,32,0,0</Thickness>
+    <Thickness x:Key="Space.Left.2">8,0,0,0</Thickness>
+    <Thickness x:Key="Space.Button">12,8</Thickness>
+
     <!-- Small radii only: flat surfaces, 1 px lines -->
     <CornerRadius x:Key="Radius.Small">2</CornerRadius>
     <CornerRadius x:Key="Radius.Medium">4</CornerRadius>

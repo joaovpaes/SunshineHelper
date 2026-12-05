@@ -88,6 +88,37 @@
                                 Content="{DynamicResource LogView.OpenFolder}" Click="OnLogOpenFolder" />
                     </StackPanel>
                     <TextBlock x:Name="LogViewMessage" Margin="0,16,0,0" Style="{StaticResource Text.Dim}" TextWrapping="Wrap" />
+
+                    <!-- Diagnostic package (ADR 0038): made on request, with what was hidden. -->
+                    <TextBlock Margin="{StaticResource Space.Top.8}" Style="{StaticResource Text.Label}"
+                               Text="{DynamicResource Package.Title}" />
+                    <TextBlock Margin="{StaticResource Space.Top.2}" Style="{StaticResource Text.Dim}" TextWrapping="Wrap"
+                               Text="{DynamicResource Package.Hint}" />
+                    <StackPanel Orientation="Horizontal" Margin="{StaticResource Space.Top.4}">
+                        <ComboBox x:Name="PackageWindowBox" SelectedIndex="0" VerticalContentAlignment="Center">
+                            <ComboBoxItem Tag="" Content="{DynamicResource Package.Window.Session}" />
+                            <ComboBoxItem Tag="1" Content="{DynamicResource Package.Window.Hour}" />
+                            <ComboBoxItem Tag="2" Content="{DynamicResource Package.Window.TwoHours}" />
+                            <ComboBoxItem Tag="24" Content="{DynamicResource Package.Window.Day}" />
+                        </ComboBox>
+                        <Button x:Name="PackageButton" Margin="{StaticResource Space.Left.2}" Padding="{StaticResource Space.Button}"
+                                Style="{StaticResource Button.Primary}"
+                                Content="{DynamicResource Package.Generate}" Click="OnCreatePackage" />
+                    </StackPanel>
+                    <TextBlock x:Name="PackageMessage" Margin="{StaticResource Space.Top.4}" Style="{StaticResource Text.Dim}" TextWrapping="Wrap" />
+                    <StackPanel x:Name="PackageResult" Visibility="Collapsed">
+                        <TextBlock x:Name="PackageHiddenText" Margin="{StaticResource Space.Top.2}"
+                                   Style="{StaticResource Text.Body}" TextWrapping="Wrap" />
+                        <TextBlock Margin="{StaticResource Space.Top.2}" Style="{StaticResource Text.Dim}" TextWrapping="Wrap"
+                                   Text="{DynamicResource Package.ReadFirst}" />
+                        <StackPanel Orientation="Horizontal" Margin="{StaticResource Space.Top.4}">
+                            <Button Padding="{StaticResource Space.Button}" Style="{StaticResource Button.Secondary}"
+                                    Content="{DynamicResource Package.Open}" Click="OnOpenPackage" />
+                            <Button Margin="{StaticResource Space.Left.2}" Padding="{StaticResource Space.Button}"
+                                    Style="{StaticResource Button.Secondary}"
+                                    Content="{DynamicResource Package.OpenFolder}" Click="OnOpenPackageFolder" />
+                        </StackPanel>
+                    </StackPanel>
                 </StackPanel>
             </Border>
 

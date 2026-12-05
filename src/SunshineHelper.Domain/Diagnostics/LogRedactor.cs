@@ -47,6 +47,23 @@ public static partial class LogRedactor
         return ReplaceWord(result, userName, UserPlaceholder);
     }
 
+    /// <summary>
+    /// How many placeholders a redacted text carries, by kind: what the user is told was
+    /// hidden before sharing it. Counts what was hidden when the app wrote its log too.
+    /// </summary>
+    public static HiddenCounts CountHidden(string? text)
+    {
+        return new HiddenCounts(
+            Count(IpPlaceholder),
+            Count(MacPlaceholder),
+            Count(SecretPlaceholder),
+            Count(EmailPlaceholder),
+            Count(UserPlaceholder),
+            Count(MachinePlaceholder));
+
+        int Count(string placeholder) => text.AsSpan().Count(placeholder);
+    }
+
     private static string ReplaceWord(string text, string? word, string placeholder) =>
         string.IsNullOrWhiteSpace(word) || word.Length < MinNameLength
             ? text
