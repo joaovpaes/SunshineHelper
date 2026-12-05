@@ -1,5 +1,5 @@
 # Estado do projeto
-Última atualização: 2026-12-05 · PR #198 aberto (M25)
+Última atualização: 2026-12-05 · PF0 em andamento
 
 ## Agora
 - Marco: 0.1.0 · Estável (overlay controla a transmissão sem falhas)
@@ -8,8 +8,8 @@
 - Resultado do teste no PC da semana: o autor testou e usa até a `preview.20` (informado em 2026-12-04); log em `%LOCALAPPDATA%\SunshineHelper\logs\app.log`
 - Fase do ciclo: construção do C1 · Cota informada: 14% da semana e 71% da janela (2026-12-05, fim do M25)
 - Ideias sem triagem: 10 (`docs/progresso/ideias.log`: I-A8-1, I-A8-2, I1 a I8)
-- Em andamento: M25 (tratador global de exceções), PR #198 com "pode mesclar" (mescla automática ao passar a CI); decisões 1A (erro na tela não fecha o app) e 2A (sem interruptor)
-- Próxima tarefa: PF0 (linha de base de performance), em sessão nova
+- Em andamento: PF0 no ramo `chore/pf0-performance-baseline`: ferramentas e linha de base em repouso prontas (`docs/desempenho/linha-de-base.md`); fora do orçamento: memória 246 MB (< 120) e p95 do overlay 222 ms na preview.20 (< 150). M25 mesclado (#198)
+- Próxima tarefa: medir o PF0 durante uma sessão (`docs/testes/pf0-linha-de-base.md`)
 - Bloqueios: —
 - A resolver: conferir RTSS 7.3.7 e o .NET do Playnite na fonte oficial (README); PR #171 fica ignorado (o projeto será reestruturado); 2 testes de Infrastructure falham em PC com a tarefa elevada instalada (CI não afetada)
 
@@ -21,7 +21,7 @@
 - A10 · auditoria: completar IDs no ROADMAP, critério do 0.2 e título "Limite declarado"; instalar 3 plugins `dotnet` · DECISÃO/AÇÃO · bloqueia: não
 
 ## Últimos PRs
-- #198 — tratador global de exceções que devolve o PC (M25)
+- #198 — tratador global de exceções que devolve o PC (M25), mesclado
 - #197 — pacote de diagnóstico: skill, guia e aceite (T9d)
 - #196 — pacote de diagnóstico pela bandeja e pelo overlay (T9c, parte 2)
 - #195 — pacote de diagnóstico pela tela Log (T9c, parte 1)
