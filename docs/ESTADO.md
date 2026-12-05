@@ -6,9 +6,9 @@
 - Situação: ciclo C1 aberto; o app voltou a mudar
 - Ciclo: C1 (desde sexta 2026-12-04, 17h) · Itens: Q0, T9, M25, PF0 e os testes/tarefas do C1 no ROADMAP
 - Resultado do teste no PC da semana: o autor testou e usa até a `preview.20` (informado em 2026-12-04); log em `%LOCALAPPDATA%\SunshineHelper\logs\app.log`
-- Fase do ciclo: construção do C1 · Cota informada: 13% da semana e 62% da janela (2026-12-05, fim do T9d)
+- Fase do ciclo: construção do C1 · Cota informada: 14% da semana e 71% da janela (2026-12-05, fim do M25)
 - Ideias sem triagem: 10 (`docs/progresso/ideias.log`: I-A8-1, I-A8-2, I1 a I8)
-- Em andamento: M25 (tratador global de exceções), PR #198 aguardando CI e "pode mesclar"; decisões 1A (erro na tela não fecha o app) e 2A (sem interruptor)
+- Em andamento: M25 (tratador global de exceções), PR #198 com "pode mesclar" (mescla automática ao passar a CI); decisões 1A (erro na tela não fecha o app) e 2A (sem interruptor)
 - Próxima tarefa: PF0 (linha de base de performance), em sessão nova
 - Bloqueios: —
 - A resolver: conferir RTSS 7.3.7 e o .NET do Playnite na fonte oficial (README); PR #171 fica ignorado (o projeto será reestruturado); 2 testes de Infrastructure falham em PC com a tarefa elevada instalada (CI não afetada)
