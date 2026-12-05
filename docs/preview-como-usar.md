@@ -1,6 +1,6 @@
 # SunshineHelper (versão de testes): como usar
 
-Esta é uma **versão de testes** (pré-lançamento); este guia vale para a `v0.1.0-preview.20`. Ela já faz o trabalho principal: quando uma transmissão do
+Esta é uma **versão de testes** (pré-lançamento); este guia vale para a `v0.1.0-preview.21`. Ela já faz o trabalho principal: quando uma transmissão do
 Sunshine começa, aplica o perfil do aparelho (resolução, HDR, limite de FPS pelo RTSS) e, quando a transmissão
 acaba, devolve tudo como estava. Mas ainda **não tem instalador** e **não é assinada**.
 
@@ -287,12 +287,13 @@ demorar alguns segundos para voltar.
 ## Como saber se funcionou
 
 - No **Painel**: "Transmissão ativa" durante a transmissão e "Nenhuma transmissão ativa" depois.
-- O app guarda um registro em `%LOCALAPPDATA%\SunshineHelper` (`app.log`). Em **Geral** há o botão
-  "Gerar relatório de diagnóstico" (dados sensíveis são ocultados; leia o arquivo antes de compartilhar).
+- O app guarda um registro em `%LOCALAPPDATA%\SunshineHelper` (`app.log`). Na tela **Log** há o botão
+  "Gerar pacote de diagnóstico", que também está no menu da bandeja e no overlay (dados sensíveis são ocultados;
+  leia o arquivo antes de compartilhar).
 - A tela **Log** mostra o mesmo registro dentro do app, e a tela **Dispositivos** lista os aparelhos que já
   conectaram e o perfil de cada um.
 - Se o Sunshine for finalizado no meio da transmissão, o app restaura a tela sozinho em poucos segundos.
 
 ## Problemas
 
-Abra uma issue no GitHub com o relatório de diagnóstico. **Leia o arquivo antes de enviar.**
+Abra uma issue no GitHub com o pacote de diagnóstico. **Leia o arquivo antes de enviar.**
