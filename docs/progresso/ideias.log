@@ -9,3 +9,4 @@
 2026-12-05 | I6 | nova | claude | 0.1 | pacote de diagnostico com trechos da Steam e do driver de monitor virtual (limite do ADR 0038) | -
 2026-12-05 | I7 | nova | claude | 0.1 | opcao incluir arquivos completos: zip com os logs inteiros ja ocultados (limite do ADR 0038) | -
 2026-12-05 | I8 | nova | claude | 0.1 | aposentar o relatorio antigo (tela Geral, ADR 0014) quando o pacote v2 cobrir descricao do problema e configuracoes | -
+2026-12-05 | I1 | aceita | claude | 0.1 | checar_publicacao.py ainda diz que o -rc.N entra no A10 (texto fixo do bloco); atualizar a mensagem e aceitar rc | E41
