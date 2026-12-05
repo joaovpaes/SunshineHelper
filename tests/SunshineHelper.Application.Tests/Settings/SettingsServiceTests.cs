@@ -71,6 +71,20 @@ public class SettingsServiceTests
     }
 
     [Fact]
+    public async Task ReadAsync_schema_antigo_migra_so_na_memoria()
+    {
+        var store = new FakeSettingsFileStore();
+        store.Seed(SettingsPath, "{}");
+        var service = new SettingsService(store);
+
+        var result = await service.ReadAsync(SettingsPath, TestContext.Current.CancellationToken);
+
+        result.Migrated.ShouldBeTrue();
+        result.Settings.SchemaVersion.ShouldBe(SettingsSchema.CurrentVersion);
+        store.WriteCount.ShouldBe(0);
+    }
+
+    [Fact]
     public async Task SaveAsync_primeira_vez_nao_faz_backup()
     {
         var store = new FakeSettingsFileStore();
