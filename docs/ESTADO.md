@@ -1,5 +1,5 @@
 # Estado do projeto
-Última atualização: 2026-12-05 · PR #191 aberto (T9a, parte 2)
+Última atualização: 2026-12-05 · `main` após o PR #191
 
 ## Agora
 - Marco: 0.1.0 · Estável (overlay controla a transmissão sem falhas)
@@ -8,8 +8,8 @@
 - Resultado do teste no PC da semana: o autor testou e usa até a `preview.20` (informado em 2026-12-04); log em `%LOCALAPPDATA%\SunshineHelper\logs\app.log`
 - Fase do ciclo: construção do C1 · Cota informada: 10% da semana e 38% da janela (2026-12-05, início do T9a parte 2)
 - Ideias sem triagem: 5 (`docs/progresso/ideias.log`: I-A8-1, I-A8-2, I1, I2, I3)
-- Em andamento: T9a parte 2 (PR #191: fontes, gravação, `--diagnose`); aguarda CI e "pode mesclar"
-- Próxima tarefa: T9b (depois do merge do #191, marcar T9a como feito); depois T9c, T9d
+- Em andamento: — (T9a mesclado, PRs #190 e #191)
+- Próxima tarefa: T9b (mais fontes e seção Estado), em sessão nova; depois T9c, T9d
 - Bloqueios: —
 - A resolver: conferir RTSS 7.3.7 e o .NET do Playnite na fonte oficial (README); PR #171 fica ignorado (o projeto será reestruturado); 2 testes de Infrastructure falham em PC com a tarefa elevada instalada (CI não afetada)
 

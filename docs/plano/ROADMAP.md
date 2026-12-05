@@ -16,7 +16,7 @@ As referências "seção N" apontam para o documento da adaptação. Decisões: 
 | E3 | Qualidade e observabilidade (M13, M19, Q7) | E | 0.1 | — | a fazer | M13, M19, Q7 | — | — |
 | Q0 | Diagnóstico: uma linha por abertura do overlay (foco obtido, janela da frente em 100/300 ms, resultado e motivo da pausa) | Q | 0.1 | C1 | feito | — | — | — |
 | T9 | Pacote de diagnóstico v2: logs do app e das dependências num arquivo de texto, com resumo e dados sensíveis ocultos (seção 18). **Criar** a linha de comando `SunshineHelper.exe --diagnose` (com `--horas N`), que **não existe** no código (conferido no A6), e atualizar o rótulo do `bug.yml` que a cita | — | 0.1 | C1 | em andamento | — | 0038 | — |
-| T9a | Pacote v2, núcleo: fontes do app e do Sunshine, linha do tempo, resumo, dados ocultos (portão de privacidade na CI) e o comando `--diagnose --horas N`; rótulo do `bug.yml`. Em 2 PRs: regras puras (parte 1) e leitura dos arquivos com o comando (parte 2) | — | 0.1 | C1 | em andamento | — | 0038 | — |
+| T9a | Pacote v2, núcleo: fontes do app e do Sunshine, linha do tempo, resumo, dados ocultos (portão de privacidade na CI) e o comando `--diagnose --horas N`; rótulo do `bug.yml`. Em 2 PRs: regras puras (parte 1) e leitura dos arquivos com o comando (parte 2) | — | 0.1 | C1 | feito | — | 0038 | — |
 | T9b | Pacote v2, mais fontes: Playnite, logs de eventos do Windows, telas, GPU, controle e a seção Estado | — | 0.1 | C1 | a fazer | T9a | 0038 | — |
 | T9c | Pacote v2, gatilhos na interface (tela Log, bandeja, overlay, modo resgate) e a tela do que foi ocultado | — | 0.1 | C1 | a fazer | T9b | 0038 | — |
 | T9d | Pacote v2, fechamento: skill `sh-diagnostico`, `docs/diagnostico.md` revisto e ADR 0038 aceita | — | 0.1 | C1 | a fazer | T9c | 0038 | — |

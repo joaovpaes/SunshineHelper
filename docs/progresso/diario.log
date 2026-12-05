@@ -26,3 +26,4 @@
 2026-12-05 | C1 | Q0 | feito | #189 | 8% | linha de diagnóstico por abertura do overlay; janela 24% no início e 28% no fim | 167 | 0 | nao
 2026-12-05 | C1 | T9a | em andamento | #190 | - | parte 1 de 2: regras puras do pacote v2; parte 2 no ramo local backup/t9a-full | 458 | 0 | nao
 2026-12-05 | C1 | T9a | em andamento | #191 | 10% | parte 2 de 2: fontes, gravacao e --diagnose; aguarda CI e pode mesclar; janela 38% no inicio | 266 | 0 | nao
+2026-12-05 | C1 | T9a | feito | #191 | - | mesclagem aprovada pelo autor; teste no PC na proxima preview | 280 | 0 | nao
