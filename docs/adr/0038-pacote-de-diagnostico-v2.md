@@ -66,4 +66,9 @@ presentes, o resumo aponta o erro injetado e nenhum dado sensível dos exemplos 
   só roda quando pedido. Padrão do `--diagnose` sem `--horas`: 2 h (a "última sessão" chega com o T9b).
 - T9b também em 2 PRs: parte 1, Playnite, seção Estado e ocultação de e-mails; parte 2, eventos do Windows, telas, GPU,
   controle, processos e a janela "última sessão". As linhas de depuração do Playnite ficam fora do pacote.
+- A parte 2 virou 2 PRs (decisão do autor, 2026-12-05): 2a, janela "última sessão" e logs de eventos do Windows; 2b,
+  telas, GPU, controle e processos. A "última sessão" vai de 2 min antes do início até 10 min depois do fim
+  (`session-end` ou a restauração do app), ou até agora se segue aberta; sem sessão em 7 dias, 2 h. Dos logs de eventos
+  entram só avisos e erros: falhas e travamentos de Sunshine, Playnite, RTSS e do app, reinício do driver de vídeo e erros
+  do serviço do Sunshine. Pacote novo: `System.Diagnostics.EventLog` (Microsoft, MIT), embutido; sem pré-requisito novo.
 - Este ADR passa a "aceita" quando o T9d for mesclado.

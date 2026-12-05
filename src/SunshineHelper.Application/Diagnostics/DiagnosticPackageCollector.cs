@@ -30,9 +30,10 @@ public sealed class DiagnosticPackageCollector(IReadOnlyList<IDiagnosticSource> 
 
 /// <summary>
 /// <c>SunshineHelper.exe --diagnose [--horas N]</c>: writes a diagnostic package of the last
-/// N hours and exits, without opening a window (ADR 0038). <c>--hours</c> works too.
+/// N hours and exits, without opening a window (ADR 0038). <c>--hours</c> works too. Without
+/// it, <see cref="Hours"/> is null and the window is the last session's (<see cref="LastSessionWindow"/>).
 /// </summary>
-public sealed record DiagnoseRequest(int Hours)
+public sealed record DiagnoseRequest(int? Hours)
 {
     public const string Flag = "--diagnose";
     public const int DefaultHours = 2;
@@ -46,7 +47,7 @@ public sealed record DiagnoseRequest(int Hours)
     {
         ArgumentNullException.ThrowIfNull(args);
         error = null;
-        int hours = DefaultHours;
+        int? hours = null;
         for (int i = 0; i < args.Count; i++)
         {
             if (!string.Equals(args[i], "--horas", StringComparison.OrdinalIgnoreCase)
@@ -56,12 +57,14 @@ public sealed record DiagnoseRequest(int Hours)
             }
 
             if (i + 1 >= args.Count
-                || !int.TryParse(args[i + 1], NumberStyles.None, CultureInfo.InvariantCulture, out hours)
-                || hours < 1 || hours > MaxHours)
+                || !int.TryParse(args[i + 1], NumberStyles.None, CultureInfo.InvariantCulture, out int value)
+                || value < 1 || value > MaxHours)
             {
                 error = string.Create(CultureInfo.InvariantCulture, $"--horas needs a whole number from 1 to {MaxHours}");
                 return null;
             }
+
+            hours = value;
         }
 
         return new DiagnoseRequest(hours);

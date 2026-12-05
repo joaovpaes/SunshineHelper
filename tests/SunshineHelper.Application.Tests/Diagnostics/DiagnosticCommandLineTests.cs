@@ -17,9 +17,9 @@ public class DiagnosticCommandLineTests
     }
 
     [Fact]
-    public void Parse_sem_horas_usa_o_padrao()
+    public void Parse_sem_horas_deixa_a_janela_para_a_ultima_sessao()
     {
-        DiagnoseRequest.Parse(["--diagnose"], out _).ShouldNotBeNull().Hours.ShouldBe(DiagnoseRequest.DefaultHours);
+        DiagnoseRequest.Parse(["--diagnose"], out _).ShouldNotBeNull().Hours.ShouldBeNull();
     }
 
     [Theory]

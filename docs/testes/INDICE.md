@@ -81,3 +81,4 @@ Gerado por `python tools/gerar_indices.py`: não edite à mão. Matriz por jogo:
 | [Linha de diagnóstico por abertura do overlay](q0-linha-abertura.md) | Q0 | próxima preview (fechamento do C1) | pendente |
 | [Pacote de diagnóstico v2 pela linha de comando](t9a-diagnose-comando.md) | T9a | próxima preview (fechamento do C1) | pendente |
 | [Pacote de diagnóstico v2: Playnite e estado](t9b-diagnose-playnite.md) | T9b | próxima preview (fechamento do C1) | pendente |
+| [Pacote de diagnóstico v2: última sessão e eventos do Windows](t9b-diagnose-sessao-eventos.md) | T9b | próxima preview (fechamento do C1) | pendente |
