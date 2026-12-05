@@ -2,3 +2,4 @@
 2026-12-04 | A8 | aberto | 1 | job rapido (Linux): 19 testes de Domain e Application presumem caminhos do Windows (LogPathRuleTests 4, PlayniteExtensionServiceTests 15); passam no windows; aguarda decisão | PR #175, run 47424784496
 2026-12-04 | A8 | resolvido | 2 | rapido pula LogPathRuleTests e PlayniteExtensionServiceTests no Linux (opção A, decidida pelo autor); o windows roda todos | PR #175
 2026-12-05 | A7 | aberto | 1 | design system (minor): Info e Danger sobre o tint em SurfaceRaised no tema escuro (4,47 e 4,27:1) e opção marcada do segmentado sem contorno de foco; aceitos como exceção no L1 até o E18 (opção A, decidida pelo autor) | PR #180
+2026-12-05 | F-1 | aberto | 1 | PRs do Dependabot falham no pr-title (titulo fora do Conventional Commits) | PR #181, run 47477311624
