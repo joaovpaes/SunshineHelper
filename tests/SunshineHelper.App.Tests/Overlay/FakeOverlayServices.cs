@@ -1,0 +1,102 @@
+using SunshineHelper.App.Services;
+using SunshineHelper.Application.CloseGame;
+using SunshineHelper.Application.Controller;
+using SunshineHelper.Application.DesktopWindows;
+using SunshineHelper.Application.Diagnostics;
+using SunshineHelper.Application.Launcher;
+using SunshineHelper.Application.Pause;
+using SunshineHelper.Application.Playnite;
+using SunshineHelper.Application.Session;
+using SunshineHelper.Application.Settings;
+using SunshineHelper.Application.Tests.CloseGame;
+using SunshineHelper.Application.Tests.DesktopWindows;
+using SunshineHelper.Application.Tests.Session;
+using SunshineHelper.Application.Tests.Settings;
+using SunshineHelper.Domain.Session;
+using SunshineHelper.Domain.Settings;
+using SunshineHelper.Protocol;
+
+namespace SunshineHelper.App.Tests.Overlay;
+
+/// <summary>The app as the overlay sees it: the real services of the Application over a pretend
+/// Windows, and a journal of what was asked of the app itself.</summary>
+internal sealed class FakeOverlayServices : IOverlayServices, IDisposable
+{
+    private readonly List<string> _journal;
+
+    public FakeOverlayServices(List<string> journal, FakeGameEnvironment env, FakeSessionSnapshotStore session, FakeTimeProvider time, AppSettings settings)
+    {
+        _journal = journal;
+        Env = env;
+        Settings = new CurrentSettingsHolder(settings);
+        Status = new SessionStatusReader(session);
+        var task = new JournalElevatedTask(journal);
+        var playnite = new NoPlaynite();
+        GameNames = new GameNameResolver(playnite, playnite);
+        Pause = new GamePauseService(env, new JournalPauser(journal), new FakeSessionSnapshotStore(), Settings, Status, time, Lines, task);
+        WindowList = new FakeDesktopWindowList(env);
+        WindowActions = new WindowActionService(WindowList, env, env, Settings, Status, task, Lines);
+        var self = new ProcessIdentity(777, "SunshineHelper", time.Now);
+        OverlayFront = new OverlayFrontService(task, () => self, Lines);
+        CloseGame = new CloseGameService(env, env, Settings, Status, time, Lines, task);
+        Keyboard = new JournalKeyboard(journal);
+    }
+
+    public FakeGameEnvironment Env { get; }
+
+    public FakeDesktopWindowList WindowList { get; }
+
+    public FakeGamepad Gamepad { get; } = new();
+
+    public JournalKeyboard Keyboard { get; }
+
+    public ListDiagnosticLog Lines { get; } = new();
+
+    public CurrentSettingsHolder Settings { get; }
+
+    public GameNameResolver GameNames { get; }
+
+    public SessionStatusReader Status { get; }
+
+    public GamePauseService Pause { get; }
+
+    public WindowActionService WindowActions { get; }
+
+    public OverlayFrontService OverlayFront { get; }
+
+    public CloseGameService? CloseGame { get; }
+
+    public IGamepadReader GamepadReader => Gamepad;
+
+    public IKeyboardSender KeyboardSender => Keyboard;
+
+    public ForegroundWindow GetGameForeground()
+    {
+        _journal.Add("read:game-front");
+        return Env.Foreground;
+    }
+
+    public void Log(DiagnosticLevel level, string source, string message) => Lines.Write(level, source, message);
+
+    public Task<ChannelResponse> RestoreNowAsync(CancellationToken cancellationToken)
+    {
+        _journal.Add("app:restore");
+        return Task.FromResult(new ChannelResponse { Ok = true });
+    }
+
+    public Task<SessionChangeResult> ChangeEnvironmentAsync(string sessionId, ActiveEnvironment active, CancellationToken cancellationToken)
+    {
+        _journal.Add("app:change:" + active.ProfileId);
+        return Task.FromResult(new SessionChangeResult { Status = SessionChangeStatus.Changed, Elapsed = TimeSpan.Zero });
+    }
+
+    public Task UpdateSettingsAsync(Func<AppSettings, AppSettings> change, CancellationToken cancellationToken)
+    {
+        Settings.Publish(change(Settings.Current));
+        return Task.CompletedTask;
+    }
+
+    public IDisposable SuspendCombos() => throw new NotSupportedException();
+
+    public void Dispose() => Pause.Dispose();
+}

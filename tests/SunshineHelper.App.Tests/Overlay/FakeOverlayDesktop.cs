@@ -1,0 +1,83 @@
+using System.Globalization;
+using SunshineHelper.App.Services;
+using SunshineHelper.Application.Controller;
+using SunshineHelper.Application.Tests.CloseGame;
+using SunshineHelper.Domain.Settings;
+using SunshineHelper.Infrastructure.Overlay;
+
+namespace SunshineHelper.App.Tests.Overlay;
+
+/// <summary>The screen of a test: which window is in front, what Windows answers to a request for
+/// the focus, and the overlay window. Every action goes to the shared journal.</summary>
+internal sealed class FakeOverlayDesktop(List<string> journal, FakeGameEnvironment env) : IOverlayDesktop
+{
+    public const int OverlayHandle = 9000;
+
+    public nint Foreground { get; set; }
+
+    public int ForegroundProcessId { get; set; }
+
+    /// <summary>Windows Windows refuses to bring to the front.</summary>
+    public HashSet<nint> Refused { get; } = [];
+
+    public FakeOverlaySurface? Surface { get; private set; }
+
+    public nint GetForeground() => Foreground;
+
+    public int GetForegroundProcessId() => ForegroundProcessId;
+
+    public FocusOutcome Focus(nint window)
+    {
+        journal.Add("focus:" + Name(window));
+        if (Refused.Contains(window))
+        {
+            return FocusOutcome.Refused;
+        }
+
+        Foreground = window;
+        return FocusOutcome.Direct;
+    }
+
+    public bool Restore(nint window)
+    {
+        journal.Add("restore:" + Name(window));
+        return false;
+    }
+
+    public IReadOnlyList<Resolution> ScreenResolutions() => [new Resolution(1920, 1080), new Resolution(3840, 2160)];
+
+    public string ProgramName(int processId) => env.Running.Find(process => process.Id == processId)?.Name ?? "-";
+
+    /// <summary>The key itself, so a test reads which text the host asked for.</summary>
+    public string Text(string key) => key;
+
+    public IOverlaySurface CreateSurface(Func<string?, string> displayName)
+    {
+        Surface = new FakeOverlaySurface(journal);
+        return Surface;
+    }
+
+    public Task<CreatedPackage> CreatePackageAsync() => throw new NotSupportedException();
+
+    private static string Name(nint window) =>
+        window == OverlayHandle ? "overlay" : window.ToString(CultureInfo.InvariantCulture);
+}
+
+internal sealed class FakeOverlaySurface(List<string> journal) : IOverlaySurface
+{
+    public nint Handle => FakeOverlayDesktop.OverlayHandle;
+
+    public OverlayModel? Model { get; private set; }
+
+    public OverlayView? View { get; private set; }
+
+    public void Open(bool takeFocus) => journal.Add(takeFocus ? "surface:open:focus" : "surface:open:nofocus");
+
+    public void Render(OverlayModel model, OverlayView view)
+    {
+        Model = model;
+        View = view;
+    }
+
+    public void Close() => journal.Add("surface:close");
+}

@@ -1,0 +1,155 @@
+using Shouldly;
+using SunshineHelper.Application.Controller;
+using SunshineHelper.Domain.Gamepad;
+using Xunit;
+
+namespace SunshineHelper.App.Tests.Overlay;
+
+/// <summary>How the overlay opens and closes today (ROADMAP PC2a).</summary>
+public sealed class OverlayHostOpenCloseTests : OverlayHostTest
+{
+    [Fact]
+    public void Abrir_le_o_jogo_antes_da_janela_toma_o_foco_e_pausa()
+    {
+        Start();
+
+        Host.Open();
+
+        Journal.ShouldBe(["read:game-front", "surface:open:focus", "focus:overlay", "freeze:200"]);
+        Host.IsOpen.ShouldBeTrue();
+        Frame.Running.ShouldBeTrue();
+        Logged("took the focus (first request)").ShouldBeTrue();
+    }
+
+    [Fact]
+    public void Abrir_duas_vezes_nao_faz_nada_de_novo()
+    {
+        Start();
+        Host.Open();
+        Journal.Clear();
+
+        Host.Open();
+
+        Journal.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void Sem_tomar_o_foco_a_janela_abre_sem_pedir_o_foco()
+    {
+        Start(pauseGame: false, takeFocus: false);
+
+        Host.Open();
+
+        Journal.ShouldBe(["surface:open:nofocus"]);
+    }
+
+    [Fact]
+    public void Foco_recusado_so_anota_e_o_overlay_abre_assim_mesmo()
+    {
+        Start(pauseGame: false);
+        Desktop.Refused.Add(FakeOverlayDesktop.OverlayHandle);
+
+        Host.Open();
+
+        Journal.ShouldBe(["surface:open:focus", "focus:overlay", "read:game-front"]);
+        Logged("Windows kept the game in front").ShouldBeTrue();
+        Host.IsOpen.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void Foco_recusado_por_programa_de_administrador_pausa_e_depois_pede_a_frente_a_tarefa()
+    {
+        Start();
+        Env.FocusElevated(Game);
+        Desktop.Refused.Add(FakeOverlayDesktop.OverlayHandle);
+
+        Host.Open();
+
+        Journal.ShouldBe(["read:game-front", "surface:open:focus", "focus:overlay", "read:game-front", "task:Suspend:200", "task:Focus:777"]);
+    }
+
+    [Fact]
+    public void Relatorio_de_abertura_sai_depois_de_300_ms()
+    {
+        Start();
+        Host.Open();
+        Logged("open report:").ShouldBeFalse();
+
+        Clock.Advance(TimeSpan.FromMilliseconds(300));
+
+        Logged("open report: focus=direct; before='Hades2'").ShouldBeTrue();
+        Logged("pause=Paused").ShouldBeTrue();
+    }
+
+    [Fact]
+    public void Fechar_com_B_retoma_o_jogo_e_depois_devolve_o_foco()
+    {
+        OpenReady();
+
+        Press(GamepadButtons.B);
+
+        Journal.ShouldBe(["surface:close", "unfreeze:200", "focus:2000"]);
+        Host.IsOpen.ShouldBeFalse();
+        Frame.Running.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void Fechar_espera_o_botao_soltar_antes_de_retomar()
+    {
+        OpenReady();
+        Services.Gamepad.Held = GamepadButtons.B;
+        Step();
+        Clock.Advance(TimeSpan.FromSeconds(1));
+
+        Journal.ShouldBe(["surface:close"]);
+        Host.IsOpen.ShouldBeTrue();
+
+        Services.Gamepad.Held = GamepadButtons.None;
+        Clock.Advance(TimeSpan.FromMilliseconds(16));
+
+        Journal.ShouldBe(["surface:close", "unfreeze:200", "focus:2000"]);
+        Host.IsOpen.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void Botao_preso_por_3_s_retoma_o_jogo_assim_mesmo()
+    {
+        OpenReady();
+        Services.Gamepad.Held = GamepadButtons.B;
+        Step();
+
+        Clock.Advance(TimeSpan.FromSeconds(3.1));
+
+        Journal.ShouldBe(["surface:close", "unfreeze:200", "focus:2000"]);
+        Logged("still held 3 s after closing").ShouldBeTrue();
+    }
+
+    [Fact]
+    public void Fim_da_transmissao_fecha_o_overlay_sozinho()
+    {
+        OpenReady();
+        SessionStore.Content = null;
+
+        Clock.Advance(TimeSpan.FromSeconds(1));
+        Frame.Fire();
+
+        Journal.ShouldBe(["surface:close", "unfreeze:200", "focus:2000"]);
+        Host.IsOpen.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void Restaurar_agora_mantem_o_overlay_aberto_mesmo_sem_sessao()
+    {
+        OpenReady();
+        Choose(OverlayItem.Restore);
+        Press(GamepadButtons.A);
+        SessionStore.Content = null;
+
+        Clock.Advance(TimeSpan.FromSeconds(1));
+        Frame.Fire();
+
+        Journal.ShouldBe(["app:restore"]);
+        Host.IsOpen.ShouldBeTrue();
+        Surface.View!.ToString().ShouldContain("Overlay.Status.Restored");
+    }
+}
