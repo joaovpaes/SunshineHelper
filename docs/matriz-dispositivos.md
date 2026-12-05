@@ -43,12 +43,16 @@ perfil do celular (View + B). Não há controle PlayStation: giroscópio e touch
 
 ## Jogos de referência
 
-| ID | Origem | Privilégio | Anticheat |
-|---|---|---|---|
-| JR1 | Sem launcher (só no Playnite) | Normal | Não |
-| JR2 | Sem launcher (só no Playnite) | Administrador | Não |
-| JR3 | Loja da Microsoft (Xbox Play Anywhere) | Normal | Não |
-| JR4 | Steam | Normal | Não |
+| ID | Origem | Privilégio | Anticheat | API gráfica (fonte) | Pasta protegida |
+|---|---|---|---|---|---|
+| JR1 | Sem launcher (só no Playnite) | Normal | Não | Vulkan (log do jogo) | Não |
+| JR2 | Sem launcher (só no Playnite) | Administrador | Não | Vulkan (log do jogo) | Não |
+| JR3 | Loja da Microsoft (Xbox Play Anywhere) | Normal | Não | DirectX 12 (pelos arquivos instalados; a confirmar com o jogo aberto) | Sim (`WindowsApps`) |
+| JR4 | Steam | Normal | Não | DirectX 12 (pelos arquivos instalados; a confirmar com o jogo aberto) | Não |
+
+Conferido no PC em 05/12/2026 (T7), só por leitura: os quatro instalados. No JR1, o processo do jogo não é o executável
+que o Playnite inicia. O JR2 está marcado no Windows para rodar como administrador. No JR3, não há registro de abertura
+pelo Playnite nos logs lidos (a confirmar na primeira bateria com ele).
 
 Launchers testados: Steam e app Xbox. Previstos, não testados: GOG Galaxy, EA app, Ubisoft Connect, Epic e Battle.net. Jogos online com anticheat e multiplayer online: adiados (não testados).
 
@@ -120,12 +124,16 @@ The close-game combo (View + Y) triggers a feature of the CT3 itself; the limit 
 
 ## Reference games
 
-| ID | Origin | Privilege | Anticheat |
-|---|---|---|---|
-| JR1 | No launcher (Playnite only) | Normal | No |
-| JR2 | No launcher (Playnite only) | Administrator | No |
-| JR3 | Microsoft Store (Xbox Play Anywhere) | Normal | No |
-| JR4 | Steam | Normal | No |
+| ID | Origin | Privilege | Anticheat | Graphics API (source) | Protected folder |
+|---|---|---|---|---|---|
+| JR1 | No launcher (Playnite only) | Normal | No | Vulkan (game log) | No |
+| JR2 | No launcher (Playnite only) | Administrator | No | Vulkan (game log) | No |
+| JR3 | Microsoft Store (Xbox Play Anywhere) | Normal | No | DirectX 12 (from installed files; to confirm with the game running) | Yes (`WindowsApps`) |
+| JR4 | Steam | Normal | No | DirectX 12 (from installed files; to confirm with the game running) | No |
+
+Checked on the PC on 2026-12-05 (T7), read-only: all four installed. In JR1 the game process is not the executable
+Playnite starts. JR2 is flagged in Windows to run as administrator. For JR3 the logs read show no launch through
+Playnite (to confirm in the first round with it).
 
 Launchers tested: Steam and the Xbox app. Predicted, not tested: GOG Galaxy, EA app, Ubisoft Connect, Epic and Battle.net. Online games with anti-cheat and online multiplayer: postponed (not tested).
 
