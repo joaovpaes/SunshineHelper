@@ -8,7 +8,7 @@
 
 A companion to Sunshine and [Moonlight](https://moonlight-stream.org), not a replacement for either. Nothing in them is patched, bundled or reconfigured behind your back.
 
-> **Status:** in development. Test versions (pre-releases) are on the [Releases page](https://github.com/joaovpaes/SunshineHelper/releases); the current one is `v0.1.0-preview.20`. They have **no installer and no code signing yet** (Windows shows a SmartScreen warning). The step-by-step setup is in [docs/preview-como-usar.md](docs/preview-como-usar.md) (Portuguese; it also ships inside the zip as `LEIA-ME.md`).
+> **Status:** in development. Test versions (pre-releases) are on the [Releases page](https://github.com/joaovpaes/SunshineHelper/releases); the current one is `v0.1.0-preview.21`. They have **no installer and no code signing yet** (Windows shows a SmartScreen warning). The step-by-step setup is in [docs/preview-como-usar.md](docs/preview-como-usar.md) (Portuguese; it also ships inside the zip as `LEIA-ME.md`).
 
 🇧🇷 **[Leia em português](#português)**
 
@@ -153,6 +153,34 @@ The controller combo to close the game, including games that run as administrato
 - Gamepad overlay: reading PlayStation-style virtual controllers. Restore now, Profiles, Adjustments, Windows, Shortcuts and Controller already exist in the test versions.
 - Update notice and, later, automatic update.
 
+## Code signing policy
+
+Today's test versions are **not signed**. Signing through the SignPath Foundation is planned
+([ADR 0047](docs/adr/0047-assinatura-gratuita-signpath.md)) and depends on the project being accepted. Once it is,
+releases are signed under this policy:
+
+Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).
+
+- **Committers and reviewers:** [joaovpaes](https://github.com/joaovpaes). Changes from anyone else come in as pull
+  requests and are reviewed by the maintainer before they are merged.
+- **Approvers:** [joaovpaes](https://github.com/joaovpaes). Every signing request is approved by hand.
+- **Privacy:** this program will not transfer any information to other networked systems unless specifically requested
+  by the user or the person installing or operating it. It has no telemetry. The diagnostic package is a local file,
+  and you decide whether to share it.
+
+## Uninstall
+
+Test versions have no installer, so removing them is manual:
+
+1. If you turned them on, in the **General** screen: untick *Start with Windows*, and click **Remove** for the
+   administrator-games permission and for the Playnite extension.
+2. Quit the app from the tray (**Exit**).
+3. In Sunshine, delete the two `SunshineHelper.Trigger.exe` commands from **Command Preparations** (and the optional
+   ones that open the app, if you added them).
+4. Delete the app folder and `%LOCALAPPDATA%\SunshineHelper` (settings and logs).
+5. If you used the FPS cap **Repair** button: open the properties of RTSS's `Profiles\Global` file, and on the
+   **Security** tab remove the entry for your account.
+
 ## Related projects
 
 - [Sunshine](https://github.com/LizardByte/Sunshine) — the self-hosted game stream host this is built around.
@@ -171,7 +199,7 @@ Issues and pull requests are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 É um complemento ao Sunshine e ao [Moonlight](https://moonlight-stream.org), não um substituto para nenhum dos dois. Nada neles é alterado, embutido ou reconfigurado sem você saber.
 
-> **Situação:** em desenvolvimento. Há versões de testes (pré-lançamentos) na [página de Releases](https://github.com/joaovpaes/SunshineHelper/releases); a atual é a `v0.1.0-preview.20`. Elas **ainda não têm instalador nem assinatura de código** (o Windows mostra o aviso do SmartScreen). O passo a passo está em [docs/preview-como-usar.md](docs/preview-como-usar.md), que também vai dentro do zip como `LEIA-ME.md`.
+> **Situação:** em desenvolvimento. Há versões de testes (pré-lançamentos) na [página de Releases](https://github.com/joaovpaes/SunshineHelper/releases); a atual é a `v0.1.0-preview.21`. Elas **ainda não têm instalador nem assinatura de código** (o Windows mostra o aviso do SmartScreen). O passo a passo está em [docs/preview-como-usar.md](docs/preview-como-usar.md), que também vai dentro do zip como `LEIA-ME.md`.
 
 ### O que o SunshineHelper faz — e o que não faz
 
@@ -312,6 +340,26 @@ O combo do controle para fechar o jogo, inclusive jogos que rodam como administr
 - Novo visual do app e do overlay.
 - Overlay pelo controle: leitura de controles virtuais estilo PlayStation. Restaurar agora, Perfis, Ajustes, Janelas, Atalhos e Controle já existem nas versões de testes.
 - Aviso de versão nova e, depois, atualização automática.
+
+### Política de assinatura de código (code signing policy)
+
+As versões de testes de hoje **não são assinadas**. A assinatura pela SignPath Foundation está planejada
+([ADR 0047](docs/adr/0047-assinatura-gratuita-signpath.md)) e depende de o projeto ser aceito. Depois disso, as versões
+são assinadas sob esta política (frase oficial, em inglês):
+
+Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).
+
+- **Quem altera e revisa o código:** [joaovpaes](https://github.com/joaovpaes). Mudanças de outras pessoas chegam como
+  pull request e são revisadas por quem mantém o projeto antes de entrar.
+- **Quem aprova a assinatura:** [joaovpaes](https://github.com/joaovpaes). Cada pedido é aprovado à mão.
+- **Privacidade:** o programa não envia nenhuma informação a outros sistemas na rede, a não ser que você ou quem o
+  instala ou opera peça isso. Não há telemetria. O pacote de diagnóstico é um arquivo local, e você decide se o
+  compartilha.
+
+### Desinstalar
+
+As versões de testes não têm instalador; a remoção é manual. O passo a passo está em
+[docs/preview-como-usar.md](docs/preview-como-usar.md#desinstalar).
 
 ### Contribuir
 

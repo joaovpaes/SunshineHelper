@@ -45,6 +45,17 @@ nenhum interruptor; a lista fica em `docs/interruptores.md`, no GitHub.
    `preview.15`, ao salvar, apaga os combos próprios dos perfis.
 4. Se a tela **Geral** disser que a permissão de administrador precisa de atualização, clique em **Atualizar**.
 
+## Desinstalar
+
+1. Na tela **Geral**, se você ligou: desmarque "Iniciar com o Windows, minimizado na bandeja" e clique em **Remover**
+   na permissão de jogos de administrador e na extensão do Playnite.
+2. Feche o app pela bandeja (**Sair**).
+3. No Sunshine, apague de **Command Preparations** os dois comandos do `SunshineHelper.Trigger.exe` (e os opcionais que
+   abrem o app, se você os colocou).
+4. Apague a pasta do app e a pasta `%LOCALAPPDATA%\SunshineHelper` (configurações e registros).
+5. Se você usou o botão **Reparar** do limite de FPS: clique com o botão direito no arquivo `Profiles\Global`, na pasta
+   do RTSS, abra **Propriedades** › **Segurança** e remova a entrada da sua conta.
+
 ## O que muda o PC, e com o quê
 
 - O **Playnite** é o único launcher (a "estante" que abre os jogos) com que o app trabalha.
