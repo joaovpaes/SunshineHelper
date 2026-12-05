@@ -15,3 +15,4 @@
 2026-12-05 | I4 | aceita | claude | 0.1 | resumo do pacote de diagnostico com os dados da sessao (aparelho, perfil, duracao, aplicacao e reversao) e itens do painel de saude (limite do ADR 0038) | E43
 2026-12-05 | I5 | aceita | claude | 0.1 | pacote de diagnostico incluir settings.json sem segredos (hoje so no relatorio antigo; limite do ADR 0038) | E44
 2026-12-05 | I6 | depois | claude | 0.1 | pacote de diagnostico com trechos da Steam e do driver de monitor virtual (limite do ADR 0038) | -
+2026-12-05 | I7 | depois | claude | 0.1 | opcao incluir arquivos completos: zip com os logs inteiros ja ocultados (limite do ADR 0038) | -
