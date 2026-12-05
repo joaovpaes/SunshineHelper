@@ -24,6 +24,8 @@ ao registrar resultado de teste por aparelho, jogo, controle ou launcher, e ao t
 - O autor testa em 6 aparelhos (AP1 a AP6, em `docs/matriz-dispositivos.md`). **Nunca assuma** o que está "a
   confirmar" na matriz (modelo do tablet, geração do Fire TV Stick, qual controle em cada aparelho exceto o celular, satélite e banda de
   cada aparelho, versão do cliente): pergunte ou deixe como está.
+- **Quando testar onde (adendo do ADR 0053):** na construção do ciclo, peça teste **só no AP2** (celular). Os outros
+  aparelhos ficam para o teste prático, depois que a cota acaba; não os ponha como caixa obrigatória nem em cartão.
 - A causa do atraso e da oscilação no AP5 e no AP6 **não está confirmada**: escreva "observado pelo autor", nunca como
   fato. Não proponha ajuste automático por aparelho (ADR 0052).
 - Um problema só é do app se o mesmo aparelho, jogo e lugar ficam **melhores sem o SunshineHelper**; igual com e sem o app

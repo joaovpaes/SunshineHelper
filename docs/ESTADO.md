@@ -1,5 +1,5 @@
 # Estado do projeto
-Última atualização: 2026-12-05 · preview.21 publicada no meio do ciclo C1
+Última atualização: 2026-12-05 · testes rápidos só no celular (adendo do ADR 0053); sessão mantida a pedido
 
 ## Agora
 - Marco: 0.1.0 · Estável (overlay controla a transmissão sem falhas)
@@ -9,7 +9,7 @@
 - Fase do ciclo: construção do C1 · Cota informada: 17% da semana e 19% da janela (2026-12-05, fim da publicação da preview.21, #207)
 - Ideias sem triagem: 10 (`docs/progresso/ideias.log`: I-A8-1, I-A8-2, I1 a I8)
 - Em andamento: — (F-3 mesclado, #202: espera de 300 ms depois do HDR e reaplicação única da resolução; teste no PC pendente). Fila de defeitos: vazia (D-LOG-VER já estava corrigido desde o #37). PF0 (#199): fora do orçamento (memória em repouso 246 MB, meta < 120; p95 do overlay)
-- Próxima tarefa: testar a `preview.21` (issue #206; C1: AP1 e AP3) e escolher no C1 (S4, T7, T10, PF7, SS0, CQ1, AMB1; PC2a pode ser adiantado)
+- Próxima tarefa: PC2a (sugerida); o autor testa a `preview.21` no celular (issue #206) e escolhe entre os demais do C1 (S4, T7, T10, PF7, SS0, CQ1, AMB1)
 - Bloqueios: —
 - A resolver: RTSS 7.3.7 e .NET do Playnite na fonte oficial (README); PR #171 ignorado; 2 testes de Infrastructure falham com a tarefa elevada instalada; A8: apagar ramos de teste dos #176 e #177?
 

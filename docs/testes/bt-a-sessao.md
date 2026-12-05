@@ -4,7 +4,7 @@
 - Versão: —
 - Situação: pendente
 
-**Antes:** um aparelho (AP1 a AP6) e um jogo (JR1 a JR4). Ordem da primeira rodada: AP1 → AP3 → AP2 → AP4 → AP2 em DeX → AP5 → AP6. Rodízio no marco 0.1 (todo ciclo: AP1 + um rotativo): C1 AP3 · C2 AP2 · C3 AP4 · C4 AP2 em DeX · C5 AP5 (com diagnóstico) · C6 todos. No AP1, todo ciclo: JR1 a JR4; no aparelho rotativo: C1 JR1 · C2 JR2 · C3 JR3 · C4 JR4 · C5 JR1.
+**Antes:** um aparelho (AP1 a AP6) e um jogo (JR1 a JR4). Na construção do ciclo: **só o AP2** (celular). No teste prático, depois que a cota acaba (adendo do ADR 0053): AP1 e o aparelho rotativo: C1 AP3 · C3 AP4 · C4 AP2 em DeX · C5 AP5 (com diagnóstico) · C6 todos. No AP1: JR1 a JR4; no aparelho rotativo: C1 JR1 · C3 JR3 · C4 JR4 · C5 JR1.
 
 | # | Passo | Linha de log ou resultado esperado |
 |---|---|---|
