@@ -58,6 +58,7 @@ Gerado por `python tools/gerar_indices.py`: não edite à mão. Matriz por jogo:
 | [BT-B · Medidas e comparação (cerca de 10 min por aparelho)](bt-b-medidas.md) | BT-B (ADR 0053) | — | pendente |
 | [Diagnóstico do jogo de administrador e do foco](diagnostico-admin-foco.md) | diagnóstico de 2026-11-30 | — | pendente |
 | [HDR devolvido depois de uma queda de energia](f2-hdr-apos-reinicio.md) | F-2 | próxima preview (fechamento do C1) | pendente |
+| [HDR e resolução trocados juntos ficam na resolução da transmissão](f3-hdr-e-resolucao.md) | F-3 | próxima preview (fechamento do C1) | pendente |
 | [Foco firme do overlay](foco-overlay.md) | depois da preview.7 | depois da preview.7 | pendente |
 | [Tratador global de exceções: erro na tela e erro fatal no meio da transmissão](m25-tratador-global.md) | M25 | próxima preview (fechamento do C1) | pendente |
 | [Pendências da rodada de 2026-11-23](pendencias-2026-11-23.md) | PR 12d, PR 56 | preview.2 | pendente |
