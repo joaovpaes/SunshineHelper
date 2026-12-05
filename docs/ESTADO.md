@@ -1,12 +1,12 @@
 # Estado do projeto
-Última atualização: 2026-12-05 · triagem das ideias do C1
+Última atualização: 2026-12-05 · início do teste do S4 e cota do #214
 
 ## Agora
 - Marco: 0.1.0 · Estável (overlay controla a transmissão sem falhas)
 - Situação: ciclo C1 aberto; o app voltou a mudar
 - Ciclo: C1 (desde sexta 2026-12-04, 17h) · Itens: Q0, T9, M25, PF0 e os testes/tarefas do C1 no ROADMAP
 - Resultado do teste no PC da semana: em 2026-12-05 o autor não percebeu erro na `preview.21` (#206; roteiros não confirmados um a um); log em `%LOCALAPPDATA%\SunshineHelper\logs\app.log`
-- Fase do ciclo: construção do C1 · Cota informada: 20% da semana e 41% da janela (2026-12-05, fim do #213)
+- Fase do ciclo: construção do C1 · Cota informada: 20% da semana e 44% da janela (2026-12-05, fim do #214)
 - Ideias sem triagem: 0. Triagem de 2026-12-05: aceitas E41 a E45 (C2, C3 e C6, ver ROADMAP); I6, I7, I8 e I10 para depois (I-A8-1/2 regravadas como I9/I10)
 - Em andamento: S4 (roteiros prontos, falta o teste). SS0 feito (resposta da SignPath pendente). PC2a-2 mesclado (#210; `ShortcutNames` fora das tomadas: levar no Q1). `pc2a-overlay-tomadas.md` entra na preview.22. F-3 (#202) com teste no PC pendente. Fila de defeitos: vazia. PF0 (#199): fora do orçamento (memória em repouso 246 MB, meta < 120; p95 do overlay)
 - Próxima tarefa: restantes do C1: S4 (roteiro pronto: `s4-controles-1.md` no AP2), T7, T10, PF7, CQ1, AMB1 (a maioria depende do autor); Q1 é do C2
@@ -20,7 +20,7 @@
 - S4 · rodar o roteiro `s4-controles-1.md` no celular (AP2) · TESTE · bloqueia: não
 
 ## Últimos PRs
-- #214 — triagem das ideias do C1 e cota do #213, aberto
+- #214 — triagem das ideias do C1 e cota do #213, mesclado
 - #213 — roteiros do S4 e cota do SS0, mesclado
 - #212 — texto da inscrição SignPath com os campos reais, mesclado
 - #211 — política de assinatura e texto da inscrição SignPath (SS0), mesclado
