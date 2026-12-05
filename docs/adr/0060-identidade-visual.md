@@ -1,0 +1,33 @@
+# 0060. Identidade visual: ícone do app (desenho óptico por tamanho e 4 estados de bandeja) e cartões da cortina (4 fontes de capa, sem baixar imagens; cartão do aparelho no perfil)
+
+- Status: proposta (o autor revisa)
+- Data: — (proposta escrita no PR A6, 2026-12-05)
+- Marco: 0.2 (E12, E18, E23)
+- Relacionados: 0033 (Sunrise DS), 0034 (cortina), 0035 (extensão do Playnite)
+
+## Contexto
+
+O ícone era um genérico; a cortina tinha "capa do jogo" sem regra; o protótipo não mostrava a edição completa do
+perfil.
+
+## Decisão (proposta)
+
+- **Decisão 1:** o ícone é a marca atual com **desenho óptico por tamanho** e **4 estados de bandeja**.
+- **Decisão 2:** a cortina de jogo usa **4 fontes de capa em cascata** e **nunca baixa imagens**; a cortina de conexão
+  usa o **cartão do aparelho** do perfil.
+- **Decisão 3:** o perfil ganha o campo `curtain` (migração aditiva) e o editor de perfil passa a ser uma página com
+  abas.
+
+## Alternativas consideradas
+
+- **Baixar capas ou arte da internet:** fora do escopo (rede, direitos e privacidade).
+- **Editar a capa de um jogo pelo app:** fora do escopo; a capa é do Playnite.
+- **Ícone animado:** fora do escopo.
+
+## Consequências
+
+- A extensão (E12) envia o caminho da capa; a cortina (E23) lê o cache de capas; o E18 entrega ícone, estados da
+  bandeja, marca unificada, editor e campo `curtain`.
+- O design system recebe os padrões "Cartões da cortina" e "Editor de perfil" (`patterns.md`) e a marca e o ícone
+  (`profiles/sunshinehelper.md`) **sem mudar a versão v2.3**.
+- **Revisão:** o autor decide depois de ver o protótipo (telas 11 a 16, 40, 41 e 42 do PDF de telas) e a pasta `icone/`.

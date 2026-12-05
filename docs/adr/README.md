@@ -66,7 +66,11 @@ Formato e modelo: `0000-template.md`. Um ADR por arquivo; quando um deles for tr
 | 0059 | Cartão de pedido: um por mensagem, no fim, quatro tipos com resposta fixa; palavras exatas para mesclar, publicar e apagar; "Aguardando o João" | aceita | 2026-12-04 |
 | 0060 | Identidade visual: ícone do app (desenho óptico por tamanho e 4 estados de bandeja) e cartões da cortina (4 fontes de capa, sem baixar imagens; cartão do aparelho no perfil) | proposta (o autor revisa) | — |
 
-Os ADRs 0024 a 0060 vêm do plano da adaptação; os arquivos são escritos no PR A6. Data "—": ainda sem data
-de decisão registrada.
+Os ADRs 0024 a 0060 vêm do plano da adaptação e foram escritos no PR A6. Data "—": ainda sem data de decisão
+registrada. Status "planejada": só o registro, com o contexto; a decisão é tomada no marco do item.
+
+**Cabeçalho padrão** de todo ADR: `# NNNN. Título`, `- Status: ...` e `- Data: ...` (o resto é opcional). A CI
+confere, com `python tools/gerar_indices.py --check`, que cada arquivo tem esse cabeçalho e uma linha nesta tabela (e
+vice-versa) e que a primeira palavra do status é a mesma nos dois lugares.
 
 Estado geral do projeto: `docs/ESTADO.md`.
