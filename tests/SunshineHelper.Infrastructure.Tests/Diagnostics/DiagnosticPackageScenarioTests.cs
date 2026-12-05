@@ -17,7 +17,7 @@ public sealed class DiagnosticPackageScenarioTests : IDisposable
     private static readonly DiagnosticWindow _window = new(_start, _start.AddHours(2));
 
     private static readonly string[] _secrets =
-        ["192.168.1.77", "00:11:22:33:44:55", "AABBCCDDEEFF00112233", "0123456789ABCDEF", "fakeuser", "DESKTOP-FAKE01", "someone@example.com"];
+        ["192.168.1.77", "00:11:22:33:44:55", "AABBCCDDEEFF00112233", "0123456789ABCDEF", "fakeuser", "DESKTOP-FAKE01", "someone@example.com", "76561198000000001"];
 
     private const string Sensitive =
         "2026-12-05 10:00:01.000 [INFO] channel: client 192.168.1.77 mac 00:11:22:33:44:55 rikey=AABBCCDDEEFF00112233 uniqueid=0123456789ABCDEF\n"
@@ -38,7 +38,11 @@ public sealed class DiagnosticPackageScenarioTests : IDisposable
         string sunshineLog = Write("sunshine.log", "[2026-12-05 10:00:03.000]: Info: CLIENT CONNECTED from 192.168.1.77\n");
         Write("sunshine.conf", "min_log_level = info\n");
         Write("apps.json", """{"apps":[{"name":"Desktop","cmd":"C:\\Users\\fakeuser\\prep.exe"}]}""");
-        Write("playnite.log", "05-12 10:00:04.000|INFO |App:started\n" + (inPlaynite ? errorLine : string.Empty));
+        Write(
+            "playnite.log",
+            "05-12 10:00:04.000|INFO |App:started\n"
+            + "05-12 10:00:04.500|INFO |SteamLibrary#SteamLibrary:Returning Steam user ID: 76561198000000001\n"
+            + (inPlaynite ? errorLine : string.Empty));
         Write("extensions.log", string.Empty);
 
         var collector = new DiagnosticPackageCollector(

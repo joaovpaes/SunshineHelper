@@ -76,6 +76,7 @@ O texto inteiro é limpo antes de ser gravado:
 - endereços IP e MAC;
 - chaves de pareamento do Sunshine (`rikey`, `uniqueid`, `rikeyid`), senhas e tokens;
 - e-mails;
+- o número da sua conta Steam (aparece nos registros do Playnite);
 - o nome da conta do Windows e o nome do PC.
 
 O app **nunca** lê o `sunshine_state.json` nem credenciais.

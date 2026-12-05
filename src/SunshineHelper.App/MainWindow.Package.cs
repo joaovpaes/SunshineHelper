@@ -90,6 +90,7 @@ public partial class MainWindow
             ("Package.Hidden.Emails", hidden.Emails),
             ("Package.Hidden.Users", hidden.Users),
             ("Package.Hidden.Machines", hidden.Machines),
+            ("Package.Hidden.SteamIds", hidden.SteamIds),
         ];
         var lines = kinds.Where(kind => kind.Count > 0)
             .Select(kind => string.Create(CultureInfo.CurrentCulture, $"• {Text(kind.Key)}: {kind.Count}"));

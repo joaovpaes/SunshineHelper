@@ -59,6 +59,7 @@ Gerado por `python tools/gerar_indices.py`: não edite à mão. Matriz por jogo:
 | [Diagnóstico do jogo de administrador e do foco](diagnostico-admin-foco.md) | diagnóstico de 2026-11-30 | — | pendente |
 | [HDR devolvido depois de uma queda de energia](f2-hdr-apos-reinicio.md) | F-2 | v0.1.0-preview.21 | pendente |
 | [HDR e resolução trocados juntos ficam na resolução da transmissão](f3-hdr-e-resolucao.md) | F-3 | v0.1.0-preview.21 | pendente |
+| [Pacote de diagnóstico não mostra o número da conta Steam](f4-steam-id.md) | F-4 | v0.1.0-preview.22 | pendente |
 | [Foco firme do overlay](foco-overlay.md) | depois da preview.7 | depois da preview.7 | pendente |
 | [Tratador global de exceções: erro na tela e erro fatal no meio da transmissão](m25-tratador-global.md) | M25 | v0.1.0-preview.21 | pendente |
 | [Overlay igual depois das tomadas (PC2a-1)](pc2a-overlay-tomadas.md) | PC2a | v0.1.0-preview.22 | pendente |
