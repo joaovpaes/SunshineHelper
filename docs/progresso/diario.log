@@ -19,3 +19,5 @@
 2026-12-05 | C1 | A5 | em andamento | #184 | - | PR aberto; sessao mantida a pedido; aguarda decisao do --diagnose e pode mesclar | 772 | 0 | nao
 2026-12-05 | C1 | A5 | feito | #184 | - | mesclagem aprovada pelo autor; decisao A no --diagnose; cota a informar | 773 | 0 | nao
 2026-12-05 | C1 | A6 | em andamento | #185 | semana 6%, janela 8% (fim do A5) | PR aberto; 37 ADRs e checagem do indice; aguarda CI e pode mesclar | 1552 | 0 | nao
+2026-12-05 | C1 | A6 | feito | #185 | - | mesclado; 37 ADRs e checagem do indice; cota a informar | 1564 | 0 | nao
+2026-12-05 | C1 | A6 | feito | #185 | semana 7%, janela 18% | cota do fim do A6 | 1564 | 0 | nao

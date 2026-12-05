@@ -1,24 +1,25 @@
 # Estado do projeto
-Última atualização: 2026-12-05 · `main` após o PR #184 (A6 em revisão, PR #185)
+Última atualização: 2026-12-05 · `main` após o PR #185
 
 ## Agora
 - Marco: 0.1.0 · Estável (overlay controla a transmissão sem falhas)
 - Situação: congelado até o fim da adaptação (A1 a A10); app sem mudanças até o ciclo C1
 - Ciclo: C1 (a partir de sexta: data a confirmar, 17h) · Itens: ADRs 0024/0025/0029, Q0, T9
 - Resultado do teste no PC da semana: o autor testou e usa até a `preview.20` (informado em 2026-12-04); log em `%LOCALAPPDATA%\SunshineHelper\logs\app.log`
-- Fase do ciclo: adaptação · Cota informada: 6% da semana e 8% da janela (2026-12-05, fim do A5; registrada no diário)
+- Fase do ciclo: adaptação · Cota informada: 7% da semana e 18% da janela (2026-12-05, fim do A6; registrada no diário)
 - Ideias sem triagem: 2 (`docs/progresso/ideias.log`)
-- Em andamento: A6, ramo `docs/a6-adrs`, PR #185 (ADRs 0024 a 0060 e checagem do índice na CI); aguarda CI e "pode mesclar"
+- Em andamento: — (A6 mesclado, PR #185: ADRs 0024 a 0060 e checagem do índice na CI)
 - Próxima tarefa: A10, briefing `docs/plano/briefings/PR_A10.md`
 - Bloqueios: —
 - A resolver: no T9 (C1), **criar** o `--diagnose` (não existe; registrado no ADR 0038 e no ROADMAP) e atualizar o rótulo do `bug.yml`; conferir RTSS 7.3.7 e o .NET do Playnite na fonte oficial (README); PR #171 fica ignorado (o projeto será reestruturado)
 
 ## Aguardando o João (máx. 5 linhas: ID · o quê · tipo · bloqueia?)
+- A6 · revisar as propostas ADR 0029, 0030, 0050 e 0060 · DECISÃO · bloqueia: não (0029 e 0030 antes do Q1 do C1)
 - A9 · ideias `I-A8-1/2` fora do formato que o `fechar_pr.py` lê (`I1`, `I2`) · DECISÃO · bloqueia: não
 - A8 · apagar os ramos de teste dos PRs #176 e #177 · DECISÃO · bloqueia: não
 
 ## Últimos PRs
-- #185 — ADRs 0024 a 0060 escritos e índice conferido pela CI (A6; aberto)
+- #185 — ADRs 0024 a 0060 escritos e índice conferido pela CI (A6)
 - #184 — escopo novo no README e nos guias, matriz de dispositivos e modelos (A5)
 - #181 e #183 — atualização do `xunit.runner.visualstudio` e título dos PRs do Dependabot (F-1)
 - #182 — testes manuais em roteiros curtos, índice gerado e modelos das issues de teste (A4)
