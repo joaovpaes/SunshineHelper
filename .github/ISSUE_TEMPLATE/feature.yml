@@ -1,6 +1,6 @@
 name: Ideia / Feature request
 description: Sugestão de melhoria
-labels: ["enhancement"]
+labels: ["enhancement", "ideia"]
 body:
   - type: textarea
     id: idea
@@ -12,3 +12,14 @@ body:
     id: why
     attributes:
       label: Qual problema isso resolve?
+  - type: input
+    id: where
+    attributes:
+      label: "Onde vejo isso (tela ou momento)"
+  - type: dropdown
+    id: urgent
+    attributes:
+      label: "É urgente?"
+      options:
+        - "não"
+        - "sim"

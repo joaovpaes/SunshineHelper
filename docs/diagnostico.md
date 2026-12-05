@@ -5,6 +5,30 @@ entender o problema. Esse arquivo pode ser lido por uma pessoa, pelo Claude ou p
 que só analisa o código-fonte. Serve para diagnosticar **antes** de gastar muito tempo e muitos tokens
 tentando consertar às cegas.
 
+## Ferramenta de diagnóstico externo
+
+É o **Microsoft 365 Copilot** que você usa no chat: uma segunda opinião, como levar o carro a outro mecânico.
+
+### Quando usar
+- O Claude falhou **duas vezes** no mesmo problema, ou o `app.log` (o diário do app) não explica a causa.
+- Ou quando o Claude ou você pedir.
+
+### O que enviar
+| Arquivo | Como gerar |
+|---|---|
+| Pacote de diagnóstico (`sunshinehelper-diagnostic-*.txt`) | App, tela **Geral** › **Relatório de diagnóstico** › **Gerar relatório de diagnóstico** |
+| `relatorio-progresso.log` (se o Claude pedir ou for útil) | Peça ao Claude; ele fica na pasta principal do projeto |
+| `relatorio-sessao.md` | Ainda não existe: o app passa a gravá-lo no ciclo C2 |
+
+### Antes de enviar
+Abra o arquivo no Bloco de Notas e procure (Ctrl+F) o seu nome, o seu e-mail, o nome do PC e endereços de rede. Veja a
+seção "Privacidade" abaixo. Se achar algo, apague aquele trecho e salve.
+
+### Como trazer a resposta
+1. No Copilot, cole o pedido da seção "Modelo de pedido para a ferramenta externa" e anexe os arquivos.
+2. O Copilot termina com um bloco **texto para o Claude**. Copie só esse bloco e cole na conversa com o Claude.
+3. Deu certo se o Claude responder citando as causas e conferindo cada uma no código. Nunca precisa de print.
+
 ## Como gerar
 
 1. Abra o app, tela **Geral**, e role até **Relatório de diagnóstico**.
@@ -68,6 +92,7 @@ Tarefa:
 
 Regras: não invente comportamento do Sunshine ou do Moonlight; se não está no relatório nem no código,
 diga que não sabe. Responda em português, com frases curtas.
+Termine com um bloco chamado "texto para o Claude": resumo, causas, arquivos e o próximo teste, sem dados pessoais.
 ```
 
 Depois, cole a resposta na conversa com o Claude, que confere contra o código e abre o PR pequeno.

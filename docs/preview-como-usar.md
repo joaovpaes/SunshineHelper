@@ -1,8 +1,78 @@
 # SunshineHelper (versão de testes): como usar
 
-Esta é uma **versão de testes** (pré-lançamento); este guia vale para a `v0.1.0-preview.8`. Ela já faz o trabalho principal: quando uma transmissão do
+Esta é uma **versão de testes** (pré-lançamento); este guia vale para a `v0.1.0-preview.20`. Ela já faz o trabalho principal: quando uma transmissão do
 Sunshine começa, aplica o perfil do aparelho (resolução, HDR, limite de FPS pelo RTSS) e, quando a transmissão
 acaba, devolve tudo como estava. Mas ainda **não tem instalador** e **não é assinada**.
+
+## Preview, candidata e estável
+
+São três degraus, como um prato que vai do teste na cozinha até o cardápio:
+
+| Degrau | Nome no GitHub (exemplo) | O que é |
+|---|---|---|
+| **Preview** (prévia) | `v0.1.0-preview.21` | Versão de teste, publicada no fim de cada ciclo para você usar no dia a dia |
+| **Candidata** | `v0.1.0-rc.1` | A que pode virar a definitiva; daqui em diante só entram correções |
+| **Estável** | `v0.1.0` | A aprovada no teste completo; é a mesma candidata, sem mudanças. Ainda não existe nenhuma |
+
+## Baixar e instalar
+
+1. No GitHub, abra a página do projeto e clique em **Releases** (coluna da direita).
+2. Na versão desejada (as de teste têm o selo **Pre-release**), em **Assets**, clique no arquivo `.zip` para baixar.
+3. No PC, feche o SunshineHelper que estiver aberto (ícone na bandeja, clique direito, **Sair**).
+4. Descompacte o zip na sua pasta do app (por exemplo `C:\Programas\SunshineHelper`), substituindo os arquivos, e abra o
+   `SunshineHelper.exe`. Deu certo se o ícone volta à bandeja e os seus perfis continuam lá.
+
+## Marcar o teste (a issue)
+
+Uma **issue** é um cartão de anotações no GitHub; dá para marcar pelo celular.
+
+1. No GitHub, abra **Issues** e a issue **Teste da vX.Y.0-preview.N** da versão que você instalou.
+2. Toque nas caixas do que funcionou e escreva o aparelho usado (AP1 a AP6) e as observações.
+3. Algo falhou: **New issue** › **Problema / Bug**. Teve uma ideia: **New issue** › **Ideia / Feature request**.
+
+## Desligar um interruptor
+
+Um **interruptor** é uma chave liga e desliga para um recurso novo. Quando existir um, ele fica na tela **Geral**, no grupo
+**Recursos em teste**: desligue a chave e o app volta a se comportar como antes, sem reiniciar. Nesta versão não há
+nenhum interruptor; a lista fica em `docs/interruptores.md`, no GitHub.
+
+## Voltar à versão anterior
+
+1. Feche o SunshineHelper (bandeja, **Sair**).
+2. Em **Releases**, baixe o zip da versão anterior.
+3. Descompacte na mesma pasta, substituindo os arquivos, e abra o app. As configurações ficam em
+   `%LOCALAPPDATA%\SunshineHelper`, fora da pasta do app, e não são apagadas. Atenção: uma versão anterior à
+   `preview.15`, ao salvar, apaga os combos próprios dos perfis.
+4. Se a tela **Geral** disser que a permissão de administrador precisa de atualização, clique em **Atualizar**.
+
+## O que muda o PC, e com o quê
+
+- O **Playnite** é o único launcher (a "estante" que abre os jogos) com que o app trabalha.
+- O **RTSS** é o único limitador de FPS usado.
+- **Planejado, ainda não existe:** monitor virtual, instalação completa e novo visual.
+
+### O que o SunshineHelper faz — e o que não faz
+
+O SunshineHelper cuida **do PC e da sessão de transmissão**: resolução da tela, HDR, limite de FPS (pelo RTSS),
+monitores, controle virtual, um overlay pelo controle e a volta de tudo ao normal no fim.
+
+Ele **não** configura os seus jogos. Todo jogo de PC tem opções próprias, e cada PC, aparelho, configuração do
+Moonlight e do Sunshine tem capacidades diferentes. Espere **configurar e testar cada combinação** uma vez:
+
+- **No jogo:** resolução, qualidade gráfica, geração de quadros e upscalers, HDR do jogo, dispositivo e canais de áudio.
+- **No cliente (Moonlight):** resolução, taxa de quadros, taxa de transmissão, codec de vídeo, HDR, som surround (as
+  opções variam por cliente).
+- **No SunshineHelper:** o perfil do aparelho (resolução, HDR, limite de FPS, monitores).
+- **No próprio Sunshine:** só se a imagem ou o som não ficarem bons.
+
+Automatizar o ajuste por jogo está **fora do escopo, por decisão do projeto**. O SunshineHelper entrega os controles
+(um perfil por aparelho e um overlay para mudar do sofá) e um guia: [Guia de ajuste](https://github.com/joaovpaes/SunshineHelper/blob/main/docs/ajuste-por-jogo.md).
+
+**Um exemplo real (o setup do autor).** Um PC com monitor QHD 180 Hz com HDR (FPS travado em 171 no RTSS, jogos no
+máximo e com geração de quadros quando existe) transmitido para uma TV 4K 60 Hz pelo Moonlight no Xbox (4K 60 Hz,
+cerca de 80 Mbps, HDR10, áudio 5.1). Em cada jogo, o autor coloca 4K, deixa o perfil do SunshineHelper limitar a
+transmissão a 60 FPS para ter bom ritmo de quadros e desliga a geração de quadros, que fica ruim com FPS limitado. O
+seu conjunto vai pedir os próprios testes.
 
 ## O que vem no zip
 
@@ -116,8 +186,8 @@ confirme o aviso do Windows (uma vez só).
 
 ## Nome do jogo como está no Playnite (opcional)
 
-Por padrão os avisos mostram o nome do programa (`SuperOdysseyRecomp`, `wonder`). Se você usa o Playnite, uma extensão
-pequena faz o app mostrar o nome que o Playnite mostra ("Super Mario Odyssey"), no aviso de fechar o jogo e nas perguntas da
+Por padrão os avisos mostram o nome do programa (o nome do arquivo do jogo). Se você usa o Playnite, uma extensão
+pequena faz o app mostrar o nome que o Playnite mostra (o nome do jogo), no aviso de fechar o jogo e nas perguntas da
 tela Janelas do overlay.
 
 1. Na tela **Geral**, na seção **Extensão do Playnite**, confira a pasta de dados do Playnite. No Playnite instalado, o app
@@ -133,7 +203,7 @@ não usa a rede e só roda dentro do Playnite. O app só escreve na pasta `Exten
 uma pasta de mesmo nome que não seja a dele. O nome só aparece; ele nunca decide o que é fechado ou pausado. Sem a extensão,
 tudo funciona como antes. Jogos de administrador só casam pelo número do processo.
 
-**Música do Playnite (novo nesta versão, extensão 0.2.0):** no modo tela cheia, a extensão silencia a música
+**Música do Playnite (extensão 0.2.0):** no modo tela cheia, a extensão silencia a música
 de fundo do Playnite enquanto o jogo roda e a liga de novo quando o jogo fecha. Sem isso, trocar o HDR com o jogo aberto
 fazia a música voltar por baixo do jogo. Ela só liga de novo a música que ela mesma silenciou: se você já deixava a música
 silenciada, continua assim. Se o Playnite fechar com o jogo aberto, a música volta na próxima vez que ele abrir. Na tela
@@ -148,14 +218,14 @@ limite de FPS ao que eram antes da transmissão **sem encerrar a transmissão** 
 combos só voltam na próxima transmissão). **Perfis** troca de perfil na hora (**A** aplica, sem pergunta) e **Ajustes**
 muda a resolução, o HDR e o limite de FPS (esquerda e direita mudam o valor, **A** aplica tudo junto, **Y** volta aos
 valores do perfil, **X** salva no perfil, **B** sai sem aplicar). Em qualquer linha, **Original** é como estava antes da transmissão.
-**Salvar no perfil (novo nesta versão):** depois de aplicar com **A**, o **X** grava no perfil em uso só o que você mudou à
+**Salvar no perfil:** depois de aplicar com **A**, o **X** grava no perfil em uso só o que você mudou à
 mão, para valer nas próximas transmissões. Ele pergunta antes, mostrando cada mudança (A confirma, B cancela). O resto do
 perfil não muda, inclusive o que segue o aparelho. "Original" vira "Deixar como está", e "Sem limite" de FPS fica de fora,
 porque o perfil não guarda esse valor. O X fica apagado (e diz por quê) quando há mudança ainda não aplicada, quando não
 há perfil em uso ou quando nada difere do perfil. Se a tela Perfis do app estiver aberta, ela mostra o perfil novo. O fim da
 transmissão sempre volta ao estado de antes de conectar, qualquer que seja o perfil ou o ajuste em uso. **Atalhos** envia um atalho de teclado ao jogo (**A**): o overlay fecha, o foco volta ao jogo e as teclas são enviadas
 (de fábrica: Alt + F4, Alt + Tab, Win + D e Esc; você cria, edita, apaga e restaura na tela **Atalhos** do app). Um jogo
-aberto como administrador ignora essas teclas. **Janelas (novo nesta versão)** lista as janelas abertas como o Alt+Tab, a da
+aberto como administrador ignora essas teclas. **Janelas** lista as janelas abertas como o Alt+Tab, a da
 frente primeiro, com etiquetas (administrador, minimizada, launcher, protegido, aberto antes). **A** traz a janela à frente
 (o overlay fecha e o foco vai para ela), **X** pede para ela fechar, como clicar no X (todas, menos Windows, Sunshine, este app
 e o launcher), e **Y** finaliza o programa (só o que o combo de fechar o jogo finalizaria: aberto durante a transmissão, fora
@@ -167,30 +237,30 @@ demorar alguns segundos para voltar.
 - **Foco:** o app tenta pôr o overlay na frente e devolver o foco ao jogo quando você fecha. Se o Windows recusar,
   ele tenta de novo de outras duas formas (um pedido simples, depois com uma tecla sem uso, depois juntando a entrada da
   janela que está na frente), e o log diz qual funcionou (`took the focus (...)`). Se nenhuma funcionar, o overlay
-  funciona assim mesmo, mas o jogo também pode receber os botões. *Novo nesta versão:* com um **jogo de
+  funciona assim mesmo, mas o jogo também pode receber os botões. Com um **jogo de
   administrador** na frente, o Windows não deixa o app pegar a frente; com a permissão da tela Geral ("Permitir fechar
   jogos de administrador", clicando em **Atualizar** se ela já estava dada), a tarefa de administrador pede a frente
   para o overlay (com a pausa ligada, logo depois de pausar). Depois de trocar HDR ou resolução pelo overlay, se outro
   programa (como o Playnite) pegar a frente, o overlay pede a frente de novo, para que fechá-lo ainda devolva o jogo.
   **Mesmo com o foco, alguns jogos continuam lendo o
-  controle em segundo plano** (o Super Mario Odyssey Recomp é um): para esses, use a pausa abaixo.
-- **Pausar o jogo (novo nesta versão):** alguns jogos continuam lendo o controle mesmo com o overlay na frente. Na tela **Controle**, marque
+  controle em segundo plano** (já aconteceu com um jogo de administrador): para esses, use a pausa abaixo.
+- **Pausar o jogo:** alguns jogos continuam lendo o controle mesmo com o overlay na frente. Na tela **Controle**, marque
   "Pausar o jogo enquanto o overlay está aberto" (vem desmarcada): o jogo congela (imagem e som) até o overlay fechar. Jogos
   online podem cair e alguns jogos com anticheat não deixam; jogos abertos como administrador pausam com a permissão da tela Geral ("Permitir fechar jogos de administrador"; se ela já estava dada, clique em **Atualizar**). O jogo
   sempre volta ao fechar o overlay, ao sair do app, ao abrir o app depois de uma queda ou depois de 10 minutos.
-- **Combo que incomoda menos (novo nesta versão):** os botões do combo também chegam ao jogo e ao launcher no instante em que você aperta (no
+- **Combo que incomoda menos:** os botões do combo também chegam ao jogo e ao launcher no instante em que você aperta (no
   Playnite, R3 abre os filtros). Os gatilhos **LT** e **RT** valem no combo e quase nunca fazem algo em menus: experimente
   gravar **LT + RT + Select** na tela **Controle**. O combo de fábrica continua **L3 + R3**; ele será trocado depois que
   você contar qual candidato não faz nada no seu launcher.
 - **Mudar ou desligar:** na tela **Controle** você grava outro combo, muda o tempo, desliga o overlay, desliga a troca
   de foco ou marca a pausa do jogo. O combo do overlay não pode ser igual ao de fechar o jogo.
-- **Gravar pelo próprio overlay (novo nesta versão):** o overlay tem a entrada **Controle**. Nela você vê os dois combos
+- **Gravar pelo próprio overlay:** o overlay tem a entrada **Controle**. Nela você vê os dois combos
   (de onde vêm: global ou deste perfil), muda o tempo com esquerda/direita e grava com o mesmo controle que navega: **Gravar
   para todos** ou **Gravar para este perfil**. Enquanto grava, o overlay não navega e os combos ficam parados. Solte tudo,
   aperte e segure os botões novos e solte: **A** salva, **X** grava de novo, **B** cancela (10 s sem apertar cancela sozinho).
   Um combo novo **do overlay** só vale depois de você segurá-lo uma vez (15 s); sem isso, fica o de antes, para você não
   ficar trancado fora. O combo do overlay não pode ser desligado de dentro do overlay (só na tela do app).
-- **Combo por perfil (novo nesta versão):** na tela **Perfis**, cada perfil tem a parte **Combos do controle neste perfil**:
+- **Combo por perfil:** na tela **Perfis**, cada perfil tem a parte **Combos do controle neste perfil**:
   usa o global, ou um combo só dele (gravado com um controle ligado ao PC, ou pelo overlay durante a transmissão). Serve
   para o controle do celular, que já usa **Select + Y** para parear: no perfil do celular, grave outro combo para fechar o
   jogo (por exemplo LB + RB + Y). Trocar de perfil pela tela Ajustes do overlay troca os combos em até 1 s. A tela
@@ -209,10 +279,10 @@ demorar alguns segundos para voltar.
   ligar o HDR com uma mensagem clara, avisa no Painel e no `app.log` e a transmissão continua **sem HDR**. Nesse
   caso, deixe o HDR do perfil como "Deixar como está".
 - **Taxa de atualização:** o app não a muda (só resolução, HDR e limite de FPS).
-- Mais de um monitor: o app age só sobre o monitor principal.
+- Mais de um monitor: planejado para o marco 0.2; até lá, o app age só sobre o monitor principal.
 - **Overlay:** só lê controle estilo Xbox 360 (`gamepad` = `x360`); os atalhos de teclado não chegam a um jogo aberto como
   administrador; em tela cheia exclusiva o Windows pode esconder o overlay; a pausa do jogo pode derrubar jogos online e
-  alguns anticheats não deixam. Nada da pausa nem dos gatilhos LT e RT foi testado num PC ainda.
+  alguns anticheats não deixam. O que já foi testado num PC está em `docs/testes/INDICE.md`, no GitHub.
 
 ## Como saber se funcionou
 

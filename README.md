@@ -2,17 +2,59 @@
 
 [![CI](https://github.com/joaovpaes/SunshineHelper/actions/workflows/ci.yml/badge.svg)](https://github.com/joaovpaes/SunshineHelper/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-![Platform: Windows](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-0078D6)
+![Platform: Windows](https://img.shields.io/badge/platform-Windows%2011-0078D6)
 
 **Per-client display profiles for [Sunshine](https://github.com/LizardByte/Sunshine) game streaming.** Start a stream from your TV, phone, tablet, Steam Deck or another PC, and the host PC switches to the resolution, HDR setting and FPS cap that device needs — then puts everything back the way you had it when the session ends.
 
 A companion to Sunshine and [Moonlight](https://moonlight-stream.org), not a replacement for either. Nothing in them is patched, bundled or reconfigured behind your back.
 
-> **Status:** in development. Test versions (pre-releases) are on the [Releases page](https://github.com/joaovpaes/SunshineHelper/releases); the current one is `v0.1.0-preview.8`. They have **no installer and no code signing yet** (Windows shows a SmartScreen warning). The step-by-step setup is in [docs/preview-como-usar.md](docs/preview-como-usar.md) (Portuguese; it also ships inside the zip as `LEIA-ME.md`).
+> **Status:** in development. Test versions (pre-releases) are on the [Releases page](https://github.com/joaovpaes/SunshineHelper/releases); the current one is `v0.1.0-preview.20`. They have **no installer and no code signing yet** (Windows shows a SmartScreen warning). The step-by-step setup is in [docs/preview-como-usar.md](docs/preview-como-usar.md) (Portuguese; it also ships inside the zip as `LEIA-ME.md`).
 
 🇧🇷 **[Leia em português](#português)**
 
 ---
+
+## What SunshineHelper does — and what it doesn't
+
+SunshineHelper looks after **the PC and the streaming session**: display resolution, HDR, frame-rate cap (through
+RTSS), monitors, the virtual controller, an on-screen overlay for the gamepad, and putting everything back afterwards.
+
+It does **not** configure your games. Every PC game has its own settings, and every PC, client device, Moonlight setup
+and Sunshine setup has different capabilities. Expect to **configure and test each combination** once:
+
+- **The game:** resolution, graphics quality, frame generation / upscalers, in-game HDR, audio device and channels.
+- **The client (Moonlight):** resolution, frame rate, bitrate, video codec, HDR, surround sound (options vary by client).
+- **SunshineHelper:** the profile for that device (resolution, HDR, FPS cap, monitors).
+- **Sunshine itself:** only if image or sound are not good enough.
+
+Automating per-game tuning is **out of scope by design**. SunshineHelper gives you the controls (a profile per device
+and an overlay to change it from the couch) and a guide: [Tuning guide](docs/ajuste-por-jogo.md).
+
+**A real example (the author's setup).** A PC with a QHD 180 Hz HDR monitor (FPS capped at 171 in RTSS, games at max
+settings with frame generation when available) streamed to a 4K 60 Hz TV through Moonlight on Xbox (4K 60 Hz, about
+80 Mbps, HDR10, 5.1 audio). For every game the author sets 4K, lets the SunshineHelper profile cap the stream at
+60 FPS for good frame pacing, and turns frame generation off, because it looks bad when FPS is capped. Your setup will
+need its own testing.
+
+## Tested devices
+
+The author tests on six devices (details and method in [docs/matriz-dispositivos.md](docs/matriz-dispositivos.md)):
+
+| Device | Moonlight client | Connection | Author's result |
+|---|---|---|---|
+| Xbox Series X | Moonlight Xbox (community build) | Wired | Perfect (main device) |
+| Samsung Galaxy S25 Ultra (also DeX) | Moonlight Android | Wi-Fi | Perfect |
+| Ryzen 5 laptop (two screens) | Moonlight PC | Wi-Fi | Perfect |
+| Redmi tablet | Moonlight Android | Wi-Fi | Perfect |
+| Google TV (TCL 75P755), client on the TV | Moonlight Android | Wi-Fi | Input latency and unstable image; cause not confirmed (device or client) |
+| Fire TV Stick 4K | Moonlight Android | Wi-Fi | Input latency and unstable image; cause not confirmed (device or client) |
+
+Controllers used: Xbox Series, Xbox Elite Series 2 and GameSir X5 Lite (phone).
+
+Games and launchers: tested with games that need no launcher (normal user and administrator), the Microsoft Store (Xbox app) and Steam. GOG Galaxy, EA app, Ubisoft Connect, Epic and Battle.net are predicted from public information, not tested. Online multiplayer with anti-cheat is not tested yet.
+
+These are one person's observations, not guarantees. The Xbox client is a community build, not an official Moonlight
+app: SunshineHelper is tested with it but does not promise support for problems that only happen in that client.
 
 ## The problem
 
@@ -24,7 +66,7 @@ Changing the resolution, toggling HDR and setting an FPS cap by hand before ever
 
 - **Notices when a stream starts**, through a single Sunshine Prep Command that calls a small helper. No polling, no guessing.
 - **Identifies which device connected**, by the client name Sunshine reports.
-- **Applies that device's profile:** screen resolution, HDR on or off, and an FPS cap through [RTSS](https://www.guru3d.com/download/rtss-rivatuner-statistics-server-download/). Each setting can follow what the client asked for, be pinned to a fixed value, or be left alone.
+- **Applies that device's profile:** screen resolution, HDR on or off, and an FPS cap through [RTSS](https://www.guru3d.com/download/rtss-rivatuner-statistics-server-download/), the only frame limiter used. Each setting can follow what the client asked for, be pinned to a fixed value, or be left alone.
 - **Puts everything back when the session ends** — and also after a crash, or after the PC reboots mid-session. The previous state is written to disk before anything is changed, so there is always a way back.
 - **Gamepad overlay** *(in the test versions since `v0.1.0-preview.7`)*: hold L3 + R3 during a stream to open a panel on the right of the screen, driven only by the controller. It has **Restore now** (puts resolution, HDR and FPS cap back without ending the stream), **Profiles** and **Adjustments** (switch profile or change resolution, HDR and FPS cap on the fly, with the way back to before the stream always kept; *in `preview.19`:* **X** saves what you changed by hand into the profile in use, after a question) and **Shortcuts** (sends keyboard shortcuts such as Alt + Tab to the game; you create and edit them on the app's Shortcuts screen). The **Controller** screen records your own combo (the LT and RT triggers can be part of it), changes the hold time and turns the overlay or the focus switch on and off. **Combos per profile and recording from the overlay** *(in `preview.15`)*: a profile can have its own combo to open the overlay or to close the game (useful when the device's own controller already uses the same buttons, like Select + Y on a phone), set on the **Profiles** screen; and the overlay's new **Controller** entry records both combos with the same controller that moves through the overlay (a new overlay combo is only kept after you hold it once). The overlay tries to take the focus firmly, and you can tick **Pause the game while the overlay is open** (off by default; in `preview.8`) to freeze the game's picture and sound until it closes, for games that keep reading the controller in the background; games that run as administrator pause too, through the same permission as closing them. **Windows** *(in `preview.16`)* lists the open windows like Alt+Tab: **A** brings one to the front, **X** asks it to close (any window but Windows, Sunshine, this app and the launcher; asks first) and **Y** ends its program (only what the close-game combo would end; asks first).
 - **Close the game with the controller** *(in the test versions since `v0.1.0-preview.6`; off by default)*: hold Select + Y for 5 s during a stream and the app asks the game in front to close (like clicking its X); hold again within 15 s to end it. It never closes Windows, Sunshine, this app, your launcher or anything that was open before the stream. Games that run as administrator also work after a one-time permission (Windows asks to confirm) on the **General** screen.
@@ -53,7 +95,8 @@ The app does not set these up for you:
 
 - **Sunshine's own monitor problems are not covered.** The app does not turn on, wake up or switch a monitor: it only changes resolution, HDR and FPS cap on the **primary** monitor and restores them. If Sunshine needs the monitor to stay on or active during a stream, that is up to Sunshine and Windows.
 - **A monitor without HDR cannot use the HDR option.** The app refuses to turn HDR on, says so in the Dashboard and in `app.log`, and the stream goes on without HDR. Leave the profile's HDR as "leave as is" for that monitor.
-- Refresh rate is never changed, and only the primary monitor is handled.
+- Refresh rate is never changed. Support for multiple monitors is planned for the 0.2 milestone; until then only the primary monitor is handled.
+- Per-game and per-device tuning is up to you: see "What SunshineHelper does — and what it doesn't" and the [tuning guide](docs/ajuste-por-jogo.md).
 - The overlay and the combos only work with an Xbox 360-style controller (`gamepad` = `x360` in Sunshine); the PlayStation-style virtual controller is not read yet.
 - **While the overlay is open the game below may keep receiving the controller** (some games read it in the background, even when the overlay is in front). Pausing the game stops that, but online games can drop the connection and some anti-cheat does not allow it. Windows sometimes refuses to give the overlay the focus (2 of 6 openings in the first PC test, before the firmer focus). Over a game that runs as administrator it always refuses; since `preview.19`, with the permission on the General screen, the administrator task brings the overlay to the front.
 - The combo's buttons also reach the game and the launcher at the moment you press them (in Playnite, R3 opens the filters); the LT and RT triggers rarely do anything in menus.
@@ -77,22 +120,36 @@ The design decisions behind this live in [`docs/adr/`](docs/adr/).
 
 ## Requirements
 
-- Windows 10 22H2 or Windows 11, x64.
-- [Sunshine](https://github.com/LizardByte/Sunshine) on the host PC and [Moonlight](https://moonlight-stream.org) on the device you stream from. Neither is distributed with this project.
-- [RTSS](https://www.guru3d.com/download/rtss-rivatuner-statistics-server-download/) 7.3.7 or newer, for the FPS cap.
-- An AMD, NVIDIA or Intel GPU.
+Hardware requirements are Sunshine's. SunshineHelper is developed and tested only on the latest Windows 11 release;
+older Windows versions are not supported. Checked against the official documentation on 2026-12-05.
 
-The installer (planned) will check for Sunshine before it installs anything. If it is not there, the installation stops and points you to Sunshine's own download page, and a dedicated tutorial covers how to configure Sunshine to work with SunshineHelper.
+| Item | Requirement | Required by |
+|---|---|---|
+| Operating system | Windows 11 x64, latest version and build (developed and tested on Windows 11 26H2, build 26300.9974). Windows 10, older Windows 11 builds and Arm64 are not supported | SunshineHelper (supported platform) |
+| GPU | AMD with VCE 1.0 or newer; Intel Skylake or newer with Quick Sync; NVIDIA with NVENC (see Sunshine's 4K and HDR suggestions) | Sunshine |
+| CPU and memory | Ryzen 3 or Core i3; 4 GB RAM | Sunshine |
+| Network | 5 GHz (802.11ac) on host and client; wired recommended for 4K | Sunshine |
+| Client device | A Moonlight client (official: PC, Android, iOS and Apple TV, ChromeOS, Embedded; also tested: Moonlight Xbox, community build) | Moonlight |
+| Game library | Playnite (needs .NET Framework 4.6.2 or newer, already part of Windows 11) | Playnite |
+| Virtual controller | ViGEmBus 1.22 | Sunshine (Xbox 360 pad) |
+| FPS cap (recommended) | RTSS 7.3.7 or newer | FPS cap feature |
+| SunshineHelper itself | Nothing extra: the .NET runtime ships inside the installer; one administrator prompt during setup | — |
+
+Multiple monitors are supported with no extra requirement. Optional features that need an extra driver (such as the
+virtual monitor) say so where you turn them on.
 
 ## Already working (test versions)
 
-Profiles per device, resolution, HDR and FPS cap with restore, a Devices screen (devices that have connected), a Log screen, start with Windows, interface in English and Portuguese, and closing the launcher at the end of a session ([Playnite](https://playnite.link) first, because it is what the author uses; other launchers are a goal for later).
+Profiles per device, resolution, HDR and FPS cap with restore, a Devices screen (devices that have connected), a Log screen, start with Windows, interface in English and Portuguese, and closing the launcher at the end of a session ([Playnite](https://playnite.link) is the only supported launcher).
 
 The controller combo to close the game, including games that run as administrator, is in the test versions since `v0.1.0-preview.6`. The overlay (Restore now, Profiles, Adjustments and Shortcuts, plus the Controller and Shortcuts screens and switching profile mid-session) is in `v0.1.0-preview.7`, and the optional pause of the game and the LT and RT triggers in combos are in `v0.1.0-preview.8`. The game's name as Playnite shows it (an optional Playnite extension, installed from the General screen) is in `v0.1.0-preview.18`. Combos per profile and recording the combos from the overlay are in `v0.1.0-preview.15`; the Windows screen is in `v0.1.0-preview.16`; saving adjustments to the profile and the overlay taking the front over administrator games are in `v0.1.0-preview.19`.
 
 ## Planned
 
 - Installer (`SunshineHelper-vX.Y.Z-setup.exe`) and code signing, with `SHA256SUMS.txt`.
+- Complete setup: the installation checks and prepares the dependencies and their settings (it stops and points to Sunshine's download page if Sunshine is missing).
+- Optional virtual monitor.
+- New look for the app and the overlay.
 - Gamepad overlay: reading PlayStation-style virtual controllers. Restore now, Profiles, Adjustments, Windows, Shortcuts and Controller already exist in the test versions.
 - Update notice and, later, automatic update.
 
@@ -114,7 +171,50 @@ Issues and pull requests are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 É um complemento ao Sunshine e ao [Moonlight](https://moonlight-stream.org), não um substituto para nenhum dos dois. Nada neles é alterado, embutido ou reconfigurado sem você saber.
 
-> **Situação:** em desenvolvimento. Há versões de testes (pré-lançamentos) na [página de Releases](https://github.com/joaovpaes/SunshineHelper/releases); a atual é a `v0.1.0-preview.8`. Elas **ainda não têm instalador nem assinatura de código** (o Windows mostra o aviso do SmartScreen). O passo a passo está em [docs/preview-como-usar.md](docs/preview-como-usar.md), que também vai dentro do zip como `LEIA-ME.md`.
+> **Situação:** em desenvolvimento. Há versões de testes (pré-lançamentos) na [página de Releases](https://github.com/joaovpaes/SunshineHelper/releases); a atual é a `v0.1.0-preview.20`. Elas **ainda não têm instalador nem assinatura de código** (o Windows mostra o aviso do SmartScreen). O passo a passo está em [docs/preview-como-usar.md](docs/preview-como-usar.md), que também vai dentro do zip como `LEIA-ME.md`.
+
+### O que o SunshineHelper faz — e o que não faz
+
+O SunshineHelper cuida **do PC e da sessão de transmissão**: resolução da tela, HDR, limite de FPS (pelo RTSS),
+monitores, controle virtual, um overlay pelo controle e a volta de tudo ao normal no fim.
+
+Ele **não** configura os seus jogos. Todo jogo de PC tem opções próprias, e cada PC, aparelho, configuração do
+Moonlight e do Sunshine tem capacidades diferentes. Espere **configurar e testar cada combinação** uma vez:
+
+- **No jogo:** resolução, qualidade gráfica, geração de quadros e upscalers, HDR do jogo, dispositivo e canais de áudio.
+- **No cliente (Moonlight):** resolução, taxa de quadros, taxa de transmissão, codec de vídeo, HDR, som surround (as
+  opções variam por cliente).
+- **No SunshineHelper:** o perfil do aparelho (resolução, HDR, limite de FPS, monitores).
+- **No próprio Sunshine:** só se a imagem ou o som não ficarem bons.
+
+Automatizar o ajuste por jogo está **fora do escopo, por decisão do projeto**. O SunshineHelper entrega os controles
+(um perfil por aparelho e um overlay para mudar do sofá) e um guia: [Guia de ajuste](docs/ajuste-por-jogo.md).
+
+**Um exemplo real (o setup do autor).** Um PC com monitor QHD 180 Hz com HDR (FPS travado em 171 no RTSS, jogos no
+máximo e com geração de quadros quando existe) transmitido para uma TV 4K 60 Hz pelo Moonlight no Xbox (4K 60 Hz,
+cerca de 80 Mbps, HDR10, áudio 5.1). Em cada jogo, o autor coloca 4K, deixa o perfil do SunshineHelper limitar a
+transmissão a 60 FPS para ter bom ritmo de quadros e desliga a geração de quadros, que fica ruim com FPS limitado. O
+seu conjunto vai pedir os próprios testes.
+
+### Aparelhos testados
+
+O autor testa em seis aparelhos (detalhes e método em [docs/matriz-dispositivos.md](docs/matriz-dispositivos.md)):
+
+| Aparelho | Cliente Moonlight | Conexão | Resultado do autor |
+|---|---|---|---|
+| Xbox Series X | Moonlight Xbox (versão da comunidade) | Cabo | Perfeito (aparelho principal) |
+| Samsung Galaxy S25 Ultra (também em DeX) | Moonlight Android | Wi-Fi | Perfeito |
+| Notebook Ryzen 5 (duas telas) | Moonlight PC | Wi-Fi | Perfeito |
+| Tablet Redmi | Moonlight Android | Wi-Fi | Perfeito |
+| Google TV (TCL 75P755), cliente na TV | Moonlight Android | Wi-Fi | Latência nos comandos e imagem oscilando; causa não confirmada (aparelho ou cliente) |
+| Fire TV Stick 4K | Moonlight Android | Wi-Fi | Latência nos comandos e imagem oscilando; causa não confirmada (aparelho ou cliente) |
+
+Controles usados: Xbox Series, Xbox Elite Series 2 e GameSir X5 Lite (celular).
+
+Jogos e launchers: testado com jogos sem launcher (usuário normal e administrador), a loja da Microsoft (app Xbox) e a Steam. GOG Galaxy, EA app, Ubisoft Connect, Epic e Battle.net são previstos a partir de informação pública, não testados. Multiplayer online com anticheat ainda não foi testado.
+
+São observações de uma pessoa, não garantias. O cliente do Xbox é uma versão da comunidade, não o app oficial do
+Moonlight: o SunshineHelper é testado com ele, mas não promete suporte a problemas que só acontecem nesse cliente.
 
 ### O problema
 
@@ -126,7 +226,7 @@ Mudar a resolução, ligar e desligar o HDR e ajustar o limite de FPS na mão an
 
 - **Percebe quando a transmissão começa**, por um único Prep Command do Sunshine que chama um auxiliar pequeno. Sem ficar vigiando, sem adivinhação.
 - **Identifica qual aparelho conectou**, pelo nome do cliente que o Sunshine informa.
-- **Aplica o perfil daquele aparelho:** resolução, HDR ligado ou desligado e limite de FPS pelo [RTSS](https://www.guru3d.com/download/rtss-rivatuner-statistics-server-download/). Cada item pode seguir o que o cliente pediu, ficar num valor fixo, ou não ser mexido.
+- **Aplica o perfil daquele aparelho:** resolução, HDR ligado ou desligado e limite de FPS pelo [RTSS](https://www.guru3d.com/download/rtss-rivatuner-statistics-server-download/), o único limitador usado. Cada item pode seguir o que o cliente pediu, ficar num valor fixo, ou não ser mexido.
 - **Devolve tudo ao fim da sessão** — e também depois de uma queda do app ou de um reinício do PC no meio. O estado anterior vai para o disco antes de qualquer mudança, então sempre existe caminho de volta.
 - **Overlay pelo controle** *(nas versões de testes desde a `v0.1.0-preview.7`)*: segure L3 + R3 durante a transmissão para abrir uma faixa na direita da tela, controlada só pelo controle. Ela tem **Restaurar agora** (devolve resolução, HDR e limite de FPS sem encerrar a transmissão), **Perfis** e **Ajustes** (trocar de perfil ou mudar resolução, HDR e limite de FPS na hora, sempre com a volta para antes da transmissão garantida; *na `preview.19`:* o **X** salva no perfil em uso o que você mudou à mão, depois de uma pergunta) e **Atalhos** (envia atalhos de teclado, como Alt + Tab, para o jogo; você cria e edita na tela Atalhos do app). A tela **Controle** grava o seu combo (os gatilhos LT e RT podem fazer parte dele), muda o tempo de segurar e liga ou desliga o overlay e a troca de foco. **Combos por perfil e gravação pelo overlay** *(na `preview.15`)*: um perfil pode ter o seu combo para abrir o overlay ou para fechar o jogo (útil quando o controle do próprio aparelho já usa os mesmos botões, como Select + Y no celular), definido na tela **Perfis**; e a nova entrada **Controle** do overlay grava os dois combos com o mesmo controle que navega pelo overlay (um combo novo do overlay só é mantido depois de você segurá-lo uma vez). O overlay tenta pegar o foco com firmeza, e você pode marcar **Pausar o jogo enquanto o overlay está aberto** (desligado de fábrica; na `preview.8`) para congelar a imagem e o som do jogo até ele fechar, útil para jogos que continuam lendo o controle em segundo plano; jogos que rodam como administrador também pausam, pela mesma permissão de fechá-los. **Janelas** *(na `preview.16`)* lista as janelas abertas como o Alt+Tab: **A** traz uma à frente, **X** pede para fechar (qualquer janela, menos Windows, Sunshine, este app e o launcher; pergunta antes) e **Y** finaliza o programa (só o que o combo de fechar o jogo finalizaria; pergunta antes).
 - **Fechar o jogo pelo controle** *(nas versões de testes desde a `v0.1.0-preview.6`; desligado de fábrica)*: segure Select + Y por 5 s durante a transmissão e o app pede ao jogo que está na frente para fechar (como clicar no X); segure de novo em até 15 s para encerrá-lo. Nunca fecha o Windows, o Sunshine, este app, o launcher nem o que já estava aberto antes da transmissão. Jogos que rodam como administrador também fecham, depois de uma permissão única (o Windows pede confirmação) na tela **Geral**.
@@ -155,7 +255,8 @@ O app não faz estas configurações por você:
 
 - **Problemas do próprio Sunshine com o monitor não são cobertos.** O app não liga, não acorda nem troca o monitor: ele só muda resolução, HDR e limite de FPS do monitor **principal** e devolve tudo. Se o Sunshine precisa que o monitor fique ligado ou ativo durante a transmissão, isso é do Sunshine e do Windows.
 - **Monitor sem HDR não usa a opção de HDR.** O app se recusa a ligar o HDR, avisa no Painel e no `app.log`, e a transmissão segue sem HDR. Deixe o HDR do perfil em "Deixar como está" nesse monitor.
-- A taxa de atualização nunca é mudada, e só o monitor principal é tratado.
+- A taxa de atualização nunca é mudada. Vários monitores estão planejados para o marco 0.2; até lá, só o principal é tratado.
+- O ajuste por jogo e por aparelho é com você: veja "O que o SunshineHelper faz — e o que não faz" e o [guia de ajuste](docs/ajuste-por-jogo.md).
 - O overlay e os combos só funcionam com controle no estilo Xbox 360 (`gamepad` = `x360` no Sunshine); o virtual estilo PlayStation ainda não é lido.
 - **Com o overlay aberto, o jogo de baixo pode continuar recebendo o controle** (alguns jogos o leem em segundo plano, mesmo com o overlay na frente). Pausar o jogo resolve, mas jogos online podem cair e alguns jogos com anticheat não deixam. O Windows às vezes recusa dar o foco ao overlay (2 de 6 aberturas no primeiro teste no PC, antes do foco mais firme). Sobre um jogo que roda como administrador ele sempre recusa; desde a `preview.19`, com a permissão da tela Geral, a tarefa de administrador traz o overlay para a frente.
 - Os botões do combo também chegam ao jogo e ao launcher no instante em que você aperta (no Playnite, R3 abre os filtros); os gatilhos LT e RT quase nunca fazem algo em menus.
@@ -177,24 +278,38 @@ Qualquer cliente em que o [Moonlight](https://moonlight-stream.org) rode: Androi
 
 As decisões de projeto estão em [`docs/adr/`](docs/adr/).
 
-### Requisitos
+### Pré-requisitos
 
-- Windows 10 22H2 ou Windows 11, x64.
-- [Sunshine](https://github.com/LizardByte/Sunshine) no PC de origem e [Moonlight](https://moonlight-stream.org) no aparelho de onde você transmite. Nenhum dos dois é distribuído por este projeto.
-- [RTSS](https://www.guru3d.com/download/rtss-rivatuner-statistics-server-download/) 7.3.7 ou superior, para o limite de FPS.
-- Placa de vídeo AMD, NVIDIA ou Intel.
+Os requisitos de hardware são os do Sunshine. O SunshineHelper é desenvolvido e testado só na versão mais recente do
+Windows 11; versões anteriores do Windows não são suportadas. Conferido na documentação oficial em 05/12/2026.
 
-O instalador (planejado) vai verificar se o Sunshine está presente antes de instalar qualquer coisa. Se não achar, a instalação é interrompida e aponta para a página oficial do Sunshine, e há um tutorial próprio de como configurar o Sunshine para funcionar com o SunshineHelper.
+| Item | Requisito | Quem exige |
+|---|---|---|
+| Sistema | Windows 11 x64, versão e build mais recentes (desenvolvido e testado no Windows 11 26H2, build 26300.9974). Windows 10, builds antigas do Windows 11 e Arm64 não são suportados | SunshineHelper (plataforma suportada) |
+| Placa de vídeo | AMD com VCE 1.0 ou mais nova; Intel Skylake ou mais nova com Quick Sync; NVIDIA com NVENC (veja as sugestões do Sunshine para 4K e HDR) | Sunshine |
+| Processador e memória | Ryzen 3 ou Core i3; 4 GB de RAM | Sunshine |
+| Rede | 5 GHz (802.11ac) no PC e no aparelho; cabo recomendado para 4K | Sunshine |
+| Aparelho | Um cliente Moonlight (oficial: PC, Android, iOS e Apple TV, ChromeOS, Embedded; também testado: Moonlight Xbox, da comunidade) | Moonlight |
+| Biblioteca de jogos | Playnite (precisa do .NET Framework 4.6.2 ou mais novo, que já vem no Windows 11) | Playnite |
+| Controle virtual | ViGEmBus 1.22 | Sunshine (controle Xbox 360) |
+| Limite de FPS (recomendado) | RTSS 7.3.7 ou mais novo | Recurso de limite de FPS |
+| O próprio SunshineHelper | Nada a mais: o runtime do .NET vem no instalador; um pedido de administrador na instalação | — |
+
+Vários monitores funcionam sem requisito a mais. Recursos opcionais que pedem um driver a mais (como o monitor virtual)
+avisam isso onde você os liga.
 
 ### Já funciona (versões de testes)
 
-Perfis por aparelho, resolução, HDR e limite de FPS com restauração, tela Dispositivos (aparelhos que já conectaram), tela Log, iniciar com o Windows, interface em português e inglês e fechamento do launcher ao fim da sessão (o [Playnite](https://playnite.link) vem primeiro, por ser o que o autor usa; outros launchers são objetivo futuro).
+Perfis por aparelho, resolução, HDR e limite de FPS com restauração, tela Dispositivos (aparelhos que já conectaram), tela Log, iniciar com o Windows, interface em português e inglês e fechamento do launcher ao fim da sessão (o [Playnite](https://playnite.link) é o único launcher suportado).
 
 O combo do controle para fechar o jogo, inclusive jogos que rodam como administrador, está nas versões de testes desde a `v0.1.0-preview.6`. O overlay (Restaurar agora, Perfis, Ajustes e Atalhos, mais as telas Controle e Atalhos e a troca de perfil no meio da sessão) está na `v0.1.0-preview.7`, e a pausa opcional do jogo e os gatilhos LT e RT nos combos estão na `v0.1.0-preview.8`. O nome do jogo como o Playnite mostra (uma extensão opcional do Playnite, instalada pela tela Geral) está na `v0.1.0-preview.18`. Combos por perfil e a gravação dos combos pelo overlay estão na `v0.1.0-preview.15`; a tela Janelas está na `v0.1.0-preview.16`; salvar o ajuste no perfil e o overlay pegar a frente sobre jogos de administrador estão na `v0.1.0-preview.19`.
 
 ### Planejado
 
 - Instalador (`SunshineHelper-vX.Y.Z-setup.exe`) e assinatura de código, com `SHA256SUMS.txt`.
+- Instalação completa: confere e prepara as dependências e as configurações delas (se faltar o Sunshine, para e aponta a página de download dele).
+- Monitor virtual opcional.
+- Novo visual do app e do overlay.
 - Overlay pelo controle: leitura de controles virtuais estilo PlayStation. Restaurar agora, Perfis, Ajustes, Janelas, Atalhos e Controle já existem nas versões de testes.
 - Aviso de versão nova e, depois, atualização automática.
 

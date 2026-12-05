@@ -1,0 +1,111 @@
+# Matriz de dispositivos de teste
+
+> Resultados **observados pelo autor** no ambiente dele (Windows 11 atual; PC com Core i5-14600KF, Radeon RX 9070 XT e
+> 32 GB). Não são garantia: cada PC, aparelho, jogo, Moonlight e Sunshine pede configuração e teste (veja o
+> [guia de ajuste](ajuste-por-jogo.md)). Atualizada a cada bateria de teste.
+
+## Rede
+Roteador Huawei WS7206 (AX3 Pro, Wi-Fi 6) e 3 satélites mesh Huawei WS8100. Cabeados: o PC e o Xbox. Os demais
+aparelhos usam Wi-Fi. A confirmar: satélite de cada aparelho, tipo de ligação dos satélites (cabo ou Wi-Fi) e banda.
+
+## Aparelhos
+
+| ID | Aparelho | Cliente Moonlight (origem) | Conexão | Controle usado | Observado pelo autor |
+|---|---|---|---|---|---|
+| AP1 | Xbox Series X em TV 4K 60 Hz | Moonlight Xbox (comunidade, beta) | Cabo | CT1 ou CT2 (qual: a confirmar) | Perfeito; aparelho principal |
+| AP2 | Samsung Galaxy S25 Ultra (também em DeX) | Moonlight Android (oficial) | Wi-Fi | CT3 (GameSir X5 Lite) | Perfeito; DeX a testar |
+| AP3 | Notebook Ryzen 5, 16 GB, vídeo integrado; telas 1080p e 4K 60 Hz de 32" | Moonlight PC (oficial) | Wi-Fi | CT1 ou CT2 (qual: a confirmar) | Perfeito |
+| AP4 | Tablet Redmi (modelo a confirmar) | Moonlight Android (oficial) | Wi-Fi | a confirmar | Perfeito |
+| AP5 | TV TCL 75P755 (Google TV), cliente na TV | Moonlight Android/Google TV (oficial; versão a confirmar) | Wi-Fi | CT1 ou CT2 (qual: a confirmar) | Latência nos comandos e imagem oscilando; causa não confirmada |
+| AP6 | Fire TV Stick 4K (geração a confirmar) | Moonlight Android (oficial, Fire OS) | Wi-Fi | CT1 ou CT2 (qual: a confirmar) | Latência nos comandos e imagem oscilando; causa não confirmada |
+
+## Controles
+
+| ID | Controle | Quantidade | Uso |
+|---|---|---|---|
+| CT1 | Xbox Series (padrão) | 3 | Xbox e demais aparelhos |
+| CT2 | Xbox Elite Series 2 | 1 | Idem; botões traseiros |
+| CT3 | GameSir X5 Lite | 1 | Celular (AP2) |
+
+O combo de fechar o jogo (View + Y) dispara um recurso do CT3; o limite é do controle e foi resolvido trocando o combo no
+perfil do celular. Não há controle PlayStation: giroscópio e touchpad do modo DualShock 4 ficam não testados.
+
+## Jogos de referência
+
+| ID | Origem | Privilégio | Anticheat |
+|---|---|---|---|
+| JR1 | Sem launcher (só no Playnite) | Normal | Não |
+| JR2 | Sem launcher (só no Playnite) | Administrador | Não |
+| JR3 | Loja da Microsoft (Xbox Play Anywhere) | Normal | Não |
+| JR4 | Steam | Normal | Não |
+
+Launchers testados: Steam e app Xbox. Previstos, não testados: GOG Galaxy, EA app, Ubisoft Connect, Epic e Battle.net. Jogos online com anticheat e multiplayer online: adiados (não testados).
+
+## Linha de base
+Em 03/12/2026 o autor já havia usado a versão atual em todos os aparelhos e controles e ela o atendia melhor que a solução
+anterior dele. Os defeitos de overlay continuam acontecendo, às vezes: o jogo nem sempre pausa, o Playnite recebe comandos
+com o overlay aberto e a música não volta. É observação sem números; as baterias abaixo registram as medidas.
+
+## Resultados por versão
+
+Um bloco por bateria. Cores (o jogo é o ID JR1 a JR4): **verde** = igual ou melhor que o AP1; **amarelo** = diferença perceptível, sem prejuízo ao
+jogar; **vermelho** = atrapalha. "Limite do aparelho" quer dizer que é igual **sem** o SunshineHelper.
+
+| Versão | Aparelho | Jogo | Roteiro A | Overlay (jogo pausou · Playnite reagiu · música voltou) | Fps / decodificação / host / frames perdidos | Comandos (1-5) | Imagem (1-5) | Com e sem o app | Conclusão |
+|---|---|---|---|---|---|---|---|---|---|
+| (a testar) | | | | | | | | | |
+
+## Como medir
+Estatísticas do Moonlight: PC `Ctrl+Alt+Shift+S`; Android, nas configurações; Xbox, no Menu rápido (segurar View ou
+Menu). Confirme o caminho na primeira bateria e anote aqui.
+
+---
+
+# Device test matrix
+
+> Results **observed by the author** on their own setup (current Windows 11; PC with Core i5-14600KF, Radeon RX 9070 XT
+> and 32 GB). Not a guarantee: every PC, device, game, Moonlight and Sunshine setup needs its own tuning and testing (see
+> the [tuning guide](ajuste-por-jogo.md)). Updated after every test round.
+
+## Network
+Huawei WS7206 (AX3 Pro, Wi-Fi 6) router and three Huawei WS8100 mesh nodes. Wired: the PC and the Xbox. Everything else
+uses Wi-Fi. To confirm: which node each device uses, how the nodes are linked (cable or Wi-Fi) and the band.
+
+## Devices
+
+| ID | Device | Moonlight client (origin) | Connection | Controller used | Observed by the author |
+|---|---|---|---|---|---|
+| AP1 | Xbox Series X on a 4K 60 Hz TV | Moonlight Xbox (community, beta) | Wired | CT1 or CT2 (which: to confirm) | Perfect; main device |
+| AP2 | Samsung Galaxy S25 Ultra (also in DeX) | Moonlight Android (official) | Wi-Fi | CT3 (GameSir X5 Lite) | Perfect; DeX to be tested |
+| AP3 | Ryzen 5 laptop, 16 GB, integrated graphics; 1080p and 32" 4K 60 Hz screens | Moonlight PC (official) | Wi-Fi | CT1 or CT2 (which: to confirm) | Perfect |
+| AP4 | Redmi tablet (exact model to confirm) | Moonlight Android (official) | Wi-Fi | to confirm | Perfect |
+| AP5 | TCL 75P755 TV (Google TV), client on the TV | Moonlight Android/Google TV (official; version to confirm) | Wi-Fi | CT1 or CT2 (which: to confirm) | Input latency and unstable image; cause not confirmed |
+| AP6 | Fire TV Stick 4K (generation to confirm) | Moonlight Android (official, Fire OS) | Wi-Fi | CT1 or CT2 (which: to confirm) | Input latency and unstable image; cause not confirmed |
+
+## Controllers
+
+| ID | Controller | Quantity | Use |
+|---|---|---|---|
+| CT1 | Xbox Series (standard) | 3 | Xbox and other devices |
+| CT2 | Xbox Elite Series 2 | 1 | Same; back paddles |
+| CT3 | GameSir X5 Lite | 1 | Phone (AP2) |
+
+The close-game combo (View + Y) triggers a feature of the CT3 itself; the limit is the controller's and was solved by changing the combo in the phone profile. There is no PlayStation controller: gyro and touchpad of the DualShock 4 mode are untested.
+
+## Reference games
+
+| ID | Origin | Privilege | Anticheat |
+|---|---|---|---|
+| JR1 | No launcher (Playnite only) | Normal | No |
+| JR2 | No launcher (Playnite only) | Administrator | No |
+| JR3 | Microsoft Store (Xbox Play Anywhere) | Normal | No |
+| JR4 | Steam | Normal | No |
+
+Launchers tested: Steam and the Xbox app. Predicted, not tested: GOG Galaxy, EA app, Ubisoft Connect, Epic and Battle.net. Online games with anti-cheat and online multiplayer: postponed (not tested).
+
+## Baseline
+On 03/12/2026 the author had already used the current version on all devices and controllers and it met his needs better than his previous solution. The overlay defects still happen at times: the game does not always pause, Playnite receives input while the overlay is open and the music does not come back. This is an observation, without numbers; the rounds below record the measurements.
+
+## Results per version
+Same table as above (green = same or better than AP1; yellow = noticeable difference that does not hurt play; red =
+gets in the way; "device limit" means it is the same **without** SunshineHelper).

@@ -2,6 +2,13 @@ name: "Teste da semana"
 description: Teste da preview do ciclo, para marcar pelo celular
 title: "Teste da vX.Y.0-preview.N"
 body:
+  - type: input
+    id: windows
+    attributes:
+      label: "Windows: versão e build"
+      description: "Copie de Configurações › Sistema › Sobre."
+    validations:
+      required: true
   - type: textarea
     id: changed
     attributes:
