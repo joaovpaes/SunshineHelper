@@ -20,11 +20,11 @@
 - S4 · fase de teste: `s4-controles-2.md` no Xbox (AP1) e no notebook (AP3) · TESTE · bloqueia: não
 
 ## Últimos PRs
+- #216 — T10 e PF7 no celular (AP2), aberto, aguardando "pode mesclar"
 - #215 — resultado do S4 no celular e cotas do #214 e #215, mesclado
 - #214 — triagem das ideias do C1 e cota do #213, mesclado
 - #213 — roteiros do S4 e cota do SS0, mesclado
 - #212 — texto da inscrição SignPath com os campos reais, mesclado
-- #211 — política de assinatura e texto da inscrição SignPath (SS0), mesclado
 
 ## Pendente de teste no PC
 - Issue #206 "Teste da v0.1.0-preview.21"; roteiros em `docs/testes/INDICE.md` (Q0, T9a a T9d, M25, F-2, F-3, BT-A e BT-B); o que a `preview.20` já cobriu: a confirmar
