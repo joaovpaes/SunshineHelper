@@ -1,17 +1,17 @@
 # Estado do projeto
-Última atualização: 2026-12-05 · PR #190 aberto (T9a, parte 1)
+Última atualização: 2026-12-05 · PR #191 aberto (T9a, parte 2)
 
 ## Agora
 - Marco: 0.1.0 · Estável (overlay controla a transmissão sem falhas)
 - Situação: ciclo C1 aberto; o app voltou a mudar
 - Ciclo: C1 (desde sexta 2026-12-04, 17h) · Itens: Q0, T9, M25, PF0 e os testes/tarefas do C1 no ROADMAP
 - Resultado do teste no PC da semana: o autor testou e usa até a `preview.20` (informado em 2026-12-04); log em `%LOCALAPPDATA%\SunshineHelper\logs\app.log`
-- Fase do ciclo: construção do C1 · Cota informada: 8% da semana e 28% da janela (2026-12-05, fim do Q0)
+- Fase do ciclo: construção do C1 · Cota informada: 10% da semana e 38% da janela (2026-12-05, início do T9a parte 2)
 - Ideias sem triagem: 5 (`docs/progresso/ideias.log`: I-A8-1, I-A8-2, I1, I2, I3)
-- Em andamento: T9a parte 1 (PR #190, regras puras do pacote v2); parte 2 pronta no ramo local `backup/t9a-full` (fontes, gravação, `--diagnose`, `bug.yml`, roteiro)
-- Próxima tarefa: T9a parte 2 depois do merge do #190 (ramo novo da `main` com os arquivos de `backup/t9a-full`); depois T9b, T9c, T9d
+- Em andamento: T9a parte 2 (PR #191: fontes, gravação, `--diagnose`); aguarda CI e "pode mesclar"
+- Próxima tarefa: T9b (depois do merge do #191, marcar T9a como feito); depois T9c, T9d
 - Bloqueios: —
-- A resolver: conferir RTSS 7.3.7 e o .NET do Playnite na fonte oficial (README); PR #171 fica ignorado (o projeto será reestruturado)
+- A resolver: conferir RTSS 7.3.7 e o .NET do Playnite na fonte oficial (README); PR #171 fica ignorado (o projeto será reestruturado); 2 testes de Infrastructure falham em PC com a tarefa elevada instalada (CI não afetada)
 
 ## Aguardando o João (máx. 5 linhas: ID · o quê · tipo · bloqueia?)
 - A6 · revisar as propostas ADR 0029, 0030, 0050 e 0060 · DECISÃO · bloqueia: não (0029 e 0030 antes do Q1 do C1)
@@ -21,6 +21,7 @@
 - A10 · auditoria: completar IDs no ROADMAP, critério do 0.2 e título "Limite declarado"; instalar 3 plugins `dotnet` · DECISÃO/AÇÃO · bloqueia: não
 
 ## Últimos PRs
+- #191 — comando `--diagnose` e fontes do app e do Sunshine (T9a, parte 2)
 - #190 — pacote de diagnóstico v2, regras puras e portão de privacidade (T9a, parte 1)
 - #189 — uma linha de diagnóstico por abertura do overlay (Q0)
 - #188 — auto-merge do Dependabot, rótulos de área, fluxo semanal, `checar_publicacao.py` e `ler_teste_semana.py` (A10)
@@ -29,7 +30,7 @@
 - #181 e #183 — atualização do `xunit.runner.visualstudio` e título dos PRs do Dependabot (F-1)
 
 ## Pendente de teste no PC
-- `docs/testes/INDICE.md` (situação por roteiro); Q0: `q0-linha-abertura.md` na próxima preview; o que a `preview.20` já cobriu: a confirmar
+- `docs/testes/INDICE.md` (situação por roteiro); na próxima preview: `q0-linha-abertura.md` e `t9a-diagnose-comando.md`; o que a `preview.20` já cobriu: a confirmar
 
 ## Versões
 - Estável atual: (nenhuma ainda) · Candidata: (nenhuma)
