@@ -5,16 +5,14 @@
 #   to %LOCALAPPDATA%\SunshineHelper\playnite-game.json, so SunshineHelper can show
 #   "Super Mario Odyssey" instead of "SuperOdysseyRecomp" in its alerts. When the game stops, it
 #   deletes that file.
-# - In Fullscreen mode, it mutes Playnite's background music while the game runs and turns it back
-#   on when the game stops (ADR 0022, section 5): Playnite starts the music again when the screen
-#   changes mode (an HDR switch), even with a game open. It only turns back on music it muted
-#   itself, noted in %LOCALAPPDATA%\SunshineHelper\playnite-music-muted.json; music the person
-#   muted stays muted. If Playnite closes while the game runs, the music comes back the next time
-#   Playnite starts.
+# - When Playnite starts, it deletes the note playnite-music-muted.json that version 0.2.0 could
+#   leave behind. Version 0.3.0 no longer touches the music (ADR 0022, section 6): Playnite already
+#   mutes it while a game runs, and what brings it back on a screen change is Playnite's own
+#   "Mute when in background" option, which no extension can reach.
 #
-# What it does not do: it reads nothing else from Playnite, changes no other setting, writes no
-# other file, opens no network connection and starts no program. Any error is swallowed: this
-# script runs on Playnite's own thread and must never get in its way.
+# What it does not do: it reads nothing else from Playnite, changes no setting, writes no other
+# file, opens no network connection and starts no program. Any error is swallowed: this script
+# runs on Playnite's own thread and must never get in its way.
 # The file is plain ASCII on purpose: PowerShell 5.1 reads a script without a BOM as ANSI.
 
 function Get-SunshineHelperFile {
@@ -37,6 +35,20 @@ function Write-SunshineHelperFile {
     $utf8 = New-Object System.Text.UTF8Encoding($false)
     [System.IO.File]::WriteAllText($temp, ($record | ConvertTo-Json -Compress), $utf8)
     Move-Item -LiteralPath $temp -Destination $path -Force
+}
+
+function Remove-SunshineHelperFile {
+    param([string]$name)
+
+    try {
+        $path = Get-SunshineHelperFile $name
+        if (Test-Path -LiteralPath $path) {
+            Remove-Item -LiteralPath $path -Force
+        }
+    }
+    catch {
+        # Nothing to do: these files are only a nicety.
+    }
 }
 
 function Write-SunshineHelperGame {
@@ -68,79 +80,19 @@ function Write-SunshineHelperGame {
     }
 }
 
-function Hide-SunshineHelperMusic {
-    try {
-        # Only Fullscreen mode plays background music.
-        if ("$($PlayniteApi.ApplicationInfo.Mode)" -ne 'Fullscreen') {
-            return
-        }
-
-        $settings = $PlayniteApi.ApplicationSettings.Fullscreen
-        if ($null -eq $settings -or $settings.IsMusicMuted) {
-            # Already muted (by the person, or by an earlier game still running): leave it as it is.
-            return
-        }
-
-        # The note comes first: if something fails between the two steps, the worst left behind
-        # is a note with the music still on, and turning it "back" on changes nothing.
-        $record = [ordered]@{
-            schemaVersion = 1
-            mutedAt       = (Get-Date).ToUniversalTime().ToString('o')
-        }
-        Write-SunshineHelperFile (Get-SunshineHelperFile 'playnite-music-muted.json') $record
-        $settings.IsMusicMuted = $true
-    }
-    catch {
-        # The music is only a nicety too.
-    }
-}
-
-function Show-SunshineHelperMusic {
-    try {
-        $path = Get-SunshineHelperFile 'playnite-music-muted.json'
-        if (-not (Test-Path -LiteralPath $path)) {
-            # Not muted by this extension: the person's choice stays.
-            return
-        }
-
-        $settings = $PlayniteApi.ApplicationSettings.Fullscreen
-        if ($null -eq $settings) {
-            # Keep the note, so a later start tries again.
-            return
-        }
-
-        $settings.IsMusicMuted = $false
-        Remove-Item -LiteralPath $path -Force
-    }
-    catch {
-        # Same as above.
-    }
-}
-
 function OnApplicationStarted {
-    # Playnite closed (or crashed) while a game ran: the music this extension muted comes back.
-    Show-SunshineHelperMusic
+    # Leftover of version 0.2.0: the note only, never the music setting (the person's choice stays).
+    Remove-SunshineHelperFile 'playnite-music-muted.json'
 }
 
 function OnGameStarted {
     param($evnArgs)
 
     Write-SunshineHelperGame $evnArgs
-    Hide-SunshineHelperMusic
 }
 
 function OnGameStopped {
     param($evnArgs)
 
-    try {
-        $path = Get-SunshineHelperFile 'playnite-game.json'
-        if (Test-Path -LiteralPath $path) {
-            Remove-Item -LiteralPath $path -Force
-        }
-    }
-    catch {
-        # Nothing to do: the game name is only a nicety.
-    }
-
-    Show-SunshineHelperMusic
+    Remove-SunshineHelperFile 'playnite-game.json'
 }

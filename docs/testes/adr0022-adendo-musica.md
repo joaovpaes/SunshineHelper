@@ -2,7 +2,9 @@
 
 - ID ou PR: adendo do ADR 0022
 - Versão: extensão 0.2.0
-- Situação: pendente
+- Situação: a confirmar
+
+**Substituído** por [d-musica-tela.md](d-musica-tela.md) (adendo 6 do ADR 0022): a extensão 0.3.0 não mexe mais na música; não rodar este roteiro.
 
 **Antes:** Geral → **Extensão do Playnite** → **Atualizar** (0.2.0), reiniciar o Playnite; usar em **tela cheia** com a música ligada.
 
