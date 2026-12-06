@@ -38,7 +38,12 @@ As referências "seção N" apontam para o documento da adaptação. Decisões: 
 | AMB2 | MCP Microsoft Learn instalado pelo usuário, numa semana sem outra mudança de ambiente (seção 27) | — | 0.1 | C2 | a fazer | — | 0049 | — |
 | T1 | Autoverificação: o app soma os critérios medidos por sessão (sobre as linhas do Q0) e grava `relatorio-sessao.md` (seção 17) | — | 0.1 | C2 | a fazer | Q0 | 0037 | — |
 | T2 | Simulador de sessão: `tools/simular_sessao.ps1` define `SUNSHINE_CLIENT_*` e chama o Trigger start e end | — | 0.1 | C2 | a fazer | — | 0037 | — |
-| E42 | Documentos, achados da auditoria do A10: linhas no ROADMAP para T4, T5, T6, T8, R3, SS4 e UX1 (com o status real de cada uma), critério do marco 0.2 e título "Limite declarado" no `CLAUDE.md` (respeitando o teto de linhas) (ideia I3) | E | 0.1 | C2 | a fazer | — | — | — |
+| T4 | Teste da semana como issue: modelo `teste-semana.yml`; na preview, uma issue com caixas só para o que mudou (rótulos `area:*`) (E42) | — | 0.1 | A | feito | A4 | 0037 | — |
+| T5 | Resultado sem digitar: `tools/ler_teste_semana.py` na abertura de sexta e `fechar_pr.py ... "testado no PC"` (E42) | — | 0.1 | A | feito | T4 | 0037 | — |
+| T6 | Roteiro curto: até 5 passos Dado/Quando/Então, com a linha de log esperada (skill `sh-roteiro-teste`) (E42) | — | 0.1 | A | feito | — | 0037 | — |
+| UX1 | L1 no job `rapido` (`tools/ui/check_tokens.py`): nenhum literal visual em XAML/C# com linha de base, tokens sincronizados, contraste AA, grade de 4 (E42) | — | 0.1 | A | feito | — | 0048 | — |
+| SS4 | Revisar as políticas da SignPath quando o workflow mudar (contínuo; depende do SS0) (E42) | — | 0.1 | contínuo | a fazer | SS0 | 0047 | — |
+| E42 | Documentos, achados da auditoria do A10: linhas no ROADMAP para T4, T5, T6, T8, R3, SS4 e UX1 (com o status real de cada uma), critério do marco 0.2 e título "Limite declarado" no `CLAUDE.md` (respeitando o teto de linhas) (ideia I3) | E | 0.1 | C2 | feito | — | — | — |
 | E45 | CI: o filtro do job `mudancas` inclui `global.json`, `scripts/**` e `.editorconfig` (hoje mudá-los não roda o job `windows`) (ideia I9, antiga I-A8-1) | E | 0.1 | C2 | feito | — | 0036 | — |
 | Q6 | Settings: subir schemaVersion a cada mudança de formato, cópia .bak antes de migrar, preservar campos desconhecidos, testes de ida e volta com snapshot (Verify) (M17) | Q | 0.1 | C3 | a fazer | — | — | — |
 | E44 | Pacote de diagnóstico: incluir o `settings.json` sem segredos e com os dados sensíveis ocultos (P11), com teste (ideia I5; limite do ADR 0038) | E | 0.1 | C3 | a fazer | Q6 | 0038 | — |
@@ -46,6 +51,7 @@ As referências "seção N" apontam para o documento da adaptação. Decisões: 
 | M11 | `playnite-game.json` com schemaVersion, pasta de instalação, origem, horário e PID (quando o Playnite informar; nem sempre é válido); o app confere se o PID existe. **Pré-requisito do Q2** | M | 0.1 | C3 | a fazer | — | — | — |
 | N | `Nullable`, avisos como erro e `latest-recommended` **já estão ativos** no `Directory.Build.props`; conferir as 3 supressões de aviso existentes e registrar o motivo de cada uma | — | 0.1 | C3 | a fazer | — | — | — |
 | R1 | Devolver o que o Windows mantém depois de queda de energia (pelo R1a, provavelmente o HDR), já no início do Windows ou no login, sem depender da janela do app; a resolução já é temporária e não muda (ADR 0045) | — | 0.1 | C3 | a fazer | R1a | 0045 | — |
+| R3 | Depois do login o app reverte o resto pelo snapshot (já existe); reforçar com teste (ADR 0045; E42) | — | 0.1 | C3 | a fazer | R1 | 0045 | — |
 | PE1 + M26 | **Evoluir** o `FileDiagnosticLog` que já existe (hoje grava sincronamente com `File.AppendAllText` a cada linha, sob lock, e já gira em 1 MB com um `.1`): fila assíncrona em lote numa thread própria, retenção e nomes do ADR 0044, descarga da fila no fechamento e na falha (seção 26) | M | 0.1 | C3 | a fazer | — | 0044 | — |
 | M27 | Gravação forçada em disco (`Flush(flushToDisk: true)` antes do `File.Replace`) em `FileSettingsFileStore` (settings e aparelhos), como o snapshot já faz | M | 0.1 | C3 | a fazer | — | — | — |
 | M31 | Remover o bloqueio de código assíncrono em `SnapshotActiveProfileSource.cs:30` (ler o snapshot de forma assíncrona ou guardar o perfil ativo em memória) e documentar com teste o `GetResult()` do `OnExit` | M | 0.1 | C3 | a fazer | — | — | — |
@@ -70,6 +76,8 @@ Os ciclos são estimativas: recalibre depois de C1 e C2 com a quantidade real de
 
 ## Marco 0.2 — Transições (cerca de 11 ciclos; uma preview ao fim de cada bloco; versão estável `0.2.0`)
 
+**Critério de pronto do `0.2.0`:** os blocos A a C com a preview testada no PC; L1 e L2 (UX1 e E37) são checks obrigatórios da CI; o overlay mede abaixo de 150 ms (UX3/UX4); sem bloqueante aberto; notas com os pré-requisitos (ADR 0051).
+
 As linhas estão na ordem de execução.
 
 | ID | Título | Tipo | Marco | Ciclo | Status | Dependências | ADR | Issue |
@@ -86,6 +94,7 @@ As linhas estão na ordem de execução.
 | E27 | Overlay Início com o jogo atual (capa vinda do E12, tempo de sessão) e avisos com ação ("RTSS fechado · A para abrir") | E | 0.2 | Bloco C | a fazer | E12 | — | — |
 | UX3, UX4 | Fluxos e métricas de UX (L3/L4) com o overlay e a cortina; L1 e L2 viram checks obrigatórios antes da `0.2.0` | — | 0.2 | Bloco C | a fazer | E19, E23 | 0048 | — |
 | E6 | Rotina de assinatura por versão e WDSI (SS3; a assinatura em si já começou no 0.1) (M20) | E | 0.2 | Bloco C | a fazer | — | 0047 | — |
+| E47 | Teste automático da transmissão em celular e tablet Android pela depuração do Android (adb): abre o Moonlight, confere a conexão e encerra; requisito extra só neste teste, opcional (ideia I11) | E | 0.2 | Bloco C | a fazer | T2 | — | — |
 
 ## Marco 0.3 — Confiança (cerca de 10 ciclos; versão estável `0.3.0`)
 
@@ -95,6 +104,7 @@ As linhas estão na ordem de execução.
 |---|---|---|---|---|---|---|---|---|
 | S5 | Spike: Velopack × Trigger protegido e novo instalador `.msi` do Sunshine com o winget | — | 0.3 | Ciclo 0 | a fazer | — | 0028 | — |
 | E4 | Velopack e atualização automática (Prep Commands apontam para o Trigger protegido, nunca para a pasta do Velopack); instalador e pacote de atualização assinados (SS2) | E | 0.3 | Bloco A · Instalação | a fazer | S5 | 0028 | — |
+| T8 | Atualização automática da preview pelo canal de preview do Velopack (E42) | — | 0.3 | Bloco A | a fazer | E4 | 0028 | — |
 | E21 | Dependências: detectar e instalar obrigatórias, recomendadas e opcionais, **só versões estáveis da lista aprovada** (seções 11 e 22) | E | 0.3 | Bloco A | a fazer | — | 0027, 0041 | — |
 | E5 | Smart wizard: detectar, componentes, propor, aplicar com um UAC, verificar, vigiar, painel de saúde, Desfazer (M22); fixa `gamepad = x360` e um `gamepad_driver` que inclua o ViGEmBus; desliga as opções de monitor do Sunshine (`dd_*`); o painel de saúde alerta sobre fork ou pré-versão instalada (D17); **passo Monitores** que sempre pergunta o monitor de transmissão e o perfil, sem opção pré-marcada (seção 29); a detecção de pré-requisitos só confere o que as dependências exigem e diz qual delas exige (P14) | E | 0.3 | Bloco A | a fazer | E4, E21 | 0027, 0042 | — |
 | E40 | **Limite declarado nas telas** (seção 30.5): aviso no assistente (Detectar e Conclusão), cards nas telas Geral e Perfis e linha no aparelho novo, com link para o guia; **Must** pequeno (cerca de 0,3 ciclo, dentro da folga do marco) | E | 0.3 | Bloco A | a fazer | — | 0052 | — |
