@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using SunshineHelper.Application.CloseGame;
 using SunshineHelper.Application.Controller;
 using SunshineHelper.Application.DesktopWindows;
@@ -79,6 +80,7 @@ public sealed partial class OverlaySession
             return;
         }
 
+        long openStarted = Stopwatch.GetTimestamp();
         var settings = _host.Settings.Current.Controller.Overlay;
         _takeFocus = settings.TakeFocus;
         _model = new OverlayModel();
@@ -142,6 +144,7 @@ public sealed partial class OverlaySession
         _host.Log(DiagnosticLevel.Info, "overlay", "opened");
         Render();
         _timer.Start();
+        int openMs = (int)Stopwatch.GetElapsedTime(openStarted).TotalMilliseconds;
 
         var pauseReport = new TaskCompletionSource<string>();
         if (!_freeze.Requested)
@@ -149,7 +152,7 @@ public sealed partial class OverlaySession
             pauseReport.SetResult(holding ? "kept-from-before" : "off");
         }
 
-        _ = LogOpenReportAsync(_window, focus, _desktop.ProgramName(frontBefore), pauseReport.Task);
+        _ = LogOpenReportAsync(_window, focus, _desktop.ProgramName(frontBefore), pauseReport.Task, openMs);
 
         if (_freeze.Requested || elevatedFront is not null)
         {
@@ -158,7 +161,7 @@ public sealed partial class OverlaySession
     }
 
     /// <summary>Writes the line of this opening (<see cref="OverlayOpenReport"/>).</summary>
-    private async Task LogOpenReportAsync(IOverlaySurface window, string focus, string before, Task<string> pause)
+    private async Task LogOpenReportAsync(IOverlaySurface window, string focus, string before, Task<string> pause, int openMs)
     {
         try
         {
@@ -171,7 +174,8 @@ public sealed partial class OverlaySession
                     _desktop.GetForeground() == overlay,
                     !ReferenceEquals(_window, window)),
                 _clock.Delay,
-                pause);
+                pause,
+                openMs);
             _host.Log(DiagnosticLevel.Info, "overlay", line);
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)

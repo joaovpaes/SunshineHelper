@@ -69,4 +69,12 @@ public class OverlayOpenReportTests
     [InlineData(PauseResult.Protected, "it was open before the stream", "Protected (it was open before the stream)")]
     public void A_parte_da_pausa_traz_o_resultado_e_o_motivo(PauseResult result, string? detail, string expected) =>
         Assert.Equal(expected, OverlayOpenReport.PauseText(new PauseOutcome(result, detail)));
+
+    [Fact]
+    public async Task Build_acrescenta_o_tempo_de_abertura_quando_conhecido()
+    {
+        string line = await OverlayOpenReport.BuildAsync("direct", "game", () => _overlay, _ => Task.CompletedTask, Task.FromResult("off"), 42);
+
+        Assert.EndsWith("pause=off; open-ms=42", line, StringComparison.Ordinal);
+    }
 }

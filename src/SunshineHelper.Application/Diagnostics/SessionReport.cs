@@ -14,7 +14,20 @@ public sealed record SessionTotals(
     int FrontUnknown,
     IReadOnlyDictionary<string, int> Pauses,
     int Warnings,
-    int Errors);
+    int Errors,
+    SessionCostTotals? Cost = null);
+
+/// <summary>What the session cost (ROADMAP PF2): the samples of <see cref="CostSampler"/>, the
+/// time to open the overlay and the time to apply the profile. Null when nothing was measured.</summary>
+public sealed record SessionCostTotals(
+    int Samples,
+    double CpuAverage,
+    double CpuPeak,
+    double MemoryPeakMb,
+    int OpenTimed,
+    double OpenAverageMs,
+    int OpenMaxMs,
+    int? ApplyMs);
 
 /// <summary>
 /// Self-check of a session (ROADMAP T1, ADR 0037): sums what the app already logs (the open report
@@ -26,6 +39,13 @@ public static class SessionReport
     public const string FileName = "relatorio-sessao.md";
 
     private const string OpenPrefix = "open report:";
+    private const string StartAnswered = "request answered: op 'session-start'";
+
+    // ADR 0043: the budget the report compares with.
+    private const double CpuAverageBudget = 0.5;
+    private const double CpuPeakBudget = 2;
+    private const int OpenBudgetMs = 150;
+    private const int ApplyBudgetMs = 10_000;
 
     public static SessionTotals Summarize(IEnumerable<DiagnosticEntry> appEntries, SessionSpan span, DateTime? now = null)
     {
@@ -35,6 +55,10 @@ public static class SessionReport
         DateTime end = span.End ?? now ?? DateTime.Now;
         int opens = 0, front = 0, notFront = 0, unknown = 0, warnings = 0, errors = 0;
         Dictionary<string, int> pauses = new(StringComparer.Ordinal);
+        int samples = 0, openTimed = 0, openMax = 0;
+        double cpuSum = 0, cpuPeak = 0, memoryPeak = 0;
+        long openSum = 0;
+        int? applyMs = null;
 
         foreach (var entry in appEntries)
         {
@@ -58,6 +82,28 @@ public static class SessionReport
                 {
                     pauses[pause] = pauses.GetValueOrDefault(pause) + 1;
                 }
+
+                if (int.TryParse(Field(entry.Message, "open-ms"), NumberStyles.None, CultureInfo.InvariantCulture, out int openMs))
+                {
+                    openTimed++;
+                    openSum += openMs;
+                    openMax = Math.Max(openMax, openMs);
+                }
+            }
+            else if (string.Equals(entry.Area, CostSampler.Area, StringComparison.Ordinal) && entry.Message.StartsWith(CostSampler.LinePrefix, StringComparison.Ordinal))
+            {
+                if (double.TryParse(Field(entry.Message, "cpu"), NumberStyles.Float, CultureInfo.InvariantCulture, out double cpu)
+                    && double.TryParse(Field(entry.Message, "mem-mb"), NumberStyles.Float, CultureInfo.InvariantCulture, out double memory))
+                {
+                    samples++;
+                    cpuSum += cpu;
+                    cpuPeak = Math.Max(cpuPeak, cpu);
+                    memoryPeak = Math.Max(memoryPeak, memory);
+                }
+            }
+            else if (string.Equals(entry.Area, "channel", StringComparison.Ordinal) && entry.Message.StartsWith(StartAnswered, StringComparison.Ordinal))
+            {
+                applyMs = ElapsedMs(entry.Message) ?? applyMs;
             }
             else if (entry.Level == EntryLevel.Warning)
             {
@@ -69,7 +115,19 @@ public static class SessionReport
             }
         }
 
-        return new SessionTotals(end - span.Start, opens, front, notFront, unknown, pauses, warnings, errors);
+        SessionCostTotals? cost = samples == 0 && openTimed == 0 && applyMs is null
+            ? null
+            : new SessionCostTotals(
+                samples,
+                samples == 0 ? 0 : cpuSum / samples,
+                cpuPeak,
+                memoryPeak,
+                openTimed,
+                openTimed == 0 ? 0 : (double)openSum / openTimed,
+                openMax,
+                applyMs);
+
+        return new SessionTotals(end - span.Start, opens, front, notFront, unknown, pauses, warnings, errors, cost);
     }
 
     public static string ToMarkdown(SessionTotals totals, SessionSpan span)
@@ -93,8 +151,53 @@ public static class SessionReport
         }
 
         text.AppendLine(inv, $"- Avisos: {totals.Warnings} · Erros: {totals.Errors}");
+        if (totals.Cost is { } cost)
+        {
+            AppendCost(text, cost);
+        }
+
         return text.ToString();
     }
+
+    private static void AppendCost(StringBuilder text, SessionCostTotals cost)
+    {
+        var br = CultureInfo.GetCultureInfo("pt-BR");
+        text.AppendLine();
+        text.AppendLine("## Custo");
+        if (cost.Samples > 0)
+        {
+            text.AppendLine(br, $"- CPU média: {cost.CpuAverage:F2}%{Over(cost.CpuAverage > CpuAverageBudget, "0,5%")}");
+            text.AppendLine(br, $"- CPU pico: {cost.CpuPeak:F2}%{Over(cost.CpuPeak > CpuPeakBudget, "2%")}");
+            text.AppendLine(br, $"- Memória pico: {cost.MemoryPeakMb:F0} MB");
+        }
+
+        if (cost.OpenTimed > 0)
+        {
+            text.AppendLine(br, $"- Abrir o overlay: média {cost.OpenAverageMs:F0} ms, maior {cost.OpenMaxMs} ms ({cost.OpenTimed} medidas){Over(cost.OpenMaxMs > OpenBudgetMs, "150 ms")}");
+        }
+
+        if (cost.ApplyMs is { } apply)
+        {
+            text.AppendLine(br, $"- Aplicar o perfil: {apply} ms{Over(apply > ApplyBudgetMs, "10 s")}");
+        }
+    }
+
+    /// <summary>The number in "elapsed N ms" of the channel's answer; null when absent ("elapsed -").</summary>
+    private static int? ElapsedMs(string message)
+    {
+        const string key = "elapsed ";
+        int at = message.LastIndexOf(key, StringComparison.Ordinal);
+        if (at < 0)
+        {
+            return null;
+        }
+
+        string rest = message[(at + key.Length)..];
+        int end = rest.IndexOf(' ', StringComparison.Ordinal);
+        return int.TryParse(end < 0 ? rest : rest[..end], NumberStyles.None, CultureInfo.InvariantCulture, out int ms) ? ms : null;
+    }
+
+    private static string Over(bool over, string budget) => over ? $" (acima do orçamento de {budget})" : string.Empty;
 
     /// <summary>The value after <c>name=</c> up to the next <c>;</c>; empty when absent.</summary>
     private static string Field(string message, string name)
