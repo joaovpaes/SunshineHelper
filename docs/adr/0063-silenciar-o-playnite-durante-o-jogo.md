@@ -1,6 +1,6 @@
 # 0063. Silenciar o Playnite pelo mixer do Windows enquanto um jogo roda na transmissão (Q4, M9)
 
-- Status: proposta
+- Status: aceita
 - Data: 2026-12-06
 
 ## Contexto
