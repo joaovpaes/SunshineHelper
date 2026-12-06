@@ -96,3 +96,5 @@
 2026-12-06 | C1 | E42 | feito | - | - | ROADMAP e CLAUDE.md; I11 vira E47 | - | - | -
 2026-12-06 | C1 | T2 | feito | #251 | 33% semana, 21% janela | simular_sessao.ps1; app fechado, saidas 0 | 84 | 0 | nao
 2026-12-06 | C1 | T1 | feito | #253 | - | relatorio-sessao.md gravado no fim da sessao (SessionReport) | 159 | 0 | nao
+2026-12-06 | C1 | ADR0053-ad2 | feito | #254 | - | AP4 unico de teste; demais no dia a dia | 77 | 0 | nao
+2026-12-06 | C1 | T1 | feito | #253 | 34% semana, 28% janela | cota informada | 164 | 0 | nao
