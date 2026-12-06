@@ -20,6 +20,7 @@
   <ItemGroup>
     <Compile Include="..\SunshineHelper.Infrastructure\Diagnostics\FileDiagnosticLog.cs" Link="Linked\FileDiagnosticLog.cs" />
     <Compile Include="..\SunshineHelper.Infrastructure\Launcher\WindowsLaunchWaitTarget.cs" Link="Linked\WindowsLaunchWaitTarget.cs" />
+    <Compile Include="..\SunshineHelper.Infrastructure\Launcher\WindowsPlayniteRestartProbe.cs" Link="Linked\WindowsPlayniteRestartProbe.cs" />
   </ItemGroup>
 
 </Project>

@@ -126,6 +126,8 @@
     <sys:String x:Key="General.Features.Hint">Recursos novos que vêm desligados. Ligue um para testá-lo; desligue para voltar ao jeito anterior do app. Vale na hora, sem reiniciar o app.</sys:String>
     <sys:String x:Key="Feature.FreezeFirst.Name">Congelar o jogo antes do overlay e achá-lo pelo Playnite</sys:String>
     <sys:String x:Key="Feature.FreezeFirst.Hint">O overlay congela o jogo um instante antes de aparecer (a caixa de pausar deixa de valer; jogos em "pauseExceptions" do settings.json ficam de fora), e o app acha o jogo pelo Playnite em vez de pela janela da frente. Desligue para voltar ao jeito anterior.</sys:String>
+    <sys:String x:Key="Feature.RestartOpenPlaynite.Name">Reabrir o Playnite quando a transmissão começa com ele já aberto</sys:String>
+    <sys:String x:Key="Feature.RestartOpenPlaynite.Hint">Só com o porteiro configurado no Sunshine. Se o Playnite (tela cheia) já estava aberto e nenhum jogo roda, o porteiro pede que ele saia e o abre de novo, para o combo de fechar conseguir fechar um jogo de administrador. A tela mostra a área de trabalho por alguns segundos. Desligue para voltar ao jeito anterior.</sys:String>
     <sys:String x:Key="General.Startup">Iniciar com o Windows, minimizado na bandeja</sys:String>
     <sys:String x:Key="General.Startup.Hint">O app abre sozinho quando você entra no Windows e fica na bandeja, pronto antes de você iniciar uma transmissão. Também dá para desligar em Configurações do Windows, Aplicativos, Inicializar. Abrir à mão continua mostrando a janela.</sys:String>
     <sys:String x:Key="General.Startup.On">O app agora vai iniciar com o Windows.</sys:String>
