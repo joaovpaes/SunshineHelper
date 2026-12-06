@@ -166,6 +166,10 @@ public sealed partial class OverlaySession
         Render();
         _timer.Start();
         int openMs = (int)Stopwatch.GetElapsedTime(openStarted).TotalMilliseconds;
+        if (_takeFocus && FreezeFirstOn)
+        {
+            _ = ConfirmFocusAsync(_window);
+        }
 
         var pauseReport = new TaskCompletionSource<string>();
         if (!_freeze.Requested)
@@ -899,7 +903,7 @@ public sealed partial class OverlaySession
             string before = _desktop.ProgramName(frontBefore);
             await _clock.Delay(TimeSpan.FromSeconds(1));
             string oneSecond = _desktop.ProgramName(_desktop.GetForegroundProcessId());
-            await TakeFrontBackAsync();
+            await TakeFrontBackAsync("after the change");
             await _clock.Delay(TimeSpan.FromSeconds(2));
             string threeSeconds = _desktop.ProgramName(_desktop.GetForegroundProcessId());
             _host.Log(
@@ -913,30 +917,38 @@ public sealed partial class OverlaySession
         }
     }
 
-    /// <summary>Asks for the front again for the open overlay when another program took it.</summary>
-    private async Task TakeFrontBackAsync()
+    /// <summary>Asks for the front again for the open overlay when another program took it.
+    /// Says how it went: <c>ok</c> (nothing to do), <c>retaken</c>, <c>refused</c>, <c>off</c>.</summary>
+    private async Task<string> TakeFrontBackAsync(string when)
     {
-        if (_window is not { } window || !_takeFocus || _desktop.GetForeground() == window.Handle)
+        if (_window is not { } window || !_takeFocus)
         {
-            return;
+            return "off";
+        }
+
+        if (_desktop.GetForeground() == window.Handle)
+        {
+            return "ok";
         }
 
         var outcome = _desktop.Focus(window.Handle);
         if (outcome != FocusOutcome.Refused)
         {
-            _host.Log(DiagnosticLevel.Info, "overlay", "took the front back after the change (" + FocusText(outcome) + ")");
-            return;
+            _host.Log(DiagnosticLevel.Info, "overlay", "took the front back " + when + " (" + FocusText(outcome) + ")");
+            return "retaken";
         }
 
         ForegroundWindow front = _host.GetGameForeground();
         if (OverlayFrontService.NeedsTask(front))
         {
-            await TakeFrontThroughTaskAsync(front, "after the change");
+            await TakeFrontThroughTaskAsync(front, when);
         }
         else
         {
-            _host.Log(DiagnosticLevel.Info, "overlay", "Windows did not give the front back to the overlay after the change");
+            _host.Log(DiagnosticLevel.Info, "overlay", "Windows did not give the front back to the overlay " + when);
         }
+
+        return "refused";
     }
 
     private async Task ApplyChangeAsync()

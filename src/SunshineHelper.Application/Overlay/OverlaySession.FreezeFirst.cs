@@ -19,6 +19,8 @@ public sealed partial class OverlaySession
     private static readonly TimeSpan _freezeLimit = TimeSpan.FromMilliseconds(300);
     private static readonly TimeSpan _freezeLimitThroughTask = TimeSpan.FromMilliseconds(1500);
 
+    private static readonly TimeSpan[] _focusChecks = [TimeSpan.FromMilliseconds(100), TimeSpan.FromMilliseconds(300)];
+
     private string? _timeoutNote;
 
     /// <summary>What the opening learned while it waited for the pause.</summary>
@@ -125,6 +127,36 @@ public sealed partial class OverlaySession
             }
 
             Render();
+        }
+    }
+
+    /// <summary>Q3a (docs/adr/0030): Windows may let another program (Playnite in full screen reads
+    /// the controller too) take the front a moment after the overlay opened. Looks at 100 and 300 ms
+    /// and asks for the front back when it is gone; one log line says how each look went.</summary>
+    private async Task ConfirmFocusAsync(IOverlaySurface window)
+    {
+        try
+        {
+            var results = new List<string>(2);
+            TimeSpan done = TimeSpan.Zero;
+            foreach (TimeSpan at in _focusChecks)
+            {
+                await _clock.Delay(at - done);
+                done = at;
+                if (!ReferenceEquals(_window, window))
+                {
+                    return;
+                }
+
+                string ms = ((int)at.TotalMilliseconds).ToString(System.Globalization.CultureInfo.InvariantCulture);
+                results.Add(ms + " ms=" + await TakeFrontBackAsync("at " + ms + " ms"));
+            }
+
+            _host.Log(DiagnosticLevel.Info, "focus", "focus-confirm: " + string.Join("; ", results));
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            _host.Log(DiagnosticLevel.Warning, "focus", "could not confirm the focus: " + ex.Message);
         }
     }
 }
