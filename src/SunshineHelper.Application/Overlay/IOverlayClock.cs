@@ -3,7 +3,7 @@ using System.Diagnostics.CodeAnalysis;
 namespace SunshineHelper.Application.Overlay;
 
 /// <summary>
-/// The time of <c>OverlayHost</c> (ROADMAP PC2a): a monotonic clock, the waits and the
+/// The time of <c>OverlaySession</c> (ROADMAP PC2a): a monotonic clock, the waits and the
 /// timers that tick on the window's thread. In the app it is <c>DispatcherOverlayClock</c>;
 /// the characterization tests move time by hand.
 /// </summary>

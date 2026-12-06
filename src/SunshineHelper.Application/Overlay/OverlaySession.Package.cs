@@ -1,13 +1,12 @@
 using System.Threading;
 using System.Threading.Tasks;
 using SunshineHelper.Application.Diagnostics;
-using SunshineHelper.Application.Overlay;
 
-namespace SunshineHelper.App.Services;
+namespace SunshineHelper.Application.Overlay;
 
 /// <summary>The diagnostic package asked from the overlay (ADR 0038). It is made in the
 /// background: the menu keeps answering and may be closed meanwhile.</summary>
-internal sealed partial class OverlayHost
+public sealed partial class OverlaySession
 {
     private async Task CreatePackageAsync()
     {

@@ -13,7 +13,7 @@ using SunshineHelper.Protocol;
 namespace SunshineHelper.Application.Overlay;
 
 /// <summary>
-/// What <c>OverlayHost</c> uses from the app (ROADMAP PC2a): exactly the members of
+/// What <c>OverlaySession</c> uses from the app (ROADMAP PC2a): exactly the members of
 /// <c>AppHost</c> it called before, so the app passes itself and the characterization
 /// tests pass a fake. No member here does anything of its own.
 /// </summary>

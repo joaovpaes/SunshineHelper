@@ -4,7 +4,7 @@ using SunshineHelper.Domain.Settings;
 namespace SunshineHelper.Application.Overlay;
 
 /// <summary>
-/// The Windows calls of <c>OverlayHost</c> (ROADMAP PC2a): the window in front, the focus,
+/// The Windows calls of <c>OverlaySession</c> (ROADMAP PC2a): the window in front, the focus,
 /// the overlay window itself, the screen modes and the texts. In the app each member calls what
 /// the host called directly before (<c>WindowsOverlayDesktop</c>); the characterization
 /// tests pass a fake that records the order of the calls.
@@ -39,7 +39,7 @@ public interface IOverlayDesktop
     Task<CreatedPackage> CreatePackageAsync();
 }
 
-/// <summary>The overlay window as <c>OverlayHost</c> uses it.</summary>
+/// <summary>The overlay window as <c>OverlaySession</c> uses it.</summary>
 public interface IOverlaySurface
 {
     nint Handle { get; }

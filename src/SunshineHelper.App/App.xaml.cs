@@ -111,7 +111,7 @@ public partial class App : System.Windows.Application
         _host.StartTriggerWatch();
 
         // The combo fires on a background thread; the window must open on this one.
-        var overlay = new OverlayHost(_host, new WindowsOverlayDesktop(), new DispatcherOverlayClock());
+        var overlay = new OverlayHost(_host);
         _overlay = overlay;
         overlay.PackageCreated += package => _window?.ShowPackage(package);
         _host.OverlayRequested += () => Dispatcher.InvokeAsync(overlay.Open);
