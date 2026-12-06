@@ -131,8 +131,9 @@ internal static class ElevatedCloseSetupMode
             }
 
             // The old copy goes before the task is replaced (ADR 0061). The folder was just checked
-            // for links and locked to administrators; deleting a missing file does nothing.
-            File.Delete(paths.LegacyExecutable);
+            // for links and locked to administrators. If it is busy (the old task running it, the
+            // antivirus holding it) it stays: the new task no longer points at it.
+            TryDelete(paths.LegacyExecutable);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
@@ -180,8 +181,13 @@ internal static class ElevatedCloseSetupMode
             }
 
             // Same checks as install before deleting inside a folder found as it is.
-            if (Directory.Exists(paths.Folder) && !IsLink(paths.Folder) && !ContainsLinks(paths.Folder))
+            if (Directory.Exists(paths.Folder))
             {
+                if (IsLink(paths.Folder) || ContainsLinks(paths.Folder))
+                {
+                    return ElevatedCloseSetupExitCode.UnsafeFolder;
+                }
+
                 File.Delete(paths.LegacyExecutable);
             }
 
@@ -273,7 +279,8 @@ internal static class ElevatedCloseSetupMode
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            // Leaving the definition behind is harmless: it sits in the protected folder.
+            // Leaving the file behind is harmless: it sits in the protected folder and nothing
+            // points at it.
         }
     }
 }

@@ -50,8 +50,15 @@ public static class ElevatedCloseTaskReader
         string? path = null;
         try
         {
-            dynamic definition = ((dynamic)task).Definition;
-            path = ActionPath((object)definition);
+            object definition = ((dynamic)task).Definition;
+            try
+            {
+                path = ActionPath(definition);
+            }
+            finally
+            {
+                Marshal.FinalReleaseComObject(definition);
+            }
         }
         catch (Exception ex) when (ex is COMException or UnauthorizedAccessException or IOException)
         {
@@ -67,15 +74,29 @@ public static class ElevatedCloseTaskReader
     /// null otherwise.</summary>
     public static string? ActionPath(object definition)
     {
-        dynamic actions = ((dynamic)definition).Actions;
-        if ((int)actions.Count != 1)
+        object actions = ((dynamic)definition).Actions;
+        try
         {
-            return null;
-        }
+            if ((int)((dynamic)actions).Count != 1)
+            {
+                return null;
+            }
 
-        // The collection counts from 1.
-        dynamic action = actions[1];
-        return (int)action.Type == ExecAction ? (string?)action.Path : null;
+            // The collection counts from 1.
+            object action = ((dynamic)actions)[1];
+            try
+            {
+                return (int)((dynamic)action).Type == ExecAction ? (string?)((dynamic)action).Path : null;
+            }
+            finally
+            {
+                Marshal.FinalReleaseComObject(action);
+            }
+        }
+        finally
+        {
+            Marshal.FinalReleaseComObject(actions);
+        }
     }
 
     /// <summary>Whether the task is registered and, if so, which program it runs.</summary>
