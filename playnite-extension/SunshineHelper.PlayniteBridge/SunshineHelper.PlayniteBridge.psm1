@@ -65,11 +65,18 @@ function Write-SunshineHelperGame {
             $processId = [int]$evnArgs.StartedProcessId
         }
 
+        # The library Playnite opened the game from (Steam, Epic, manual...); informational only.
+        $source = ''
+        if ($null -ne $game.Source -and -not [string]::IsNullOrWhiteSpace($game.Source.Name)) {
+            $source = [string]$game.Source.Name
+        }
+
         $record = [ordered]@{
             schemaVersion    = 1
             name             = [string]$game.Name
             processId        = $processId
             installDirectory = [string]$game.InstallDirectory
+            source           = $source
             startedAt        = (Get-Date).ToUniversalTime().ToString('o')
         }
 

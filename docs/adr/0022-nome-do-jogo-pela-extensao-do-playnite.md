@@ -127,6 +127,14 @@ música a cada troca; descartada. Ler a opção por reflexão dentro do Playnite
 **Riscos:** quem não ler o guia continua ouvindo a música na troca (sem dano ao PC; P2 intacto). Uma versão futura do
 Playnite pode corrigir o defeito; o contorno então deixa de ser necessário.
 
+### 7. Adendo (2026-12-06, M11, aceito pelo autor): campo `source` e PID conferido
+
+1. O arquivo ganha `source`: a biblioteca de onde o Playnite abriu o jogo (`game.Source.Name`; vazio quando não há).
+   Campo **aditivo**: `schemaVersion` continua 1 e leitores antigos o ignoram. É só informação, não decide nada.
+2. `GameNameResolver.ConfirmedProcessId()` devolve o PID do arquivo **somente** se o processo existe e começou até 1 minuto
+   depois de `startedAt` (o Playnite nem sempre informa um PID válido, e o número pode ser reaproveitado). Senão devolve
+   nulo e quem chama usa a árvore de processos. Nada é feito ao processo; o uso para congelar é do Q2 (ADR 0029).
+
 ## Alternativas consideradas
 
 - **Ler o `games.db`:** impossível com o Playnite aberto (trancado), e o formato é interno. Ver o contexto.
