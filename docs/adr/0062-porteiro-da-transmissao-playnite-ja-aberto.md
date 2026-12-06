@@ -52,6 +52,43 @@ desconexão e o módulo do launcher não fecha o que já existia (ADR 0008).
    o guia explica como trocar o comando do app na página do Sunshine, e voltar é recolocar o caminho do Playnite. No
    E22 o assistente passa a configurar o porteiro.
 
+### 8. Adendo (2026-12-06, aceito pelo autor): o porteiro reabre o Playnite em tela cheia já aberto (F-7, ideia I14)
+
+**Problema (D-FECHAR-ADMIN-PLAYNITE-ABERTO):** com o Playnite já aberto antes da transmissão, o combo de fechar não
+fecha um jogo de administrador. O `app.log` de 2026-12-06 registra às 14:59:32 e às 14:59:39 a linhagem
+`wonder <- Playnite.FullscreenApp <- (gone)`: ela não chega ao `sunshine.exe`, e a regra 5 do ADR 0017 recusa. Às
+15:04:18, com o Playnite aberto pela transmissão, o mesmo jogo fechou. A pessoa fica presa no jogo (P1).
+
+**Decisão (reabre a alternativa B só no porteiro e com limites):**
+1. **Quem:** o porteiro, nunca o Trigger. O porteiro é o comando do app, não um comando de preparo: o orçamento do
+   Trigger (P3) não muda.
+2. **Quando:** ao começar, só se **todas** as condições valem:
+   - existe `Playnite.FullscreenApp` aberto, do mesmo usuário e da mesma sessão do Windows;
+   - **não** há `Playnite.DesktopApp` aberto (o modo comum fica como está);
+   - nenhum jogo roda: `playnite-game.json` ausente, ou o PID dele não existe mais;
+   - o interruptor `launcher.restartOpenPlaynite` está ligado.
+
+   Se alguma condição falha, o porteiro faz o que já faz hoje (seção 2).
+3. **Como fecha:** pede ao próprio Playnite que saia, pela opção oficial de linha de comando `--shutdown`, chamando o
+   mesmo programa que recebeu (P5). Espera até **15 s** o Playnite sumir. Nunca encerra o processo à força: se o
+   Playnite não sair a tempo, o porteiro registra e segue o caminho de hoje.
+4. **Reabre:** abre o Playnite como filho do porteiro, que continua vivo e esperando. A linhagem passa a ser
+   `jogo <- Playnite <- porteiro <- sunshine`, e a regra 5 do ADR 0017 aceita sem mudar nada no auxiliar elevado.
+5. **Estado anterior (P2):** antes havia um Playnite em tela cheia aberto; depois há um Playnite em tela cheia aberto.
+   A biblioteca e as configurações ficam como estavam: o Playnite salva tudo ao sair pelo `--shutdown`.
+6. **Interruptor:** o porteiro lê `launcher.restartOpenPlaynite` do `settings.json`, **desligado** na primeira preview.
+   Arquivo ausente ou ilegível conta como desligado.
+7. **Registro:** uma linha `launchWait` para cada decisão (reabrir ou não, e por quê) e o tempo do fechamento (P13).
+8. **Testes:** a decisão é uma regra pura da Domain com testes. O fechamento e a reabertura têm roteiro no AP4:
+   `docs/testes/f7-porteiro-reabre-playnite.md`.
+
+**Fora deste adendo:** o registro de confiança do porteiro aceito pela regra do ADR 0017 (ideia I13), porque mexe em
+segurança. Mudar o pai de um processo depois de aberto não é possível no Windows.
+
+**Riscos:** a transmissão mostra a área de trabalho por alguns segundos enquanto o Playnite reabre. O `--shutdown` foi
+achado nas opções de linha de comando do Playnite 10 e se comprova no PC antes de ligar o interruptor (P10). Sem o
+porteiro configurado no Sunshine, este adendo não tem efeito.
+
 ## Alternativas consideradas
 
 - **B. O Trigger fecha o Playnite já aberto antes da transmissão.** Descartada: fecha algo que o usuário tinha aberto,
