@@ -82,3 +82,4 @@
 2026-12-05 | C1 | F-6a | em andamento | #227 | 24% | PR aberto; revisao de seguranca: pode mesclar; achados vao para o F-6b; cota do inicio da sessao (janela 32%) | 175 | 0 | nao
 2026-12-05 | C1 | F-6a | feito | #227 | 26% | mesclagem aprovada pelo autor; janela de 5 h em 41%; sem preview antes do F-6b | 188 | 0 | nao
 2026-12-05 | C1 | F-6b | feito | #228 | 27% | mesclagem aprovada pelo autor; janela de 5 h em 51%; revisao de seguranca: pode mesclar; teste no PC na preview.23; sessao mantida do plano a implementacao (mesmo PR) | 394 | 1 | nao
+2026-12-05 | C1 | F-6c | em andamento | #229 | 27% | PR aberto; cota do inicio da sessao (janela 52%) | 365 | 0 | nao
