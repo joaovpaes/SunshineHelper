@@ -81,17 +81,36 @@ public sealed class GameNameResolver
     /// <summary>The game's name when known, else the process name as given (for text shown to the person).</summary>
     public string Display(string? processName) => Resolve(processName) ?? processName ?? string.Empty;
 
-    private string? Match(string key)
+    /// <summary>The process id the extension reported, only when that process exists and started
+    /// no later than the record says (Playnite does not always report a valid one, and ids get
+    /// reused). Null otherwise: the caller falls back to the process tree. Data only; nothing
+    /// is done to the process here.</summary>
+    public int? ConfirmedProcessId()
     {
-        PlayniteGameRecord? record;
+        PlayniteGameRecord? record = ReadRecord();
+        if (record is null || record.ProcessId <= 0)
+        {
+            return null;
+        }
+
+        return _processes.NameOfProcess(record.ProcessId, record.StartedAt.AddMinutes(1)) is null ? null : record.ProcessId;
+    }
+
+    private PlayniteGameRecord? ReadRecord()
+    {
         try
         {
-            record = PlayniteGameRecord.TryParse(_source.Read());
+            return PlayniteGameRecord.TryParse(_source.Read());
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
         {
             return null;
         }
+    }
+
+    private string? Match(string key)
+    {
+        PlayniteGameRecord? record = ReadRecord();
 
         if (record is null)
         {

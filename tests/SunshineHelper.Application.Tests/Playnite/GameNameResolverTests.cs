@@ -25,6 +25,29 @@ public sealed class GameNameResolverTests
         + ", \"installDirectory\": \"" + folder.Replace("\\", "\\\\", StringComparison.Ordinal) + "\", \"startedAt\": \"2026-11-29T22:00:00Z\" }";
 
     [Fact]
+    public void Pid_informado_so_vale_quando_o_processo_existe()
+    {
+        _source.Text = Record(processId: 4321);
+
+        _resolver.ConfirmedProcessId().ShouldBeNull();
+
+        _processes.Running[4321] = "SuperOdysseyRecomp";
+
+        _resolver.ConfirmedProcessId().ShouldBe(4321);
+    }
+
+    [Fact]
+    public void Pid_zero_ou_sem_arquivo_nao_e_confirmado()
+    {
+        _resolver.ConfirmedProcessId().ShouldBeNull();
+
+        _source.Text = Record(processId: 0);
+        _processes.Running[0] = "System";
+
+        _resolver.ConfirmedProcessId().ShouldBeNull();
+    }
+
+    [Fact]
     public void Sem_a_extensao_nao_se_sabe_o_nome()
     {
         _resolver.Resolve("SuperOdysseyRecomp").ShouldBeNull();
