@@ -5,6 +5,7 @@
 - Marco: 0.1.0 · Estável (overlay controla a transmissão sem falhas)
 - Situação: C1 fechado; `preview.24` publicada (2026-12-06) e testada (#239 fechada); testes seguintes só no tablet (AP4)
 - Ciclo: C1 (desde sexta 2026-12-04, 17h) · Itens: Q0, T9, M25, PF0 e os testes/tarefas do C1 no ROADMAP
+- Funcional (testado no tablet, 2026-12-06): porteiro `LaunchWait` configurado no Sunshine; fechar o Playnite encerra a transmissão (D-STREAM-NAO-PARA resolvido)
 - Resultado do teste no PC da semana (`preview.23`, #230): transmite e encerra sem aviso do Defender (só SmartScreen); F-6b e F-6c ok (aviso aparece e some). Da `preview.22` (#224): PC2a e F-4 ok; F-5 registrou e a música voltou; D-STREAM-NAO-PARA; log em `%LOCALAPPDATA%\SunshineHelper\logs\app.log`
 - Fase do ciclo: teste do C1 · Cota informada: 39% da semana e 8% da janela (2026-12-06, início do Q4)
 - Em andamento: D-STREAM-NAO-PARA: código do porteiro `SunshineHelper.LaunchWait.exe` mesclado (#237, ADR 0062); teste na preview.24, issue #239 (`docs/testes/d-stream-nao-para.md`). D-MUSICA-TELA: causa provada (opção "Silenciar quando em segundo plano" do Playnite); decisão A (adendo 6 do ADR 0022): contorno no guia, extensão 0.3.0 sem código de música (#234); teste na preview.24; ideia I12 (assistente desmarca). S4 e T10/PF7: aparelho de teste agora só o AP4 (adendo 2 do ADR 0053); AP1 e AP3 viram uso do dia a dia. T7: a confirmar JR3/JR4. Teste pendente: F-3 (#202). PF0 fora do orçamento
