@@ -8,7 +8,7 @@ Instruções para o Claude neste repositório (camada 0: lida em **toda** sessã
 App WPF (C# 14, .NET 10 LTS) de bandeja para Windows que complementa Sunshine e Moonlight: aplica perfil por aparelho
 (resolução, HDR, FPS pelo RTSS), devolve o PC ao estado anterior e oferece um overlay pelo controle. Objetivo: experiência
 de console em nuvem pessoal, cobrindo as deficiências da transmissão com complementos de código aberto.
-**Não configura os jogos:** o ajuste por jogo e por aparelho é do usuário (ADR 0052).
+**Limite declarado — não configura os jogos:** o ajuste por jogo e por aparelho é do usuário (ADR 0052).
 Camadas: Domain ← Application ← Infrastructure/App; Trigger (NativeAOT) e Protocol compartilhado.
 
 ## Pilares (valem para toda tarefa; contrariar só com ADR)

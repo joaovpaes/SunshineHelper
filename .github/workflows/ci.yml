@@ -40,6 +40,9 @@ jobs:
               - 'tests/**'
               - '*.props'
               - '*.sln'
+              - 'global.json'
+              - 'scripts/**'
+              - '.editorconfig'
               - '.github/workflows/ci.yml'
 
   # Always runs: what can be checked on Linux, in a few minutes.
