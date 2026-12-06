@@ -97,6 +97,14 @@ jobs:
           --output publish/trigger
           -p:Version=${{ env.VERSION }}
 
+      - name: Publish the elevated helper (NativeAOT, ADR 0061)
+        run: >
+          dotnet publish src/SunshineHelper.Elevated/SunshineHelper.Elevated.csproj
+          --configuration Release
+          --runtime win-x64
+          --output publish/elevated
+          -p:Version=${{ env.VERSION }}
+
       - name: Make the zip and the checksums
         shell: pwsh
         run: |
@@ -105,6 +113,7 @@ jobs:
           New-Item -ItemType Directory -Path $stage -Force | Out-Null
           Copy-Item 'publish/app/SunshineHelper.exe' $stage
           Copy-Item 'publish/trigger/SunshineHelper.Trigger.exe' $stage
+          Copy-Item 'publish/elevated/SunshineHelper.Elevated.exe' $stage
           Copy-Item 'docs/preview-como-usar.md' (Join-Path $stage 'LEIA-ME.md')
           Copy-Item 'LICENSE' $stage
           Copy-Item 'playnite-extension' (Join-Path $stage 'playnite-extension') -Recurse

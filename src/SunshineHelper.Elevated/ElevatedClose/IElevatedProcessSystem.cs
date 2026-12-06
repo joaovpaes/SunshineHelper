@@ -1,4 +1,4 @@
-namespace SunshineHelper.Trigger.ElevatedClose;
+namespace SunshineHelper.Elevated.ElevatedClose;
 
 /// <summary>A process as the ancestry walk sees it.</summary>
 /// <param name="ProcessId">Its id.</param>

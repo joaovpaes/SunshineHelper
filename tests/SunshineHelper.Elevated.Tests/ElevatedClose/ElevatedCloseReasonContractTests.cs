@@ -1,9 +1,9 @@
 using Shouldly;
 using SunshineHelper.Application.CloseGame;
-using SunshineHelper.Trigger.ElevatedClose;
+using SunshineHelper.Elevated.ElevatedClose;
 using Xunit;
 
-namespace SunshineHelper.Trigger.Tests.ElevatedClose;
+namespace SunshineHelper.Elevated.Tests.ElevatedClose;
 
 /// <summary>The auxiliary and the app keep separate copies of the <c>elevated-close</c> exit codes
 /// (the auxiliary references neither Application nor Infrastructure). These tests keep them equal,
@@ -32,7 +32,7 @@ public sealed class ElevatedCloseReasonContractTests
     public void As_operacoes_do_app_e_do_auxiliar_sao_as_mesmas()
     {
         var app = Enum.GetNames<SunshineHelper.Application.CloseGame.ElevatedCloseOperation>();
-        var auxiliary = Enum.GetNames<SunshineHelper.Trigger.ElevatedClose.ElevatedCloseOperation>();
+        var auxiliary = Enum.GetNames<SunshineHelper.Elevated.ElevatedClose.ElevatedCloseOperation>();
 
         app.ShouldBe(auxiliary);
     }

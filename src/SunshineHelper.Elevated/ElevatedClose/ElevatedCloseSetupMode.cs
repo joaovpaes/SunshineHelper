@@ -5,7 +5,7 @@ using System.Security;
 using System.Text;
 using SunshineHelper.Protocol;
 
-namespace SunshineHelper.Trigger.ElevatedClose;
+namespace SunshineHelper.Elevated.ElevatedClose;
 
 /// <summary>Where the auxiliary lives once installed (docs/adr/0017-fechar-jogo-de-administrador.md,
 /// section 5): a folder under <c>%ProgramFiles%</c>, where only administrators can write.</summary>

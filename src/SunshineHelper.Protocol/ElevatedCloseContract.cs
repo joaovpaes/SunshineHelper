@@ -13,7 +13,7 @@ public static class ElevatedCloseContract
     public const string InstallFolderName = "SunshineHelper";
 
     /// <summary>The auxiliary's file name, both next to the app and in the install folder.</summary>
-    public const string ExecutableName = "SunshineHelper.Trigger.exe";
+    public const string ExecutableName = "SunshineHelper.Elevated.exe";
 
     /// <summary>The scheduled task, in the root folder of the Task Scheduler (a task in the root
     /// whose principal is the user can be started by that user without elevation).</summary>

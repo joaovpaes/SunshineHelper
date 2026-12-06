@@ -24,7 +24,7 @@ public sealed class WindowsElevatedCloseSetupTests
     {
         string programFiles = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
 
-        WindowsElevatedCloseSetup.InstalledPath.ShouldBe(Path.Combine(programFiles, "SunshineHelper", "SunshineHelper.Trigger.exe"));
+        WindowsElevatedCloseSetup.InstalledPath.ShouldBe(Path.Combine(programFiles, "SunshineHelper", "SunshineHelper.Elevated.exe"));
     }
 
     [Fact]

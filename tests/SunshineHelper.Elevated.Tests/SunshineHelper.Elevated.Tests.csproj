@@ -4,7 +4,7 @@
     <TargetFramework>net10.0-windows</TargetFramework>
     <IsPackable>false</IsPackable>
     <IsTestProject>true</IsTestProject>
-    <!-- The linked elevated-close sources use raw pointers (see SunshineHelper.Trigger.csproj). -->
+    <!-- The linked elevated-close sources use raw pointers (see SunshineHelper.Elevated.csproj). -->
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
 
@@ -20,7 +20,7 @@
        by link instead of referencing the project. The Windows part runs against real processes on
        the windows-latest runner. -->
   <ItemGroup>
-    <Compile Include="..\..\src\SunshineHelper.Trigger\ElevatedClose\*.cs" Link="Linked\%(Filename)%(Extension)" />
+    <Compile Include="..\..\src\SunshineHelper.Elevated\ElevatedClose\*.cs" Link="Linked\%(Filename)%(Extension)" />
   </ItemGroup>
 
   <!-- Only for the test that keeps the auxiliary's fixed list of names in step with the app's. -->

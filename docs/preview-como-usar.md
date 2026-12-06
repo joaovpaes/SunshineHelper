@@ -88,7 +88,8 @@ seu conjunto vai pedir os próprios testes.
 ## O que vem no zip
 
 - `SunshineHelper.exe`: o app (fica na bandeja do Windows). Não precisa instalar o .NET.
-- `SunshineHelper.Trigger.exe`: o auxiliar que o Sunshine chama no começo e no fim da transmissão (e que, se você permitir, fecha jogos de administrador; veja mais abaixo).
+- `SunshineHelper.Trigger.exe`: o auxiliar que o Sunshine chama no começo e no fim da transmissão.
+- `SunshineHelper.Elevated.exe`: usado só se você permitir fechar jogos de administrador (veja mais abaixo); o Sunshine nunca o executa.
 - `playnite-extension`: a extensão do Playnite que dá o nome do jogo aos avisos (opcional; veja "Nome do jogo (Playnite)" abaixo).
 - `LICENSE` e este `LEIA-ME.md`.
 
@@ -176,7 +177,7 @@ Alguns jogos só abrem como administrador. Para o app conseguir fechá-los sem e
 tela **Geral**, em "Jogos que rodam como administrador", clique em **Permitir fechar jogos de administrador** e
 confirme o aviso do Windows (uma vez só).
 
-- **O que isso faz:** copia o `SunshineHelper.Trigger.exe` para `C:\Program Files\SunshineHelper` e cria uma
+- **O que isso faz:** copia o `SunshineHelper.Elevated.exe` para `C:\Program Files\SunshineHelper` e cria uma
   tarefa agendada chamada "SunshineHelper Close Elevated Game". Ela só roda quando o app pede, e só fecha um jogo
   que roda como administrador, é seu, tem janela e foi aberto pelo Sunshine.
 - **Desfazer:** botão **Remover**, no mesmo lugar (outro aviso do Windows). Apaga a tarefa e a cópia.
@@ -189,7 +190,7 @@ confirme o aviso do Windows (uma vez só).
 - **Se o log disser que a tarefa recusou,** o motivo vem junto. Por exemplo, "not started by Sunshine": o jogo não
   foi aberto pelo Sunshine (nem pelo Playnite que o Sunshine abriu).
 - **Se aparecer um código:** `40` o aviso do Windows não deu administrador; `41` o app não achou o
-  `SunshineHelper.Trigger.exe` ao lado dele; `42` não deu para copiar ou apagar em `Program Files` (feche o que
+  `SunshineHelper.Elevated.exe` ao lado dele; `42` não deu para copiar ou apagar em `Program Files` (feche o que
   estiver usando o arquivo e tente de novo); `43` o Agendador de Tarefas recusou; `44` não deu para ler a sua conta
   do Windows; `45` o aviso do Windows foi aprovado com **outra** conta de administrador (aprove com a sua);
   `46` a pasta em `Program Files` não é segura (é um atalho para outro lugar) e nada foi instalado; `30` erro

@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>SunshineHelper.Elevated</RootNamespace>
+    <AssemblyName>SunshineHelper.Elevated</AssemblyName>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <!-- Only a NativeAOT binary may run elevated: it ignores the environment variables that make a
+         .NET runtime load DLLs (ADR 0017). CI proves it on the published file. -->
+    <PublishAot>true</PublishAot>
+    <!-- Win32 through hand-written LibraryImport signatures with raw pointers (token information,
+         the process list, EnumWindows). -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\SunshineHelper.Protocol\SunshineHelper.Protocol.csproj" />
+  </ItemGroup>
+
+  <!-- No explicit Microsoft.DotNet.ILCompiler reference on purpose: see SunshineHelper.Trigger.csproj. -->
+
+</Project>

@@ -244,6 +244,26 @@ jobs:
           --runtime win-x64
           -v q -bl:binlogs/trigger.binlog 2>&1 | tee -a ci.log
 
+      - name: Publish SunshineHelper.Elevated with NativeAOT
+        # The only program that runs elevated (ADR 0017, ADR 0061). Published on its own for the same
+        # reason as the trigger above.
+        run: >
+          dotnet publish src/SunshineHelper.Elevated/SunshineHelper.Elevated.csproj
+          --configuration Release
+          --runtime win-x64
+          -v q -bl:binlogs/elevated.binlog 2>&1 | tee -a ci.log
+
+      - name: The published trigger always exits 0, also for the elevated verbs (ADR 0061)
+        shell: pwsh
+        run: |
+          $exe = Get-ChildItem -Path src/SunshineHelper.Trigger/bin/Release -Recurse -Filter SunshineHelper.Trigger.exe |
+            Where-Object { $_.DirectoryName -like '*publish*' } | Select-Object -First 1
+          if (-not $exe) { throw 'Published SunshineHelper.Trigger.exe not found.' }
+          foreach ($verb in 'elevated-close', 'install', 'uninstall') {
+            & $exe.FullName $verb
+            if ($LASTEXITCODE -ne 0) { throw "Expected exit code 0 for '$verb', got $LASTEXITCODE." }
+          }
+
       - name: The published auxiliary ignores variables that load DLLs (ADR 0017)
         # The elevated-close mode runs elevated with the user's environment, which any program of the
         # user can change. A .NET runtime that honored a custom GC, a startup hook or a profiler from
@@ -252,9 +272,9 @@ jobs:
         # 10 (bad arguments).
         shell: pwsh
         run: |
-          $exe = Get-ChildItem -Path src/SunshineHelper.Trigger/bin/Release -Recurse -Filter SunshineHelper.Trigger.exe |
+          $exe = Get-ChildItem -Path src/SunshineHelper.Elevated/bin/Release -Recurse -Filter SunshineHelper.Elevated.exe |
             Where-Object { $_.DirectoryName -like '*publish*' } | Select-Object -First 1
-          if (-not $exe) { throw 'Published SunshineHelper.Trigger.exe not found.' }
+          if (-not $exe) { throw 'Published SunshineHelper.Elevated.exe not found.' }
           # Set here, not in the step's env: PowerShell is .NET too and must start normally first.
           $env:DOTNET_GCName = 'nope-gc.dll'
           $env:DOTNET_GCPath = 'C:\nope\nope-gc.dll'
@@ -294,9 +314,12 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           dotnet publish src/SunshineHelper.Trigger/SunshineHelper.Trigger.csproj --configuration Release --runtime win-x64 --output publish/trigger "-p:Version=$version" -v q
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          dotnet publish src/SunshineHelper.Elevated/SunshineHelper.Elevated.csproj --configuration Release --runtime win-x64 --output publish/elevated "-p:Version=$version" -v q
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           New-Item -ItemType Directory -Path $stage -Force | Out-Null
           Copy-Item 'publish/app/SunshineHelper.exe' $stage
           Copy-Item 'publish/trigger/SunshineHelper.Trigger.exe' $stage
+          Copy-Item 'publish/elevated/SunshineHelper.Elevated.exe' $stage
           Copy-Item 'docs/preview-como-usar.md' (Join-Path $stage 'LEIA-ME.md')
           Copy-Item 'LICENSE' $stage
           Copy-Item 'playnite-extension' (Join-Path $stage 'playnite-extension') -Recurse

@@ -40,7 +40,7 @@ where a vulnerability matters most:
   something else elevated, is in scope. Known and accepted: any program running as you can then edit
   RTSS's global profile.
 - **Closing games that run as administrator** (ADR 0017). Off until the user clicks "Allow" on the General
-  screen (UAC, once): the auxiliary `SunshineHelper.Trigger.exe` is copied to `%ProgramFiles%\SunshineHelper`
+  screen (UAC, once): the auxiliary `SunshineHelper.Elevated.exe` (a program apart from the one Sunshine runs, ADR 0061) is copied to `%ProgramFiles%\SunshineHelper`
   and a scheduled task "SunshineHelper Close Elevated Game" runs it with the user's highest privileges, on
   demand only. In that elevated mode it closes, ends, pauses or unpauses one process, and only one that is
   elevated, belongs to the same user and session, has a visible window and descends from a `sunshine.exe`
@@ -110,7 +110,7 @@ importam principalmente:
   ou de rodar outra coisa como administrador, está no escopo. Conhecido e aceito: qualquer programa
   rodando como você passa a poder alterar o perfil global do RTSS.
 - **Fechar jogos que rodam como administrador** (ADR 0017). Desligado até o usuário clicar em "Permitir" na
-  tela Geral (UAC, uma vez): o auxiliar `SunshineHelper.Trigger.exe` é copiado para
+  tela Geral (UAC, uma vez): o auxiliar `SunshineHelper.Elevated.exe` (um programa separado do que o Sunshine executa, ADR 0061) é copiado para
   `%ProgramFiles%\SunshineHelper` e uma tarefa agendada "SunshineHelper Close Elevated Game" o roda com os
   privilégios mais altos do usuário, só sob demanda. Nesse modo elevado ele fecha, encerra, pausa ou solta um
   processo, e só um que esteja elevado, seja do mesmo usuário e sessão, tenha janela visível e descenda de um

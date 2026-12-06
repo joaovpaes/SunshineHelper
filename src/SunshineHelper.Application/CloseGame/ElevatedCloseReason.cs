@@ -6,7 +6,7 @@ namespace SunshineHelper.Application.CloseGame;
 /// The exit codes of the auxiliary's <c>elevated-close</c> mode, as the app reads them from the
 /// scheduled task's last result (docs/adr/0017-fechar-jogo-de-administrador.md, section 3). The
 /// auxiliary keeps its own copy (it references neither Application nor Infrastructure); a test in
-/// <c>SunshineHelper.Trigger.Tests</c> keeps both lists equal.
+/// <c>SunshineHelper.Elevated.Tests</c> keeps both lists equal.
 /// </summary>
 public enum ElevatedCloseReason
 {

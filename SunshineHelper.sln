@@ -20,9 +20,11 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SunshineHelper.Protocol", "
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SunshineHelper.Infrastructure.Tests", "tests\SunshineHelper.Infrastructure.Tests\SunshineHelper.Infrastructure.Tests.csproj", "{9A7B2E10-1111-4A11-8C11-000000000009}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SunshineHelper.Trigger.Tests", "tests\SunshineHelper.Trigger.Tests\SunshineHelper.Trigger.Tests.csproj", "{9A7B2E10-1111-4A11-8C11-000000000010}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SunshineHelper.Elevated.Tests", "tests\SunshineHelper.Elevated.Tests\SunshineHelper.Elevated.Tests.csproj", "{9A7B2E10-1111-4A11-8C11-000000000010}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SunshineHelper.App.Tests", "tests\SunshineHelper.App.Tests\SunshineHelper.App.Tests.csproj", "{9A7B2E10-1111-4A11-8C11-000000000011}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SunshineHelper.Elevated", "src\SunshineHelper.Elevated\SunshineHelper.Elevated.csproj", "{9A7B2E10-1111-4A11-8C11-000000000012}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -74,5 +76,9 @@ Global
 		{9A7B2E10-1111-4A11-8C11-000000000011}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{9A7B2E10-1111-4A11-8C11-000000000011}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{9A7B2E10-1111-4A11-8C11-000000000011}.Release|Any CPU.Build.0 = Release|Any CPU
+		{9A7B2E10-1111-4A11-8C11-000000000012}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{9A7B2E10-1111-4A11-8C11-000000000012}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{9A7B2E10-1111-4A11-8C11-000000000012}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{9A7B2E10-1111-4A11-8C11-000000000012}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal

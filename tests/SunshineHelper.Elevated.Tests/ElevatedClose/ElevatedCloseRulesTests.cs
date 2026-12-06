@@ -1,9 +1,9 @@
 using Shouldly;
 using SunshineHelper.Domain.Settings;
-using SunshineHelper.Trigger.ElevatedClose;
+using SunshineHelper.Elevated.ElevatedClose;
 using Xunit;
 
-namespace SunshineHelper.Trigger.Tests.ElevatedClose;
+namespace SunshineHelper.Elevated.Tests.ElevatedClose;
 
 /// <summary>The rules of section 3 of ADR 0017, on a made-up process list: services (50) started
 /// sunshine (100), which started Playnite (200), which started the game (300).</summary>
@@ -120,6 +120,7 @@ public sealed class ElevatedCloseRulesTests : IDisposable
     [InlineData("explorer")]
     [InlineData("SunshineHelper")]
     [InlineData("SunshineHelper.Trigger.exe")]
+    [InlineData("SunshineHelper.Elevated.exe")]
     [InlineData("Sunshine")]
     [InlineData("ApplicationFrameHost")]
     [InlineData("svchost.exe")]

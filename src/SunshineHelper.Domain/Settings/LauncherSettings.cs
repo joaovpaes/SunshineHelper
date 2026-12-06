@@ -24,6 +24,7 @@ public sealed record LauncherSettings
     {
         "SunshineHelper",
         "SunshineHelper.Trigger",
+        "SunshineHelper.Elevated",
         "sunshine",
         "sunshinesvc",
         "explorer",
