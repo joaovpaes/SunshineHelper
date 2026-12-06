@@ -4,7 +4,7 @@
 - Versão: —
 - Situação: pendente
 
-**Antes:** um aparelho (AP1 a AP6) e um jogo (JR1 a JR4). Na construção do ciclo: **só o AP2** (celular). No teste prático, depois que a cota acaba (adendo do ADR 0053): AP1 e o aparelho rotativo: C1 AP3 · C3 AP4 · C4 AP2 em DeX · C5 AP5 (com diagnóstico) · C6 todos. No AP1: JR1 a JR4; no aparelho rotativo: C1 JR1 · C3 JR3 · C4 JR4 · C5 JR1.
+**Antes:** **só o AP4** (tablet Redmi) e um jogo (JR1 a JR4; adendo 2 do ADR 0053). Jogo por ciclo: C1 JR1 · C3 JR3 · C4 JR4 · C5 JR1 · candidata JR1 a JR4. Os outros aparelhos são uso do dia a dia: o que o autor notar vai na matriz.
 
 | # | Passo | Linha de log ou resultado esperado |
 |---|---|---|
@@ -14,4 +14,4 @@
 | 4 | Fechar o jogo pelo overlay e voltar ao Playnite; **a música do Playnite voltou?** | `game closed`; Playnite à frente; música de volta |
 | 5 | **Encerrar** a transmissão pelo aparelho (sair do app no Moonlight). Em outra rodada, derrubar o Wi-Fi do aparelho no meio, reconectar e então encerrar | Ao encerrar: `CancelRequested` e `session-end`; resolução, HDR e FPS de volta. Na queda: `ClientDisconnected` sem `session-end`, o Sunshine avisa que a transmissão pausou e o PC **mantém** o perfil (ADR 0004), salvo se o perfil tiver "Restaurar a tela ao desconectar"; na volta o jogo continua |
 
-**Portão da candidata (`0.1.0-rc.1`):** AP1, AP2, AP3 e AP4 passam nos roteiros BT-A e BT-B **sem problema `bloqueante`**. AP5 e AP6 **rodam a bateria e têm os resultados registrados**; só bloqueiam se a comparação "com e sem o app" mostrar que o app piora o resultado. Candidata (C6): AP1 × JR1 a JR4; AP2, AP3 e AP4 × JR1 e JR2; AP5 e AP6 × JR1.
+**Portão da candidata (`0.1.0-rc.1`):** o AP4 passa nos roteiros BT-A e BT-B **sem problema `bloqueante`**, com JR1 a JR4. Os outros aparelhos não são portão (adendo 2 do ADR 0053); problema visto neles no dia a dia entra pela regra do ADR 0046.

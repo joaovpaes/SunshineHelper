@@ -21,28 +21,19 @@ body:
   - type: checkboxes
     id: gate
     attributes:
-      label: Matriz de compatibilidade com os seis aparelhos (portão da candidata)
-      description: AP1 a AP4 passam em BT-A e BT-B sem problema bloqueante. AP5 e AP6 rodam e têm o resultado registrado; só bloqueiam se o app piorar o resultado na comparação com e sem ele.
+      label: Matriz de compatibilidade (portão da candidata)
+      description: O portão é só o AP4 (adendo 2 do ADR 0053). Os outros aparelhos são uso do dia a dia e não bloqueiam.
       options:
         - label: Matriz de compatibilidade atualizada
-        - label: AP1 · BT-A e BT-B (JR1 a JR4) sem bloqueante
-        - label: AP2 · BT-A e BT-B (JR1 e JR2) sem bloqueante
-        - label: AP3 · BT-A e BT-B (JR1 e JR2) sem bloqueante
-        - label: AP4 · BT-A e BT-B (JR1 e JR2) sem bloqueante
-        - label: AP5 · bateria rodada (JR1) e resultado registrado
-        - label: AP6 · bateria rodada (JR1) e resultado registrado
+        - label: AP4 · BT-A e BT-B (JR1 a JR4) sem bloqueante
   - type: textarea
     id: devices
     attributes:
       label: Aparelho(s) testado(s)
       description: O resultado de cada um. Jogos só pelo ID (JR1 a JR4).
       value: |
-        AP1 · Xbox Series X — resultado:
-        AP2 · Samsung Galaxy S25 Ultra (também DeX) — resultado:
-        AP3 · Notebook — resultado:
         AP4 · Tablet Redmi — resultado:
-        AP5 · Google TV (TCL) — resultado:
-        AP6 · Fire TV Stick 4K — resultado:
+        Uso do dia a dia (opcional): AP1, AP2, AP3, AP5, AP6 — só o que notou:
     validations:
       required: true
   - type: checkboxes

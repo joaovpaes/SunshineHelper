@@ -44,6 +44,26 @@ originais e estáveis, o que deixava dúvida sobre os clientes.
 **Riscos:** um defeito que só aparece no Xbox ou no notebook é achado mais tarde. Bloqueante achado na fase de teste é a
 primeira tarefa do ciclo seguinte (ADR 0046). As notas continuam listando só o que foi realmente testado.
 
+## Adendo 2 (2026-12-06, aceito pelo autor): um só aparelho de teste, o AP4 (tablet Redmi)
+
+**Problema:** testar em vários aparelhos, mesmo em rodízio, é caro demais para o autor (preparar, parear, jogar, anotar).
+
+**Decisão (substitui a frequência da Decisão 1 e o adendo de 2026-12-05; o resto fica):**
+
+- **O teste padrão é todo no AP4** (tablet Redmi): construção, teste prático e candidata. Ele equilibra desempenho e
+  compatibilidade: o que funciona nele provavelmente funciona nos outros com qualidade. O AP4 vira a única caixa
+  obrigatória da issue "Teste da <etiqueta>" e o único portão da candidata (BT-A e BT-B sem problema `bloqueante`).
+- **Os outros aparelhos (AP1, AP2, AP3, AP5, AP6) viram uso do dia a dia**: saem do plano, do rodízio e dos portões. O
+  autor os usa normalmente e vai complementando a matriz (`docs/matriz-dispositivos.md`) quando notar algo; problema
+  visto neles vira issue de problema, como qualquer outro. Não se pede teste neles.
+- **Notas de versão:** "Aparelhos testados" lista só o AP4, e o que o autor tiver de fato observado nos outros, com a
+  marca "uso do dia a dia". Nunca escrever "testado" para um aparelho que só foi usado.
+- A Decisão 3 (critério de leitura) e a política de clientes (Decisão 2) não mudam.
+
+**Riscos:** um defeito que só aparece em outro aparelho (por exemplo o cliente da comunidade no Xbox, as TVs com
+latência já observada, ou DeX) é achado mais tarde, no uso. Aceito pelo autor. Bloqueante visto no uso entra pela
+regra do ADR 0046. O modelo e o controle do AP4 continuam "a confirmar" na matriz.
+
 ## Alternativas consideradas
 
 - **Só clientes oficiais:** deixaria de fora o aparelho principal do autor.

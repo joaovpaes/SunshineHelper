@@ -21,18 +21,19 @@ ao registrar resultado de teste por aparelho, jogo, controle ou launcher, e ao t
   Ajustes (muda ao vivo; X salva no perfil) e o guia.
 
 ## Aparelhos de referência (ADR 0053)
-- O autor testa em 6 aparelhos (AP1 a AP6, em `docs/matriz-dispositivos.md`). **Nunca assuma** o que está "a
+- O autor tem 6 aparelhos (AP1 a AP6, em `docs/matriz-dispositivos.md`); só o AP4 é de teste, os outros são uso do dia a dia. **Nunca assuma** o que está "a
   confirmar" na matriz (modelo do tablet, geração do Fire TV Stick, qual controle em cada aparelho exceto o celular, satélite e banda de
   cada aparelho, versão do cliente): pergunte ou deixe como está.
-- **Quando testar onde (adendo do ADR 0053):** na construção do ciclo, peça teste **só no AP2** (celular). Os outros
-  aparelhos ficam para o teste prático, depois que a cota acaba; não os ponha como caixa obrigatória nem em cartão.
+- **Quando testar onde (adendo 2 do ADR 0053, 2026-12-06):** todo teste, em qualquer fase e na candidata, é **só no AP4**
+  (tablet Redmi). AP1, AP2, AP3, AP5 e AP6 são **uso do dia a dia**: nunca peça teste neles, nem como caixa, nem em cartão,
+  nem como portão. O que o autor notar no uso entra na matriz ou numa issue de problema, marcado "uso do dia a dia".
 - A causa do atraso e da oscilação no AP5 e no AP6 **não está confirmada**: escreva "observado pelo autor", nunca como
   fato. Não proponha ajuste automático por aparelho (ADR 0052).
 - Um problema só é do app se o mesmo aparelho, jogo e lugar ficam **melhores sem o SunshineHelper**; igual com e sem o app
   é limite do aparelho, do cliente, da rede ou do jogo. Registre na matriz com a versão do cliente.
 - O Moonlight Xbox (AP1) é da comunidade: testado e usado, **sem promessa de suporte**. A política de forks do ADR 0041
   vale para o que o app instala no PC, não para o cliente.
-- Toda preview e candidata lista, nas notas, os **aparelhos testados** naquela versão (da matriz).
+- Toda preview e candidata lista, nas notas, os **aparelhos testados** (o AP4) e, à parte, o que foi só **uso do dia a dia**.
 
 ## Jogos e controles de referência (T7; ADR 0053)
 - **Jogos.** Use **só o ID e a categoria**. **Não escreva o nome dos jogos** em arquivo, issue, PR ou nota do repositório;
