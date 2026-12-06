@@ -97,7 +97,22 @@ internal sealed class FakeOverlayServices : IOverlayServices, IDisposable
         return Task.CompletedTask;
     }
 
-    public IDisposable SuspendCombos() => throw new NotSupportedException();
+    /// <summary>How many times the combos were suspended, and how many of those are still.</summary>
+    public int SuspendedNow { get; private set; }
+
+    public int SuspendCount { get; private set; }
+
+    public IDisposable SuspendCombos()
+    {
+        SuspendCount++;
+        SuspendedNow++;
+        return new Resume(this);
+    }
+
+    private sealed class Resume(FakeOverlayServices owner) : IDisposable
+    {
+        public void Dispose() => owner.SuspendedNow--;
+    }
 
     public void Dispose() => Pause.Dispose();
 }
