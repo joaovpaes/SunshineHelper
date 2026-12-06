@@ -2,7 +2,7 @@
 
 - ID ou PR: F-6c
 - Versão: v0.1.0-preview.23
-- Situação: pendente
+- Situação: testado no PC
 
 **Antes:** versão nova aberta, com o caminho do `sunshine.log` preenchido na tela **Geral** e o Sunshine apontando para o `SunshineHelper.Trigger.exe` dessa pasta (ADR 0061, seção 3).
 

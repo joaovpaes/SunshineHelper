@@ -2,7 +2,7 @@
 
 - ID ou PR: F-6b
 - Versão: v0.1.0-preview.23
-- Situação: pendente
+- Situação: testado no PC
 
 **Antes:** versão nova (com o `SunshineHelper.Elevated.exe`) num PC que já tinha clicado em **Permitir** numa versão até a `preview.22` (ADR 0061). Se o Defender pôs a cópia e a tarefa antigas em quarentena, **não restaure**: comece pelo passo 3.
 
