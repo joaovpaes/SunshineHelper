@@ -1,6 +1,6 @@
 # 0022. Nome do jogo nos avisos, contado por uma extensão do Playnite
 
-- Status: aceita (2026-11-29)
+- Status: aceita (2026-11-29); seção 5 substituída pela seção 6 (2026-12-05)
 - Data: 2026-11-29
 - Complementa: 0016 (fechar o jogo e o aviso), 0019 (pausar o jogo) e 0021 (tela Janelas)
 
@@ -96,6 +96,36 @@ de silenciar a música do modo tela cheia):
 
 **Alternativas:** o app pausar ou silenciar o processo do Playnite pelo mixer de volume do Windows (mexe num programa que
 não é o jogo e no áudio do sistema); tirar a música nas configurações do Playnite (a pessoa perde a música no menu).
+
+### 6. Adendo (2026-12-05, aceito pelo autor): a causa é a opção "Silenciar quando em segundo plano"; a extensão para de mexer na música
+
+**Problema (D-MUSICA-TELA):** com a extensão 0.2.0, a música continuou voltando ao trocar resolução e HDR pelo overlay
+(`preview.22`). O registro de quem passa pela frente (F-5) mostrou que o Playnite **não** vem para a frente na troca, e o
+`playnite.log` registra `Detected screen settings changes` no mesmo instante.
+
+**Causa, pelo código público do Playnite 10:**
+- Ao abrir um jogo em tela cheia, o próprio Playnite já silencia a música (`GamesEditor`, `IsMusicMuted = true`). A nota
+  `playnite-music-muted.json` nunca apareceu: a extensão 0.2.0 encontrava a música já silenciada e não fazia nada.
+- Na troca de tela, o Playnite só reposiciona a janela (`SetViewSizeAndPosition`). Com a opção **Silenciar quando em
+  segundo plano** (`MuteInBackground`) marcada, a mudança de "app ativo" religa a música **sem olhar** o `IsMusicMuted`
+  (`FullscreenApplication`, `PropertyChanged` de `IsActive`). Ativo para o Playnite não é estar na frente.
+- **Prova no PC (2026-12-05, AP2):** com a opção desmarcada, a troca de resolução e HDR não trouxe a música de volta.
+
+**Decisão:**
+1. A extensão passa para a **0.3.0** sem o código de música (seções 5.1 a 5.5 deixam de valer). No `OnApplicationStarted`
+   ela só apaga uma nota velha da 0.2.0, sem mexer na música. O nome do jogo segue igual.
+2. O contorno é do usuário: desmarcar **Silenciar quando em segundo plano** (Playnite em tela cheia › Configurações ›
+   Áudio). O guia e as notas da versão explicam. Efeito colateral: sem jogo aberto, a música segue tocando com o Playnite
+   atrás de outra janela.
+3. O defeito é do Playnite: com a licença do autor, o projeto abre um aviso (issue) no repositório do Playnite.
+
+**Alternativas:** o app desmarcar a opção sozinho pelo assistente, com antes, depois e Desfazer (P8): exige editar
+`fullscreenConfig.json` com o Playnite fechado; fica como ideia para um marco futuro. A extensão silenciar de novo depois
+de cada troca: a API pública só tem `IsMusicMuted`, que precisaria ir a falso e voltar a verdadeiro, com um "pulo" de
+música a cada troca; descartada. Ler a opção por reflexão dentro do Playnite: não é meio oficial (P5); descartada.
+
+**Riscos:** quem não ler o guia continua ouvindo a música na troca (sem dano ao PC; P2 intacto). Uma versão futura do
+Playnite pode corrigir o defeito; o contorno então deixa de ser necessário.
 
 ## Alternativas consideradas
 

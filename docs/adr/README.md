@@ -26,7 +26,7 @@ Formato e modelo: `0000-template.md`. Um ADR por arquivo; quando um deles for tr
 | 0019 | Pausar o jogo com o overlay aberto (também os de administrador) e combos que incomodam menos (LT e RT) | aceita | 2026-11-29 |
 | 0020 | Combos por perfil (com o global como padrão) e gravação dos combos pelo overlay, com confirmação para não ficar trancado fora | aceita | 2026-11-29 |
 | 0021 | Tela Janelas do overlay: lista como o Alt+Tab, trazer à frente, fechar (quase todas) e finalizar (regras do fechar o jogo), com confirmação | aceita | 2026-11-29 |
-| 0022 | Nome do jogo nos avisos, contado por uma extensão do Playnite (o banco do Playnite fica trancado com ele aberto) | aceita | 2026-11-29 |
+| 0022 | Nome do jogo nos avisos, contado por uma extensão do Playnite (o banco do Playnite fica trancado com ele aberto); adendo 6: a música que volta é da opção "Silenciar quando em segundo plano" | aceita | 2026-11-29 |
 | 0023 | Salvar no perfil pelo overlay: só o perfil em uso, só os itens mudados à mão, com confirmação | aceita | 2026-11-30 |
 | 0024 | RTSS como único limitador de FPS (exceção consciente ao código aberto) | aceita | 2026-12-01 |
 | 0025 | Escopo exclusivo Playnite | aceita | — |
