@@ -23,6 +23,13 @@ public interface IGameProcessLookup
     IReadOnlyList<string> ExecutablePathsOf(string processName);
 }
 
+/// <summary>What the Playnite record says about the running game.</summary>
+/// <param name="ConfirmedProcessId">The reported process id when that process exists (see
+/// <see cref="GameNameResolver.ConfirmedProcessId"/>); 0 otherwise.</param>
+/// <param name="RecordedProcessId">The id as reported, confirmed or not; 0 when none.</param>
+/// <param name="InstallDirectory">The game's install folder; empty when unknown.</param>
+public sealed record PlayniteTargetHint(int ConfirmedProcessId, int RecordedProcessId, string InstallDirectory);
+
 /// <summary>
 /// Turns the name of a process into the name Playnite shows for the game
 /// (docs/adr/0022-nome-do-jogo-pela-extensao-do-playnite.md). Without the extension, or when the
@@ -85,9 +92,18 @@ public sealed class GameNameResolver
     /// no later than the record says (Playnite does not always report a valid one, and ids get
     /// reused). Null otherwise: the caller falls back to the process tree. Data only; nothing
     /// is done to the process here.</summary>
-    public int? ConfirmedProcessId()
+    public int? ConfirmedProcessId() => Confirm(ReadRecord());
+
+    /// <summary>What the extension says about the game that is running, for finding it without
+    /// the window in front (ROADMAP Q2a); null when there is no record. Data only.</summary>
+    public PlayniteTargetHint? TargetHint()
     {
         PlayniteGameRecord? record = ReadRecord();
+        return record is null ? null : new PlayniteTargetHint(Confirm(record) ?? 0, record.ProcessId, record.InstallDirectory);
+    }
+
+    private int? Confirm(PlayniteGameRecord? record)
+    {
         if (record is null || record.ProcessId <= 0)
         {
             return null;

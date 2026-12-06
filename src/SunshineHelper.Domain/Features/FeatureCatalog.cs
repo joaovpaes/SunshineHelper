@@ -5,9 +5,15 @@ namespace SunshineHelper.Domain.Features;
 public sealed record FeatureDefinition(string Key, string TextKey);
 
 /// <summary>The release switches this build ships with. Every key here must also have a line in
-/// docs/interruptores.md (rule of the sh-padroes-codigo skill). Empty until the first feature
-/// that changes behavior (Q2) arrives.</summary>
+/// docs/interruptores.md (rule of the sh-padroes-codigo skill).</summary>
 public static class FeatureCatalog
 {
-    public static IReadOnlyList<FeatureDefinition> All { get; } = [];
+    /// <summary>Freeze the game before showing the overlay and find it by what Playnite says
+    /// (ROADMAP Q2, docs/adr/0029-overlay-congela-antes-de-aparecer.md). One switch for the three parts.</summary>
+    public const string FreezeFirstKey = "overlay.freezeFirst";
+
+    public static IReadOnlyList<FeatureDefinition> All { get; } =
+    [
+        new FeatureDefinition(FreezeFirstKey, "Feature.FreezeFirst"),
+    ];
 }

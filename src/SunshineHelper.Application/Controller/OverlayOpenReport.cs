@@ -47,7 +47,8 @@ public static class OverlayOpenReport
     public static string PauseText(PauseOutcome outcome)
     {
         ArgumentNullException.ThrowIfNull(outcome);
-        return outcome.Detail is null ? outcome.Result.ToString() : $"{outcome.Result} ({outcome.Detail})";
+        string text = outcome.Detail is null ? outcome.Result.ToString() : $"{outcome.Result} ({outcome.Detail})";
+        return outcome.Source is null ? text : $"{text}; target={outcome.Source}";
     }
 
     private static string Describe(FrontSample sample) =>

@@ -124,6 +124,8 @@
     <sys:String x:Key="General.Language.System">Seguir o Windows</sys:String>
     <sys:String x:Key="General.Features">Recursos em teste</sys:String>
     <sys:String x:Key="General.Features.Hint">Recursos novos que vêm desligados. Ligue um para testá-lo; desligue para voltar ao jeito anterior do app. Vale na hora, sem reiniciar o app.</sys:String>
+    <sys:String x:Key="Feature.FreezeFirst.Name">Congelar o jogo antes do overlay e achá-lo pelo Playnite</sys:String>
+    <sys:String x:Key="Feature.FreezeFirst.Hint">O overlay pode congelar o jogo um instante antes de aparecer, e o app acha o jogo pelo Playnite em vez de pela janela da frente. Desligue para voltar ao jeito anterior.</sys:String>
     <sys:String x:Key="General.Startup">Iniciar com o Windows, minimizado na bandeja</sys:String>
     <sys:String x:Key="General.Startup.Hint">O app abre sozinho quando você entra no Windows e fica na bandeja, pronto antes de você iniciar uma transmissão. Também dá para desligar em Configurações do Windows, Aplicativos, Inicializar. Abrir à mão continua mostrando a janela.</sys:String>
     <sys:String x:Key="General.Startup.On">O app agora vai iniciar com o Windows.</sys:String>
