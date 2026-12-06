@@ -24,8 +24,9 @@ public static class OverlayOpenReport
     /// <param name="readFront">What is in front right now.</param>
     /// <param name="delay">Waits the given time.</param>
     /// <param name="pause">The pause part of the line; may finish after the readings.</param>
+    /// <param name="openMs">Milliseconds from the combo to the overlay drawn (ROADMAP PF2); left out when unknown.</param>
     public static async Task<string> BuildAsync(
-        string focus, string before, Func<FrontSample> readFront, Func<TimeSpan, Task> delay, Task<string> pause)
+        string focus, string before, Func<FrontSample> readFront, Func<TimeSpan, Task> delay, Task<string> pause, int? openMs = null)
     {
         ArgumentNullException.ThrowIfNull(readFront);
         ArgumentNullException.ThrowIfNull(delay);
@@ -39,7 +40,7 @@ public static class OverlayOpenReport
         string paused = await pause;
 
         string gotFront = second.Closed ? "unknown" : second.IsOverlay ? "yes" : "no";
-        return $"open report: focus={focus}; before='{before}'; 100ms={Describe(first)}; 300ms={Describe(second)}; got-front={gotFront}; pause={paused}";
+        return $"open report: focus={focus}; before='{before}'; 100ms={Describe(first)}; 300ms={Describe(second)}; got-front={gotFront}; pause={paused}{(openMs is { } ms ? $"; open-ms={ms}" : string.Empty)}";
     }
 
     /// <summary>The result of the pause and, when there is one, the reason.</summary>

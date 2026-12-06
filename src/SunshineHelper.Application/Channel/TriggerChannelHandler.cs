@@ -61,6 +61,10 @@ public sealed class TriggerChannelHandler : IDisposable
     /// Handlers run on the caller's thread, so they must be quick or hand the work off.</summary>
     public event Action? SessionEndAnswered;
 
+    /// <summary>Raised after a <c>session-start</c> was applied (ROADMAP PF2: the cost sampling starts).
+    /// Handlers run on the caller's thread, so they must be quick.</summary>
+    public event Action? SessionStartApplied;
+
     public void Dispose() => _gate.Dispose();
 
     /// <param name="serverLifetime">Cancelled only when the app itself is shutting down —
@@ -113,6 +117,10 @@ public sealed class TriggerChannelHandler : IDisposable
         if (request.Op == TriggerOp.SessionEnd)
         {
             SessionEndAnswered?.Invoke();
+        }
+        else if (request.Op == TriggerOp.SessionStart && response.Ok)
+        {
+            SessionStartApplied?.Invoke();
         }
 
         return response;
