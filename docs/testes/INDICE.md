@@ -62,7 +62,7 @@ Gerado por `python tools/gerar_indices.py`: não edite à mão. Matriz por jogo:
 | [Pacote de diagnóstico não mostra o número da conta Steam](f4-steam-id.md) | F-4 | v0.1.0-preview.22 | testado no PC |
 | [Registro de quem passa pela frente (evidência do D-MUSICA-TELA)](f5-front-trace.md) | F-5 | v0.1.0-preview.22 | testado no PC |
 | [Permissão de administrador antiga pede para reinstalar](f6b-migracao-tarefa.md) | F-6b | v0.1.0-preview.23 | testado no PC |
-| [Aviso de Trigger sumido](f6c-trigger-sumido.md) | F-6c | v0.1.0-preview.23 | pendente |
+| [Aviso de Trigger sumido](f6c-trigger-sumido.md) | F-6c | v0.1.0-preview.23 | testado no PC |
 | [Foco firme do overlay](foco-overlay.md) | depois da preview.7 | depois da preview.7 | pendente |
 | [Tratador global de exceções: erro na tela e erro fatal no meio da transmissão](m25-tratador-global.md) | M25 | v0.1.0-preview.21 | pendente |
 | [Overlay igual depois das tomadas (PC2a-1)](pc2a-overlay-tomadas.md) | PC2a | v0.1.0-preview.22 | testado no PC |
