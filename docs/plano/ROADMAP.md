@@ -34,7 +34,7 @@ As referências "seção N" apontam para o documento da adaptação. Decisões: 
 | S4 | Teste dos controles do autor (Xbox Series e Elite 2): todos os botões, traseiros, Share, vibração e resposta, pelo ViGEmBus como Xbox 360; resultado na matriz. **Estendido (ADR 0053):** o caminho do controle em cada aparelho (AP1 a AP4) e o possível conflito dos combos com **View** com o Menu rápido do Moonlight Xbox (seção 31.7). **Só teste, sem código** (ADR 0042) | — | 0.1 | C1 | em andamento | — | 0042, 0053 | — |
 | PF2 | Custo de cada sessão no `relatorio-sessao.md` (CPU médio e pico, memória, latência do overlay e da aplicação), com contadores leves do app | — | 0.1 | C2 | a fazer | — | 0043 | — |
 | PC2a | Testes de caracterização do overlay: fotografam o comportamento atual antes do Q1 (seção 20) | — | 0.1 | C2 | testado no PC | — | 0039 | — |
-| Q1 | Extrair OverlaySession, InputGate e FreezeService para a Application, sem mudar comportamento, com testes; teste de arquitetura (NetArchTest) protegendo as camadas | Q | 0.1 | C2 | a fazer | PC2a | — | — |
+| Q1 | Extrair OverlaySession, InputGate e FreezeService para a Application, sem mudar comportamento, com testes; teste de arquitetura (NetArchTest) protegendo as camadas | Q | 0.1 | C2 | em andamento | PC2a | — | — |
 | AMB2 | MCP Microsoft Learn instalado pelo usuário, numa semana sem outra mudança de ambiente (seção 27) | — | 0.1 | C2 | a fazer | — | 0049 | — |
 | T1 | Autoverificação: o app soma os critérios medidos por sessão (sobre as linhas do Q0) e grava `relatorio-sessao.md` (seção 17) | — | 0.1 | C2 | a fazer | Q0 | 0037 | — |
 | T2 | Simulador de sessão: `tools/simular_sessao.ps1` define `SUNSHINE_CLIENT_*` e chama o Trigger start e end | — | 0.1 | C2 | a fazer | — | 0037 | — |
