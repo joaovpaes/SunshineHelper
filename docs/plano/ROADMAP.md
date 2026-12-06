@@ -59,7 +59,7 @@ As referências "seção N" apontam para o documento da adaptação. Decisões: 
 | M29 | Testes sem espera real: trocar os 14 `Task.Delay`/`Thread.Sleep` de testes por `FakeTimeProvider` ou sinais (`SunshineLogFileSourceTests`, `WindowsProcessPauserTests`, `ControllerWatcherTests`, `WindowsElevatedProcessSystemTests`, `SunshineProcessWatchdogTests`) | M | 0.1 | C4 | a fazer | — | — | — |
 | M30 | `TimeProvider` no `WindowsElevatedGameCloser` (hoje `DateTime.Now`/`UtcNow` nos laços de espera) | M | 0.1 | C4 | a fazer | — | — | — |
 | PC3 | Interruptor de recurso: `IFeatureFlags`, grupo "Recursos em teste" na tela Geral; desligado na primeira preview (seção 20). Antes do Q2 | — | 0.1 | C4 | feito | — | 0039 | — |
-| Q2 | Congelar antes de mostrar (atrás do interruptor; teste antes do código); pausa obrigatória na sessão; alvo pela extensão do Playnite e pela árvore de processos (ADR 0029; M1, M2, M3, M5) | Q | 0.1 | C4 | em andamento | M11, PC3 | 0029 | — |
+| Q2 | Congelar antes de mostrar (atrás do interruptor; teste antes do código); pausa obrigatória na sessão; alvo pela extensão do Playnite e pela árvore de processos (ADR 0029; M1, M2, M3, M5) | Q | 0.1 | C4 | feito | M11, PC3 | 0029 | — |
 | Q5 | Regra única de botões soltos no Domain; leitura do controle em thread própria; tempo testável com `TimeProvider`/`FakeTimeProvider` (M6, M8) | Q | 0.1 | C4 | a fazer | — | — | — |
 | Q3 | Confirmar o foco; congelar o Playnite quando ativo com o overlay aberto, atrás do interruptor (ADR 0030; M4, M7) | Q | 0.1 | C5 | a fazer | — | 0030 | — |
 | T3 | Marcar problema: atalho na bandeja e combo no overlay guardam 2 min de log, captura e jogo atual; linha no `problemas.log` | — | 0.1 | C5 | a fazer | — | 0037 | — |
