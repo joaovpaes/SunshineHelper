@@ -15,7 +15,7 @@ aparelhos usam Wi-Fi. A confirmar: satélite de cada aparelho, tipo de ligação
 | AP1 | Xbox Series X em TV 4K 60 Hz | Moonlight Xbox (comunidade, beta) | Cabo | CT1 ou CT2 (qual: a confirmar) | Perfeito; aparelho principal |
 | AP2 | Samsung Galaxy S25 Ultra (também em DeX) | Moonlight Android (oficial) | Wi-Fi | CT3 (GameSir X5 Lite); CT1 e CT2 no S4 | Perfeito; DeX a testar |
 | AP3 | Notebook Ryzen 5, 16 GB, vídeo integrado; telas 1080p e 4K 60 Hz de 32" | Moonlight PC (oficial) | Wi-Fi | CT1 ou CT2 (qual: a confirmar) | Perfeito |
-| AP4 | Tablet Redmi (modelo a confirmar) | Moonlight Android (oficial) | Wi-Fi | a confirmar | Perfeito |
+| AP4 | Tablet Redmi (modelo a confirmar) | Moonlight Android (oficial) | Wi-Fi | a confirmar | **Aparelho de teste padrão** (adendo 2 do ADR 0053); perfeito |
 | AP5 | TV TCL 75P755 (Google TV), cliente na TV | Moonlight Android/Google TV (oficial; versão a confirmar) | Wi-Fi | CT1 ou CT2 (qual: a confirmar) | Latência nos comandos e imagem oscilando; causa não confirmada |
 | AP6 | Fire TV Stick 4K (geração a confirmar) | Moonlight Android (oficial, Fire OS) | Wi-Fi | CT1 ou CT2 (qual: a confirmar) | Latência nos comandos e imagem oscilando; causa não confirmada |
 

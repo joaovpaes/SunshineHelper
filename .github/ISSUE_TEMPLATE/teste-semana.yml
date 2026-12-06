@@ -34,15 +34,14 @@ body:
     id: devices
     attributes:
       label: Aparelho(s) testado(s)
-      description: A caixa do celular é a do teste rápido. Os outros são do teste prático, depois que a cota acaba, e vão sem caixa. Jogos só pelo ID (JR1 a JR4).
+      description: O teste é só no AP4 (tablet Redmi). Os outros aparelhos são uso do dia a dia; só anote se notar algo. Jogos só pelo ID (JR1 a JR4).
       value: |
-        - [ ] AP2 · Samsung Galaxy S25 Ultra (sem DeX) — resultado:
+        - [ ] AP4 · Tablet Redmi — resultado:
 
-        Teste prático (opcional, depois que a cota acabar):
+        Uso do dia a dia (opcional, só se notar algo):
         - AP1 · Xbox Series X:
-        - AP2 em DeX:
+        - AP2 · Celular (também DeX):
         - AP3 · Notebook:
-        - AP4 · Tablet Redmi:
         - AP5 · Google TV (TCL):
         - AP6 · Fire TV Stick 4K:
     validations:
