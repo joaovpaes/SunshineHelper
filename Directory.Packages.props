@@ -21,7 +21,7 @@
          Span parameters) and breaks the build in about 10 places. Bump it in a PR of its own. -->
 
     <!-- Windows event logs for the diagnostic package (ADR 0038). -->
-    <PackageVersion Include="System.Diagnostics.EventLog" Version="10.0.15" />
+    <PackageVersion Include="System.Diagnostics.EventLog" Version="11.0.0" />
 
     <!-- No entry for Microsoft.DotNet.ILCompiler: the SDK adds that reference itself for
          PublishAot, and Central Package Management rejects a PackageVersion for an
