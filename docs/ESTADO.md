@@ -1,14 +1,14 @@
 # Estado do projeto
-Última atualização: 2026-12-05 · D-STREAM-NAO-PARA: código do porteiro (#237)
+Última atualização: 2026-12-06 · preview.24 publicada
 
 ## Agora
 - Marco: 0.1.0 · Estável (overlay controla a transmissão sem falhas)
-- Situação: C1 fechado; `preview.23` testada no PC; D-DEFENDER-TRIGGER resolvido (#230)
+- Situação: C1 fechado; `preview.24` publicada (2026-12-06), aguardando teste no PC (#239); `preview.23` testada (#230)
 - Ciclo: C1 (desde sexta 2026-12-04, 17h) · Itens: Q0, T9, M25, PF0 e os testes/tarefas do C1 no ROADMAP
 - Resultado do teste no PC da semana (`preview.23`, #230): transmite e encerra sem aviso do Defender (só SmartScreen); F-6b e F-6c ok (aviso aparece e some). Da `preview.22` (#224): PC2a e F-4 ok; F-5 registrou e a música voltou; D-STREAM-NAO-PARA; log em `%LOCALAPPDATA%\SunshineHelper\logs\app.log`
-- Fase do ciclo: teste do C1 · Cota informada: 30% da semana e 18% da janela (2026-12-05, fim do #237)
-- Em andamento: D-STREAM-NAO-PARA: código do porteiro `SunshineHelper.LaunchWait.exe` mesclado (#237, ADR 0062); teste na preview.24 (`docs/testes/d-stream-nao-para.md`). D-MUSICA-TELA: causa provada (opção "Silenciar quando em segundo plano" do Playnite); decisão A (adendo 6 do ADR 0022): contorno no guia, extensão 0.3.0 sem código de música (#234); teste na preview.24; ideia I12 (assistente desmarca). S4 e T10/PF7: faltam AP1 e AP3. T7: a confirmar JR3/JR4. Teste pendente: F-3 (#202). PF0 fora do orçamento
-- Próxima tarefa: Q1; preview.24 quando o João pedir ("pode publicar"); CQ1 na segunda (2026-12-07)
+- Fase do ciclo: teste do C1 · Cota informada: 31% da semana e 1% da janela (2026-12-06, fim da preview.24)
+- Em andamento: D-STREAM-NAO-PARA: código do porteiro `SunshineHelper.LaunchWait.exe` mesclado (#237, ADR 0062); teste na preview.24, issue #239 (`docs/testes/d-stream-nao-para.md`). D-MUSICA-TELA: causa provada (opção "Silenciar quando em segundo plano" do Playnite); decisão A (adendo 6 do ADR 0022): contorno no guia, extensão 0.3.0 sem código de música (#234); teste na preview.24; ideia I12 (assistente desmarca). S4 e T10/PF7: faltam AP1 e AP3. T7: a confirmar JR3/JR4. Teste pendente: F-3 (#202). PF0 fora do orçamento
+- Próxima tarefa: Q1 (depois do teste da preview.24); CQ1 na segunda (2026-12-07)
 - Bloqueios: nenhum
 - A resolver: RTSS 7.3.7 e .NET do Playnite na fonte oficial; 2 testes de Infrastructure falham com a tarefa elevada instalada
 
@@ -25,12 +25,12 @@
 - #234 — D-MUSICA-TELA: extensão 0.3.0 sem código de música; contorno no guia (adendo 6 do ADR 0022)
 
 ## Pendente de teste no PC
-- Issue #230 (preview.23): BT-A/BT-B no AP2 sem registro; teste prático AP1 e AP3; índice em `docs/testes/INDICE.md`
+- Issue #239 (preview.24): porteiro, extensão 0.3.0, BT-A/BT-B no AP2; teste prático AP1 e AP3. Issue #230 (preview.23): BT-A/BT-B no AP2 sem registro; índice em `docs/testes/INDICE.md`
 
 ## Versões
 - Estável atual: (nenhuma ainda) · Candidata: (nenhuma)
-- Preview atual: v0.1.0-preview.23 (2026-12-05) · teste: parcial, sem bloqueante (#230); anterior aprovada: `preview.21` (#206); `preview.22` reprovada
-- Próxima preview: preview.24 · o que entra: porteiro (#237) e extensão 0.3.0 (#234) · interruptores novos (desligados): nenhum
+- Preview atual: v0.1.0-preview.24 (2026-12-06) · teste: porteiro, extensão 0.3.0 e transmissão sem aviso do Defender ok (#239); falta o resultado escrito do AP2 e AP1/AP3; anterior: `preview.23`, parcial, sem bloqueante (#230); aprovada: `preview.21` (#206); `preview.22` reprovada. Dependabot #241 (EventLog 11, major) aberto, só a pedido
+- Próxima preview: preview.25 · interruptores novos (desligados): nenhum
 
 ## Histórico
 `docs/historico/` (não ler na rotina)
