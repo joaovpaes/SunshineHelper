@@ -104,3 +104,4 @@
 2026-12-06 | C1 | Q2a | feito | #259 | semana 37%, janela 49% | alvo da pausa pelo Playnite (PID, pasta/árvore, frente); chave overlay.freezeFirst desligada | 417 | 0 | nao
 2026-12-06 | C1 | Q2 | em andamento | #261 | - | Q2b mesclado (congelar antes de mostrar, atras de overlay.freezeFirst); falta Q2c | 226 | 0 | nao
 2026-12-06 | C1 | Q2 | feito | #263 | - | Q2c: pausa obrigatória com exceções (pauseExceptions), schemaVersion 2; teste no AP4 em q2-pausa-obrigatoria.md | 111 | 1 | nao
+2026-12-06 | C1 | Q3 | em andamento | #265 | 39% | Q3a mesclado (#265): confirma o foco em 100 e 300 ms; falta Q3b (congelar o Playnite, paused.json com jogo e launcher) | 62 | 0 | nao

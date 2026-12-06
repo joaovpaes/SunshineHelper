@@ -1,5 +1,5 @@
 # Estado do projeto
-Última atualização: 2026-12-06 · Q2c mesclado (#263); Q2 completo
+Última atualização: 2026-12-06 · Q3a mesclado (#265)
 
 ## Agora
 - Marco: 0.1.0 · Estável (overlay controla a transmissão sem falhas)
@@ -8,7 +8,7 @@
 - Resultado do teste no PC da semana (`preview.23`, #230): transmite e encerra sem aviso do Defender (só SmartScreen); F-6b e F-6c ok (aviso aparece e some). Da `preview.22` (#224): PC2a e F-4 ok; F-5 registrou e a música voltou; D-STREAM-NAO-PARA; log em `%LOCALAPPDATA%\SunshineHelper\logs\app.log`
 - Fase do ciclo: teste do C1 · Cota informada: 35% da semana e 36% da janela (2026-12-06, fim do PC3)
 - Em andamento: D-STREAM-NAO-PARA: código do porteiro `SunshineHelper.LaunchWait.exe` mesclado (#237, ADR 0062); teste na preview.24, issue #239 (`docs/testes/d-stream-nao-para.md`). D-MUSICA-TELA: causa provada (opção "Silenciar quando em segundo plano" do Playnite); decisão A (adendo 6 do ADR 0022): contorno no guia, extensão 0.3.0 sem código de música (#234); teste na preview.24; ideia I12 (assistente desmarca). S4 e T10/PF7: aparelho de teste agora só o AP4 (adendo 2 do ADR 0053); AP1 e AP3 viram uso do dia a dia. T7: a confirmar JR3/JR4. Teste pendente: F-3 (#202). PF0 fora do orçamento
-- Próxima tarefa: Q1 feito (#244, #246, #248); triagem do C2 feita (I11 vira E47, I12 é E46); E42 e E45 feitos; T2, T1, M11 e PC3 feitos e mesclados (#251, #253, #256, #257); PF2 feito (#255, aguarda mesclar). C2 só tem AMB2 (do João) e SS4 (espera o SS0); Q2 (C4): ADR 0029 e 0030 aceitas em 2026-12-06; Q2 feito: Q2a (#259), Q2b (#261) e Q2c (#263: pausa obrigatória com exceções `controller.overlay.pauseExceptions`, `schemaVersion` 2; chave `overlay.freezeFirst` desligada; roteiros `q2-congelar-antes.md` e `q2-pausa-obrigatoria.md` no AP4); próximo Q3 (ADR 0030). CQ1 na segunda (2026-12-07)
+- Próxima tarefa: Q1 feito (#244, #246, #248); triagem do C2 feita (I11 vira E47, I12 é E46); E42 e E45 feitos; T2, T1, M11 e PC3 feitos e mesclados (#251, #253, #256, #257); PF2 feito (#255, aguarda mesclar). C2 só tem AMB2 (do João) e SS4 (espera o SS0); Q2 (C4): ADR 0029 e 0030 aceitas em 2026-12-06; Q2 feito: Q2a (#259), Q2b (#261) e Q2c (#263: pausa obrigatória com exceções `controller.overlay.pauseExceptions`, `schemaVersion` 2; chave `overlay.freezeFirst` desligada; roteiros `q2-congelar-antes.md` e `q2-pausa-obrigatoria.md` no AP4); Q3a mesclado (#265: confirma o foco em 100 e 300 ms atrás de `overlay.freezeFirst`); próximo Q3b (congelar o Playnite, `paused.json` com jogo e launcher; ADR 0030). CQ1 na segunda (2026-12-07)
 - Bloqueios: nenhum
 - A resolver: RTSS 7.3.7 e .NET do Playnite na fonte oficial; 2 testes de Infrastructure falham com a tarefa elevada instalada
 
@@ -20,6 +20,7 @@
 - Cota · `/usage` no fim do PR · DADO · bloqueia: não
 
 ## Últimos PRs
+- #265 — Q3a: confirma o foco do overlay em 100 e 300 ms atrás de `overlay.freezeFirst`
 - #263 — Q2c: pausa obrigatória com exceções atrás de `overlay.freezeFirst` (`schemaVersion` 2)
 - #261 — Q2b: congelar o jogo antes de mostrar o overlay (300 ms / 1,5 s) atrás de `overlay.freezeFirst`
 - #259 — Q2a: alvo da pausa pelo Playnite (PID, pasta/árvore, janela da frente) atrás de `overlay.freezeFirst`
