@@ -2,7 +2,7 @@
 
 - ID ou PR: D-STREAM-NAO-PARA
 - Versão: v0.1.0-preview.24
-- Situação: testado no PC (preview.24, 2026-12-06)
+- Situação: testado no PC
 
 **Antes:** pacote da prévia descompactado; trocar o campo **Command** do app no Sunshine e conferir as aspas de **Do** e **Undo** (`LEIA-ME.md`, "Fechar o Playnite encerra a transmissão").
 

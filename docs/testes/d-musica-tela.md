@@ -2,7 +2,7 @@
 
 - ID ou PR: D-MUSICA-TELA (adendo 6 do ADR 0022)
 - Versão: extensão 0.3.0
-- Situação: testado no PC (preview.24, 2026-12-06)
+- Situação: testado no PC
 
 **Antes:** Geral → **Extensão do Playnite** → **Atualizar** (0.3.0), reiniciar o Playnite; Playnite em **tela cheia**
 com a música ligada e **Silenciar quando em segundo plano** desmarcado (menu › Configurações › Áudio).
