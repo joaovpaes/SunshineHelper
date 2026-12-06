@@ -1,7 +1,7 @@
 # 0029. Overlay congela antes de aparecer; pausa obrigatória; alvo pela extensão
 
-- Status: proposta (o autor revisa)
-- Data: — (proposta escrita no PR A6, 2026-12-05)
+- Status: aceita
+- Data: 2026-12-06 (proposta escrita no PR A6, 2026-12-05; aceita pelo autor)
 - Marco: 0.1
 - Relacionados: 0015 (overlay), 0016 (fechar jogo), 0017 (tarefa elevada), 0019 (pausar o jogo), 0022 e 0035
   (extensão do Playnite), 0030, pilares P1 e P2
