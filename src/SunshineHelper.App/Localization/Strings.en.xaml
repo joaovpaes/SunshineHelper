@@ -104,6 +104,7 @@
     <sys:String x:Key="Panel.Log.Off">Log reader off: the Sunshine log path has not been set.</sys:String>
     <sys:String x:Key="Panel.Log.On">Log reader running.</sys:String>
     <sys:String x:Key="Panel.Problems">Problems at startup:</sys:String>
+    <sys:String x:Key="Panel.TriggerMissing">The Trigger is gone: {0}. Your antivirus may have quarantined it, and without it the stream may not open. Check the antivirus protection history. The app does not restore or reinstall anything by itself.</sys:String>
     <sys:String x:Key="Panel.NotApplied">Warning: not applied in this stream: {0}. The rest of the profile is active; the reason is in app.log (or generate the diagnostic report on the General screen).</sys:String>
     <sys:String x:Key="Module.display">Resolution</sys:String>
     <sys:String x:Key="Module.hdr">HDR</sys:String>
@@ -114,6 +115,8 @@
     <sys:String x:Key="Tray.Exit">Exit</sys:String>
     <sys:String x:Key="Crash.Ui.Title">Something went wrong</sys:String>
     <sys:String x:Key="Crash.Ui.Text">A SunshineHelper screen had an error. Your stream goes on. The details are in app.log.</sys:String>
+    <sys:String x:Key="Trigger.Missing.Title">The Trigger is gone</sys:String>
+    <sys:String x:Key="Trigger.Missing.Text">Your antivirus may have quarantined it, and the stream may not open. See the Panel screen.</sys:String>
     <sys:String x:Key="Crash.Startup.Title">SunshineHelper did not start</sys:String>
     <sys:String x:Key="Crash.Startup.Text">The app closes now. Open it again; if this repeats, make a diagnostic package. The details are in app.log.</sys:String>
 

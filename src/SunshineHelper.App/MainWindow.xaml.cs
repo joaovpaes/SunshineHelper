@@ -489,14 +489,31 @@ public partial class MainWindow : Window
                 LogText.Text += " " + Text("Panel.Log.LowLevel");
             }
 
-            ProblemsText.Text = _host.StartupProblems.Count == 0
-                ? string.Empty
-                : $"{Text("Panel.Problems")}\n{string.Join('\n', _host.StartupProblems)}";
+            ProblemsText.Text = PanelProblems();
         }
         finally
         {
             _refreshing = false;
         }
+    }
+
+    /// <summary>A missing Trigger first (it keeps streams from opening), then what went wrong
+    /// at startup.</summary>
+    private string PanelProblems()
+    {
+        List<string> blocks = [];
+        var missing = _host.MissingTrigger.Missing;
+        if (missing.Count > 0)
+        {
+            blocks.Add(Formatted("Panel.TriggerMissing", string.Join(", ", missing)));
+        }
+
+        if (_host.StartupProblems.Count > 0)
+        {
+            blocks.Add($"{Text("Panel.Problems")}\n{string.Join('\n', _host.StartupProblems)}");
+        }
+
+        return string.Join("\n\n", blocks);
     }
 
     private bool ProfileUsesFps(string? profileId)
