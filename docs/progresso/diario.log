@@ -88,3 +88,4 @@
 2026-12-05 | C1 | D-STREAM-NAO-PARA | em andamento | #237 | 29% | PR do codigo do porteiro; cota do inicio da sessao (janela 14%) | 317 | 0 | nao
 2026-12-05 | C1 | D-STREAM-NAO-PARA | feito | #237 | 30% | mesclagem aprovada pelo autor; janela de 5 h em 18%; teste no PC na preview.24 | 330 | 0 | nao
 2026-12-06 | C1 | PREVIEW-24 | feito | #242 | 31% semana, 1% janela | preview.24 publicada; teste na issue 239 | 14 | 0 | nao
+2026-12-06 | C1 | Q1 | em andamento | #244 | semana 32%, janela 12% | Q1a feito: tomadas e OverlayFreeze na Application, teste de arquitetura; faltam Q1b (InputGate) e Q1c (OverlaySession) | 547 | 0 | nao
