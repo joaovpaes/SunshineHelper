@@ -237,6 +237,135 @@ public sealed class GamePauseServiceTargetTests : IDisposable
         new FeatureFlags(_settings).IsEnabled(FeatureCatalog.FreezeFirstKey).ShouldBeFalse();
     }
 
+    [Fact]
+    public async Task Q3b_chave_ligada_congela_tambem_o_playnite_e_registra_os_dois()
+    {
+        _flags.On = true;
+        _search.Launchers.Add(new FoundProcess(_playnite, 1000, Elevated: false));
+
+        PauseOutcome outcome = await _service.PauseWithDetailAsync(_env.Foreground, Token);
+
+        outcome.Result.ShouldBe(PauseResult.Paused);
+        _pauser.Calls.ShouldBe(["suspend:200", "suspend:100"]);
+        PausedGame record = PausedGameSerializer.TryDeserialize(_paused.Content!)!;
+        record.ToIdentity().ShouldBe(_game);
+        record.Launcher!.ToIdentity().ShouldBe(_playnite);
+    }
+
+    [Fact]
+    public async Task Q3b_retomar_descongela_o_jogo_e_o_playnite_e_apaga_o_registro()
+    {
+        _flags.On = true;
+        _search.Launchers.Add(new FoundProcess(_playnite, 1000, Elevated: false));
+        await _service.PauseWithDetailAsync(_env.Foreground, Token);
+
+        ResumeResult result = await _service.ResumeAsync("overlay closed", Token);
+
+        result.ShouldBe(ResumeResult.Resumed);
+        _pauser.Calls.ShouldBe(["suspend:200", "suspend:100", "resume:200", "resume:100"]);
+        _paused.Content.ShouldBeNull();
+        _service.IsPaused.ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task Q3b_sem_playnite_ativo_so_o_jogo_e_congelado()
+    {
+        _flags.On = true;
+
+        PauseOutcome outcome = await _service.PauseWithDetailAsync(_env.Foreground, Token);
+
+        outcome.Result.ShouldBe(PauseResult.Paused);
+        _pauser.Calls.ShouldBe(["suspend:200"]);
+        PausedGameSerializer.TryDeserialize(_paused.Content!)!.Launcher.ShouldBeNull();
+    }
+
+    [Fact]
+    public async Task Q3b_chave_desligada_nunca_congela_o_playnite()
+    {
+        _search.Launchers.Add(new FoundProcess(_playnite, 1000, Elevated: false));
+        var front = _env.Start(500, "SomeGame", _sessionStart.AddMinutes(5));
+        _env.Focus(front);
+
+        await _service.PauseWithDetailAsync(_env.Foreground, Token);
+
+        _pauser.Calls.ShouldBe(["suspend:500"]);
+    }
+
+    [Fact]
+    public async Task Q3b_jogo_recusado_nao_congela_o_playnite()
+    {
+        _flags.On = true;
+        _search.Launchers.Add(new FoundProcess(_playnite, 1000, Elevated: false));
+        _settings.Current = _settings.Current with
+        {
+            Controller = new ControllerSettings { Overlay = new OverlaySettings { PauseGame = true, PauseExceptions = ["SuperOdysseyRecomp"] } },
+        };
+
+        PauseOutcome outcome = await _service.PauseWithDetailAsync(_env.Foreground, Token);
+
+        outcome.Result.ShouldBe(PauseResult.Excepted);
+        _pauser.Calls.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task Q3b_playnite_que_recusa_o_congelamento_deixa_o_jogo_pausado_e_o_registro_so_do_jogo()
+    {
+        _flags.On = true;
+        _search.Launchers.Add(new FoundProcess(_playnite, 1000, Elevated: false));
+        _pauser.SuspendAnswers[100] = ProcessPauseResult.Denied;
+
+        PauseOutcome outcome = await _service.PauseWithDetailAsync(_env.Foreground, Token);
+
+        outcome.Result.ShouldBe(PauseResult.Paused);
+        PausedGameSerializer.TryDeserialize(_paused.Content!)!.Launcher.ShouldBeNull();
+        _log.Entries.ShouldContain(entry => entry.Message.Contains("launcher", StringComparison.OrdinalIgnoreCase) && entry.Message.Contains("not paused", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task Q3b_playnite_de_administrador_ou_duplicado_nao_e_congelado()
+    {
+        _flags.On = true;
+        _search.Launchers.Add(new FoundProcess(_playnite, 1000, Elevated: true));
+
+        (await _service.PauseWithDetailAsync(_env.Foreground, Token)).Result.ShouldBe(PauseResult.Paused);
+        _pauser.Calls.ShouldBe(["suspend:200"]);
+
+        await _service.ResumeAsync("overlay closed", Token);
+        _pauser.Calls.Clear();
+        _search.Launchers.Clear();
+        _search.Launchers.Add(new FoundProcess(_playnite, 1000, Elevated: false));
+        _search.Launchers.Add(new FoundProcess(_env.Start(101, "Playnite.FullscreenApp", _sessionStart.AddSeconds(3)), 1010, Elevated: false));
+
+        (await _service.PauseWithDetailAsync(_env.Foreground, Token)).Result.ShouldBe(PauseResult.Paused);
+        _pauser.Calls.ShouldBe(["suspend:200"]);
+    }
+
+    [Fact]
+    public async Task Q3b_se_o_playnite_nao_volta_o_registro_fica_e_a_proxima_tentativa_tenta_de_novo()
+    {
+        _flags.On = true;
+        _search.Launchers.Add(new FoundProcess(_playnite, 1000, Elevated: false));
+        await _service.PauseWithDetailAsync(_env.Foreground, Token);
+        _pauser.ResumeAnswers[100] = ProcessPauseResult.Failed;
+
+        (await _service.ResumeAsync("overlay closed", Token)).ShouldBe(ResumeResult.Failed);
+        _paused.Content.ShouldNotBeNull();
+        _service.IsPaused.ShouldBeTrue();
+
+        _pauser.ResumeAnswers.Clear();
+        (await _service.ResumeAsync("again", Token)).ShouldBe(ResumeResult.Resumed);
+        _paused.Content.ShouldBeNull();
+    }
+
+    [Fact]
+    public void Q3b_registro_antigo_sem_playnite_ainda_e_lido_e_sem_playnite_nao_grava_o_campo()
+    {
+        const string old = "{ \"processId\": 200, \"name\": \"Game\", \"startedAt\": \"2026-11-29T09:00:00Z\", \"elevated\": false, \"pausedAt\": \"2026-11-29T10:00:00Z\" }";
+        PausedGame record = PausedGameSerializer.TryDeserialize(old)!;
+        record.Launcher.ShouldBeNull();
+        PausedGameSerializer.Serialize(record).ShouldNotContain("launcher");
+    }
+
     private sealed class Flags : IFeatureFlags
     {
         public bool On { get; set; }
@@ -272,5 +401,10 @@ public sealed class GamePauseServiceTargetTests : IDisposable
         public IReadOnlyList<FoundProcess> WindowedInFolder(string folder) => folder == Folder ? InFolder : [];
 
         public IReadOnlyList<FoundProcess> WindowedDescendantsOf(int processId) => [];
+
+        public List<FoundProcess> Launchers { get; } = [];
+
+        public IReadOnlyList<FoundProcess> ByName(IReadOnlyList<string> processNames) =>
+            [.. Launchers.Where(found => processNames.Contains(found.Process.Name, StringComparer.OrdinalIgnoreCase))];
     }
 }

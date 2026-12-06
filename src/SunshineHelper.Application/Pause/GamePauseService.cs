@@ -414,6 +414,7 @@ public sealed class GamePauseService : IDisposable
         {
             _paused = game.Process;
             _log.Write(DiagnosticLevel.Info, Area, "paused '" + game.Process.Name + "' while the overlay is open");
+            await FreezeLauncherAsync(game, cancellationToken).ConfigureAwait(false);
             return PauseResult.Paused;
         }
 
@@ -433,6 +434,71 @@ public sealed class GamePauseService : IDisposable
         return PauseResult.Failed;
     }
 
+    /// <summary>
+    /// Q3b (docs/adr/0030): with <c>overlay.freezeFirst</c> on and the game frozen, the launcher
+    /// (Playnite, which also reads the controller) is frozen too, so it cannot take the buttons from
+    /// the overlay. Never fails the pause: any refusal is logged and the game stays frozen alone.
+    /// The record is rewritten with the launcher before freezing it, and back without it when
+    /// freezing did not happen.
+    /// </summary>
+    private async Task FreezeLauncherAsync(GameCandidate game, CancellationToken cancellationToken)
+    {
+        if (_targets is null || _features?.IsEnabled(FeatureCatalog.FreezeFirstKey) != true)
+        {
+            return;
+        }
+
+        IReadOnlyList<FoundProcess> running = _targets.RunningLaunchers(_settings.Current);
+        if (running.Count == 0)
+        {
+            return;
+        }
+
+        if (running.Count > 1)
+        {
+            _log.Write(DiagnosticLevel.Info, Area, "launcher not paused: more than one launcher program is running; the app does not guess");
+            return;
+        }
+
+        FoundProcess launcher = running[0];
+        if (launcher.Elevated || launcher.Process.Id == game.Process.Id)
+        {
+            _log.Write(DiagnosticLevel.Info, Area, "launcher not paused: '" + launcher.Process.Name + "' runs as administrator or is the game itself");
+            return;
+        }
+
+        PausedGame gameOnly = PausedGame.From(game.Process, game.Elevated || _throughTask, _time.GetUtcNow());
+        if (!await TryWriteAsync(gameOnly with { Launcher = PausedProcess.From(launcher.Process) }, cancellationToken).ConfigureAwait(false))
+        {
+            _log.Write(DiagnosticLevel.Warning, Area, "launcher not paused: paused.json could not be written");
+            return;
+        }
+
+        ProcessPauseResult result = _pauser.Freeze(launcher.Process);
+        if (result == ProcessPauseResult.Done)
+        {
+            _log.Write(DiagnosticLevel.Info, Area, "paused the launcher '" + launcher.Process.Name + "' too");
+            return;
+        }
+
+        await TryWriteAsync(gameOnly, cancellationToken).ConfigureAwait(false);
+        _log.Write(DiagnosticLevel.Warning, Area, "launcher not paused: '" + launcher.Process.Name + "' " + (result == ProcessPauseResult.Gone ? "is gone" : "refused or failed") + "; the game stays paused alone");
+    }
+
+    private async Task<bool> TryWriteAsync(PausedGame record, CancellationToken cancellationToken)
+    {
+        try
+        {
+            await _store.WriteAtomicAsync(PausedGameSerializer.Serialize(record), cancellationToken).ConfigureAwait(false);
+            return true;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            _log.Write(DiagnosticLevel.Warning, Area, "paused.json could not be written (" + ex.Message + ")");
+            return false;
+        }
+    }
+
     private async Task<ResumeResult> ResumeCoreAsync(string why, CancellationToken cancellationToken)
     {
         PausedGame? paused = await ReadAsync(cancellationToken).ConfigureAwait(false);
@@ -444,20 +510,32 @@ public sealed class GamePauseService : IDisposable
         ProcessPauseResult result = paused.Elevated
             ? (await RunTaskAsync(ElevatedCloseOperation.Resume, paused.ToIdentity(), cancellationToken).ConfigureAwait(false)).Result
             : _pauser.Unfreeze(paused.ToIdentity());
+
+        // The launcher frozen with the game (Q3b) always runs again too; both are tried even when
+        // the first one fails, and the record stays until neither is left frozen.
+        ProcessPauseResult launcherResult = paused.Launcher is { } launcher
+            ? _pauser.Unfreeze(launcher.ToIdentity())
+            : ProcessPauseResult.Done;
+        bool launcherBack = launcherResult is ProcessPauseResult.Done or ProcessPauseResult.Gone;
+        if (paused.Launcher is { } resumedLauncher && launcherBack)
+        {
+            _log.Write(DiagnosticLevel.Info, Area, "resumed the launcher '" + resumedLauncher.Name + "' (" + why + ")");
+        }
+
         switch (result)
         {
-            case ProcessPauseResult.Done:
+            case ProcessPauseResult.Done when launcherBack:
                 _paused = null;
                 await ForgetAsync(cancellationToken).ConfigureAwait(false);
                 _log.Write(DiagnosticLevel.Info, Area, "resumed '" + paused.Name + "' (" + why + ")");
                 return ResumeResult.Resumed;
-            case ProcessPauseResult.Gone:
+            case ProcessPauseResult.Gone when launcherBack:
                 _paused = null;
                 await ForgetAsync(cancellationToken).ConfigureAwait(false);
                 _log.Write(DiagnosticLevel.Info, Area, "'" + paused.Name + "' is gone; nothing to resume (" + why + ")");
                 return ResumeResult.Gone;
             default:
-                _log.Write(DiagnosticLevel.Warning, Area, "could not resume '" + paused.Name + "' (" + why + "); the app tries again when the overlay opens and when the app starts");
+                _log.Write(DiagnosticLevel.Warning, Area, "could not resume '" + paused.Name + "'" + (launcherBack ? string.Empty : " or its launcher") + " (" + why + "); the app tries again when the overlay opens and when the app starts");
                 return ResumeResult.Failed;
         }
     }

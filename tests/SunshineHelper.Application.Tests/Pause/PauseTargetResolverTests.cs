@@ -231,5 +231,7 @@ public sealed class PauseTargetResolverTests
 
         public IReadOnlyList<FoundProcess> WindowedDescendantsOf(int processId) =>
             Descendants.TryGetValue(processId, out IReadOnlyList<FoundProcess>? list) ? list : [];
+
+        public IReadOnlyList<FoundProcess> ByName(IReadOnlyList<string> processNames) => [];
     }
 }

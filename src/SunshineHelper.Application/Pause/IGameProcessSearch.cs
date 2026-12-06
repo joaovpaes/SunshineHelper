@@ -24,4 +24,8 @@ public interface IGameProcessSearch
     /// <summary>The programs with a visible main window started by <paramref name="processId"/>
     /// (children and their children).</summary>
     IReadOnlyList<FoundProcess> WindowedDescendantsOf(int processId);
+
+    /// <summary>The running programs with one of these names (as Windows lists them, without
+    /// <c>.exe</c>), window or not: the launcher the user named (ROADMAP Q3b).</summary>
+    IReadOnlyList<FoundProcess> ByName(IReadOnlyList<string> processNames);
 }

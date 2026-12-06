@@ -99,6 +99,45 @@ public sealed class WindowsGameProcessSearch : IGameProcessSearch
         return found;
     }
 
+    public IReadOnlyList<FoundProcess> ByName(IReadOnlyList<string> processNames)
+    {
+        var found = new List<FoundProcess>();
+        IReadOnlyList<SystemProcess>? system = null;
+        foreach (string name in processNames)
+        {
+            Process[] matches;
+            try
+            {
+                matches = Process.GetProcessesByName(name);
+            }
+            catch (Exception ex) when (ex is InvalidOperationException or Win32Exception)
+            {
+                continue;
+            }
+
+            foreach (Process process in matches)
+            {
+                using (process)
+                {
+                    try
+                    {
+                        system ??= SystemProcessList.Read();
+                        if (Describe(process, system) is { } described)
+                        {
+                            found.Add(described);
+                        }
+                    }
+                    catch (Exception ex) when (ex is InvalidOperationException or Win32Exception)
+                    {
+                        // Ended since the list: not found.
+                    }
+                }
+            }
+        }
+
+        return found;
+    }
+
     /// <summary>The program as the app identifies it; one that cannot be opened (administrator) is
     /// named from the system's process list.</summary>
     private static FoundProcess? Describe(Process process, IReadOnlyList<SystemProcess>? system)

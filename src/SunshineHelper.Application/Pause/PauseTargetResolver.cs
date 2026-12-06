@@ -83,6 +83,15 @@ public sealed class PauseTargetResolver
         };
     }
 
+    /// <summary>The launcher programs (<c>launcher.processNames</c>) running now; empty when none
+    /// is named or none runs (ROADMAP Q3b).</summary>
+    public IReadOnlyList<FoundProcess> RunningLaunchers(AppSettings settings)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+
+        return settings.Launcher.ProcessNames.Count == 0 ? [] : _search.ByName(settings.Launcher.ProcessNames);
+    }
+
     /// <summary>Why <paramref name="processName"/> may not be paused, or null when it may (the
     /// start time is not looked at here).</summary>
     private static string? Refusal(string processName, AppSettings settings)
