@@ -1,7 +1,7 @@
 # 0030. Congelar o Playnite com o overlay aberto
 
-- Status: proposta (o autor revisa)
-- Data: — (proposta escrita no PR A6, 2026-12-05)
+- Status: aceita
+- Data: 2026-12-06 (proposta escrita no PR A6, 2026-12-05; aceita pelo autor)
 - Marco: 0.1
 - Relacionados: 0019 (pausar o jogo), 0029 (congelar antes de mostrar), 0045 (recuperação), pilar P2
 
