@@ -33,8 +33,7 @@ internal sealed partial class OverlayHost
     private readonly IOverlayClock _clock;
     private readonly IOverlayTicker _timer;
     private readonly OverlayFreeze _freeze;
-    private readonly GamepadNavigator _navigator = new();
-    private GamepadPoller? _poller;
+    private readonly OverlayInputGate _input;
     private IOverlaySurface? _window;
     private OverlayModel _model = new();
     private nint _previousForeground;
@@ -49,8 +48,6 @@ internal sealed partial class OverlayHost
     private string? _sessionId;
     private string? _note;
     private OverlayNoteKind _noteKind;
-    private IDisposable? _suspension;
-    private string _controlSignature = string.Empty;
     private OverlayScreen _lastScreen;
     private TimeSpan _nextWindowsRefresh;
     private bool _refreshingWindows;
@@ -64,6 +61,7 @@ internal sealed partial class OverlayHost
         _desktop = desktop;
         _clock = clock;
         _timer = clock.CreateTicker(TimeSpan.FromMilliseconds(16));
+        _input = new OverlayInputGate(host, clock);
         _freeze = new OverlayFreeze(host, desktop, clock, () => _window is null && !_closing);
         _timer.Tick += OnTick;
     }
@@ -101,7 +99,6 @@ internal sealed partial class OverlayHost
         _model.ConfigurePackage();
         _lastScreen = OverlayScreen.Home;
         _nextWindowsRefresh = TimeSpan.Zero;
-        _controlSignature = string.Empty;
 
         // Read before the overlay is on screen: after that, the overlay is the window in front.
         // A game kept paused while another window is in front (A on the Windows screen) is
@@ -143,9 +140,7 @@ internal sealed partial class OverlayHost
             }
         }
 
-        _poller ??= new GamepadPoller(_host.GamepadReader);
-        var now = _clock.Elapsed;
-        _navigator.Reset(_poller.Read(now));
+        _input.Start();
         _host.Log(DiagnosticLevel.Info, "overlay", "opened");
         Render();
         _timer.Start();
@@ -240,7 +235,7 @@ internal sealed partial class OverlayHost
         // A recording in progress ends without saving, and the watcher's combos work again.
         _model.Control?.AbortRecording();
         ShowControlNotice();
-        ReleaseSuspension();
+        _input.ReleaseSuspension();
 
         var window = _window;
         _window = null;
@@ -256,7 +251,7 @@ internal sealed partial class OverlayHost
             // The button that closed the overlay (B, A on a shortcut, the combo) is still down:
             // the game stays paused, and without the focus, until it is up, or it reads it as a
             // press of its own.
-            await WaitForButtonsReleasedAsync();
+            await _input.WaitForReleaseAsync();
 
             await _freeze.ResumeOnCloseAsync();
 
@@ -317,30 +312,6 @@ internal sealed partial class OverlayHost
         }
     }
 
-    private async Task WaitForButtonsReleasedAsync()
-    {
-        if (_poller is not { } poller)
-        {
-            return;
-        }
-
-        bool released;
-        try
-        {
-            released = await ButtonRelease.WaitAsync(() => poller.Read(_clock.Elapsed), () => _clock.Elapsed, _clock.Delay);
-        }
-        catch (Exception ex) when (ex is not OperationCanceledException)
-        {
-            _host.Log(DiagnosticLevel.Warning, "overlay", "could not read the controller while closing: " + ex.Message);
-            return;
-        }
-
-        if (!released)
-        {
-            _host.Log(DiagnosticLevel.Info, "overlay", "a controller button was still held 3 s after closing; the game runs again anyway, and may get it");
-        }
-    }
-
     /// <summary>Pauses the game that was in front when the overlay opened; draws the screen again
     /// when it ended with the overlay still open.</summary>
     private async Task PauseGameAsync(ForegroundWindow target, TaskCompletionSource<string> report)
@@ -365,28 +336,28 @@ internal sealed partial class OverlayHost
 
     private void OnTick()
     {
-        if (_window is null || _poller is null)
+        if (_window is null || !_input.Started)
         {
             return;
         }
 
         var now = _clock.Elapsed;
-        var held = _poller.Read(now);
+        var held = _input.Read(now);
         bool changed = false;
         if (_model.ControlSuspendsCombos)
         {
             // A recording owns the buttons: nothing is a press, and what is held now must not
             // count as one when the recording is over.
-            _navigator.Reset(held);
+            _input.Rearm(held);
             if (!_busy)
             {
-                var request = _model.FeedControl(new GamepadSample(_poller.AnyConnected, held));
+                var request = _model.FeedControl(_input.Sample(held));
                 changed = AfterControl(request);
             }
         }
         else
         {
-            foreach (var press in _navigator.Update(held, now))
+            foreach (var press in _input.Presses(held, now))
             {
                 if (_busy)
                 {
@@ -436,7 +407,7 @@ internal sealed partial class OverlayHost
                         break;
                 }
 
-                SyncSuspension();
+                _input.SyncSuspension(_model.ControlSuspendsCombos);
                 ShowControlNotice();
                 ShowSaveRefusal();
                 changed = true;
@@ -553,7 +524,7 @@ internal sealed partial class OverlayHost
     /// when what is on screen must be drawn again.</summary>
     private bool AfterControl(OverlayRequest request)
     {
-        SyncSuspension();
+        _input.SyncSuspension(_model.ControlSuspendsCombos);
         if (request == OverlayRequest.SaveControl)
         {
             _ = SaveControlAsync();
@@ -561,57 +532,7 @@ internal sealed partial class OverlayHost
 
         ShowControlNotice();
 
-        string signature = ControlSignature();
-        if (string.Equals(signature, _controlSignature, StringComparison.Ordinal))
-        {
-            return false;
-        }
-
-        _controlSignature = signature;
-        return true;
-    }
-
-    /// <summary>What on a recording changes what is drawn: the stage, the buttons, the bar and
-    /// the seconds left. Compared on each tick so the screen is drawn only when it changed.</summary>
-    private string ControlSignature()
-    {
-        if (_model.Control?.Recording is not { } recording)
-        {
-            return string.Empty;
-        }
-
-        int seconds = (int)(recording.TimeLeft?.TotalSeconds ?? -1);
-        int bar = (int)(recording.ConfirmProgress * 20);
-        return string.Create(
-            System.Globalization.CultureInfo.InvariantCulture,
-            $"{recording.Stage}|{(int)recording.Recorded}|{bar}|{seconds}");
-    }
-
-    /// <summary>The watcher's combos stay suspended exactly while a recording holds the buttons.</summary>
-    private void SyncSuspension()
-    {
-        bool wanted = _model.ControlSuspendsCombos;
-        if (wanted && _suspension is null)
-        {
-            _suspension = _host.SuspendCombos();
-            _host.Log(DiagnosticLevel.Info, "overlay", "recording a combo: the combos are suspended");
-        }
-        else if (!wanted)
-        {
-            ReleaseSuspension();
-        }
-    }
-
-    private void ReleaseSuspension()
-    {
-        if (_suspension is null)
-        {
-            return;
-        }
-
-        _suspension.Dispose();
-        _suspension = null;
-        _host.Log(DiagnosticLevel.Info, "overlay", "the combos work again");
+        return _input.RecordingChanged(_model.Control);
     }
 
     private void ShowControlNotice()
@@ -740,7 +661,7 @@ internal sealed partial class OverlayHost
         {
             // A frozen game cannot take the focus. The A that chose it is still down: the game
             // stays frozen until it is up, or it reads it as a press of its own.
-            await WaitForButtonsReleasedAsync();
+            await _input.WaitForReleaseAsync();
             await _freeze.ReleaseAsync("the game is brought to the front");
         }
 
