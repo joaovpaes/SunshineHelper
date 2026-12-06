@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace SunshineHelper.Domain.Session;
 
 /// <summary>
@@ -16,6 +18,16 @@ public sealed record SessionSnapshot
     public required DateTimeOffset CapturedAt { get; init; }
 
     public required SessionState State { get; init; }
+
+    /// <summary>When the whole stream began: kept across a <c>/resume</c> of the same client,
+    /// so what was opened in the first part still counts as opened in the stream
+    /// (addendum 8 of docs/adr/0016-fechar-jogo-pelo-controle.md). Null in older snapshots and
+    /// in a fresh stream: <see cref="CapturedAt"/> then.</summary>
+    public DateTimeOffset? StreamStartedAt { get; init; }
+
+    /// <summary><see cref="StreamStartedAt"/>, or <see cref="CapturedAt"/> when there is none.</summary>
+    [JsonIgnore]
+    public DateTimeOffset StreamStart => StreamStartedAt ?? CapturedAt;
 
     /// <summary>Profile that was applied. Kept for diagnostics and for reapplying after
     /// a <c>/resume</c> (docs/adr/0002-arquitetura-do-nucleo.md, "Desconexão e

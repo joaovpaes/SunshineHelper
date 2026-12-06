@@ -84,12 +84,44 @@ public sealed class SessionOrchestrator
         }
     }
 
+    /// <summary>Client and start of the stream in the snapshot on disk; null when there is
+    /// none or it cannot be read. Read before a disconnect reverts it, so a <c>/resume</c>
+    /// can keep the start (addendum 8 of docs/adr/0016-fechar-jogo-pelo-controle.md).</summary>
+    public async Task<StreamOrigin?> ReadStreamOriginAsync(CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            string? content = await _store.ReadAsync(cancellationToken).ConfigureAwait(false);
+            if (content is null)
+            {
+                return null;
+            }
+
+            SessionSnapshot snapshot = SessionSnapshotSerializer.Deserialize(content);
+            return new StreamOrigin(snapshot.ClientName, snapshot.StreamStart);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or SnapshotFormatException)
+        {
+            return null;
+        }
+    }
+
     /// <summary>Applies <paramref name="profile"/> for the client in
     /// <paramref name="request"/>, after writing down everything it is about to
     /// change.</summary>
+    public Task<SessionApplyResult> ApplyAsync(
+        ClientProfile profile,
+        ClientRequest request,
+        CancellationToken cancellationToken = default) =>
+        ApplyAsync(profile, request, streamStartedAt: null, cancellationToken);
+
+    /// <inheritdoc cref="ApplyAsync(ClientProfile, ClientRequest, CancellationToken)"/>
+    /// <param name="streamStartedAt">When the stream began, for a <c>/resume</c> of the same
+    /// client; null for a fresh stream.</param>
     public async Task<SessionApplyResult> ApplyAsync(
         ClientProfile profile,
         ClientRequest request,
+        DateTimeOffset? streamStartedAt,
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(profile);
@@ -154,7 +186,10 @@ public sealed class SessionOrchestrator
             profile.Id,
             request.Name,
             request,
-            new ActiveEnvironment { ProfileId = profile.Id, Environment = desired });
+            new ActiveEnvironment { ProfileId = profile.Id, Environment = desired }) with
+        {
+            StreamStartedAt = streamStartedAt,
+        };
 
         string? writeError = await TryWriteAsync(snapshot, cancellationToken).ConfigureAwait(false);
         if (writeError is not null)

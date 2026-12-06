@@ -66,6 +66,7 @@ Gerado por `python tools/gerar_indices.py`: não edite à mão. Matriz por jogo:
 | [Permissão de administrador antiga pede para reinstalar](f6b-migracao-tarefa.md) | F-6b | v0.1.0-preview.23 | testado no PC |
 | [Aviso de Trigger sumido](f6c-trigger-sumido.md) | F-6c | v0.1.0-preview.23 | testado no PC |
 | [Porteiro reabre o Playnite já aberto](f7-porteiro-reabre-playnite.md) | F-7 | — | pendente |
+| [Retomada mantém o início da transmissão (fechar o jogo)](f8-retomada-fechar-jogo.md) | F-8 | — | pendente |
 | [Foco firme do overlay](foco-overlay.md) | depois da preview.7 | depois da preview.7 | pendente |
 | [Tratador global de exceções: erro na tela e erro fatal no meio da transmissão](m25-tratador-global.md) | M25 | v0.1.0-preview.21 | pendente |
 | [Overlay igual depois das tomadas (PC2a-1)](pc2a-overlay-tomadas.md) | PC2a | v0.1.0-preview.22 | testado no PC |

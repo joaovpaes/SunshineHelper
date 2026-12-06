@@ -50,7 +50,7 @@ public sealed class SessionStatusReader
             ? SessionStatusKind.NeedsAttention
             : SessionStatusKind.Active;
 
-        return new SessionStatus(kind, snapshot.ClientName, snapshot.ProfileId, snapshot.CapturedAt)
+        return new SessionStatus(kind, snapshot.ClientName, snapshot.ProfileId, snapshot.StreamStart)
         {
             SessionId = snapshot.SessionId,
             Client = snapshot.Client,
