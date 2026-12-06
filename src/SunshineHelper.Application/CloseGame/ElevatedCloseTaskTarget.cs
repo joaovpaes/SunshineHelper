@@ -17,23 +17,18 @@ public enum ElevatedCloseTaskTarget
 /// <summary>Classifies the program of the scheduled task.</summary>
 public static class ElevatedCloseTaskTargets
 {
-    /// <summary>Compares the task's program (quoted or not) with the two known copies; only a full
-    /// path can match.</summary>
+    /// <summary>Compares the task's program (quoted or not) with the two known copies. The text must
+    /// be the full path itself: nothing is resolved or normalized, so any other spelling is
+    /// <see cref="ElevatedCloseTaskTarget.Other"/>.</summary>
     public static ElevatedCloseTaskTarget Classify(string? actionPath, string installedPath, string legacyPath)
     {
-        string path = actionPath?.Trim().Trim('"') ?? string.Empty;
-        if (path.Contains('\0', StringComparison.Ordinal) || !Path.IsPathFullyQualified(path))
-        {
-            return ElevatedCloseTaskTarget.Other;
-        }
-
-        string full = Path.GetFullPath(path);
-        if (string.Equals(full, installedPath, StringComparison.OrdinalIgnoreCase))
+        string? path = actionPath?.Trim().Trim('"');
+        if (string.Equals(path, installedPath, StringComparison.OrdinalIgnoreCase))
         {
             return ElevatedCloseTaskTarget.Current;
         }
 
-        return string.Equals(full, legacyPath, StringComparison.OrdinalIgnoreCase)
+        return string.Equals(path, legacyPath, StringComparison.OrdinalIgnoreCase)
             ? ElevatedCloseTaskTarget.Legacy
             : ElevatedCloseTaskTarget.Other;
     }
