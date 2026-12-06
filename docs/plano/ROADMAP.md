@@ -36,7 +36,7 @@ As referências "seção N" apontam para o documento da adaptação. Decisões: 
 | PC2a | Testes de caracterização do overlay: fotografam o comportamento atual antes do Q1 (seção 20) | — | 0.1 | C2 | testado no PC | — | 0039 | — |
 | Q1 | Extrair OverlaySession, InputGate e FreezeService para a Application, sem mudar comportamento, com testes; teste de arquitetura (NetArchTest) protegendo as camadas | Q | 0.1 | C2 | feito | PC2a | — | — |
 | AMB2 | MCP Microsoft Learn instalado pelo usuário, numa semana sem outra mudança de ambiente (seção 27) | — | 0.1 | C2 | a fazer | — | 0049 | — |
-| T1 | Autoverificação: o app soma os critérios medidos por sessão (sobre as linhas do Q0) e grava `relatorio-sessao.md` (seção 17) | — | 0.1 | C2 | a fazer | Q0 | 0037 | — |
+| T1 | Autoverificação: o app soma os critérios medidos por sessão (sobre as linhas do Q0) e grava `relatorio-sessao.md` (seção 17) | — | 0.1 | C2 | feito | Q0 | 0037 | — |
 | T2 | Simulador de sessão: `tools/simular_sessao.ps1` define `SUNSHINE_CLIENT_*` e chama o Trigger start e end | — | 0.1 | C2 | feito | — | 0037 | — |
 | T4 | Teste da semana como issue: modelo `teste-semana.yml`; na preview, uma issue com caixas só para o que mudou (rótulos `area:*`) (E42) | — | 0.1 | A | feito | A4 | 0037 | — |
 | T5 | Resultado sem digitar: `tools/ler_teste_semana.py` na abertura de sexta e `fechar_pr.py ... "testado no PC"` (E42) | — | 0.1 | A | feito | T4 | 0037 | — |
