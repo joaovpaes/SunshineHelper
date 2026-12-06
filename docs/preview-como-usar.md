@@ -313,3 +313,5 @@ demorar alguns segundos para voltar.
 ## Problemas
 
 Abra uma issue no GitHub com o pacote de diagnóstico. **Leia o arquivo antes de enviar.**
+
+- **"O Trigger sumiu":** se o `SunshineHelper.Trigger.exe` que o Sunshine está configurado para rodar não existir mais (o antivírus pode tê-lo posto em quarentena), o app mostra uma notificação e um texto no **Painel**. Ele confere ao abrir e a cada 30 s; só avisa, não restaura nada.

@@ -57,6 +57,7 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
     private CancellationTokenSource? _monitorStopping;
     private Task? _monitorTask;
     private Task? _watchdogTask;
+    private Task? _triggerWatchTask;
     private Task? _controllerTask;
 
     private AppHost(
@@ -83,6 +84,7 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
         Devices = devices;
         Pause = pause;
         _gameWindows = gameWindows;
+        MissingTrigger = new MissingTriggerWatch(new TriggerFiles(), settings, TimeProvider.System, diagnosticLog);
         GameNames = new GameNameResolver(new FilePlayniteGameSource(), new WindowsGameProcessLookup(), diagnosticLog);
     }
 
@@ -96,6 +98,10 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
     public DeviceRegistry Devices { get; }
 
     public SessionStatusReader Status { get; }
+
+    /// <summary>Whether the Trigger Sunshine runs is still there
+    /// (docs/adr/0061-auxiliar-elevado-separado-do-trigger.md, section 3).</summary>
+    public MissingTriggerWatch MissingTrigger { get; }
 
     /// <summary>Pauses the game while the overlay is open and makes sure it runs again
     /// (docs/adr/0019-pausar-o-jogo-e-combos-menos-intrusivos.md).</summary>
@@ -384,6 +390,11 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
             await _watchdogTask.ConfigureAwait(false);
         }
 
+        if (_triggerWatchTask is not null)
+        {
+            await _triggerWatchTask.ConfigureAwait(false);
+        }
+
         if (_controllerTask is not null)
         {
             await _controllerTask.ConfigureAwait(false);
@@ -405,6 +416,14 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
         var watchdog = new SunshineProcessWatchdog(new SunshineProcessProbe(), _handler, _store, TimeProvider.System, _diagnosticLog);
         var token = _stopping.Token;
         _watchdogTask = Task.Run(() => watchdog.RunAsync(SunshineProcessWatchdog.DefaultInterval, token), CancellationToken.None);
+    }
+
+    /// <summary>Started by the app once the tray is there to show the warning, not by
+    /// <see cref="StartAsync"/>: the first check must not run before anyone is listening.</summary>
+    public void StartTriggerWatch()
+    {
+        var token = _stopping.Token;
+        _triggerWatchTask = Task.Run(() => MissingTrigger.RunAsync(MissingTriggerWatch.DefaultInterval, token), CancellationToken.None);
     }
 
     /// <summary>Stops every combo from firing until the returned handle is disposed (the overlay

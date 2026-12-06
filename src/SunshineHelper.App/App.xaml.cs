@@ -106,6 +106,9 @@ public partial class App : System.Windows.Application
         // Settings are loaded by now: the saved language wins over Windows' own.
         ApplyLanguage(_host.Settings.Current.Language);
         _tray = new TrayIcon(ShowMainWindow, CreatePackageFromTray, ExitApp);
+        _host.MissingTrigger.Disappeared += () => Dispatcher.InvokeAsync(
+            () => _tray?.ShowWarning("Trigger.Missing.Title", "Trigger.Missing.Text"));
+        _host.StartTriggerWatch();
 
         // The combo fires on a background thread; the window must open on this one.
         var overlay = new OverlayHost(_host, new WindowsOverlayDesktop(), new DispatcherOverlayClock());

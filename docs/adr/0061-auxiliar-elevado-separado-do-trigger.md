@@ -82,6 +82,19 @@ defeito. Um interruptor deixaria os dois papéis no mesmo arquivo. O comportamen
   separado** antes de mesclar (skill `sh-revisao-elevado`). Teste no PC: transmissão com o Trigger novo; Permitir;
   fechar um jogo de administrador; migração a partir da `preview.21`.
 
+## Adendo (2026-12-05, aceito pelo autor ao mesclar o F-6c): onde e quando conferir o Trigger
+
+- **Onde:** não só no `sunshine.conf`. No PC do autor, e no caminho que o guia ensina, o comando está no `apps.json`
+  (Command Preparations do aplicativo). O app lê os comandos globais do `sunshine.conf` e os de cada aplicativo do
+  `apps.json`, na pasta do `sunshine.log` informado. Só vale caminho completo com letra de unidade; nome solto,
+  caminho relativo ou de rede não é conferido, para não dar alarme falso.
+- **Quando:** ao abrir e a cada 30 s. Com o Trigger ausente o Sunshine nem abre a transmissão, então não existe um
+  sinal de "vai começar uma sessão" para o app usar; a conferência periódica deixa o aviso pronto antes dela.
+- **Aviso:** uma notificação da bandeja por sumiço e um texto no **Painel** enquanto durar. O app só pergunta ao
+  Windows se o arquivo existe (nunca o abre) e não grava o caminho no log (P11).
+- **Sem interruptor:** só detecta e avisa, e a `preview.23` precisa dele ligado.
+- **Limite:** sem o caminho do `sunshine.log` na tela **Geral**, não há o que conferir.
+
 ## Alternativas consideradas
 - **B: só aviso e assinatura.** Menor, mas o recurso opcional continuaria podendo derrubar a transmissão a cada versão
   nova sem reputação. Rejeitada pelo autor.
