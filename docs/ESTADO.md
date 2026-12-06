@@ -1,5 +1,5 @@
 # Estado do projeto
-Última atualização: 2026-12-06 · ADR 0063 (Q4) aceito
+Última atualização: 2026-12-06 · ADR 0063 (Q4) aceito e mesclado (#269)
 
 ## Agora
 - Marco: 0.1.0 · Estável (overlay controla a transmissão sem falhas)
@@ -19,6 +19,7 @@
 - D-MUSICA-TELA · licença para abrir um aviso (issue) do defeito no repositório do Playnite · DECISÃO · bloqueia: não
 
 ## Últimos PRs
+- #269 — ADR 0063: silenciar o Playnite pelo mixer só com jogo aberto na transmissão (Q4)
 - #267 — Q3b: congela o Playnite junto com o jogo atrás de `overlay.freezeFirst`
 - #265 — Q3a: confirma o foco do overlay em 100 e 300 ms atrás de `overlay.freezeFirst`
 - #263 — Q2c: pausa obrigatória com exceções atrás de `overlay.freezeFirst` (`schemaVersion` 2)
