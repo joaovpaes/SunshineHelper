@@ -37,7 +37,7 @@ As referências "seção N" apontam para o documento da adaptação. Decisões: 
 | Q1 | Extrair OverlaySession, InputGate e FreezeService para a Application, sem mudar comportamento, com testes; teste de arquitetura (NetArchTest) protegendo as camadas | Q | 0.1 | C2 | feito | PC2a | — | — |
 | AMB2 | MCP Microsoft Learn instalado pelo usuário, numa semana sem outra mudança de ambiente (seção 27) | — | 0.1 | C2 | a fazer | — | 0049 | — |
 | T1 | Autoverificação: o app soma os critérios medidos por sessão (sobre as linhas do Q0) e grava `relatorio-sessao.md` (seção 17) | — | 0.1 | C2 | a fazer | Q0 | 0037 | — |
-| T2 | Simulador de sessão: `tools/simular_sessao.ps1` define `SUNSHINE_CLIENT_*` e chama o Trigger start e end | — | 0.1 | C2 | a fazer | — | 0037 | — |
+| T2 | Simulador de sessão: `tools/simular_sessao.ps1` define `SUNSHINE_CLIENT_*` e chama o Trigger start e end | — | 0.1 | C2 | feito | — | 0037 | — |
 | E42 | Documentos, achados da auditoria do A10: linhas no ROADMAP para T4, T5, T6, T8, R3, SS4 e UX1 (com o status real de cada uma), critério do marco 0.2 e título "Limite declarado" no `CLAUDE.md` (respeitando o teto de linhas) (ideia I3) | E | 0.1 | C2 | a fazer | — | — | — |
 | E45 | CI: o filtro do job `mudancas` inclui `global.json`, `scripts/**` e `.editorconfig` (hoje mudá-los não roda o job `windows`) (ideia I9, antiga I-A8-1) | E | 0.1 | C2 | a fazer | — | 0036 | — |
 | Q6 | Settings: subir schemaVersion a cada mudança de formato, cópia .bak antes de migrar, preservar campos desconhecidos, testes de ida e volta com snapshot (Verify) (M17) | Q | 0.1 | C3 | a fazer | — | — | — |

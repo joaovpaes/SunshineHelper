@@ -91,3 +91,4 @@
 2026-12-06 | C1 | Q1 | em andamento | #244 | semana 32%, janela 12% | Q1a feito: tomadas e OverlayFreeze na Application, teste de arquitetura; faltam Q1b (InputGate) e Q1c (OverlaySession) | 547 | 0 | nao
 2026-12-06 | C1 | Q1c | em andamento | #248 | 33% | OverlaySession na Application; semana 33%, janela 17% | 2293 | 0 | nao
 2026-12-06 | C1 | Q1 | feito | #248 | 33% semana, 18% janela | Q1 fechado: OverlayFreeze (Q1a #244), OverlayInputGate (Q1b #246), OverlaySession (Q1c #248) na Application, sem mudar comportamento | 2293 | 0 | nao
+2026-12-06 | C1 | T2 | feito | #251 | 33% semana, 21% janela | simular_sessao.ps1; app fechado, saidas 0 | 84 | 0 | nao
