@@ -1,4 +1,4 @@
-namespace SunshineHelper.Trigger.ElevatedClose;
+namespace SunshineHelper.Elevated.ElevatedClose;
 
 /// <summary>
 /// The rules the <c>elevated-close</c> mode checks on its own before it touches a process
@@ -27,6 +27,7 @@ internal static class ElevatedCloseRules
     {
         "SunshineHelper",
         "SunshineHelper.Trigger",
+        "SunshineHelper.Elevated",
         "sunshine",
         "sunshinesvc",
         "explorer",

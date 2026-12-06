@@ -102,7 +102,7 @@ The app does not set these up for you:
 - The combo's buttons also reach the game and the launcher at the moment you press them (in Playnite, R3 opens the filters); the LT and RT triggers rarely do anything in menus.
 - A test version that saves `settings.json` before the one with combos per profile drops the profiles' own combos when it saves (it does not know the field). Use the new one on every PC that shares the file.
 - Keyboard shortcuts do not reach a game that runs as administrator, and in exclusive full screen the overlay may not show on the stream (use windowed full screen). On the Windows screen, administrator programs opened outside the stream can only be brought to the front.
-- Games that run as administrator are only closed by the combo after you click **Allow closing administrator games** (a copy of `SunshineHelper.Trigger.exe` goes to Program Files and a scheduled task is created; Windows asks once). It only closes games that Sunshine started and that have a window; child processes without a window are not ended.
+- Games that run as administrator are only closed by the combo after you click **Allow closing administrator games** (a copy of `SunshineHelper.Elevated.exe` goes to Program Files and a scheduled task is created; Windows asks once). It only closes games that Sunshine started and that have a window; child processes without a window are not ended.
 - Test versions have no installer and no code signing, and were tested only on Windows 11 with Sunshine for Windows, RTSS 7.3.x and Playnite.
 
 ## Works with
@@ -290,7 +290,7 @@ O app não faz estas configurações por você:
 - Os botões do combo também chegam ao jogo e ao launcher no instante em que você aperta (no Playnite, R3 abre os filtros); os gatilhos LT e RT quase nunca fazem algo em menus.
 - Uma versão de testes anterior à dos combos por perfil, ao salvar o `settings.json`, apaga os combos próprios dos perfis (ela não conhece o campo). Use a nova em todo PC que compartilha o arquivo.
 - Os atalhos de teclado não chegam a um jogo aberto como administrador, e em tela cheia exclusiva o overlay pode não aparecer na transmissão (use a tela cheia em janela). Na tela Janelas, programas de administrador abertos fora da transmissão só podem ser trazidos à frente.
-- Jogos que rodam como administrador só são fechados pelo combo depois de **Permitir fechar jogos de administrador** (uma cópia do `SunshineHelper.Trigger.exe` vai para Arquivos de Programas e uma tarefa agendada é criada; o Windows pede confirmação uma vez). Só fecha jogos abertos pelo Sunshine e com janela; processos filhos sem janela não são encerrados.
+- Jogos que rodam como administrador só são fechados pelo combo depois de **Permitir fechar jogos de administrador** (uma cópia do `SunshineHelper.Elevated.exe` vai para Arquivos de Programas e uma tarefa agendada é criada; o Windows pede confirmação uma vez). Só fecha jogos abertos pelo Sunshine e com janela; processos filhos sem janela não são encerrados.
 - As versões de testes não têm instalador nem assinatura de código, e foram testadas só em Windows 11 com o Sunshine para Windows, RTSS 7.3.x e Playnite.
 
 ### Funciona com

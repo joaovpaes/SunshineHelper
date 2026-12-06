@@ -1,8 +1,8 @@
 using Shouldly;
-using SunshineHelper.Trigger.ElevatedClose;
+using SunshineHelper.Elevated.ElevatedClose;
 using Xunit;
 
-namespace SunshineHelper.Trigger.Tests.ElevatedClose;
+namespace SunshineHelper.Elevated.Tests.ElevatedClose;
 
 public sealed class ElevatedCloseRequestTests
 {

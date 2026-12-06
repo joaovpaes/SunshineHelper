@@ -16,6 +16,7 @@ area:sessao:
           - "src/**/Fps/**"
           - "src/SunshineHelper.Protocol/**"
           - "src/SunshineHelper.Trigger/**"
+          - "src/SunshineHelper.Elevated/**"
 
 area:ui:
   - changed-files:

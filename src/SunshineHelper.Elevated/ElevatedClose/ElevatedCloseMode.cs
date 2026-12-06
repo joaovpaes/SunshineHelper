@@ -1,4 +1,4 @@
-namespace SunshineHelper.Trigger.ElevatedClose;
+namespace SunshineHelper.Elevated.ElevatedClose;
 
 /// <summary>
 /// Entry point of the <c>elevated-close</c> mode (docs/adr/0017-fechar-jogo-de-administrador.md). It

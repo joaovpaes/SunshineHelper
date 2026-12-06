@@ -1,8 +1,8 @@
 using Shouldly;
-using SunshineHelper.Trigger.ElevatedClose;
+using SunshineHelper.Elevated.ElevatedClose;
 using Xunit;
 
-namespace SunshineHelper.Trigger.Tests.ElevatedClose;
+namespace SunshineHelper.Elevated.Tests.ElevatedClose;
 
 /// <summary>The <c>focus</c> rules of section 7 of ADR 0017: the only target is the app itself (400),
 /// started by the user from Explorer (10), never a game. Sunshine (100) and a game (300) it started
@@ -60,6 +60,7 @@ public sealed class ElevatedCloseFocusRulesTests : IDisposable
     [Theory]
     [InlineData("SunshineHelper.Trigger")]
     [InlineData("SunshineHelper.Trigger.exe")]
+    [InlineData("SunshineHelper.Elevated.exe")]
     [InlineData("SunshineHelperX")]
     [InlineData("sunshine")]
     [InlineData("explorer")]
@@ -176,6 +177,7 @@ public sealed class ElevatedCloseFocusRulesTests : IDisposable
     [InlineData("SunshineHelper.exe", true)]
     [InlineData(" SunshineHelper ", true)]
     [InlineData("SunshineHelper.Trigger", false)]
+    [InlineData("SunshineHelper.Elevated", false)]
     [InlineData("Sunshine", false)]
     [InlineData("", false)]
     public void Reconhece_o_nome_do_app(string name, bool expected)

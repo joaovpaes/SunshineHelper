@@ -1,10 +1,10 @@
 using System.Diagnostics;
 using System.Globalization;
 using Shouldly;
-using SunshineHelper.Trigger.ElevatedClose;
+using SunshineHelper.Elevated.ElevatedClose;
 using Xunit;
 
-namespace SunshineHelper.Trigger.Tests.ElevatedClose;
+namespace SunshineHelper.Elevated.Tests.ElevatedClose;
 
 /// <summary>Runs against a throwaway <c>ping</c> started by the test itself; nothing else on the
 /// machine is touched. Whether a process counts as elevated depends on how the runner is set up, so

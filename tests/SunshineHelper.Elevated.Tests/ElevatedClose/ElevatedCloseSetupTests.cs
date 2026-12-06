@@ -1,10 +1,10 @@
 using System.Xml.Linq;
 using Shouldly;
+using SunshineHelper.Elevated.ElevatedClose;
 using SunshineHelper.Protocol;
-using SunshineHelper.Trigger.ElevatedClose;
 using Xunit;
 
-namespace SunshineHelper.Trigger.Tests.ElevatedClose;
+namespace SunshineHelper.Elevated.Tests.ElevatedClose;
 
 /// <summary>The pure parts of the install mode. Nothing here installs anything: on the CI runner the
 /// tests run as administrator, and a real install would register the task on that machine.</summary>
@@ -35,7 +35,7 @@ public sealed class ElevatedCloseSetupTests
         var paths = ElevatedCloseInstallPaths.Under(@"C:\Program Files");
 
         paths.Folder.ShouldBe(@"C:\Program Files\SunshineHelper");
-        paths.Executable.ShouldBe(@"C:\Program Files\SunshineHelper\SunshineHelper.Trigger.exe");
+        paths.Executable.ShouldBe(@"C:\Program Files\SunshineHelper\SunshineHelper.Elevated.exe");
     }
 
     [Fact]
@@ -53,7 +53,7 @@ public sealed class ElevatedCloseSetupTests
     {
         XElement exec = Definition().Descendants(_task + "Exec").Single();
 
-        exec.Element(_task + "Command")!.Value.ShouldBe("\"C:\\Program Files\\SunshineHelper\\SunshineHelper.Trigger.exe\"");
+        exec.Element(_task + "Command")!.Value.ShouldBe("\"C:\\Program Files\\SunshineHelper\\SunshineHelper.Elevated.exe\"");
         exec.Element(_task + "Arguments")!.Value.ShouldBe("elevated-close $(Arg0) $(Arg1) $(Arg2)");
         exec.Element(_task + "WorkingDirectory")!.Value.ShouldBe(@"C:\Program Files\SunshineHelper");
         Definition().Descendants(_task + "Exec").Count().ShouldBe(1);

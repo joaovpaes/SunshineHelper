@@ -1,6 +1,6 @@
-using SunshineHelper.Trigger.ElevatedClose;
+using SunshineHelper.Elevated.ElevatedClose;
 
-namespace SunshineHelper.Trigger.Tests.ElevatedClose;
+namespace SunshineHelper.Elevated.Tests.ElevatedClose;
 
 /// <summary>A made-up process list for the rules: the target, its ancestors, and how opening goes.</summary>
 internal sealed class FakeProcessSystem : IElevatedProcessSystem

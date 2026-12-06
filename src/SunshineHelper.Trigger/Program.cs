@@ -3,7 +3,6 @@ using System.IO.Pipes;
 using System.Text;
 using System.Text.Json;
 using SunshineHelper.Protocol;
-using SunshineHelper.Trigger.ElevatedClose;
 
 // SunshineHelper.Trigger: called by Sunshine as a Prep Command (Do/Undo).
 // Rule that must never break (docs/adr/0002-arquitetura-do-nucleo.md):
@@ -13,6 +12,10 @@ using SunshineHelper.Trigger.ElevatedClose;
 // ever runs Undo on an explicit /cancel (docs/fase0-resultados.md); a plain disconnect
 // never calls this process at all, and is handled by the log reader instead
 // (docs/fase1-plano.md, PR 8), in-process, with no pipe involved.
+//
+// This file only knows "start" and "end". Anything that runs as administrator lives in another
+// program, SunshineHelper.Elevated (docs/adr/0061-auxiliar-elevado-separado-do-trigger.md), so an
+// unknown verb here does nothing and exits 0 like everything else.
 //
 // Whatever happens below — the app isn't running, the pipe times out, the reply is
 // garbage — this process still exits 0. There is no case where holding up or failing
@@ -31,23 +34,6 @@ const int ReplyGraceMs = 2_000;
 // command before the stream starts: spending the whole barrier here would add 20 s to
 // every single stream start whenever the app happens not to be running.
 const int ConnectTimeoutMs = 2_000;
-
-// A third mode, never run by Sunshine: "elevated-close", started elevated by a scheduled task to
-// close a game that runs as administrator (docs/adr/0017-fechar-jogo-de-administrador.md). It has
-// its own exit codes, and it never reaches the pipe code below. The always-exit-0 rule above is
-// for "start" and "end", which Sunshine runs.
-if (args.Length > 0 && string.Equals(args[0], ElevatedCloseRequest.Verb, StringComparison.Ordinal))
-{
-    return ElevatedCloseMode.Run(args);
-}
-
-// "install" and "uninstall": started by the app through UAC to copy this file to Program Files and
-// register (or remove) that scheduled task (ADR 0017, section 5). The task cannot reach them: it
-// always passes "elevated-close" first.
-if (args.Length > 0 && ElevatedCloseSetupMode.IsSetupVerb(args[0]))
-{
-    return ElevatedCloseSetupMode.Run(args);
-}
 
 try
 {

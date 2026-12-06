@@ -4,7 +4,7 @@ using System.Runtime.InteropServices;
 // the current folder or PATH.
 [assembly: DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
 
-namespace SunshineHelper.Trigger.ElevatedClose;
+namespace SunshineHelper.Elevated.ElevatedClose;
 
 /// <summary>
 /// <see cref="IElevatedProcessSystem"/> on Win32, with hand-written <c>LibraryImport</c> calls (no
