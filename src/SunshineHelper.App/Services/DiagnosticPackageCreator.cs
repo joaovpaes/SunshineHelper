@@ -2,6 +2,7 @@ using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
 using SunshineHelper.Application.Diagnostics;
+using SunshineHelper.Application.Overlay;
 using SunshineHelper.Application.Settings;
 using SunshineHelper.Domain.Diagnostics;
 using SunshineHelper.Domain.Settings;
@@ -11,9 +12,6 @@ using SunshineHelper.Infrastructure.Session;
 using SunshineHelper.Infrastructure.Settings;
 
 namespace SunshineHelper.App.Services;
-
-/// <summary>A package written to disk and what was hidden in it.</summary>
-internal sealed record CreatedPackage(string Path, HiddenCounts Hidden);
 
 /// <summary>
 /// Collects and writes a v2 diagnostic package (ADR 0038), the same way for every trigger

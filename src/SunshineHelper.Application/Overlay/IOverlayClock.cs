@@ -1,11 +1,13 @@
-namespace SunshineHelper.App.Services;
+using System.Diagnostics.CodeAnalysis;
+
+namespace SunshineHelper.Application.Overlay;
 
 /// <summary>
-/// The time of <see cref="OverlayHost"/> (ROADMAP PC2a): a monotonic clock, the waits and the
-/// timers that tick on the window's thread. In the app it is <see cref="DispatcherOverlayClock"/>;
+/// The time of <c>OverlayHost</c> (ROADMAP PC2a): a monotonic clock, the waits and the
+/// timers that tick on the window's thread. In the app it is <c>DispatcherOverlayClock</c>;
 /// the characterization tests move time by hand.
 /// </summary>
-internal interface IOverlayClock
+public interface IOverlayClock
 {
     /// <summary>Time since the clock started; only differences matter.</summary>
     TimeSpan Elapsed { get; }
@@ -18,7 +20,8 @@ internal interface IOverlayClock
 }
 
 /// <summary>A repeating timer.</summary>
-internal interface IOverlayTicker
+[SuppressMessage("Naming", "CA1716:Identifiers should not match keywords", Justification = "Start and Stop are the vocabulary of every timer (DispatcherTimer); no other .NET language consumes this interface.")]
+public interface IOverlayTicker
 {
     event Action? Tick;
 

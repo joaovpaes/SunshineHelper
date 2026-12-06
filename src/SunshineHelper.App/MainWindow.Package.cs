@@ -7,6 +7,7 @@ using System.Windows;
 using System.Windows.Controls;
 using SunshineHelper.App.Services;
 using SunshineHelper.Application.Diagnostics;
+using SunshineHelper.Application.Overlay;
 using SunshineHelper.Domain.Diagnostics;
 
 namespace SunshineHelper.App;

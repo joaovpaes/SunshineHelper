@@ -2,6 +2,7 @@ using SunshineHelper.Application.CloseGame;
 using SunshineHelper.Application.Controller;
 using SunshineHelper.Application.DesktopWindows;
 using SunshineHelper.Application.Diagnostics;
+using SunshineHelper.Application.Overlay;
 using SunshineHelper.Application.Pause;
 using SunshineHelper.Application.Session;
 using SunshineHelper.Domain.Gamepad;
@@ -26,22 +27,17 @@ internal sealed partial class OverlayHost
     private static readonly TimeSpan _statusInterval = TimeSpan.FromSeconds(1);
     private static readonly TimeSpan _shortcutDelay = TimeSpan.FromMilliseconds(250);
     private static readonly TimeSpan _windowsInterval = TimeSpan.FromSeconds(2);
-    private static readonly TimeSpan _holdInterval = TimeSpan.FromSeconds(1);
 
     private readonly IOverlayServices _host;
     private readonly IOverlayDesktop _desktop;
     private readonly IOverlayClock _clock;
     private readonly IOverlayTicker _timer;
-    private readonly IOverlayTicker _holdTimer;
+    private readonly OverlayFreeze _freeze;
     private readonly GamepadNavigator _navigator = new();
     private GamepadPoller? _poller;
     private IOverlaySurface? _window;
     private OverlayModel _model = new();
     private nint _previousForeground;
-    private bool _pauseRequested;
-    private bool _holdingPause;
-    private bool _checkingHold;
-    private TimeSpan? _pausedSince;
     private bool _takeFocus;
     private bool _closing;
     private bool _busy;
@@ -68,9 +64,8 @@ internal sealed partial class OverlayHost
         _desktop = desktop;
         _clock = clock;
         _timer = clock.CreateTicker(TimeSpan.FromMilliseconds(16));
-        _holdTimer = clock.CreateTicker(_holdInterval);
+        _freeze = new OverlayFreeze(host, desktop, clock, () => _window is null && !_closing);
         _timer.Tick += OnTick;
-        _holdTimer.Tick += () => _ = CheckHeldPauseAsync();
     }
 
     /// <summary>True while the overlay window is on screen, or while it is closing (waiting for the
@@ -111,10 +106,8 @@ internal sealed partial class OverlayHost
         // Read before the overlay is on screen: after that, the overlay is the window in front.
         // A game kept paused while another window is in front (A on the Windows screen) is
         // already frozen: the overlay does not pause the window in front now on top of it.
-        bool holding = _holdingPause && _host.Pause.IsPaused;
-        _pauseRequested = settings.PauseGame && !holding;
-        _pausedSince = null;
-        ForegroundWindow pauseTarget = _pauseRequested ? _host.GetGameForeground() : ForegroundWindow.Nothing;
+        bool holding = _freeze.BeginOpen(settings.PauseGame);
+        ForegroundWindow pauseTarget = _freeze.Requested ? _host.GetGameForeground() : ForegroundWindow.Nothing;
 
         int frontBefore = _desktop.GetForegroundProcessId();
         _previousForeground = _takeFocus ? _desktop.GetForeground() : 0;
@@ -158,16 +151,16 @@ internal sealed partial class OverlayHost
         _timer.Start();
 
         var pauseReport = new TaskCompletionSource<string>();
-        if (!_pauseRequested)
+        if (!_freeze.Requested)
         {
             pauseReport.SetResult(holding ? "kept-from-before" : "off");
         }
 
         _ = LogOpenReportAsync(_window, focus, _desktop.ProgramName(frontBefore), pauseReport.Task);
 
-        if (_pauseRequested || elevatedFront is not null)
+        if (_freeze.Requested || elevatedFront is not null)
         {
-            _ = AfterOpenAsync(_pauseRequested, pauseTarget, elevatedFront, pauseReport);
+            _ = AfterOpenAsync(_freeze.Requested, pauseTarget, elevatedFront, pauseReport);
         }
     }
 
@@ -265,12 +258,7 @@ internal sealed partial class OverlayHost
             // press of its own.
             await WaitForButtonsReleasedAsync();
 
-            if (_pauseRequested)
-            {
-                _pauseRequested = false;
-                _pausedSince = null;
-                await ResumeGameAsync("overlay closed");
-            }
+            await _freeze.ResumeOnCloseAsync();
 
             if (takeFocus && previous != 0)
             {
@@ -353,24 +341,11 @@ internal sealed partial class OverlayHost
         }
     }
 
-    /// <summary>Pauses the game that was in front when the overlay opened (the service decides
-    /// whether it may, and logs why not).</summary>
+    /// <summary>Pauses the game that was in front when the overlay opened; draws the screen again
+    /// when it ended with the overlay still open.</summary>
     private async Task PauseGameAsync(ForegroundWindow target, TaskCompletionSource<string> report)
     {
-        try
-        {
-            PauseOutcome outcome = await _host.Pause.PauseWithDetailAsync(target, CancellationToken.None);
-            report.TrySetResult(OverlayOpenReport.PauseText(outcome));
-            if (outcome.Result == PauseResult.Paused)
-            {
-                _pausedSince = _clock.Elapsed;
-            }
-        }
-        catch (Exception ex) when (ex is not OperationCanceledException)
-        {
-            report.TrySetResult("error");
-            _host.Log(DiagnosticLevel.Warning, "pause", "failed: " + ex.Message);
-        }
+        await _freeze.PauseAsync(target, report);
 
         if (_window is not null)
         {
@@ -378,38 +353,13 @@ internal sealed partial class OverlayHost
         }
     }
 
-    private async Task ResumeGameAsync(string why)
-    {
-        try
-        {
-            await _host.Pause.ResumeAsync(why, CancellationToken.None);
-        }
-        catch (Exception ex) when (ex is not OperationCanceledException)
-        {
-            _host.Log(DiagnosticLevel.Warning, "pause", "resume failed: " + ex.Message);
-        }
-    }
-
     /// <summary>The 10-minute limit of the pause, checked once a second while the overlay is open.</summary>
     private async Task CheckPauseLimitAsync()
     {
-        if (_pausedSince is not { } since || _clock.Elapsed - since < GamePauseService.MaxPause)
+        if (await _freeze.CheckLimitAsync() && _window is not null)
         {
-            return;
-        }
-
-        _pausedSince = null;
-        try
-        {
-            if (await _host.Pause.ResumeIfExpiredAsync(CancellationToken.None) == ResumeResult.Resumed && _window is not null)
-            {
-                _note = Text("Overlay.PauseExpired");
-                _noteKind = OverlayNoteKind.Info;
-            }
-        }
-        catch (Exception ex) when (ex is not OperationCanceledException)
-        {
-            _host.Log(DiagnosticLevel.Warning, "pause", "resume failed: " + ex.Message);
+            _note = Text("Overlay.PauseExpired");
+            _noteKind = OverlayNoteKind.Info;
         }
     }
 
@@ -791,10 +741,7 @@ internal sealed partial class OverlayHost
             // A frozen game cannot take the focus. The A that chose it is still down: the game
             // stays frozen until it is up, or it reads it as a press of its own.
             await WaitForButtonsReleasedAsync();
-            StopHolding();
-            _pauseRequested = false;
-            _pausedSince = null;
-            await ResumeGameAsync("the game is brought to the front");
+            await _freeze.ReleaseAsync("the game is brought to the front");
         }
 
         if (_window is null)
@@ -821,72 +768,12 @@ internal sealed partial class OverlayHost
 
         if (!toPausedGame && _host.Pause.IsPaused)
         {
-            _pauseRequested = false;
-            _pausedSince = null;
-            HoldPause(name);
+            _freeze.Hold(name);
         }
 
         _previousForeground = 0;
         _busy = false;
         await CloseAsync();
-    }
-
-    /// <summary>Keeps the frozen game frozen after the overlay closed on another window, and
-    /// looks once a second for the moment it should run again.</summary>
-    private void HoldPause(string inFront)
-    {
-        _holdingPause = true;
-        _holdTimer.Start();
-        _host.Log(
-            DiagnosticLevel.Info,
-            "pause",
-            "the game stays paused while '" + inFront + "' is in front; it runs again when the game is back in front, after 10 minutes of pause or when the stream ends");
-    }
-
-    private void StopHolding()
-    {
-        _holdingPause = false;
-        _holdTimer.Stop();
-    }
-
-    /// <summary>Once a second while a game is kept paused behind another window: the 10-minute
-    /// limit, and, with the overlay closed, whether the game is in front again (A on the Windows
-    /// screen, Alt+Tab or the mouse on the PC). The stream ending, the app closing and the
-    /// close-game combo already let it run again on their own.</summary>
-    private async Task CheckHeldPauseAsync()
-    {
-        if (_checkingHold)
-        {
-            return;
-        }
-
-        if (!_holdingPause || !_host.Pause.IsPaused)
-        {
-            StopHolding();
-            return;
-        }
-
-        _checkingHold = true;
-        try
-        {
-            if (await _host.Pause.ResumeIfExpiredAsync(CancellationToken.None) != ResumeResult.Resumed && _window is null && !_closing)
-            {
-                await _host.Pause.ResumeIfInFrontAsync(_desktop.GetForegroundProcessId(), CancellationToken.None);
-            }
-        }
-        catch (Exception ex) when (ex is not OperationCanceledException)
-        {
-            _host.Log(DiagnosticLevel.Warning, "pause", "could not check the game kept paused: " + ex.Message);
-        }
-        finally
-        {
-            _checkingHold = false;
-        }
-
-        if (!_host.Pause.IsPaused)
-        {
-            StopHolding();
-        }
     }
 
     /// <summary>X or Y on the Windows screen, after the confirmation. A paused game runs again
@@ -910,10 +797,7 @@ internal sealed partial class OverlayHost
         // request to close. Closing or ending another window keeps the game paused.
         if (_host.Pause.IsPausedGame(target.Process))
         {
-            StopHolding();
-            _pauseRequested = false;
-            _pausedSince = null;
-            await ResumeGameAsync("the game is closed from the overlay");
+            await _freeze.ReleaseAsync("the game is closed from the overlay");
         }
 
         WindowActionOutcome? outcome = null;
@@ -1178,7 +1062,7 @@ internal sealed partial class OverlayHost
     /// to finish moving it, and only then sends the keys (they go to whatever is in front).</summary>
     private async Task SendShortcutAsync(KeyShortcut shortcut)
     {
-        string name = ShortcutNames.Of(shortcut);
+        string name = ShortcutNames.Of(shortcut, Text);
         await CloseAsync();
         await _clock.Delay(_shortcutDelay);
 

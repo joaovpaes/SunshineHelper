@@ -4,28 +4,9 @@ using System.Windows.Controls;
 using System.Windows.Interop;
 using SunshineHelper.App.Services;
 using SunshineHelper.Application.Controller;
+using SunshineHelper.Application.Overlay;
 
 namespace SunshineHelper.App;
-
-/// <summary>The kind of the line under the list, which sets its color.</summary>
-internal enum OverlayNoteKind
-{
-    None,
-    Info,
-    Ok,
-    Warn,
-}
-
-/// <summary>What the overlay shows besides the menu: the status line, the note, and the name of
-/// the profile in use (with whether it was adjusted by hand) for the Adjust screen.</summary>
-internal sealed record OverlayView(
-    string StatusText,
-    bool StatusIdle,
-    string? Note,
-    OverlayNoteKind NoteKind,
-    bool Busy,
-    string? ActiveProfileName = null,
-    bool Adjusted = false);
 
 /// <summary>
 /// The overlay window (docs/adr/0015-overlay-pelo-controle.md, PR F): a dark panel on the right
@@ -193,7 +174,7 @@ public partial class OverlayWindow : Window, IOverlaySurface
         PanelHost.Children.Add(FooterBar(hints));
     }
 
-    private static Border BuildShortcutRow(Domain.Settings.KeyShortcut shortcut, bool selected)
+    private Border BuildShortcutRow(Domain.Settings.KeyShortcut shortcut, bool selected)
     {
         var keys = Block(shortcut.KeysText(), 22, _accent, bold: true);
         keys.VerticalAlignment = System.Windows.VerticalAlignment.Center;
@@ -201,7 +182,7 @@ public partial class OverlayWindow : Window, IOverlaySurface
         var content = new DockPanel();
         DockPanel.SetDock(keys, Dock.Right);
         content.Children.Add(keys);
-        content.Children.Add(Block(Services.ShortcutNames.Of(shortcut), 24, _text));
+        content.Children.Add(Block(ShortcutNames.Of(shortcut, Text), 24, _text));
 
         return RowCard(content, selected, available: true);
     }

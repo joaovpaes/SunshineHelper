@@ -1,6 +1,7 @@
 using System.Globalization;
 using SunshineHelper.App.Services;
 using SunshineHelper.Application.Controller;
+using SunshineHelper.Application.Overlay;
 using SunshineHelper.Application.Tests.CloseGame;
 using SunshineHelper.Domain.Settings;
 using SunshineHelper.Infrastructure.Overlay;

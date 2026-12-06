@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using SunshineHelper.App.Services;
+using SunshineHelper.Application.Overlay;
 using SunshineHelper.Application.Shortcuts;
 using SunshineHelper.Domain.Keyboard;
 using SunshineHelper.Domain.Settings;
@@ -46,7 +47,7 @@ public partial class MainWindow
 
     private Border BuildShortcutRow(KeyShortcut shortcut, int index, int count)
     {
-        var name = new TextBlock { Style = (Style)FindResource("Text.Body"), Text = ShortcutNames.Of(shortcut) };
+        var name = new TextBlock { Style = (Style)FindResource("Text.Body"), Text = ShortcutNames.Of(shortcut, Text) };
         var keys = new TextBlock { Margin = new Thickness(0, 2, 0, 0), Style = (Style)FindResource("Text.Dim"), Text = shortcut.KeysText() };
         var texts = new StackPanel { VerticalAlignment = System.Windows.VerticalAlignment.Center };
         texts.Children.Add(name);
@@ -110,7 +111,7 @@ public partial class MainWindow
         ShortcutEditorError.Text = string.Empty;
 
         _loadingShortcut = true;
-        ShortcutNameBox.Text = shortcut is null ? string.Empty : ShortcutNames.Of(shortcut);
+        ShortcutNameBox.Text = shortcut is null ? string.Empty : ShortcutNames.Of(shortcut, Text);
         var keys = shortcut?.Keys ?? Array.Empty<string>();
         ShortcutCtrlBox.IsChecked = keys.Contains("Ctrl");
         ShortcutAltBox.IsChecked = keys.Contains("Alt");
