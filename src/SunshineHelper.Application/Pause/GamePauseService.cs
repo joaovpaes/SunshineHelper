@@ -2,8 +2,10 @@ using System.Threading;
 using SunshineHelper.Application.Channel;
 using SunshineHelper.Application.CloseGame;
 using SunshineHelper.Application.Diagnostics;
+using SunshineHelper.Application.Features;
 using SunshineHelper.Application.Launcher;
 using SunshineHelper.Application.Session;
+using SunshineHelper.Domain.Features;
 using SunshineHelper.Domain.Settings;
 
 namespace SunshineHelper.Application.Pause;
@@ -51,7 +53,11 @@ public enum PauseResult
 }
 
 /// <summary>A <see cref="PauseResult"/> and, when the program in front is protected, why.</summary>
-public sealed record PauseOutcome(PauseResult Result, string? Detail = null);
+/// <param name="Result">What the request did.</param>
+/// <param name="Detail">Why, when the program was protected.</param>
+/// <param name="Source">Where the target was found (<see cref="PauseTargetSources"/>); null when the
+/// switch <c>overlay.freezeFirst</c> is off, which keeps the line of each opening as it always was.</param>
+public sealed record PauseOutcome(PauseResult Result, string? Detail = null, string? Source = null);
 
 /// <summary>What one request to unfreeze did.</summary>
 public enum ResumeResult
@@ -101,6 +107,8 @@ public sealed class GamePauseService : IDisposable
     private readonly TimeProvider _time;
     private readonly IDiagnosticLog _log;
     private readonly IElevatedGameCloser? _elevated;
+    private readonly IFeatureFlags? _features;
+    private readonly PauseTargetResolver? _targets;
     private readonly SemaphoreSlim _gate = new(1, 1);
     private volatile ProcessIdentity? _paused;
 
@@ -112,7 +120,9 @@ public sealed class GamePauseService : IDisposable
         SessionStatusReader session,
         TimeProvider? timeProvider = null,
         IDiagnosticLog? log = null,
-        IElevatedGameCloser? elevated = null)
+        IElevatedGameCloser? elevated = null,
+        IFeatureFlags? features = null,
+        PauseTargetResolver? targets = null)
     {
         ArgumentNullException.ThrowIfNull(windows);
         ArgumentNullException.ThrowIfNull(pauser);
@@ -128,6 +138,8 @@ public sealed class GamePauseService : IDisposable
         _time = timeProvider ?? TimeProvider.System;
         _log = log ?? NullDiagnosticLog.Instance;
         _elevated = elevated;
+        _features = features;
+        _targets = targets;
     }
 
     /// <summary>True while a game frozen by this app is frozen (for the overlay's status line).</summary>
@@ -187,7 +199,18 @@ public sealed class GamePauseService : IDisposable
                 return new PauseOutcome(PauseResult.NoSession);
             }
 
-            (GameCandidate? game, PauseOutcome refused) = FindGame(foreground, sessionStartedAt, settings);
+            string? source = null;
+            GameCandidate? game;
+            PauseOutcome refused;
+            if (_targets is not null && _features?.IsEnabled(FeatureCatalog.FreezeFirstKey) == true)
+            {
+                (game, refused, source) = FindTarget(foreground, sessionStartedAt, settings, _targets);
+            }
+            else
+            {
+                (game, refused) = FindGame(foreground, sessionStartedAt, settings);
+            }
+
             if (game is null)
             {
                 return refused;
@@ -199,7 +222,7 @@ public sealed class GamePauseService : IDisposable
                 return new PauseOutcome(PauseResult.Elevated);
             }
 
-            return new PauseOutcome(await FreezeAsync(game, cancellationToken).ConfigureAwait(false));
+            return new PauseOutcome(await FreezeAsync(game, cancellationToken).ConfigureAwait(false), Source: source);
         }
         finally
         {
@@ -243,6 +266,31 @@ public sealed class GamePauseService : IDisposable
     }
 
     public void Dispose() => _gate.Dispose();
+
+    /// <summary>With <c>overlay.freezeFirst</c> on: what Playnite says first, the window in front otherwise.
+    /// Every outcome says where the target came from.</summary>
+    private (GameCandidate? Game, PauseOutcome Refused, string Source) FindTarget(
+        ForegroundWindow foreground, DateTimeOffset sessionStartedAt, AppSettings settings, PauseTargetResolver targets)
+    {
+        PauseTargetResult? fromPlaynite = targets.Resolve(settings);
+        if (fromPlaynite is null)
+        {
+            (GameCandidate? front, PauseOutcome frontOutcome) = FindGame(foreground, sessionStartedAt, settings);
+            return (front, frontOutcome with { Source = PauseTargetSources.Front }, PauseTargetSources.Front);
+        }
+
+        PauseOutcome outcome = (fromPlaynite.Refused ?? new PauseOutcome(PauseResult.Paused)) with { Source = fromPlaynite.Source };
+        if (fromPlaynite.Game is null)
+        {
+            _log.Write(DiagnosticLevel.Info, Area, "not paused: the game Playnite points at was refused (" + outcome.Result + (outcome.Detail is null ? string.Empty : ", " + outcome.Detail) + "; target: " + fromPlaynite.Source + ")");
+        }
+        else
+        {
+            _log.Write(DiagnosticLevel.Info, Area, "target: " + fromPlaynite.Source + " ('" + fromPlaynite.Game.Process.Name + "')");
+        }
+
+        return (fromPlaynite.Game, outcome, fromPlaynite.Source);
+    }
 
     private (GameCandidate? Game, PauseOutcome Refused) FindGame(ForegroundWindow foreground, DateTimeOffset sessionStartedAt, AppSettings settings)
     {
@@ -489,7 +537,7 @@ public sealed class GamePauseService : IDisposable
     private static bool IsSame(ProcessIdentity paused, int id, string name) =>
         paused.Id == id && string.Equals(paused.Name, name, StringComparison.OrdinalIgnoreCase);
 
-    private static string Describe(CloseGameProtectionReason reason) => reason switch
+    internal static string Describe(CloseGameProtectionReason reason) => reason switch
     {
         CloseGameProtectionReason.Fixed => "Windows, Sunshine or this app",
         CloseGameProtectionReason.UserList => "on the protected list",

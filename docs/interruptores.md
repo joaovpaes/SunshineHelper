@@ -1,7 +1,8 @@
 # Interruptores de recurso
 
 Uma linha por chave de `features` no `settings.json` (regras na skill `sh-padroes-codigo`). Tipo: `lançamento` (removida
-depois) ou `permanente` (preferência do usuário). Estado: desligada, ligada ou removida. Ainda não há nenhuma: a infraestrutura (PC3) existe, e a primeira chave entra com o Q2 (acrescente a linha aqui e o item em `FeatureCatalog`).
+depois) ou `permanente` (preferência do usuário). Estado: desligada, ligada ou removida. A infraestrutura é a PC3; chave nova: acrescente a linha aqui e o item em `FeatureCatalog`.
 
 | chave | tipo | o que liga | criada em | remover até | estado |
 |---|---|---|---|---|---|
+| `overlay.freezeFirst` | lançamento | Q2: o app acha o jogo pelo Playnite (PID da extensão, árvore de processos, janela da frente); Q2b congela antes de mostrar o overlay; Q2c torna a pausa obrigatória (ADR 0029) | 0.1.0-preview.25 | primeira versão estável seguinte à preview que a ligar | desligada |

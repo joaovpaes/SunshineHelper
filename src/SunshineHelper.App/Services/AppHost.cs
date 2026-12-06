@@ -7,6 +7,7 @@ using SunshineHelper.Application.Controller;
 using SunshineHelper.Application.DesktopWindows;
 using SunshineHelper.Application.Devices;
 using SunshineHelper.Application.Diagnostics;
+using SunshineHelper.Application.Features;
 using SunshineHelper.Application.Launcher;
 using SunshineHelper.Application.Monitoring;
 using SunshineHelper.Application.Overlay;
@@ -72,7 +73,8 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
         IDiagnosticLog diagnosticLog,
         DeviceRegistry devices,
         GamePauseService pause,
-        IGameWindowController gameWindows)
+        IGameWindowController gameWindows,
+        GameNameResolver gameNames)
     {
         Settings = settings;
         Status = status;
@@ -86,7 +88,7 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
         Pause = pause;
         _gameWindows = gameWindows;
         MissingTrigger = new MissingTriggerWatch(new TriggerFiles(), settings, TimeProvider.System, diagnosticLog);
-        GameNames = new GameNameResolver(new FilePlayniteGameSource(), new WindowsGameProcessLookup(), diagnosticLog);
+        GameNames = gameNames;
     }
 
     public CurrentSettingsHolder Settings { get; }
@@ -291,6 +293,7 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
         // A game left paused by a crash or a forced exit runs again before anything else.
         var gameWindows = new WindowsGameWindowController();
         var status = new SessionStatusReader(store);
+        var gameNames = new GameNameResolver(new FilePlayniteGameSource(), new WindowsGameProcessLookup(), diagnosticLog);
         var pause = new GamePauseService(
             gameWindows,
             new WindowsProcessPauser(),
@@ -299,7 +302,9 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
             status,
             TimeProvider.System,
             diagnosticLog,
-            new WindowsElevatedGameCloser());
+            new WindowsElevatedGameCloser(),
+            new FeatureFlags(settings),
+            new PauseTargetResolver(gameNames, new WindowsGameProcessSearch()));
         await pause.ResumeAsync("found paused when the app started", cancellationToken).ConfigureAwait(false);
 
         // Only for the Devices screen; a missing or broken devices.json just starts a new list.
@@ -315,7 +320,7 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
         handler.SessionStartApplied += costSampler.Start;
         handler.SessionEndAnswered += costSampler.Stop;
         handler.SessionEndAnswered += () => _ = Task.Run(() => SessionReportFile.TryWrite(FileDiagnosticLog.DefaultPath));
-        var host = new AppHost(settings, status, problems, handler, pipeServer, settingsService, store, diagnosticLog, devices, pause, gameWindows);
+        var host = new AppHost(settings, status, problems, handler, pipeServer, settingsService, store, diagnosticLog, devices, pause, gameWindows, gameNames);
 
         pipeServer.Start();
         host.StartLogMonitor();
