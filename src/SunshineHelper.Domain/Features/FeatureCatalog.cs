@@ -12,8 +12,13 @@ public static class FeatureCatalog
     /// (ROADMAP Q2, docs/adr/0029-overlay-congela-antes-de-aparecer.md). One switch for the three parts.</summary>
     public const string FreezeFirstKey = "overlay.freezeFirst";
 
+    /// <summary>The gate reopens a fullscreen Playnite that was already open, so the close combo finds
+    /// the game's lineage (F-7, addendum 8 of docs/adr/0062-porteiro-da-transmissao-playnite-ja-aberto.md).</summary>
+    public const string RestartOpenPlayniteKey = "launcher.restartOpenPlaynite";
+
     public static IReadOnlyList<FeatureDefinition> All { get; } =
     [
         new FeatureDefinition(FreezeFirstKey, "Feature.FreezeFirst"),
+        new FeatureDefinition(RestartOpenPlayniteKey, "Feature.RestartOpenPlaynite"),
     ];
 }

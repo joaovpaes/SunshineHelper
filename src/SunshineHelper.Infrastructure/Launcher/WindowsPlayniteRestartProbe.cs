@@ -1,0 +1,101 @@
+using System.ComponentModel;
+using System.Diagnostics;
+using System.Text.Json;
+using SunshineHelper.Application.Launcher;
+using SunshineHelper.Application.Playnite;
+using SunshineHelper.Domain.Features;
+
+namespace SunshineHelper.Infrastructure.Launcher;
+
+/// <summary>
+/// <see cref="IPlayniteRestartProbe"/> over Windows (addendum 8 of
+/// docs/adr/0062-porteiro-da-transmissao-playnite-ja-aberto.md). Like <see cref="WindowsLaunchWaitTarget"/>,
+/// this file is also compiled into SunshineHelper.LaunchWait by link: no reflection, only the framework.
+/// </summary>
+public sealed class WindowsPlayniteRestartProbe(string program, string settingsPath, string gameRecordPath) : IPlayniteRestartProbe
+{
+    private const string DesktopProcessName = "Playnite.DesktopApp";
+
+    public static string DefaultSettingsPath { get; } = Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SunshineHelper", "settings.json");
+
+    public static string DefaultGameRecordPath { get; } = Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SunshineHelper", PlayniteGameRecord.FileName);
+
+    public bool SwitchOn()
+    {
+        try
+        {
+            using JsonDocument document = JsonDocument.Parse(File.ReadAllText(settingsPath).TrimStart('﻿'));
+            return document.RootElement.TryGetProperty("features", out JsonElement features)
+                && features.TryGetProperty("flags", out JsonElement flags)
+                && flags.ValueKind == JsonValueKind.Object
+                && flags.TryGetProperty(FeatureCatalog.RestartOpenPlayniteKey, out JsonElement on)
+                && on.ValueKind == JsonValueKind.True;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException or InvalidOperationException)
+        {
+            return false;
+        }
+    }
+
+    public bool DesktopOpen() => IsRunningInThisSession(DesktopProcessName);
+
+    public bool GameRunning()
+    {
+        PlayniteGameRecord? record;
+        try
+        {
+            record = PlayniteGameRecord.TryParse(File.ReadAllText(gameRecordPath));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return false;
+        }
+
+        if (record is null || record.ProcessId <= 0)
+        {
+            return false;
+        }
+
+        try
+        {
+            using Process game = Process.GetProcessById(record.ProcessId);
+            return !game.HasExited;
+        }
+        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or Win32Exception)
+        {
+            return false;
+        }
+    }
+
+    public string? RequestShutdown()
+    {
+        var info = new ProcessStartInfo(program) { UseShellExecute = false };
+        info.ArgumentList.Add("--shutdown");
+        try
+        {
+            using Process? started = Process.Start(info);
+            return null;
+        }
+        catch (Exception ex) when (ex is Win32Exception or InvalidOperationException or IOException)
+        {
+            return ex.Message;
+        }
+    }
+
+    private static bool IsRunningInThisSession(string name)
+    {
+        using Process own = Process.GetCurrentProcess();
+        bool running = false;
+        foreach (Process process in Process.GetProcessesByName(name))
+        {
+            using (process)
+            {
+                running |= process.SessionId == own.SessionId;
+            }
+        }
+
+        return running;
+    }
+}

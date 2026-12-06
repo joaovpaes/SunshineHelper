@@ -49,13 +49,66 @@ public sealed class LaunchWaitServiceTests
         _log.Lines.ShouldBe(["launchWait: ending ('Playnite.FullscreenApp.exe'): failed to start (file not found)"]);
     }
 
-    private Task RunAsync(FakeTarget target)
+    [Fact]
+    public async Task ReopensAnOpenPlayniteAsItsOwnChild()
+    {
+        var probe = new FakeProbe { On = true };
+        var target = new FakeTarget(openBefore: true, true, true, false, false) { ClosesAfterShutdown = probe };
+
+        await RunAsync(target, probe);
+
+        probe.ShutdownRequests.ShouldBe(1);
+        _log.Lines[0].ShouldStartWith("launchWait: reopening 'Playnite.FullscreenApp.exe': it closed in ");
+        _log.Lines[1].ShouldBe("launchWait: started 'Playnite.FullscreenApp.exe'; an instance was already open: no");
+    }
+
+    [Theory]
+    [InlineData(false, false, false, "SwitchOff")]
+    [InlineData(true, true, false, "DesktopOpen")]
+    [InlineData(true, false, true, "GameRunning")]
+    public async Task KeepsTheOldWayWhenAConditionFails(bool on, bool desktop, bool game, string reason)
+    {
+        var probe = new FakeProbe { On = on, Desktop = desktop, Game = game };
+        var target = new FakeTarget(openBefore: true, true, false, false);
+
+        await RunAsync(target, probe);
+
+        probe.ShutdownRequests.ShouldBe(0);
+        _log.Lines[0].ShouldBe($"launchWait: not reopening 'Playnite.FullscreenApp.exe': {reason}");
+        _log.Lines[1].ShouldEndWith("an instance was already open: yes");
+    }
+
+    [Fact]
+    public async Task NeverKillsPlayniteWhenItDoesNotCloseInTime()
+    {
+        var probe = new FakeProbe { On = true };
+        var target = new FakeTarget(openBefore: true, true, false, false);
+
+        await RunAsync(target, probe);
+
+        probe.ShutdownRequests.ShouldBe(1);
+        _log.Lines[0].ShouldBe("launchWait: not reopening 'Playnite.FullscreenApp.exe': it did not close within 15 s");
+        _log.Lines[1].ShouldEndWith("an instance was already open: yes");
+    }
+
+    [Fact]
+    public async Task KeepsTheOldWayWhenTheShutdownRequestFails()
+    {
+        var probe = new FakeProbe { On = true, ShutdownFailure = "boom" };
+        var target = new FakeTarget(openBefore: true, true, false, false);
+
+        await RunAsync(target, probe);
+
+        _log.Lines[0].ShouldBe("launchWait: not reopening 'Playnite.FullscreenApp.exe': shutdown request failed (boom)");
+    }
+
+    private Task RunAsync(FakeTarget target, IPlayniteRestartProbe? probe = null)
     {
         var service = new LaunchWaitService(target, _log, _time, (delay, _) =>
         {
             _time.Now += delay;
             return Task.CompletedTask;
-        });
+        }, probe);
 
         return service.RunAsync(TestContext.Current.CancellationToken);
     }
@@ -69,6 +122,9 @@ public sealed class LaunchWaitServiceTests
 
         public string? StartFailure { get; init; }
 
+        /// <summary>Playnite quits once the probe got the shutdown request.</summary>
+        public FakeProbe? ClosesAfterShutdown { get; init; }
+
         public int Readings { get; private set; }
 
         public string? Start()
@@ -81,6 +137,11 @@ public sealed class LaunchWaitServiceTests
         {
             if (!_started)
             {
+                if (ClosesAfterShutdown is { ShutdownRequests: > 0 })
+                {
+                    return false;
+                }
+
                 return openBefore;
             }
 
@@ -94,5 +155,30 @@ public sealed class LaunchWaitServiceTests
         public List<string> Lines { get; } = [];
 
         public void Write(DiagnosticLevel level, string area, string message) => Lines.Add($"{area}: {message}");
+    }
+
+    private sealed class FakeProbe : IPlayniteRestartProbe
+    {
+        public bool On { get; init; }
+
+        public bool Desktop { get; init; }
+
+        public bool Game { get; init; }
+
+        public string? ShutdownFailure { get; init; }
+
+        public int ShutdownRequests { get; private set; }
+
+        public bool SwitchOn() => On;
+
+        public bool DesktopOpen() => Desktop;
+
+        public bool GameRunning() => Game;
+
+        public string? RequestShutdown()
+        {
+            ShutdownRequests++;
+            return ShutdownFailure;
+        }
     }
 }

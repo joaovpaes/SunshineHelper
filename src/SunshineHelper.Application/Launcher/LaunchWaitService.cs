@@ -17,6 +17,23 @@ public interface ILaunchWaitTarget
     string? Start();
 }
 
+/// <summary>What the gate needs to know, and do, to reopen a Playnite that was already open
+/// (addendum 8 of docs/adr/0062-porteiro-da-transmissao-playnite-ja-aberto.md).</summary>
+public interface IPlayniteRestartProbe
+{
+    /// <summary>The switch <c>launcher.restartOpenPlaynite</c>. A missing or unreadable file is off.</summary>
+    bool SwitchOn();
+
+    /// <summary>Whether desktop Playnite runs in this Windows session.</summary>
+    bool DesktopOpen();
+
+    /// <summary>Whether the game recorded by the Playnite extension still runs.</summary>
+    bool GameRunning();
+
+    /// <summary>Asks Playnite to quit by its own <c>--shutdown</c> option. Null on success, or why not.</summary>
+    string? RequestShutdown();
+}
+
 /// <summary>
 /// The launch-wait gate (docs/adr/0062-porteiro-da-transmissao-playnite-ja-aberto.md): Sunshine runs
 /// it as the app's command, so the stream lasts exactly as long as the program does, even when a
@@ -26,13 +43,24 @@ public sealed class LaunchWaitService(
     ILaunchWaitTarget target,
     IDiagnosticLog log,
     TimeProvider time,
-    Func<TimeSpan, CancellationToken, Task> delay)
+    Func<TimeSpan, CancellationToken, Task> delay,
+    IPlayniteRestartProbe? restart = null)
 {
     private const string Area = "launchWait";
+
+    /// <summary>How long Playnite has to quit after <c>--shutdown</c>; it is never killed.</summary>
+    public static TimeSpan ShutdownTimeout { get; } = TimeSpan.FromSeconds(15);
+
+    private static readonly TimeSpan _shutdownReading = TimeSpan.FromMilliseconds(250);
 
     public async Task RunAsync(CancellationToken cancellationToken)
     {
         bool openBefore = target.IsRunning();
+        if (restart is not null && openBefore)
+        {
+            openBefore = await TryRestartAsync(restart, cancellationToken).ConfigureAwait(false);
+        }
+
         if (target.Start() is { } failure)
         {
             End(DiagnosticLevel.Error, $"failed to start ({failure})");
@@ -58,6 +86,43 @@ public sealed class LaunchWaitService(
 
             state = step.State;
             await delay(LaunchWaitRule.ReadingInterval, cancellationToken).ConfigureAwait(false);
+        }
+    }
+
+    /// <summary>Returns whether a copy is still open afterwards.</summary>
+    private async Task<bool> TryRestartAsync(IPlayniteRestartProbe probe, CancellationToken cancellationToken)
+    {
+        PlayniteRestartDecision decision = PlayniteRestartRule.Decide(
+            probe.SwitchOn(), fullscreenOpen: true, probe.DesktopOpen(), probe.GameRunning());
+        if (decision != PlayniteRestartDecision.Restart)
+        {
+            log.Write(DiagnosticLevel.Info, Area, $"not reopening '{target.Name}': {decision}");
+            return true;
+        }
+
+        if (probe.RequestShutdown() is { } failure)
+        {
+            log.Write(DiagnosticLevel.Warning, Area, $"not reopening '{target.Name}': shutdown request failed ({failure})");
+            return true;
+        }
+
+        long asked = time.GetTimestamp();
+        while (true)
+        {
+            TimeSpan elapsed = time.GetElapsedTime(asked);
+            if (!target.IsRunning())
+            {
+                log.Write(DiagnosticLevel.Info, Area, $"reopening '{target.Name}': it closed in {(int)elapsed.TotalMilliseconds} ms");
+                return false;
+            }
+
+            if (elapsed >= ShutdownTimeout)
+            {
+                log.Write(DiagnosticLevel.Warning, Area, $"not reopening '{target.Name}': it did not close within {(int)ShutdownTimeout.TotalSeconds} s");
+                return true;
+            }
+
+            await delay(_shutdownReading, cancellationToken).ConfigureAwait(false);
         }
     }
 
