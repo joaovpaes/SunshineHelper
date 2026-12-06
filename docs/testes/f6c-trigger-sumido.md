@@ -1,7 +1,7 @@
 # Aviso de Trigger sumido
 
 - ID ou PR: F-6c
-- Versão: próxima preview
+- Versão: v0.1.0-preview.23
 - Situação: pendente
 
 **Antes:** versão nova aberta, com o caminho do `sunshine.log` preenchido na tela **Geral** e o Sunshine apontando para o `SunshineHelper.Trigger.exe` dessa pasta (ADR 0061, seção 3).

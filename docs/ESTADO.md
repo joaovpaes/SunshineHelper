@@ -1,5 +1,5 @@
 # Estado do projeto
-Última atualização: 2026-12-05 · F-6c aprovado para mesclar (#229)
+Última atualização: 2026-12-05 · notas da preview.23 em PR; falta mesclar e publicar
 
 ## Agora
 - Marco: 0.1.0 · Estável (overlay controla a transmissão sem falhas)
@@ -8,7 +8,7 @@
 - Resultado do teste no PC da semana (`preview.22`, #224): PC2a e F-4 ok; F-5 registrou e a música voltou; Defender bloqueou o Trigger; fechar o Playnite nem sempre encerra a transmissão (D-STREAM-NAO-PARA: Playnite já aberto, Sunshine trata como detached); log em `%LOCALAPPDATA%\SunshineHelper\logs\app.log`
 - Fase do ciclo: teste do C1 · Cota informada: 27% da semana e 55% da janela (2026-12-05, fim do F-6c)
 - Em andamento: D-DEFENDER-TRIGGER (ADR 0061; detalhes em `docs/progresso/problemas.log`). D-MUSICA-TELA: o Playnite **não** vem para a frente; registra `Detected screen settings changes` na troca (`playnite.log`). S4 e T10/PF7: faltam AP1 e AP3. T7: a confirmar JR3/JR4. Teste pendente: F-3 (#202). PF0 fora do orçamento
-- Próxima tarefa: `preview.23` (F-6a, F-6b e F-6c mesclados; skill `sh-notas-release`, só com "pode publicar"). Não ler/hashear o Trigger da preview.22 no PC. Em seguida D-MUSICA-TELA, D-STREAM-NAO-PARA, Q1; CQ1 na segunda (2026-12-07)
+- Próxima tarefa: publicar a `preview.23` (notas em PR; issue #230; só com "pode publicar"). Não ler/hashear o Trigger da preview.22 no PC. Em seguida D-MUSICA-TELA, D-STREAM-NAO-PARA, Q1; CQ1 na segunda (2026-12-07)
 - Bloqueios: D-DEFENDER-TRIGGER impede promover a `preview.22`
 - A resolver: RTSS 7.3.7 e .NET do Playnite na fonte oficial; 2 testes de Infrastructure falham com a tarefa elevada instalada
 
@@ -30,7 +30,7 @@
 ## Versões
 - Estável atual: (nenhuma ainda) · Candidata: (nenhuma)
 - Preview atual: v0.1.0-preview.22 (2026-12-05) · teste: **reprovada** (Defender, bloqueante); anterior aprovada: `preview.21` (#206)
-- Próxima preview: preview.23 · o que entra: a correção do Defender e o C2 · nas notas: Prep Command que aponte para o Trigger em `Program Files` para de funcionar ao reinstalar a permissão · interruptores novos (desligados): nenhum
+- Próxima preview: preview.23 (a publicar; teste na #230) · o que entra: a correção do Defender (F-6a, F-6b, F-6c) · nas notas: Prep Command que aponte para o Trigger em `Program Files` para de funcionar ao reinstalar a permissão · interruptores novos (desligados): nenhum
 
 ## Histórico
 `docs/historico/` (não ler na rotina)
