@@ -11,10 +11,13 @@ namespace SunshineHelper.App.Tests.Overlay;
 
 internal sealed class JournalPauser(List<string> journal) : IProcessPauser
 {
+    /// <summary>What Windows answers to a request to freeze.</summary>
+    public ProcessPauseResult FreezeResult { get; set; } = ProcessPauseResult.Done;
+
     public ProcessPauseResult Freeze(ProcessIdentity process)
     {
         journal.Add("freeze:" + process.Id.ToString(CultureInfo.InvariantCulture));
-        return ProcessPauseResult.Done;
+        return FreezeResult;
     }
 
     public ProcessPauseResult Unfreeze(ProcessIdentity process)
@@ -27,10 +30,18 @@ internal sealed class JournalPauser(List<string> journal) : IProcessPauser
 /// <summary>The administrator task, which does whatever it is asked.</summary>
 internal sealed class JournalElevatedTask(List<string> journal) : IElevatedGameCloser
 {
-    public Task<ElevatedCloseAttempt> RunAsync(ElevatedCloseOperation operation, ProcessIdentity process, CancellationToken cancellationToken)
+    /// <summary>When set, the task answers only after this is completed (a slow task).</summary>
+    public TaskCompletionSource? Hold { get; set; }
+
+    public async Task<ElevatedCloseAttempt> RunAsync(ElevatedCloseOperation operation, ProcessIdentity process, CancellationToken cancellationToken)
     {
         journal.Add("task:" + operation + ":" + process.Id.ToString(CultureInfo.InvariantCulture));
-        return Task.FromResult(new ElevatedCloseAttempt(ElevatedCloseStatus.Finished, 0));
+        if (Hold is { } hold && operation == ElevatedCloseOperation.Suspend)
+        {
+            await hold.Task;
+        }
+
+        return new ElevatedCloseAttempt(ElevatedCloseStatus.Finished, 0);
     }
 
     public Task<bool> WaitForExitAsync(ProcessIdentity process, TimeSpan timeout, CancellationToken cancellationToken) =>
@@ -61,4 +72,28 @@ internal sealed class NoPlaynite : IPlayniteGameSource, IGameProcessLookup
     public string? NameOfProcess(int processId, DateTimeOffset startedNoLaterThan) => null;
 
     public IReadOnlyList<string> ExecutablePathsOf(string processName) => [];
+}
+
+/// <summary>The store of <c>paused.json</c>, which can be made slow: a write waits for <see cref="Hold"/>.</summary>
+internal sealed class HoldableStore : SunshineHelper.Application.Session.ISessionSnapshotStore
+{
+    private readonly SunshineHelper.Application.Tests.Session.FakeSessionSnapshotStore _inner = new();
+
+    public TaskCompletionSource? Hold { get; set; }
+
+    public Task<string?> ReadAsync(CancellationToken cancellationToken) => _inner.ReadAsync(cancellationToken);
+
+    public async Task WriteAtomicAsync(string content, CancellationToken cancellationToken)
+    {
+        if (Hold is { } hold)
+        {
+            await hold.Task;
+        }
+
+        await _inner.WriteAtomicAsync(content, cancellationToken);
+    }
+
+    public Task DeleteAsync(CancellationToken cancellationToken) => _inner.DeleteAsync(cancellationToken);
+
+    public bool Exists() => _inner.Exists();
 }

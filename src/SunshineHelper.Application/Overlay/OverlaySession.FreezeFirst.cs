@@ -1,0 +1,130 @@
+using System.Diagnostics;
+using SunshineHelper.Application.CloseGame;
+using SunshineHelper.Application.Diagnostics;
+using SunshineHelper.Application.Features;
+using SunshineHelper.Application.Pause;
+using SunshineHelper.Domain.Features;
+
+namespace SunshineHelper.Application.Overlay;
+
+/// <summary>
+/// Q2b (docs/adr/0029): with the switch <c>overlay.freezeFirst</c> on, the game is frozen before
+/// the overlay is shown, and the opening waits for it up to 300 ms (freezing directly) or 1.5 s
+/// (through the administrator task). Past the limit, or when the pause fails, the overlay opens
+/// anyway with a warning; a pause that ends later still holds, and closing the overlay lets the
+/// game run again (the pause service runs one operation at a time, so the order is kept).
+/// </summary>
+public sealed partial class OverlaySession
+{
+    private static readonly TimeSpan _freezeLimit = TimeSpan.FromMilliseconds(300);
+    private static readonly TimeSpan _freezeLimitThroughTask = TimeSpan.FromMilliseconds(1500);
+
+    private string? _timeoutNote;
+
+    /// <summary>What the opening learned while it waited for the pause.</summary>
+    /// <param name="Report">The pause part of the open report line; ends when the pause does.</param>
+    /// <param name="Freeze">The <c>freeze-ms=</c> and <c>freeze-before-show=</c> part of the line.</param>
+    /// <param name="Pause">The pause itself, which may still be running.</param>
+    private sealed record EarlyFreeze(Task<string> Report, string Freeze, Task<PauseOutcome?> Pause);
+
+    private bool FreezeFirstOn => new FeatureFlags(_host.Settings).IsEnabled(FeatureCatalog.FreezeFirstKey);
+
+    /// <summary>Asks for the pause, waits for it within the limit, then shows the window (or, when the
+    /// overlay was closed meanwhile, lets the game run again and shows nothing).</summary>
+    private async Task FreezeThenShowAsync(long openStarted, ForegroundWindow pauseTarget, int frontBefore)
+    {
+        try
+        {
+            long freezeStarted = Stopwatch.GetTimestamp();
+            var report = new TaskCompletionSource<string>();
+            Task<PauseOutcome?> pause = _freeze.PauseAsync(pauseTarget, report);
+            Task cancelled = _openCancelled!.Task;
+
+            bool done = await WaitForPauseAsync(pause, cancelled);
+            int freezeMs = (int)Stopwatch.GetElapsedTime(freezeStarted).TotalMilliseconds;
+
+            if (cancelled.IsCompleted)
+            {
+                _opening = false;
+                await _freeze.ResumeOnCloseAsync();
+                _host.Log(DiagnosticLevel.Info, "overlay", "closed before it was shown");
+                return;
+            }
+
+            PauseOutcome? outcome = done ? await pause : null;
+            string token = !done ? "timeout" : Token(outcome);
+            string freeze = "freeze-ms=" + freezeMs.ToString(System.Globalization.CultureInfo.InvariantCulture) + "; freeze-before-show=" + token;
+            if (token is "timeout" or "failed")
+            {
+                _timeoutNote = Text(token == "timeout" ? "Overlay.Note.NotPausedSlow" : outcome?.Result == PauseResult.Elevated ? "Overlay.Note.NotPausedElevated" : "Overlay.Note.NotPausedFailed");
+            }
+
+            _opening = false;
+            Show(openStarted, holding: false, pauseTarget, frontBefore, new EarlyFreeze(report.Task, freeze, pause));
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            _opening = false;
+            _host.Log(DiagnosticLevel.Warning, "overlay", "could not open after the pause: " + ex.Message);
+            if (_window is null)
+            {
+                await _freeze.ResumeOnCloseAsync();
+            }
+        }
+    }
+
+    /// <summary>True when the pause ended within the limit. A request that goes through the
+    /// administrator task gets 1.5 s in all; the service says when it does.</summary>
+    private async Task<bool> WaitForPauseAsync(Task pause, Task cancelled)
+    {
+        Task first = await Task.WhenAny(pause, cancelled, _clock.Delay(_freezeLimit));
+        if (first == pause || first == cancelled)
+        {
+            return first == pause;
+        }
+
+        if (!_host.Pause.PausingThroughTask)
+        {
+            return false;
+        }
+
+        Task second = await Task.WhenAny(pause, cancelled, _clock.Delay(_freezeLimitThroughTask - _freezeLimit));
+        return second == pause;
+    }
+
+    private static string Token(PauseOutcome? outcome) => outcome?.Result switch
+    {
+        PauseResult.Paused => "yes",
+        null or PauseResult.Failed or PauseResult.NotSaved or PauseResult.Elevated or PauseResult.Gone or PauseResult.PreviousStillPaused => "failed",
+        _ => "skipped",
+    };
+
+    /// <summary>After the window is on screen: the note of a pause that failed or took too long, and,
+    /// when the pause ends later and holds, the note goes away.</summary>
+    private async Task AfterFreezeFirstAsync(EarlyFreeze early)
+    {
+        if (_timeoutNote is { } note)
+        {
+            _note = note;
+            _noteKind = OverlayNoteKind.Warn;
+            Render();
+        }
+
+        if (early.Pause.IsCompleted)
+        {
+            return;
+        }
+
+        PauseOutcome? outcome = await early.Pause;
+        if (outcome?.Result == PauseResult.Paused && _window is not null)
+        {
+            if (_note is not null && _note == _timeoutNote)
+            {
+                _note = null;
+                _noteKind = OverlayNoteKind.None;
+            }
+
+            Render();
+        }
+    }
+}

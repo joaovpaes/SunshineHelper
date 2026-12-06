@@ -56,7 +56,8 @@ public sealed class OverlayFreeze
 
     /// <summary>Pauses the game that was in front when the overlay opened (the service decides
     /// whether it may, and logs why not). The text of how it went goes to <paramref name="report"/>.</summary>
-    public async Task PauseAsync(ForegroundWindow target, TaskCompletionSource<string> report)
+    /// <returns>What the service answered; null when it failed with an error.</returns>
+    public async Task<PauseOutcome?> PauseAsync(ForegroundWindow target, TaskCompletionSource<string> report)
     {
         try
         {
@@ -66,11 +67,14 @@ public sealed class OverlayFreeze
             {
                 _pausedSince = _clock.Elapsed;
             }
+
+            return outcome;
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
             report.TrySetResult("error");
             _host.Log(DiagnosticLevel.Warning, "pause", "failed: " + ex.Message);
+            return null;
         }
     }
 

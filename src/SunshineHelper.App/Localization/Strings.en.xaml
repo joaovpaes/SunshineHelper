@@ -476,6 +476,9 @@
     <sys:String x:Key="Overlay.Status.Adjusted">adjusted</sys:String>
     <sys:String x:Key="Overlay.Status.GamePaused">game paused</sys:String>
     <sys:String x:Key="Overlay.PauseExpired">Game resumed: it was paused for 10 minutes.</sys:String>
+    <sys:String x:Key="Overlay.Note.NotPausedSlow">Game not paused: the pause took too long. The overlay opened anyway.</sys:String>
+    <sys:String x:Key="Overlay.Note.NotPausedFailed">Game not paused: Windows refused or it failed. The overlay opened anyway.</sys:String>
+    <sys:String x:Key="Overlay.Note.NotPausedElevated">Game not paused: allow administrator games on the General screen. The overlay opened anyway.</sys:String>
     <sys:String x:Key="Overlay.Applying">Applying…</sys:String>
     <sys:String x:Key="Overlay.Applied">Done: the new values are in effect.</sys:String>
     <sys:String x:Key="Overlay.AppliedWithWarnings">Applied, with warnings: {0}</sys:String>
