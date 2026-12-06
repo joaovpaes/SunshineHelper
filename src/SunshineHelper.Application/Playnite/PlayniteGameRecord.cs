@@ -8,7 +8,7 @@ namespace SunshineHelper.Application.Playnite;
 /// (docs/adr/0022-nome-do-jogo-pela-extensao-do-playnite.md). It is data from another
 /// program: it is only ever shown, never used to decide what is closed, paused or protected.
 /// </summary>
-public sealed record PlayniteGameRecord(string Name, int ProcessId, string InstallDirectory, DateTimeOffset StartedAt)
+public sealed record PlayniteGameRecord(string Name, int ProcessId, string InstallDirectory, DateTimeOffset StartedAt, string Source = "")
 {
     /// <summary>The file the extension writes, in the app's data folder.</summary>
     public const string FileName = "playnite-game.json";
@@ -55,7 +55,7 @@ public sealed record PlayniteGameRecord(string Name, int ProcessId, string Insta
                 && DateTimeOffset.TryParse(at.GetString(), System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.AssumeUniversal, out DateTimeOffset parsedAt)
                     ? parsedAt
                     : DateTimeOffset.MinValue;
-            return new PlayniteGameRecord(name, Math.Max(processId, 0), Text(root, "installDirectory").Trim(), startedAt);
+            return new PlayniteGameRecord(name, Math.Max(processId, 0), Text(root, "installDirectory").Trim(), startedAt, CleanName(Text(root, "source")));
         }
         catch (JsonException)
         {
