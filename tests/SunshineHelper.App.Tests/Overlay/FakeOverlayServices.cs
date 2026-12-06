@@ -32,9 +32,11 @@ internal sealed class FakeOverlayServices : IOverlayServices, IDisposable
         Settings = new CurrentSettingsHolder(settings);
         Status = new SessionStatusReader(session);
         var task = new JournalElevatedTask(journal);
+        AdminTask = task;
+        Pauser = new JournalPauser(journal);
         var playnite = new NoPlaynite();
         GameNames = new GameNameResolver(playnite, playnite);
-        Pause = new GamePauseService(env, new JournalPauser(journal), new FakeSessionSnapshotStore(), Settings, Status, time, Lines, task);
+        Pause = new GamePauseService(env, Pauser, PausedStore, Settings, Status, time, Lines, task);
         WindowList = new FakeDesktopWindowList(env);
         WindowActions = new WindowActionService(WindowList, env, env, Settings, Status, task, Lines);
         var self = new ProcessIdentity(777, "SunshineHelper", time.Now);
@@ -44,6 +46,12 @@ internal sealed class FakeOverlayServices : IOverlayServices, IDisposable
     }
 
     public FakeGameEnvironment Env { get; }
+
+    public JournalElevatedTask AdminTask { get; }
+
+    public JournalPauser Pauser { get; }
+
+    public HoldableStore PausedStore { get; } = new();
 
     public FakeDesktopWindowList WindowList { get; }
 

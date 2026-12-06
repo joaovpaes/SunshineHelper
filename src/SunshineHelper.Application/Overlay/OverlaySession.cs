@@ -51,6 +51,8 @@ public sealed partial class OverlaySession
     private TimeSpan _nextWindowsRefresh;
     private bool _refreshingWindows;
     private bool _makingPackage;
+    private bool _opening;
+    private TaskCompletionSource? _openCancelled;
 
     /// <summary>The app passes itself, <c>WindowsOverlayDesktop</c> and
     /// <c>DispatcherOverlayClock</c>; the characterization tests pass fakes (ROADMAP PC2a).</summary>
@@ -65,9 +67,10 @@ public sealed partial class OverlaySession
         _timer.Tick += OnTick;
     }
 
-    /// <summary>True while the overlay window is on screen, or while it is closing (waiting for the
-    /// buttons to be released): the combo does not open it again.</summary>
-    public bool IsOpen => _window is not null || _closing;
+    /// <summary>True while the overlay window is on screen, while it is closing (waiting for the
+    /// buttons to be released) or while it waits for the game to freeze before it appears (Q2b): the
+    /// combo does not open it again.</summary>
+    public bool IsOpen => _window is not null || _closing || _opening;
 
     /// <summary>A diagnostic package was made from here; the app window shows what was hidden.</summary>
     public event Action<CreatedPackage>? PackageCreated;
@@ -89,6 +92,7 @@ public sealed partial class OverlaySession
         _sessionId = null;
         _note = null;
         _noteKind = OverlayNoteKind.None;
+        _timeoutNote = null;
         _statusText = Text("Overlay.Status.Streaming");
         _statusIdle = false;
         _nextStatusCheck = TimeSpan.Zero;
@@ -108,6 +112,23 @@ public sealed partial class OverlaySession
 
         int frontBefore = _desktop.GetForegroundProcessId();
         _previousForeground = _takeFocus ? _desktop.GetForeground() : 0;
+
+        if (_freeze.Requested && FreezeFirstOn)
+        {
+            _opening = true;
+            _openCancelled = new TaskCompletionSource();
+            _ = FreezeThenShowAsync(openStarted, pauseTarget, frontBefore);
+            return;
+        }
+
+        Show(openStarted, holding, pauseTarget, frontBefore, early: null);
+    }
+
+    /// <summary>Puts the window on screen and starts what follows. <paramref name="early"/> is set
+    /// when the game was frozen before this (<see cref="FreezeThenShowAsync"/>), and then the pause
+    /// is not asked for again.</summary>
+    private void Show(long openStarted, bool holding, ForegroundWindow pauseTarget, int frontBefore, EarlyFreeze? early)
+    {
         _window = _desktop.CreateSurface(_host.GameNames.Display);
         _window.Open(_takeFocus);
 
@@ -152,6 +173,18 @@ public sealed partial class OverlaySession
             pauseReport.SetResult(holding ? "kept-from-before" : "off");
         }
 
+        if (early is not null)
+        {
+            _ = LogOpenReportAsync(_window, focus, _desktop.ProgramName(frontBefore), early.Report, openMs, early.Freeze);
+            _ = AfterFreezeFirstAsync(early);
+            if (elevatedFront is not null)
+            {
+                _ = TakeFrontThroughTaskAsync(elevatedFront, "when it opened");
+            }
+
+            return;
+        }
+
         _ = LogOpenReportAsync(_window, focus, _desktop.ProgramName(frontBefore), pauseReport.Task, openMs);
 
         if (_freeze.Requested || elevatedFront is not null)
@@ -161,7 +194,7 @@ public sealed partial class OverlaySession
     }
 
     /// <summary>Writes the line of this opening (<see cref="OverlayOpenReport"/>).</summary>
-    private async Task LogOpenReportAsync(IOverlaySurface window, string focus, string before, Task<string> pause, int openMs)
+    private async Task LogOpenReportAsync(IOverlaySurface window, string focus, string before, Task<string> pause, int openMs, string? freeze = null)
     {
         try
         {
@@ -175,7 +208,8 @@ public sealed partial class OverlaySession
                     !ReferenceEquals(_window, window)),
                 _clock.Delay,
                 pause,
-                openMs);
+                openMs,
+                freeze);
             _host.Log(DiagnosticLevel.Info, "overlay", line);
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)
@@ -227,6 +261,13 @@ public sealed partial class OverlaySession
     /// section 2): a frozen game cannot take the focus or the keys of a shortcut.</summary>
     public async Task CloseAsync()
     {
+        if (_opening)
+        {
+            // Not on screen yet: the opening ends here instead (FreezeThenShowAsync).
+            _openCancelled?.TrySetResult();
+            return;
+        }
+
         if (_window is null)
         {
             return;

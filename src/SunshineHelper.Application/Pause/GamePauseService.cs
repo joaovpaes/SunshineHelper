@@ -111,6 +111,7 @@ public sealed class GamePauseService : IDisposable
     private readonly PauseTargetResolver? _targets;
     private readonly SemaphoreSlim _gate = new(1, 1);
     private volatile ProcessIdentity? _paused;
+    private volatile bool _throughTask;
 
     public GamePauseService(
         IGameWindowController windows,
@@ -141,6 +142,10 @@ public sealed class GamePauseService : IDisposable
         _features = features;
         _targets = targets;
     }
+
+    /// <summary>True while a request to pause is going through the administrator task (slower than
+    /// freezing directly): the overlay waits longer for it before it opens (Q2b).</summary>
+    public bool PausingThroughTask => _throughTask;
 
     /// <summary>True while a game frozen by this app is frozen (for the overlay's status line).</summary>
     public bool IsPaused => _paused is not null;
@@ -186,6 +191,8 @@ public sealed class GamePauseService : IDisposable
         await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
+            _throughTask = false;
+
             // A pause that could not be undone earlier comes first: never two frozen games.
             if (await ResumeCoreAsync("before a new pause", cancellationToken).ConfigureAwait(false) == ResumeResult.Failed)
             {
@@ -226,6 +233,7 @@ public sealed class GamePauseService : IDisposable
         }
         finally
         {
+            _throughTask = false;
             _gate.Release();
         }
     }
@@ -359,6 +367,8 @@ public sealed class GamePauseService : IDisposable
         ProcessPauseResult result = game.Elevated ? ProcessPauseResult.Denied : _pauser.Freeze(game.Process);
         if (result == ProcessPauseResult.Denied && _elevated is not null)
         {
+            _throughTask = true;
+
             // Windows refuses to freeze a program that runs as administrator, and the app cannot
             // always tell it is one beforehand (the process can be opened, the window cannot be
             // reached). Either way the same request goes through the task, as closing does.
