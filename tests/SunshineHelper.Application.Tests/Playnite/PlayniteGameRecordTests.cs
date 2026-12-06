@@ -24,6 +24,30 @@ public sealed class PlayniteGameRecordTests
     }
 
     [Fact]
+    public void Le_a_origem_do_jogo_e_limpa_o_texto()
+    {
+        var record = PlayniteGameRecord.TryParse("""{ "schemaVersion": 1, "name": "Jogo", "source": "  Ste\tam  " }""");
+
+        record.ShouldNotBeNull();
+        record.Source.ShouldBe("Steam");
+    }
+
+    [Fact]
+    public void Origem_ausente_ou_do_tipo_errado_fica_vazia_e_o_registro_continua_valendo()
+    {
+        PlayniteGameRecord.TryParse("""{ "schemaVersion": 1, "name": "Jogo" }""")!.Source.ShouldBeEmpty();
+        PlayniteGameRecord.TryParse("""{ "schemaVersion": 1, "name": "Jogo", "source": 5 }""")!.Source.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void Origem_comprida_e_cortada()
+    {
+        var record = PlayniteGameRecord.TryParse("{ \"schemaVersion\": 1, \"name\": \"Jogo\", \"source\": \"" + new string('x', 200) + "\" }");
+
+        record!.Source.Length.ShouldBe(PlayniteGameRecord.MaxNameLength);
+    }
+
+    [Fact]
     public void Aceita_o_marcador_de_ordem_de_bytes_no_inicio()
     {
         PlayniteGameRecord.TryParse("\uFEFF" + Valid).ShouldNotBeNull();

@@ -43,6 +43,9 @@ public sealed record AppSettings
     /// <summary>The Playnite extension that gives the game's name (ADR 0022). Optional.</summary>
     public PlayniteSettings Playnite { get; init; } = new();
 
+    /// <summary>The release switches of the "Recursos em teste" group (PC3). Optional.</summary>
+    public FeatureSettings Features { get; init; } = new();
+
     /// <summary>What a brand-new installation starts with: no profiles yet, schema
     /// at the current version, default timing. The UI (Phase 1, PR "Casca da
     /// interface") is where the user actually sets up their first profile.</summary>
@@ -58,5 +61,6 @@ public sealed record AppSettings
         Controller = new ControllerSettings(),
         Shortcuts = new ShortcutsSettings(),
         Playnite = new PlayniteSettings(),
+        Features = new FeatureSettings(),
     };
 }

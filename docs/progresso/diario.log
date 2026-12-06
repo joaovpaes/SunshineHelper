@@ -98,4 +98,6 @@
 2026-12-06 | C1 | T1 | feito | #253 | - | relatorio-sessao.md gravado no fim da sessao (SessionReport) | 159 | 0 | nao
 2026-12-06 | C1 | ADR0053-ad2 | feito | #254 | - | AP4 unico de teste; demais no dia a dia | 77 | 0 | nao
 2026-12-06 | C1 | T1 | feito | #253 | 34% semana, 28% janela | cota informada | 164 | 0 | nao
+2026-12-06 | C1 | PC3 | feito | #257 | semana 35%, janela 36% | interruptor de recurso; catalogo vazio, primeira chave no Q2 | 131 | 0 | nao
+2026-12-06 | C1 | M11 | feito | #256 | semana 35%, janela 33% | campo source e PID conferido; ADR 0022 adendo 7 | 44 | 0 | nao
 2026-12-06 | C1 | PF2 | feito | #255 | semana 34%, janela 31% | Seção Custo no relatorio-sessao.md (CostSampler, open-ms) | 257 | 0 | nao
