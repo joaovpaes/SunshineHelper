@@ -17,6 +17,7 @@ area:sessao:
           - "src/SunshineHelper.Protocol/**"
           - "src/SunshineHelper.Trigger/**"
           - "src/SunshineHelper.Elevated/**"
+          - "src/SunshineHelper.LaunchWait/**"
 
 area:ui:
   - changed-files:

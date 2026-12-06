@@ -57,6 +57,7 @@ Gerado por `python tools/gerar_indices.py`: não edite à mão. Matriz por jogo:
 | [BT-A · Sessão (cerca de 15 min por aparelho)](bt-a-sessao.md) | BT-A (ADR 0053) | — | pendente |
 | [BT-B · Medidas e comparação (cerca de 10 min por aparelho)](bt-b-medidas.md) | BT-B (ADR 0053) | — | pendente |
 | [Música do Playnite não volta na troca de tela (contorno e extensão 0.3.0)](d-musica-tela.md) | D-MUSICA-TELA (adendo 6 do ADR 0022) | extensão 0.3.0 | pendente |
+| [Porteiro: fechar o Playnite encerra a transmissão](d-stream-nao-para.md) | D-STREAM-NAO-PARA | v0.1.0-preview.24 | pendente |
 | [Diagnóstico do jogo de administrador e do foco](diagnostico-admin-foco.md) | diagnóstico de 2026-11-30 | — | pendente |
 | [HDR devolvido depois de uma queda de energia](f2-hdr-apos-reinicio.md) | F-2 | v0.1.0-preview.21 | pendente |
 | [HDR e resolução trocados juntos ficam na resolução da transmissão](f3-hdr-e-resolucao.md) | F-3 | v0.1.0-preview.21 | pendente |
