@@ -11,13 +11,18 @@ namespace SunshineHelper.Elevated.ElevatedClose;
 /// section 5): a folder under <c>%ProgramFiles%</c>, where only administrators can write.</summary>
 /// <param name="Folder">The install folder.</param>
 /// <param name="Executable">The installed auxiliary.</param>
-internal sealed record ElevatedCloseInstallPaths(string Folder, string Executable)
+/// <param name="LegacyExecutable">Where older versions installed the Trigger; only ever deleted
+/// (docs/adr/0061-auxiliar-elevado-separado-do-trigger.md, section 2).</param>
+internal sealed record ElevatedCloseInstallPaths(string Folder, string Executable, string LegacyExecutable)
 {
     /// <summary>The paths under the given Program Files folder.</summary>
     public static ElevatedCloseInstallPaths Under(string programFiles)
     {
         string folder = Path.Combine(programFiles, ElevatedCloseContract.InstallFolderName);
-        return new ElevatedCloseInstallPaths(folder, Path.Combine(folder, ElevatedCloseContract.ExecutableName));
+        return new ElevatedCloseInstallPaths(
+            folder,
+            Path.Combine(folder, ElevatedCloseContract.ExecutableName),
+            Path.Combine(folder, ElevatedCloseContract.LegacyExecutableName));
     }
 }
 
@@ -124,6 +129,10 @@ internal static class ElevatedCloseSetupMode
             {
                 CopyLocked(source, paths.Executable);
             }
+
+            // The old copy goes before the task is replaced (ADR 0061). The folder was just checked
+            // for links and locked to administrators; deleting a missing file does nothing.
+            File.Delete(paths.LegacyExecutable);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
@@ -168,6 +177,12 @@ internal static class ElevatedCloseSetupMode
             if (File.Exists(paths.Executable) && !SamePath(Environment.ProcessPath, paths.Executable))
             {
                 File.Delete(paths.Executable);
+            }
+
+            // Same checks as install before deleting inside a folder found as it is.
+            if (Directory.Exists(paths.Folder) && !IsLink(paths.Folder) && !ContainsLinks(paths.Folder))
+            {
+                File.Delete(paths.LegacyExecutable);
             }
 
             if (Directory.Exists(paths.Folder) && !Directory.EnumerateFileSystemEntries(paths.Folder).Any())

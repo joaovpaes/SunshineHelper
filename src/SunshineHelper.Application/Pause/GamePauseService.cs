@@ -413,7 +413,7 @@ public sealed class GamePauseService : IDisposable
         switch (attempt.Status)
         {
             case ElevatedCloseStatus.NotAllowed:
-                _log.Write(DiagnosticLevel.Info, Area, "'" + process.Name + "' runs as administrator; on the General screen, use 'Allow closing administrator games' to pause it too");
+                _log.Write(DiagnosticLevel.Info, Area, "'" + process.Name + "' runs as administrator; on the General screen, use 'Allow closing administrator games' to pause it too" + attempt.LogSuffix);
                 return (ProcessPauseResult.Denied, false);
             case ElevatedCloseStatus.Unknown when operation == ElevatedCloseOperation.Resume:
                 // Unfreezing a process that is not frozen changes nothing, so the record stays and

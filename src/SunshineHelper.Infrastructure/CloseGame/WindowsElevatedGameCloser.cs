@@ -19,8 +19,6 @@ public sealed class WindowsElevatedGameCloser : IElevatedGameCloser
     private const int TaskStateRunning = 4;
     private const int TaskStillRunning = 0x00041301;
     private const int TaskNotYetRun = 0x00041303;
-    private const int FileNotFound = unchecked((int)0x80070002);
-    private const int PathNotFound = unchecked((int)0x80070003);
 
     private static readonly TimeSpan _poll = TimeSpan.FromMilliseconds(200);
 
@@ -57,16 +55,24 @@ public sealed class WindowsElevatedGameCloser : IElevatedGameCloser
         dynamic? service = null;
         try
         {
-            service = CreateService();
+            service = ElevatedCloseTaskReader.Connect();
             if (service is null)
             {
                 return new ElevatedCloseAttempt(ElevatedCloseStatus.Failed);
             }
 
-            dynamic? task = GetTask((object)service);
+            dynamic? task = ElevatedCloseTaskReader.Find((object)service);
             if (task is null)
             {
                 return new ElevatedCloseAttempt(ElevatedCloseStatus.NotAllowed);
+            }
+
+            // A task left by an older version still points at the old program: never start it
+            // (docs/adr/0061-auxiliar-elevado-separado-do-trigger.md, section 2).
+            ElevatedCloseTaskTarget target = ElevatedCloseTaskReader.TargetOf((object)task);
+            if (target != ElevatedCloseTaskTarget.Current)
+            {
+                return new ElevatedCloseAttempt(ElevatedCloseStatus.NotAllowed, Detail: "the task needs reinstalling, target " + target);
             }
 
             DateTime lastRunBefore = (DateTime)task.LastRunTime;
@@ -150,7 +156,7 @@ public sealed class WindowsElevatedGameCloser : IElevatedGameCloser
     /// <paramref name="lastRunBefore"/>, or null while it has not.</summary>
     private static int? ReadFinished(object service, DateTime lastRunBefore, out bool missing)
     {
-        dynamic? current = GetTask(service);
+        dynamic? current = ElevatedCloseTaskReader.Find(service);
         missing = current is null;
         if (current is null)
         {
@@ -168,34 +174,6 @@ public sealed class WindowsElevatedGameCloser : IElevatedGameCloser
         finally
         {
             Marshal.FinalReleaseComObject((object)current);
-        }
-    }
-
-    private static dynamic? CreateService()
-    {
-        Type? type = Type.GetTypeFromProgID("Schedule.Service");
-        if (type is null)
-        {
-            return null;
-        }
-
-        dynamic? service = Activator.CreateInstance(type);
-        service?.Connect();
-        return service;
-    }
-
-    /// <summary>The registered task, or null when it is not there.</summary>
-    private static dynamic? GetTask(object service)
-    {
-        try
-        {
-            dynamic folder = ((dynamic)service).GetFolder("\\");
-            return folder.GetTask(ElevatedCloseContract.TaskName);
-        }
-        catch (Exception ex) when (ex.HResult is FileNotFound or PathNotFound)
-        {
-            // The binder raises FileNotFoundException (or a COMException) for a missing task.
-            return null;
         }
     }
 }

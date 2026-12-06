@@ -42,10 +42,14 @@ public sealed class WindowsElevatedCloseSetup
         string installed = InstalledPath;
         bool bundledPresent = File.Exists(BundledPath);
         bool installedPresent = File.Exists(installed);
-        bool taskRegistered = installedPresent && await IsTaskRegisteredAsync(cancellationToken).ConfigureAwait(false);
+        // The COM calls are synchronous; keep them off the screen's thread.
+        (bool registered, ElevatedCloseTaskTarget target) = await Task.Run(ElevatedCloseTaskReader.Read, cancellationToken)
+            .WaitAsync(_queryTimeout, cancellationToken)
+            .ConfigureAwait(false);
+        // Only the current copy is ever opened; the old Trigger is never read (ADR 0061).
         bool sameFile = bundledPresent && installedPresent && SameContent(BundledPath, installed);
 
-        return new ElevatedCloseSetupFacts(IsAdminAccount(), bundledPresent, installedPresent, taskRegistered, sameFile).Decide();
+        return new ElevatedCloseSetupFacts(IsAdminAccount(), bundledPresent, installedPresent, registered, sameFile, target).Decide();
     }
 
     /// <summary>Allows (or updates): asks UAC, then the auxiliary copies itself and registers the task.</summary>
@@ -115,45 +119,6 @@ public sealed class WindowsElevatedCloseSetup
         {
             return new ElevatedCloseSetupResult(ElevatedCloseSetupOutcome.Canceled);
         }
-    }
-
-    private static async Task<bool> IsTaskRegisteredAsync(CancellationToken cancellationToken)
-    {
-        string schtasks = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), "schtasks.exe");
-        var info = new ProcessStartInfo(schtasks)
-        {
-            UseShellExecute = false,
-            CreateNoWindow = true,
-            RedirectStandardOutput = true,
-            RedirectStandardError = true,
-        };
-        info.ArgumentList.Add("/Query");
-        info.ArgumentList.Add("/TN");
-        info.ArgumentList.Add(ElevatedCloseContract.TaskName);
-
-        using var process = Process.Start(info);
-        if (process is null)
-        {
-            return false;
-        }
-
-        // Read both streams so a chatty answer can never block the process on a full pipe.
-        Task<string> output = process.StandardOutput.ReadToEndAsync(cancellationToken);
-        Task<string> error = process.StandardError.ReadToEndAsync(cancellationToken);
-        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-        timeout.CancelAfter(_queryTimeout);
-        try
-        {
-            await process.WaitForExitAsync(timeout.Token).ConfigureAwait(false);
-            await Task.WhenAll(output, error).ConfigureAwait(false);
-        }
-        catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
-        {
-            process.Kill();
-            return false;
-        }
-
-        return process.ExitCode == 0;
     }
 
     private static bool SameContent(string first, string second)

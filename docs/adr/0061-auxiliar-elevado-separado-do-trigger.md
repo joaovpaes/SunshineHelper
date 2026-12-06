@@ -73,6 +73,8 @@ defeito. Um interruptor deixaria os dois papéis no mesmo arquivo. O comportamen
   para o programa novo. Passa das ~400 linhas por ser movimento de arquivos; o PR mostra o que é movido e o que é novo.
 - **F-6b:** migração da tarefa antiga (seção 2) e aviso de auxiliar elevado ou tarefa removidos (seção 3, 2º item),
   com testes.
+  O aviso aparece na tela **Geral** quando só um dos dois (cópia ou tarefa) existe. Limite: se os dois somem juntos,
+  o app vê "não permitido", porque não guarda que a permissão já foi dada.
 - **F-6c:** aviso de Trigger removido (seção 3, 1º item: ler o `sunshine.conf`). Separado do F-6b em 2026-12-05 pelo
   autor, para caber no limite de ~400 linhas; a `preview.23` sai depois do F-6c.
 - F-6a e F-6b mexem em código elevado: plano com Opus, implementação com Sonnet, **revisão de segurança por agente

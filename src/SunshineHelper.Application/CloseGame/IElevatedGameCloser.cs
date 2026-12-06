@@ -29,7 +29,7 @@ public enum ElevatedCloseOperation
 public enum ElevatedCloseStatus
 {
     /// <summary>The permission is not there: the task is not registered (the user never
-    /// clicked "Allow", or removed it).</summary>
+    /// clicked "Allow", or removed it), or it does not run the current auxiliary.</summary>
     NotAllowed,
 
     /// <summary>The task ran and finished; <see cref="ElevatedCloseAttempt.ExitCode"/> says
@@ -50,8 +50,12 @@ public enum ElevatedCloseStatus
 /// auxiliary's <c>elevated-close</c> mode (<see cref="ElevatedCloseReason"/>), or a Windows code
 /// when the task itself could not run.</param>
 /// <param name="Detail">Extra facts for the log when the task refused (the process's ancestry when it
-/// was "not started by Sunshine"); null otherwise.</param>
-public sealed record ElevatedCloseAttempt(ElevatedCloseStatus Status, int? ExitCode = null, string? Detail = null);
+/// was "not started by Sunshine") or was not used (why it needs reinstalling); null otherwise.</param>
+public sealed record ElevatedCloseAttempt(ElevatedCloseStatus Status, int? ExitCode = null, string? Detail = null)
+{
+    /// <summary><see cref="Detail"/> ready to end a log line; empty without it.</summary>
+    public string LogSuffix => Detail is null ? string.Empty : " (" + Detail + ")";
+}
 
 /// <summary>
 /// Closes or ends a game that runs as administrator through the scheduled task the user allowed

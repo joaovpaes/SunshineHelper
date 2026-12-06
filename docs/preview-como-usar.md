@@ -182,6 +182,10 @@ confirme o aviso do Windows (uma vez só).
   que roda como administrador, é seu, tem janela e foi aberto pelo Sunshine.
 - **Desfazer:** botão **Remover**, no mesmo lugar (outro aviso do Windows). Apaga a tarefa e a cópia.
 - **Depois de atualizar o app:** se a tela disser "precisa atualizar", clique em **Atualizar**.
+- **"Precisa reinstalar":** a permissão foi criada por uma versão até a `preview.22`. O app não a usa até você clicar em
+  **Reinstalar** (um aviso do Windows); a cópia antiga é apagada.
+- **"Algo da permissão sumiu":** a cópia ou a tarefa foi removida, talvez pelo antivírus. Confira o histórico do
+  antivírus e clique em **Reinstalar**. O app não restaura nada da quarentena nem cria exceções.
 - **Conta sem administrador:** a função fica indisponível.
 - **Com a permissão ligada,** o combo funciona igual para esses jogos: pede para fechar, e a segunda segurada
   encerra. Encerrar um jogo de administrador encerra só o jogo, não os programas que ele abriu. As proteções

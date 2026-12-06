@@ -159,9 +159,12 @@
     <sys:String x:Key="General.CloseGame.Admin.Outdated">Permitido, mas o app foi atualizado depois. Clique em Atualizar para usar a versão nova.</sys:String>
     <sys:String x:Key="General.CloseGame.Admin.NotAdminAccount">Indisponível: esta conta do Windows não é de administrador.</sys:String>
     <sys:String x:Key="General.CloseGame.Admin.AuxiliaryMissing">Indisponível: o SunshineHelper.Elevated.exe não está na mesma pasta do app.</sys:String>
+    <sys:String x:Key="General.CloseGame.Admin.NeedsReinstall">Precisa reinstalar: a permissão foi criada por uma versão anterior e não é usada. Clique em Reinstalar.</sys:String>
+    <sys:String x:Key="General.CloseGame.Admin.Removed">Algo da permissão sumiu; o antivírus pode ter posto em quarentena. Confira o antivírus e clique em Reinstalar.</sys:String>
     <sys:String x:Key="General.CloseGame.Admin.CheckFailed">Não foi possível verificar: {0}</sys:String>
     <sys:String x:Key="General.CloseGame.Admin.Allow">Permitir fechar jogos de administrador</sys:String>
     <sys:String x:Key="General.CloseGame.Admin.Update">Atualizar</sys:String>
+    <sys:String x:Key="General.CloseGame.Admin.Reinstall">Reinstalar</sys:String>
     <sys:String x:Key="General.CloseGame.Admin.Remove">Remover</sys:String>
     <sys:String x:Key="General.CloseGame.Admin.Done.Allowed">Pronto: permitido.</sys:String>
     <sys:String x:Key="General.CloseGame.Admin.Done.Removed">Removido: a tarefa agendada e a cópia em Arquivos de Programas foram apagadas.</sys:String>

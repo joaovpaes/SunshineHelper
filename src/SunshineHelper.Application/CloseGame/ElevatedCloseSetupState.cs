@@ -23,6 +23,15 @@ public enum ElevatedCloseSetupState
     /// <summary>Not allowed, and the auxiliary is not next to the app, so there is nothing to
     /// install from.</summary>
     AuxiliaryMissing,
+
+    /// <summary>The task exists but does not run the current auxiliary (installed by an older
+    /// version); the app does not use it, and allowing again replaces it
+    /// (docs/adr/0061-auxiliar-elevado-separado-do-trigger.md, section 2).</summary>
+    NeedsReinstall,
+
+    /// <summary>Only one of the installed copy and the task is there: something removed the other,
+    /// possibly the antivirus (ADR 0061, section 3).</summary>
+    Removed,
 }
 
 /// <summary>What the app found on the PC; <see cref="Decide"/> turns it into a state.</summary>
@@ -32,20 +41,32 @@ public enum ElevatedCloseSetupState
 /// <param name="InstalledPresent">The auxiliary is in the protected install folder.</param>
 /// <param name="TaskRegistered">The scheduled task exists.</param>
 /// <param name="SameFile">The installed auxiliary is byte for byte the one next to the app.</param>
+/// <param name="TaskTarget">Which program the task runs; only meaningful when it exists.</param>
 public sealed record ElevatedCloseSetupFacts(
     bool AdminAccount,
     bool BundledPresent,
     bool InstalledPresent,
     bool TaskRegistered,
-    bool SameFile)
+    bool SameFile,
+    ElevatedCloseTaskTarget TaskTarget)
 {
-    /// <summary>The state to show. Allowed means both the installed copy and the task exist; a
-    /// half install (one without the other) counts as not allowed, and allowing again repairs it.</summary>
+    /// <summary>The state to show. Allowed means both the installed copy and the task exist and the
+    /// task runs that copy; allowing again repairs every other case.</summary>
     public ElevatedCloseSetupState Decide()
     {
+        if (TaskRegistered && TaskTarget != ElevatedCloseTaskTarget.Current)
+        {
+            return ElevatedCloseSetupState.NeedsReinstall;
+        }
+
         if (InstalledPresent && TaskRegistered)
         {
             return !BundledPresent || SameFile ? ElevatedCloseSetupState.Allowed : ElevatedCloseSetupState.Outdated;
+        }
+
+        if (InstalledPresent || TaskRegistered)
+        {
+            return ElevatedCloseSetupState.Removed;
         }
 
         if (!AdminAccount)

@@ -328,11 +328,15 @@ public partial class MainWindow : Window
             }
 
             ElevatedCloseStatus.Text = Text("General.CloseGame.Admin." + state.ToString());
-            ElevatedCloseAllowButton.Content = Text(state == ElevatedCloseSetupState.Outdated
-                ? "General.CloseGame.Admin.Update"
-                : "General.CloseGame.Admin.Allow");
-            ElevatedCloseAllowButton.IsEnabled = state is ElevatedCloseSetupState.NotAllowed or ElevatedCloseSetupState.Outdated;
-            ElevatedCloseRemoveButton.IsEnabled = state is ElevatedCloseSetupState.Allowed or ElevatedCloseSetupState.Outdated;
+            bool broken = state is ElevatedCloseSetupState.NeedsReinstall or ElevatedCloseSetupState.Removed;
+            ElevatedCloseAllowButton.Content = Text(state switch
+            {
+                ElevatedCloseSetupState.Outdated => "General.CloseGame.Admin.Update",
+                _ when broken => "General.CloseGame.Admin.Reinstall",
+                _ => "General.CloseGame.Admin.Allow",
+            });
+            ElevatedCloseAllowButton.IsEnabled = broken || state is ElevatedCloseSetupState.NotAllowed or ElevatedCloseSetupState.Outdated;
+            ElevatedCloseRemoveButton.IsEnabled = broken || state is ElevatedCloseSetupState.Allowed or ElevatedCloseSetupState.Outdated;
         }
         catch (Exception ex)
         {

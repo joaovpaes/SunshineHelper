@@ -33,9 +33,19 @@ public sealed class ElevatedCloseSetupStateTests
     [Theory]
     [InlineData(true, false)]
     [InlineData(false, true)]
-    public void Instalacao_pela_metade_conta_como_nao_permitido(bool installed, bool task)
+    public void Copia_ou_tarefa_que_sumiu_e_avisada(bool installed, bool task)
     {
-        Facts(installed: installed, task: task).Decide().ShouldBe(ElevatedCloseSetupState.NotAllowed);
+        Facts(installed: installed, task: task).Decide().ShouldBe(ElevatedCloseSetupState.Removed);
+    }
+
+    [Theory]
+    [InlineData(ElevatedCloseTaskTarget.Legacy, true)]
+    [InlineData(ElevatedCloseTaskTarget.Legacy, false)]
+    [InlineData(ElevatedCloseTaskTarget.Other, true)]
+    [InlineData(ElevatedCloseTaskTarget.Other, false)]
+    public void Tarefa_que_nao_aponta_para_a_copia_atual_pede_reinstalar(ElevatedCloseTaskTarget target, bool installed)
+    {
+        Facts(installed: installed, task: true, same: true, target: target).Decide().ShouldBe(ElevatedCloseSetupState.NeedsReinstall);
     }
 
     [Fact]
@@ -57,6 +67,7 @@ public sealed class ElevatedCloseSetupStateTests
     }
 
     private static ElevatedCloseSetupFacts Facts(
-        bool admin = true, bool bundled = true, bool installed = false, bool task = false, bool same = false) =>
-        new(admin, bundled, installed, task, same);
+        bool admin = true, bool bundled = true, bool installed = false, bool task = false, bool same = false,
+        ElevatedCloseTaskTarget target = ElevatedCloseTaskTarget.Current) =>
+        new(admin, bundled, installed, task, same, target);
 }
