@@ -1,5 +1,5 @@
 # Estado do projeto
-Última atualização: 2026-12-06 · Q2a mesclado (#259)
+Última atualização: 2026-12-06 · Q2b mesclado (#261)
 
 ## Agora
 - Marco: 0.1.0 · Estável (overlay controla a transmissão sem falhas)
@@ -8,7 +8,7 @@
 - Resultado do teste no PC da semana (`preview.23`, #230): transmite e encerra sem aviso do Defender (só SmartScreen); F-6b e F-6c ok (aviso aparece e some). Da `preview.22` (#224): PC2a e F-4 ok; F-5 registrou e a música voltou; D-STREAM-NAO-PARA; log em `%LOCALAPPDATA%\SunshineHelper\logs\app.log`
 - Fase do ciclo: teste do C1 · Cota informada: 35% da semana e 36% da janela (2026-12-06, fim do PC3)
 - Em andamento: D-STREAM-NAO-PARA: código do porteiro `SunshineHelper.LaunchWait.exe` mesclado (#237, ADR 0062); teste na preview.24, issue #239 (`docs/testes/d-stream-nao-para.md`). D-MUSICA-TELA: causa provada (opção "Silenciar quando em segundo plano" do Playnite); decisão A (adendo 6 do ADR 0022): contorno no guia, extensão 0.3.0 sem código de música (#234); teste na preview.24; ideia I12 (assistente desmarca). S4 e T10/PF7: aparelho de teste agora só o AP4 (adendo 2 do ADR 0053); AP1 e AP3 viram uso do dia a dia. T7: a confirmar JR3/JR4. Teste pendente: F-3 (#202). PF0 fora do orçamento
-- Próxima tarefa: Q1 feito (#244, #246, #248); triagem do C2 feita (I11 vira E47, I12 é E46); E42 e E45 feitos; T2, T1, M11 e PC3 feitos e mesclados (#251, #253, #256, #257); PF2 feito (#255, aguarda mesclar). C2 só tem AMB2 (do João) e SS4 (espera o SS0); Q2 (C4): ADR 0029 e 0030 aceitas em 2026-12-06; Q2a feito (#259, chave `overlay.freezeFirst` desligada); próximo Q2b (congelar antes de mostrar), depois Q2c. CQ1 na segunda (2026-12-07)
+- Próxima tarefa: Q1 feito (#244, #246, #248); triagem do C2 feita (I11 vira E47, I12 é E46); E42 e E45 feitos; T2, T1, M11 e PC3 feitos e mesclados (#251, #253, #256, #257); PF2 feito (#255, aguarda mesclar). C2 só tem AMB2 (do João) e SS4 (espera o SS0); Q2 (C4): ADR 0029 e 0030 aceitas em 2026-12-06; Q2a feito (#259) e Q2b feito (#261, chave `overlay.freezeFirst` desligada; roteiro `docs/testes/q2-congelar-antes.md` no AP4); próximo Q2c (pausa obrigatória com exceções, decisão A). CQ1 na segunda (2026-12-07)
 - Bloqueios: nenhum
 - A resolver: RTSS 7.3.7 e .NET do Playnite na fonte oficial; 2 testes de Infrastructure falham com a tarefa elevada instalada
 
@@ -20,6 +20,7 @@
 - Cota · `/usage` no fim do PR · DADO · bloqueia: não
 
 ## Últimos PRs
+- #261 — Q2b: congelar o jogo antes de mostrar o overlay (300 ms / 1,5 s) atrás de `overlay.freezeFirst`
 - #259 — Q2a: alvo da pausa pelo Playnite (PID, pasta/árvore, janela da frente) atrás de `overlay.freezeFirst`
 - #251 — T2: `tools/simular_sessao.ps1` (aberto)
 - #248 — Q1c: `OverlaySession` na Application (fecha o Q1)
@@ -34,7 +35,7 @@
 
 ## Versões
 - Estável atual: (nenhuma ainda) · Candidata: (nenhuma)
-- Preview atual: v0.1.0-preview.24 (2026-12-06) · teste: porteiro, extensão 0.3.0 e transmissão sem aviso do Defender ok (#239); falta o resultado escrito do AP2; anterior: `preview.23`, parcial, sem bloqueante (#230); aprovada: `preview.21` (#206); `preview.22` reprovada. Dependabot #241 (EventLog 11, major) aberto, só a pedido
+- Preview atual: v0.1.0-preview.24 (2026-12-06) · teste: porteiro, extensão 0.3.0 e transmissão sem aviso do Defender ok (#239); falta o resultado escrito do AP2; releases e tags anteriores à `preview.24` apagadas em 2026-12-06 a pedido do João (a 24 está validada). Dependabot #241 (EventLog 11, major) aberto, só a pedido
 - Próxima preview: preview.25 · interruptores novos (desligados): `overlay.freezeFirst`
 
 ## Histórico
