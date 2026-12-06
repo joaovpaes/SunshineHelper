@@ -157,6 +157,7 @@ public partial class MainWindow : Window
         FillCloseGame(current);
         RefreshElevatedClose();
         FillPlaynite(current);
+        FillFeatures();
         AppVersionText.Text = string.Format(CultureInfo.CurrentCulture, Text("General.About.Version"), AppHost.AppVersion);
         GeneralMessage.Text = string.Empty;
         _loadingGeneral = false;
