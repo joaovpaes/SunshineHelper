@@ -10,14 +10,14 @@ using SunshineHelper.Domain.Session;
 using SunshineHelper.Domain.Settings;
 using SunshineHelper.Protocol;
 
-namespace SunshineHelper.App.Services;
+namespace SunshineHelper.Application.Overlay;
 
 /// <summary>
-/// What <see cref="OverlayHost"/> uses from the app (ROADMAP PC2a): exactly the members of
-/// <see cref="AppHost"/> it called before, so the app passes itself and the characterization
+/// What <c>OverlayHost</c> uses from the app (ROADMAP PC2a): exactly the members of
+/// <c>AppHost</c> it called before, so the app passes itself and the characterization
 /// tests pass a fake. No member here does anything of its own.
 /// </summary>
-internal interface IOverlayServices
+public interface IOverlayServices
 {
     CurrentSettingsHolder Settings { get; }
 

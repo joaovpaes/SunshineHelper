@@ -9,6 +9,7 @@ using SunshineHelper.Application.Devices;
 using SunshineHelper.Application.Diagnostics;
 using SunshineHelper.Application.Launcher;
 using SunshineHelper.Application.Monitoring;
+using SunshineHelper.Application.Overlay;
 using SunshineHelper.Application.Pause;
 using SunshineHelper.Application.Playnite;
 using SunshineHelper.Application.Session;

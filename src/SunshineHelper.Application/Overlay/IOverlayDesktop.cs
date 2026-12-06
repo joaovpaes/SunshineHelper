@@ -1,17 +1,15 @@
-using SunshineHelper.App;
 using SunshineHelper.Application.Controller;
 using SunshineHelper.Domain.Settings;
-using SunshineHelper.Infrastructure.Overlay;
 
-namespace SunshineHelper.App.Services;
+namespace SunshineHelper.Application.Overlay;
 
 /// <summary>
-/// The Windows calls of <see cref="OverlayHost"/> (ROADMAP PC2a): the window in front, the focus,
+/// The Windows calls of <c>OverlayHost</c> (ROADMAP PC2a): the window in front, the focus,
 /// the overlay window itself, the screen modes and the texts. In the app each member calls what
-/// the host called directly before (<see cref="WindowsOverlayDesktop"/>); the characterization
+/// the host called directly before (<c>WindowsOverlayDesktop</c>); the characterization
 /// tests pass a fake that records the order of the calls.
 /// </summary>
-internal interface IOverlayDesktop
+public interface IOverlayDesktop
 {
     /// <summary>The window in front right now.</summary>
     nint GetForeground();
@@ -41,8 +39,8 @@ internal interface IOverlayDesktop
     Task<CreatedPackage> CreatePackageAsync();
 }
 
-/// <summary>The overlay window as <see cref="OverlayHost"/> uses it.</summary>
-internal interface IOverlaySurface
+/// <summary>The overlay window as <c>OverlayHost</c> uses it.</summary>
+public interface IOverlaySurface
 {
     nint Handle { get; }
 

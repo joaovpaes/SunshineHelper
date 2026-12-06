@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using SunshineHelper.Application.Controller;
+using SunshineHelper.Application.Overlay;
 using SunshineHelper.Domain.Gamepad;
 using SunshineHelper.Domain.Settings;
 

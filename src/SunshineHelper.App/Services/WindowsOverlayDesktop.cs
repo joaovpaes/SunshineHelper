@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using SunshineHelper.Application.Overlay;
 using SunshineHelper.Domain.Settings;
 using SunshineHelper.Infrastructure.DesktopWindows;
 using SunshineHelper.Infrastructure.Display;
