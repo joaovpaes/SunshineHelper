@@ -29,6 +29,17 @@ public sealed class WindowsGameProcessSearchTests
     public void Id_que_nao_existe_nao_acha_nada(int id) => _search.Find(id).ShouldBeNull();
 
     [Fact]
+    public void Acha_o_proprio_processo_pelo_nome()
+    {
+        string name = Process.GetCurrentProcess().ProcessName;
+
+        _search.ByName([name]).ShouldContain(found => found.Process.Id == Environment.ProcessId);
+    }
+
+    [Fact]
+    public void Nome_que_nao_roda_nao_acha_nada() => _search.ByName(["SunshineHelperNaoExiste"]).ShouldBeEmpty();
+
+    [Fact]
     public void Pasta_sem_programa_nao_devolve_nada() =>
         _search.WindowedInFolder(@"Z:\nao\existe\nesta\maquina").ShouldBeEmpty();
 

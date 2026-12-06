@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using SunshineHelper.Application.Launcher;
 
 namespace SunshineHelper.Application.Pause;
@@ -21,6 +22,12 @@ public sealed record PausedGame
 
     public required DateTimeOffset PausedAt { get; init; }
 
+    /// <summary>The launcher (Playnite) frozen together with the game, when it was
+    /// (docs/adr/0030, ROADMAP Q3b); null when only the game is. A record from before it existed
+    /// has none, and one without it is written the old way.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public PausedProcess? Launcher { get; init; }
+
     public ProcessIdentity ToIdentity() => new(ProcessId, Name, StartedAt);
 
     public static PausedGame From(ProcessIdentity process, bool elevated, DateTimeOffset pausedAt)
@@ -38,6 +45,25 @@ public sealed record PausedGame
     }
 }
 
+/// <summary>A program frozen next to the game: enough to find it again and unfreeze it.</summary>
+public sealed record PausedProcess
+{
+    public required int ProcessId { get; init; }
+
+    public required string Name { get; init; }
+
+    public required DateTimeOffset StartedAt { get; init; }
+
+    public ProcessIdentity ToIdentity() => new(ProcessId, Name, StartedAt);
+
+    public static PausedProcess From(ProcessIdentity process)
+    {
+        ArgumentNullException.ThrowIfNull(process);
+
+        return new PausedProcess { ProcessId = process.Id, Name = process.Name, StartedAt = process.StartedAt };
+    }
+}
+
 /// <summary>Reads and writes <see cref="PausedGame"/> as JSON.</summary>
 public static class PausedGameSerializer
 {
@@ -52,7 +78,7 @@ public static class PausedGameSerializer
         try
         {
             var game = JsonSerializer.Deserialize<PausedGame>(json, _options);
-            return game is { ProcessId: > 0, Name.Length: > 0 } ? game : null;
+            return game is { ProcessId: > 0, Name.Length: > 0 } and { Launcher: null or { ProcessId: > 0, Name.Length: > 0 } } ? game : null;
         }
         catch (JsonException)
         {

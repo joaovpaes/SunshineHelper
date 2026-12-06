@@ -92,6 +92,7 @@ Gerado por `python tools/gerar_indices.py`: não edite à mão. Matriz por jogo:
 | [Linha de diagnóstico por abertura do overlay](q0-linha-abertura.md) | Q0 | v0.1.0-preview.21 | pendente |
 | [Congelar o jogo antes de mostrar o overlay](q2-congelar-antes.md) | Q2b | — | pendente |
 | [Pausa obrigatória e exceções](q2-pausa-obrigatoria.md) | Q2c | — | pendente |
+| [Congelar o Playnite junto com o jogo](q3-congelar-playnite.md) | Q3b | — | pendente |
 | [S4 · Controles no celular: botões, traseiros, vibração e resposta (cerca de 15 min)](s4-controles-1.md) | S4 (ADR 0042, 0053) | v0.1.0-preview.21 | testado no PC |
 | [S4 · Controles no Xbox e no notebook: caminho do controle e combos com View](s4-controles-2.md) | S4 estendido (ADR 0053) | — | pendente |
 | [Pacote de diagnóstico v2 pela linha de comando](t9a-diagnose-comando.md) | T9a | v0.1.0-preview.21 | pendente |

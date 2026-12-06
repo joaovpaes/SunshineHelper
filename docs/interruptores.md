@@ -5,4 +5,4 @@ depois) ou `permanente` (preferência do usuário). Estado: desligada, ligada ou
 
 | chave | tipo | o que liga | criada em | remover até | estado |
 |---|---|---|---|---|---|
-| `overlay.freezeFirst` | lançamento | Q2: o app acha o jogo pelo Playnite (PID da extensão, árvore de processos, janela da frente); Q2b congela antes de mostrar o overlay; Q2c torna a pausa obrigatória (ADR 0029) | 0.1.0-preview.25 | primeira versão estável seguinte à preview que a ligar | desligada |
+| `overlay.freezeFirst` | lançamento | Q2: o app acha o jogo pelo Playnite (PID da extensão, árvore de processos, janela da frente); Q2b congela antes de mostrar o overlay; Q2c torna a pausa obrigatória (ADR 0029); Q3a confirma o foco em 100 e 300 ms; Q3b congela também o Playnite (launcher) junto com o jogo (ADR 0030) | 0.1.0-preview.25 | primeira versão estável seguinte à preview que a ligar | desligada |

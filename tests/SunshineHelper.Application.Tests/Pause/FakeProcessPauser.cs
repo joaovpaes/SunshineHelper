@@ -13,6 +13,11 @@ internal sealed class FakeProcessPauser : IProcessPauser
 
     public ProcessPauseResult ResumeAnswer { get; set; } = ProcessPauseResult.Done;
 
+    /// <summary>Answers for one process id, ahead of the general ones above.</summary>
+    public Dictionary<int, ProcessPauseResult> SuspendAnswers { get; } = [];
+
+    public Dictionary<int, ProcessPauseResult> ResumeAnswers { get; } = [];
+
     public ProcessIdentity? LastResumed { get; private set; }
 
     /// <summary>The store's log, to check that paused.json was written before freezing.</summary>
@@ -24,13 +29,13 @@ internal sealed class FakeProcessPauser : IProcessPauser
     {
         Calls.Add("suspend:" + process.Id.ToString(System.Globalization.CultureInfo.InvariantCulture));
         SuspendedWithRecord = Log is null || Log.Contains("store:write");
-        return SuspendAnswer;
+        return SuspendAnswers.GetValueOrDefault(process.Id, SuspendAnswer);
     }
 
     public ProcessPauseResult Unfreeze(ProcessIdentity process)
     {
         Calls.Add("resume:" + process.Id.ToString(System.Globalization.CultureInfo.InvariantCulture));
         LastResumed = process;
-        return ResumeAnswer;
+        return ResumeAnswers.GetValueOrDefault(process.Id, ResumeAnswer);
     }
 }
