@@ -105,6 +105,14 @@ jobs:
           --output publish/elevated
           -p:Version=${{ env.VERSION }}
 
+      - name: Publish the launch-wait gate (NativeAOT, ADR 0062)
+        run: >
+          dotnet publish src/SunshineHelper.LaunchWait/SunshineHelper.LaunchWait.csproj
+          --configuration Release
+          --runtime win-x64
+          --output publish/launchwait
+          -p:Version=${{ env.VERSION }}
+
       - name: Make the zip and the checksums
         shell: pwsh
         run: |
@@ -114,6 +122,7 @@ jobs:
           Copy-Item 'publish/app/SunshineHelper.exe' $stage
           Copy-Item 'publish/trigger/SunshineHelper.Trigger.exe' $stage
           Copy-Item 'publish/elevated/SunshineHelper.Elevated.exe' $stage
+          Copy-Item 'publish/launchwait/SunshineHelper.LaunchWait.exe' $stage
           Copy-Item 'docs/preview-como-usar.md' (Join-Path $stage 'LEIA-ME.md')
           Copy-Item 'LICENSE' $stage
           Copy-Item 'playnite-extension' (Join-Path $stage 'playnite-extension') -Recurse

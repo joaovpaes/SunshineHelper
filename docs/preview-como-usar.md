@@ -51,7 +51,8 @@ nenhum interruptor; a lista fica em `docs/interruptores.md`, no GitHub.
    na permissão de jogos de administrador e na extensão do Playnite.
 2. Feche o app pela bandeja (**Sair**).
 3. No Sunshine, apague de **Command Preparations** os dois comandos do `SunshineHelper.Trigger.exe` (e os opcionais que
-   abrem o app, se você os colocou).
+   abrem o app, se você os colocou). Se você usou o porteiro, recoloque no campo **Command** do app o caminho do
+   Playnite.
 4. Apague a pasta do app e a pasta `%LOCALAPPDATA%\SunshineHelper` (configurações e registros).
 5. Se você usou o botão **Reparar** do limite de FPS: clique com o botão direito no arquivo `Profiles\Global`, na pasta
    do RTSS, abra **Propriedades** › **Segurança** e remova a entrada da sua conta.
@@ -90,6 +91,7 @@ seu conjunto vai pedir os próprios testes.
 - `SunshineHelper.exe`: o app (fica na bandeja do Windows). Não precisa instalar o .NET.
 - `SunshineHelper.Trigger.exe`: o auxiliar que o Sunshine chama no começo e no fim da transmissão.
 - `SunshineHelper.Elevated.exe`: usado só se você permitir fechar jogos de administrador (veja mais abaixo); o Sunshine nunca o executa.
+- `SunshineHelper.LaunchWait.exe`: o porteiro, que faz a transmissão acabar quando você fecha o Playnite (opcional; veja "Fechar o Playnite encerra a transmissão" abaixo).
 - `playnite-extension`: a extensão do Playnite que dá o nome do jogo aos avisos (opcional; veja "Nome do jogo (Playnite)" abaixo).
 - `LICENSE` e este `LEIA-ME.md`.
 
@@ -132,6 +134,26 @@ tem de ser igual ao do arquivo).
 4. **Limite de FPS (RTSS):** se o perfil limita o FPS e o app ainda não pode gravar o perfil do RTSS, a tela
    Perfis mostra um aviso com o botão **Reparar**. O Windows pede confirmação uma vez e libera só esse arquivo.
    O RTSS precisa estar aberto para o limite valer.
+
+## Fechar o Playnite encerra a transmissão (porteiro, opcional)
+
+Se o Playnite já estiver aberto quando a transmissão começa, o Sunshine perde o rastro dele e fechar o Playnite não
+encerra a transmissão. O porteiro resolve: ele abre o Playnite e só sai quando não sobrar nenhum Playnite em tela
+cheia aberto.
+
+1. No Sunshine (página web, **Applications**, o app do Playnite, **Edit**), no campo **Command**, troque o caminho do
+   Playnite por (as duas partes entre aspas):
+
+   `"C:\caminho\da\pasta\SunshineHelper.LaunchWait.exe" "C:\Users\SEU_USUARIO\AppData\Local\Playnite\Playnite.FullscreenApp.exe"`
+
+   Argumentos que você já usava no Playnite vão depois do segundo caminho. Não mude a **Working Directory**.
+2. Confira em **Command Preparations** que **Do** termina em `SunshineHelper.Trigger.exe" start` e **Undo** em
+   `SunshineHelper.Trigger.exe" end`, sem aspas depois de `start` e de `end`.
+3. Salve.
+
+Para voltar ao que era, recoloque no campo **Command** só o caminho do Playnite. No `app.log` o porteiro grava uma
+linha `launchWait:` ao abrir e outra ao sair. Se o Playnite não aparecer em 30 s, ele sai e a transmissão acaba. Se
+você mover a pasta do app, corrija o caminho no Sunshine.
 
 ## Resolução maior que a do monitor (Super Resolução)
 

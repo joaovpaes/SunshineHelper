@@ -253,6 +253,34 @@ jobs:
           --runtime win-x64
           -v q -bl:binlogs/elevated.binlog 2>&1 | tee -a ci.log
 
+      - name: Publish SunshineHelper.LaunchWait with NativeAOT
+        # The command of the Sunshine app, in place of Playnite (ADR 0062).
+        run: >
+          dotnet publish src/SunshineHelper.LaunchWait/SunshineHelper.LaunchWait.csproj
+          --configuration Release
+          --runtime win-x64
+          -v q -bl:binlogs/launchwait.binlog 2>&1 | tee -a ci.log
+
+      - name: The published gate waits for its program and always exits 0 (ADR 0062)
+        shell: pwsh
+        run: |
+          $exe = Get-ChildItem -Path src/SunshineHelper.LaunchWait/bin/Release -Recurse -Filter SunshineHelper.LaunchWait.exe |
+            Where-Object { $_.DirectoryName -like '*publish*' } | Select-Object -First 1
+          if (-not $exe) { throw 'Published SunshineHelper.LaunchWait.exe not found.' }
+          # A program without a window: PowerShell only waits for it through Start-Process.
+          $program = Join-Path $env:RUNNER_TEMP 'ShGateSmoke.exe'
+          Copy-Item "$env:SystemRoot\System32\cmd.exe" $program -Force
+          foreach ($arguments in "`"$program`" /c ping -n 4 127.0.0.1", 'C:\nope\missing.exe') {
+            $run = Start-Process $exe.FullName -ArgumentList $arguments -PassThru
+            $null = $run.Handle
+            if (-not $run.WaitForExit(60000)) { $run.Kill(); throw "The gate did not exit for: $arguments" }
+            if ($run.ExitCode -ne 0) { throw "Expected exit code 0, got $($run.ExitCode)." }
+          }
+          $log = Get-Content "$env:LOCALAPPDATA\SunshineHelper\logs\app.log" -Raw
+          foreach ($expected in "ending ('ShGateSmoke.exe'): closed", "ending ('missing.exe'): failed to start") {
+            if (-not $log.Contains($expected)) { throw "Missing log line: $expected" }
+          }
+
       - name: The published trigger always exits 0, also for the elevated verbs (ADR 0061)
         shell: pwsh
         run: |
@@ -316,8 +344,11 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           dotnet publish src/SunshineHelper.Elevated/SunshineHelper.Elevated.csproj --configuration Release --runtime win-x64 --output publish/elevated "-p:Version=$version" -v q
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          dotnet publish src/SunshineHelper.LaunchWait/SunshineHelper.LaunchWait.csproj --configuration Release --runtime win-x64 --output publish/launchwait "-p:Version=$version" -v q
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           New-Item -ItemType Directory -Path $stage -Force | Out-Null
           Copy-Item 'publish/app/SunshineHelper.exe' $stage
+          Copy-Item 'publish/launchwait/SunshineHelper.LaunchWait.exe' $stage
           Copy-Item 'publish/trigger/SunshineHelper.Trigger.exe' $stage
           Copy-Item 'publish/elevated/SunshineHelper.Elevated.exe' $stage
           Copy-Item 'docs/preview-como-usar.md' (Join-Path $stage 'LEIA-ME.md')

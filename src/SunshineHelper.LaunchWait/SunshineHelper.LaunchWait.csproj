@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <!-- No console window: this program stays up for the whole stream, on top of Playnite's
+         screen (docs/adr/0062-porteiro-da-transmissao-playnite-ja-aberto.md). -->
+    <OutputType>WinExe</OutputType>
+    <RootNamespace>SunshineHelper.LaunchWait</RootNamespace>
+    <AssemblyName>SunshineHelper.LaunchWait</AssemblyName>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <PublishAot>true</PublishAot>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\SunshineHelper.Application\SunshineHelper.Application.csproj" />
+  </ItemGroup>
+
+  <!-- Linked instead of referencing Infrastructure, which brings Win32 generators and packages
+       this small program has no use for. -->
+  <ItemGroup>
+    <Compile Include="..\SunshineHelper.Infrastructure\Diagnostics\FileDiagnosticLog.cs" Link="Linked\FileDiagnosticLog.cs" />
+    <Compile Include="..\SunshineHelper.Infrastructure\Launcher\WindowsLaunchWaitTarget.cs" Link="Linked\WindowsLaunchWaitTarget.cs" />
+  </ItemGroup>
+
+</Project>
