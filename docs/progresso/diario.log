@@ -101,3 +101,4 @@
 2026-12-06 | C1 | PC3 | feito | #257 | semana 35%, janela 36% | interruptor de recurso; catalogo vazio, primeira chave no Q2 | 131 | 0 | nao
 2026-12-06 | C1 | M11 | feito | #256 | semana 35%, janela 33% | campo source e PID conferido; ADR 0022 adendo 7 | 44 | 0 | nao
 2026-12-06 | C1 | PF2 | feito | #255 | semana 34%, janela 31% | Seção Custo no relatorio-sessao.md (CostSampler, open-ms) | 257 | 0 | nao
+2026-12-06 | C1 | Q2a | feito | #259 | - | alvo da pausa pelo Playnite (PID, pasta/árvore, frente); chave overlay.freezeFirst desligada | 417 | 0 | nao
