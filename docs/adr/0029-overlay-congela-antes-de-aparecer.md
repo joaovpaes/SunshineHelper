@@ -33,3 +33,14 @@ abertura do overlay) mede o problema no ciclo C1.
 - Itens Q1 a Q5 do 0.1 seguem esta proposta depois de aceita; mudança de comportamento atrás de interruptor (PC3).
 - O congelamento entra no snapshot (P2) e é desfeito na recuperação.
 - Aceita, o ADR 0019 recebe a nota "pausa opcional substituída por 0029".
+
+### 1. Adendo (2026-12-06, Q2c, aceito pelo autor): exceções só no `settings.json` por enquanto
+
+Com `overlay.freezeFirst` ligada, a opção "Pausar o jogo enquanto o overlay está aberto" deixa de valer: o jogo sempre
+pausa, menos os da lista `controller.overlay.pauseExceptions` (nomes de processo, sem `.exe`, vazia por padrão).
+Desligada, a opção decide como antes e a lista é ignorada. As exceções são editadas no `settings.json` agora, com o
+passo no guia (`docs/preview-como-usar.md`); a tela para editá-las entra no E20 (0.3), porque o 0.1 não muda visual.
+Descartada a alternativa de reaproveitar a lista de proteção do fechar-jogo (`protectedNames`): ela também bloqueia
+fechar o jogo. O campo novo subiu o `schemaVersion` para 2 (migração `AddPauseExceptionsMigration`). As proteções
+(Windows, Sunshine, o app, lista do usuário, anticheat) continuam valendo e nunca relaxam.
+

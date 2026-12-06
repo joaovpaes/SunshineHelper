@@ -22,6 +22,7 @@ public sealed class SettingsMigrator
     public static SettingsMigrator Default { get; } = new(
     [
         new AddSchemaVersionMigration(),
+        new AddPauseExceptionsMigration(),
     ]);
 
     public MigrationResult Migrate(JsonObject document)

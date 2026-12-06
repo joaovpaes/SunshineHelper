@@ -12,7 +12,7 @@ public class FeatureFlagsTests
     [Fact]
     public void Arquivo_sem_features_carrega_tudo_desligado()
     {
-        var settings = SettingsSerializer.Deserialize(SettingsSerializer.ParseRaw("""{ "schemaVersion": 1 }"""));
+        var settings = SettingsSerializer.Deserialize(SettingsSerializer.ParseRaw("""{ "schemaVersion": 2 }"""));
 
         settings.Features.IsEnabled("qualquer").ShouldBeFalse();
         SettingsValidator.Validate(settings).IsValid.ShouldBeTrue();

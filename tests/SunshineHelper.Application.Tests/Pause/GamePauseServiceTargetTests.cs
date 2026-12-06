@@ -165,6 +165,61 @@ public sealed class GamePauseServiceTargetTests : IDisposable
     }
 
     [Fact]
+    public async Task Chave_ligada_com_a_opcao_desligada_pausa_mesmo_assim()
+    {
+        _flags.On = true;
+        _settings.Current = _settings.Current with { Controller = new ControllerSettings { Overlay = new OverlaySettings { PauseGame = false } } };
+
+        PauseOutcome outcome = await _service.PauseWithDetailAsync(_env.Foreground, Token);
+
+        outcome.Result.ShouldBe(PauseResult.Paused);
+        _pauser.Calls.ShouldBe(["suspend:200"]);
+    }
+
+    [Fact]
+    public async Task Chave_desligada_com_a_opcao_desligada_nao_pausa_como_hoje()
+    {
+        _settings.Current = _settings.Current with { Controller = new ControllerSettings { Overlay = new OverlaySettings { PauseGame = false } } };
+
+        PauseOutcome outcome = await _service.PauseWithDetailAsync(_env.Foreground, Token);
+
+        outcome.Result.ShouldBe(PauseResult.Disabled);
+        _pauser.Calls.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task Jogo_nas_excecoes_nao_pausa_e_o_log_diz_o_motivo()
+    {
+        _flags.On = true;
+        _settings.Current = _settings.Current with
+        {
+            Controller = new ControllerSettings { Overlay = new OverlaySettings { PauseGame = false, PauseExceptions = ["superodysseyrecomp.exe"] } },
+        };
+
+        PauseOutcome outcome = await _service.PauseWithDetailAsync(_env.Foreground, Token);
+
+        outcome.Result.ShouldBe(PauseResult.Excepted);
+        outcome.Source.ShouldBe(PauseTargetSources.Extension);
+        _pauser.Calls.ShouldBeEmpty();
+        _paused.Content.ShouldBeNull();
+        _log.Entries.ShouldContain(entry => entry.Message.Contains("pause exceptions", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task Excecoes_nao_valem_com_a_chave_desligada()
+    {
+        _settings.Current = _settings.Current with
+        {
+            Controller = new ControllerSettings { Overlay = new OverlaySettings { PauseGame = true, PauseExceptions = ["SomeGame"] } },
+        };
+        _env.Focus(_env.Start(500, "SomeGame", _sessionStart.AddMinutes(5)));
+
+        PauseOutcome outcome = await _service.PauseWithDetailAsync(_env.Foreground, Token);
+
+        outcome.Result.ShouldBe(PauseResult.Paused);
+    }
+
+    [Fact]
     public async Task A_linha_de_abertura_do_overlay_diz_de_onde_veio_o_alvo()
     {
         _flags.On = true;

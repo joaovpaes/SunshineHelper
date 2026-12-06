@@ -87,4 +87,35 @@ public class SettingsMigratorTests
 
         original.ContainsKey("schemaVersion").ShouldBeFalse();
     }
+
+    [Fact]
+    public void Migrate_da_versao_1_acrescenta_excecoes_da_pausa_vazias_e_preserva_o_resto()
+    {
+        var document = JsonNode.Parse(
+            """{ "schemaVersion": 1, "controller": { "overlay": { "pauseGame": true, "takeFocus": false } } }""")!.AsObject();
+
+        var result = SettingsMigrator.Default.Migrate(document);
+
+        result.Migrated.ShouldBeTrue();
+        result.Document["schemaVersion"]!.GetValue<int>().ShouldBe(2);
+        var overlay = result.Document["controller"]!["overlay"]!.AsObject();
+        overlay["pauseExceptions"].ShouldBeOfType<JsonArray>().Count.ShouldBe(0);
+        overlay["pauseGame"]!.GetValue<bool>().ShouldBeTrue();
+        overlay["takeFocus"]!.GetValue<bool>().ShouldBeFalse();
+    }
+
+    [Fact]
+    public void Migrate_da_versao_1_nao_apaga_excecoes_ja_escritas_e_aceita_documento_sem_controle()
+    {
+        var withList = JsonNode.Parse(
+            """{ "schemaVersion": 1, "controller": { "overlay": { "pauseExceptions": ["Game"] } } }""")!.AsObject();
+        var bare = JsonNode.Parse("""{ "schemaVersion": 1 }""")!.AsObject();
+
+        var kept = SettingsMigrator.Default.Migrate(withList);
+        var untouched = SettingsMigrator.Default.Migrate(bare);
+
+        kept.Document["controller"]!["overlay"]!["pauseExceptions"]!.AsArray()[0]!.GetValue<string>().ShouldBe("Game");
+        untouched.Document["schemaVersion"]!.GetValue<int>().ShouldBe(2);
+        untouched.Document["controller"].ShouldBeNull();
+    }
 }

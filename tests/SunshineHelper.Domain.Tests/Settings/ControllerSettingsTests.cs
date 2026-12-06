@@ -257,4 +257,35 @@ public class ControllerSettingsTests
         SettingsValidator.Validate(With(new ControllerSettings { CloseGame = null! })).IsValid.ShouldBeFalse();
         SettingsValidator.Validate(WithCloseGame(new CloseGameSettings { ProtectedNames = null! })).IsValid.ShouldBeFalse();
     }
+
+    [Fact]
+    public void Excecoes_da_pausa_vem_vazias_e_comparam_sem_exe_e_sem_caixa()
+    {
+        new OverlaySettings().PauseExceptions.ShouldBeEmpty();
+        new OverlaySettings().IsPauseException("Game").ShouldBeFalse();
+
+        var overlay = new OverlaySettings { PauseExceptions = ["MeuJogo.exe", " Outro "] };
+
+        overlay.IsPauseException("meujogo").ShouldBeTrue();
+        overlay.IsPauseException("OUTRO.EXE").ShouldBeTrue();
+        overlay.IsPauseException("Terceiro").ShouldBeFalse();
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData(@"C:\Games\game.exe")]
+    [InlineData("game*")]
+    public void Excecoes_da_pausa_recusam_nome_vazio_pasta_ou_curinga(string name)
+    {
+        var settings = With(new ControllerSettings { Overlay = new OverlaySettings { PauseExceptions = [name] } });
+
+        SettingsValidator.Validate(settings).Errors.ShouldContain(e => e.Contains("pauseExceptions"));
+    }
+
+    [Fact]
+    public void Excecoes_da_pausa_nulas_ou_validas()
+    {
+        SettingsValidator.Validate(With(new ControllerSettings { Overlay = new OverlaySettings { PauseExceptions = null! } })).IsValid.ShouldBeFalse();
+        SettingsValidator.Validate(With(new ControllerSettings { Overlay = new OverlaySettings { PauseExceptions = ["Game.exe"] } })).IsValid.ShouldBeTrue();
+    }
 }

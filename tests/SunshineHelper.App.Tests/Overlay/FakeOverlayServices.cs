@@ -3,6 +3,7 @@ using SunshineHelper.Application.CloseGame;
 using SunshineHelper.Application.Controller;
 using SunshineHelper.Application.DesktopWindows;
 using SunshineHelper.Application.Diagnostics;
+using SunshineHelper.Application.Features;
 using SunshineHelper.Application.Launcher;
 using SunshineHelper.Application.Overlay;
 using SunshineHelper.Application.Pause;
@@ -36,7 +37,7 @@ internal sealed class FakeOverlayServices : IOverlayServices, IDisposable
         Pauser = new JournalPauser(journal);
         var playnite = new NoPlaynite();
         GameNames = new GameNameResolver(playnite, playnite);
-        Pause = new GamePauseService(env, Pauser, PausedStore, Settings, Status, time, Lines, task);
+        Pause = new GamePauseService(env, Pauser, PausedStore, Settings, Status, time, Lines, task, new FeatureFlags(Settings));
         WindowList = new FakeDesktopWindowList(env);
         WindowActions = new WindowActionService(WindowList, env, env, Settings, Status, task, Lines);
         var self = new ProcessIdentity(777, "SunshineHelper", time.Now);

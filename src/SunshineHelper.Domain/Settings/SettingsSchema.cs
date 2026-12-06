@@ -4,5 +4,5 @@ namespace SunshineHelper.Domain.Settings;
 /// a matching <see cref="ISettingsMigration"/> whenever the shape changes.</summary>
 public static class SettingsSchema
 {
-    public const int CurrentVersion = 1;
+    public const int CurrentVersion = 2;
 }

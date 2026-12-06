@@ -142,6 +142,32 @@ public sealed record OverlaySettings
     /// Off by default: online games may drop and some anti-cheat refuses it.</summary>
     public bool PauseGame { get; init; }
 
+    /// <summary>With the <c>overlay.freezeFirst</c> feature on, the game is always frozen behind the
+    /// overlay (<see cref="PauseGame"/> stops mattering), except the programs named here
+    /// (docs/adr/0029-congelar-antes-de-mostrar.md, addendum). Process names as in
+    /// <see cref="LauncherSettings.ProcessNames"/>; empty by default. Edited in settings.json until the
+    /// screen for it arrives (E20).</summary>
+    public IReadOnlyList<string> PauseExceptions { get; init; } = [];
+
+    /// <summary>True when <paramref name="processName"/> is in <see cref="PauseExceptions"/> (without
+    /// <c>.exe</c> and ignoring case).</summary>
+    public bool IsPauseException(string processName)
+    {
+        ArgumentNullException.ThrowIfNull(processName);
+
+        string wanted = LauncherSettings.NormalizeName(processName);
+        foreach (string candidate in PauseExceptions)
+        {
+            if (candidate is not null
+                && string.Equals(LauncherSettings.NormalizeName(candidate), wanted, StringComparison.OrdinalIgnoreCase))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     /// <summary>L3 + R3 held for 3 s: rarely pressed together on purpose, and opening the
     /// overlay destroys nothing, so it can be shorter than the close-game hold.</summary>
     public ComboSettings Combo { get; init; } = new()

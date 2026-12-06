@@ -59,7 +59,7 @@ public class ControllerSettingsJsonTests
     [Fact]
     public void Arquivo_sem_controller_carrega_os_padroes()
     {
-        var settings = SettingsSerializer.Deserialize(SettingsSerializer.ParseRaw("""{ "schemaVersion": 1 }"""));
+        var settings = SettingsSerializer.Deserialize(SettingsSerializer.ParseRaw("""{ "schemaVersion": 2 }"""));
 
         settings.Controller.CloseGame.Enabled.ShouldBeFalse();
         settings.Controller.CloseGame.Combo.ToMask().ShouldBe(GamepadButtons.Back | GamepadButtons.Y);
@@ -114,7 +114,7 @@ public class ControllerSettingsJsonTests
     public void Secao_parcial_completa_com_os_padroes()
     {
         var settings = SettingsSerializer.Deserialize(SettingsSerializer.ParseRaw(
-            """{ "schemaVersion": 1, "controller": { "closeGame": { "enabled": true } } }"""));
+            """{ "schemaVersion": 2, "controller": { "closeGame": { "enabled": true } } }"""));
 
         settings.Controller.CloseGame.Enabled.ShouldBeTrue();
         settings.Controller.CloseGame.Combo.HoldMs.ShouldBe(5000);
@@ -124,11 +124,11 @@ public class ControllerSettingsJsonTests
     [Fact]
     public void Pausa_do_jogo_vem_desligada_e_fica_gravada()
     {
-        var defaults = SettingsSerializer.Deserialize(SettingsSerializer.ParseRaw("""{ "schemaVersion": 1 }"""));
+        var defaults = SettingsSerializer.Deserialize(SettingsSerializer.ParseRaw("""{ "schemaVersion": 2 }"""));
         defaults.Controller.Overlay.PauseGame.ShouldBeFalse();
 
         var on = SettingsSerializer.Deserialize(SettingsSerializer.ParseRaw(
-            """{ "schemaVersion": 1, "controller": { "overlay": { "pauseGame": true } } }"""));
+            """{ "schemaVersion": 2, "controller": { "overlay": { "pauseGame": true } } }"""));
         on.Controller.Overlay.PauseGame.ShouldBeTrue();
         on.Controller.Overlay.TakeFocus.ShouldBeTrue();
 
@@ -137,10 +137,28 @@ public class ControllerSettingsJsonTests
     }
 
     [Fact]
+    public void Excecoes_da_pausa_vem_vazias_e_fazem_ida_e_volta()
+    {
+        var defaults = SettingsSerializer.Deserialize(SettingsSerializer.ParseRaw("""{ "schemaVersion": 2 }"""));
+        defaults.Controller.Overlay.PauseExceptions.ShouldBeEmpty();
+
+        var on = AppSettings.CreateDefault() with
+        {
+            Controller = new ControllerSettings { Overlay = new OverlaySettings { PauseExceptions = ["MeuJogo", "Outro"] } },
+        };
+        string json = SettingsSerializer.Serialize(on);
+        var back = SettingsSerializer.Deserialize(SettingsSerializer.ParseRaw(json));
+
+        json.ShouldContain("\"schemaVersion\": 2");
+        json.ShouldContain("pauseExceptions");
+        back.Controller.Overlay.PauseExceptions.ShouldBe(["MeuJogo", "Outro"]);
+    }
+
+    [Fact]
     public void Combo_com_gatilhos_e_lido_e_valido()
     {
         var settings = SettingsSerializer.Deserialize(SettingsSerializer.ParseRaw(
-            """{ "schemaVersion": 1, "controller": { "overlay": { "combo": { "buttons": ["leftTrigger", "rightTrigger", "back"], "holdMs": 3000 } } } }"""));
+            """{ "schemaVersion": 2, "controller": { "overlay": { "combo": { "buttons": ["leftTrigger", "rightTrigger", "back"], "holdMs": 3000 } } } }"""));
 
         settings.Controller.Overlay.Combo.ToMask().ShouldBe(GamepadButtons.LeftTrigger | GamepadButtons.RightTrigger | GamepadButtons.Back);
         SettingsValidator.Validate(settings).IsValid.ShouldBeTrue();

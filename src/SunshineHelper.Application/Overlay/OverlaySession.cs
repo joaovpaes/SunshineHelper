@@ -107,7 +107,7 @@ public sealed partial class OverlaySession
         // Read before the overlay is on screen: after that, the overlay is the window in front.
         // A game kept paused while another window is in front (A on the Windows screen) is
         // already frozen: the overlay does not pause the window in front now on top of it.
-        bool holding = _freeze.BeginOpen(settings.PauseGame);
+        bool holding = _freeze.BeginOpen(settings.PauseGame || FreezeFirstOn);
         ForegroundWindow pauseTarget = _freeze.Requested ? _host.GetGameForeground() : ForegroundWindow.Nothing;
 
         int frontBefore = _desktop.GetForegroundProcessId();

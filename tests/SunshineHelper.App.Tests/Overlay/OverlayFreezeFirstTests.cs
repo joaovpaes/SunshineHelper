@@ -20,6 +20,26 @@ public sealed class OverlayFreezeFirstTests : OverlayHostTest
     }
 
     [Fact]
+    public void Ligada_pausa_mesmo_com_a_opcao_de_pausar_desligada()
+    {
+        Start(pauseGame: false, freezeFirst: true);
+
+        Host.Open();
+
+        Journal.ShouldBe(["read:game-front", "freeze:200", "surface:open:focus", "focus:overlay"]);
+    }
+
+    [Fact]
+    public void Desligada_com_a_opcao_desligada_nao_pausa_como_hoje()
+    {
+        Start(pauseGame: false, freezeFirst: false);
+
+        Host.Open();
+
+        Journal.ShouldNotContain("freeze:200");
+    }
+
+    [Fact]
     public void Desligada_abre_sem_esperar_a_pausa_mesmo_com_ela_lenta()
     {
         Start(freezeFirst: false);

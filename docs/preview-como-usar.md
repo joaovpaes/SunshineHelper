@@ -36,6 +36,15 @@ Um **interruptor** é uma chave liga e desliga para um recurso novo. Quando exis
 **Recursos em teste**: desligue a chave e o app volta a se comportar como antes, sem reiniciar. Nesta versão não há
 nenhum interruptor; a lista fica em `docs/interruptores.md`, no GitHub.
 
+### Jogo que não deve ser pausado (com o interruptor `overlay.freezeFirst` ligado)
+
+Com esse interruptor ligado, o overlay sempre pausa o jogo e a caixa "Pausar o jogo enquanto o overlay está aberto" deixa
+de valer. Para um jogo específico não ser pausado:
+1. Feche o SunshineHelper (bandeja, **Sair**) e abra `%APPDATA%\SunshineHelper\settings.json` no Bloco de Notas.
+2. Dentro de `"controller"` › `"overlay"`, ponha o nome do programa do jogo (como no Gerenciador de Tarefas, sem `.exe`):
+   `"pauseExceptions": ["MeuJogo"]`. Salve e abra o SunshineHelper. Deu certo se o app abre sem aviso de erro e o `app.log`
+   diz `not paused: 'MeuJogo' is in the pause exceptions` ao abrir o overlay sobre esse jogo.
+
 ## Voltar à versão anterior
 
 1. Feche o SunshineHelper (bandeja, **Sair**).
