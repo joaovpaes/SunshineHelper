@@ -71,7 +71,10 @@ defeito. Um interruptor deixaria os dois papéis no mesmo arquivo. O comportamen
 - **F-6a:** projeto `SunshineHelper.Elevated` (código e testes movidos do Trigger), Trigger só com `start` e `end`,
   contrato com o nome novo, CI e publicação da versão com os dois programas, teste do CI das variáveis de DLL apontado
   para o programa novo. Passa das ~400 linhas por ser movimento de arquivos; o PR mostra o que é movido e o que é novo.
-- **F-6b:** migração da tarefa antiga (seção 2) e avisos de arquivo removido (seção 3), com testes.
+- **F-6b:** migração da tarefa antiga (seção 2) e aviso de auxiliar elevado ou tarefa removidos (seção 3, 2º item),
+  com testes.
+- **F-6c:** aviso de Trigger removido (seção 3, 1º item: ler o `sunshine.conf`). Separado do F-6b em 2026-12-05 pelo
+  autor, para caber no limite de ~400 linhas; a `preview.23` sai depois do F-6c.
 - F-6a e F-6b mexem em código elevado: plano com Opus, implementação com Sonnet, **revisão de segurança por agente
   separado** antes de mesclar (skill `sh-revisao-elevado`). Teste no PC: transmissão com o Trigger novo; Permitir;
   fechar um jogo de administrador; migração a partir da `preview.21`.

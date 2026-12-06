@@ -8,7 +8,7 @@
 - Resultado do teste no PC da semana (`preview.22`, #224): PC2a e F-4 ok; F-5 registrou e a música voltou; Defender bloqueou o Trigger; fechar o Playnite nem sempre encerra a transmissão (D-STREAM-NAO-PARA: Playnite já aberto, Sunshine trata como detached); log em `%LOCALAPPDATA%\SunshineHelper\logs\app.log`
 - Fase do ciclo: teste do C1 · Cota informada: 26% da semana e 41% da janela (2026-12-05, fim do F-6a)
 - Em andamento: D-DEFENDER-TRIGGER (ADR 0061; detalhes em `docs/progresso/problemas.log`). D-MUSICA-TELA: o Playnite **não** vem para a frente; registra `Detected screen settings changes` na troca (`playnite.log`). S4 e T10/PF7: faltam AP1 e AP3. T7: a confirmar JR3/JR4. Teste pendente: F-3 (#202). PF0 fora do orçamento
-- Próxima tarefa: F-6b (plano com Opus): ler a ação da tarefa e mostrar "precisa reinstalar" sem usar a antiga; `install`/`uninstall` apagam a cópia antiga do Trigger; avisos de arquivo removido. **Nenhuma preview antes do F-6b.** Não ler/hashear o Trigger da preview.22 no PC. Depois D-MUSICA-TELA, D-STREAM-NAO-PARA, Q1; CQ1 na segunda (2026-12-07)
+- Próxima tarefa: F-6b em andamento (plano Opus pronto em `docs/plano/briefings/PR_F-6b.md`, ramo `fix/f-6b-task-migration`; implementar com Sonnet); depois F-6c (aviso "Trigger sumiu" pelo `sunshine.conf`). **Nenhuma preview antes do F-6c.** Não ler/hashear o Trigger da preview.22 no PC. Depois D-MUSICA-TELA, D-STREAM-NAO-PARA, Q1; CQ1 na segunda (2026-12-07)
 - Bloqueios: D-DEFENDER-TRIGGER impede promover a `preview.22`
 - A resolver: RTSS 7.3.7 e .NET do Playnite na fonte oficial; 2 testes de Infrastructure falham com a tarefa elevada instalada
 
