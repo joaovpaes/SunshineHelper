@@ -426,9 +426,8 @@
                             Content="{DynamicResource General.Report.Generate}" Click="OnGenerateReport" />
 
                     <StackPanel x:Name="FeaturesPanel" Visibility="Collapsed">
-                        <Border Margin="0,24,0,0" BorderBrush="{DynamicResource Brush.Line}" BorderThickness="0,1,0,0" />
-                        <TextBlock Margin="0,24,0,0" Style="{StaticResource Text.Label}" Text="{DynamicResource General.Features}" />
-                        <TextBlock Margin="0,8,0,0" Style="{StaticResource Text.Dim}" TextWrapping="Wrap"
+                        <TextBlock Margin="{StaticResource Space.Top.8}" Style="{StaticResource Text.Label}" Text="{DynamicResource General.Features}" />
+                        <TextBlock Margin="{StaticResource Space.Top.2}" Style="{StaticResource Text.Dim}" TextWrapping="Wrap"
                                    Text="{DynamicResource General.Features.Hint}" />
                         <StackPanel x:Name="FeaturesList" />
                     </StackPanel>

@@ -1,7 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
-using CheckBox = System.Windows.Controls.CheckBox;
 using SunshineHelper.Domain.Features;
+using CheckBox = System.Windows.Controls.CheckBox;
 
 namespace SunshineHelper.App;
 
@@ -22,7 +22,7 @@ public partial class MainWindow
             var box = new CheckBox
             {
                 Tag = feature.Key,
-                Margin = new Thickness(0, 16, 0, 0),
+                Margin = (Thickness)FindResource("Space.Top.4"),
                 IsChecked = _host.Settings.Current.Features.IsEnabled(feature.Key),
             };
             box.SetResourceReference(ContentControl.ContentProperty, feature.TextKey + ".Name");
@@ -30,7 +30,7 @@ public partial class MainWindow
             box.Unchecked += OnFeatureChanged;
             FeaturesList.Children.Add(box);
 
-            var hint = new TextBlock { Margin = new Thickness(0, 8, 0, 0), TextWrapping = TextWrapping.Wrap };
+            var hint = new TextBlock { Margin = (Thickness)FindResource("Space.Top.2"), TextWrapping = TextWrapping.Wrap };
             hint.SetResourceReference(FrameworkElement.StyleProperty, "Text.Dim");
             hint.SetResourceReference(TextBlock.TextProperty, feature.TextKey + ".Hint");
             FeaturesList.Children.Add(hint);
