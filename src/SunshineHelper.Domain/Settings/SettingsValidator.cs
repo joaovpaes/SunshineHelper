@@ -188,6 +188,7 @@ public static class SettingsValidator
 
         errors.AddRange(ValidateCombo(closeGame.Combo, "controller.closeGame.combo"));
         errors.AddRange(ValidateCombo(overlay.Combo, "controller.overlay.combo"));
+        ValidateProcessNames(overlay.PauseExceptions, "controller.overlay.pauseExceptions", rejectForbidden: false, errors);
 
         if (closeGame.Combo is not null && overlay.Combo is not null &&
             closeGame.Combo.Buttons is not null && overlay.Combo.Buttons is not null &&

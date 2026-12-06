@@ -16,6 +16,10 @@ public enum PauseResult
     /// <summary>The option is off.</summary>
     Disabled,
 
+    /// <summary>The game is in the user's pause exceptions (<c>controller.overlay.pauseExceptions</c>),
+    /// which only count with <c>overlay.freezeFirst</c> on.</summary>
+    Excepted,
+
     /// <summary>No stream is on.</summary>
     NoSession,
 
@@ -183,7 +187,10 @@ public sealed class GamePauseService : IDisposable
         ArgumentNullException.ThrowIfNull(foreground);
 
         AppSettings settings = _settings.Current;
-        if (!settings.Controller.Overlay.PauseGame)
+        // With overlay.freezeFirst on the pause is the rule (the option no longer counts) and the
+        // user's exceptions are the way out; with it off, the option decides, as before.
+        bool mandatory = _features?.IsEnabled(FeatureCatalog.FreezeFirstKey) == true;
+        if (!mandatory && !settings.Controller.Overlay.PauseGame)
         {
             return new PauseOutcome(PauseResult.Disabled);
         }
@@ -221,6 +228,12 @@ public sealed class GamePauseService : IDisposable
             if (game is null)
             {
                 return refused;
+            }
+
+            if (mandatory && settings.Controller.Overlay.IsPauseException(game.Process.Name))
+            {
+                _log.Write(DiagnosticLevel.Info, Area, "not paused: '" + game.Process.Name + "' is in the pause exceptions");
+                return new PauseOutcome(PauseResult.Excepted, "it is in the pause exceptions", source);
             }
 
             if (game.Elevated && _elevated is null)

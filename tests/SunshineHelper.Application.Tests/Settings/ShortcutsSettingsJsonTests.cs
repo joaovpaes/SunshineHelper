@@ -10,7 +10,7 @@ public class ShortcutsSettingsJsonTests
     [Fact]
     public void Arquivo_sem_shortcuts_carrega_a_lista_de_fabrica()
     {
-        var settings = SettingsSerializer.Deserialize(SettingsSerializer.ParseRaw("""{ "schemaVersion": 1 }"""));
+        var settings = SettingsSerializer.Deserialize(SettingsSerializer.ParseRaw("""{ "schemaVersion": 2 }"""));
 
         settings.Shortcuts.IsFactory().ShouldBeTrue();
         settings.Shortcuts.Effective().Count.ShouldBe(4);
