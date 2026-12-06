@@ -5,7 +5,7 @@
 - Marco: 0.1.0 · Estável (overlay controla a transmissão sem falhas)
 - Situação: C1 fechado; `preview.23` testada no PC; D-DEFENDER-TRIGGER resolvido (#230); falta confirmar o aviso do F-6c
 - Ciclo: C1 (desde sexta 2026-12-04, 17h) · Itens: Q0, T9, M25, PF0 e os testes/tarefas do C1 no ROADMAP
-- Resultado do teste no PC da semana (`preview.23`, #230): transmite e encerra sem aviso do Defender (só SmartScreen); F-6b ok; F-6c a confirmar. Da `preview.22` (#224): PC2a e F-4 ok; F-5 registrou e a música voltou; D-STREAM-NAO-PARA; log em `%LOCALAPPDATA%\SunshineHelper\logspp.log`
+- Resultado do teste no PC da semana (`preview.23`, #230): transmite e encerra sem aviso do Defender (só SmartScreen); F-6b ok; F-6c a confirmar. Da `preview.22` (#224): PC2a e F-4 ok; F-5 registrou e a música voltou; D-STREAM-NAO-PARA; log em `%LOCALAPPDATA%\SunshineHelper\logs\app.log`
 - Fase do ciclo: teste do C1 · Cota informada: 28% da semana e 1% da janela (2026-12-05, teste da preview.23; janela renovada)
 - Em andamento: D-MUSICA-TELA: o Playnite **não** vem para a frente; registra `Detected screen settings changes` na troca (`playnite.log`). S4 e T10/PF7: faltam AP1 e AP3. T7: a confirmar JR3/JR4. Teste pendente: F-3 (#202). PF0 fora do orçamento
 - Próxima tarefa: D-MUSICA-TELA; depois D-STREAM-NAO-PARA, Q1; CQ1 na segunda (2026-12-07)
