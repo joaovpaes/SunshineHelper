@@ -222,7 +222,7 @@ public sealed class WindowActionService
         switch (attempt.Status)
         {
             case ElevatedCloseStatus.NotAllowed:
-                _log.Write(DiagnosticLevel.Info, Area, "'" + process.Name + "' runs as administrator and the permission on the General screen is not there; nothing was done");
+                _log.Write(DiagnosticLevel.Info, Area, "'" + process.Name + "' runs as administrator and the permission on the General screen is not there; nothing was done" + attempt.LogSuffix);
                 return new WindowActionOutcome(WindowActionStatus.NotAllowed, process.Name);
             case ElevatedCloseStatus.Failed:
                 _log.Write(DiagnosticLevel.Warning, Area, "the Task Scheduler did not start the task for '" + process.Name + "'");

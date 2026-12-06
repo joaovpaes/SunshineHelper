@@ -384,7 +384,7 @@ public sealed class CloseGameService
                 _log.Write(
                     DiagnosticLevel.Warning,
                     Area,
-                    "'" + name + "' runs as administrator, and closing such games is not allowed yet; " + AllowHint);
+                    "'" + name + "' runs as administrator, and closing such games is not allowed yet; " + AllowHint + attempt.LogSuffix);
                 return TaskAnswer.Refused;
 
             case ElevatedCloseStatus.Failed:

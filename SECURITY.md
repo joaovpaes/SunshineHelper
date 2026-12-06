@@ -39,7 +39,7 @@ where a vulnerability matters most:
   `Profiles\Global` file only. Anything that makes that grant reach another file or folder, or run
   something else elevated, is in scope. Known and accepted: any program running as you can then edit
   RTSS's global profile.
-- **Closing games that run as administrator** (ADR 0017). Off until the user clicks "Allow" on the General
+- **Closing games that run as administrator** (ADR 0017). The app reads the task's program before using it and never starts a task that does not run the current protected copy; allowing or removing deletes the elevated Trigger copy of older versions (ADR 0061). Off until the user clicks "Allow" on the General
   screen (UAC, once): the auxiliary `SunshineHelper.Elevated.exe` (a program apart from the one Sunshine runs, ADR 0061) is copied to `%ProgramFiles%\SunshineHelper`
   and a scheduled task "SunshineHelper Close Elevated Game" runs it with the user's highest privileges, on
   demand only. In that elevated mode it closes, ends, pauses or unpauses one process, and only one that is
@@ -109,7 +109,7 @@ importam principalmente:
   arquivo `Profiles\Global` do RTSS. Qualquer forma de essa permissão chegar a outro arquivo ou pasta,
   ou de rodar outra coisa como administrador, está no escopo. Conhecido e aceito: qualquer programa
   rodando como você passa a poder alterar o perfil global do RTSS.
-- **Fechar jogos que rodam como administrador** (ADR 0017). Desligado até o usuário clicar em "Permitir" na
+- **Fechar jogos que rodam como administrador** (ADR 0017). O app lê qual programa a tarefa roda antes de usá-la e nunca dispara uma que não aponte para a cópia protegida atual; permitir ou remover apaga a cópia elevada do Trigger de versões antigas (ADR 0061). Desligado até o usuário clicar em "Permitir" na
   tela Geral (UAC, uma vez): o auxiliar `SunshineHelper.Elevated.exe` (um programa separado do que o Sunshine executa, ADR 0061) é copiado para
   `%ProgramFiles%\SunshineHelper` e uma tarefa agendada "SunshineHelper Close Elevated Game" o roda com os
   privilégios mais altos do usuário, só sob demanda. Nesse modo elevado ele fecha, encerra, pausa ou solta um

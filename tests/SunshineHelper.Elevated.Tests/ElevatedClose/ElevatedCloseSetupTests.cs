@@ -39,6 +39,15 @@ public sealed class ElevatedCloseSetupTests
     }
 
     [Fact]
+    public void Copia_antiga_do_Trigger_fica_na_mesma_pasta_e_nunca_entra_na_tarefa()
+    {
+        var paths = ElevatedCloseInstallPaths.Under(@"C:\Program Files");
+
+        paths.LegacyExecutable.ShouldBe(@"C:\Program Files\SunshineHelper\SunshineHelper.Trigger.exe");
+        ElevatedCloseTaskDefinition.Build(UserSid, paths).ShouldNotContain(ElevatedCloseContract.LegacyExecutableName);
+    }
+
+    [Fact]
     public void Tarefa_roda_como_o_usuario_com_o_maximo_de_privilegio_so_quando_ele_esta_conectado()
     {
         XElement principal = Definition().Descendants(_task + "Principal").Single();

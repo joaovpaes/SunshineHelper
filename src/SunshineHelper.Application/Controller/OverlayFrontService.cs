@@ -91,7 +91,7 @@ public sealed class OverlayFrontService
         switch (attempt.Status)
         {
             case ElevatedCloseStatus.NotAllowed:
-                _log.Write(DiagnosticLevel.Info, Area, "'" + program + "' runs as administrator and keeps the front (" + moment + "); on the General screen, 'Allow closing administrator games' lets the overlay take it");
+                _log.Write(DiagnosticLevel.Info, Area, "'" + program + "' runs as administrator and keeps the front (" + moment + "); on the General screen, 'Allow closing administrator games' lets the overlay take it" + attempt.LogSuffix);
                 return OverlayFrontResult.NotAllowed;
 
             case ElevatedCloseStatus.Finished when code == (int)ElevatedCloseReason.Done:
