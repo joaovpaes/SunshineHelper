@@ -57,6 +57,10 @@ public sealed class TriggerChannelHandler : IDisposable
         _devices = devices;
     }
 
+    /// <summary>Raised after a <c>session-end</c> was answered and logged (ROADMAP T1: the session report).
+    /// Handlers run on the caller's thread, so they must be quick or hand the work off.</summary>
+    public event Action? SessionEndAnswered;
+
     public void Dispose() => _gate.Dispose();
 
     /// <param name="serverLifetime">Cancelled only when the app itself is shutting down —
@@ -105,6 +109,11 @@ public sealed class TriggerChannelHandler : IDisposable
             string.Create(
                 CultureInfo.InvariantCulture,
                 $"request answered: op '{request.Op}', ok {response.Ok}, state '{response.State}', profile '{response.Profile ?? "-"}', elapsed {elapsedText}{(response.Error is { } error ? ", error: " + error : string.Empty)}"));
+
+        if (request.Op == TriggerOp.SessionEnd)
+        {
+            SessionEndAnswered?.Invoke();
+        }
 
         return response;
     }

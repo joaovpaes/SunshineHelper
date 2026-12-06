@@ -308,6 +308,9 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
 
         var handler = new TriggerChannelHandler(orchestrator, settings, diagnosticLog, devices);
         var pipeServer = new NamedPipeChannelServer(handler);
+
+        // T1: the session report, written off the channel's thread so the end of a session never waits for it.
+        handler.SessionEndAnswered += () => _ = Task.Run(() => SessionReportFile.TryWrite(FileDiagnosticLog.DefaultPath));
         var host = new AppHost(settings, status, problems, handler, pipeServer, settingsService, store, diagnosticLog, devices, pause, gameWindows);
 
         pipeServer.Start();
