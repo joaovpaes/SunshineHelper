@@ -11,7 +11,7 @@ namespace SunshineHelper.App;
 /// <summary>
 /// The overlay window (docs/adr/0015-overlay-pelo-controle.md, PR F): a dark panel on the right
 /// third of the main screen, always on top, over a dimmed screen. It has no buttons of its own:
-/// the controller moves through it (see <see cref="OverlayHost"/>), so it never needs the focus
+/// the controller moves through it (see <see cref="OverlaySession"/>), so it never needs the focus
 /// to work. Everything is drawn from an <see cref="OverlayModel"/> on each change.
 /// </summary>
 public partial class OverlayWindow : Window, IOverlaySurface

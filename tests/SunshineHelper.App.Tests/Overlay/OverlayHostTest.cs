@@ -17,7 +17,7 @@ using SunshineHelper.Domain.Settings;
 namespace SunshineHelper.App.Tests.Overlay;
 
 /// <summary>
-/// The base of the characterization tests of <see cref="OverlayHost"/> (ROADMAP PC2a): a stream
+/// The base of the characterization tests of <see cref="OverlaySession"/> (ROADMAP PC2a): a stream
 /// is on, a game is in front, and the overlay takes the focus and pauses the game. The tests
 /// record what the host does today, in order, so Q1 can move the code without changing it.
 /// </summary>
@@ -30,7 +30,7 @@ public abstract class OverlayHostTest : IDisposable
 
     private readonly SynchronizationContext? _previousContext = SynchronizationContext.Current;
     private readonly FakeTimeProvider _time = new(_sessionStart.AddMinutes(30));
-    private OverlayHost? _host;
+    private OverlaySession? _host;
     private FakeOverlayServices? _services;
 
     protected OverlayHostTest()
@@ -66,7 +66,7 @@ public abstract class OverlayHostTest : IDisposable
 
     internal FakeOverlayDesktop Desktop { get; }
 
-    internal OverlayHost Host => _host ?? throw new InvalidOperationException("Start first.");
+    internal OverlaySession Host => _host ?? throw new InvalidOperationException("Start first.");
 
     internal FakeOverlayServices Services => _services ?? throw new InvalidOperationException("Start first.");
 
@@ -89,7 +89,7 @@ public abstract class OverlayHostTest : IDisposable
             Controller = new ControllerSettings { Overlay = new OverlaySettings { PauseGame = pauseGame, TakeFocus = takeFocus } },
         };
         _services = new FakeOverlayServices(Journal, Env, SessionStore, _time, settings);
-        _host = new OverlayHost(_services, Desktop, Clock);
+        _host = new OverlaySession(_services, Desktop, Clock);
     }
 
     /// <summary>Opens the overlay over the game and lets the first tick read the session.</summary>
