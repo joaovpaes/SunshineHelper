@@ -67,6 +67,7 @@ Formato e modelo: `0000-template.md`. Um ADR por arquivo; quando um deles for tr
 | 0060 | Identidade visual: ícone do app (desenho óptico por tamanho e 4 estados de bandeja) e cartões da cortina (4 fontes de capa, sem baixar imagens; cartão do aparelho no perfil) | proposta (o autor revisa) | — |
 | 0061 | Auxiliar elevado separado do Trigger (`SunshineHelper.Elevated.exe`): a quarentena do recurso de administrador não derruba a transmissão; sem burlar o antivírus | aceita | 2026-12-05 |
 | 0062 | Porteiro da transmissão (`SunshineHelper.LaunchWait.exe`): abre o Playnite e espera ele fechar, mesmo se já estava aberto; fechar o Playnite encerra a transmissão | aceita | 2026-12-05 |
+| 0063 | Silenciar o Playnite pelo mixer do Windows só enquanto um jogo roda na transmissão (Q4, M9): nota antes do mudo, desfaz só o próprio mudo, módulo do snapshot, interruptor desligado | aceita | 2026-12-06 |
 
 Os ADRs 0024 a 0060 vêm do plano da adaptação e foram escritos no PR A6. Data "—": ainda sem data de decisão
 registrada. Status "planejada": só o registro, com o contexto; a decisão é tomada no marco do item.
