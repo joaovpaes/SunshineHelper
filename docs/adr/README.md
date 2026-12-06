@@ -21,7 +21,7 @@ Formato e modelo: `0000-template.md`. Um ADR por arquivo; quando um deles for tr
 | 0014 | Registro dos aparelhos que conectaram (`devices.json`) | aceita | 2026-11-23 |
 | 0015 | Overlay pelo controle: leitura do controle (XInput), máquina de estados do combo e janela (Fase 2) | aceita | 2026-11-23 |
 | 0016 | Fechar o jogo pelo controle sem atingir outro programa (Select + Y, proteções, confirmação, pausa) | aceita | 2026-11-27 |
-| 0017 | Fechar jogos de administrador: modo elevado do auxiliar, chamado por tarefa agendada | aceita | 2026-11-27 |
+| 0017 | Fechar jogos de administrador: modo elevado do auxiliar, chamado por tarefa agendada (seção 1 substituída por 0061) | aceita | 2026-11-27 |
 | 0018 | Trocar de perfil e ajustar no meio da sessão sem refazer a foto de antes (PR G do 0015) | aceita | 2026-11-28 |
 | 0019 | Pausar o jogo com o overlay aberto (também os de administrador) e combos que incomodam menos (LT e RT) | aceita | 2026-11-29 |
 | 0020 | Combos por perfil (com o global como padrão) e gravação dos combos pelo overlay, com confirmação para não ficar trancado fora | aceita | 2026-11-29 |
@@ -65,6 +65,7 @@ Formato e modelo: `0000-template.md`. Um ADR por arquivo; quando um deles for tr
 | 0058 | Monitor virtual por driver existente no método do Vibepollo; exceção ao 0041 só para este item, com condições C1 a C8; sem adaptador HDMI | aceita (direção; o driver sai do S9) | 2026-12-04 |
 | 0059 | Cartão de pedido: um por mensagem, no fim, quatro tipos com resposta fixa; palavras exatas para mesclar, publicar e apagar; "Aguardando o João" | aceita | 2026-12-04 |
 | 0060 | Identidade visual: ícone do app (desenho óptico por tamanho e 4 estados de bandeja) e cartões da cortina (4 fontes de capa, sem baixar imagens; cartão do aparelho no perfil) | proposta (o autor revisa) | — |
+| 0061 | Auxiliar elevado separado do Trigger (`SunshineHelper.Elevated.exe`): a quarentena do recurso de administrador não derruba a transmissão; sem burlar o antivírus | aceita | 2026-12-05 |
 
 Os ADRs 0024 a 0060 vêm do plano da adaptação e foram escritos no PR A6. Data "—": ainda sem data de decisão
 registrada. Status "planejada": só o registro, com o contexto; a decisão é tomada no marco do item.
