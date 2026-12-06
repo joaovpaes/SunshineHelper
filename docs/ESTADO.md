@@ -1,5 +1,5 @@
 # Estado do projeto
-Última atualização: 2026-12-06 · Q1a mesclado (#244)
+Última atualização: 2026-12-06 · Q1b mesclado (#246)
 
 ## Agora
 - Marco: 0.1.0 · Estável (overlay controla a transmissão sem falhas)
@@ -8,7 +8,7 @@
 - Resultado do teste no PC da semana (`preview.23`, #230): transmite e encerra sem aviso do Defender (só SmartScreen); F-6b e F-6c ok (aviso aparece e some). Da `preview.22` (#224): PC2a e F-4 ok; F-5 registrou e a música voltou; D-STREAM-NAO-PARA; log em `%LOCALAPPDATA%\SunshineHelper\logs\app.log`
 - Fase do ciclo: teste do C1 · Cota informada: 32% da semana e 12% da janela (2026-12-06, fim do Q1a)
 - Em andamento: D-STREAM-NAO-PARA: código do porteiro `SunshineHelper.LaunchWait.exe` mesclado (#237, ADR 0062); teste na preview.24, issue #239 (`docs/testes/d-stream-nao-para.md`). D-MUSICA-TELA: causa provada (opção "Silenciar quando em segundo plano" do Playnite); decisão A (adendo 6 do ADR 0022): contorno no guia, extensão 0.3.0 sem código de música (#234); teste na preview.24; ideia I12 (assistente desmarca). S4 e T10/PF7: faltam AP1 e AP3. T7: a confirmar JR3/JR4. Teste pendente: F-3 (#202). PF0 fora do orçamento
-- Próxima tarefa: Q1b (InputGate: leitura dos botões, espera de soltar, suspensão dos combos); depois Q1c (OverlaySession). Plano em `docs/plano/briefings/PR_Q1.md` (local). Q1a feito: `OverlayFreeze`, tomadas em `Application/Overlay`, `LayerTests`. CQ1 na segunda (2026-12-07)
+- Próxima tarefa: Q1c (OverlaySession: o que sobra do `OverlayHost` vai para a Application; só movimento, ~900 linhas). Plano em `docs/plano/briefings/PR_Q1.md` (local). Feito: Q1a (`OverlayFreeze`, tomadas, `LayerTests`) e Q1b (`OverlayInputGate`, testes em `App.Tests/Overlay`). CQ1 na segunda (2026-12-07)
 - Bloqueios: nenhum
 - A resolver: RTSS 7.3.7 e .NET do Playnite na fonte oficial; 2 testes de Infrastructure falham com a tarefa elevada instalada
 
@@ -20,6 +20,7 @@
 - S4: Xbox (AP1) e notebook (AP3) no teste prático (`s4-controles-2.md`) · TESTE · e a % de cota (`/usage`) · DADO
 
 ## Últimos PRs
+- #246 — Q1b: `OverlayInputGate` (botões, espera de soltar, suspensão dos combos) na Application
 - #244 — Q1a: tomadas do overlay e `OverlayFreeze` na Application; teste de arquitetura
 - #237 — porteiro da transmissão: código, CI e guia (D-STREAM-NAO-PARA)
 - #236 — ADR 0062: porteiro da transmissão (D-STREAM-NAO-PARA)
