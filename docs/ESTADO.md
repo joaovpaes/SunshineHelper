@@ -29,7 +29,7 @@
 
 ## Versões
 - Estável atual: (nenhuma ainda) · Candidata: (nenhuma)
-- Preview atual: v0.1.0-preview.24 (2026-12-06) · teste: pendente (#239); anterior: `preview.23`, parcial, sem bloqueante (#230); aprovada: `preview.21` (#206); `preview.22` reprovada. Dependabot #241 (EventLog 11, major) aberto, só a pedido
+- Preview atual: v0.1.0-preview.24 (2026-12-06) · teste: porteiro, extensão 0.3.0 e transmissão sem aviso do Defender ok (#239); falta o resultado escrito do AP2 e AP1/AP3; anterior: `preview.23`, parcial, sem bloqueante (#230); aprovada: `preview.21` (#206); `preview.22` reprovada. Dependabot #241 (EventLog 11, major) aberto, só a pedido
 - Próxima preview: preview.25 · interruptores novos (desligados): nenhum
 
 ## Histórico
