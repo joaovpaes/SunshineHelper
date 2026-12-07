@@ -16,9 +16,14 @@ public static class FeatureCatalog
     /// the game's lineage (F-7, addendum 8 of docs/adr/0062-porteiro-da-transmissao-playnite-ja-aberto.md).</summary>
     public const string RestartOpenPlayniteKey = "launcher.restartOpenPlaynite";
 
+    /// <summary>Mutes Playnite in the Windows mixer while a game runs in the stream (Q4,
+    /// docs/adr/0063-silenciar-o-playnite-durante-o-jogo.md).</summary>
+    public const string MutePlayniteDuringGameKey = "audio.mutePlayniteDuringGame";
+
     public static IReadOnlyList<FeatureDefinition> All { get; } =
     [
         new FeatureDefinition(FreezeFirstKey, "Feature.FreezeFirst"),
         new FeatureDefinition(RestartOpenPlayniteKey, "Feature.RestartOpenPlaynite"),
+        new FeatureDefinition(MutePlayniteDuringGameKey, "Feature.MutePlayniteDuringGame"),
     ];
 }
