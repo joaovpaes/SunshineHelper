@@ -148,3 +148,4 @@
 2026-12-07 | C1 | TA5b | feito | #321 | 55% | cota informada: semana 55%, janela 42% | 132 | 2 | nao
 2026-12-07 | C1 | TA5c | feito | #323 | 55% | --ui-test aplica e salva perfil, linha q0 e erro injetado m25; janela 46% | 146 | 1 | nao
 2026-12-07 | C1 | TA3b | feito | #326 | 56% | tarefa agendada real na CI; d2c automatizado | 143 | 0 | nao
+2026-12-07 | C1 | TA4b | feito | #327 | 57% | gate com Playnite de mentira e pacote com Playnite, eventos e jogo congelado na CI; f7, t9b, t9d automatizados | 331 | 2 | nao
