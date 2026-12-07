@@ -151,7 +151,7 @@ try {
     # Windows lets an administrator write to the Application log with a source that already exists.
     [System.Diagnostics.EventLog]::WriteEntry('Application Error', "Playnite.FullscreenApp.exe`nfake crash written by the CI", [System.Diagnostics.EventLogEntryType]::Error, 1000)
 
-    $pausedPath = Join-Path $data 'paused.json'
+    $pausedPath = Join-Path $data 'statepaused.json'
     Remove-Item $pausedPath -ErrorAction SilentlyContinue
     $printed = (& $AppExe --diagnose | Out-String).Trim()
     $text = Get-Content $printed -Raw
@@ -183,6 +183,7 @@ try {
 
     # A frozen game: the record is there, so the package names it (and nothing is unfrozen by reading it).
     $paused = @{ processId = 4242; name = 'Fake Game'; startedAt = (Get-Date).AddMinutes(-5).ToString('o'); pausedAt = (Get-Date).AddMinutes(-1).ToString('o'); elevated = $false } | ConvertTo-Json
+    New-Item -ItemType Directory -Path (Split-Path $pausedPath) -Force | Out-Null
     Set-Content $pausedPath $paused -Encoding utf8
     try {
         $printed = (& $AppExe --diagnose | Out-String).Trim()
