@@ -146,3 +146,4 @@
 2026-12-07 | C1 | TA5a | feito | #320 | 54% semana, 34% janela | --ui-test: overlay real com controle e jogo falsos na CI (9 passos); TA5b fica com telas e acoes | 427 | 2 | nao
 2026-12-07 | C1 | TA5b | feito | #321 | - | --ui-test percorre 5 telas, pacote e Marcar problema (19 passos na CI); aplicar/salvar perfil, q0 e m25 ficam para TA5c | 132 | 2 | nao
 2026-12-07 | C1 | TA5b | feito | #321 | 55% | cota informada: semana 55%, janela 42% | 132 | 2 | nao
+2026-12-07 | C1 | TA5c | feito | #323 | 55% | --ui-test aplica e salva perfil, linha q0 e erro injetado m25; janela 46% | 146 | 1 | nao
