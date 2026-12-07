@@ -57,7 +57,7 @@ public sealed class CostSampler : IDisposable
 
             _running = new CancellationTokenSource();
             Reset();
-            _ = RunAsync(_running.Token);
+            RunAsync(_running.Token).Observe(_log, "cost", "cost sampling");
         }
     }
 
