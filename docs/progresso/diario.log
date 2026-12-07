@@ -125,3 +125,4 @@
 2026-12-07 | C1 | M31 | feito | #294 | semana 47%, janela 14% | - | 54 | 0 | nao
 2026-12-07 | C1 | R1 | feito | #201 | - | ja feito pelo F-2 (#201): HdrModule.SurvivesReboot true, teste RebootRecoveryTests, roteiro f2-hdr-apos-reinicio.md | 57 | 0 | nao
 2026-12-07 | C1 | R3 | feito | - | - | ja coberto: RestoreAsync no AppHost apos o login; testes SessionOrchestratorRestoreTests e RecoveryDeciderTests | - | - | -
+2026-12-07 | C1 | N | feito | - | - | 7 supressoes conferidas e registradas na skill sh-armadilhas-compilador | - | - | -

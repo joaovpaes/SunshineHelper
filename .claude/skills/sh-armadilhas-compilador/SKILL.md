@@ -45,3 +45,16 @@ As ações `github/codeql-action/*` andam juntas num grupo: `init`, `autobuild` 
 - **xunit.v3 4.x:** primeiro refazer os passos de teste e de cobertura do CI para o Microsoft.Testing.Platform; depois
   subir a versão e tirar a trava.
 - Falhou 2 vezes: parar (seção "Diagnóstico antes de correção" do `CLAUDE.md`).
+
+## Supressões de aviso (registro do item N; conferido em 2026-12-07)
+
+`Nullable`, `TreatWarningsAsErrors` e `AnalysisLevel latest-recommended` estão ligados em `Directory.Build.props`. As
+únicas supressões do repositório são estas; nova supressão entra aqui no mesmo PR, com o motivo.
+
+| Onde | Aviso | Por quê |
+|---|---|---|
+| `App/App.xaml.cs` (atributo na classe) | CA1001 | O campo descartável é liberado em `OnExit`, que o analisador não enxerga |
+| `Application/Overlay/IOverlayClock.cs` | CA1716 | `Start` e `Stop` são o vocabulário de todo temporizador; nenhuma outra linguagem .NET usa a interface |
+| `Elevated/ElevatedClose/WindowsElevatedProcessSystem.cs` (2 `#pragma`) | CS0649 | Structs nativos: campos só existem para o layout ou são preenchidos pela chamada nativa |
+| `Infrastructure/CloseGame/ProcessTree.cs` (`#pragma`) | CS0649 | Igual: struct preenchido pela chamada nativa, só alguns campos são lidos |
+| `.editorconfig`, só em `tests/**` | CA1707 | Nomes de teste com sublinhado, para leitura (convenção do xUnit) |
