@@ -60,3 +60,15 @@ GetWindowLong
 GetWindowText
 GetWindowTextLength
 DwmGetWindowAttribute
+
+// Diagnostics/WindowsScreenCapture.cs (the picture of the main monitor kept by "Mark problem", T3)
+GetDC
+ReleaseDC
+CreateCompatibleDC
+CreateCompatibleBitmap
+SelectObject
+BitBlt
+GetDIBits
+DeleteObject
+DeleteDC
+GetSystemMetrics
