@@ -24,6 +24,11 @@ internal static class UiTestRunner
         Process? game = null;
         try
         {
+            // Pausing is off by default; the scenario turns it on in memory only (nothing is saved to
+            // settings.json, which on a developer's PC is the user's own).
+            var current = host.Settings.Current;
+            host.Settings.Publish(current with { Controller = current.Controller with { Overlay = current.Controller.Overlay with { PauseGame = true } } });
+
             // A stream is on, and started before the game: the pause only touches games opened after it.
             var snapshot = SessionSnapshot.Create("ui-test", BootIdentity.Unknown, DateTimeOffset.Now.AddMinutes(-5), [], "ui-test", "UI test")
                 .WithState(SessionState.Applied);
