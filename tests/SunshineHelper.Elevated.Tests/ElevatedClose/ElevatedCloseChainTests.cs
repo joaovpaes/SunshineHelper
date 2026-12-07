@@ -114,13 +114,19 @@ public sealed class ElevatedCloseChainTests : IDisposable
             process.Dispose();
         }
 
-        try
+        // A killed process can hold its file for a moment more; try a few times, then leave the
+        // temp folder to the runner.
+        for (int attempt = 0; attempt < 20; attempt++)
         {
-            Directory.Delete(_folder, recursive: true);
-        }
-        catch (IOException)
-        {
-            // A copy still in use; the temp folder is cleaned by the runner.
+            try
+            {
+                Directory.Delete(_folder, recursive: true);
+                return;
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                Thread.Sleep(250);
+            }
         }
     }
 
