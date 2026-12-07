@@ -186,7 +186,12 @@ try {
     Set-Content $pausedPath $paused -Encoding utf8
     try {
         $printed = (& $AppExe --diagnose | Out-String).Trim()
-        Assert-That ((Get-Content $printed -Raw).Contains('pause: Fake Game (PID 4242) frozen since')) 'with a frozen game, section 5 says its name and PID'
+        $frozen = Get-Content $printed -Raw
+        if (-not $frozen.Contains('pause: Fake Game (PID 4242) frozen since')) {
+            Write-Host ('paused.json still there: ' + (Test-Path $pausedPath))
+            $frozen -split "`n" | Where-Object { $_ -match 'pause:|paused\.json' } | ForEach-Object { Write-Host "package: $_" }
+        }
+        Assert-That ($frozen.Contains('pause: Fake Game (PID 4242) frozen since')) 'with a frozen game, section 5 says its name and PID'
     }
     finally { Remove-Item $pausedPath -ErrorAction SilentlyContinue }
 }
