@@ -28,6 +28,7 @@ public sealed partial class OverlaySession
     private static readonly TimeSpan _windowsInterval = TimeSpan.FromSeconds(2);
 
     private readonly IOverlayServices _host;
+    private readonly HostLog _fireLog;
     private readonly IOverlayDesktop _desktop;
     private readonly IOverlayClock _clock;
     private readonly IOverlayTicker _timer;
@@ -59,6 +60,7 @@ public sealed partial class OverlaySession
     public OverlaySession(IOverlayServices host, IOverlayDesktop desktop, IOverlayClock clock)
     {
         _host = host;
+        _fireLog = new HostLog(host);
         _desktop = desktop;
         _clock = clock;
         _timer = clock.CreateTicker(TimeSpan.FromMilliseconds(16));
@@ -122,7 +124,7 @@ public sealed partial class OverlaySession
         {
             _opening = true;
             _openCancelled = new TaskCompletionSource();
-            _ = FreezeThenShowAsync(openStarted, pauseTarget, frontBefore);
+            FreezeThenShowAsync(openStarted, pauseTarget, frontBefore).Observe(_fireLog, "overlay", "freeze then show");
             return;
         }
 
@@ -173,7 +175,7 @@ public sealed partial class OverlaySession
         int openMs = (int)Stopwatch.GetElapsedTime(openStarted).TotalMilliseconds;
         if (_takeFocus && FreezeFirstOn)
         {
-            _ = ConfirmFocusAsync(_window);
+            ConfirmFocusAsync(_window).Observe(_fireLog, "overlay", "confirm focus");
         }
 
         var pauseReport = new TaskCompletionSource<string>();
@@ -184,21 +186,21 @@ public sealed partial class OverlaySession
 
         if (early is not null)
         {
-            _ = LogOpenReportAsync(_window, focus, _desktop.ProgramName(frontBefore), early.Report, openMs, early.Freeze);
-            _ = AfterFreezeFirstAsync(early);
+            LogOpenReportAsync(_window, focus, _desktop.ProgramName(frontBefore), early.Report, openMs, early.Freeze).Observe(_fireLog, "overlay", "log open report");
+            AfterFreezeFirstAsync(early).Observe(_fireLog, "overlay", "after freeze first");
             if (elevatedFront is not null)
             {
-                _ = TakeFrontThroughTaskAsync(elevatedFront, "when it opened");
+                TakeFrontThroughTaskAsync(elevatedFront, "when it opened").Observe(_fireLog, "overlay", "take front through task");
             }
 
             return;
         }
 
-        _ = LogOpenReportAsync(_window, focus, _desktop.ProgramName(frontBefore), pauseReport.Task, openMs);
+        LogOpenReportAsync(_window, focus, _desktop.ProgramName(frontBefore), pauseReport.Task, openMs).Observe(_fireLog, "overlay", "log open report");
 
         if (_freeze.Requested || elevatedFront is not null)
         {
-            _ = AfterOpenAsync(_freeze.Requested, pauseTarget, elevatedFront, pauseReport);
+            AfterOpenAsync(_freeze.Requested, pauseTarget, elevatedFront, pauseReport).Observe(_fireLog, "overlay", "after open");
         }
     }
 
@@ -324,7 +326,7 @@ public sealed partial class OverlaySession
         }
 
         _host.Log(DiagnosticLevel.Info, "overlay", "closed");
-        _ = TraceFrontAsync("after the overlay closed");
+        TraceFrontAsync("after the overlay closed").Observe(_fireLog, "overlay", "trace front");
     }
 
     /// <summary>
@@ -423,38 +425,38 @@ public sealed partial class OverlaySession
                         Close();
                         return;
                     case OverlayRequest.RestoreNow:
-                        _ = RestoreNowAsync();
+                        RestoreNowAsync().Observe(_fireLog, "overlay", "restore now");
                         break;
                     case OverlayRequest.ApplyChange:
-                        _ = ApplyChangeAsync();
+                        ApplyChangeAsync().Observe(_fireLog, "overlay", "apply change");
                         break;
                     case OverlayRequest.SaveControl:
-                        _ = SaveControlAsync();
+                        SaveControlAsync().Observe(_fireLog, "overlay", "save control");
                         break;
                     case OverlayRequest.SaveProfile:
-                        _ = SaveToProfileAsync();
+                        SaveToProfileAsync().Observe(_fireLog, "overlay", "save to profile");
                         break;
                     case OverlayRequest.CreatePackage:
-                        _ = CreatePackageAsync();
+                        CreatePackageAsync().Observe(_fireLog, "overlay", "create package");
                         break;
                     case OverlayRequest.MarkProblem:
-                        _ = MarkProblemAsync();
+                        MarkProblemAsync().Observe(_fireLog, "overlay", "mark problem");
                         break;
                     case OverlayRequest.BringWindowToFront:
                         if (_model.PendingWindow is { } chosen)
                         {
-                            _ = BringWindowToFrontAsync(chosen);
+                            BringWindowToFrontAsync(chosen).Observe(_fireLog, "overlay", "bring window to front");
                         }
 
                         return;
                     case OverlayRequest.CloseWindow:
                     case OverlayRequest.EndWindow:
-                        _ = RunWindowActionAsync(request);
+                        RunWindowActionAsync(request).Observe(_fireLog, "overlay", "run window action");
                         break;
                     case OverlayRequest.SendShortcut:
                         if (_model.PendingShortcut is { } shortcut)
                         {
-                            _ = SendShortcutAsync(shortcut);
+                            SendShortcutAsync(shortcut).Observe(_fireLog, "overlay", "send shortcut");
                         }
 
                         return;
@@ -474,18 +476,18 @@ public sealed partial class OverlaySession
             _lastScreen = _model.Screen;
             if (_model.Screen == OverlayScreen.Windows)
             {
-                _ = RefreshWindowsAsync();
+                RefreshWindowsAsync().Observe(_fireLog, "overlay", "refresh windows");
             }
         }
         else if (_model.Screen == OverlayScreen.Windows && now >= _nextWindowsRefresh && !_refreshingWindows && !_busy)
         {
-            _ = RefreshWindowsAsync();
+            RefreshWindowsAsync().Observe(_fireLog, "overlay", "refresh windows");
         }
 
         if (now >= _nextStatusCheck && !_checkingStatus)
         {
             _nextStatusCheck = now + _statusInterval;
-            _ = RefreshStatusAsync();
+            RefreshStatusAsync().Observe(_fireLog, "overlay", "refresh status");
         }
 
         if (changed)
@@ -582,7 +584,7 @@ public sealed partial class OverlaySession
         _input.SyncSuspension(_model.ControlSuspendsCombos);
         if (request == OverlayRequest.SaveControl)
         {
-            _ = SaveControlAsync();
+            SaveControlAsync().Observe(_fireLog, "overlay", "save control");
         }
 
         ShowControlNotice();
@@ -988,8 +990,8 @@ public sealed partial class OverlaySession
         _busy = false;
         bool succeeded = result is { Status: SessionChangeStatus.Changed };
         _model.ChangeFinished(succeeded);
-        _ = FollowFrontAfterChangeAsync(frontBefore);
-        _ = TraceFrontAsync("after the change");
+        FollowFrontAfterChangeAsync(frontBefore).Observe(_fireLog, "overlay", "follow front after change");
+        TraceFrontAsync("after the change").Observe(_fireLog, "overlay", "trace front");
 
         string profileText = change.ProfileId ?? "-";
         if (result is { Status: SessionChangeStatus.Changed } done)
@@ -1198,4 +1200,10 @@ public sealed partial class OverlaySession
             .Replace("{1}", second, StringComparison.Ordinal);
 
     private string Text(string key) => _desktop.Text(key);
+
+    /// <summary>Lets <see cref="SafeFire"/> write through the overlay host's own log.</summary>
+    private sealed class HostLog(IOverlayServices host) : IDiagnosticLog
+    {
+        public void Write(DiagnosticLevel level, string area, string message) => host.Log(level, area, message);
+    }
 }

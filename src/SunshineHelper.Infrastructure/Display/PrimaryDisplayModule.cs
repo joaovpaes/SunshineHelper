@@ -121,7 +121,8 @@ public sealed class PrimaryDisplayModule : IEnvironmentModule
         if (outcome.Status == ApplyStatus.Changed)
         {
             var previous = new Resolution((int)current.dmPelsWidth, (int)current.dmPelsHeight);
-            _ = ReadBackLaterAsync(target, previous, (int)current.dmDisplayFrequency, generation, alreadyReapplied: false);
+            ReadBackLaterAsync(target, previous, (int)current.dmDisplayFrequency, generation, alreadyReapplied: false)
+                .Observe(_log, "display", "late display readback");
         }
 
         return Task.FromResult(outcome);

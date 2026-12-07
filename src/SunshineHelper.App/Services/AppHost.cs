@@ -543,7 +543,7 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
             if (string.Equals(combo.Id, ControllerSettings.CloseGameComboId, StringComparison.Ordinal))
             {
                 CloseGameAlert.HoldCompleted();
-                _ = Task.Run(() => RunCloseGameAsync(closeGame, token), CancellationToken.None);
+                Task.Run(() => RunCloseGameAsync(closeGame, token), CancellationToken.None).Observe(_diagnosticLog, "closeGame", "close game combo");
             }
             else if (string.Equals(combo.Id, ControllerSettings.OverlayComboId, StringComparison.Ordinal))
             {
@@ -552,7 +552,7 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
         };
         watcher.SessionEnded += closeGame.Reset;
         watcher.SessionEnded += CloseGameAlert.Reset;
-        watcher.SessionEnded += () => _ = Pause.ResumeAsync("the stream ended", CancellationToken.None);
+        watcher.SessionEnded += () => Pause.ResumeAsync("the stream ended", CancellationToken.None).Observe(_diagnosticLog, "pause", "resume after the stream ended");
 
         _controllerTask = Task.Run(() => watcher.RunAsync(token), CancellationToken.None);
     }
