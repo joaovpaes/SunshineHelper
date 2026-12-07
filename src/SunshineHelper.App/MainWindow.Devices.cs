@@ -111,7 +111,10 @@ public partial class MainWindow
         ProfilesMessage.Text = string.Format(CultureInfo.CurrentCulture, Text("Devices.ProfileDraft"), name);
     }
 
-    private async void OnForgetDevice(object sender, RoutedEventArgs e)
+    private void OnForgetDevice(object sender, RoutedEventArgs e) => _host.Fire(OnForgetDeviceAsync(sender, e), "ui", "OnForgetDevice");
+
+
+    private async Task OnForgetDeviceAsync(object sender, RoutedEventArgs e)
     {
         if (DevicesList.SelectedItem is not ListBoxItem { Tag: string name })
         {
