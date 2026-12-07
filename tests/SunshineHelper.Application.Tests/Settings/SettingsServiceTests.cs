@@ -161,7 +161,8 @@ public class SettingsServiceTests
 
 public class SettingsServiceQ6Tests
 {
-    private const string SettingsPath = @"C:\cfg\settings.json";
+    private static readonly string SettingsPath = Path.Combine("cfg", "settings.json");
+    private static readonly string OldCopyPath = Path.Combine("cfg", "backups", "settings-v1-antes-da-migracao.json");
 
     [Fact]
     public async Task Migrar_guarda_copia_do_arquivo_antigo_antes_de_salvar()
@@ -174,7 +175,7 @@ public class SettingsServiceQ6Tests
         var result = await service.LoadAsync(SettingsPath, TestContext.Current.CancellationToken);
 
         result.Migrated.ShouldBeTrue();
-        store.Get(@"C:\cfg\backups\settings-v1-antes-da-migracao.json").ShouldBe(old);
+        store.Get(OldCopyPath).ShouldBe(old);
         store.Get(SettingsPath)!.ShouldContain("\"schemaVersion\": 2");
     }
 
@@ -182,13 +183,13 @@ public class SettingsServiceQ6Tests
     public async Task Copia_antes_da_migracao_nunca_e_sobrescrita()
     {
         var store = new FakeSettingsFileStore();
-        store.Seed(@"C:\cfg\backups\settings-v1-antes-da-migracao.json", "ORIGINAL");
+        store.Seed(OldCopyPath, "ORIGINAL");
         store.Seed(SettingsPath, """{ "schemaVersion": 1 }""");
         var service = new SettingsService(store);
 
         await service.LoadAsync(SettingsPath, TestContext.Current.CancellationToken);
 
-        store.Get(@"C:\cfg\backups\settings-v1-antes-da-migracao.json").ShouldBe("ORIGINAL");
+        store.Get(OldCopyPath).ShouldBe("ORIGINAL");
     }
 
     [Fact]
