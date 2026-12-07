@@ -129,3 +129,4 @@
 2026-12-07 | C1 | N | feito | #297 | 47% semana, 17% janela | cota informada apos o merge | 20 | 0 | nao
 2026-12-07 | C1 | M13 | em andamento | #299 | 48% semana, 19% janela | M13a: SafeFire (A/Diagnostics) mesclado; faltam M13b (converter _ = em Application/Infrastructure) e M13c (async void das telas e analisadores) | 59 | 0 | nao
 2026-12-07 | C1 | M13b | feito | #301 | 48% | SafeFire em 27 tarefas sem espera (overlay, CostSampler, PrimaryDisplayModule, AppHost); janela 22% | 63 | 0 | nao
+2026-12-07 | C1 | M13 | feito | #303 | 48% semana, 25% janela | M13c: 21 async void das telas via SafeFire (AppHost.Fire); analisadores VS Threading como aviso com linha de base; CI ignora VSTHRD no dotnet format | 116 | 0 | nao
