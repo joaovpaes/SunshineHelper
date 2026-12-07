@@ -172,4 +172,38 @@ public class SettingsValidatorTests
         result.IsValid.ShouldBeFalse();
         result.Errors.ShouldContain(e => e.Contains("logPollIntervalMs"));
     }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("   ")]
+    public void Validate_perfil_sem_id_falha_e_nao_confere_o_resto_dele(string id)
+    {
+        var settings = ValidSettings() with { Profiles = [ValidProfile(), ValidProfile(id)] };
+
+        var result = SettingsValidator.Validate(settings);
+
+        result.IsValid.ShouldBeFalse();
+        result.Errors.ShouldBe(["Um perfil está sem 'id'."]);
+    }
+
+    [Fact]
+    public void Validate_secao_de_atalhos_nula_falha()
+    {
+        // A JSON "shortcuts": null reaches here as null despite the non-nullable type.
+        var settings = ValidSettings() with { Shortcuts = null! };
+
+        var result = SettingsValidator.Validate(settings);
+
+        result.IsValid.ShouldBeFalse();
+        result.Errors.ShouldContain("shortcuts não pode ser null.");
+    }
+
+    [Fact]
+    public void ValidateShortcut_sem_teclas_falha_sem_quebrar()
+    {
+        // A JSON "keys": null reaches here as null despite the non-nullable type.
+        var shortcut = new KeyShortcut { Id = "a", Keys = null! };
+
+        SettingsValidator.ValidateShortcut(shortcut, "x").ShouldBe(["x: faltam as teclas."]);
+    }
 }

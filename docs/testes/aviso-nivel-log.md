@@ -2,8 +2,8 @@
 
 - ID ou PR: aviso de nível de log
 - Versão: —
-- Situação: a automatizar
-- Destino: TA1
+- Situação: automatizado
+- Destino: TA1: `SunshineLogSamplerTests` (lê o log) e `SunshineLogLevelCheckTests` (decide o nível); a frase no Painel entra nos testes de tela da TA6
 
 **Antes:** o caminho do log do Sunshine salvo. Em 2026-11-23 o aviso apareceu com o Sunshine em Info, só depois de reiniciar o app ([registro](../historico/testes-registro-2026-11.md)).
 
