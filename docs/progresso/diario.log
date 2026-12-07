@@ -123,3 +123,5 @@
 2026-12-07 | C1 | M27 | feito | #292 | 46% | settings.json gravado em disco antes do File.Replace | 14 | 0 | nao
 2026-12-07 | C1 | M31 | feito | #294 | - | leitura do perfil ativo assíncrona no ControllerWatcher; teste do OnExit GetResult fica pendente | 54 | 0 | nao
 2026-12-07 | C1 | M31 | feito | #294 | semana 47%, janela 14% | - | 54 | 0 | nao
+2026-12-07 | C1 | R1 | feito | #201 | - | ja feito pelo F-2 (#201): HdrModule.SurvivesReboot true, teste RebootRecoveryTests, roteiro f2-hdr-apos-reinicio.md | 57 | 0 | nao
+2026-12-07 | C1 | R3 | feito | - | - | ja coberto: RestoreAsync no AppHost apos o login; testes SessionOrchestratorRestoreTests e RecoveryDeciderTests | - | - | -
