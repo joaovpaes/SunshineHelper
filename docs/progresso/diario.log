@@ -117,3 +117,4 @@
 2026-12-06 | C1 | T3 | em andamento | #282 | 44% semana, 14% janela | cota informada apos T3a | 380 | 0 | nao
 2026-12-07 | C1 | T3 | feito | #285 | - | T3b: Marcar problema na bandeja e no overlay atrás de diagnostics.markProblem | 200 | 1 | nao
 2026-12-07 | C1 | T3 | feito | #285 | 45% | cota: semana 45%, janela 2% | 200 | 1 | nao
+2026-12-07 | C1 | Q6 | feito | #288 | - | campos desconhecidos preservados, copia antes de migrar, ida e volta | 83 | 2 | nao
