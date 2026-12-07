@@ -47,6 +47,7 @@ Precisou de algo fora de 0–2 mais de uma vez? Propor um resumo para a camada 2
 | Performance, persistência de dados, logs | `docs/regras/desempenho-e-dados.md` |
 | Dependências, pré-requisitos, Windows suportado, plugins e MCP | `docs/regras/dependencias-e-plataforma.md` |
 | "Não configura jogos", aparelhos, jogos, controles e launchers de teste, vários monitores | `docs/regras/escopo-e-aparelhos.md` |
+| Código novo que exija teste (estudo de automação; só vai ao João o que não dá para automatizar) | `docs/regras/testes-automatizados.md` |
 | Escrever código | skill `sh-padroes-codigo` |
 | Telas, textos e avisos de UI | skill `sunrise-ds` |
 | Publicar versão ou escrever notas | skill `sh-notas-release` |
