@@ -8,7 +8,8 @@ using SunshineHelper.Infrastructure.Launcher;
 //   SunshineHelper.LaunchWait.exe "<path>\Playnite.FullscreenApp.exe" [arguments of the program]
 // Sunshine ends the stream when this process exits. It always exits 0.
 
-var log = new FileDiagnosticLog(FileDiagnosticLog.DefaultPath);
+// Disposed on the way out: the queue is written before the process ends.
+using var log = new FileDiagnosticLog(FileDiagnosticLog.DefaultPath);
 try
 {
     if (args.Length == 0 || string.IsNullOrWhiteSpace(args[0]))
