@@ -33,6 +33,10 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{0AB3BF05
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FakeGame", "tests\tools\FakeGame\FakeGame.csproj", "{BE979568-99EE-4F4D-8D74-185EE18D9DC7}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tools", "tools", "{3F86C8B1-9580-8D67-A31D-4233E94104AC}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FakePlaynite", "tests\tools\FakePlaynite\FakePlaynite.csproj", "{142956CE-284E-4C03-9D5A-58C95D084041}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -211,11 +215,25 @@ Global
 		{BE979568-99EE-4F4D-8D74-185EE18D9DC7}.Release|x64.Build.0 = Release|Any CPU
 		{BE979568-99EE-4F4D-8D74-185EE18D9DC7}.Release|x86.ActiveCfg = Release|Any CPU
 		{BE979568-99EE-4F4D-8D74-185EE18D9DC7}.Release|x86.Build.0 = Release|Any CPU
+		{142956CE-284E-4C03-9D5A-58C95D084041}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{142956CE-284E-4C03-9D5A-58C95D084041}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{142956CE-284E-4C03-9D5A-58C95D084041}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{142956CE-284E-4C03-9D5A-58C95D084041}.Debug|x64.Build.0 = Debug|Any CPU
+		{142956CE-284E-4C03-9D5A-58C95D084041}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{142956CE-284E-4C03-9D5A-58C95D084041}.Debug|x86.Build.0 = Debug|Any CPU
+		{142956CE-284E-4C03-9D5A-58C95D084041}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{142956CE-284E-4C03-9D5A-58C95D084041}.Release|Any CPU.Build.0 = Release|Any CPU
+		{142956CE-284E-4C03-9D5A-58C95D084041}.Release|x64.ActiveCfg = Release|Any CPU
+		{142956CE-284E-4C03-9D5A-58C95D084041}.Release|x64.Build.0 = Release|Any CPU
+		{142956CE-284E-4C03-9D5A-58C95D084041}.Release|x86.ActiveCfg = Release|Any CPU
+		{142956CE-284E-4C03-9D5A-58C95D084041}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
 		{BE979568-99EE-4F4D-8D74-185EE18D9DC7} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
+		{3F86C8B1-9580-8D67-A31D-4233E94104AC} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
+		{142956CE-284E-4C03-9D5A-58C95D084041} = {3F86C8B1-9580-8D67-A31D-4233E94104AC}
 	EndGlobalSection
 EndGlobal

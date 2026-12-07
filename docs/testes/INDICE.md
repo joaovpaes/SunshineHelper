@@ -69,7 +69,7 @@ Situação: **pendente** e **a confirmar** são do João; **a automatizar** vira
 | [Registro de quem passa pela frente (evidência do D-MUSICA-TELA)](f5-front-trace.md) | F-5 | v0.1.0-preview.22 | testado no PC | — |
 | [Permissão de administrador antiga pede para reinstalar](f6b-migracao-tarefa.md) | F-6b | v0.1.0-preview.23 | testado no PC | — |
 | [Aviso de Trigger sumido](f6c-trigger-sumido.md) | F-6c | v0.1.0-preview.23 | testado no PC | — |
-| [Porteiro reabre o Playnite já aberto](f7-porteiro-reabre-playnite.md) | F-7 | — | a automatizar | TA4b |
+| [Porteiro reabre o Playnite já aberto](f7-porteiro-reabre-playnite.md) | F-7 | — | automatizado | TA4b: `scripts/ci-smoke-launchwait.ps1` com o Playnite de mentira `tests/tools/FakePlaynite` (reabre com a chave ligada, ao fechar a transmissão termina, jogo, modo comum e chave desligada não fecham nada); sobra só ver o Playnite de verdade salvar ao sair e voltar em tela cheia no tablet, em `uso-do-dia-a-dia.md` (Playnite reaberto pelo porteiro) |
 | [Retomada mantém o início da transmissão (fechar o jogo)](f8-retomada-fechar-jogo.md) | F-8 | — | a automatizar | S-ADB |
 | [Foco firme do overlay](foco-overlay.md) | depois da preview.7 | depois da preview.7 | a automatizar | TA5 |
 | [Tratador global de exceções: erro na tela e erro fatal no meio da transmissão](m25-tratador-global.md) | M25 | v0.1.0-preview.21 | a automatizar | TA5c cobre o passo 1 sem transmissão real (`--ui-test`: erro na tela registrado com `[9001]`, overlay e pausa seguem); passos 2 a 5 (rajada, erro fatal, reabertura) seguem a automatizar |
@@ -104,9 +104,9 @@ Situação: **pendente** e **a confirmar** são do João; **a automatizar** vira
 | [S4 · Controles no Xbox e no notebook: caminho do controle e combos com View](s4-controles-2.md) | S4 estendido (ADR 0053) | — | dia a dia | controle físico (uso-do-dia-a-dia.md) |
 | [Marcar problema (bandeja e overlay)](t3-marcar-problema.md) | T3b | — | a automatizar | TA5 |
 | [Pacote de diagnóstico v2 pela linha de comando](t9a-diagnose-comando.md) | T9a | v0.1.0-preview.21 | automatizado | TA4: `scripts/ci-smoke-published.ps1` (`--diagnose`: caminho, seções, privacidade, tamanho, `--horas`) |
-| [Pacote de diagnóstico v2: Playnite e estado](t9b-diagnose-playnite.md) | T9b | v0.1.0-preview.21 | a automatizar | TA4b |
-| [Pacote de diagnóstico v2: última sessão e eventos do Windows](t9b-diagnose-sessao-eventos.md) | T9b | v0.1.0-preview.21 | a automatizar | TA4b |
-| [Pacote de diagnóstico v2: telas, GPU, controle e programas](t9b-diagnose-sistema.md) | T9b | v0.1.0-preview.21 | a automatizar | TA4b |
+| [Pacote de diagnóstico v2: Playnite e estado](t9b-diagnose-playnite.md) | T9b | v0.1.0-preview.21 | automatizado | TA4b: `scripts/ci-smoke-published.ps1` (seção 4) com uma pasta de Playnite de mentira, evento do Windows e `paused.json`; a privacidade também tem teste de unidade (`DiagnosticPackageScenarioTests`) |
+| [Pacote de diagnóstico v2: última sessão e eventos do Windows](t9b-diagnose-sessao-eventos.md) | T9b | v0.1.0-preview.21 | automatizado | TA4b: `scripts/ci-smoke-published.ps1` (seção 4) (cabeçalho da última sessão e linha `Windows event logs`, com um evento do Application escrito na hora); a janela de 2 min antes e 10 min depois e `--horas` têm teste de unidade (`LastSessionAndWindowsEventsTests`) e o passo 3 do TA4 |
+| [Pacote de diagnóstico v2: telas, GPU, controle e programas](t9b-diagnose-sistema.md) | T9b | v0.1.0-preview.21 | automatizado | TA4b: `scripts/ci-smoke-published.ps1` (seção 4) confere as linhas do XInput, do ViGEmBus e dos processos e que nada falhou ao ler; os valores de tela, HDR e placa de vídeo só se comparam com o Windows no PC, em `uso-do-dia-a-dia.md` (Pacote de diagnóstico) |
 | [Pacote de diagnóstico v2: pela bandeja e pelo overlay](t9c-gatilhos-bandeja-overlay.md) | T9c | v0.1.0-preview.21 | a automatizar | TA5/TA6 |
 | [Pacote de diagnóstico v2: botão na tela Log](t9c-pacote-tela-log.md) | T9c | v0.1.0-preview.21 | a automatizar | TA6 |
-| [Pacote de diagnóstico v2: aceite nos três cenários](t9d-aceite-cenarios.md) | T9d | v0.1.0-preview.21 | a automatizar | TA4b |
+| [Pacote de diagnóstico v2: aceite nos três cenários](t9d-aceite-cenarios.md) | T9d | v0.1.0-preview.21 | automatizado | TA4b: `scripts/ci-smoke-published.ps1` (seção 4) e `DiagnosticPackageScenarioTests` (os três cenários com os dados falsos, o erro no Resumo e o limite de 200 KB) |

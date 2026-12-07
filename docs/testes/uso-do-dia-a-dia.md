@@ -19,6 +19,8 @@ Jogos só por categoria (JR1 a JR4; `docs/regras/escopo-e-aparelhos.md`).
 | **Latência** | a resposta ao controle fica perceptivelmente pior com o app ligado do que sem ele | BT-A, BT-B, PF7 |
 | **Aparência do overlay** | o overlay aparece cortado, fora do lugar, piscando, ou com texto ilegível sobre o jogo | ADR 0015, sunrise-ds |
 | **Jogo de administrador** | o jogo aberto como administrador não fecha pelo combo, ou o Playnite não volta depois | PR D2c do ADR 0017, TA3b |
+| **Playnite reaberto pelo porteiro** | com a chave ligada, o Playnite não volta em tela cheia no tablet, perde biblioteca ou configurações, ou o `app.log` diz `did not close within 15 s` | F-7, TA4b |
+| **Pacote de diagnóstico** | monitor, taxa, HDR, placa de vídeo ou controle no pacote diferem do que o Windows mostra (Configurações › Sistema › Tela); a pausa de um jogo de administrador não aparece na linha do tempo | T9b, T9d, TA4b |
 | **Volta ao estado anterior** | depois de encerrar, algo do PC ficou diferente (tela, HDR, FPS, som, jogo congelado) | P2 |
 
 Uma linha por problema basta. O Claude transforma o relato em correção (`fechar_pr.py problema`) e, quando der, num teste
