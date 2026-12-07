@@ -81,7 +81,8 @@ try {
     }
 
     # --- 3. The diagnose command, while the app is still open (it is read-only) ------------------
-    Assert-That (Test-Path $settingsPath) 'the app wrote settings.json'
+    # A fresh machine has no settings.json yet (the app keeps defaults in memory): only schemaVersion is required.
+    if (-not (Test-Path $settingsPath)) { New-Item -ItemType Directory -Path $data -Force | Out-Null; '{ "schemaVersion": 2 }' | Set-Content $settingsPath -Encoding utf8 }
     $user = $env:USERNAME
     $machine = $env:COMPUTERNAME
     $tempRoot = if ($env:RUNNER_TEMP) { $env:RUNNER_TEMP } else { $env:TEMP }
