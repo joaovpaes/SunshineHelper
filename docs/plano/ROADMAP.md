@@ -77,7 +77,7 @@ As referências "seção N" apontam para o documento da adaptação. Decisões: 
 | TA2 | Infrastructure no runner Windows: snapshot em arquivo, RTSS (arquivo de exemplo), resolução, congelar processo de mentira, lista de janelas | — | 0.1 | C1 | feito | TA1 | — | — |
 | TA2b | Tomada no `RtssHooks` (RTSS falso em arquivo) e teste de trocar e voltar a resolução no runner, atrás de variável de ambiente; fecha pr-5a e pr-6 | — | 0.1 | C2 | feito | TA2 | — | — |
 | TA3 | Administrador no runner: fechar, congelar e recusas do auxiliar elevado com cadeia Sunshine de mentira (skill `sh-revisao-elevado`) | #316 | 0.1 | C2 | feito | TA1 | 0017 | — |
-| TA3b | Tarefa agendada no runner: instalar, disparar e remover (precisa do auxiliar publicado; junto com a TA4); fecha d2c, d | — | 0.1 | C2 | a fazer | TA3 | 0017 | — |
+| TA3b | Tarefa agendada no runner: instalar, disparar e remover (precisa do auxiliar publicado; junto com a TA4); fecha d2c, d | — | 0.1 | C2 | feito | TA3 | 0017 | — |
 | TA4 | Trigger NativeAOT e porteiro na CI (sai 0, dentro do orçamento, P3) + `--diagnose` com logs de exemplo | #318 | 0.1 | C2 | feito | TA1 | 0038 | — |
 | TA4b | Diagnóstico com Playnite e eventos do Windows de exemplo, e porteiro com Playnite de mentira (f7); fecha t9b, t9d, f7 | — | 0.1 | C2 | a fazer | TA4 | 0038 | — |
 | TA5a | Modo `--ui-test` com controle e jogo falsos: esqueleto e ciclo abrir, focar, congelar, fechar e retomar na CI (parte do E37 antecipada) | — | 0.1 | C2 | feito | TA2 | — | — |

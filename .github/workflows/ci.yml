@@ -388,6 +388,16 @@ jobs:
           # The runner ends the step with $LASTEXITCODE (10 here); the check above already passed.
           exit 0
 
+      # TA3b: the real scheduled task on the runner (administrator): install, run with the app's values,
+      # refusals and uninstall. Replaces the task parts of adr0017-pr-d2c-combo-1/2.
+      - name: The published auxiliary installs, runs and removes its scheduled task (ADR 0017)
+        shell: pwsh
+        run: |
+          $exe = Get-ChildItem -Path src/SunshineHelper.Elevated/bin/Release -Recurse -Filter SunshineHelper.Elevated.exe |
+            Where-Object { $_.DirectoryName -like '*publish*' } | Select-Object -First 1
+          if (-not $exe) { throw 'Published SunshineHelper.Elevated.exe not found.' }
+          ./scripts/ci-smoke-elevated-task.ps1 -ElevatedExe $exe.FullName
+
       - name: Upload test results
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

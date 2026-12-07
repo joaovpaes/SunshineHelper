@@ -25,8 +25,8 @@ Situação: **pendente** e **a confirmar** são do João; **a automatizar** vira
 | [Modo elevated-close do auxiliar, chamado à mão](adr0017-pr-d2a-elevado.md) | PR D2a do ADR 0017 | — | a automatizar | TA3 |
 | [Permitir fechar jogos de administrador (tela Geral)](adr0017-pr-d2b-permissao-1.md) | PR D2b do ADR 0017 | — | testado no PC | — |
 | [Remover a permissão](adr0017-pr-d2b-permissao-2.md) | PR D2b do ADR 0017 | — | testado no PC | — |
-| [O combo fecha jogos de administrador](adr0017-pr-d2c-combo-1.md) | PR D2c do ADR 0017 | — | a automatizar | TA3 |
-| [Jogo comum continua igual](adr0017-pr-d2c-combo-2.md) | PR D2c do ADR 0017 | — | a automatizar | TA3 |
+| [O combo fecha jogos de administrador](adr0017-pr-d2c-combo-1.md) | PR D2c do ADR 0017 | — | automatizado | TA3 e TA3b: `ElevatedCloseChainTests` (regras do auxiliar), `scripts/ci-smoke-elevated-task.ps1` (tarefa real: instalar, disparar, recusa 17, remover) e `CloseGameServiceTests` (frases do combo, segunda segurada, permissão removida); sobra só ver o jogo de administrador fechar de verdade, em `uso-do-dia-a-dia.md` (Jogo de administrador) |
+| [Jogo comum continua igual](adr0017-pr-d2c-combo-2.md) | PR D2c do ADR 0017 | — | automatizado | TA3 e TA3b: `ElevatedCloseChainTests` (regras do auxiliar), `scripts/ci-smoke-elevated-task.ps1` (tarefa real: instalar, disparar, recusa 17, remover) e `CloseGameServiceTests` (frases do combo, segunda segurada, permissão removida); sobra só ver o jogo de administrador fechar de verdade, em `uso-do-dia-a-dia.md` (Jogo de administrador) |
 | [A tarefa de administrador ganha a operação focus](adr0017-pr-p1-focus.md) | PR P1 do adendo do ADR 0017 | — | a automatizar | TA3 |
 | [O overlay pega a frente sobre um jogo de administrador](adr0017-pr-p2-frente-1.md) | PR P2 do adendo do ADR 0017 | — | a automatizar | TA3 |
 | [Jogo comum não usa a tarefa](adr0017-pr-p2-frente-2.md) | PR P2 do adendo do ADR 0017 | — | a automatizar | TA3 |
