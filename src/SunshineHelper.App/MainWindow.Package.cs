@@ -43,7 +43,10 @@ public partial class MainWindow
         PackageResult.Visibility = Visibility.Visible;
     }
 
-    private async void OnCreatePackage(object sender, RoutedEventArgs e)
+    private void OnCreatePackage(object sender, RoutedEventArgs e) => _host.Fire(OnCreatePackageAsync(sender, e), "ui", "OnCreatePackage");
+
+
+    private async Task OnCreatePackageAsync(object sender, RoutedEventArgs e)
     {
         string tag = (PackageWindowBox.SelectedItem as ComboBoxItem)?.Tag as string ?? string.Empty;
         int? hours = int.TryParse(tag, NumberStyles.None, CultureInfo.InvariantCulture, out int value) ? value : null;

@@ -198,7 +198,9 @@ public partial class App : System.Windows.Application
 
     /// <summary>"Mark problem" from the tray (T3b): the mark is made off the UI thread and the result
     /// comes back as a Windows notification.</summary>
-    private async void MarkProblemFromTray()
+    private void MarkProblemFromTray() => MarkProblemFromTrayAsync().Observe(_log, "problem", "mark from the tray");
+
+    private async Task MarkProblemFromTrayAsync()
     {
         if (_host is not { } host)
         {

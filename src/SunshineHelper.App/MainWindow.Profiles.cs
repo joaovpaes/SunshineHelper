@@ -156,7 +156,10 @@ public partial class MainWindow
             : Visibility.Collapsed;
     }
 
-    private async void OnRepairRtss(object sender, RoutedEventArgs e)
+    private void OnRepairRtss(object sender, RoutedEventArgs e) => _host.Fire(OnRepairRtssAsync(sender, e), "ui", "OnRepairRtss");
+
+
+    private async Task OnRepairRtssAsync(object sender, RoutedEventArgs e)
     {
         RepairButton.IsEnabled = false;
         ProfilesMessage.Text = Text("Profiles.Fps.Repairing");
@@ -175,7 +178,10 @@ public partial class MainWindow
         }
     }
 
-    private async void OnSaveProfile(object sender, RoutedEventArgs e)
+    private void OnSaveProfile(object sender, RoutedEventArgs e) => _host.Fire(OnSaveProfileAsync(sender, e), "ui", "OnSaveProfile");
+
+
+    private async Task OnSaveProfileAsync(object sender, RoutedEventArgs e)
     {
         var current = _host.Settings.Current;
         var existing = FindProfile(current, _editingProfileId);
@@ -220,7 +226,10 @@ public partial class MainWindow
         return settings with { Profiles = profiles, DefaultProfileId = defaultId };
     }
 
-    private async void OnDeleteProfile(object sender, RoutedEventArgs e)
+    private void OnDeleteProfile(object sender, RoutedEventArgs e) => _host.Fire(OnDeleteProfileAsync(sender, e), "ui", "OnDeleteProfile");
+
+
+    private async Task OnDeleteProfileAsync(object sender, RoutedEventArgs e)
     {
         var profile = FindProfile(_host.Settings.Current, _editingProfileId);
         if (profile is null)

@@ -108,7 +108,7 @@ jobs:
       - name: Check formatting (style and analyzers, projects that build on Linux)
         run: |
           for project in $PORTABLE_PROJECTS; do
-            dotnet format "$project" --verify-no-changes --no-restore 2>&1 | tee -a ci.log
+            dotnet format "$project" --verify-no-changes --no-restore --exclude-diagnostics VSTHRD001 VSTHRD002 VSTHRD003 VSTHRD010 VSTHRD011 VSTHRD012 VSTHRD100 VSTHRD101 VSTHRD102 VSTHRD103 VSTHRD104 VSTHRD105 VSTHRD106 VSTHRD107 VSTHRD108 VSTHRD109 VSTHRD110 VSTHRD111 VSTHRD112 VSTHRD113 VSTHRD114 VSTHRD115 VSTHRD200 VSTHRD201 2>&1 | tee -a ci.log
           done
 
       - name: Build Domain, Application and Protocol (warnings are errors)
@@ -215,7 +215,7 @@ jobs:
           -bl:binlogs/build.binlog 2>&1 | tee -a ci.log
 
       - name: Check formatting (dotnet format --verify-no-changes)
-        run: dotnet format --verify-no-changes --no-restore 2>&1 | tee -a ci.log
+        run: dotnet format --verify-no-changes --no-restore --exclude-diagnostics VSTHRD001 VSTHRD002 VSTHRD003 VSTHRD010 VSTHRD011 VSTHRD012 VSTHRD100 VSTHRD101 VSTHRD102 VSTHRD103 VSTHRD104 VSTHRD105 VSTHRD106 VSTHRD107 VSTHRD108 VSTHRD109 VSTHRD110 VSTHRD111 VSTHRD112 VSTHRD113 VSTHRD114 VSTHRD115 VSTHRD200 VSTHRD201 2>&1 | tee -a ci.log
 
       - name: Test
         run: >

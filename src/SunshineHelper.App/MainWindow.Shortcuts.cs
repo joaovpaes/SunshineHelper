@@ -196,7 +196,10 @@ public partial class MainWindow
         UpdateShortcutPreview();
     }
 
-    private async void OnSaveShortcut(object sender, RoutedEventArgs e)
+    private void OnSaveShortcut(object sender, RoutedEventArgs e) => _host.Fire(OnSaveShortcutAsync(sender, e), "ui", "OnSaveShortcut");
+
+
+    private async Task OnSaveShortcutAsync(object sender, RoutedEventArgs e)
     {
         string id = _editingShortcutId ?? ShortcutsEditor.NewId(_host.Settings.Current.Shortcuts.Effective());
 
@@ -274,7 +277,10 @@ public partial class MainWindow
         }
     }
 
-    private async void OnRestoreShortcuts(object sender, RoutedEventArgs e)
+    private void OnRestoreShortcuts(object sender, RoutedEventArgs e) => _host.Fire(OnRestoreShortcutsAsync(sender, e), "ui", "OnRestoreShortcuts");
+
+
+    private async Task OnRestoreShortcutsAsync(object sender, RoutedEventArgs e)
     {
         if (_host.Settings.Current.Shortcuts.IsFactory())
         {

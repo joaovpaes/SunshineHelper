@@ -62,7 +62,10 @@ public partial class MainWindow
         PlayniteRemoveButton.IsEnabled = state is PlayniteExtensionState.Installed or PlayniteExtensionState.Outdated;
     }
 
-    private async void OnPlayniteInstall(object sender, RoutedEventArgs e)
+    private void OnPlayniteInstall(object sender, RoutedEventArgs e) => _host.Fire(OnPlayniteInstallAsync(sender, e), "ui", "OnPlayniteInstall");
+
+
+    private async Task OnPlayniteInstallAsync(object sender, RoutedEventArgs e)
     {
         string folder = PlayniteFolderBox.Text.Trim().Trim('"');
         PlayniteExtensionResult result = _playnite.Install(folder);

@@ -134,7 +134,10 @@ public partial class MainWindow
         }
     }
 
-    private async void OnOverlayOptionsChanged(object sender, RoutedEventArgs e)
+    private void OnOverlayOptionsChanged(object sender, RoutedEventArgs e) => _host.Fire(OnOverlayOptionsChangedAsync(sender, e), "ui", "OnOverlayOptionsChanged");
+
+
+    private async Task OnOverlayOptionsChangedAsync(object sender, RoutedEventArgs e)
     {
         if (_loadingController)
         {
@@ -370,7 +373,9 @@ public partial class MainWindow
 
     /// <summary>Checks the rules and saves a recorded combo; with a problem, nothing is saved
     /// and the old combo stays.</summary>
-    private async void SaveRecordedCombo(ComboPanel panel, GamepadButtons recorded)
+    private void SaveRecordedCombo(ComboPanel panel, GamepadButtons recorded) => _host.Fire(SaveRecordedComboAsync(panel, recorded), "ui", "SaveRecordedCombo");
+
+    private async Task SaveRecordedComboAsync(ComboPanel panel, GamepadButtons recorded)
     {
         var current = _host.Settings.Current.Controller;
         var combo = panel.Get(current);

@@ -25,6 +25,10 @@
     <!-- Windows event logs for the diagnostic package (ADR 0038). -->
     <PackageVersion Include="System.Diagnostics.EventLog" Version="11.0.0" />
 
+    <!-- Async analyzers (M13c). MIT, build time only: nothing ships. A rule that fires enters as a warning (see
+         WarningsNotAsErrors in Directory.Build.props) until its baseline is cleared. -->
+    <GlobalPackageReference Include="Microsoft.VisualStudio.Threading.Analyzers" Version="18.12.1" />
+
     <!-- No entry for Microsoft.DotNet.ILCompiler: the SDK adds that reference itself for
          PublishAot, and Central Package Management rejects a PackageVersion for an
          implicitly defined reference (NU1009). See SunshineHelper.Trigger.csproj. -->

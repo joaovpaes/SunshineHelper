@@ -59,7 +59,10 @@ public partial class MainWindow : Window
         base.OnClosing(e);
     }
 
-    private async void OnNavSelectionChanged(object sender, SelectionChangedEventArgs e)
+    private void OnNavSelectionChanged(object sender, SelectionChangedEventArgs e) => _host.Fire(OnNavSelectionChangedAsync(sender, e), "ui", "OnNavSelectionChanged");
+
+
+    private async Task OnNavSelectionChangedAsync(object sender, SelectionChangedEventArgs e)
     {
         if (NavList.SelectedItem is not ListBoxItem { Tag: string page })
         {
@@ -208,7 +211,10 @@ public partial class MainWindow : Window
         }
     }
 
-    private async void OnLanguageChanged(object sender, SelectionChangedEventArgs e)
+    private void OnLanguageChanged(object sender, SelectionChangedEventArgs e) => _host.Fire(OnLanguageChangedAsync(sender, e), "ui", "OnLanguageChanged");
+
+
+    private async Task OnLanguageChangedAsync(object sender, SelectionChangedEventArgs e)
     {
         if (_loadingGeneral || LanguageBox.SelectedItem is not ComboBoxItem { Tag: string tag })
         {
@@ -237,7 +243,10 @@ public partial class MainWindow : Window
         }
     }
 
-    private async void OnSaveLogPath(object sender, RoutedEventArgs e)
+    private void OnSaveLogPath(object sender, RoutedEventArgs e) => _host.Fire(OnSaveLogPathAsync(sender, e), "ui", "OnSaveLogPath");
+
+
+    private async Task OnSaveLogPathAsync(object sender, RoutedEventArgs e)
     {
         var check = LogPathRule.Check(LogPathBox.Text);
         if (!check.IsValid)
@@ -274,7 +283,10 @@ public partial class MainWindow : Window
             : string.Empty;
     }
 
-    private async void OnCloseGameChanged(object sender, RoutedEventArgs e)
+    private void OnCloseGameChanged(object sender, RoutedEventArgs e) => _host.Fire(OnCloseGameChangedAsync(sender, e), "ui", "OnCloseGameChanged");
+
+
+    private async Task OnCloseGameChangedAsync(object sender, RoutedEventArgs e)
     {
         if (_loadingGeneral)
         {
@@ -312,7 +324,9 @@ public partial class MainWindow : Window
     /// <summary>Shows where the permission to close administrator games stands
     /// (docs/adr/0017-fechar-jogo-de-administrador.md). Looking takes a moment (it asks the Task
     /// Scheduler), so the buttons stay off until the answer is in.</summary>
-    private async void RefreshElevatedClose()
+    private void RefreshElevatedClose() => _host.Fire(RefreshElevatedCloseAsync(), "ui", "RefreshElevatedClose");
+
+    private async Task RefreshElevatedCloseAsync()
     {
         // Two checks can overlap (opening the screen, then right after allowing); only the last
         // one may touch the screen, or the buttons could end up showing an older answer.
@@ -349,10 +363,8 @@ public partial class MainWindow : Window
         }
     }
 
-    private async void OnAllowElevatedClose(object sender, RoutedEventArgs e) => await RunElevatedCloseSetupAsync(install: true);
-
-    private async void OnRemoveElevatedClose(object sender, RoutedEventArgs e) => await RunElevatedCloseSetupAsync(install: false);
-
+    private void OnAllowElevatedClose(object sender, RoutedEventArgs e) => _host.Fire(RunElevatedCloseSetupAsync(install: true), "ui", "OnAllowElevatedClose");
+    private void OnRemoveElevatedClose(object sender, RoutedEventArgs e) => _host.Fire(RunElevatedCloseSetupAsync(install: false), "ui", "OnRemoveElevatedClose");
     /// <summary>Starts the auxiliary through UAC to allow or remove; the app itself stays without
     /// administrator. Failures are shown on screen, never thrown out of the click handler.</summary>
     private async Task RunElevatedCloseSetupAsync(bool install)
@@ -383,7 +395,10 @@ public partial class MainWindow : Window
         RefreshElevatedClose();
     }
 
-    private async void OnSaveLauncher(object sender, RoutedEventArgs e)
+    private void OnSaveLauncher(object sender, RoutedEventArgs e) => _host.Fire(OnSaveLauncherAsync(sender, e), "ui", "OnSaveLauncher");
+
+
+    private async Task OnSaveLauncherAsync(object sender, RoutedEventArgs e)
     {
         if (!int.TryParse(LauncherDelayBox.Text.Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out int delayMs)
             || delayMs > LauncherSettings.MaxDelayMs)

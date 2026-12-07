@@ -183,7 +183,9 @@ public partial class MainWindow
     }
 
     /// <summary>One look at the controllers every 50 ms while a combo is being recorded here.</summary>
-    private async void OnProfileRecordTick()
+    private void OnProfileRecordTick() => _host.Fire(OnProfileRecordTickAsync(), "ui", "OnProfileRecordTick");
+
+    private async Task OnProfileRecordTickAsync()
     {
         if (_profileRecording is not { } recording || _profileRecordingRow is not { } row || _controllerPoller is null)
         {

@@ -37,7 +37,10 @@ public partial class MainWindow
         }
     }
 
-    private async void OnFeatureChanged(object sender, RoutedEventArgs e)
+    private void OnFeatureChanged(object sender, RoutedEventArgs e) => _host.Fire(OnFeatureChangedAsync(sender, e), "ui", "OnFeatureChanged");
+
+
+    private async Task OnFeatureChangedAsync(object sender, RoutedEventArgs e)
     {
         if (_loadingGeneral || sender is not CheckBox { Tag: string key } box)
         {
