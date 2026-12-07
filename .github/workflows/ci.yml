@@ -282,6 +282,16 @@ jobs:
           }
           if ($run.ExitCode -ne 0) { throw "A step of the overlay test failed (exit code $($run.ExitCode)). See the result above." }
 
+      # TA6: the real window driven through UI Automation (FlaUI): the seven screens, the Profiles form and the
+      # General settings, read back from settings.json. Alone in its own step: it needs the desktop to itself, and
+      # it skips in the plain Test step above because SUNSHINEHELPER_UI_TESTS is not set there.
+      - name: Screens of the app (FlaUI)
+        env:
+          SUNSHINEHELPER_UI_TESTS: '1'
+        run: >
+          dotnet test tests/SunshineHelper.UiTests --configuration Release --no-build --nologo -v q
+          --logger "console;verbosity=normal" 2>&1 | tee -a ci.log
+
       - name: Publish SunshineHelper.Trigger with NativeAOT
         # SunshineHelper.Trigger is meant to publish as a native binary
         # (docs/adr/0002-arquitetura-do-nucleo.md). The trimmer/AOT analyzer only runs
