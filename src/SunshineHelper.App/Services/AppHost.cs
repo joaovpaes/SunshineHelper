@@ -371,7 +371,7 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
         return host;
     }
 
-    private static ProcessReading ReadOwnProcess()
+    internal static ProcessReading ReadOwnProcess()
     {
         using var process = System.Diagnostics.Process.GetCurrentProcess();
         return new ProcessReading(process.TotalProcessorTime, process.WorkingSet64);

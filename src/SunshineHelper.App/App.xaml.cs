@@ -128,6 +128,31 @@ public partial class App : System.Windows.Application
         {
             _window.Show();
         }
+
+        // PF3: the CI starts the app idle and asks it to measure itself, then close.
+        if (PerfSmokeRequest.Parse(e.Args) is { } perfDuration)
+        {
+            _host.Fire(RunPerfSmokeAsync(perfDuration), "perf", "perf smoke test");
+        }
+    }
+
+    /// <summary>The smoke test of the idle budget (<c>--perf-smoke</c>, ADR 0043): writes the
+    /// verdict to <c>diagnosticos\perf-smoke.json</c> and exits 0 (inside the budget) or 1.</summary>
+    private async Task RunPerfSmokeAsync(TimeSpan duration)
+    {
+        PerfSmokeResult result = await PerfSmokeRunner.RunAsync(
+            AppHost.ReadOwnProcess,
+            Task.Delay,
+            TimeProvider.System,
+            Environment.ProcessorCount,
+            duration,
+            CancellationToken.None);
+
+        Directory.CreateDirectory(DiagnosticPackageFiles.DefaultFolder);
+        await File.WriteAllTextAsync(Path.Combine(DiagnosticPackageFiles.DefaultFolder, "perf-smoke.json"), result.ToJson());
+        _host?.Log(result.Passed ? DiagnosticLevel.Info : DiagnosticLevel.Warning, "perf", "perf smoke: " + result.ToJson());
+        IsExiting = true;
+        Shutdown(result.Passed ? 0 : 1);
     }
 
     protected override void OnExit(ExitEventArgs e)
