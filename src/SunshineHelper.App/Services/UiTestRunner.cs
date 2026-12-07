@@ -7,6 +7,7 @@ using SunshineHelper.Application.Session;
 using SunshineHelper.Domain.Features;
 using SunshineHelper.Domain.Gamepad;
 using SunshineHelper.Domain.Session;
+using SunshineHelper.Domain.Settings;
 using SunshineHelper.Infrastructure.Diagnostics;
 using SunshineHelper.Infrastructure.Overlay;
 
@@ -16,18 +17,22 @@ namespace SunshineHelper.App.Services;
 /// The scenario of <c>--ui-test</c> (ROADMAP TA5a): a stream is on, a fake game is in front, and the
 /// real overlay opens, takes the focus, freezes the game, closes with B and lets the game run again
 /// (TA5a). Then it opens again and walks every screen with the controller, makes a package and marks
-/// a problem (TA5b).
+/// a problem (TA5b). Last it applies and saves a profile, checks the open-report line of the log (Q0) and
+/// throws an error on the UI thread to see the app stand (M25) (TA5c).
 /// Runs on the UI thread (the overlay's timer lives there) and only ever waits with <c>Task.Delay</c>.
 /// </summary>
 internal static class UiTestRunner
 {
     private static readonly TimeSpan _step = TimeSpan.FromSeconds(8);
     private static readonly TimeSpan _poll = TimeSpan.FromMilliseconds(100);
+    private const string ProfileId = "ui-test";
 
     public static async Task<UiTestReport> RunAsync(AppHost host, OverlayHost overlay, ScriptedGamepadReader pad, string gameExe)
     {
         var report = new UiTestReport();
         Process? game = null;
+        // Saving a profile writes settings.json, which on a developer's PC is the user's own: put back after.
+        byte[]? settingsBackup = File.Exists(AppHost.SettingsPath) ? await File.ReadAllBytesAsync(AppHost.SettingsPath) : null;
         try
         {
             // Pausing is off by default; the scenario turns it on in memory only (nothing is saved to
@@ -35,15 +40,13 @@ internal static class UiTestRunner
             var current = host.Settings.Current;
             host.Settings.Publish(current with
             {
+                Profiles = [TestProfile()],
                 Controller = current.Controller with { Overlay = current.Controller.Overlay with { PauseGame = true } },
                 Features = current.Features.With(FeatureCatalog.MarkProblemKey, true),
             });
 
             // A stream is on, and started before the game: the pause only touches games opened after it.
-            var snapshot = SessionSnapshot.Create("ui-test", BootIdentity.Unknown, DateTimeOffset.Now.AddMinutes(-5), [], "ui-test", "UI test")
-                .WithActive(new ActiveEnvironment { Environment = new DesiredEnvironment() })
-                .WithState(SessionState.Applied);
-            await host.SnapshotStore.WriteAtomicAsync(SessionSnapshotSerializer.Serialize(snapshot), CancellationToken.None);
+            await WriteSnapshotAsync(host, new DesiredEnvironment());
             var status = await host.Status.ReadAsync(CancellationToken.None);
             report.Add("stream-active", status.Kind == SessionStatusKind.Active, status.Kind.ToString());
 
@@ -68,10 +71,14 @@ internal static class UiTestRunner
                 return report;
             }
 
+            string? lastOpenReport = LastLogLine("open report:");
             overlay.Open();
             report.Add("overlay-open", await WaitAsync(() => overlay.IsOpen), "");
             report.Add("overlay-has-focus", await WaitAsync(() => WindowsForegroundFocus.GetForegroundProcessId() == Environment.ProcessId), "");
             report.Add("game-frozen", await WaitAsync(() => host.Pause.IsPaused && AllThreadsSuspended(game)), "paused: " + host.Pause.IsPaused);
+
+            // Long enough for the 300 ms focus check of the open report (Q0) to see the overlay still open.
+            await Task.Delay(TimeSpan.FromMilliseconds(700));
 
             // B on the home screen closes the overlay; the buttons are released afterwards, like a hand would.
             pad.Hold(GamepadButtons.B);
@@ -80,8 +87,10 @@ internal static class UiTestRunner
             report.Add("overlay-closed", await WaitAsync(() => !overlay.IsOpen), "");
             report.Add("game-running", await WaitAsync(() => !host.Pause.IsPaused && !AnyThreadSuspended(game)), "paused: " + host.Pause.IsPaused);
             report.Add("game-focus-back", await WaitAsync(() => WindowsForegroundFocus.GetForegroundProcessId() == game.Id), "");
+            await CheckOpenReportAsync(lastOpenReport, report);
 
             await WalkScreensAsync(overlay, pad, game, report);
+            await ApplyAndSaveProfileAsync(host, overlay, pad, game, report);
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {
@@ -90,10 +99,109 @@ internal static class UiTestRunner
         }
         finally
         {
-            await CleanUpAsync(host, overlay, game);
+            await CleanUpAsync(host, overlay, game, settingsBackup);
         }
 
         return report;
+    }
+
+    /// <summary>A profile that asks for nothing: applying it touches nothing on the PC, and saving into it only
+    /// needs the session to say it runs with something else.</summary>
+    private static ClientProfile TestProfile() => new()
+    {
+        Id = ProfileId,
+        Name = "UI test",
+        Display = new DisplayProfileSettings
+        {
+            Resolution = new ProfileValue<Resolution> { Mode = ProfileValueMode.Leave },
+            Hdr = new ProfileValue<bool> { Mode = ProfileValueMode.Leave },
+            FpsLimit = new ProfileValue<int> { Mode = ProfileValueMode.Leave },
+        },
+    };
+
+    private static async Task WriteSnapshotAsync(AppHost host, DesiredEnvironment environment)
+    {
+        var snapshot = SessionSnapshot.Create("ui-test", BootIdentity.Unknown, DateTimeOffset.Now.AddMinutes(-5), [], "ui-test", "UI test")
+            .WithActive(new ActiveEnvironment { ProfileId = ProfileId, Environment = environment })
+            .WithState(SessionState.Applied);
+        await host.SnapshotStore.WriteAtomicAsync(SessionSnapshotSerializer.Serialize(snapshot), CancellationToken.None);
+    }
+
+    /// <summary>The newest line of the log with this text, or null. The log is written in batches, so callers wait.</summary>
+    private static string? LastLogLine(string text) =>
+        DiagnosticFiles.ReadLastLines(FileDiagnosticLog.DefaultPath, 600)?.LastOrDefault(l => l.Contains(text, StringComparison.Ordinal));
+
+    /// <summary>Q0: one line per opening, saying what the focus and the pause did.</summary>
+    private static async Task CheckOpenReportAsync(string? before, UiTestReport report)
+    {
+        string? line = null;
+        bool found = await WaitAsync(() =>
+        {
+            line = LastLogLine("open report:");
+            return line is not null && line != before;
+        });
+        string fields = line is null ? "" : line[line.IndexOf("open report:", StringComparison.Ordinal)..];
+        report.Add("open-report-line", found && fields.Contains("got-front=yes", StringComparison.Ordinal)
+            && fields.Contains("pause=Paused", StringComparison.Ordinal), fields);
+    }
+
+    /// <summary>The third part (TA5c): applies the profile from the Profiles screen, throws an error on the UI
+    /// thread with the overlay open (M25: the app and the pause stand), then saves a change into the profile
+    /// from the Adjust screen.</summary>
+    private static async Task ApplyAndSaveProfileAsync(AppHost host, OverlayHost overlay, ScriptedGamepadReader pad, Process game, UiTestReport report)
+    {
+        overlay.Open();
+        bool open = await WaitAsync(() => overlay.IsOpen && overlay.Probe is { Screen: OverlayScreen.Home, Selected: OverlayItem.Profiles });
+        report.Add("overlay-reopen-2", open, "");
+        if (!open)
+        {
+            return;
+        }
+
+        await TapAsync(pad, GamepadButtons.A);
+        report.Add("profiles-screen", await WaitAsync(() => overlay.Probe.Screen == OverlayScreen.Profiles), "");
+        string? previous = overlay.Probe.Note;
+        await TapAsync(pad, GamepadButtons.A);
+        bool applied = await WaitAsync(() => overlay.Probe is { NoteKind: OverlayNoteKind.Ok or OverlayNoteKind.Warn } p && p.Note != previous);
+        report.Add("profile-apply", applied && overlay.Probe.NoteKind == OverlayNoteKind.Ok, applied ? overlay.Probe.NoteKind + ": " + overlay.Probe.Note : "no result");
+
+        // M25: an error thrown on the UI thread is logged and survived; the overlay and the pause go on.
+        string? lastCrash = LastLogLine("[" + CrashGuard.UiExceptionCode + "]");
+        _ = System.Windows.Application.Current.Dispatcher.BeginInvoke(new Action(() => throw new InvalidOperationException("ui test (m25)")));
+        bool logged = await WaitAsync(() => LastLogLine("[" + CrashGuard.UiExceptionCode + "]") is { } l && l != lastCrash);
+        report.Add("crash-ui-logged", logged, "");
+        report.Add("crash-ui-stands", overlay.IsOpen && host.Pause.IsPaused && AllThreadsSuspended(game), "");
+
+        await TapAsync(pad, GamepadButtons.B);
+        await TapAsync(pad, GamepadButtons.B);
+        report.Add("overlay-closed-3", await WaitAsync(() => !overlay.IsOpen), "");
+        report.Add("game-running-3", await WaitAsync(() => !host.Pause.IsPaused && !AnyThreadSuspended(game)), "");
+
+        // The session now says it runs with a 60 FPS cap that the profile does not ask for: that is what "save" writes.
+        await WriteSnapshotAsync(host, new DesiredEnvironment { FpsLimit = 60 });
+        overlay.Open();
+        bool reopened = await WaitAsync(() => overlay.IsOpen && overlay.Probe is { Screen: OverlayScreen.Home, Selected: OverlayItem.Profiles });
+        report.Add("overlay-reopen-3", reopened, "");
+        if (!reopened || !await SelectAsync(overlay, pad, OverlayItem.Adjust))
+        {
+            report.Add("adjust-screen", false, "row not reachable, on " + overlay.Probe.Selected);
+            return;
+        }
+
+        await TapAsync(pad, GamepadButtons.A);
+        report.Add("adjust-screen", await WaitAsync(() => overlay.Probe.Screen == OverlayScreen.Adjust), "");
+        previous = overlay.Probe.Note;
+        await TapAsync(pad, GamepadButtons.X);
+        await TapAsync(pad, GamepadButtons.A);
+        bool saved = await WaitAsync(() => overlay.Probe is { NoteKind: OverlayNoteKind.Ok or OverlayNoteKind.Warn } p && p.Note != previous);
+        report.Add("profile-save", saved && overlay.Probe.NoteKind == OverlayNoteKind.Ok, saved ? overlay.Probe.NoteKind + ": " + overlay.Probe.Note : "no result");
+
+        var stored = host.Settings.Current.Profiles.FirstOrDefault(p => p.Id == ProfileId)?.Display.FpsLimit;
+        bool inMemory = stored is { Mode: ProfileValueMode.Fixed, FixedValue: 60 };
+        bool onDisk = File.Exists(AppHost.SettingsPath) && (await File.ReadAllTextAsync(AppHost.SettingsPath)).Contains("\"" + ProfileId + "\"", StringComparison.Ordinal);
+        report.Add("profile-saved-value", inMemory && onDisk, $"in memory {inMemory}, on disk {onDisk}");
+
+        overlay.Close();
     }
 
     /// <summary>The second part (TA5b): opens the overlay again, goes into each screen with the D-pad and A,
@@ -186,7 +294,7 @@ internal static class UiTestRunner
         await Task.Delay(TimeSpan.FromMilliseconds(120));
     }
 
-    private static async Task CleanUpAsync(AppHost host, OverlayHost overlay, Process? game)
+    private static async Task CleanUpAsync(AppHost host, OverlayHost overlay, Process? game, byte[]? settingsBackup)
     {
         overlay.Close();
         await host.Pause.ResumeAsync("ui test over", CancellationToken.None);
@@ -197,6 +305,22 @@ internal static class UiTestRunner
 
         game?.Dispose();
         await host.SnapshotStore.DeleteAsync(CancellationToken.None);
+
+        try
+        {
+            if (settingsBackup is not null)
+            {
+                await File.WriteAllBytesAsync(AppHost.SettingsPath, settingsBackup);
+            }
+            else if (File.Exists(AppHost.SettingsPath))
+            {
+                File.Delete(AppHost.SettingsPath);
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            host.Log(DiagnosticLevel.Warning, "uitest", "could not put settings.json back: " + ex.Message);
+        }
     }
 
     private static Task<bool> WaitAsync(Func<bool> condition) => WaitAsync(condition, _step);

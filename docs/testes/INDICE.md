@@ -72,7 +72,7 @@ Situação: **pendente** e **a confirmar** são do João; **a automatizar** vira
 | [Porteiro reabre o Playnite já aberto](f7-porteiro-reabre-playnite.md) | F-7 | — | a automatizar | TA4b |
 | [Retomada mantém o início da transmissão (fechar o jogo)](f8-retomada-fechar-jogo.md) | F-8 | — | a automatizar | S-ADB |
 | [Foco firme do overlay](foco-overlay.md) | depois da preview.7 | depois da preview.7 | a automatizar | TA5 |
-| [Tratador global de exceções: erro na tela e erro fatal no meio da transmissão](m25-tratador-global.md) | M25 | v0.1.0-preview.21 | a automatizar | TA5 |
+| [Tratador global de exceções: erro na tela e erro fatal no meio da transmissão](m25-tratador-global.md) | M25 | v0.1.0-preview.21 | a automatizar | TA5c cobre o passo 1 sem transmissão real (`--ui-test`: erro na tela registrado com `[9001]`, overlay e pausa seguem); passos 2 a 5 (rajada, erro fatal, reabertura) seguem a automatizar |
 | [Overlay igual depois das tomadas (PC2a-1)](pc2a-overlay-tomadas.md) | PC2a | v0.1.0-preview.22 | testado no PC | — |
 | [Pendências da rodada de 2026-11-23](pendencias-2026-11-23.md) | PR 12d, PR 56 | preview.2 | arquivado | superado pelas rodadas seguintes |
 | [Linha de base de performance durante uma sessão](pf0-linha-de-base.md) | PF0 | v0.1.0-preview.20 | testado no PC | — |
@@ -95,7 +95,7 @@ Situação: **pendente** e **a confirmar** são do João; **a automatizar** vira
 | [Preview.15: abrir, perfil do celular e overlay](preview15-regressao-1.md) | preview.15 (PRs J1, J3, J4) | preview.15 | a automatizar | TA5 |
 | [Preview.15: gravação pelo overlay](preview15-regressao-2.md) | preview.15 (PR J3) | preview.15 | a automatizar | TA5 |
 | [Preview.15: pausa, tela Controle e regressão](preview15-regressao-3.md) | preview.15 (PRs J3, J4) | preview.15 | a automatizar | TA5 |
-| [Linha de diagnóstico por abertura do overlay](q0-linha-abertura.md) | Q0 | v0.1.0-preview.21 | a automatizar | TA5 |
+| [Linha de diagnóstico por abertura do overlay](q0-linha-abertura.md) | Q0 | v0.1.0-preview.21 | a automatizar | TA5c cobre o passo 1 (`--ui-test`: linha `open report` com `got-front=yes` e `pause=Paused`, jogo falso); passos 2 a 4 (jogo de administrador, sem jogo, B na hora) seguem a automatizar |
 | [Congelar o jogo antes de mostrar o overlay](q2-congelar-antes.md) | Q2b | — | a automatizar | TA2 |
 | [Pausa obrigatória e exceções](q2-pausa-obrigatoria.md) | Q2c | — | a automatizar | TA2 |
 | [Congelar o Playnite junto com o jogo](q3-congelar-playnite.md) | Q3b | — | a automatizar | TA2 |
