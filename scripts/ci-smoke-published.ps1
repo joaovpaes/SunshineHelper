@@ -131,3 +131,6 @@ try {
 finally {
     if (-not $app.HasExited) { $app.Kill() }
 }
+
+# Every check above throws on failure; the last native command (--horas 0) leaves a non-zero code on purpose.
+exit 0
