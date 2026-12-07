@@ -120,3 +120,4 @@
 2026-12-07 | C1 | Q6 | feito | #288 | - | campos desconhecidos preservados, copia antes de migrar, ida e volta | 83 | 2 | nao
 2026-12-07 | C1 | Q6 | feito | #288 | 46% semana, 6% janela | - | 83 | 2 | nao
 2026-12-07 | C1 | E44 | feito | #290 | 46% semana, 9% janela | SettingsSource no pacote de diagnóstico (ADR 0038 adendo 2) | 120 | 0 | nao
+2026-12-07 | C1 | M27 | feito | #292 | 46% | settings.json gravado em disco antes do File.Replace | 14 | 0 | nao
