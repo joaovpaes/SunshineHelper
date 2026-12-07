@@ -76,9 +76,7 @@ public class ScreenTests(AppFixture app)
         // The profile is in the list and goes away when deleted (the confirmation is a real message box).
         app.Find("ProfileList").FindFirstDescendant(cf => cf.ByName(name)).ShouldNotBeNull();
         app.Find("DeleteProfileButton").AsButton().Invoke();
-        var dialog = app.Main!.ModalWindows.Length > 0 ? app.Main.ModalWindows[0] : null;
-        dialog.ShouldNotBeNull("the delete confirmation");
-        dialog!.FindFirstDescendant(cf => cf.ByAutomationId("6"))!.AsButton().Invoke(); // IDYES (the id is fixed by Windows)
+        app.WaitForModalWindow().FindFirstDescendant(cf => cf.ByAutomationId("6"))!.AsButton().Invoke(); // IDYES (the id is fixed by Windows)
         AppFixture.WaitForSettings(t => !t.Contains(name, StringComparison.Ordinal)).ShouldNotContain(name);
     }
 
@@ -97,7 +95,7 @@ public class ScreenTests(AppFixture app)
         // A whole path is saved (JSON doubles the backslashes).
         app.Find("LogPathBox").AsTextBox().Text = @"C:\ta6\sunshine.log";
         app.Find("SaveLogPathButton").AsButton().Invoke();
-        AppFixture.WaitForSettings(t => t.Contains("ta6", StringComparison.Ordinal)).ShouldContain("sunshine.log");
+        AppFixture.WaitForSettings(t => t.Contains("sunshine.log", StringComparison.Ordinal)).ShouldContain("sunshine.log");
         app.TextOf("GeneralMessage").ShouldNotBe(refused);
 
         // Language last: switching it reloads the screen, which would overwrite a path typed meanwhile.

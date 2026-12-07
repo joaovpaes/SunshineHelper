@@ -109,6 +109,24 @@ public sealed class AppFixture : IAsyncLifetime
         return null;
     }
 
+    /// <summary>The message box the main window opened (it appears a moment after the click).</summary>
+    public Window WaitForModalWindow()
+    {
+        var deadline = DateTime.UtcNow.AddSeconds(10);
+        while (DateTime.UtcNow < deadline)
+        {
+            var modals = Main!.ModalWindows;
+            if (modals.Length > 0)
+            {
+                return modals[0];
+            }
+
+            Thread.Sleep(100);
+        }
+
+        throw new InvalidOperationException("No message box opened.");
+    }
+
     /// <summary>Text of a TextBlock, TextBox or other element with a name.</summary>
     public string TextOf(string automationId)
     {
