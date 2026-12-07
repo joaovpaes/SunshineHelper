@@ -1,3 +1,4 @@
+using System.Text;
 using System.Threading;
 using SunshineHelper.Application.Settings;
 
@@ -24,7 +25,18 @@ public sealed class FileSettingsFileStore : ISettingsFileStore
         EnsureDirectoryFor(path);
 
         var tempPath = $"{path}.tmp";
-        await File.WriteAllTextAsync(tempPath, content, cancellationToken).ConfigureAwait(false);
+        var bytes = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false).GetBytes(content);
+
+        var stream = new FileStream(tempPath, FileMode.Create, FileAccess.Write, FileShare.None, 4096, useAsync: true);
+        await using (stream.ConfigureAwait(false))
+        {
+            await stream.WriteAsync(bytes, cancellationToken).ConfigureAwait(false);
+            await stream.FlushAsync(cancellationToken).ConfigureAwait(false);
+
+            // Reaches the physical disk, not just the OS cache (M27): a power cut right after
+            // the replace must not leave an empty or truncated settings file behind.
+            stream.Flush(flushToDisk: true);
+        }
 
         if (File.Exists(path))
         {
