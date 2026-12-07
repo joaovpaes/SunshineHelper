@@ -41,6 +41,7 @@ internal static class UiTestRunner
 
             // A stream is on, and started before the game: the pause only touches games opened after it.
             var snapshot = SessionSnapshot.Create("ui-test", BootIdentity.Unknown, DateTimeOffset.Now.AddMinutes(-5), [], "ui-test", "UI test")
+                .WithActive(new ActiveEnvironment { Environment = new DesiredEnvironment() })
                 .WithState(SessionState.Applied);
             await host.SnapshotStore.WriteAtomicAsync(SessionSnapshotSerializer.Serialize(snapshot), CancellationToken.None);
             var status = await host.Status.ReadAsync(CancellationToken.None);
@@ -100,7 +101,8 @@ internal static class UiTestRunner
     private static async Task WalkScreensAsync(OverlayHost overlay, ScriptedGamepadReader pad, Process game, UiTestReport report)
     {
         overlay.Open();
-        bool open = await WaitAsync(() => overlay.IsOpen && overlay.Probe.Screen == OverlayScreen.Home);
+        // Profiles and Adjust come once the session is read, a moment after the window shows.
+        bool open = await WaitAsync(() => overlay.IsOpen && overlay.Probe is { Screen: OverlayScreen.Home, Selected: OverlayItem.Profiles });
         report.Add("overlay-reopen", open, "");
         if (!open)
         {
@@ -161,13 +163,15 @@ internal static class UiTestRunner
         report.Add(name, done && result.NoteKind == OverlayNoteKind.Ok, done ? result.NoteKind + ": " + result.Note : "no result in " + (int)limit.TotalSeconds + " s");
     }
 
-    /// <summary>Moves down the home list until <paramref name="item"/> is the selected row (the list runs in
-    /// a fixed order and the walk only goes forward). False when it never gets there.</summary>
+    /// <summary>Moves along the home list (up or down, by the fixed order) until <paramref name="item"/> is the
+    /// selected row. False when it never gets there, for example when the row is unavailable.</summary>
     private static async Task<bool> SelectAsync(OverlayHost overlay, ScriptedGamepadReader pad, OverlayItem item)
     {
-        for (int i = 0; i < OverlayModel.Items.Count + 1 && overlay.Probe.Selected != item; i++)
+        var order = OverlayModel.Items;
+        for (int i = 0; i < order.Count + 1 && overlay.Probe.Selected != item; i++)
         {
-            await TapAsync(pad, GamepadButtons.DPadDown);
+            int from = overlay.Probe.Selected is { } current ? order.ToList().IndexOf(current) : 0;
+            await TapAsync(pad, order.ToList().IndexOf(item) > from ? GamepadButtons.DPadDown : GamepadButtons.DPadUp);
         }
 
         return overlay.Probe.Selected == item;
