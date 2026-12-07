@@ -41,6 +41,10 @@ public interface IOverlayServices
 
     void Log(DiagnosticLevel level, string source, string message);
 
+    /// <summary>"Mark problem" (T3): keeps the log, a picture and the game. Blocking (reads files,
+    /// takes the picture): the caller runs it off the UI thread. Never throws.</summary>
+    ProblemMark MarkProblem(ProblemOrigin origin);
+
     Task<ChannelResponse> RestoreNowAsync(CancellationToken cancellationToken);
 
     Task<SessionChangeResult> ChangeEnvironmentAsync(string sessionId, ActiveEnvironment active, CancellationToken cancellationToken);

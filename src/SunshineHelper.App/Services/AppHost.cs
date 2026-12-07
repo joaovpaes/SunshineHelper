@@ -16,6 +16,7 @@ using SunshineHelper.Application.Pause;
 using SunshineHelper.Application.Playnite;
 using SunshineHelper.Application.Session;
 using SunshineHelper.Application.Settings;
+using SunshineHelper.Domain.Features;
 using SunshineHelper.Domain.Monitoring;
 using SunshineHelper.Domain.Session;
 using SunshineHelper.Domain.Settings;
@@ -55,6 +56,7 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
     private ControllerWatcher? _watcher;
     private WindowActionService? _windowActions;
     private OverlayFrontService? _overlayFront;
+    private ProblemMarker? _problemMarker;
     private readonly IDiagnosticLog _diagnosticLog;
     private readonly SemaphoreSlim _updateGate = new(1, 1);
     private readonly IGameWindowController _gameWindows;
@@ -152,6 +154,21 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
     /// say about a stream (the overlay's focus, for one).</summary>
     public void Log(DiagnosticLevel level, string source, string message) =>
         _diagnosticLog.Write(level, source, message);
+
+    /// <summary>"Mark problem" (T3): log of the last two minutes, picture of the main monitor and the
+    /// current game, kept in <c>diagnosticos\problemas</c>. Off the UI thread; never throws.</summary>
+    public ProblemMark MarkProblem(ProblemOrigin origin)
+    {
+        _problemMarker ??= new ProblemMarker(
+            new FileProblemStore(FileProblemStore.DefaultFolder, FileDiagnosticLog.DefaultPath, WindowsScreenCapture.CapturePrimaryAsPng),
+            new FilePlayniteGameSource(),
+            TimeProvider.System,
+            _diagnosticLog);
+        return _problemMarker.Mark(origin);
+    }
+
+    /// <summary>Whether the "Mark problem" switch is on (tray item).</summary>
+    public bool MarkProblemEnabled => new FeatureFlags(Settings).IsEnabled(FeatureCatalog.MarkProblemKey);
 
     /// <summary>"Restore now" from the overlay: puts the screen back like a plain disconnect
     /// with "revert on disconnect" on. The launcher stays open, because the stream goes on and

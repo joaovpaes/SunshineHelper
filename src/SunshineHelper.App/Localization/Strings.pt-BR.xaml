@@ -113,6 +113,13 @@
 
     <sys:String x:Key="Tray.Open">Abrir</sys:String>
     <sys:String x:Key="Tray.Exit">Sair</sys:String>
+    <sys:String x:Key="Tray.MarkProblem">Marcar problema</sys:String>
+    <sys:String x:Key="Problem.Marked.Title">Problema marcado</sys:String>
+    <sys:String x:Key="Problem.Marked.Text">Guardei os últimos 2 minutos do registro, uma foto da tela e o jogo atual. Fica na pasta diagnosticos\problemas.</sys:String>
+    <sys:String x:Key="Problem.Failed.Title">Não consegui marcar o problema</sys:String>
+    <sys:String x:Key="Problem.Failed.Text">Não foi possível gravar na pasta diagnosticos\problemas. Veja o espaço em disco.</sys:String>
+    <sys:String x:Key="Feature.MarkProblem.Name">Marcar problema (bandeja e overlay)</sys:String>
+    <sys:String x:Key="Feature.MarkProblem.Hint">Acrescenta "Marcar problema" na bandeja e no overlay. Ao usar, o app guarda os últimos 2 minutos do registro, uma foto do monitor principal e o jogo atual na pasta diagnosticos\problemas, e escreve uma linha em problemas.log. Nada é enviado. Desligue para tirar o item.</sys:String>
     <sys:String x:Key="Crash.Ui.Title">Algo deu errado</sys:String>
     <sys:String x:Key="Crash.Ui.Text">Uma tela do SunshineHelper teve um erro. A transmissão continua. Os detalhes estão no app.log.</sys:String>
     <sys:String x:Key="Trigger.Missing.Title">O Trigger sumiu</sys:String>
@@ -437,6 +444,11 @@
     <sys:String x:Key="Overlay.Package.Working">Gerando o pacote… pode fechar o menu.</sys:String>
     <sys:String x:Key="Overlay.Package.Saved">Pacote salvo no PC. Veja o que foi ocultado na tela Log.</sys:String>
     <sys:String x:Key="Overlay.Package.Failed">Não foi possível gerar o pacote: {0}</sys:String>
+    <sys:String x:Key="Overlay.Item.MarkProblem">Marcar problema</sys:String>
+    <sys:String x:Key="Overlay.Item.MarkProblem.Description">Guarda o registro dos últimos 2 minutos e o jogo atual no PC</sys:String>
+    <sys:String x:Key="Overlay.MarkProblem.Working">Guardando o problema…</sys:String>
+    <sys:String x:Key="Overlay.MarkProblem.Saved">Problema marcado. Fica em diagnosticos\problemas, no PC.</sys:String>
+    <sys:String x:Key="Overlay.MarkProblem.Failed">Não foi possível marcar o problema.</sys:String>
     <sys:String x:Key="Overlay.Control.Title">Controle</sys:String>
     <sys:String x:Key="Overlay.Control.Subtitle">Os botões que abrem o overlay e fecham o jogo</sys:String>
     <sys:String x:Key="Overlay.Control.InUse">Perfil em uso: {0}</sys:String>

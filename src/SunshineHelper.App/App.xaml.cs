@@ -105,7 +105,7 @@ public partial class App : System.Windows.Application
         _crashGuard.SetRecoveryTarget(_host);
         // Settings are loaded by now: the saved language wins over Windows' own.
         ApplyLanguage(_host.Settings.Current.Language);
-        _tray = new TrayIcon(ShowMainWindow, CreatePackageFromTray, ExitApp);
+        _tray = new TrayIcon(ShowMainWindow, CreatePackageFromTray, MarkProblemFromTray, () => _host?.MarkProblemEnabled == true, ExitApp);
         _host.MissingTrigger.Disappeared += () => Dispatcher.InvokeAsync(
             () => _tray?.ShowWarning("Trigger.Missing.Title", "Trigger.Missing.Text"));
         _host.StartTriggerWatch();
@@ -196,6 +196,29 @@ public partial class App : System.Windows.Application
         _window?.CreatePackageFromTray();
     }
 
+    /// <summary>"Mark problem" from the tray (T3b): the mark is made off the UI thread and the result
+    /// comes back as a Windows notification.</summary>
+    private async void MarkProblemFromTray()
+    {
+        if (_host is not { } host)
+        {
+            return;
+        }
+
+        try
+        {
+            var mark = await Task.Run(() => host.MarkProblem(ProblemOrigin.Tray));
+            _tray?.ShowInfo(
+                mark.Saved ? "Problem.Marked.Title" : "Problem.Failed.Title",
+                mark.Saved ? "Problem.Marked.Text" : "Problem.Failed.Text");
+        }
+        catch (Exception ex)
+        {
+            // The edge of a UI handler: the mark never throws by contract, but this one must not take the app down.
+            host.Log(DiagnosticLevel.Warning, "problem", "mark from the tray failed: " + ex.GetType().Name);
+        }
+    }
+
     private void ExitApp()
     {
         IsExiting = true;
@@ -225,7 +248,7 @@ public partial class App : System.Windows.Application
 
         try
         {
-            _tray ??= new TrayIcon(() => { }, () => { }, ExitApp);
+            _tray ??= new TrayIcon(() => { }, () => { }, () => { }, () => false, ExitApp);
             _tray.ShowWarning("Crash.Startup.Title", "Crash.Startup.Text");
             await Task.Delay(_startupFailureNoticeTime);
         }

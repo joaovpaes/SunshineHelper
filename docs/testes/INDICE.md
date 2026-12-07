@@ -98,6 +98,7 @@ Gerado por `python tools/gerar_indices.py`: não edite à mão. Matriz por jogo:
 | [Silenciar o Playnite enquanto o jogo roda](q4-silenciar-playnite.md) | Q4b | — | pendente |
 | [S4 · Controles no celular: botões, traseiros, vibração e resposta (cerca de 15 min)](s4-controles-1.md) | S4 (ADR 0042, 0053) | v0.1.0-preview.21 | testado no PC |
 | [S4 · Controles no Xbox e no notebook: caminho do controle e combos com View](s4-controles-2.md) | S4 estendido (ADR 0053) | — | pendente |
+| [Marcar problema (bandeja e overlay)](t3-marcar-problema.md) | T3b | — | pendente |
 | [Pacote de diagnóstico v2 pela linha de comando](t9a-diagnose-comando.md) | T9a | v0.1.0-preview.21 | pendente |
 | [Pacote de diagnóstico v2: Playnite e estado](t9b-diagnose-playnite.md) | T9b | v0.1.0-preview.21 | pendente |
 | [Pacote de diagnóstico v2: última sessão e eventos do Windows](t9b-diagnose-sessao-eventos.md) | T9b | v0.1.0-preview.21 | pendente |

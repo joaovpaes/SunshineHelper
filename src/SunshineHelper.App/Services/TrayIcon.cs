@@ -12,17 +12,24 @@ internal sealed class TrayIcon : IDisposable
     private readonly System.Windows.Forms.NotifyIcon _icon;
     private readonly System.Windows.Forms.ToolStripMenuItem _openItem = new();
     private readonly System.Windows.Forms.ToolStripMenuItem _packageItem = new();
+    private readonly System.Windows.Forms.ToolStripMenuItem _markItem = new();
     private readonly System.Windows.Forms.ToolStripMenuItem _exitItem = new();
+    private readonly Func<bool> _markEnabled;
 
-    public TrayIcon(Action open, Action createPackage, Action exit)
+    /// <param name="markProblem">"Mark problem" (T3b); the item shows only while <paramref name="markEnabled"/> says
+    /// the release switch is on, checked each time the menu opens.</param>
+    public TrayIcon(Action open, Action createPackage, Action markProblem, Func<bool> markEnabled, Action exit)
     {
+        _markEnabled = markEnabled;
         _openItem.Click += (_, _) => open();
         _packageItem.Click += (_, _) => createPackage();
+        _markItem.Click += (_, _) => markProblem();
         _exitItem.Click += (_, _) => exit();
 
         var menu = new System.Windows.Forms.ContextMenuStrip();
         menu.Items.Add(_openItem);
         menu.Items.Add(_packageItem);
+        menu.Items.Add(_markItem);
         menu.Items.Add(_exitItem);
         menu.Opening += (_, _) => RefreshTexts();
 
@@ -44,8 +51,13 @@ internal sealed class TrayIcon : IDisposable
         _icon.Dispose();
         _openItem.Dispose();
         _packageItem.Dispose();
+        _markItem.Dispose();
         _exitItem.Dispose();
     }
+
+    /// <summary>A Windows notification with an Info icon, texts from the string tables.</summary>
+    public void ShowInfo(string titleKey, string textKey) =>
+        _icon.ShowBalloonTip(0, Text(titleKey), Text(textKey), System.Windows.Forms.ToolTipIcon.Info);
 
     /// <summary>A Windows notification from the tray icon, with texts from the string tables.</summary>
     public void ShowWarning(string titleKey, string textKey) =>
@@ -79,6 +91,8 @@ internal sealed class TrayIcon : IDisposable
     {
         _openItem.Text = Text("Tray.Open");
         _packageItem.Text = Text("Package.Generate");
+        _markItem.Text = Text("Tray.MarkProblem");
+        _markItem.Visible = _markEnabled();
         _exitItem.Text = Text("Tray.Exit");
         _icon.Text = Text("App.Title");
     }

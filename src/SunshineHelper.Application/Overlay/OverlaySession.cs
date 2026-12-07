@@ -101,6 +101,11 @@ public sealed partial class OverlaySession
         _model.ConfigureControl(new ControlModel(_host.Settings.Current, null));
         _model.ConfigureWindows(new WindowsModel(ListWindows(), new WindowRules(_host.Settings.Current, null)));
         _model.ConfigurePackage();
+        if (MarkProblemOn)
+        {
+            _model.ConfigureMarkProblem();
+        }
+
         _lastScreen = OverlayScreen.Home;
         _nextWindowsRefresh = TimeSpan.Zero;
 
@@ -431,6 +436,9 @@ public sealed partial class OverlaySession
                         break;
                     case OverlayRequest.CreatePackage:
                         _ = CreatePackageAsync();
+                        break;
+                    case OverlayRequest.MarkProblem:
+                        _ = MarkProblemAsync();
                         break;
                     case OverlayRequest.BringWindowToFront:
                         if (_model.PendingWindow is { } chosen)

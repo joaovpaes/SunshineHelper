@@ -18,6 +18,9 @@ public enum OverlayItem
     /// <summary>Make a diagnostic package, without leaving the stream (ADR 0038).</summary>
     Package,
 
+    /// <summary>Keep the evidence of a problem (log, picture, game), without leaving the stream (T3, ADR 0037).</summary>
+    MarkProblem,
+
     /// <summary>Put the screen back to how it was before the stream, now, with the stream going on.</summary>
     Restore,
 }
@@ -61,6 +64,9 @@ public enum OverlayRequest
 
     /// <summary>Make a diagnostic package in the background: the overlay keeps answering.</summary>
     CreatePackage,
+
+    /// <summary>Keep the evidence of a problem in the background: the overlay keeps answering.</summary>
+    MarkProblem,
 }
 
 /// <summary>The screens of the overlay that work with the controller.</summary>
@@ -92,6 +98,7 @@ public sealed class OverlayModel
         OverlayItem.Shortcuts,
         OverlayItem.Control,
         OverlayItem.Package,
+        OverlayItem.MarkProblem,
         OverlayItem.Restore,
     ];
 
@@ -148,6 +155,9 @@ public sealed class OverlayModel
     /// <summary>True once <see cref="ConfigurePackage"/> was called.</summary>
     private bool _canPackage;
 
+    /// <summary>True once <see cref="ConfigureMarkProblem"/> was called (the switch is on).</summary>
+    private bool _canMarkProblem;
+
     /// <summary>True once the environment was restored from here: there is nothing left to
     /// restore, and the stream goes on without the profile.</summary>
     public bool Restored { get; private set; }
@@ -160,11 +170,16 @@ public sealed class OverlayModel
         OverlayItem.Control => !Restored && Control is not null,
         OverlayItem.Windows => Windows is not null,
         OverlayItem.Package => _canPackage,
+        OverlayItem.MarkProblem => _canMarkProblem,
         OverlayItem.Restore => !Restored,
         OverlayItem.Profiles => !Restored && Profiles is not null,
         OverlayItem.Adjust => !Restored && Adjust is not null,
         _ => false,
     };
+
+    /// <summary>Whether the window draws the entry. "Mark problem" is behind a release switch, so with
+    /// the switch off it is not drawn at all; every other entry is always drawn (dimmed if unavailable).</summary>
+    public bool IsVisible(OverlayItem item) => item != OverlayItem.MarkProblem || _canMarkProblem;
 
     /// <summary>Gives the Profiles and Adjust screens their data, which makes them available.
     /// Called when the overlay opens, with the session on disk.</summary>
@@ -203,6 +218,14 @@ public sealed class OverlayModel
     public void ConfigurePackage()
     {
         _canPackage = true;
+        Selected = FirstAvailable();
+    }
+
+    /// <summary>Makes the "Mark problem" entry available. Called only with the switch on; it does
+    /// not depend on the session.</summary>
+    public void ConfigureMarkProblem()
+    {
+        _canMarkProblem = true;
         Selected = FirstAvailable();
     }
 
@@ -353,6 +376,8 @@ public sealed class OverlayModel
                 return OverlayRequest.None;
             case NavInput.Confirm when Selected == OverlayItem.Package && _canPackage:
                 return OverlayRequest.CreatePackage;
+            case NavInput.Confirm when Selected == OverlayItem.MarkProblem && _canMarkProblem:
+                return OverlayRequest.MarkProblem;
             default:
                 return OverlayRequest.None;
         }
