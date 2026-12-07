@@ -151,7 +151,7 @@ try {
     # Windows lets an administrator write to the Application log with a source that already exists.
     [System.Diagnostics.EventLog]::WriteEntry('Application Error', "Playnite.FullscreenApp.exe`nfake crash written by the CI", [System.Diagnostics.EventLogEntryType]::Error, 1000)
 
-    $pausedPath = Join-Path $data 'statepaused.json'
+    $pausedPath = Join-Path $data 'state\paused.json'
     Remove-Item $pausedPath -ErrorAction SilentlyContinue
     $printed = (& $AppExe --diagnose | Out-String).Trim()
     $text = Get-Content $printed -Raw
