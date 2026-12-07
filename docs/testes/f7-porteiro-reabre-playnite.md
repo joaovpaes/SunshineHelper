@@ -3,7 +3,7 @@
 - ID ou PR: F-7
 - Versão: —
 - Situação: a automatizar
-- Destino: TA4
+- Destino: TA4b
 
 **Antes:** o porteiro (`SunshineHelper.LaunchWait.exe`) já é o comando do app Playnite no Sunshine. No aplicativo, tela **Geral**, grupo **Recursos em teste**, ligar "Reabrir o Playnite quando a transmissão começa com ele já aberto". Aparelho de teste: o tablet (AP4). Abra o `app.log` (`%LOCALAPPDATA%\SunshineHelper\logs\app.log`) e tenha à mão um jogo que roda como administrador.
 

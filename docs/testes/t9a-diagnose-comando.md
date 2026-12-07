@@ -2,8 +2,8 @@
 
 - ID ou PR: T9a
 - Versão: v0.1.0-preview.21
-- Situação: a automatizar
-- Destino: TA4
+- Situação: automatizado
+- Destino: TA4: `scripts/ci-smoke-published.ps1` (`--diagnose`: caminho, seções, privacidade, tamanho, `--horas`)
 
 **Antes:** pacote de prévia instalado e o caminho do log do Sunshine preenchido. Abra o **PowerShell** na pasta do app.
 

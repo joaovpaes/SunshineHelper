@@ -2,8 +2,8 @@
 
 - ID ou PR: PR 7
 - Versão: —
-- Situação: a automatizar
-- Destino: TA4
+- Situação: automatizado
+- Destino: TA4: `scripts/ci-smoke-published.ps1` (Trigger publicado sai 0 e dentro do orçamento)
 
 **Antes:** o harness de [pr-7-canal-1](pr-7-canal-1.md) aberto.
 

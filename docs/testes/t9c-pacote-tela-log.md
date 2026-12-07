@@ -3,7 +3,7 @@
 - ID ou PR: T9c
 - Versão: v0.1.0-preview.21
 - Situação: a automatizar
-- Destino: TA4
+- Destino: TA6
 
 **Antes:** pacote de prévia instalado. Abra a janela do app e vá em **Log**.
 
