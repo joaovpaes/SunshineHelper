@@ -131,3 +131,4 @@
 2026-12-07 | C1 | M13b | feito | #301 | 48% | SafeFire em 27 tarefas sem espera (overlay, CostSampler, PrimaryDisplayModule, AppHost); janela 22% | 63 | 0 | nao
 2026-12-07 | C1 | M13 | feito | #303 | 48% semana, 25% janela | M13c: 21 async void das telas via SafeFire (AppHost.Fire); analisadores VS Threading como aviso com linha de base; CI ignora VSTHRD no dotnet format | 116 | 0 | nao
 2026-12-07 | C1 | PE1 + M26 | feito | - | - | log assincrono em lote, rotacao por dia e 10 MB, retencao 14 dias/100 MB, descarga no fim e na falha (adendo ADR 0044) | - | - | -
+2026-12-07 | C1 | PE1 + M26 | feito | #305 | 49% semana, 28% janela | mesclado | 245 | 1 | nao
