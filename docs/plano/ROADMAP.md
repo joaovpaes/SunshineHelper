@@ -71,6 +71,16 @@ As referências "seção N" apontam para o documento da adaptação. Decisões: 
 | E43 | Pacote de diagnóstico: o resumo traz os dados da sessão (aparelho, perfil, duração, se aplicou e reverteu bem), junto do M19; os itens do painel de saúde entram quando a tela existir (E5, 0.3) (ideia I4; limite do ADR 0038) | E | 0.1 | C6 | a fazer | M19 | 0038 | — |
 | PF4 | Microbenchmarks (BenchmarkDotNet) dos caminhos quentes, no fluxo semanal; aviso se piorar mais de 10% | — | 0.1 | C6 | a fazer | — | 0043 | — |
 | PF5 | Seção PERFORMANCE no relatório semanal (tendência e o que passou do orçamento); a candidata só é promovida dentro do orçamento | — | 0.1 | C6 | a fazer | — | 0043 | — |
+| E48 | **Cobertura automatizada** (decisão do João, 2026-12-07; `docs/plano/revisao-testes-2026-12-07.md`): só chega ao João o que não dá para automatizar; o resto dos roteiros vira teste. Vem **antes** do C3/C4. Meta: Domain e Application ≥ 90%, Infrastructure ≥ 75%, App ≥ 50% | E | 0.1 | C1–C2 | a fazer | TA0 a TA7, S-ADB | — | — |
+| TA0 | Reclassificar os 75 roteiros pendentes (situações "automatizado" e "arquivado" no índice e no `gerar_indices.py`), lista curta "uso do dia a dia" e skill `sh-roteiro-teste` revista | — | 0.1 | C1 | a fazer | — | — | — |
+| TA1 | Relatório de cobertura na CI (sem barrar) + Domain: `SettingsValidator`, `ProfileForm`, `SunshineLogLevelCheck`; corrigir os 2 testes de Infrastructure que falham com a tarefa elevada instalada | — | 0.1 | C1 | a fazer | TA0 | — | — |
+| TA2 | Infrastructure no runner Windows: snapshot em arquivo, RTSS (arquivo de exemplo), resolução, congelar processo de mentira, lista de janelas | — | 0.1 | C1 | a fazer | TA1 | — | — |
+| TA3 | Administrador no runner: tarefa agendada, fechar, focar e congelar processo elevado (skill `sh-revisao-elevado`) | — | 0.1 | C2 | a fazer | TA1 | 0017 | — |
+| TA4 | Trigger NativeAOT e porteiro na CI (sai 0, dentro do orçamento, P3) + `--diagnose` com logs de exemplo | — | 0.1 | C2 | a fazer | TA1 | 0038 | — |
+| TA5 | Modo `--ui-test` com controle e jogo falsos: overlay de ponta a ponta na CI (parte do E37 antecipada) | — | 0.1 | C2 | a fazer | TA2 | — | — |
+| TA6 | Telas do app com FlaUI e IDs de automação (M18 antecipado) | — | 0.1 | C2 | a fazer | TA5 | — | — |
+| TA7 | Cobertura vira portão da CI: não pode cair (catraca) | — | 0.1 | C2 | a fazer | TA6 | — | — |
+| S-ADB | Spike do tablet AP4 pelo cabo USB (E47 antecipado): abrir a transmissão no Moonlight, print, toque nos controles na tela, encerrar; **tela bloqueada**: o script desbloqueia com a senha guardada no Gerenciador de Credenciais do Windows (nunca no repositório, P11) e bloqueia de novo no fim; risco: opção extra de depuração da Xiaomi | — | 0.1 | C2 | a fazer | TA0 | — | — |
 
 Os ciclos são estimativas: recalibre depois de C1 e C2 com a quantidade real de PRs por ciclo.
 
@@ -94,7 +104,7 @@ As linhas estão na ordem de execução.
 | E27 | Overlay Início com o jogo atual (capa vinda do E12, tempo de sessão) e avisos com ação ("RTSS fechado · A para abrir") | E | 0.2 | Bloco C | a fazer | E12 | — | — |
 | UX3, UX4 | Fluxos e métricas de UX (L3/L4) com o overlay e a cortina; L1 e L2 viram checks obrigatórios antes da `0.2.0` | — | 0.2 | Bloco C | a fazer | E19, E23 | 0048 | — |
 | E6 | Rotina de assinatura por versão e WDSI (SS3; a assinatura em si já começou no 0.1) (M20) | E | 0.2 | Bloco C | a fazer | — | 0047 | — |
-| E47 | Teste automático da transmissão em celular e tablet Android pela depuração do Android (adb): abre o Moonlight, confere a conexão e encerra; requisito extra só neste teste, opcional (ideia I11) | E | 0.2 | Bloco C | a fazer | T2 | — | — |
+| E47 | Teste automático da transmissão em celular e tablet Android pela depuração do Android (adb): abre o Moonlight, confere a conexão e encerra; requisito extra só neste teste, opcional (ideia I11) (spike antecipado no 0.1 como S-ADB, épico E48) | E | 0.2 | Bloco C | a fazer | T2 | — | — |
 
 ## Marco 0.3 — Confiança (cerca de 10 ciclos; versão estável `0.3.0`)
 
