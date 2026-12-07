@@ -77,6 +77,9 @@ internal static class UiTestRunner
             report.Add("overlay-has-focus", await WaitAsync(() => WindowsForegroundFocus.GetForegroundProcessId() == Environment.ProcessId), "");
             report.Add("game-frozen", await WaitAsync(() => host.Pause.IsPaused && AllThreadsSuspended(game)), "paused: " + host.Pause.IsPaused);
 
+            // Long enough for the 300 ms focus check of the open report (Q0) to see the overlay still open.
+            await Task.Delay(TimeSpan.FromMilliseconds(700));
+
             // B on the home screen closes the overlay; the buttons are released afterwards, like a hand would.
             pad.Hold(GamepadButtons.B);
             await Task.Delay(TimeSpan.FromMilliseconds(250));
