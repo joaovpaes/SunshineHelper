@@ -133,3 +133,4 @@
 2026-12-07 | C1 | PE1 + M26 | feito | - | - | log assincrono em lote, rotacao por dia e 10 MB, retencao 14 dias/100 MB, descarga no fim e na falha (adendo ADR 0044) | - | - | -
 2026-12-07 | C1 | PE1 + M26 | feito | #305 | 49% semana, 28% janela | mesclado | 245 | 1 | nao
 2026-12-07 | C1 | PF3 | feito | #307 | 49% | teste de fumaça na CI: cpu 0,069%, mem 90 MB (orçamento 0,2% e 120 MB); regra testes-automatizados (#308) | 194 | 0 | nao
+2026-12-07 | C1 | E48 | em andamento | #310 | - | plano aprovado: revisão de cobertura e TA0 a TA7, S-ADB | 95 | 0 | nao
