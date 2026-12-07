@@ -113,6 +113,13 @@
 
     <sys:String x:Key="Tray.Open">Open</sys:String>
     <sys:String x:Key="Tray.Exit">Exit</sys:String>
+    <sys:String x:Key="Tray.MarkProblem">Mark problem</sys:String>
+    <sys:String x:Key="Problem.Marked.Title">Problem marked</sys:String>
+    <sys:String x:Key="Problem.Marked.Text">Kept the last 2 minutes of the log, a picture of the screen and the current game. It is in the diagnosticos\problemas folder.</sys:String>
+    <sys:String x:Key="Problem.Failed.Title">Could not mark the problem</sys:String>
+    <sys:String x:Key="Problem.Failed.Text">Could not write to the diagnosticos\problemas folder. Check the disk space.</sys:String>
+    <sys:String x:Key="Feature.MarkProblem.Name">Mark problem (tray and overlay)</sys:String>
+    <sys:String x:Key="Feature.MarkProblem.Hint">Adds "Mark problem" to the tray and to the overlay. When used, the app keeps the last 2 minutes of the log, a picture of the main monitor and the current game in the diagnosticos\problemas folder, and writes a line to problemas.log. Nothing is sent anywhere. Turn it off to remove the item.</sys:String>
     <sys:String x:Key="Crash.Ui.Title">Something went wrong</sys:String>
     <sys:String x:Key="Crash.Ui.Text">A SunshineHelper screen had an error. Your stream goes on. The details are in app.log.</sys:String>
     <sys:String x:Key="Trigger.Missing.Title">The Trigger is gone</sys:String>
@@ -437,6 +444,11 @@
     <sys:String x:Key="Overlay.Package.Working">Generating the package… you can close the menu.</sys:String>
     <sys:String x:Key="Overlay.Package.Saved">Package saved on the PC. See what was hidden on the Log screen.</sys:String>
     <sys:String x:Key="Overlay.Package.Failed">Could not generate the package: {0}</sys:String>
+    <sys:String x:Key="Overlay.Item.MarkProblem">Mark problem</sys:String>
+    <sys:String x:Key="Overlay.Item.MarkProblem.Description">Keeps the last 2 minutes of the log and the current game on the PC</sys:String>
+    <sys:String x:Key="Overlay.MarkProblem.Working">Keeping the problem…</sys:String>
+    <sys:String x:Key="Overlay.MarkProblem.Saved">Problem marked. It is in diagnosticos\problemas, on the PC.</sys:String>
+    <sys:String x:Key="Overlay.MarkProblem.Failed">Could not mark the problem.</sys:String>
     <sys:String x:Key="Overlay.Control.Title">Controller</sys:String>
     <sys:String x:Key="Overlay.Control.Subtitle">The buttons that open the overlay and close the game</sys:String>
     <sys:String x:Key="Overlay.Control.InUse">Profile in use: {0}</sys:String>

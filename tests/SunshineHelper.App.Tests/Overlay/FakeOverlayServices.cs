@@ -88,6 +88,12 @@ internal sealed class FakeOverlayServices : IOverlayServices, IDisposable
 
     public void Log(DiagnosticLevel level, string source, string message) => Lines.Write(level, source, message);
 
+    public ProblemMark MarkProblem(ProblemOrigin origin)
+    {
+        _journal.Add("app:mark-problem:" + origin);
+        return new ProblemMark(true, "problema-test", "-", 0, false);
+    }
+
     public Task<ChannelResponse> RestoreNowAsync(CancellationToken cancellationToken)
     {
         _journal.Add("app:restore");

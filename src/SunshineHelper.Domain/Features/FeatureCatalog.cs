@@ -20,10 +20,15 @@ public static class FeatureCatalog
     /// docs/adr/0063-silenciar-o-playnite-durante-o-jogo.md).</summary>
     public const string MutePlayniteDuringGameKey = "audio.mutePlayniteDuringGame";
 
+    /// <summary>"Mark problem" in the tray and in the overlay: keeps two minutes of log, a picture of the
+    /// main monitor and the current game (T3, docs/adr/0037-testes-manuais-medidos-pelo-app.md).</summary>
+    public const string MarkProblemKey = "diagnostics.markProblem";
+
     public static IReadOnlyList<FeatureDefinition> All { get; } =
     [
         new FeatureDefinition(FreezeFirstKey, "Feature.FreezeFirst"),
         new FeatureDefinition(RestartOpenPlayniteKey, "Feature.RestartOpenPlaynite"),
         new FeatureDefinition(MutePlayniteDuringGameKey, "Feature.MutePlayniteDuringGame"),
+        new FeatureDefinition(MarkProblemKey, "Feature.MarkProblem"),
     ];
 }

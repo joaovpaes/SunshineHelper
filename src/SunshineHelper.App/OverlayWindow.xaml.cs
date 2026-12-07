@@ -108,6 +108,11 @@ public partial class OverlayWindow : Window, IOverlaySurface
 
         foreach (var item in OverlayModel.Items)
         {
+            if (!model.IsVisible(item))
+            {
+                continue;
+            }
+
             PanelHost.Children.Add(BuildRow(item, model));
         }
 

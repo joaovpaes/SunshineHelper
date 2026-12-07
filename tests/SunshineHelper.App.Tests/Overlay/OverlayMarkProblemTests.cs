@@ -1,0 +1,33 @@
+using Shouldly;
+using SunshineHelper.Application.Controller;
+using Xunit;
+
+namespace SunshineHelper.App.Tests.Overlay;
+
+/// <summary>"Mark problem" from the overlay (T3b, ADR 0037): behind the release switch.</summary>
+public sealed class OverlayMarkProblemTests : OverlayHostTest
+{
+    [Fact]
+    public void With_the_switch_off_the_entry_is_not_there()
+    {
+        Start();
+        Host.Open();
+        Step();
+
+        Surface.Model!.IsVisible(OverlayItem.MarkProblem).ShouldBeFalse();
+    }
+
+    [Fact]
+    public void With_the_switch_on_A_on_the_entry_marks_the_problem_from_the_overlay()
+    {
+        Start(markProblem: true);
+        Host.Open();
+        Step();
+        Journal.Clear();
+
+        Surface.Model!.IsVisible(OverlayItem.MarkProblem).ShouldBeTrue();
+        Choose(OverlayItem.MarkProblem);
+
+        SpinWait.SpinUntil(() => Journal.Contains("app:mark-problem:Overlay"), TimeSpan.FromSeconds(5)).ShouldBeTrue();
+    }
+}
