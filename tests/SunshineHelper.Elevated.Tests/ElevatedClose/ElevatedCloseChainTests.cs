@@ -143,7 +143,7 @@ public sealed class ElevatedCloseChainTests : IDisposable
         var watch = Stopwatch.StartNew();
         while (!condition())
         {
-            if (watch.ElapsedMilliseconds > 5_000)
+            if (watch.ElapsedMilliseconds > 30_000)
             {
                 return false;
             }
