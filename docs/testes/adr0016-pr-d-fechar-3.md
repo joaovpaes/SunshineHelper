@@ -2,7 +2,8 @@
 
 - ID ou PR: PR D do ADR 0016
 - Versão: —
-- Situação: pendente
+- Situação: a automatizar
+- Destino: TA3
 
 **Antes:** o mesmo de [adr0016-pr-d-fechar-1](adr0016-pr-d-fechar-1.md). Anote o que for diferente: o Windows pode recusar trazer o Playnite (`could not bring ... to the front (it may already be in front)`), o que não é erro se ele já estava na frente.
 

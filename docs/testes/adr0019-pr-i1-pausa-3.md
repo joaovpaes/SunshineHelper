@@ -2,7 +2,8 @@
 
 - ID ou PR: PR I1 do ADR 0019
 - Versão: —
-- Situação: pendente
+- Situação: a automatizar
+- Destino: TA2
 
 **Antes:** o mesmo de [adr0019-pr-i1-pausa-1](adr0019-pr-i1-pausa-1.md).
 

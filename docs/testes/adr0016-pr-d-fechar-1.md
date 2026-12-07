@@ -2,7 +2,8 @@
 
 - ID ou PR: PR D do ADR 0016
 - Versão: —
-- Situação: pendente
+- Situação: a automatizar
+- Destino: TA3
 
 **Antes:** `gamepad` em `x360`; em **Geral**, o launcher na lista de programas (ex.: `Playnite.FullscreenApp`) e **Fechar o jogo que está na frente...** marcado (vale na hora). Combo padrão Select + Y por 5 s. Linhas do `app.log` começam com `closeGame`. Use um jogo que **não** rode como administrador.
 

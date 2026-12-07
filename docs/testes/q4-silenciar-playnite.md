@@ -2,7 +2,8 @@
 
 - ID ou PR: Q4b
 - Versão: —
-- Situação: pendente
+- Situação: dia a dia
+- Destino: som (uso-do-dia-a-dia.md)
 
 **Antes:** no aplicativo, tela **Geral**, grupo **Recursos em teste**, ligar "Silenciar o Playnite no mixer enquanto um jogo roda na transmissão" (`audio.mutePlayniteDuringGame`). No Playnite, deixe marcada a opção **Silenciar quando em segundo plano** (é o caso do defeito). Aparelho de teste: o tablet (AP4). Abra o `app.log` (`%LOCALAPPDATA%\SunshineHelper\logs\app.log`) e o **Mixer de volume** do Windows (clique direito no alto-falante › Abrir o Mixer de volume).
 

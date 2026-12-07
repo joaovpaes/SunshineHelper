@@ -2,7 +2,8 @@
 
 - ID ou PR: F-8
 - Versão: —
-- Situação: pendente
+- Situação: a automatizar
+- Destino: S-ADB
 
 **Antes:** perfil do tablet com "voltar ao desconectar" ligado (como no teste de 2026-12-06). Aparelho de teste: o tablet (AP4). Abra o `app.log` (`%LOCALAPPDATA%\SunshineHelper\logs\app.log`).
 

@@ -2,7 +2,8 @@
 
 - ID ou PR: Q0
 - Versão: v0.1.0-preview.21
-- Situação: pendente
+- Situação: a automatizar
+- Destino: TA5
 
 **Antes:** pacote de prévia, transmissão ligada, "Tirar o foco do jogo…" e "Pausar o jogo…" ligadas. Depois de cada passo, veja a tela **Log**.
 

@@ -1,0 +1,24 @@
+# Uso do dia a dia: o que observar
+
+Esta página não é roteiro: não tem passo a passo. É o que **só dá para perceber usando** (olho, ouvido, mão no
+controle), e por isso não vira teste automatizado (`docs/regras/testes-automatizados.md`, épico E48). Use o PC e os
+aparelhos normalmente (AP1, AP3, AP4) e, quando algo abaixo sair errado, **registre na hora**:
+
+- **Marcar problema** (bandeja ou overlay), quando estiver ligado (`diagnostics.markProblem`, T3); senão,
+- **Gerar pacote de diagnóstico** (tela Log), com uma frase do que viu e o aparelho (AP1…AP6).
+
+Jogos só por categoria (JR1 a JR4; `docs/regras/escopo-e-aparelhos.md`).
+
+| O que observar | Deu errado se… | Vem de |
+|---|---|---|
+| **Imagem e HDR** | a cor fica lavada ou escura demais na transmissão; o HDR do PC não volta ao que era depois de encerrar ou depois de reiniciar; a resolução fica errada quando HDR e resolução mudam juntos | PR 5b, F-2, F-3 |
+| **Fluidez (RTSS)** | o jogo engasga ou passa do limite de FPS do perfil; o limite continua depois de encerrar | PR 6, PF7 |
+| **Controle físico** | um botão, um botão traseiro ou a vibração não funciona; o combo demora ou não pega | S4 |
+| **Combo dentro do jogo** | o combo também faz algo no jogo ou no Playnite (por exemplo LT + RT); não pega num jogo de tela cheia exclusiva | PR I3 do ADR 0019, JR1 a JR4 |
+| **Som** | a música do Playnite toca por cima do jogo, ou não volta depois do jogo; o som some depois do overlay | Q4, D-MUSICA-TELA |
+| **Latência** | a resposta ao controle fica perceptivelmente pior com o app ligado do que sem ele | BT-A, BT-B, PF7 |
+| **Aparência do overlay** | o overlay aparece cortado, fora do lugar, piscando, ou com texto ilegível sobre o jogo | ADR 0015, sunrise-ds |
+| **Volta ao estado anterior** | depois de encerrar, algo do PC ficou diferente (tela, HDR, FPS, som, jogo congelado) | P2 |
+
+Uma linha por problema basta. O Claude transforma o relato em correção (`fechar_pr.py problema`) e, quando der, num teste
+que impede o problema de voltar.

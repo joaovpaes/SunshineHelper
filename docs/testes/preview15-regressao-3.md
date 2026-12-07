@@ -2,7 +2,8 @@
 
 - ID ou PR: preview.15 (PRs J3, J4)
 - Versão: preview.15
-- Situação: pendente
+- Situação: a automatizar
+- Destino: TA5
 
 **Antes:** o mesmo de [preview15-regressao-1](preview15-regressao-1.md).
 

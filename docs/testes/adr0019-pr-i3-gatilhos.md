@@ -2,7 +2,8 @@
 
 - ID ou PR: PR I3 do ADR 0019
 - Versão: —
-- Situação: pendente
+- Situação: dia a dia
+- Destino: combo pego dentro do jogo e no Playnite (uso-do-dia-a-dia.md)
 
 **Antes:** tela **Controle** com o controle ligado (gravar não pede transmissão; testar o overlay pede).
 

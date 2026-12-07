@@ -2,7 +2,8 @@
 
 - ID ou PR: PR K2 do ADR 0021
 - Versão: —
-- Situação: pendente
+- Situação: a automatizar
+- Destino: TA5
 
 **Antes:** transmissão com um jogo aberto pelo launcher e, se puder, um navegador aberto **antes** da transmissão.
 

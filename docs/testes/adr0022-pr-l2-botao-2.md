@@ -2,7 +2,8 @@
 
 - ID ou PR: PR L2 do ADR 0022
 - Versão: —
-- Situação: pendente
+- Situação: a automatizar
+- Destino: TA6
 
 **Antes:** o mesmo de [adr0022-pr-l2-botao-1](adr0022-pr-l2-botao-1.md).
 

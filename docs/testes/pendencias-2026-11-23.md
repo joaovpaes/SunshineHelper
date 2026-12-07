@@ -2,7 +2,8 @@
 
 - ID ou PR: PR 12d, PR 56
 - Versão: preview.2
-- Situação: pendente
+- Situação: arquivado
+- Destino: superado pelas rodadas seguintes
 
 **Antes:** o app instalado. No Moonlight, só **encerrar a sessão** (Quit) faz o Sunshine rodar o comando Undo; apenas sair ou desconectar deixa tudo como está, a menos que o perfil tenha "Restaurar a tela ao desconectar".
 

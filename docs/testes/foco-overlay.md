@@ -2,7 +2,8 @@
 
 - ID ou PR: depois da preview.7
 - Versão: depois da preview.7
-- Situação: pendente
+- Situação: a automatizar
+- Destino: TA5
 
 **Antes:** pacote de prévia, transmissão, "Tirar o foco do jogo…" ligada. Abra e feche o overlay umas 10 vezes em jogos diferentes (pelo menos um em Unreal) e veja a tela **Log**.
 

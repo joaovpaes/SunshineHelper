@@ -2,7 +2,8 @@
 
 - ID ou PR: PR 5b
 - Versão: —
-- Situação: pendente
+- Situação: dia a dia
+- Destino: HDR visto na tela (uso-do-dia-a-dia.md)
 
 **Antes:** a mesma ferramenta de [pr-5b-hdr-1](pr-5b-hdr-1.md).
 

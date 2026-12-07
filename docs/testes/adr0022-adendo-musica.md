@@ -2,7 +2,8 @@
 
 - ID ou PR: adendo do ADR 0022
 - Versão: extensão 0.2.0
-- Situação: a confirmar
+- Situação: arquivado
+- Destino: a extensão 0.3.0 tirou o código de música (adendo 6 do ADR 0022)
 
 **Substituído** por [d-musica-tela.md](d-musica-tela.md) (adendo 6 do ADR 0022): a extensão 0.3.0 não mexe mais na música; não rodar este roteiro.
 

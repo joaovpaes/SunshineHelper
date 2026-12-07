@@ -2,7 +2,8 @@
 
 - ID ou PR: PR D2c do ADR 0017
 - Versão: —
-- Situação: pendente
+- Situação: a automatizar
+- Destino: TA3
 
 **Antes:** o mesmo de [adr0017-pr-d2c-combo-1](adr0017-pr-d2c-combo-1.md).
 

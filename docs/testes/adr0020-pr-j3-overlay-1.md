@@ -2,7 +2,8 @@
 
 - ID ou PR: PR J3 do ADR 0020
 - Versão: —
-- Situação: pendente
+- Situação: a automatizar
+- Destino: TA5
 
 **Antes:** transmissão com o controle do celular (AP2). Só no overlay.
 

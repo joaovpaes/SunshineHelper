@@ -2,7 +2,8 @@
 
 - ID ou PR: T9b
 - Versão: v0.1.0-preview.21
-- Situação: pendente
+- Situação: a automatizar
+- Destino: TA4
 
 **Antes:** pacote de prévia instalado e o Playnite usado nas últimas 2 horas. Abra o **PowerShell** na pasta do app.
 

@@ -2,7 +2,8 @@
 
 - ID ou PR: preview.15 (PRs J1, J3, J4)
 - Versão: preview.15
-- Situação: pendente
+- Situação: a automatizar
+- Destino: TA5
 
 **Antes:** faça na ordem; detalhes nos roteiros dos PRs J1, J3 e J4. Anote o que falhar e mande o `app.log`.
 

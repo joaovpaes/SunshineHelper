@@ -2,7 +2,8 @@
 
 - ID ou PR: PR D do ADR 0016
 - Versão: —
-- Situação: pendente
+- Situação: a automatizar
+- Destino: TA3
 
 **Antes:** o mesmo de [adr0016-pr-d-fechar-1](adr0016-pr-d-fechar-1.md).
 

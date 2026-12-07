@@ -2,7 +2,8 @@
 
 - ID ou PR: PR J1 do ADR 0020
 - Versão: —
-- Situação: pendente
+- Situação: a automatizar
+- Destino: TA6
 
 **Antes:** sem tela ainda; edite o `settings.json` com o app fechado.
 

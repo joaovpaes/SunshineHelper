@@ -2,7 +2,8 @@
 
 - ID ou PR: PR I1 do ADR 0019
 - Versão: —
-- Situação: pendente
+- Situação: a automatizar
+- Destino: TA2
 
 **Antes:** versão de testes, transmissão, tela **Controle** com **"Pausar o jogo enquanto o overlay está aberto"** marcada (vem desmarcada). Veja as linhas `pause: …`. Jogo de administrador: [adr0019-pr-i2-pausa-admin-1](adr0019-pr-i2-pausa-admin-1.md).
 

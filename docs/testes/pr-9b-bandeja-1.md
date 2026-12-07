@@ -2,7 +2,8 @@
 
 - ID ou PR: PR 9b
 - Versão: —
-- Situação: pendente
+- Situação: a automatizar
+- Destino: TA6
 
 **Antes:** abrir o app.
 

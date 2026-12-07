@@ -2,7 +2,8 @@
 
 - ID ou PR: PR M1 do ADR 0023
 - Versão: —
-- Situação: pendente
+- Situação: a automatizar
+- Destino: TA5
 
 **Antes:** transmissão com um perfil em uso; overlay → **Ajustes**.
 

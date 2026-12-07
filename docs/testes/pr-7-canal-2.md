@@ -2,7 +2,8 @@
 
 - ID ou PR: PR 7
 - Versão: —
-- Situação: pendente
+- Situação: a automatizar
+- Destino: TA4
 
 **Antes:** o harness de [pr-7-canal-1](pr-7-canal-1.md) aberto.
 

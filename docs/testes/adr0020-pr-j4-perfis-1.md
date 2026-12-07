@@ -2,7 +2,8 @@
 
 - ID ou PR: PR J4 do ADR 0020
 - Versão: —
-- Situação: pendente
+- Situação: a automatizar
+- Destino: TA6
 
 **Antes:** um controle ligado ao PC (ou grave pelo overlay, [adr0020-pr-j3-overlay-1](adr0020-pr-j3-overlay-1.md)).
 

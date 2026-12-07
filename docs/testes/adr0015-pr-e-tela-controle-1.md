@@ -2,7 +2,8 @@
 
 - ID ou PR: PR E do ADR 0015
 - Versão: —
-- Situação: pendente
+- Situação: a automatizar
+- Destino: TA6
 
 **Antes:** pacote de prévia e um controle visto pelo Windows (real, ou o virtual do Sunshine com `gamepad` em `x360`).
 

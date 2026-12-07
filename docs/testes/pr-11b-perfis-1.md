@@ -2,7 +2,8 @@
 
 - ID ou PR: PR 11b
 - Versão: —
-- Situação: a confirmar
+- Situação: a automatizar
+- Destino: TA6
 
 **Antes:** abrir **Perfis**. Parte deste roteiro passou em 2026-11-23, sem transmitir ([registro](../historico/testes-registro-2026-11.md)).
 

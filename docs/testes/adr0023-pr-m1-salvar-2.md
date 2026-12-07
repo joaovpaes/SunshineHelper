@@ -2,7 +2,8 @@
 
 - ID ou PR: PR M1 do ADR 0023
 - Versão: —
-- Situação: pendente
+- Situação: a automatizar
+- Destino: TA5
 
 **Antes:** o mesmo de [adr0023-pr-m1-salvar-1](adr0023-pr-m1-salvar-1.md).
 

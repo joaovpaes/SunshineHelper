@@ -2,7 +2,8 @@
 
 - ID ou PR: PR 6
 - Versão: —
-- Situação: pendente
+- Situação: a automatizar
+- Destino: TA2
 
 **Antes:** RTSS instalado e aberto; fora de uma transmissão: `powershell -ExecutionPolicy Bypass -File .\tools\manual-tests\rtss-module\run.ps1` (ou `run.bat`). As opções 1 e 2 (só leitura) funcionam num PowerShell comum; 3, 4 e 5 **precisam de administrador** (o perfil do RTSS fica em `Program Files`; sem elevação o RTSS "concorda", mas o arquivo não muda, por isso o módulo confere a permissão antes).
 

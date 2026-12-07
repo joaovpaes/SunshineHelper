@@ -2,7 +2,8 @@
 
 - ID ou PR: PR K2 do ADR 0021
 - Versão: —
-- Situação: pendente
+- Situação: a automatizar
+- Destino: TA5
 
 **Antes:** o mesmo de [adr0021-pr-k2-janelas-1](adr0021-pr-k2-janelas-1.md).
 

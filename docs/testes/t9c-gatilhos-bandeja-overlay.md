@@ -2,7 +2,8 @@
 
 - ID ou PR: T9c
 - Versão: v0.1.0-preview.21
-- Situação: pendente
+- Situação: a automatizar
+- Destino: TA4
 
 **Antes:** pacote de prévia instalado e uma transmissão pelo Moonlight disponível.
 

@@ -2,7 +2,8 @@
 
 - ID ou PR: PR B do ADR 0015
 - Versão: —
-- Situação: pendente
+- Situação: arquivado
+- Destino: lógica do leitor coberta por teste; o controle físico vai ao uso do dia a dia
 
 **Antes:** o mesmo de [adr0015-pr-b-controle-1](adr0015-pr-b-controle-1.md). No fim, desligue (`"enabled": false`) ou apague a seção `controller` se não quiser o combo.
 
