@@ -24,8 +24,8 @@ public sealed class FileDiagnosticLog : IDiagnosticLog, IDisposable
     public const long DefaultRetentionMaxBytes = 100_000_000;
 
     private const int QueueCapacity = 10_000;
-    private static readonly TimeSpan BatchDelay = TimeSpan.FromMilliseconds(50);
-    private static readonly TimeSpan DrainWait = TimeSpan.FromSeconds(3);
+    private static readonly TimeSpan _batchDelay = TimeSpan.FromMilliseconds(50);
+    private static readonly TimeSpan _drainWait = TimeSpan.FromSeconds(3);
 
     private readonly string _path;
     private readonly long _maxBytes;
@@ -76,7 +76,7 @@ public sealed class FileDiagnosticLog : IDiagnosticLog, IDisposable
         var done = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         if (Enqueue(new Entry(null, done)))
         {
-            done.Task.Wait(DrainWait);
+            done.Task.Wait(_drainWait);
         }
     }
 
@@ -98,7 +98,7 @@ public sealed class FileDiagnosticLog : IDiagnosticLog, IDisposable
             return;
         }
 
-        _worker.Join(DrainWait);
+        _worker.Join(_drainWait);
     }
 
     private bool Enqueue(Entry entry)
@@ -120,7 +120,7 @@ public sealed class FileDiagnosticLog : IDiagnosticLog, IDisposable
         foreach (Entry first in _queue.GetConsumingEnumerable())
         {
             // A moment for more lines to pile up, so a burst is one write.
-            Thread.Sleep(BatchDelay);
+            Thread.Sleep(_batchDelay);
             Take(first, batch, waiting);
             while (_queue.TryTake(out Entry next))
             {
