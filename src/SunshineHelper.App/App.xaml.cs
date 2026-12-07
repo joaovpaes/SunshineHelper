@@ -152,6 +152,9 @@ public partial class App : System.Windows.Application
             _singleInstance.Dispose();
         }
 
+        // Last: everything above may still log; this writes the queue and ends the log thread.
+        _log.Dispose();
+
         base.OnExit(e);
     }
 
@@ -304,8 +307,13 @@ public partial class App : System.Windows.Application
     /// <summary>The process ends as soon as this returns, so waiting here is the only way to put
     /// the PC back first. On the thread pool: nothing in the host needs the crashing thread, and
     /// the guard never throws and never waits past its budget.</summary>
-    private void OnFatalException(object sender, UnhandledExceptionEventArgs e) =>
+    private void OnFatalException(object sender, UnhandledExceptionEventArgs e)
+    {
         Task.Run(() => _crashGuard.OnFatalAsync(e.ExceptionObject as Exception)).GetAwaiter().GetResult();
+
+        // The process ends as soon as this returns: what the guard just logged must reach the disk.
+        _log.Flush();
+    }
 
     private void OnUserPreferenceChanged(object sender, UserPreferenceChangedEventArgs e)
     {
