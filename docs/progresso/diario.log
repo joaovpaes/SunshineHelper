@@ -121,3 +121,5 @@
 2026-12-07 | C1 | Q6 | feito | #288 | 46% semana, 6% janela | - | 83 | 2 | nao
 2026-12-07 | C1 | E44 | feito | #290 | 46% semana, 9% janela | SettingsSource no pacote de diagnóstico (ADR 0038 adendo 2) | 120 | 0 | nao
 2026-12-07 | C1 | M27 | feito | #292 | 46% | settings.json gravado em disco antes do File.Replace | 14 | 0 | nao
+2026-12-07 | C1 | M31 | feito | #294 | - | leitura do perfil ativo assíncrona no ControllerWatcher; teste do OnExit GetResult fica pendente | 54 | 0 | nao
+2026-12-07 | C1 | M31 | feito | #294 | semana 47%, janela 14% | - | 54 | 0 | nao
