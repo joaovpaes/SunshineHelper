@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- A game of pretend for the CI (ROADMAP TA5): one window that does nothing, so the overlay has
+       something to take the focus from, freeze and let run again. Built only by the test steps. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <OutputType>WinExe</OutputType>
+    <UseWindowsForms>true</UseWindowsForms>
+    <AssemblyName>FakeGame</AssemblyName>
+    <RootNamespace>SunshineHelper.FakeGame</RootNamespace>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+</Project>

@@ -5,6 +5,7 @@ using System.Windows;
 using System.Windows.Threading;
 using Microsoft.Win32;
 using SunshineHelper.App.Services;
+using SunshineHelper.Application.Controller;
 using SunshineHelper.Application.Diagnostics;
 using SunshineHelper.Infrastructure.Diagnostics;
 using SunshineHelper.Infrastructure.Startup;
@@ -101,7 +102,10 @@ public partial class App : System.Windows.Application
         // Windows switching between light and dark while the app is open.
         SystemEvents.UserPreferenceChanged += OnUserPreferenceChanged;
 
-        _host = await AppHost.StartAsync(_log, CancellationToken.None);
+        // TA5: with --ui-test <fake game> the controller is a script and the app drives its own overlay.
+        string? uiTestGame = UiTestRequest.Parse(e.Args);
+        var uiTestPad = uiTestGame is null ? null : new ScriptedGamepadReader();
+        _host = await AppHost.StartAsync(_log, CancellationToken.None, uiTestPad);
         _crashGuard.SetRecoveryTarget(_host);
         // Settings are loaded by now: the saved language wins over Windows' own.
         ApplyLanguage(_host.Settings.Current.Language);
@@ -129,11 +133,30 @@ public partial class App : System.Windows.Application
             _window.Show();
         }
 
+        if (uiTestGame is not null && uiTestPad is not null)
+        {
+            _host.Fire(RunUiTestAsync(overlay, uiTestPad, uiTestGame), "uitest", "ui test");
+        }
+
         // PF3: the CI starts the app idle and asks it to measure itself, then close.
         if (PerfSmokeRequest.Parse(e.Args) is { } perfDuration)
         {
             _host.Fire(RunPerfSmokeAsync(perfDuration), "perf", "perf smoke test");
         }
+    }
+
+    /// <summary>The overlay scenario (<c>--ui-test</c>, TA5): writes <c>diagnosticos\ui-test.json</c> and
+    /// exits 0 (every step held) or 1.</summary>
+    private async Task RunUiTestAsync(OverlayHost overlay, ScriptedGamepadReader pad, string gameExe)
+    {
+        UiTestReport report = _host is { } host
+            ? await UiTestRunner.RunAsync(host, overlay, pad, gameExe)
+            : new UiTestReport();
+        Directory.CreateDirectory(DiagnosticPackageFiles.DefaultFolder);
+        await File.WriteAllTextAsync(Path.Combine(DiagnosticPackageFiles.DefaultFolder, "ui-test.json"), report.ToJson());
+        _host?.Log(report.Passed ? DiagnosticLevel.Info : DiagnosticLevel.Warning, "uitest", "ui test: " + report.ToJson());
+        IsExiting = true;
+        Shutdown(report.Passed ? 0 : 1);
     }
 
     /// <summary>The smoke test of the idle budget (<c>--perf-smoke</c>, ADR 0043): writes the
