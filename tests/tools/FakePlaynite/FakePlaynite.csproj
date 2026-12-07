@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- A Playnite of pretend for the CI (ROADMAP TA4b): named like the fullscreen Playnite so the
+       launch-wait gate finds it. It stays open until a shutdown copy of itself asks it to quit,
+       the way the real one does. Built only by the test steps. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>Playnite.FullscreenApp</AssemblyName>
+    <RootNamespace>SunshineHelper.FakePlaynite</RootNamespace>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+</Project>

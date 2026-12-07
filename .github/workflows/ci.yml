@@ -360,6 +360,17 @@ jobs:
           if (-not $trigger -or -not $app) { throw 'Published trigger or app executable not found.' }
           ./scripts/ci-smoke-published.ps1 -TriggerExe $trigger.FullName -AppExe $app.FullName
 
+      # TA4b (F-7): the published gate against a Playnite of pretend (tests/tools/FakePlaynite): reopens it
+      # with the switch on, leaves it alone with a game or desktop Playnite open or the switch off.
+      - name: The published gate reopens an open Playnite only when it is safe (ADR 0062, addendum 8)
+        shell: pwsh
+        run: |
+          $gate = Get-ChildItem -Path src/SunshineHelper.LaunchWait/bin/Release -Recurse -Filter SunshineHelper.LaunchWait.exe |
+            Where-Object { $_.DirectoryName -like '*publish*' } | Select-Object -First 1
+          $fake = Get-ChildItem -Path tests/tools/FakePlaynite/bin/Release -Recurse -Filter Playnite.FullscreenApp.exe | Select-Object -First 1
+          if (-not $gate -or -not $fake) { throw 'Published SunshineHelper.LaunchWait.exe or the pretend Playnite not found.' }
+          ./scripts/ci-smoke-launchwait.ps1 -GateExe $gate.FullName -FakePlayniteExe $fake.FullName
+
       - name: The published auxiliary ignores variables that load DLLs (ADR 0017)
         # The elevated-close mode runs elevated with the user's environment, which any program of the
         # user can change. A .NET runtime that honored a custom GC, a startup hook or a profiler from

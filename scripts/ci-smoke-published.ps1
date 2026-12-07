@@ -3,6 +3,8 @@
 #   1. The trigger (NativeAOT) exits 0 and is quick when the app is closed (P3, ADR 0002).
 #   2. With the app open: "start" and "end" exit 0 inside the budget and the app answers both.
 #   3. "--diagnose" on a sample Sunshine log: writes the package, hides user, PC and IP, stays small.
+#   4. TA4b: with a Playnite folder of pretend, a Windows event and a frozen game record, the package has the
+#      Playnite, state and Windows sections (replaces t9b and t9d). Needs an administrator for the event.
 # It writes under %LOCALAPPDATA%\SunshineHelper: only run it on a disposable machine (the CI runner).
 param(
     [string]$TriggerExe,
@@ -127,6 +129,66 @@ try {
     $bad = (& $AppExe --diagnose --horas 0 2>&1 | Out-String)
     Assert-That ($bad.Contains('--horas needs a whole number from 1 to')) "'--horas 0' says what is wrong"
     Assert-That (@(Get-ChildItem $packages -Filter 'diagnostico-*.md').Count -eq $count) "'--horas 0' creates no package"
+
+    # --- 4. TA4b (T9b, T9d): Playnite, state and Windows events in the package -------------------------------
+    # A Playnite data folder of pretend, a Windows Application event that names Playnite, and a frozen game.
+    $playnite = Join-Path $tempRoot 'playnite-sample'
+    New-Item -ItemType Directory -Path (Join-Path $playnite 'Extensions\FakeExt') -Force | Out-Null
+    Copy-Item "$env:SystemRoot\System32\kernel32.dll" (Join-Path $playnite 'Playnite.dll') -Force
+    '{ "StartInFullscreen": true, "Theme": "Nova_X_0a95b7a3-1111-2222-3333-444455556666" }' | Set-Content (Join-Path $playnite 'config.json') -Encoding utf8
+    '{ "Theme": "Harmony_0a95b7a3-1111-2222-3333-444455556666" }' | Set-Content (Join-Path $playnite 'fullscreenConfig.json') -Encoding utf8
+    "Name: FakeExt`nVersion: 1.2" | Set-Content (Join-Path $playnite 'Extensions\FakeExt\extension.yaml') -Encoding utf8
+    $playniteTime = (Get-Date).AddSeconds(-30).ToString('dd-MM HH:mm:ss.fff', [cultureinfo]::InvariantCulture)
+    @(
+        "$playniteTime|INFO |App:started",
+        "$playniteTime|WARN |Library:could not read C:\Users\$user\Games for someone@example.com",
+        "$playniteTime|ERROR |Games:failed to start the fake library"
+    ) | Set-Content (Join-Path $playnite 'playnite.log') -Encoding utf8
+    '' | Set-Content (Join-Path $playnite 'extensions.log') -Encoding utf8
+    $settings = Get-Content $settingsPath -Raw | ConvertFrom-Json
+    $settings | Add-Member -NotePropertyName playnite -NotePropertyValue ([pscustomobject]@{ folder = $playnite }) -Force
+    $settings | ConvertTo-Json -Depth 30 | Set-Content $settingsPath -Encoding utf8
+    # Windows lets an administrator write to the Application log with a source that already exists.
+    [System.Diagnostics.EventLog]::WriteEntry('Application Error', "Playnite.FullscreenApp.exe`nfake crash written by the CI", [System.Diagnostics.EventLogEntryType]::Error, 1000)
+
+    $pausedPath = Join-Path $data 'paused.json'
+    Remove-Item $pausedPath -ErrorAction SilentlyContinue
+    $printed = (& $AppExe --diagnose | Out-String).Trim()
+    $text = Get-Content $printed -Raw
+    $summary = $text.Substring($text.IndexOf('## 1 '), $text.IndexOf('## 2 ') - $text.IndexOf('## 1 '))
+    foreach ($source in '- app: ', '- sunshine: ', '- playnite: ') {
+        Assert-That ($summary.Contains($source)) "the Summary lists '$source'"
+    }
+    Assert-That ($text.Contains('--diagnose (last session)')) 'the header covers the last session'
+    Assert-That ($text.Contains('· playnite ·')) 'the timeline has Playnite lines'
+    Assert-That ($text.Contains('failed to start the fake library')) 'the Playnite error reaches the timeline'
+    Assert-That ($text -match 'playnite version: \d+\.\d+') 'section 2 has the Playnite version'
+    Assert-That ($text.Contains('playnite starts in fullscreen: yes · desktop theme: Nova_X · fullscreen theme: Harmony')) 'section 2 has the mode and the themes (without their ids)'
+    Assert-That ($text.Contains('FakeExt 1.2')) 'section 2 has the extensions'
+    Assert-That ($text.Contains('session: nothing pending')) 'section 5 says nothing is pending'
+    Assert-That ($text.Contains('pause: no frozen game')) 'section 5 says no game is frozen'
+    Assert-That ($text -match 'Windows event logs: [1-9]\d* relevant events') 'section 2 counts the Windows events (the one the CI wrote)'
+    # The system facts (t9b): the lines that are always there, and nothing the package failed to read.
+    Assert-That ($text.Contains('XInput controllers connected now:')) 'section 2 has the controller line'
+    Assert-That ($text.Contains('ViGEmBus driver:')) 'section 2 has the virtual gamepad driver line'
+    Assert-That ($text.Contains('process: SunshineHelper (PID')) 'section 5 lists the app in the tray among the processes'
+    Assert-That (-not ($text -match 'monitors could not be read|GPU could not be read|ViGEmBus driver could not be read|processes could not be read')) 'the system facts were all read'
+    Assert-That ($text.Contains('Application Error 1000')) 'the Windows event reaches the timeline'
+    Assert-That (-not ($text -match 'event log could not be read')) 'no Windows event log failed to be read'
+    Assert-That (-not ($text -match 'Playnite folder not found|playnite\.log is missing|extensions\.log is missing')) 'no Playnite source is reported missing'
+    foreach ($secret in 'someone@example.com', '192.168', $user, $machine) {
+        Assert-That (-not $text.Contains($secret)) "the package hides a secret of $($secret.Length) characters"
+    }
+    Assert-That ((Get-Item $printed).Length -lt 200KB) 'the package with Playnite and events is smaller than 200 KB'
+
+    # A frozen game: the record is there, so the package names it (and nothing is unfrozen by reading it).
+    $paused = @{ processId = 4242; name = 'Fake Game'; startedAt = (Get-Date).AddMinutes(-5).ToString('o'); pausedAt = (Get-Date).AddMinutes(-1).ToString('o'); elevated = $false } | ConvertTo-Json
+    Set-Content $pausedPath $paused -Encoding utf8
+    try {
+        $printed = (& $AppExe --diagnose | Out-String).Trim()
+        Assert-That ((Get-Content $printed -Raw).Contains('pause: Fake Game (PID 4242) frozen since')) 'with a frozen game, section 5 says its name and PID'
+    }
+    finally { Remove-Item $pausedPath -ErrorAction SilentlyContinue }
 }
 finally {
     if (-not $app.HasExited) { $app.Kill() }
