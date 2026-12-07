@@ -80,8 +80,9 @@ As referências "seção N" apontam para o documento da adaptação. Decisões: 
 | TA3b | Tarefa agendada no runner: instalar, disparar e remover (precisa do auxiliar publicado; junto com a TA4); fecha d2c, d | — | 0.1 | C2 | a fazer | TA3 | 0017 | — |
 | TA4 | Trigger NativeAOT e porteiro na CI (sai 0, dentro do orçamento, P3) + `--diagnose` com logs de exemplo | #318 | 0.1 | C2 | feito | TA1 | 0038 | — |
 | TA4b | Diagnóstico com Playnite e eventos do Windows de exemplo, e porteiro com Playnite de mentira (f7); fecha t9b, t9d, f7 | — | 0.1 | C2 | a fazer | TA4 | 0038 | — |
-| TA5 | Modo `--ui-test` com controle e jogo falsos: overlay de ponta a ponta na CI (parte do E37 antecipada) | — | 0.1 | C2 | a fazer | TA2 | — | — |
-| TA6 | Telas do app com FlaUI e IDs de automação (M18 antecipado) | — | 0.1 | C2 | a fazer | TA5 | — | — |
+| TA5a | Modo `--ui-test` com controle e jogo falsos: esqueleto e ciclo abrir, focar, congelar, fechar e retomar na CI (parte do E37 antecipada) | — | 0.1 | C2 | feito | TA2 | — | — |
+| TA5b | `--ui-test`: telas e ações do overlay (Perfis, Ajustes, Controle, Janelas, Salvar), linha q0, marcar problema, erro injetado (m25); fecha os roteiros do overlay | — | 0.1 | C2 | a fazer | TA5a | — | — |
+| TA6 | Telas do app com FlaUI e IDs de automação (M18 antecipado) | — | 0.1 | C2 | a fazer | TA5b | — | — |
 | TA7 | Cobertura vira portão da CI: não pode cair (catraca) | — | 0.1 | C2 | a fazer | TA6 | — | — |
 | S-ADB | Spike do tablet AP4 pelo cabo USB (E47 antecipado): abrir a transmissão no Moonlight, print, toque nos controles na tela, encerrar; **tela bloqueada**: o script desbloqueia com a senha guardada no Gerenciador de Credenciais do Windows (nunca no repositório, P11) e bloqueia de novo no fim; risco: opção extra de depuração da Xiaomi | — | 0.1 | C2 | a fazer | TA0 | — | — |
 
