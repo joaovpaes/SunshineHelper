@@ -137,3 +137,5 @@
 2026-12-07 | C1 | E48 | em andamento | #310 | 50% | cota registrada; janela 5% | 95 | 0 | nao
 2026-12-07 | C1 | TA0 | feito | #311 | - | 89 roteiros reclassificados: 74 a automatizar (TA1-TA6, S-ADB), 8 dia a dia (uso-do-dia-a-dia.md), 7 arquivados; nenhum fica na fila do Joao | 564 | 0 | nao
 2026-12-07 | C1 | TA0 | feito | #311 | 51% semana, 11% janela | cota depois do #311 | 571 | 0 | nao
+2026-12-07 | C1 | TA1 | em andamento | #312 | - | relatorio de cobertura de todos os projetos (so informa), codigo gerado fora da conta; Domain 99,5%; 2 testes da tarefa elevada pulam onde ela existe; aviso-nivel-log automatizado | 49 | 0 | nao
+2026-12-07 | C1 | TA1 | feito | #312 | - | mesclado; relatorio de cobertura de todos os projetos; Domain 99,7%; 2 testes da tarefa elevada pulam onde ela existe | 49 | 0 | nao
