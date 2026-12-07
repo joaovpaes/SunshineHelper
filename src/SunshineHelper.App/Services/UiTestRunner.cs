@@ -1,16 +1,22 @@
+using System.IO;
 using System.Diagnostics;
 using SunshineHelper.Application.Controller;
 using SunshineHelper.Application.Diagnostics;
+using SunshineHelper.Application.Overlay;
 using SunshineHelper.Application.Session;
 using SunshineHelper.Domain.Gamepad;
 using SunshineHelper.Domain.Session;
+using SunshineHelper.Domain.Features;
+using SunshineHelper.Infrastructure.Diagnostics;
 using SunshineHelper.Infrastructure.Overlay;
 
 namespace SunshineHelper.App.Services;
 
 /// <summary>
 /// The scenario of <c>--ui-test</c> (ROADMAP TA5a): a stream is on, a fake game is in front, and the
-/// real overlay opens, takes the focus, freezes the game, closes with B and lets the game run again.
+/// real overlay opens, takes the focus, freezes the game, closes with B and lets the game run again
+/// (TA5a). Then it opens again and walks every screen with the controller, makes a package and marks
+/// a problem (TA5b).
 /// Runs on the UI thread (the overlay's timer lives there) and only ever waits with <c>Task.Delay</c>.
 /// </summary>
 internal static class UiTestRunner
@@ -27,7 +33,11 @@ internal static class UiTestRunner
             // Pausing is off by default; the scenario turns it on in memory only (nothing is saved to
             // settings.json, which on a developer's PC is the user's own).
             var current = host.Settings.Current;
-            host.Settings.Publish(current with { Controller = current.Controller with { Overlay = current.Controller.Overlay with { PauseGame = true } } });
+            host.Settings.Publish(current with
+            {
+                Controller = current.Controller with { Overlay = current.Controller.Overlay with { PauseGame = true } },
+                Features = current.Features.With(FeatureCatalog.MarkProblemKey, true),
+            });
 
             // A stream is on, and started before the game: the pause only touches games opened after it.
             var snapshot = SessionSnapshot.Create("ui-test", BootIdentity.Unknown, DateTimeOffset.Now.AddMinutes(-5), [], "ui-test", "UI test")
@@ -69,6 +79,8 @@ internal static class UiTestRunner
             report.Add("overlay-closed", await WaitAsync(() => !overlay.IsOpen), "");
             report.Add("game-running", await WaitAsync(() => !host.Pause.IsPaused && !AnyThreadSuspended(game)), "paused: " + host.Pause.IsPaused);
             report.Add("game-focus-back", await WaitAsync(() => WindowsForegroundFocus.GetForegroundProcessId() == game.Id), "");
+
+            await WalkScreensAsync(overlay, pad, game, report);
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {
@@ -81,6 +93,93 @@ internal static class UiTestRunner
         }
 
         return report;
+    }
+
+    /// <summary>The second part (TA5b): opens the overlay again, goes into each screen with the D-pad and A,
+    /// comes back with B, then runs the two actions that work from the menu without a question.</summary>
+    private static async Task WalkScreensAsync(OverlayHost overlay, ScriptedGamepadReader pad, Process game, UiTestReport report)
+    {
+        overlay.Open();
+        bool open = await WaitAsync(() => overlay.IsOpen && overlay.Probe.Screen == OverlayScreen.Home);
+        report.Add("overlay-reopen", open, "");
+        if (!open)
+        {
+            return;
+        }
+
+        (OverlayItem Item, OverlayScreen Screen)[] screens =
+        [
+            (OverlayItem.Profiles, OverlayScreen.Profiles),
+            (OverlayItem.Adjust, OverlayScreen.Adjust),
+            (OverlayItem.Windows, OverlayScreen.Windows),
+            (OverlayItem.Shortcuts, OverlayScreen.Shortcuts),
+            (OverlayItem.Control, OverlayScreen.Control),
+        ];
+        foreach (var (item, screen) in screens)
+        {
+            string name = "screen-" + item.ToString().ToLowerInvariant();
+            if (!await SelectAsync(overlay, pad, item))
+            {
+                report.Add(name, false, "row not reachable, on " + overlay.Probe.Selected);
+                continue;
+            }
+
+            await TapAsync(pad, GamepadButtons.A);
+            bool entered = await WaitAsync(() => overlay.Probe.Screen == screen);
+            await TapAsync(pad, GamepadButtons.B);
+            bool back = await WaitAsync(() => overlay.Probe.Screen == OverlayScreen.Home);
+            report.Add(name, entered && back, entered ? "entered and back" : "stayed on " + overlay.Probe.Screen);
+        }
+
+        // The actions run in the background; the note under the list says how they ended.
+        await RunActionAsync(overlay, pad, report, OverlayItem.Package, "action-package", TimeSpan.FromSeconds(60));
+        string problems = FileProblemStore.DefaultFolder;
+        int before = Directory.Exists(problems) ? Directory.GetDirectories(problems).Length : 0;
+        await RunActionAsync(overlay, pad, report, OverlayItem.MarkProblem, "action-mark-problem", _step);
+        int after = Directory.Exists(problems) ? Directory.GetDirectories(problems).Length : 0;
+        report.Add("mark-problem-folder", after > before || after == FileProblemStore.MaxFolders, $"folders {before} -> {after}");
+
+        await TapAsync(pad, GamepadButtons.B);
+        report.Add("overlay-closed-2", await WaitAsync(() => !overlay.IsOpen), "");
+        report.Add("game-running-2", await WaitAsync(() => !AnyThreadSuspended(game)), "");
+    }
+
+    private static async Task RunActionAsync(OverlayHost overlay, ScriptedGamepadReader pad, UiTestReport report, OverlayItem item, string name, TimeSpan limit)
+    {
+        if (!await SelectAsync(overlay, pad, item))
+        {
+            report.Add(name, false, "row not reachable, on " + overlay.Probe.Selected);
+            return;
+        }
+
+        string? previous = overlay.Probe.Note;
+        await TapAsync(pad, GamepadButtons.A);
+        bool done = await WaitAsync(
+            () => overlay.Probe is { NoteKind: OverlayNoteKind.Ok or OverlayNoteKind.Warn } p && p.Note != previous,
+            limit);
+        var result = overlay.Probe;
+        report.Add(name, done && result.NoteKind == OverlayNoteKind.Ok, done ? result.NoteKind + ": " + result.Note : "no result in " + (int)limit.TotalSeconds + " s");
+    }
+
+    /// <summary>Moves down the home list until <paramref name="item"/> is the selected row (the list runs in
+    /// a fixed order and the walk only goes forward). False when it never gets there.</summary>
+    private static async Task<bool> SelectAsync(OverlayHost overlay, ScriptedGamepadReader pad, OverlayItem item)
+    {
+        for (int i = 0; i < OverlayModel.Items.Count + 1 && overlay.Probe.Selected != item; i++)
+        {
+            await TapAsync(pad, GamepadButtons.DPadDown);
+        }
+
+        return overlay.Probe.Selected == item;
+    }
+
+    /// <summary>One press like a thumb would: down for a moment, up, and a moment for the overlay's timer to see both.</summary>
+    private static async Task TapAsync(ScriptedGamepadReader pad, GamepadButtons button)
+    {
+        pad.Hold(button);
+        await Task.Delay(TimeSpan.FromMilliseconds(120));
+        pad.Release();
+        await Task.Delay(TimeSpan.FromMilliseconds(120));
     }
 
     private static async Task CleanUpAsync(AppHost host, OverlayHost overlay, Process? game)
@@ -96,9 +195,11 @@ internal static class UiTestRunner
         await host.SnapshotStore.DeleteAsync(CancellationToken.None);
     }
 
-    private static async Task<bool> WaitAsync(Func<bool> condition)
+    private static Task<bool> WaitAsync(Func<bool> condition) => WaitAsync(condition, _step);
+
+    private static async Task<bool> WaitAsync(Func<bool> condition, TimeSpan limit)
     {
-        var until = Stopwatch.GetTimestamp() + (long)(_step.TotalSeconds * Stopwatch.Frequency);
+        var until = Stopwatch.GetTimestamp() + (long)(limit.TotalSeconds * Stopwatch.Frequency);
         while (Stopwatch.GetTimestamp() < until)
         {
             if (condition())

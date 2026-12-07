@@ -21,6 +21,9 @@ internal sealed class OverlayHost
     /// <summary>True while the overlay window is on screen, or while it is closing.</summary>
     public bool IsOpen => _session.IsOpen;
 
+    /// <summary>What the overlay shows now (the <c>--ui-test</c> mode reads it).</summary>
+    public OverlayProbe Probe => _session.Probe;
+
     /// <summary>A diagnostic package was made from here; the app window shows what was hidden.</summary>
     public event Action<CreatedPackage>? PackageCreated
     {
