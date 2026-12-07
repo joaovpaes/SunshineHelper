@@ -172,6 +172,35 @@ public class ControllerWatcherProfileTests
     }
 
     [Fact]
+    public void Leitura_do_perfil_lenta_nao_trava_o_laco_e_vale_quando_termina()
+    {
+        var slow = new TaskCompletionSource<string?>();
+        _profiles.Pending = slow.Task;
+        _reader.Connect(0, ShouldersY);
+
+        Run(3000);
+        _events.ShouldBeEmpty();
+        _profiles.Reads.ShouldBe(1);
+
+        slow.SetResult("celular");
+        Run(5500);
+
+        Events().ShouldBe("fired:closeGame");
+    }
+
+    [Fact]
+    public void Leitura_do_perfil_com_erro_usa_o_combo_global_e_registra()
+    {
+        _profiles.Pending = Task.FromException<string?>(new InvalidOperationException("quebrou"));
+        _reader.Connect(0, SelectY);
+
+        Run(5500);
+
+        Events().ShouldBe("fired:closeGame");
+        _log.Contains(DiagnosticLevel.Error, "profile read failed: quebrou").ShouldBeTrue();
+    }
+
+    [Fact]
     public void O_log_diz_de_onde_vem_cada_combo()
     {
         _settings.Current = Settings(overlay: true);
@@ -257,9 +286,11 @@ internal sealed class FakeActiveProfileSource : IActiveProfileSource
 
     public int Reads { get; private set; }
 
-    public string? ReadActiveProfileId()
+    public Task<string?>? Pending { get; set; }
+
+    public ValueTask<string?> ReadActiveProfileIdAsync(CancellationToken cancellationToken)
     {
         Reads++;
-        return ProfileId;
+        return Pending is { } pending ? new ValueTask<string?>(pending) : new ValueTask<string?>(ProfileId);
     }
 }

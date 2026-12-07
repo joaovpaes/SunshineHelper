@@ -65,6 +65,7 @@ public sealed class ControllerWatcher
     private TimeSpan _nextSessionCheck;
     private bool _sessionActive;
     private string? _profileId;
+    private Task<string?>? _profileRead;
     private int _suspensions;
     private bool _suspended;
 
@@ -145,6 +146,35 @@ public sealed class ControllerWatcher
         }
     }
 
+    private static Task<string?> StartProfileRead(IActiveProfileSource source)
+    {
+        try
+        {
+            return source.ReadActiveProfileIdAsync(CancellationToken.None).AsTask();
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            return Task.FromException<string?>(ex);
+        }
+    }
+
+    /// <summary>Takes the result of the profile read once it has finished; a failed read means
+    /// "no profile" (the global combos), as when the snapshot cannot be read.</summary>
+    private void CollectProfileRead()
+    {
+        if (_profileRead is not { IsCompleted: true } read)
+        {
+            return;
+        }
+
+        _profileRead = null;
+        _profileId = _sessionActive && read.IsCompletedSuccessfully ? read.Result : null;
+        if (read.IsFaulted)
+        {
+            _log.Write(DiagnosticLevel.Error, "controller", "profile read failed: " + read.Exception?.GetBaseException().Message);
+        }
+    }
+
     /// <summary>One pass of the loop. Returns how long to wait before the next one.</summary>
     public TimeSpan Step()
     {
@@ -171,8 +201,19 @@ public sealed class ControllerWatcher
                 }
             }
 
-            _profileId = active ? _profiles?.ReadActiveProfileId() : null;
+            if (!active)
+            {
+                _profileId = null;
+                _profileRead = null;
+            }
+            else if (_profiles is not null && _profileRead is null)
+            {
+                // Never waits: a read that is still running is picked up on a later pass.
+                _profileRead = StartProfileRead(_profiles);
+            }
         }
+
+        CollectProfileRead();
 
         if (!_sessionActive)
         {
