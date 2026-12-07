@@ -88,12 +88,6 @@ public class ScreenTests(AppFixture app)
         RequireDesktop();
         app.Open("NavGeneral");
 
-        // Language: choosing English is saved, and the screen text follows without a restart.
-        app.Find("LanguageBox").AsComboBox().Select("English");
-        AppFixture.WaitForSettings(t => t.Contains("\"language\": \"en\"", StringComparison.Ordinal))
-            .ShouldContain("\"language\": \"en\"");
-        app.TextOf("PageTitle").ShouldBe("General");
-
         // A path that is not whole is refused, and nothing is written.
         app.Find("LogPathBox").AsTextBox().Text = "not a log path";
         app.Find("SaveLogPathButton").AsButton().Invoke();
@@ -101,9 +95,16 @@ public class ScreenTests(AppFixture app)
         refused.ShouldNotBeNullOrWhiteSpace();
 
         // A whole path is saved (JSON doubles the backslashes).
-        app.Find("LogPathBox").AsTextBox().Text = @"C:	a6\sunshine.log";
+        app.Find("LogPathBox").AsTextBox().Text = @"C:\ta6\sunshine.log";
         app.Find("SaveLogPathButton").AsButton().Invoke();
         AppFixture.WaitForSettings(t => t.Contains("ta6", StringComparison.Ordinal)).ShouldContain("sunshine.log");
         app.TextOf("GeneralMessage").ShouldNotBe(refused);
+
+        // Language last: switching it reloads the screen, which would overwrite a path typed meanwhile.
+        // Choosing English is saved, and the screen text follows without a restart.
+        app.Find("LanguageBox").AsComboBox().Select("English");
+        AppFixture.WaitForSettings(t => t.Contains("\"language\": \"en\"", StringComparison.Ordinal))
+            .ShouldContain("\"language\": \"en\"");
+        app.TextOf("PageTitle").ShouldBe("General");
     }
 }
