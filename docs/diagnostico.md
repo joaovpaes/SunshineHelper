@@ -67,7 +67,10 @@ as últimas 2 horas.
 Os títulos do arquivo são em inglês. Ele não passa de 200 KB. Uma fonte ausente não impede a geração: aparece na seção 6.
 
 **Ainda não entra:** aparelho, perfil e duração no resumo; itens do painel de saúde; configurações do app
-(`settings.json`); trechos da Steam e de monitor virtual; um `.zip` com os logs inteiros.
+trechos da Steam e de monitor virtual; um `.zip` com os logs inteiros.
+
+**Configurações do app (E44):** a seção 5 (Estado) traz o `settings.json`, uma linha por chave, com o valor de
+qualquer chave de aparência secreta (token, senha, rikey…) já trocado por `<redacted>`.
 
 ## Privacidade
 
