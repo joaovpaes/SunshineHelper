@@ -62,4 +62,5 @@ As ações `github/codeql-action/*` andam juntas num grupo: `init`, `autobuild` 
 ## Analisadores VS Threading (M13c)
 - `Microsoft.VisualStudio.Threading.Analyzers` entra por `GlobalPackageReference` (só compilação). As regras `VSTHRD*` estão em `WarningsNotAsErrors` do `Directory.Build.props` **com a lista de IDs**: o prefixo `VSTHRD` sozinho não vale. Regra nova que quebrar a compilação: acrescentar o ID ali.
 - Linha de base (2026-12-07, sem `async void` de tela): VSTHRD001 5, 002 3, 003 15, 100 1 (`OnStartup`, exigido pela assinatura), 101 7 (lambdas dos timers), 103 4, 110 5, 200 3. Código novo não aumenta a conta.
+- O CI passa `--exclude-diagnostics VSTHRD...` ao `dotnet format` (sem isso ele reprova os avisos da linha de base); ao limpar uma regra, tire o ID dali também.
 - Handler de tela: `private void OnX(...) => _host.Fire(OnXAsync(...), "ui", "OnX");` e a lógica em `OnXAsync`.
