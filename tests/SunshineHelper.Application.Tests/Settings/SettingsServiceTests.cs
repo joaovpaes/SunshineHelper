@@ -158,3 +158,90 @@ public class SettingsServiceTests
         result.Settings.Profiles[0].Display.Resolution.FixedValue.ShouldBe(new Resolution(3840, 2160));
     }
 }
+
+public class SettingsServiceQ6Tests
+{
+    private static readonly string _settingsPath = Path.Combine("cfg", "settings.json");
+    private static readonly string _oldCopyPath = Path.Combine("cfg", "backups", "settings-v1-antes-da-migracao.json");
+
+    [Fact]
+    public async Task Migrar_guarda_copia_do_arquivo_antigo_antes_de_salvar()
+    {
+        var store = new FakeSettingsFileStore();
+        const string old = """{ "schemaVersion": 1, "language": "en" }""";
+        store.Seed(_settingsPath, old);
+        var service = new SettingsService(store);
+
+        var result = await service.LoadAsync(_settingsPath, TestContext.Current.CancellationToken);
+
+        result.Migrated.ShouldBeTrue();
+        store.Get(_oldCopyPath).ShouldBe(old);
+        store.Get(_settingsPath)!.ShouldContain("\"schemaVersion\": 2");
+    }
+
+    [Fact]
+    public async Task Copia_antes_da_migracao_nunca_e_sobrescrita()
+    {
+        var store = new FakeSettingsFileStore();
+        store.Seed(_oldCopyPath, "ORIGINAL");
+        store.Seed(_settingsPath, """{ "schemaVersion": 1 }""");
+        var service = new SettingsService(store);
+
+        await service.LoadAsync(_settingsPath, TestContext.Current.CancellationToken);
+
+        store.Get(_oldCopyPath).ShouldBe("ORIGINAL");
+    }
+
+    [Fact]
+    public async Task ReadAsync_nao_cria_copia()
+    {
+        var store = new FakeSettingsFileStore();
+        store.Seed(_settingsPath, "{}");
+        var service = new SettingsService(store);
+
+        await service.ReadAsync(_settingsPath, TestContext.Current.CancellationToken);
+
+        store.CopyCount.ShouldBe(0);
+    }
+
+    [Fact]
+    public async Task Migrar_preserva_campos_desconhecidos()
+    {
+        var store = new FakeSettingsFileStore();
+        store.Seed(_settingsPath, """{ "schemaVersion": 1, "camposDaVersaoNova": { "n": 7 } }""");
+        var service = new SettingsService(store);
+
+        await service.LoadAsync(_settingsPath, TestContext.Current.CancellationToken);
+
+        store.Get(_settingsPath)!.ShouldContain("camposDaVersaoNova");
+    }
+
+    [Fact]
+    public async Task Salvar_preserva_campos_desconhecidos_do_arquivo()
+    {
+        var store = new FakeSettingsFileStore();
+        store.Seed(_settingsPath, """{ "schemaVersion": 2, "outroApp": { "x": 1 } }""");
+        var service = new SettingsService(store);
+        var loaded = await service.LoadAsync(_settingsPath, TestContext.Current.CancellationToken);
+
+        await service.SaveAsync(_settingsPath, loaded.Settings with { Language = "en" }, TestContext.Current.CancellationToken);
+
+        var text = store.Get(_settingsPath)!;
+        text.ShouldContain("outroApp");
+        text.ShouldContain("\"language\": \"en\"");
+    }
+
+    [Fact]
+    public async Task Ida_e_volta_salvar_e_carregar_da_o_mesmo_arquivo()
+    {
+        var store = new FakeSettingsFileStore();
+        var service = new SettingsService(store);
+        await service.SaveAsync(_settingsPath, AppSettings.CreateDefault(), TestContext.Current.CancellationToken);
+        var first = store.Get(_settingsPath);
+
+        var loaded = await service.LoadAsync(_settingsPath, TestContext.Current.CancellationToken);
+        await service.SaveAsync(_settingsPath, loaded.Settings, TestContext.Current.CancellationToken);
+
+        store.Get(_settingsPath).ShouldBe(first);
+    }
+}

@@ -1,3 +1,4 @@
+using System.Text.Json.Nodes;
 using System.Threading;
 using SunshineHelper.Domain.Settings;
 
@@ -56,7 +57,8 @@ public sealed class SettingsService
 
             if (saveMigration && migration.Migrated && validation.IsValid)
             {
-                await SaveAsync(path, settings, cancellationToken).ConfigureAwait(false);
+                await BackupBeforeMigrationAsync(path, ReadVersion(raw), cancellationToken).ConfigureAwait(false);
+                await WriteAsync(path, settings, migration.Document, cancellationToken).ConfigureAwait(false);
             }
 
             return new SettingsLoadResult(settings, validation, migration.Migrated, Created: false);
@@ -75,11 +77,57 @@ public sealed class SettingsService
     /// earlier backup from the same day) and then writes the new content atomically.</summary>
     public async Task SaveAsync(string path, AppSettings settings, CancellationToken cancellationToken = default)
     {
+        JsonObject? existing = null;
+        var currentText = await _fileStore.ReadAllTextAsync(path, cancellationToken).ConfigureAwait(false);
+        if (currentText is not null)
+        {
+            try
+            {
+                existing = SettingsSerializer.ParseRaw(currentText);
+            }
+            catch (SettingsFormatException)
+            {
+                // Unreadable file: nothing to preserve; the daily backup below keeps the original.
+            }
+        }
+
+        await WriteAsync(path, settings, existing, cancellationToken).ConfigureAwait(false);
+    }
+
+    private async Task WriteAsync(string path, AppSettings settings, JsonObject? baseDocument, CancellationToken cancellationToken)
+    {
         await BackupIfNeededAsync(path, cancellationToken).ConfigureAwait(false);
 
         var json = SettingsSerializer.Serialize(settings);
+        if (baseDocument is not null)
+        {
+            var merged = SettingsJsonMerge.PreserveUnknown(baseDocument, SettingsSerializer.ParseRaw(json));
+            json = merged.ToJsonString(SettingsJsonOptions.Create());
+        }
+
         await _fileStore.WriteAllTextAtomicAsync(path, json, cancellationToken).ConfigureAwait(false);
     }
+
+    /// <summary>Copies the file as it was before a migration, once per source version, never overwriting.</summary>
+    private async Task BackupBeforeMigrationAsync(string path, int fromVersion, CancellationToken cancellationToken)
+    {
+        if (!_fileStore.Exists(path))
+        {
+            return;
+        }
+
+        var directory = Path.GetDirectoryName(path) ?? string.Empty;
+        var name = $"{Path.GetFileNameWithoutExtension(path)}-v{fromVersion}-antes-da-migracao{Path.GetExtension(path)}";
+        var backupPath = Path.Combine(directory, "backups", name);
+
+        if (!_fileStore.Exists(backupPath))
+        {
+            await _fileStore.CopyAsync(path, backupPath, cancellationToken).ConfigureAwait(false);
+        }
+    }
+
+    private static int ReadVersion(JsonObject document) =>
+        document.TryGetPropertyValue("schemaVersion", out var node) && node is not null ? node.GetValue<int>() : 0;
 
     private async Task BackupIfNeededAsync(string path, CancellationToken cancellationToken)
     {
