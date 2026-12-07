@@ -230,6 +230,25 @@ jobs:
       - name: Check coverage (Phase 1 gate, item 5)
         run: pwsh -NoProfile -File ./scripts/check-coverage.ps1 -ResultsDirectory TestResults -Minimum 80 2>&1 | tee -a ci.log
 
+      # PF3 (ADR 0043): the app runs idle for 60 s and measures itself; it fails above the idle budget
+      # (CPU < 0.2%, memory < 120 MB). The first 15 s (start-up) are not counted.
+      - name: Performance smoke test (idle budget)
+        shell: pwsh
+        run: |
+          $exe = Get-ChildItem -Path src/SunshineHelper.App/bin/Release -Recurse -Filter SunshineHelper.exe |
+            Select-Object -First 1
+          if (-not $exe) { throw 'SunshineHelper.exe (Release) not found.' }
+          $result = Join-Path $env:LOCALAPPDATA 'SunshineHelper\diagnosticos\perf-smoke.json'
+          Remove-Item $result -ErrorAction SilentlyContinue
+          $run = Start-Process $exe.FullName -ArgumentList '--minimized', '--perf-smoke', '60' -PassThru
+          $null = $run.Handle
+          if (-not $run.WaitForExit(150000)) { $run.Kill(); throw 'The app did not finish the smoke test in 150 s.' }
+          if (-not (Test-Path $result)) { throw "The app wrote no result (exit code $($run.ExitCode))." }
+          $json = Get-Content $result -Raw
+          Write-Host $json
+          "## Performance smoke test`n`n``````json`n$json`n``````" | Out-File $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+          if ($run.ExitCode -ne 0) { throw "Idle budget passed (exit code $($run.ExitCode)). See the result above." }
+
       - name: Publish SunshineHelper.Trigger with NativeAOT
         # SunshineHelper.Trigger is meant to publish as a native binary
         # (docs/adr/0002-arquitetura-do-nucleo.md). The trimmer/AOT analyzer only runs
