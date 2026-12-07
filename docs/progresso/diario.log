@@ -127,3 +127,4 @@
 2026-12-07 | C1 | R3 | feito | - | - | ja coberto: RestoreAsync no AppHost apos o login; testes SessionOrchestratorRestoreTests e RecoveryDeciderTests | - | - | -
 2026-12-07 | C1 | N | feito | - | - | 7 supressoes conferidas e registradas na skill sh-armadilhas-compilador | - | - | -
 2026-12-07 | C1 | N | feito | #297 | 47% semana, 17% janela | cota informada apos o merge | 20 | 0 | nao
+2026-12-07 | C1 | M13 | em andamento | #299 | 48% semana, 19% janela | M13a: SafeFire (A/Diagnostics) mesclado; faltam M13b (converter _ = em Application/Infrastructure) e M13c (async void das telas e analisadores) | 59 | 0 | nao
