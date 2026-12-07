@@ -63,4 +63,14 @@ public sealed class SunshineLogLevelCheckTests
 
         SunshineLogLevelCheck.Evaluate(lines).ShouldBe(LogLevelVerdict.Sufficient);
     }
+
+    [Theory]
+    [InlineData("[t]: Debug: uuid -- x", LogLevelVerdict.Sufficient)]
+    [InlineData("[t]: Info: CLIENT CONNECTED", LogLevelVerdict.Insufficient)]
+    public void Nome_de_nivel_desconhecido_nao_decide_e_as_linhas_decidem(string other, LogLevelVerdict expected)
+    {
+        var lines = new List<string> { "min_log_level = banana", other };
+
+        SunshineLogLevelCheck.Evaluate(lines).ShouldBe(expected);
+    }
 }

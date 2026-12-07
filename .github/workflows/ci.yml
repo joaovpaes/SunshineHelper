@@ -227,8 +227,13 @@ jobs:
           -- DataCollectionRunSettings.DataCollectors.DataCollector.Configuration.Format=cobertura
           2>&1 | tee -a ci.log
 
-      - name: Check coverage (Phase 1 gate, item 5)
-        run: pwsh -NoProfile -File ./scripts/check-coverage.ps1 -ResultsDirectory TestResults -Minimum 80 2>&1 | tee -a ci.log
+      # Domain and Application must stay at 80% (Phase 1 gate, item 5); the rest is only reported
+      # in the job summary (E48, TA1) until the ratchet (TA7). "sem medição" = no test reaches it yet.
+      - name: Check coverage (Phase 1 gate, item 5; report for the rest)
+        run: >
+          pwsh -NoProfile -Command "./scripts/check-coverage.ps1 -ResultsDirectory TestResults -Minimum 80
+          -ReportOnly SunshineHelper.Infrastructure, SunshineHelper.Protocol, SunshineHelper, SunshineHelper.Elevated, SunshineHelper.Trigger, SunshineHelper.LaunchWait;
+          exit \$LASTEXITCODE" 2>&1 | tee -a ci.log
 
       # PF3 (ADR 0043): the app runs idle for 60 s and measures itself; it fails above the idle budget
       # (CPU < 0.2%, memory < 120 MB). The first 15 s (start-up) are not counted.

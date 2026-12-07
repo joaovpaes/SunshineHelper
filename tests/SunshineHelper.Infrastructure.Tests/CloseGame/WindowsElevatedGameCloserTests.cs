@@ -54,6 +54,9 @@ public sealed class WindowsElevatedGameCloserTests
     [Fact]
     public async Task Sem_a_tarefa_registrada_a_permissao_nao_existe()
     {
+        // With the task registered (a PC where the user allowed it) this would really start the
+        // elevated helper against the test process, so it only runs where the task is absent.
+        Assert.SkipWhen(ElevatedCloseTaskReader.Read().Registered, "The elevated task is registered on this PC; the CI runner never has it.");
         ProcessIdentity self = Self();
 
         ElevatedCloseAttempt attempt = await _closer.RunAsync(ElevatedCloseOperation.Close, self, TestContext.Current.CancellationToken);

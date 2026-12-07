@@ -8,11 +8,16 @@
     assemblies it touched, so the same line can appear in several files: a line counts as
     covered if any test project hit it. Writes a table to the job summary and fails when an
     assembly is below the minimum.
+
+    The assemblies in -ReportOnly are measured and shown the same way but never fail the run
+    (E48, TA1: the report comes first; the ratchet is TA7). Code the compiler generates (files
+    under obj\, *.g.cs) is left out: it is not ours to test and it hid real gaps.
 #>
 param(
     [string] $ResultsDirectory = 'TestResults',
     [double] $Minimum = 80,
-    [string[]] $Assemblies = @('SunshineHelper.Domain', 'SunshineHelper.Application')
+    [string[]] $Assemblies = @('SunshineHelper.Domain', 'SunshineHelper.Application'),
+    [string[]] $ReportOnly = @()
 )
 
 $ErrorActionPreference = 'Stop'
@@ -24,7 +29,7 @@ if ($files.Count -eq 0) {
 
 # assembly -> (file:line -> covered)
 $lines = @{}
-foreach ($assembly in $Assemblies) { $lines[$assembly] = @{} }
+foreach ($assembly in @($Assemblies) + @($ReportOnly)) { $lines[$assembly] = @{} }
 
 foreach ($file in $files) {
     [xml] $xml = Get-Content -Raw -Path $file.FullName
@@ -43,6 +48,7 @@ foreach ($file in $files) {
                 }
             }
             $path = [System.IO.Path]::GetFullPath($path).ToLowerInvariant()
+            if ($path -match '[\\/]obj[\\/]' -or $path.EndsWith('.g.cs')) { continue }
             foreach ($line in $class.lines.line) {
                 $key = "$($path):$($line.number)"
                 $hit = [int] $line.hits -gt 0
@@ -54,14 +60,17 @@ foreach ($file in $files) {
 }
 
 $failed = $false
-$summary = @('| Assembly | Linhas cobertas | Total | Cobertura |', '| --- | ---: | ---: | ---: |')
-foreach ($assembly in $Assemblies) {
+$summary = @('| Assembly | Linhas cobertas | Total | Cobertura | Barra? |', '| --- | ---: | ---: | ---: | --- |')
+foreach ($assembly in @($Assemblies) + @($ReportOnly)) {
+    $gated = $Assemblies -contains $assembly
     $seen = $lines[$assembly]
     $total = $seen.Count
     $covered = @($seen.Values | Where-Object { $_ }).Count
     $percent = if ($total -eq 0) { 0 } else { [math]::Round(100 * $covered / $total, 1) }
-    $summary += "| $assembly | $covered | $total | $percent% |"
-    Write-Host "$assembly`: $covered/$total linhas ($percent%)"
+    $shown = if ($total -eq 0) { 'sem medição' } else { "$percent%" }
+    $summary += "| $assembly | $covered | $total | $shown | $(if ($gated) { "sim, $Minimum%" } else { 'não (só relatório)' }) |"
+    $console = if ($total -eq 0) { 'sem medicao' } else { "$percent%" }
+    Write-Host "$assembly`: $covered/$total linhas ($console)$(if (-not $gated) { ' [so relatorio]' })"
     # Where the missing lines are, so the next tests can go straight there.
     $seen.GetEnumerator() |
         Where-Object { -not $_.Value } |
@@ -70,14 +79,14 @@ foreach ($assembly in $Assemblies) {
         Select-Object -First 15 |
         ForEach-Object { Write-Host ("    {0,4} sem teste  {1}" -f $_.Count, $_.Name) }
 
-    if ($total -eq 0 -or $percent -lt $Minimum) {
+    if ($gated -and ($total -eq 0 -or $percent -lt $Minimum)) {
         Write-Host "::error::$assembly com $percent% de cobertura, abaixo do minimo de $Minimum%."
         $failed = $true
     }
 }
 
 if ($env:GITHUB_STEP_SUMMARY) {
-    ("## Cobertura (mínimo $Minimum%)", '') + $summary | Add-Content -Path $env:GITHUB_STEP_SUMMARY -Encoding utf8
+    ("## Cobertura (mínimo $Minimum% nos que barram; código gerado fora)", '') + $summary | Add-Content -Path $env:GITHUB_STEP_SUMMARY -Encoding utf8
 }
 
 if ($failed) { exit 1 }

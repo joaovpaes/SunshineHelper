@@ -16,6 +16,10 @@ Regra base: `docs/regras/testes-automatizados.md`.
 
 \* testes de arquitetura e recursos; não executam o código do App.
 
+**Correção (TA1, mesmo dia):** somando todas as suítes e tirando o código gerado (Regex e CsWin32 em `obj\`), o
+Domain já estava em 99% (`ProfileForm` 100%; faltavam 6 linhas do `SettingsValidator` e 1 do `SunshineLogLevelCheck`),
+o Application em 93% e o Infrastructure em 52%. O relatório da CI passou a medir assim (`scripts/check-coverage.ps1`).
+
 A CI já roda tudo num Windows de verdade (`windows-2025`, como administrador) e já mede a performance (`--perf-smoke`,
 PF3). **Isso é o que mais destrava:** quase tudo que hoje é roteiro manual de "abrir, clicar, conferir arquivo,
 congelar processo, tarefa de administrador" pode rodar lá.

@@ -30,6 +30,8 @@ public sealed class WindowsElevatedCloseSetupTests
     [Fact]
     public async Task Sem_o_auxiliar_ao_lado_do_app_nao_ha_o_que_instalar()
     {
+        // A PC where the user allowed it already has the task, and the state then says Allowed.
+        Assert.SkipWhen(ElevatedCloseTaskReader.Read().Registered, "The elevated task is registered on this PC; the CI runner never has it.");
         var setup = new WindowsElevatedCloseSetup(_missing);
 
         ElevatedCloseSetupState state = await setup.GetStateAsync(TestContext.Current.CancellationToken);

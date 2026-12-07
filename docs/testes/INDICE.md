@@ -57,7 +57,7 @@ Situação: **pendente** e **a confirmar** são do João; **a automatizar** vira
 | [Salvar no perfil pelo overlay](adr0023-pr-m1-salvar-1.md) | PR M1 do ADR 0023 | — | a automatizar | TA5 |
 | [Salvar no perfil: Original, Sem limite e tela aberta](adr0023-pr-m1-salvar-2.md) | PR M1 do ADR 0023 | — | a automatizar | TA5 |
 | [Salvar no perfil: sem perfil e inglês](adr0023-pr-m1-salvar-3.md) | PR M1 do ADR 0023 | — | a automatizar | TA5 |
-| [Aviso de nível de log](aviso-nivel-log.md) | aviso de nível de log | — | a automatizar | TA1 |
+| [Aviso de nível de log](aviso-nivel-log.md) | aviso de nível de log | — | automatizado | TA1: `SunshineLogSamplerTests` (lê o log) e `SunshineLogLevelCheckTests` (decide o nível); a frase no Painel entra nos testes de tela da TA6 |
 | [BT-A · Sessão (cerca de 15 min por aparelho)](bt-a-sessao.md) | BT-A (ADR 0053) | — | dia a dia | latência e fluidez (uso-do-dia-a-dia.md) |
 | [BT-B · Medidas e comparação (cerca de 10 min por aparelho)](bt-b-medidas.md) | BT-B (ADR 0053) | — | dia a dia | latência e fluidez (uso-do-dia-a-dia.md) |
 | [Música do Playnite não volta na troca de tela (contorno e extensão 0.3.0)](d-musica-tela.md) | D-MUSICA-TELA (adendo 6 do ADR 0022) | extensão 0.3.0 | testado no PC | — |
