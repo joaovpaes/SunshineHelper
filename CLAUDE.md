@@ -131,7 +131,7 @@ depois disso).
   `git push`/`gh pr create` e bloqueia com os erros resumidos. Em sessão na nuvem (sem compilar), reler o código contra
   a skill `sh-armadilhas-compilador` antes do push e deixar o CI compilar.
 - CI com erro: ler só o resumo do job (até 20 linhas), nunca o log inteiro. Saídas sempre curtas (`-v q`, erros apenas).
-- Depois do "pode mesclar": `gh pr merge --auto --squash` e encerrar; o GitHub mescla quando os checks passarem.
+- Depois do "pode mesclar": `gh pr merge --auto --squash` e **continuar acompanhando** (Monitor em `gh pr view`/`gh pr checks`) até o estado ser MERGED; conflito ou check vermelho: resolver e acompanhar de novo. Só então dizer "mesclado".
 - Dependências são do Dependabot (patch e minor mesclam sozinhos); só tratar major quando o usuário pedir.
 - Versões (ADR 0040, skill `sh-notas-release`): testar antes de promover. Preview no **fechamento do ciclo**, só depois de
   `python tools/checar_publicacao.py <etiqueta>` e do "pode publicar"; candidata (rc) no fim do marco e estável do mesmo
