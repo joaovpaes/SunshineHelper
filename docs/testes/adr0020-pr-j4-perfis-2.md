@@ -2,7 +2,8 @@
 
 - ID ou PR: PR J4 do ADR 0020
 - Versão: —
-- Situação: pendente
+- Situação: a automatizar
+- Destino: TA6
 
 **Antes:** o mesmo de [adr0020-pr-j4-perfis-1](adr0020-pr-j4-perfis-1.md).
 

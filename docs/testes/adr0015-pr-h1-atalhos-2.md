@@ -2,7 +2,8 @@
 
 - ID ou PR: PR H1 do ADR 0015
 - Versão: —
-- Situação: pendente
+- Situação: a automatizar
+- Destino: TA5
 
 **Antes:** o mesmo de [adr0015-pr-h1-atalhos-1](adr0015-pr-h1-atalhos-1.md). A tela do app para os atalhos vem no H2; aqui só pelo `settings.json` (seção `shortcuts`).
 

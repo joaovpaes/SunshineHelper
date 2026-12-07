@@ -2,7 +2,8 @@
 
 - ID ou PR: diagnóstico de 2026-11-30
 - Versão: —
-- Situação: pendente
+- Situação: arquivado
+- Destino: evidência já colhida (diagnóstico de 2026-11-30)
 
 **Antes:** não muda o que o app faz; só acrescenta linhas no `app.log`.
 

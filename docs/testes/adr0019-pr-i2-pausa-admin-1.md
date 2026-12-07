@@ -2,7 +2,8 @@
 
 - ID ou PR: PR I2 do ADR 0019
 - Versão: —
-- Situação: pendente
+- Situação: a automatizar
+- Destino: TA3
 
 **Antes:** permissão da tela Geral (se já dada, clique em **Atualizar** e confirme o aviso do Windows), "Pausar o jogo…" marcada, transmissão com um jogo de administrador aberto **pelo Sunshine/Playnite**.
 

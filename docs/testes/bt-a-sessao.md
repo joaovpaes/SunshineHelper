@@ -2,7 +2,8 @@
 
 - ID ou PR: BT-A (ADR 0053)
 - Versão: —
-- Situação: pendente
+- Situação: dia a dia
+- Destino: latência e fluidez (uso-do-dia-a-dia.md)
 
 **Antes:** **só o AP4** (tablet Redmi) e um jogo (JR1 a JR4; adendo 2 do ADR 0053). Jogo por ciclo: C1 JR1 · C3 JR3 · C4 JR4 · C5 JR1 · candidata JR1 a JR4. Os outros aparelhos são uso do dia a dia: o que o autor notar vai na matriz.
 

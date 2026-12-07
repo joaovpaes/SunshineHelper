@@ -2,7 +2,8 @@
 
 - ID ou PR: S4 estendido (ADR 0053)
 - Versão: —
-- Situação: pendente
+- Situação: dia a dia
+- Destino: controle físico (uso-do-dia-a-dia.md)
 
 **Antes:** fase de teste do ciclo (uso do dia a dia). No C1: AP1 e AP3, com JR1. O AP4 fica para o C3. Anotar em cada um: qual controle (CT1 ou CT2) e se é por cabo, Bluetooth ou sem fio do Xbox.
 

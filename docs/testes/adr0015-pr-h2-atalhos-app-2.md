@@ -2,7 +2,8 @@
 
 - ID ou PR: PR H2 do ADR 0015
 - Versão: —
-- Situação: pendente
+- Situação: a automatizar
+- Destino: TA6
 
 **Antes:** o mesmo de [adr0015-pr-h2-atalhos-app-1](adr0015-pr-h2-atalhos-app-1.md).
 

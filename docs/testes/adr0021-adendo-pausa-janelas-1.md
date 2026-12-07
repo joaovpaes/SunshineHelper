@@ -2,7 +2,8 @@
 
 - ID ou PR: adendo do ADR 0021
 - Versão: —
-- Situação: pendente
+- Situação: a automatizar
+- Destino: TA2
 
 **Antes:** **pausa do jogo** ligada, um jogo aberto pelo launcher e o navegador aberto.
 

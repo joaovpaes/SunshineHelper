@@ -2,7 +2,8 @@
 
 - ID ou PR: PR H1 do ADR 0015
 - Versão: —
-- Situação: pendente
+- Situação: a automatizar
+- Destino: TA5
 
 **Antes:** pacote de prévia, transmissão, um jogo ou o Bloco de Notas na frente. Veja as linhas `shortcut: …`. Atalhos de fábrica: Fechar janela (Alt + F4), Trocar de janela (Alt + Tab), Mostrar a área de trabalho (Win + D), Escape (Esc).
 

@@ -2,7 +2,8 @@
 
 - ID ou PR: PR L2 do ADR 0022
 - Versão: —
-- Situação: pendente
+- Situação: a automatizar
+- Destino: TA6
 
 **Antes:** o app do zip (pasta `playnite-extension` ao lado do `SunshineHelper.exe`).
 

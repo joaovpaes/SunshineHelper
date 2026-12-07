@@ -2,7 +2,8 @@
 
 - ID ou PR: PR 6
 - Versão: —
-- Situação: pendente
+- Situação: a automatizar
+- Destino: TA2
 
 **Antes:** a mesma ferramenta de [pr-6-fps-1](pr-6-fps-1.md).
 

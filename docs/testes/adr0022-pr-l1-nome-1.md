@@ -2,7 +2,8 @@
 
 - ID ou PR: PR L1 do ADR 0022
 - Versão: —
-- Situação: pendente
+- Situação: arquivado
+- Destino: extensão em uso diário desde a preview.22
 
 **Antes:** instale a extensão pelo botão do L2 ([adr0022-pr-l2-botao-1](adr0022-pr-l2-botao-1.md)) ou copie `playnite-extension\SunshineHelper.PlayniteBridge` para `%AppData%\Playnite\Extensions\` (portátil: `Extensions` na pasta do Playnite) e **reinicie o Playnite**.
 

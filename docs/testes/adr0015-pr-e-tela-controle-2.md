@@ -2,7 +2,8 @@
 
 - ID ou PR: PR E do ADR 0015
 - Versão: —
-- Situação: pendente
+- Situação: a automatizar
+- Destino: TA6
 
 **Antes:** o mesmo de [adr0015-pr-e-tela-controle-1](adr0015-pr-e-tela-controle-1.md).
 

@@ -1,17 +1,34 @@
 ---
 name: sh-roteiro-teste
-description: Como escrever roteiros de teste no PC do SunshineHelper, o checklist de regressão de 15 minutos e a matriz de compatibilidade. Use quando um PR muda comportamento que o CI não prova (Windows de verdade, tela, HDR, RTSS, processos, janelas, controle, UI), ou ao registrar o resultado de um teste.
+description: Quando um teste vai ao João e como escrever o roteiro no PC do SunshineHelper, as situações do índice (a automatizar, dia a dia, arquivado), o checklist de regressão de 15 minutos e a matriz de compatibilidade. Use quando um PR muda comportamento que a CI ainda não prova, ao reclassificar um roteiro ou ao registrar o resultado de um teste.
 ---
 
 # Roteiro de teste · SunshineHelper
 
-O CI confirma que compila e que as regras passam nos testes; só o PC do autor confirma que funciona. Item pendente
-significa que o PR ainda não está validado de ponta a ponta.
+A CI roda num Windows de verdade (`windows-2025`, como administrador): processos, janelas, congelar, tarefa elevada,
+arquivos e telas (FlaUI) se provam lá. Roteiro para o João é a **exceção** (`docs/regras/testes-automatizados.md`).
 
-## Onde fica
-- **Até o PR A4:** seção nova em `docs/testes-manuais.md` ("PR X do ADR NNNN — assunto").
-- **Do A4 em diante:** um arquivo `docs/testes/<id>.md` por roteiro, listado em `docs/testes/INDICE.md` (roteiro, ID ou
-  PR, versão, situação: testado no PC / pendente / a confirmar).
+## Antes de escrever um roteiro: ele precisa existir?
+1. Faça o estudo de automação do PR (regra acima). Se dá para provar na CI, vira teste; **não** escreva roteiro.
+2. Só o olho, o ouvido ou a mão percebem (HDR na tela, som, fluidez, controle físico, combo dentro do jogo, aparência
+   sobre o jogo)? Não escreva passo a passo: acrescente uma linha em `docs/testes/uso-do-dia-a-dia.md`.
+3. Sobra roteiro só para o que precisa de um aparelho ou do PC do João **e** de um resultado que a máquina confere
+   (linha do `app.log`), no AP4, com o mínimo de passos.
+
+## Onde fica e situações
+Um arquivo `docs/testes/<id>.md` por roteiro, listado em `docs/testes/INDICE.md` (gerado por
+`python tools/gerar_indices.py`). Cabeçalho: `- ID ou PR:`, `- Versão:`, `- Situação:` e, quando couber, `- Destino:`.
+
+| Situação | Significa | Destino |
+|---|---|---|
+| pendente / a confirmar | o João ainda testa no PC ou no aparelho | — |
+| testado no PC | provado e registrado | — |
+| a automatizar | vira teste na CI no PR indicado; o João **não** roda | obrigatório (TA1…TA6, S-ADB) |
+| automatizado | o teste existe e substituiu o roteiro | obrigatório (PR ou teste) |
+| dia a dia | só se percebe usando; está em `uso-do-dia-a-dia.md` | item da lista |
+| arquivado | já provado ou superado | o motivo |
+
+Ao fechar um PR do E48, os roteiros com aquele Destino passam a `automatizado` (cite o teste no Destino).
 
 ## Como escrever `docs/testes/<id>.md`
 - Curto: **até 5 passos** no formato **Dado / Quando / Então**. Roteiro longo vira vários curtos.

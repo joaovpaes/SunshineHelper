@@ -2,7 +2,8 @@
 
 - ID ou PR: PR 5a
 - Versão: —
-- Situação: pendente
+- Situação: a automatizar
+- Destino: TA2
 
 **Antes:** repositório na máquina com o monitor de teste; fora de uma transmissão, sem precisar de administrador: `powershell -ExecutionPolicy Bypass -File .\tools\manual-tests\display-module\run.ps1` (ou duplo clique em `run.bat` na mesma pasta).
 

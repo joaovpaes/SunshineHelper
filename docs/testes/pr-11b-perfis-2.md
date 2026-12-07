@@ -2,7 +2,8 @@
 
 - ID ou PR: PR 11b
 - Versão: —
-- Situação: a confirmar
+- Situação: a automatizar
+- Destino: TA6
 
 **Antes:** um perfil salvo.
 

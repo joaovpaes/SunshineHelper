@@ -2,7 +2,8 @@
 
 - ID ou PR: PR G3 do ADR 0018
 - Versão: —
-- Situação: pendente
+- Situação: a automatizar
+- Destino: TA5
 
 **Antes:** pacote de prévia, transmissão, pelo menos **dois perfis** (um com resolução e FPS fixos, outro "Seguir o dispositivo"), RTSS instalado e com permissão (ADR 0012). Anote resolução, HDR e FPS de **antes** de conectar. Veja as linhas `overlay: change…` e `orchestrator: change…`.
 

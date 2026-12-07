@@ -2,7 +2,8 @@
 
 - ID ou PR: PR B do ADR 0015
 - Versão: —
-- Situação: pendente
+- Situação: arquivado
+- Destino: lógica do leitor coberta por teste; o controle físico vai ao uso do dia a dia
 
 **Antes:** no Sunshine, `gamepad` em `x360` (controle virtual estilo PlayStation não é visto pelo XInput). App fechado; no `settings.json`, antes da última chave (com vírgula depois da seção anterior): `"controller": { "closeGame": { "enabled": true } }`. O combo só aparece como linha no `app.log` (aba **Log**).
 

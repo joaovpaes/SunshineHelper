@@ -2,7 +2,8 @@
 
 - ID ou PR: BT-B (ADR 0053)
 - Versão: —
-- Situação: pendente
+- Situação: dia a dia
+- Destino: latência e fluidez (uso-do-dia-a-dia.md)
 
 **Antes:** **sempre JR1**, em todos os aparelhos. Estatísticas do Moonlight: no PC, `Ctrl+Alt+Shift+S`; no Android (celular, tablet, TV, Fire TV), a opção de estatísticas de desempenho nas configurações; no Xbox, o Menu rápido, aberto **segurando View ou Menu**. Os nomes mudam por versão: confirme na primeira bateria e anote na matriz.
 

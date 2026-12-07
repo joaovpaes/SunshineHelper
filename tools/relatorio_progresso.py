@@ -170,7 +170,7 @@ def main():
     if testes is None:
         avisos.append("docs/testes/INDICE.md ausente")
     else:
-        pend = [l for l in testes if "pendente" in l.lower() or "a confirmar" in l.lower()]
+        pend = [l for l in testes if l.startswith("| [") and ("| pendente |" in l or "| a confirmar |" in l)]
         L += ["  " + curto(l.strip("| ")) for l in pend] or ["  nenhum"]
 
     adr = ler("docs/adr/README.md")

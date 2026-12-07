@@ -2,7 +2,8 @@
 
 - ID ou PR: PR F do ADR 0015
 - Versão: —
-- Situação: pendente
+- Situação: a automatizar
+- Destino: TA5
 
 **Antes:** pacote de prévia, **transmissão de verdade**, controle do aparelho visto pelo Windows (`gamepad` em `x360`). Depois de cada item, veja a tela **Log**.
 

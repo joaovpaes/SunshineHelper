@@ -2,7 +2,8 @@
 
 - ID ou PR: PR P1 do adendo do ADR 0017
 - Versão: —
-- Situação: pendente
+- Situação: a automatizar
+- Destino: TA3
 
 **Antes:** o app passa a usar a operação só no P2; aqui só se confere o auxiliar.
 

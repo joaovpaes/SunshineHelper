@@ -2,7 +2,8 @@
 
 - ID ou PR: PR H2 do ADR 0015
 - Versão: —
-- Situação: pendente
+- Situação: a automatizar
+- Destino: TA6
 
 **Antes:** abrir o app (sem transmissão) e ir em **Atalhos**, depois de Controle.
 

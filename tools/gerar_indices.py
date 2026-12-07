@@ -10,7 +10,9 @@ Uso, na raiz do repositório:
     # Título
     - ID ou PR: ...
     - Versão: ...
-    - Situação: testado no PC | pendente | a confirmar
+    - Situação: testado no PC | pendente | a confirmar | a automatizar | automatizado | dia a dia | arquivado
+    - Destino: ...   (obrigatório em "a automatizar" e "automatizado": o ID do PR do E48, ex.: TA2; nas outras, opcional:
+                      "dia a dia" aponta o item de docs/testes/uso-do-dia-a-dia.md, "arquivado" diz por quê)
 Cada roteiro tem de 1 a 5 passos (lista numerada ou, sem ela, linhas de tabela "| 1 |").
 
 Índice de ADRs (docs/adr/README.md): escrito à mão, só conferido. Cada docs/adr/NNNN-*.md (menos o 0000) tem o
@@ -21,8 +23,9 @@ import os, re, sys
 
 RAIZ = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 TESTES = os.path.join(RAIZ, "docs", "testes")
-FORA = {"INDICE.md", "matriz-compatibilidade.md"}
-SITUACOES = ("testado no PC", "pendente", "a confirmar")
+FORA = {"INDICE.md", "matriz-compatibilidade.md", "uso-do-dia-a-dia.md"}
+SITUACOES = ("testado no PC", "pendente", "a confirmar", "a automatizar", "automatizado", "dia a dia", "arquivado")
+COM_DESTINO = ("a automatizar", "automatizado")
 CAMPOS = ("ID ou PR", "Versão", "Situação")
 MAX_PASSOS = 5
 
@@ -48,6 +51,9 @@ def roteiro(nome):
         erros.append(f"{nome}: falta o título '# ...'")
     if valores.get("Situação") not in (None, *SITUACOES):
         erros.append(f"{nome}: situação deve ser uma de: {', '.join(SITUACOES)}")
+    destino = re.search(r"(?m)^- Destino:[ \t]*(\S.*?)[ \t]*$", texto)
+    if valores.get("Situação") in COM_DESTINO and not destino:
+        erros.append(f"{nome}: situação '{valores['Situação']}' pede a linha '- Destino: TAn'")
     corpo = texto.split("\n```")[0]
     # Os passos são a lista numerada; um roteiro sem lista usa as linhas numeradas de uma tabela.
     passos = len(re.findall(r"(?m)^\d+\. ", corpo)) or len(re.findall(r"(?m)^\| *\d+ *\|", corpo))
@@ -55,7 +61,7 @@ def roteiro(nome):
         erros.append(f"{nome}: {passos} passos (de 1 a {MAX_PASSOS})")
     if erros:
         return None, erros
-    celulas = [f"[{titulo.group(1).strip()}]({nome})", *(valores[c] for c in CAMPOS)]
+    celulas = [f"[{titulo.group(1).strip()}]({nome})", *(valores[c] for c in CAMPOS), destino.group(1) if destino else "—"]
     return "| " + " | ".join(c.replace("|", "/") for c in celulas) + " |", []
 
 
@@ -71,10 +77,14 @@ def indice_testes():
         "# Índice de testes",
         "",
         "Gerado por `python tools/gerar_indices.py`: não edite à mão. Matriz por jogo:",
-        "[matriz-compatibilidade.md](matriz-compatibilidade.md).",
+        "[matriz-compatibilidade.md](matriz-compatibilidade.md). O que só se vê usando:",
+        "[uso-do-dia-a-dia.md](uso-do-dia-a-dia.md).",
         "",
-        "| Roteiro | ID ou PR | Versão | Situação |",
-        "|---|---|---|---|",
+        "Situação: **pendente** e **a confirmar** são do João; **a automatizar** vira teste no PR do Destino (épico E48);",
+        "**dia a dia** sai do passo a passo e vai para a lista de uso; **arquivado** já foi provado ou superado.",
+        "",
+        "| Roteiro | ID ou PR | Versão | Situação | Destino |",
+        "|---|---|---|---|---|",
         *linhas,
     ]) + "\n"
     return os.path.join(TESTES, "INDICE.md"), texto, erros

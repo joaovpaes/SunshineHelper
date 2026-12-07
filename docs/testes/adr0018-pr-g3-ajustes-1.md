@@ -2,7 +2,8 @@
 
 - ID ou PR: PR G3 do ADR 0018
 - Versão: —
-- Situação: pendente
+- Situação: a automatizar
+- Destino: TA5
 
 **Antes:** o mesmo de [adr0018-pr-g3-perfis-1](adr0018-pr-g3-perfis-1.md).
 

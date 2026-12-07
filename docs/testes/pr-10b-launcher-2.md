@@ -2,7 +2,8 @@
 
 - ID ou PR: PR 10b
 - Versão: —
-- Situação: pendente
+- Situação: a automatizar
+- Destino: TA6
 
 **Antes:** o mesmo de [pr-10b-launcher-1](pr-10b-launcher-1.md), com o launcher fechado.
 

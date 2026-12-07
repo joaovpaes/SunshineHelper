@@ -2,7 +2,8 @@
 
 - ID ou PR: PR D2c do ADR 0017
 - Versão: —
-- Situação: pendente
+- Situação: a automatizar
+- Destino: TA3
 
 **Antes:** pacote de prévia, permissão ligada (Geral → Permitir), "fechar o jogo" ligado, um jogo **de administrador** aberto pelo Sunshine/Playnite. Depois de cada item, veja a tela **Log**.
 

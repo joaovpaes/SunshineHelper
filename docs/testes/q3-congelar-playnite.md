@@ -2,7 +2,8 @@
 
 - ID ou PR: Q3b
 - Versão: —
-- Situação: pendente
+- Situação: a automatizar
+- Destino: TA2
 
 **Antes:** no aplicativo, tela **Geral**, grupo **Recursos em teste**, ligar "Congelar o jogo antes do overlay e achá-lo pelo Playnite". Na tela **Geral**, a caixa dos processos do launcher precisa ter `Playnite.FullscreenApp`. Aparelho de teste: o tablet (AP4). Abra o `app.log` (`%LOCALAPPDATA%\SunshineHelper\logs\app.log`).
 

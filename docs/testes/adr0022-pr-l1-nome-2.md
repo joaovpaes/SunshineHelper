@@ -2,7 +2,8 @@
 
 - ID ou PR: PR L1 do ADR 0022
 - Versão: —
-- Situação: pendente
+- Situação: arquivado
+- Destino: extensão em uso diário desde a preview.22
 
 **Antes:** a extensão instalada.
 

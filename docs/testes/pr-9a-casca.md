@@ -2,7 +2,8 @@
 
 - ID ou PR: PR 9a
 - Versão: —
-- Situação: pendente
+- Situação: a automatizar
+- Destino: TA6
 
 **Antes:** abrir o app (`dotnet run --project src\SunshineHelper.App`).
 

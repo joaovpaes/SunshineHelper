@@ -2,7 +2,8 @@
 
 - ID ou PR: F-3
 - Versão: v0.1.0-preview.21
-- Situação: pendente
+- Situação: dia a dia
+- Destino: HDR visto na tela (uso-do-dia-a-dia.md)
 
 **Antes:** pacote de prévia instalado, HDR **desligado** no Windows e um perfil que liga o HDR **e** troca a resolução
 (ex.: 3840x2160 num monitor 2560x1440). O defeito era intermitente (3 de 32): repita o passo 1 pelo menos 5 vezes.
