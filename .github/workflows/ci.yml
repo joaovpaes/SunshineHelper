@@ -274,6 +274,10 @@ jobs:
           $json = Get-Content $result -Raw
           Write-Host $json
           "## Overlay end to end`n`n``````json`n$json`n``````" | Out-File $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+          if ($run.ExitCode -ne 0) {
+            $log = Join-Path $env:LOCALAPPDATA 'SunshineHelper\logs\app.log'
+            if (Test-Path $log) { Get-Content $log -Tail 40 | Where-Object { $_ -match 'overlay|pause|uitest' } | ForEach-Object { Write-Host $_ } }
+          }
           if ($run.ExitCode -ne 0) { throw "A step of the overlay test failed (exit code $($run.ExitCode)). See the result above." }
 
       - name: Publish SunshineHelper.Trigger with NativeAOT
