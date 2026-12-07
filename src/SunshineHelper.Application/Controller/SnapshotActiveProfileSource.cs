@@ -10,8 +10,6 @@ namespace SunshineHelper.Application.Controller;
 /// or, before any switch, the one applied when the session began. The snapshot is already the
 /// single record of the session, so there is no second place to keep in step.
 /// </summary>
-/// <remarks>Blocks on the store's read: meant for the watcher's background loop, which runs on
-/// the thread pool and reads a small local file once a second.</remarks>
 public sealed class SnapshotActiveProfileSource : IActiveProfileSource
 {
     private readonly ISessionSnapshotStore _store;
@@ -22,12 +20,12 @@ public sealed class SnapshotActiveProfileSource : IActiveProfileSource
         _store = store;
     }
 
-    public string? ReadActiveProfileId()
+    public async ValueTask<string?> ReadActiveProfileIdAsync(CancellationToken cancellationToken)
     {
         string? content;
         try
         {
-            content = _store.ReadAsync(CancellationToken.None).GetAwaiter().GetResult();
+            content = await _store.ReadAsync(cancellationToken).ConfigureAwait(false);
         }
         catch (IOException)
         {

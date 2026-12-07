@@ -32,41 +32,41 @@ public class SnapshotActiveProfileSourceTests
     });
 
     [Fact]
-    public void Sem_sessao_nao_ha_perfil()
+    public async Task Sem_sessao_nao_ha_perfil()
     {
-        _source.ReadActiveProfileId().ShouldBeNull();
+        (await _source.ReadActiveProfileIdAsync(CancellationToken.None)).ShouldBeNull();
     }
 
     [Fact]
-    public void Antes_de_trocar_vale_o_perfil_do_comeco()
+    public async Task Antes_de_trocar_vale_o_perfil_do_comeco()
     {
         _store.Content = Snapshot("celular");
 
-        _source.ReadActiveProfileId().ShouldBe("celular");
+        (await _source.ReadActiveProfileIdAsync(CancellationToken.None)).ShouldBe("celular");
     }
 
     [Fact]
-    public void Depois_de_trocar_pela_tela_ajustes_vale_o_perfil_novo()
+    public async Task Depois_de_trocar_pela_tela_ajustes_vale_o_perfil_novo()
     {
         _store.Content = Snapshot("celular", activeProfileId: "tv");
 
-        _source.ReadActiveProfileId().ShouldBe("tv");
+        (await _source.ReadActiveProfileIdAsync(CancellationToken.None)).ShouldBe("tv");
     }
 
     [Fact]
-    public void Snapshot_ilegivel_nao_ha_perfil()
+    public async Task Snapshot_ilegivel_nao_ha_perfil()
     {
         _store.Content = "isto não é json";
 
-        _source.ReadActiveProfileId().ShouldBeNull();
+        (await _source.ReadActiveProfileIdAsync(CancellationToken.None)).ShouldBeNull();
     }
 
     [Fact]
-    public void Erro_ao_ler_o_arquivo_nao_ha_perfil()
+    public async Task Erro_ao_ler_o_arquivo_nao_ha_perfil()
     {
         _store.Content = Snapshot("celular");
         _store.ThrowOnRead = new IOException("em uso");
 
-        _source.ReadActiveProfileId().ShouldBeNull();
+        (await _source.ReadActiveProfileIdAsync(CancellationToken.None)).ShouldBeNull();
     }
 }
