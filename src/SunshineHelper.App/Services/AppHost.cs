@@ -1,6 +1,7 @@
 using System.IO;
 using System.Reflection;
 using System.Threading;
+using SunshineHelper.Application.Audio;
 using SunshineHelper.Application.Channel;
 using SunshineHelper.Application.CloseGame;
 using SunshineHelper.Application.Controller;
@@ -18,6 +19,7 @@ using SunshineHelper.Application.Settings;
 using SunshineHelper.Domain.Monitoring;
 using SunshineHelper.Domain.Session;
 using SunshineHelper.Domain.Settings;
+using SunshineHelper.Infrastructure.Audio;
 using SunshineHelper.Infrastructure.Channel;
 using SunshineHelper.Infrastructure.CloseGame;
 using SunshineHelper.Infrastructure.Controller;
@@ -61,6 +63,7 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
     private Task? _watchdogTask;
     private Task? _triggerWatchTask;
     private Task? _controllerTask;
+    private PlayniteAudioSessionWatcher? _audioWatcher;
 
     private AppHost(
         CurrentSettingsHolder settings,
@@ -274,12 +277,19 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
         }
 
         var store = new FileSessionSnapshotStore();
+        var playniteAudio = new PlayniteAudioModule(
+            new WindowsPlayniteMixer(),
+            new FilePlayniteGameSignal(),
+            new FilePlayniteMuteNote(),
+            new FeatureFlags(settings),
+            diagnosticLog);
         var orchestrator = new SessionOrchestrator(
             [
                 new PrimaryDisplayModule(diagnosticLog),
                 new HdrModule(),
                 new RtssFpsLimitModule(),
                 new LauncherModule(new WindowsProcessController(), settings),
+                playniteAudio,
             ],
             store,
             new UptimeBootIdentityProvider(),
@@ -321,6 +331,18 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
         handler.SessionEndAnswered += costSampler.Stop;
         handler.SessionEndAnswered += () => _ = Task.Run(() => SessionReportFile.TryWrite(FileDiagnosticLog.DefaultPath));
         var host = new AppHost(settings, status, problems, handler, pipeServer, settingsService, store, diagnosticLog, devices, pause, gameWindows, gameNames);
+
+        // Q4b: a mute this app left behind (crash) is undone at start and when Playnite plays again.
+        await playniteAudio.RecoverAsync(cancellationToken).ConfigureAwait(false);
+        var audioWatcher = new PlayniteAudioSessionWatcher(() => _ = playniteAudio.RecoverAsync(CancellationToken.None));
+        if (audioWatcher.Start())
+        {
+            host._audioWatcher = audioWatcher;
+        }
+        else
+        {
+            audioWatcher.Dispose();
+        }
 
         pipeServer.Start();
         host.StartLogMonitor();
@@ -424,6 +446,7 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
         Devices.Dispose();
         _updateGate.Dispose();
         Pause.Dispose();
+        _audioWatcher?.Dispose();
         _stopping.Dispose();
     }
 
