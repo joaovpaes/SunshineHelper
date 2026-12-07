@@ -17,8 +17,24 @@ internal static class RtssInstallLocator
 
     private static readonly RegistryView[] _registryViews = [RegistryView.Registry64, RegistryView.Registry32];
 
+    /// <summary>
+    /// Test hook (TA2b): when set, RTSS is the folder this names, backed by a plain file
+    /// (<see cref="FakeRtssProfile"/>) instead of <c>RTSSHooks64.dll</c>. A folder that does not
+    /// exist means "RTSS not installed". Never set outside tests.
+    /// </summary>
+    internal const string FakeDirectoryVariable = "SUNSHINEHELPER_FAKE_RTSS_DIR";
+
+    /// <summary>The fake RTSS folder, or null when the hook is off.</summary>
+    internal static string? FakeDirectory
+        => Environment.GetEnvironmentVariable(FakeDirectoryVariable) is { Length: > 0 } value ? value : null;
+
     public static string? FindInstallDirectory()
     {
+        if (FakeDirectory is { } fake)
+        {
+            return Directory.Exists(fake) ? fake : null;
+        }
+
         return TryGetDirectoryFromRunningProcess()
             ?? TryGetDirectoryFromRegistry()
             ?? TryGetDefaultDirectory();

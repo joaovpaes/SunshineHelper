@@ -75,7 +75,7 @@ As referências "seção N" apontam para o documento da adaptação. Decisões: 
 | TA0 | Reclassificar os 75 roteiros pendentes (situações "automatizado" e "arquivado" no índice e no `gerar_indices.py`), lista curta "uso do dia a dia" e skill `sh-roteiro-teste` revista | — | 0.1 | C1 | feito | — | — | — |
 | TA1 | Relatório de cobertura na CI (sem barrar) + Domain: `SettingsValidator`, `ProfileForm`, `SunshineLogLevelCheck`; corrigir os 2 testes de Infrastructure que falham com a tarefa elevada instalada | — | 0.1 | C1 | feito | TA0 | — | — |
 | TA2 | Infrastructure no runner Windows: snapshot em arquivo, RTSS (arquivo de exemplo), resolução, congelar processo de mentira, lista de janelas | — | 0.1 | C1 | feito | TA1 | — | — |
-| TA2b | Tomada no `RtssHooks` (RTSS falso em arquivo) e teste de trocar e voltar a resolução no runner, atrás de variável de ambiente; fecha pr-5a e pr-6 | — | 0.1 | C2 | a fazer | TA2 | — | — |
+| TA2b | Tomada no `RtssHooks` (RTSS falso em arquivo) e teste de trocar e voltar a resolução no runner, atrás de variável de ambiente; fecha pr-5a e pr-6 | — | 0.1 | C2 | feito | TA2 | — | — |
 | TA3 | Administrador no runner: fechar, congelar e recusas do auxiliar elevado com cadeia Sunshine de mentira (skill `sh-revisao-elevado`) | #316 | 0.1 | C2 | feito | TA1 | 0017 | — |
 | TA3b | Tarefa agendada no runner: instalar, disparar e remover (precisa do auxiliar publicado; junto com a TA4); fecha d2c, d | — | 0.1 | C2 | a fazer | TA3 | 0017 | — |
 | TA4 | Trigger NativeAOT e porteiro na CI (sai 0, dentro do orçamento, P3) + `--diagnose` com logs de exemplo | #318 | 0.1 | C2 | feito | TA1 | 0038 | — |

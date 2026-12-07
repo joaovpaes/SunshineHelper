@@ -2,8 +2,8 @@
 
 - ID ou PR: PR 6
 - Versão: —
-- Situação: a automatizar
-- Destino: TA2
+- Situação: automatizado
+- Destino: TA2b: `RtssFakeProfileTests` (RTSS falso em arquivo: capturar, aplicar, sem limite, reverter); sobra só o OSD e "sem reabrir" no RTSS real, em `uso-do-dia-a-dia.md` (Fluidez)
 
 **Antes:** RTSS instalado e aberto; fora de uma transmissão: `powershell -ExecutionPolicy Bypass -File .\tools\manual-tests\rtss-module\run.ps1` (ou `run.bat`). As opções 1 e 2 (só leitura) funcionam num PowerShell comum; 3, 4 e 5 **precisam de administrador** (o perfil do RTSS fica em `Program Files`; sem elevação o RTSS "concorda", mas o arquivo não muda, por isso o módulo confere a permissão antes).
 

@@ -2,8 +2,8 @@
 
 - ID ou PR: PR 6
 - Versão: —
-- Situação: a automatizar
-- Destino: TA2
+- Situação: automatizado
+- Destino: TA2b: `RtssFakeProfileTests` (sem permissão, RTSS não instalado, RTSS sumido na volta)
 
 **Antes:** a mesma ferramenta de [pr-6-fps-1](pr-6-fps-1.md).
 
