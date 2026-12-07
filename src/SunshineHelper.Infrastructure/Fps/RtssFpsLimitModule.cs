@@ -182,6 +182,11 @@ public sealed class RtssFpsLimitModule : IEnvironmentModule
 
     private static int ReadFramerateLimit()
     {
+        if (RtssInstallLocator.FakeDirectory is { } fake)
+        {
+            return FakeRtssProfile.Read(fake);
+        }
+
         RtssHooks.LoadProfile(_globalProfileName);
 
         nint data = Marshal.AllocHGlobal(sizeof(int));
@@ -202,6 +207,11 @@ public sealed class RtssFpsLimitModule : IEnvironmentModule
 
     private static bool WriteFramerateLimit(int value)
     {
+        if (RtssInstallLocator.FakeDirectory is { } fake)
+        {
+            return FakeRtssProfile.Write(fake, value);
+        }
+
         RtssHooks.LoadProfile(_globalProfileName);
 
         nint data = Marshal.AllocHGlobal(sizeof(int));

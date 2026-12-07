@@ -218,6 +218,8 @@ jobs:
         run: dotnet format --verify-no-changes --no-restore --exclude-diagnostics VSTHRD001 VSTHRD002 VSTHRD003 VSTHRD010 VSTHRD011 VSTHRD012 VSTHRD100 VSTHRD101 VSTHRD102 VSTHRD103 VSTHRD104 VSTHRD105 VSTHRD106 VSTHRD107 VSTHRD108 VSTHRD109 VSTHRD110 VSTHRD111 VSTHRD112 VSTHRD113 VSTHRD114 VSTHRD115 VSTHRD200 VSTHRD201 2>&1 | tee -a ci.log
 
       - name: Test
+        env:
+          SUNSHINEHELPER_TEST_DISPLAY_CHANGE: '1'
         run: >
           dotnet test --configuration Release --no-build --nologo -v q
           --logger "console;verbosity=minimal"

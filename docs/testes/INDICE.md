@@ -80,11 +80,11 @@ Situação: **pendente** e **a confirmar** são do João; **a automatizar** vira
 | [Launcher: transmissão e calibração do atraso](pr-10b-launcher-2.md) | PR 10b | — | a automatizar | TA6 |
 | [Tela Perfis: criar e validar](pr-11b-perfis-1.md) | PR 11b | — | a automatizar | TA6 |
 | [Tela Perfis: editar, excluir e ponta a ponta](pr-11b-perfis-2.md) | PR 11b | — | a automatizar | TA6 |
-| [Módulo de vídeo: resolução (PrimaryDisplayModule)](pr-5a-video.md) | PR 5a | — | a automatizar | TA2 |
+| [Módulo de vídeo: resolução (PrimaryDisplayModule)](pr-5a-video.md) | PR 5a | — | automatizado | TA2b: `ResolutionSwitchTests` (troca e volta da resolução sem mudar a taxa, na CI); sobra só olhar a imagem e o logoff, em `uso-do-dia-a-dia.md` (Imagem e HDR) |
 | [Módulo de HDR (HdrModule): ligar, desligar e voltar](pr-5b-hdr-1.md) | PR 5b | — | dia a dia | HDR visto na tela (uso-do-dia-a-dia.md) |
 | [Módulo de HDR: comparação e monitor sem HDR](pr-5b-hdr-2.md) | PR 5b | — | dia a dia | HDR visto na tela (uso-do-dia-a-dia.md) |
-| [Módulo de FPS via RTSS: aplicar e voltar](pr-6-fps-1.md) | PR 6 | — | a automatizar | TA2 |
-| [Módulo de FPS via RTSS: casos de falha](pr-6-fps-2.md) | PR 6 | — | a automatizar | TA2 |
+| [Módulo de FPS via RTSS: aplicar e voltar](pr-6-fps-1.md) | PR 6 | — | automatizado | TA2b: `RtssFakeProfileTests` (RTSS falso em arquivo: capturar, aplicar, sem limite, reverter); sobra só o OSD e "sem reabrir" no RTSS real, em `uso-do-dia-a-dia.md` (Fluidez) |
+| [Módulo de FPS via RTSS: casos de falha](pr-6-fps-2.md) | PR 6 | — | automatizado | TA2b: `RtssFakeProfileTests` (sem permissão, RTSS não instalado, RTSS sumido na volta) |
 | [Auxiliar de gatilho e canal (pipe)](pr-7-canal-1.md) | PR 7 | — | testado no PC | — |
 | [Auxiliar publicado em NativeAOT](pr-7-canal-2.md) | PR 7 | — | automatizado | TA4: `scripts/ci-smoke-published.ps1` (Trigger publicado sai 0 e dentro do orçamento) |
 | [Casca da interface: janela, temas e idiomas](pr-9a-casca.md) | PR 9a | — | a automatizar | TA6 |

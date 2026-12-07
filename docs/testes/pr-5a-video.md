@@ -2,8 +2,8 @@
 
 - ID ou PR: PR 5a
 - Versão: —
-- Situação: a automatizar
-- Destino: TA2
+- Situação: automatizado
+- Destino: TA2b: `ResolutionSwitchTests` (troca e volta da resolução sem mudar a taxa, na CI); sobra só olhar a imagem e o logoff, em `uso-do-dia-a-dia.md` (Imagem e HDR)
 
 **Antes:** repositório na máquina com o monitor de teste; fora de uma transmissão, sem precisar de administrador: `powershell -ExecutionPolicy Bypass -File .\tools\manual-tests\display-module\run.ps1` (ou duplo clique em `run.bat` na mesma pasta).
 
