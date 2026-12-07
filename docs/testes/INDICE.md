@@ -69,7 +69,7 @@ Situação: **pendente** e **a confirmar** são do João; **a automatizar** vira
 | [Registro de quem passa pela frente (evidência do D-MUSICA-TELA)](f5-front-trace.md) | F-5 | v0.1.0-preview.22 | testado no PC | — |
 | [Permissão de administrador antiga pede para reinstalar](f6b-migracao-tarefa.md) | F-6b | v0.1.0-preview.23 | testado no PC | — |
 | [Aviso de Trigger sumido](f6c-trigger-sumido.md) | F-6c | v0.1.0-preview.23 | testado no PC | — |
-| [Porteiro reabre o Playnite já aberto](f7-porteiro-reabre-playnite.md) | F-7 | — | a automatizar | TA4 |
+| [Porteiro reabre o Playnite já aberto](f7-porteiro-reabre-playnite.md) | F-7 | — | a automatizar | TA4b |
 | [Retomada mantém o início da transmissão (fechar o jogo)](f8-retomada-fechar-jogo.md) | F-8 | — | a automatizar | S-ADB |
 | [Foco firme do overlay](foco-overlay.md) | depois da preview.7 | depois da preview.7 | a automatizar | TA5 |
 | [Tratador global de exceções: erro na tela e erro fatal no meio da transmissão](m25-tratador-global.md) | M25 | v0.1.0-preview.21 | a automatizar | TA5 |
@@ -86,7 +86,7 @@ Situação: **pendente** e **a confirmar** são do João; **a automatizar** vira
 | [Módulo de FPS via RTSS: aplicar e voltar](pr-6-fps-1.md) | PR 6 | — | a automatizar | TA2 |
 | [Módulo de FPS via RTSS: casos de falha](pr-6-fps-2.md) | PR 6 | — | a automatizar | TA2 |
 | [Auxiliar de gatilho e canal (pipe)](pr-7-canal-1.md) | PR 7 | — | testado no PC | — |
-| [Auxiliar publicado em NativeAOT](pr-7-canal-2.md) | PR 7 | — | a automatizar | TA4 |
+| [Auxiliar publicado em NativeAOT](pr-7-canal-2.md) | PR 7 | — | automatizado | TA4: `scripts/ci-smoke-published.ps1` (Trigger publicado sai 0 e dentro do orçamento) |
 | [Casca da interface: janela, temas e idiomas](pr-9a-casca.md) | PR 9a | — | a automatizar | TA6 |
 | [App ligado e bandeja](pr-9b-bandeja-1.md) | PR 9b | — | a automatizar | TA6 |
 | [Canal de verdade e restauração na abertura](pr-9b-bandeja-2.md) | PR 9b | — | a automatizar | TA2 |
@@ -103,10 +103,10 @@ Situação: **pendente** e **a confirmar** são do João; **a automatizar** vira
 | [S4 · Controles no celular: botões, traseiros, vibração e resposta (cerca de 15 min)](s4-controles-1.md) | S4 (ADR 0042, 0053) | v0.1.0-preview.21 | testado no PC | — |
 | [S4 · Controles no Xbox e no notebook: caminho do controle e combos com View](s4-controles-2.md) | S4 estendido (ADR 0053) | — | dia a dia | controle físico (uso-do-dia-a-dia.md) |
 | [Marcar problema (bandeja e overlay)](t3-marcar-problema.md) | T3b | — | a automatizar | TA5 |
-| [Pacote de diagnóstico v2 pela linha de comando](t9a-diagnose-comando.md) | T9a | v0.1.0-preview.21 | a automatizar | TA4 |
-| [Pacote de diagnóstico v2: Playnite e estado](t9b-diagnose-playnite.md) | T9b | v0.1.0-preview.21 | a automatizar | TA4 |
-| [Pacote de diagnóstico v2: última sessão e eventos do Windows](t9b-diagnose-sessao-eventos.md) | T9b | v0.1.0-preview.21 | a automatizar | TA4 |
-| [Pacote de diagnóstico v2: telas, GPU, controle e programas](t9b-diagnose-sistema.md) | T9b | v0.1.0-preview.21 | a automatizar | TA4 |
-| [Pacote de diagnóstico v2: pela bandeja e pelo overlay](t9c-gatilhos-bandeja-overlay.md) | T9c | v0.1.0-preview.21 | a automatizar | TA4 |
-| [Pacote de diagnóstico v2: botão na tela Log](t9c-pacote-tela-log.md) | T9c | v0.1.0-preview.21 | a automatizar | TA4 |
-| [Pacote de diagnóstico v2: aceite nos três cenários](t9d-aceite-cenarios.md) | T9d | v0.1.0-preview.21 | a automatizar | TA4 |
+| [Pacote de diagnóstico v2 pela linha de comando](t9a-diagnose-comando.md) | T9a | v0.1.0-preview.21 | automatizado | TA4: `scripts/ci-smoke-published.ps1` (`--diagnose`: caminho, seções, privacidade, tamanho, `--horas`) |
+| [Pacote de diagnóstico v2: Playnite e estado](t9b-diagnose-playnite.md) | T9b | v0.1.0-preview.21 | a automatizar | TA4b |
+| [Pacote de diagnóstico v2: última sessão e eventos do Windows](t9b-diagnose-sessao-eventos.md) | T9b | v0.1.0-preview.21 | a automatizar | TA4b |
+| [Pacote de diagnóstico v2: telas, GPU, controle e programas](t9b-diagnose-sistema.md) | T9b | v0.1.0-preview.21 | a automatizar | TA4b |
+| [Pacote de diagnóstico v2: pela bandeja e pelo overlay](t9c-gatilhos-bandeja-overlay.md) | T9c | v0.1.0-preview.21 | a automatizar | TA5/TA6 |
+| [Pacote de diagnóstico v2: botão na tela Log](t9c-pacote-tela-log.md) | T9c | v0.1.0-preview.21 | a automatizar | TA6 |
+| [Pacote de diagnóstico v2: aceite nos três cenários](t9d-aceite-cenarios.md) | T9d | v0.1.0-preview.21 | a automatizar | TA4b |

@@ -3,7 +3,7 @@
 - ID ou PR: T9b
 - Versão: v0.1.0-preview.21
 - Situação: a automatizar
-- Destino: TA4
+- Destino: TA4b
 
 **Antes:** pacote de prévia instalado. Abra o **PowerShell** na pasta do app.
 

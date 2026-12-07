@@ -319,6 +319,19 @@ jobs:
             if ($LASTEXITCODE -ne 0) { throw "Expected exit code 0 for '$verb', got $LASTEXITCODE." }
           }
 
+      # TA4 (E48): the published trigger against the open app (exit 0 inside the budget, P3) and the
+      # diagnose command on a sample Sunshine log (privacy, size, sections). Replaces the manual
+      # scripts pr-7-canal-1/2, t9a, t9b and t9d.
+      - name: The published trigger and the diagnose command against the running app
+        shell: pwsh
+        run: |
+          $trigger = Get-ChildItem -Path src/SunshineHelper.Trigger/bin/Release -Recurse -Filter SunshineHelper.Trigger.exe |
+            Where-Object { $_.DirectoryName -like '*publish*' } | Select-Object -First 1
+          $app = Get-ChildItem -Path src/SunshineHelper.App/bin/Release -Recurse -Filter SunshineHelper.exe |
+            Select-Object -First 1
+          if (-not $trigger -or -not $app) { throw 'Published trigger or app executable not found.' }
+          ./scripts/ci-smoke-published.ps1 -TriggerExe $trigger.FullName -AppExe $app.FullName
+
       - name: The published auxiliary ignores variables that load DLLs (ADR 0017)
         # The elevated-close mode runs elevated with the user's environment, which any program of the
         # user can change. A .NET runtime that honored a custom GC, a startup hook or a profiler from
