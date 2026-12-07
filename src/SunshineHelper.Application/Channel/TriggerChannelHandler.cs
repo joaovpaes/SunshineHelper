@@ -45,6 +45,11 @@ public sealed class TriggerChannelHandler : IDisposable
     private readonly IDiagnosticLog _log;
     private readonly DeviceRegistry? _devices;
 
+    /// <summary>The stream a plain disconnect just reverted, for a <c>/resume</c> of the same
+    /// client (addendum 8 of docs/adr/0016-fechar-jogo-pelo-controle.md). Only touched under
+    /// <see cref="_gate"/>; any other start or end forgets it.</summary>
+    private StreamOrigin? _disconnected;
+
     public TriggerChannelHandler(
         SessionOrchestrator orchestrator,
         ICurrentSettingsProvider settingsProvider,
@@ -254,6 +259,7 @@ public sealed class TriggerChannelHandler : IDisposable
         // snapshot is only deleted after a complete revert, and capturing over a modified
         // environment would lose the user's own values (docs/adr/0011). A /resume does not
         // prove the old session is dead, so it keeps the plain refusal.
+        DateTimeOffset? streamStartedAt = ResumedStreamStart(request);
         List<string> notes = [];
         if (!string.Equals(request.Reason, SessionStartReason.Resume, StringComparison.Ordinal)
             && _orchestrator.HasSessionOnDisk)
@@ -297,7 +303,7 @@ public sealed class TriggerChannelHandler : IDisposable
             };
         }
 
-        var result = await _orchestrator.ApplyAsync(profile, clientRequest, cancellationToken).ConfigureAwait(false);
+        var result = await _orchestrator.ApplyAsync(profile, clientRequest, streamStartedAt, cancellationToken).ConfigureAwait(false);
 
         return result.Status switch
         {
@@ -320,15 +326,38 @@ public sealed class TriggerChannelHandler : IDisposable
         };
     }
 
+    /// <summary>The start kept for a <c>/resume</c> of the client that just disconnected;
+    /// null for anything else, so in doubt the stream starts now and protects more.</summary>
+    private DateTimeOffset? ResumedStreamStart(TriggerRequest request)
+    {
+        StreamOrigin? disconnected = _disconnected;
+        _disconnected = null;
+        if (disconnected is not { ClientName: { Length: > 0 } name }
+            || !string.Equals(name, request.Client?.Name, StringComparison.Ordinal)
+            || !string.Equals(request.Reason, SessionStartReason.Resume, StringComparison.Ordinal))
+        {
+            return null;
+        }
+
+        _log.Write(DiagnosticLevel.Info, "channel", "resume of the same client: keeping when the stream began");
+        return disconnected.StartedAt;
+    }
+
     private async Task<ChannelResponse> EndAsync(TriggerRequest request, CancellationToken cancellationToken)
     {
         // A plain disconnect leaves the launcher open: the client may still /resume, and
         // Sunshine ends the stream on its own if the app it launched is gone.
-        IReadOnlySet<string> modulesToLeave = string.Equals(request.Reason, SessionEndReason.Disconnect, StringComparison.Ordinal)
+        bool disconnect = string.Equals(request.Reason, SessionEndReason.Disconnect, StringComparison.Ordinal);
+        HashSet<string> modulesToLeave = disconnect
             ? new HashSet<string>(StringComparer.Ordinal) { LauncherModule.ModuleId }
             : new HashSet<string>(StringComparer.Ordinal);
 
+        // Only a plain disconnect can be resumed.
+        StreamOrigin? origin = disconnect
+            ? await _orchestrator.ReadStreamOriginAsync(cancellationToken).ConfigureAwait(false)
+            : null;
         var result = await _orchestrator.RestoreAsync(modulesToLeave, cancellationToken).ConfigureAwait(false);
+        _disconnected = result.Status is RestoreStatus.Restored or RestoreStatus.Incomplete ? origin : null;
 
         return result.Status switch
         {

@@ -69,6 +69,26 @@ public class SessionSnapshotSerializerTests
         var json = SessionSnapshotSerializer.Serialize(Snapshot());
 
         json.ShouldNotContain("needsRevert");
+        json.ShouldNotContain("\"streamStart\"");
+    }
+
+    [Fact]
+    public void Um_snapshot_sem_streamStartedAt_comeca_no_capturedAt()
+    {
+        var restored = SessionSnapshotSerializer.Deserialize(SessionSnapshotSerializer.Serialize(Snapshot()));
+
+        restored.StreamStartedAt.ShouldBeNull();
+        restored.StreamStart.ShouldBe(restored.CapturedAt);
+    }
+
+    [Fact]
+    public void Serializar_e_desserializar_preserva_o_inicio_da_transmissao()
+    {
+        var started = new DateTimeOffset(2026, 12, 6, 15, 57, 54, TimeSpan.Zero);
+        var restored = SessionSnapshotSerializer.Deserialize(
+            SessionSnapshotSerializer.Serialize(Snapshot() with { StreamStartedAt = started }));
+
+        restored.StreamStart.ShouldBe(started);
     }
 
     [Fact]

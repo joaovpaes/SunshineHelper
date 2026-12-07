@@ -135,6 +135,33 @@ administrador de verdade; o ajudante está proposto no ADR 0017.
   encerramento pelo `WindowsProcessController` já existente (que confere PID e horário de novo antes de agir) e
   `SetForegroundWindow` para o launcher.
 
+### 8. Adendo (2026-12-06, aceito pelo autor): a retomada mantém o início da transmissão (F-8)
+
+**Problema (D-FECHAR-PROTEGIDO-RETOMADA):** com o perfil em "voltar ao desconectar", uma desconexão seguida de
+`/resume` grava um snapshot novo, e o "início da sessão" da regra 4 passa a ser o da retomada. O jogo aberto na
+primeira parte da **mesma** transmissão vira "aberto antes" e o combo recusa. `app.log` de 2026-12-06: 16:13:33
+`session-end` (`disconnect`); 16:13:47 `session-start` (`resume`); 16:14:38, 16:14:45 e 16:14:54 o combo recusou o
+jogo como `open before the stream began`; o jogo só fechou pelo overlay com Alt+F4. A pessoa fica presa no jogo (P1).
+
+**Decisão:**
+1. O snapshot ganha o campo opcional `streamStartedAt`: o início da transmissão inteira. Ausente (snapshots antigos)
+   vale o `capturedAt`, como hoje. Não muda a versão do formato.
+2. Ao encerrar por **desconexão** (`session-end`, motivo `disconnect`), o app guarda na memória o cliente e o início
+   da transmissão (o `streamStartedAt` do snapshot, ou o `capturedAt`).
+3. Ao começar por **retomada** (`session-start`, motivo `resume`) **do mesmo cliente**, o snapshot novo recebe esse
+   início guardado. Qualquer outro começo (conexão nova, outro cliente, cancelamento antes, app reiniciado) usa o
+   instante de agora, como hoje: na dúvida, protege mais.
+4. As regras que usam o início da sessão (esta regra 4, a pausa do ADR 0019 e as janelas do ADR 0021) passam a ler
+   `streamStartedAt ?? capturedAt`. A regra em si não muda.
+5. Sem interruptor: corrige um defeito, só alcança a retomada do mesmo cliente e cai no comportamento de hoje em
+   qualquer dúvida.
+
+**Riscos:** um programa aberto pelo usuário **durante a desconexão** passa a contar como aberto na transmissão e pode
+ser fechado pelo combo depois da retomada. Aceito: a confirmação e as outras proteções continuam valendo, e a janela da
+desconexão é curta.
+
+**PRs:** F-8 (este adendo, código com testes e roteiro `docs/testes/f8-retomada-fechar-jogo.md` no AP4).
+
 ## Alternativas consideradas
 
 - **Encerrar direto, como o AutoHotkey:** mais simples, mas perde o progresso dos jogos que salvam ao fechar e
