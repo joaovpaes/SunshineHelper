@@ -110,3 +110,4 @@
 2026-12-06 | C1 | Q4 | em andamento | - | 41% semana, 21% janela | fim da sessao: ADR 0063 aceito, diagnostico, I13 e I14, adendo 8 do ADR 0062, porteiro testado; proximo F-7 e depois Q4a | - | - | -
 2026-12-06 | C1 | F-7 | feito | #274 | - | porteiro reabre o Playnite ja aberto atras de launcher.restartOpenPlaynite (desligada); roteiro f7 no AP4 | 243 | 0 | nao
 2026-12-06 | C1 | F-8 | feito | #276 | 42% | retomada do mesmo cliente mantem o inicio da transmissao (ADR 0016 adendo 8); roteiro f8 no AP4 | 134 | 0 | nao
+2026-12-06 | C1 | Q4a | feito | #278 | 43% | módulo playnite-audio atrás de audio.mutePlayniteDuringGame (janela 5%) | 238 | 0 | nao
