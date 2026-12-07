@@ -254,6 +254,32 @@ jobs:
           "## Performance smoke test`n`n``````json`n$json`n``````" | Out-File $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
           if ($run.ExitCode -ne 0) { throw "Idle budget passed (exit code $($run.ExitCode)). See the result above." }
 
+      # TA5: the real app, a scripted controller and a fake game. The app stands a stream up, opens its own
+      # overlay over the game, and checks focus, freeze, close (B) and resume; it writes one line per check.
+      - name: Overlay end to end (--ui-test, fake controller and fake game)
+        shell: pwsh
+        run: |
+          $exe = Get-ChildItem -Path src/SunshineHelper.App/bin/Release -Recurse -Filter SunshineHelper.exe |
+            Select-Object -First 1
+          $game = Get-ChildItem -Path tests/tools/FakeGame/bin/Release -Recurse -Filter FakeGame.exe |
+            Select-Object -First 1
+          if (-not $exe -or -not $game) { throw 'SunshineHelper.exe or FakeGame.exe (Release) not found.' }
+          $result = Join-Path $env:LOCALAPPDATA 'SunshineHelper\diagnosticos\ui-test.json'
+          Remove-Item $result -ErrorAction SilentlyContinue
+          $run = Start-Process $exe.FullName -ArgumentList '--minimized', '--ui-test', "`"$($game.FullName)`"" -PassThru
+          $null = $run.Handle
+          if (-not $run.WaitForExit(120000)) { $run.Kill(); Get-Process FakeGame -ErrorAction SilentlyContinue | Stop-Process -Force; throw 'The app did not finish the overlay test in 120 s.' }
+          Get-Process FakeGame -ErrorAction SilentlyContinue | Stop-Process -Force
+          if (-not (Test-Path $result)) { throw "The app wrote no result (exit code $($run.ExitCode))." }
+          $json = Get-Content $result -Raw
+          Write-Host $json
+          "## Overlay end to end`n`n``````json`n$json`n``````" | Out-File $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+          if ($run.ExitCode -ne 0) {
+            $log = Join-Path $env:LOCALAPPDATA 'SunshineHelper\logs\app.log'
+            if (Test-Path $log) { Get-Content $log -Tail 40 | Where-Object { $_ -match 'overlay|pause|uitest' } | ForEach-Object { Write-Host $_ } }
+          }
+          if ($run.ExitCode -ne 0) { throw "A step of the overlay test failed (exit code $($run.ExitCode)). See the result above." }
+
       - name: Publish SunshineHelper.Trigger with NativeAOT
         # SunshineHelper.Trigger is meant to publish as a native binary
         # (docs/adr/0002-arquitetura-do-nucleo.md). The trimmer/AOT analyzer only runs

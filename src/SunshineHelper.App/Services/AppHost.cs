@@ -204,7 +204,10 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
         _handler.ChangeEnvironmentIfCurrentAsync(sessionId, active, cancellationToken);
 
     /// <summary>The controller reader, shared by the watcher and the Controller screen.</summary>
-    public IGamepadReader GamepadReader { get; } = new XInputGamepadReader();
+    public IGamepadReader GamepadReader { get; private set; } = new XInputGamepadReader();
+
+    /// <summary>The snapshot store, for the <c>--ui-test</c> scenario that stands a stream up.</summary>
+    internal ISessionSnapshotStore SnapshotStore => _store;
 
     /// <summary>Sends the keys of the overlay's shortcuts (docs/adr/0015-overlay-pelo-controle.md, PR H).</summary>
     public IKeyboardSender KeyboardSender { get; } = new WindowsKeyboardSender();
@@ -258,7 +261,7 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
 
     /// <param name="diagnosticLog">The app log, created by the app before anything else so the
     /// crash guard can write to it even when this start fails.</param>
-    public static async Task<AppHost> StartAsync(IDiagnosticLog diagnosticLog, CancellationToken cancellationToken)
+    public static async Task<AppHost> StartAsync(IDiagnosticLog diagnosticLog, CancellationToken cancellationToken, IGamepadReader? uiTestGamepad = null)
     {
         List<string> problems = [];
 
@@ -362,6 +365,14 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
         else
         {
             audioWatcher.Dispose();
+        }
+
+        if (uiTestGamepad is not null)
+        {
+            // --ui-test (TA5): a scripted controller, and nothing that would end the stand-in stream
+            // (no Sunshine is running, so the watchdog would put the PC back at once).
+            host.GamepadReader = uiTestGamepad;
+            return host;
         }
 
         pipeServer.Start();
