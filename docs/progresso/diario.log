@@ -145,3 +145,4 @@
 2026-12-07 | C1 | TA4 | feito | #318 | 53% | Trigger publicado e --diagnose na CI; TA4b criada | 194 | 3 | nao
 2026-12-07 | C1 | TA5a | feito | #320 | 54% semana, 34% janela | --ui-test: overlay real com controle e jogo falsos na CI (9 passos); TA5b fica com telas e acoes | 427 | 2 | nao
 2026-12-07 | C1 | TA5b | feito | #321 | - | --ui-test percorre 5 telas, pacote e Marcar problema (19 passos na CI); aplicar/salvar perfil, q0 e m25 ficam para TA5c | 132 | 2 | nao
+2026-12-07 | C1 | TA5b | feito | #321 | 55% | cota informada: semana 55%, janela 42% | 132 | 2 | nao
