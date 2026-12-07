@@ -140,3 +140,5 @@
 2026-12-07 | C1 | TA1 | em andamento | #312 | - | relatorio de cobertura de todos os projetos (so informa), codigo gerado fora da conta; Domain 99,5%; 2 testes da tarefa elevada pulam onde ela existe; aviso-nivel-log automatizado | 49 | 0 | nao
 2026-12-07 | C1 | TA1 | feito | #312 | - | mesclado; relatorio de cobertura de todos os projetos; Domain 99,7%; 2 testes da tarefa elevada pulam onde ela existe | 49 | 0 | nao
 2026-12-07 | C1 | TA1 | feito | #312 | 51% semana, 18% janela | cota depois do #312 | 49 | 0 | nao
+2026-12-07 | C1 | TA2 | feito | #314 | - | 24 testes de Infrastructure no runner; resolução real e RTSS real viram TA2b | 0 | 0 | nao
+2026-12-07 | C1 | TA2 | feito | #314 | semana 52%, janela 21% | - | 0 | 0 | nao
