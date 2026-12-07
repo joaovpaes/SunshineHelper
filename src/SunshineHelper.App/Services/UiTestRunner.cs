@@ -1,12 +1,12 @@
-using System.IO;
 using System.Diagnostics;
+using System.IO;
 using SunshineHelper.Application.Controller;
 using SunshineHelper.Application.Diagnostics;
 using SunshineHelper.Application.Overlay;
 using SunshineHelper.Application.Session;
+using SunshineHelper.Domain.Features;
 using SunshineHelper.Domain.Gamepad;
 using SunshineHelper.Domain.Session;
-using SunshineHelper.Domain.Features;
 using SunshineHelper.Infrastructure.Diagnostics;
 using SunshineHelper.Infrastructure.Overlay;
 
