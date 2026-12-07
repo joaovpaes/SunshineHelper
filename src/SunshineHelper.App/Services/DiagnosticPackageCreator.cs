@@ -37,6 +37,7 @@ internal static class DiagnosticPackageCreator
         [
             new AppLogSource(FileDiagnosticLog.DefaultPath),
             new StateSource(FileSessionSnapshotStore.DefaultPath(), AppHost.PausedGamePath),
+            new SettingsSource(AppHost.SettingsPath),
 
             // Before the other programs: their environment lines are the first to be cut.
             new SystemSource(new WindowsSystemFactsReader(), new XInputGamepadReader(), InstalledVersions.Read(settings?.SunshineLogPath), Environment.ProcessId),

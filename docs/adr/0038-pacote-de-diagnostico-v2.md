@@ -91,3 +91,12 @@ arquivo (app, estado, Sunshine, Playnite): erro injetado no resumo, nenhum dado 
 de 200 KB. Logs de eventos, telas, GPU e controle só se provam no PC (`docs/testes/t9d-aceite-cenarios.md`).
 
 **Risco:** o resumo não diz o aparelho nem o perfil; quem diagnostica pergunta ou usa o relatório antigo.
+
+## Adendo 2 (2026-12-07): `settings.json` no pacote (E44, ideia I5)
+
+**Decisão:** a seção 5 (Estado) passa a trazer o `settings.json` do app, uma linha por chave do primeiro nível, lido
+como JSON cru (campos que esta versão não conhece aparecem também, ver Q6). O valor de qualquer chave com palavra de
+segredo (token, secret, passw, rikey, uniqueid, apikey, credential, auth), em qualquer nível, vira `<redacted>`; cada linha
+é cortada em 240 caracteres e o texto todo ainda passa pelo `LogRedactor` (IPs, e-mails, usuário do Windows). Fonte nova:
+`SettingsSource` (só leitura, sem interruptor, como as outras). Retira "`settings.json` sem segredos" da lista de
+limites do adendo acima.
