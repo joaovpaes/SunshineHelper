@@ -30,4 +30,17 @@ public sealed class OverlayMarkProblemTests : OverlayHostTest
 
         SpinWait.SpinUntil(() => Journal.Contains("app:mark-problem:Overlay"), TimeSpan.FromSeconds(5)).ShouldBeTrue();
     }
+
+    [Fact]
+    public void The_probe_tells_the_screen_the_row_and_the_note_for_the_ui_test()
+    {
+        Start(markProblem: true);
+        Host.Open();
+        Step();
+
+        Host.Probe.Screen.ShouldBe(OverlayScreen.Home);
+        Host.Probe.Selected.ShouldNotBeNull();
+        Host.Probe.Confirming.ShouldBeFalse();
+        Host.Probe.Note.ShouldBeNull();
+    }
 }

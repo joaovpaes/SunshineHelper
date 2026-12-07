@@ -14,7 +14,7 @@
 - A resolver: RTSS 7.3.7 e .NET do Playnite na fonte oficial
 
 ## Aguardando o João (máx. 5 linhas: ID · o quê · tipo · bloqueia?)
-- SS0 e Defender · avisar quando a SignPath responder (formulário de 2026-12-05) ou o WDSI `3845da77` sair de "In progress"; não restaurar a quarentena da preview.22 · DADO · bloqueia: não (só o SS1)
+- SS0 e Defender · a SignPath Foundation recusou o pedido (2026-12-07: falta visibilidade pública; pode reaplicar depois ou assinar pelo plano pago); decidir o caminho de assinatura (SS1) · DECISÃO · bloqueia: não; avisar se o WDSI `3845da77` sair de "In progress"; não restaurar a quarentena da preview.22
 - CQ1 · segunda (2026-12-07): enviar `cota-semana.txt`, `cota-blocos.txt` e `relatorio-progresso.log` ao Copilot · AÇÃO · bloqueia: não
 - A6 · revisar as propostas ADR 0050 e 0060 (0029 e 0030 aceitas em 2026-12-06) · DECISÃO · bloqueia: não
 - D-MUSICA-TELA · licença para abrir um aviso (issue) do defeito no repositório do Playnite · DECISÃO · bloqueia: não

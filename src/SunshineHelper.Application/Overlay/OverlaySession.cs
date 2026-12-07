@@ -77,6 +77,10 @@ public sealed partial class OverlaySession
     /// <summary>A diagnostic package was made from here; the app window shows what was hidden.</summary>
     public event Action<CreatedPackage>? PackageCreated;
 
+    /// <summary>What the overlay shows right now, for the <c>--ui-test</c> mode (ROADMAP TA5b): which
+    /// screen, which row, the question and the note. Read-only; nothing in the app depends on it.</summary>
+    public OverlayProbe Probe => new(_model.Screen, _model.Selected, _model.Confirming, _note, _noteKind);
+
     /// <summary>Opens the overlay. Does nothing when it is already open.</summary>
     public void Open()
     {

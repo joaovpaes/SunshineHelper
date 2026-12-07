@@ -19,3 +19,12 @@ public sealed record OverlayView(
     bool Busy,
     string? ActiveProfileName = null,
     bool Adjusted = false);
+
+/// <summary>A read-only look at the overlay for the <c>--ui-test</c> mode: the screen on show, the
+/// selected row of the home screen, whether the "Restore now?" question is up, and the note.</summary>
+public sealed record OverlayProbe(
+    Controller.OverlayScreen Screen,
+    Controller.OverlayItem? Selected,
+    bool Confirming,
+    string? Note,
+    OverlayNoteKind NoteKind);
