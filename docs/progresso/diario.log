@@ -153,3 +153,5 @@
 2026-12-07 | C1 | TA6b | feito | #330 | - | 6 testes FlaUI novos (Perfis completo, Controle, Atalhos, Launcher, Fechar jogo, Log e pacote); roteiros TA6 do indice seguem a automatizar (cobertura parcial: gravar teclas, 30 atalhos, combos por perfil, botao da extensao) | 4 | 1 | nao
 2026-12-07 | C1 | TA6b | feito | #330 | 59% | mesclado; janela 5% | 15 | 2 | nao
 2026-12-07 | C1 | TA7 | feito | #332 | 59% semana, 7% janela | catraca de cobertura: scripts/coverage-baseline.json, tolerancia 0,3 ponto | 76 | 0 | nao
+2026-12-08 | C1 | TA7 | feito | #332 | semana 60%, janela 1% | mesclado #333 | - | - | -
+2026-12-08 | C1 | limpeza-docs | aberto | - | - | docs: ESTADO, ROADMAP e CLAUDE.md enxutos; historico em docs/historico; ciclo fecha por objetivo (adendo ADR 0055, reserva ~8%) | - | 0 | nao

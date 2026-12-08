@@ -50,3 +50,15 @@ anterior era por calendário e deixava a preview para depois de a cota acabar.
 ## Consequências
 
 `docs/regras/ciclo-e-cota.md` traz o detalhe; o `CLAUDE.md` resume em "Cota".
+
+## Adendo (2026-12-08, decisão do autor): o ciclo fecha por objetivo
+
+**Decisão (substitui o gatilho de fechamento "últimos ~15%" e o "~85%"; o resto fica):**
+- No começo do ciclo o autor define o que entra. Quando o objetivo estiver pronto, o ciclo **fecha mesmo que sobre cota**
+  (notas, issue de teste e preview). A cota que sobra fica de folga para correções vindas do uso no dia a dia.
+- Quando a **cota for o limite** (o objetivo não cabe), a reserva de fechamento cai de ~15% para **~8%**: fechamento a
+  partir de cerca de **92%** da semana.
+- O valor de ~8% é provisório: será **recalibrado com a medição real do próximo fechamento** (cota antes e depois,
+  gravada com `fechar_pr.py --cota`). Ponto de partida medido: TA7 (#332) fechou com semana 60% e janela 1% (2026-12-08).
+- Registrados no ROADMAP como "a fazer", sem implementar: **E49** (script que gera o rascunho das notas de versão a
+  partir do `docs/progresso/diario.log`) e **E50** (agrupar tarefas pequenas da mesma área num único PR).
