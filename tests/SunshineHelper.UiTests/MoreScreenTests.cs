@@ -98,9 +98,8 @@ public class MoreScreenTests(AppFixture app)
         RequireDesktop();
         app.Open("NavController");
 
-        // No gamepad on the runner: the screen still says so, and the combo editors are built.
+        // No gamepad on the runner: the screen still says so (a plain StackPanel is not in the automation tree).
         app.TextOf("ControllerStatusText").ShouldNotBeNullOrWhiteSpace();
-        app.Find("ControllerHost").FindAllDescendants().Length.ShouldBeGreaterThan(0);
     }
 
     [Fact]
@@ -131,7 +130,8 @@ public class MoreScreenTests(AppFixture app)
         string saved = AppFixture.WaitForSettings(t => t.Contains(name, StringComparison.Ordinal));
         saved.ShouldContain(name);
         saved.ShouldContain("Ctrl");
-        app.Find("ShortcutsList").FindFirstDescendant(cf => cf.ByName(name)).ShouldNotBeNull();
+        // The row is built in code: its name is a TextBlock under the window.
+        app.Main!.FindFirstDescendant(cf => cf.ByName(name)).ShouldNotBeNull();
     }
 
     [Fact]
@@ -203,7 +203,7 @@ public class MoreScreenTests(AppFixture app)
 
         // The package is made off the window's thread; the result panel shows where it went and what was hidden.
         app.Find("PackageButton").AsButton().Invoke();
-        app.FindOrNull("PackageResult", seconds: 90).ShouldNotBeNull("the package should be reported on the Log screen");
+        app.FindOrNull("PackageHiddenText", seconds: 90).ShouldNotBeNull("the package should be reported on the Log screen");
         app.TextOf("PackageMessage").ShouldNotBeNullOrWhiteSpace();
         app.TextOf("PackageHiddenText").ShouldNotBeNullOrWhiteSpace();
     }
