@@ -20,3 +20,11 @@ Abra este arquivo antes de planejar qualquer código novo que exija teste.
 - O estudo entra na auto-revisão do PR (skill `sh-padroes-codigo`) e na lista "O que o usuário precisa fazer": se a
   lista tiver item que o estudo diria ser automatizável, está errado.
 - Comportamento do Windows que só roda no PC continua exigindo prova no PC (P10), mas com o mínimo de passos para o João.
+
+## Catraca de cobertura (TA7)
+- A CI mede a cobertura de linhas de cada parte (Domain, Application, Infrastructure, Protocol, App) e compara com
+  `scripts/coverage-baseline.json`. Cair mais de 0,3 ponto abaixo do valor gravado **reprova o PR**: código novo vem
+  com teste.
+- Quando a CI avisar que uma parte subiu 1 ponto ou mais, grave o novo valor (o medido na CI, não no PC: lá testes de
+  administrador, de tela e de FlaUI pulam) no mesmo PR. Nunca baixe um valor sem explicar no corpo do PR.
+- Mínimo fixo de 80% em Domain e Application continua (portão da fase 1, item 5).
