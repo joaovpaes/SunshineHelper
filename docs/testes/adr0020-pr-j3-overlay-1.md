@@ -2,8 +2,8 @@
 
 - ID ou PR: PR J3 do ADR 0020
 - Versão: —
-- Situação: a automatizar
-- Destino: E48d: conferir cada passo contra o teste que já existe (--ui-test) e passar a "automatizado"
+- Situação: automatizado
+- Destino: E48d: `--ui-test` (entra e volta da tela Controle), `OverlayModelControlTests` e `ControlModelTests` (combos, "global" ou "deste perfil", tempo de 0,5 em 0,5 s, gravar para todos, B cancela), `ComboRecordingTests` e `OverlayInputGateTests` (durante a gravação os combos ficam suspensos)
 
 **Antes:** transmissão com o controle do celular (AP2). Só no overlay.
 

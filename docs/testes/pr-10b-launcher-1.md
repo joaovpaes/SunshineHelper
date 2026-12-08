@@ -2,8 +2,8 @@
 
 - ID ou PR: PR 10b
 - Versão: —
-- Situação: a automatizar
-- Destino: E48d: conferir cada passo contra o teste que já existe (FlaUI) e passar a "automatizado"
+- Situação: automatizado
+- Destino: E48d: FlaUI (`Launcher_grava_nomes_e_atraso_e_recusa_atraso_invalido`: atraso inválido recusado, `.exe` some, nomes no `settings.json`), `LauncherSettingsTests` (nome proibido, faixa do atraso) e `LauncherModuleTests` (nome proibido nunca fecha; launcher aberto antes da sessão nunca fecha)
 
 **Antes:** `settings.json` com um perfil e o Sunshine chamando o SunshineHelper no Prep Command. Os campos de atraso foram vistos em 2026-11-23 ([registro](../historico/testes-registro-2026-11.md)); o resto foi adiado: até lá o atraso padrão fica em 0 e o launcher só fecha se a lista de nomes for preenchida.
 

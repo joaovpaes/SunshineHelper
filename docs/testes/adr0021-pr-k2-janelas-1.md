@@ -2,8 +2,8 @@
 
 - ID ou PR: PR K2 do ADR 0021
 - Versão: —
-- Situação: a automatizar
-- Destino: E48d: conferir cada passo contra o teste que já existe (--ui-test) e passar a "automatizado"
+- Situação: automatizado
+- Destino: E48d: `--ui-test` (entra e volta de Janelas), `OverlayModelWindowsTests`, `WindowActionPolicyTests` (etiquetas; aberto antes fecha mas não finaliza; launcher nunca fecha), `WindowActionServiceTests` (X pede para fechar) e `WindowsDesktopWindowListTests` (a lista não traz o próprio app)
 
 **Antes:** transmissão com um jogo aberto pelo launcher e, se puder, um navegador aberto **antes** da transmissão.
 

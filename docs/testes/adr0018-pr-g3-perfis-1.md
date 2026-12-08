@@ -2,8 +2,8 @@
 
 - ID ou PR: PR G3 do ADR 0018
 - Versão: —
-- Situação: a automatizar
-- Destino: E48d: conferir cada passo contra o teste que já existe (--ui-test) e passar a "automatizado"
+- Situação: automatizado
+- Destino: E48d: `--ui-test` (Perfis selecionada, aplica um perfil), `ProfilesModelTests` (EM USO, DESTE APARELHO, B volta) e `SessionOrchestratorChangeTests` (troca aplica; "deixar como está" volta ao estado de antes da transmissão); sobra a tela piscar e as cores ao trocar HDR, em `uso-do-dia-a-dia.md` (Imagem e HDR)
 
 **Antes:** pacote de prévia, transmissão, pelo menos **dois perfis** (um com resolução e FPS fixos, outro "Seguir o dispositivo"), RTSS instalado e com permissão (ADR 0012). Anote resolução, HDR e FPS de **antes** de conectar. Veja as linhas `overlay: change…` e `orchestrator: change…`.
 

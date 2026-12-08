@@ -2,8 +2,8 @@
 
 - ID ou PR: PR 11b
 - Versão: —
-- Situação: a automatizar
-- Destino: E48d: conferir cada passo contra o teste que já existe (FlaUI) e passar a "automatizado"
+- Situação: automatizado
+- Destino: E48d: `ProfileFormTests` (editar mantém o id), FlaUI (Excluir com "Sim" apaga; idioma troca na hora) e `SessionOrchestratorChangeTests` com `ClientProfileSelectorTests` (perfil do aparelho aplica e volta); sobra o "Não" do Excluir e o perfil padrão depois de reabrir (passos 2 e 3), em melhoria contínua; a transmissão de verdade, em `uso-do-dia-a-dia.md` (Volta ao estado anterior)
 
 **Antes:** um perfil salvo.
 

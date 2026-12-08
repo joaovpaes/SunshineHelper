@@ -2,8 +2,8 @@
 
 - ID ou PR: PR 9a
 - Versão: —
-- Situação: a automatizar
-- Destino: E48d: conferir cada passo contra o teste que já existe (FlaUI) e passar a "automatizado"
+- Situação: automatizado
+- Destino: E48d: FlaUI (`Cada_item_do_menu_abre_a_sua_tela_e_so_ela`: cada tela com título próprio), `LanguageResolverTests` (segue o Windows; outro idioma cai em inglês) e `LocalizationTableTests` (nenhum texto vazio nos dois idiomas); sobra o visual (barra azul, troca de tema com o app aberto, texto cortado), em melhoria contínua até os testes de tela do E37
 
 **Antes:** abrir o app (`dotnet run --project src\SunshineHelper.App`).
 

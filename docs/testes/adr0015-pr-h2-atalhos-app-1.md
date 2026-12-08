@@ -2,8 +2,8 @@
 
 - ID ou PR: PR H2 do ADR 0015
 - Versão: —
-- Situação: a automatizar
-- Destino: E48d: conferir cada passo contra o teste que já existe (FlaUI) e passar a "automatizado"
+- Situação: automatizado
+- Destino: E48d: FlaUI (`Atalho_novo_sem_nome_ou_sem_tecla_e_recusado_e_completo_e_salvo`), `ShortcutsSettingsTests` (quatro de fábrica, limite de 30, só modificadoras e mais de 4 teclas recusados) e `ShortcutsEditorTests` (ordem das teclas, novo vai para o fim); sobra o botão "Gravar as teclas" (passo 3), em melhoria contínua
 
 **Antes:** abrir o app (sem transmissão) e ir em **Atalhos**, depois de Controle.
 

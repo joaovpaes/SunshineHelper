@@ -2,8 +2,8 @@
 
 - ID ou PR: PR P1 do adendo do ADR 0017
 - Versão: —
-- Situação: a automatizar
-- Destino: E48d: conferir cada passo contra o teste que já existe (TA3 e TA3b) e passar a "automatizado"
+- Situação: automatizado
+- Destino: E48d: TA3 e TA3b: `ElevatedCloseFocusRulesTests` (focus só no app; sem a janela por cima, 18; as outras operações nunca alcançam o app, 13), `ElevatedCloseSetupStateTests` (versão diferente pede Atualizar) e `scripts/ci-smoke-elevated-task.ps1` (instalar pela tarefa real)
 
 **Antes:** o app passa a usar a operação só no P2; aqui só se confere o auxiliar.
 

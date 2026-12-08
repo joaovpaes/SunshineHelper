@@ -2,8 +2,8 @@
 
 - ID ou PR: PR F do ADR 0015
 - Versão: —
-- Situação: a automatizar
-- Destino: E48d: conferir cada passo contra o teste que já existe (--ui-test) e passar a "automatizado"
+- Situação: automatizado
+- Destino: E48d: `--ui-test` (abre, pega o foco, congela, fecha com B, foco volta ao jogo), `OverlayHostOpenCloseTests` (abrir duas vezes não faz nada) e `OverlayModelTests` (B na pergunta de Restaurar cancela sem fechar); sobra só a aparência da faixa, em `uso-do-dia-a-dia.md` (Aparência do overlay)
 
 **Antes:** pacote de prévia, **transmissão de verdade**, controle do aparelho visto pelo Windows (`gamepad` em `x360`). Depois de cada item, veja a tela **Log**.
 

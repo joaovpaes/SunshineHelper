@@ -2,8 +2,8 @@
 
 - ID ou PR: PR I2 do ADR 0019
 - Versão: —
-- Situação: a automatizar
-- Destino: E48d: conferir cada passo contra o teste que já existe (TA3 e TA3b) e passar a "automatizado"
+- Situação: automatizado
+- Destino: E48d: TA3: `GamePauseServiceTests` (jogo de administrador congela e solta pela tarefa; sem a permissão não congela; tarefa antiga pede Atualizar) e `ElevatedCloseChainTests` (Suspend e Resume); sobra o passo 3 (o app reaberto solta o jogo que ficou pausado), que vai para a E48e
 
 **Antes:** permissão da tela Geral (se já dada, clique em **Atualizar** e confirme o aviso do Windows), "Pausar o jogo…" marcada, transmissão com um jogo de administrador aberto **pelo Sunshine/Playnite**.
 
