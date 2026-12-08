@@ -168,3 +168,4 @@
 2026-12-08 | C1 | E48c | feito | #340 | - | corte aprovado e aplicado: 25 a conferir (E48d), 16 essenciais (E48e-g, S-ADB), 20 melhoria contínua | 85 | 0 | nao
 2026-12-08 | C1 | E48d | feito | #341 | - | 25 roteiros do grupo 1 conferidos e marcados automatizado; sobra de P2 na E48e | 173 | 0 | nao
 2026-12-08 | C1 | E48e | feito | #342 | - | ci-smoke-restore: kill e erro fatal com o jogo congelado; 4 roteiros automatizados | 261 | 0 | nao
+2026-12-08 | C1 | E48f | em andamento | #343 | - | modo --ui-test-stop exit + cenário 3 do ci-smoke-restore; 5 roteiros automatizados; sobras na E48g | 71 | 0 | nao
