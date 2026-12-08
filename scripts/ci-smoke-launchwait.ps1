@@ -101,7 +101,8 @@ try {
     $log = Get-LogSince $mark
     Assert-That ($log.Contains("reopening ${name}: it closed in")) 'the log says it asked Playnite to quit and it closed'
     Assert-That ($first.WaitForExit(10000)) 'the first Playnite is gone'
-    Assert-That ((Get-StartCount) -eq 2) 'Playnite was started a second time'
+    # The second start is written a moment after the first one is gone: wait for it instead of counting at once.
+    Assert-That (Wait-Until { (Get-StartCount) -eq 2 } 10) 'Playnite was started a second time'
     Assert-That (-not $gate.HasExited) 'the gate keeps waiting while Playnite is open'
     Stop-AllUntilGateEnds $gate $fullscreen
     Assert-That ($gate.ExitCode -eq 0) 'closing Playnite ends the gate, which exits 0 (the stream would end)'
