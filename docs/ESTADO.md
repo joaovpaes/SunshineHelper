@@ -18,7 +18,7 @@
 - A6 · revisar as propostas ADR 0050 e 0060 · DECISÃO · não bloqueia
 - CQ1 · enviar `cota-semana.txt`, `cota-blocos.txt` e `relatorio-progresso.log` ao Copilot · AÇÃO · não bloqueia
 - D-MUSICA-TELA · licença para abrir a issue do defeito no repositório do Playnite · DECISÃO · não bloqueia
-- S-ADB · fazer o spike com o tablet AP4 e o PC, em casa · TESTE · bloqueia o próximo passo
+- Em casa · (1) apagar a branch `ccr-492507a3-khv6ik` no GitHub (Branches, lixeira): LEMBRAR o João ao abrir a sessão nova; (2) S-ADB com o tablet AP4 e o PC · AÇÃO + TESTE · (2) bloqueia o próximo passo
 
 ## Versões
 - Estável: (nenhuma) · Candidata: (nenhuma) · Preview atual: `v0.1.0-preview.24` (2026-12-06, validada); próxima: `preview.25`

@@ -155,3 +155,4 @@
 2026-12-07 | C1 | TA7 | feito | #332 | 59% semana, 7% janela | catraca de cobertura: scripts/coverage-baseline.json, tolerancia 0,3 ponto | 76 | 0 | nao
 2026-12-08 | C1 | TA7 | feito | #332 | semana 60%, janela 1% | mesclado #333 | - | - | -
 2026-12-08 | C1 | limpeza-docs | aberto | - | - | docs: ESTADO, ROADMAP e CLAUDE.md enxutos; historico em docs/historico; ciclo fecha por objetivo (adendo ADR 0055, reserva ~8%) | - | 0 | nao
+2026-12-08 | C1 | limpeza-docs | feito | #334 | semana 60%, janela 6% | aprovado para mesclar com CI verde; lembrar de apagar a branch ccr-492507a3-khv6ik | - | 0 | nao
