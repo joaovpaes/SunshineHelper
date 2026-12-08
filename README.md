@@ -62,7 +62,7 @@ app: SunshineHelper is tested with it but does not promise support for problems 
 
 **Goals, in priority order:**
 
-1. **Easy, stable setup with consistent streaming** *(priority)*: a fresh PC ready in under 15 minutes without editing files; the real monitor comes back on its own after a drop; a physical monitor kept on, with RTSS as the limiter and no change to the refresh rate, gives regular frame pacing at 60, 90 and 120 fps.
+1. **Easy, stable setup with consistent streaming** *(priority)*: a fresh PC ready in under 15 minutes without editing files; the real monitor comes back on its own after a drop; a physical monitor kept on, with RTSS as the limiter and no change to the refresh rate, aims for regular frame pacing at 60, 90 and 120 fps (120 fps on a 180 Hz monitor is still to be tested with and without FreeSync).
 2. **Control the whole PC from the gamepad** *(the differentiator)*: close the game (even one running as administrator), pause, restore. Resolution, HDR and FPS cap are not the differentiator — other Sunshine forks already have them.
 3. **Reach users:** a public release, a repositioned README, and 2 or 3 outside testers.
 4. **Trust and collaboration:** a code-signing path, SBOM and build provenance attestation, and a way in for contributors.
@@ -272,7 +272,7 @@ Moonlight: o SunshineHelper é testado com ele, mas não promete suporte a probl
 
 **Objetivos, em ordem de prioridade:**
 
-1. **Configuração fácil e estável, com transmissão consistente** *(prioridade)*: PC sem configuração pronto em menos de 15 minutos, sem editar arquivos; o monitor real volta sozinho depois de uma queda; monitor físico ligado, com o RTSS como limitador e sem mudar a frequência, dá frame pacing regular em 60, 90 e 120 fps.
+1. **Configuração fácil e estável, com transmissão consistente** *(prioridade)*: PC sem configuração pronto em menos de 15 minutos, sem editar arquivos; o monitor real volta sozinho depois de uma queda; monitor físico ligado, com o RTSS como limitador e sem mudar a frequência, busca frame pacing regular em 60, 90 e 120 fps (o 120 fps em monitor de 180 Hz ainda será testado com e sem FreeSync).
 2. **Controlar o PC inteiro pelo controle** *(o diferencial)*: fechar o jogo (até o que roda como administrador), pausar, restaurar. Resolução, HDR e limite de FPS não são o diferencial: outros forks do Sunshine já têm.
 3. **Chegar aos usuários:** versão pública, README reposicionado e 2 ou 3 testadores de fora.
 4. **Confiança e colaboração:** caminho de assinatura de código, SBOM e atestado de procedência, e uma porta de entrada para colaboradores.
