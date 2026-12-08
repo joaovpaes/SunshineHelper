@@ -76,11 +76,11 @@ function Get-Device {
 }
 
 function Get-ScreenSize {
-    $text = Invoke-Shell 'wm size'
-    $m = [regex]::Matches($text, '(\d+)x(\d+)')
-    if ($m.Count -eq 0) { throw "Could not read the screen size: $text" }
-    $last = $m[$m.Count - 1]   # "Override size" comes after "Physical size" when present
-    return @{ W = [int]$last.Groups[1].Value; H = [int]$last.Groups[2].Value }
+    # Current size, after rotation ("cur="): input tap uses these coordinates. "wm size" is always the portrait size.
+    $text = Invoke-Shell 'dumpsys window displays'
+    $m = [regex]::Match($text, 'cur=(\d+)x(\d+)')
+    if (-not $m.Success) { throw 'Could not read the screen size (dumpsys window displays).' }
+    return @{ W = [int]$m.Groups[1].Value; H = [int]$m.Groups[2].Value }
 }
 
 function Test-Locked {
@@ -125,12 +125,15 @@ function Invoke-Unlock {
     if (-not (Test-Locked)) { Write-Host 'unlock: already unlocked'; return }
     $pin = Read-Pin
     if (-not $pin) { throw "No PIN saved: add a generic credential '$CredentialTarget' in the Credential Manager." }
-    if ($pin -notmatch '^[0-9A-Za-z]+$') { throw 'The saved PIN has characters adb cannot type safely.' }
+    # Printable ASCII only; the quote and % (adb's space escape) are refused. Typed inside single quotes on the device.
+    if ($pin -notmatch '^[\x21-\x7E]+$' -or $pin.Contains("'") -or $pin.Contains('%')) {
+        throw 'The saved PIN has characters adb cannot type safely (space, quote, % or non-ASCII).'
+    }
     $size = Get-ScreenSize
     $cx = [int]($size.W / 2)
     Invoke-Shell "input swipe $cx $([int]($size.H * 0.85)) $cx $([int]($size.H * 0.25)) 300" | Out-Null
     Start-Sleep -Milliseconds 700
-    Invoke-Adb @('shell', 'input', 'text', $pin) | Out-Null
+    Invoke-Adb @('shell', "input text '$pin'") | Out-Null
     Invoke-Shell 'input keyevent KEYCODE_ENTER' | Out-Null
     $pin = $null
     Start-Sleep -Milliseconds 1200
