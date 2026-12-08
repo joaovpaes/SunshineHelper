@@ -5,6 +5,15 @@ Tipo: **M** melhoria, **Q** correção do overlay, **E** épico ou entrega; "—
 As referências "seção N" apontam para o documento da adaptação. Decisões: `docs/adr/README.md`.
 **Itens feitos** (C1, C3, C5, E48/TA0–TA7 e demais): `docs/historico/ROADMAP-feitos-ate-2026-12-08.md` (mesmas colunas; dependências que citam esses IDs se resolvem lá). Aqui ficam só os itens a fazer, em andamento ou bloqueados.
 
+## Objetivos (ADR 0065)
+
+| Objetivo | Critério | IDs principais |
+|---|---|---|
+| 1. Configuração fácil e estável, com transmissão consistente (prioridade) | PC pronto em menos de 15 min; monitor volta sozinho em 20 de 20 quedas; frame pacing regular em 60, 90 e 120 fps com RTSS | E4, E5, E21, E22, E52, E55, S-ADB, E48 |
+| 2. Controlar o PC inteiro pelo controle (diferencial) | Os três problemas do overlay resolvidos | E1, Q4, M9 |
+| 3. Chegar aos usuários | Relatos de 2 ou 3 testadores de fora | E36 (e `docs/validacao/`) |
+| 4. Confiança e colaboração | SmartScreen sem aviso; primeiro colaborador externo | SS0, SS4, E42 (e `CONTRIBUTING.md`) |
+
 ## Marco 0.1 — Estável (só comportamento; o visual não muda)
 
 **Épicos do marco** (agrupam os itens abaixo): **E1** Overlay controlado (Q0 a Q5) · **E2** Settings seguros (Q6) ·
@@ -86,6 +95,11 @@ As linhas estão na ordem de execução.
 | E26 | Aparelho novo reconhecido: o overlay propõe o perfil na primeira conexão (**Could**) | E | 0.3 | Bloco B | a fazer | — | — | — |
 | E7 | Higiene: M28 SafeHandle nos handles nativos (Trigger elevado primeiro); M34 `StringComparison` nos 4 `Contains`; M14 `catch (Exception)`; M15 injeção de dependência; M18 testes de interface com FlaUI; M24 memória ociosa (meta do ADR 0043) | E | 0.3 | Bloco B | a fazer | — | — | — |
 | E36 | **Wiki para usuários** gerada de `docs/wiki/` pelo fluxo `wiki-sync` (seção 23) | E | 0.3 | Bloco B | a fazer | — | — | — |
+| E52 | **Assistente de configuração: princípios** (ADR 0027, adendo de 2026-12-08): ler antes de escrever; mudar o mínimo (só os `dd_*` e os comandos do Trigger; encoder, bitrate e rede ficam como o usuário deixou); mostrar a diferença antes de aplicar; cópia de segurança e desfazer, inclusive ao desinstalar; vale para `sunshine.conf` e `apps.json`. Parte do E5 e do E22 | E | 0.3 | Bloco A | a fazer | E5, E22 | 0027 | — |
+| E53 | **Estudo de formatos do Apollo e do Vibepollo** (`sunshine.conf` e apps), **sem código**: base para a importação por tradução (E54) | — | 0.3 | Bloco B | a fazer | — | 0027 | — |
+| E54 | **A validar com usuários · Importar configuração de derivados por tradução com relatório:** importa encoder, bitrate, rede e apps (sem duplicar); não importa tela, resolução nem HDR; lista e ignora chaves só do fork; marca para revisão comandos de preparação que chamem ferramentas do fork; nunca importa pareamento, credenciais nem o arquivo de estado. Só lê arquivos (testável com arquivos de exemplo) | E | 0.3 | Bloco B | a fazer | E53 | 0027 | — |
+| E55 | **A validar após o teste do João · Recomendar limites de FPS pela frequência e pelo VRR do monitor:** detectar a frequência e o VRR e sugerir limites que dividam a frequência quando não houver VRR (ADR 0024, adendo; teste do monitor de 180 Hz com FreeSync ligado × desligado em 60, 90 e 120). **Não implementar antes do teste** | E | 0.3 | Bloco B | a fazer | teste do João | 0024 | — |
+| S-VALOR-AMD | Anotação: o João ajustou um valor do Sunshine em placa AMD e vai abrir o `sunshine.conf` para identificar qual; **valor ainda não registrado, não inventar** | — | 0.3 | Bloco B | a fazer | João | 0027 | — |
 
 ### Por que esta divisão e esta ordem (0.2 e 0.3)
 
@@ -120,7 +134,7 @@ ADRs: 0033, 0034, 0035, 0048 e 0050 no 0.2; 0027 e 0028 no 0.3; 0051 já na adap
 | E10 | **V4:** "Restaurar monitores" na bandeja, no overlay e no modo resgate; atalho de emergência | E | 0.4 | — | a fazer | E9 | — | — |
 | E11 | **V5:** o assistente instala o driver aprovado (opcional), no método do Vibepollo: versão e SHA-256 fixados, conferência da assinatura e da versão, um único UAC, consentimento se houver certificado, reserva e desinstalação limpa | E | 0.4 | — | a fazer | E8 | 0058 | — |
 
-Se o S9 não aprovar nenhum driver (ou se a cota não alcançar o bloco do monitor virtual), o marco fecha com o E10 e o E28 e o monitor virtual volta para "Planejado" (o PC continua exigindo monitor ligado). **Nenhuma fase com monitor virtual é liberada sem o E35 aprovado.**
+Se o S9 não aprovar nenhum driver, o marco fecha com o E10 e o E28 e o monitor virtual continua "Planejado" (o PC continua exigindo monitor ligado). *Adendo de 2026-12-08 (ADR 0026):* o monitor virtual é **escolha do usuário, implantada sem prioridade**, depois da experiência sólida com monitor físico + RTSS; o S9 não será antecipado e o bloco não sai "por causa da cota". **Nenhuma fase com monitor virtual é liberada sem o E35 aprovado.**
 
 ## Marco 0.5 — Continuidade
 
