@@ -66,7 +66,7 @@ uma linha nesta tabela), **nunca direto aqui**. Este arquivo tem **teto de 220 l
   de teste e **preview publicada antes de a cota acabar**) → **teste** (o usuário usa no dia a dia).
 - Você **não vê** a cota (`/usage` é do usuário). **Não peça `/usage` nem rode `fechar_pr.py inicio`** a cada PR: o estudo de cota por PR foi encerrado (adendo 3 do ADR 0055). A cota só é registrada quando o João informar (`--cota`, ou `--semana/--janela`, opcionais); `fechar_pr.py` e `cota.log` ficam como recurso opcional e registro histórico. O fechamento a partir de ~92% só vale quando o João avisar que a cota está perto do limite (ou objetivo pronto, ou "fechar o ciclo"): sem PR novo; faça o fechamento.
 - Uma sessão nova por PR e uma a cada sexta; uma sessão local por vez; **não usar** Projetos (beta), threads nem agentes
-  em nuvem.
+  em nuvem (exceção: sessão na nuvem só para documentação, sem compilar, a pedido do João).
 
 ## Scripts por PR (quando cada um passa a existir)
 Antes do PR indicado o script **não existe**: não o rode e faça à mão o que ele faria (as regras que o citam valem só

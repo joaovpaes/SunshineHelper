@@ -6,6 +6,7 @@
 - Ciclo: C1 em fase de teste; C2, C3, C5 e E48 (TA0 a TA7, catraca de cobertura) feitos e mesclados. Ciclo fecha por objetivo (ADR 0055); medição de cota por PR encerrada (adendo 3): cota só quando o João informar
 - **Próximo passo: S-ADB** (spike do tablet AP4 pelo cabo USB; exige o tablet e o PC). Depois: **fila 1 = E48 (a, b, c)**, depois Q4 e interruptores no AP4 (`docs/testes/`)
 - Branch `feat/s-adb` já contém os ajustes de processo de 08/12; continuar o S-ADB nela e abrir um único PR
+- Visão e objetivos: ADR 0065 (escopo: adendo ao 0041)
 - Bloqueios: nenhum. Diagnósticos de 2026-12-06 resolvidos (F-7, F-8; a provar no AP4)
 - Interruptores novos, desligados: `overlay.freezeFirst`, `launcher.restartOpenPlaynite`, `audio.mutePlayniteDuringGame`, `diagnostics.markProblem`
 - A resolver: RTSS 7.3.7 e .NET do Playnite na fonte oficial
