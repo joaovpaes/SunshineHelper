@@ -64,8 +64,9 @@ uma linha nesta tabela), **nunca direto aqui**. Este arquivo tem **teto de 220 l
 - **Ciclo fecha por objetivo** (adendo do ADR 0055, 2026-12-08): o usuário define no começo o que entra; pronto, fecha mesmo que sobre cota (a sobra é folga para correções do dia a dia). Se a cota for o limite, a reserva de fechamento é ~8% (fecha a partir de ~92%; valor a recalibrar com a medição do próximo fechamento).
 - Ciclo semanal (a cota reinicia toda sexta às 17h; ADR 0055): **construção** → **fechamento** (notas, issue
   de teste e **preview publicada antes de a cota acabar**) → **teste** (o usuário usa no dia a dia).
-- Você **não vê** a cota (`/usage` é do usuário): no fim de cada PR peça "digite /usage e me diga a % da semana e da
-  janela de 5 h" e grave com `fechar_pr.py --cota`. Com ~92% da semana (ou objetivo pronto, ou "fechar o ciclo"): sem PR novo; faça o
+- Você **não vê** a cota (`/usage` é do usuário): no INÍCIO de cada PR peça "digite /usage e me diga a % da semana e da
+  janela de 5 h, e qual modelo e esforço estão selecionados" e rode `fechar_pr.py inicio`; no FIM peça o /usage de novo e
+  feche com `fechar_pr.py ID feito --semana S --janela J` (grava o `docs/progresso/cota.log`). Com ~92% da semana (ou objetivo pronto, ou "fechar o ciclo"): sem PR novo; faça o
   fechamento.
 - Uma sessão nova por PR e uma a cada sexta; uma sessão local por vez; **não usar** Projetos (beta), threads nem agentes
   em nuvem.
@@ -86,7 +87,7 @@ depois disso).
 - Início: aviso de modelo/esforço e aviso de sessão → ler ESTADO → localizar o ID no ROADMAP → consultar o índice de ADRs (`docs/adr/README.md`) e o MAPA → plano curto.
 - Fim (passagem de bastão, no corpo do PR): feito · decisões · pendente · próximo passo · arquivos tocados · roteiro.
   Atualizar a seção Agora do ESTADO.md (máx. ~3 KB; excedente para docs/historico/). **Fechar com o aviso de sessão.**
-- Status e progresso por script, sem ler os arquivos: `python tools/fechar_pr.py ID STATUS --pr N --cota X% --obs "..."`
+- Status e progresso por script, sem ler os arquivos: `python tools/fechar_pr.py ID STATUS --pr N --semana S --janela J --obs "..."`
   (atualiza o ROADMAP e acrescenta a linha do diário); travamento, CI falhando 2x ou teste do PC falhando:
   `python tools/fechar_pr.py problema ID aberto N "resumo" --evidencia "..."`; ideias: `fechar_pr.py ideia|ideias|ideia-status` (seção "Ideias"). Índices: `python tools/gerar_indices.py`.
   Relatório: fluxo semanal do GitHub ou `python tools/relatorio_progresso.py`.
@@ -144,8 +145,9 @@ Blocos (citação, negrito, uma linha de motivo):
 Quando escrever:
 - **Sempre:** ao **fim de cada PR** (depois de `fechar_pr.py`), o 🆕; só use ✅ se o próximo passo ainda for do mesmo PR
   (correção de CI, ajuste pedido na revisão). E ao **começar uma tarefa nova numa sessão que já teve outra**, ao lado do aviso de modelo (em sessão recém-aberta, nada).
-- **Cota no fim de cada PR:** junto do aviso, peça "digite /usage e me diga a % da semana e da janela de 5 h" (você não vê
-  a cota) e grave com `fechar_pr.py --cota`.
+- **Cota no início e no fim de cada PR:** no início, "digite /usage e me diga a % da semana e da janela de 5 h, e qual
+  modelo e esforço estão selecionados" (`fechar_pr.py inicio`); no fim, junto do aviso, o /usage de novo e
+  `fechar_pr.py ID feito --semana S --janela J`. Você não vê a cota.
 - **Gatilhos (escreva na hora):** o usuário diz que vai pausar ou parar; informa ~92% da semana, o objetivo do ciclo está pronto ou diz "fechar o ciclo";
   sinais de contexto pesado (já houve /compact, mais de um PR na sessão, cerca de 40 trocas, releitura de arquivo grande,
   contradição com decisão anterior). A lista completa e o limite de tokens do `/context` estão em

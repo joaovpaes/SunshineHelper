@@ -157,3 +157,4 @@
 2026-12-08 | C1 | limpeza-docs | aberto | - | - | docs: ESTADO, ROADMAP e CLAUDE.md enxutos; historico em docs/historico; ciclo fecha por objetivo (adendo ADR 0055, reserva ~8%) | - | 0 | nao
 2026-12-08 | C1 | limpeza-docs | feito | #334 | semana 60%, janela 6% | aprovado para mesclar com CI verde; lembrar de apagar a branch ccr-492507a3-khv6ik | - | 0 | nao
 2026-12-08 | C1 | ciclo-por-objetivo | aberto | - | semana 60%, janela 6% | skills sh-notas-release e sh-sessao e ADR 0054 alinhados ao adendo do ADR 0055 (92%) | - | 0 | nao
+2026-12-08 | C1 | ciclo-por-objetivo | feito | #335 | - | mesclado #335; cota nao medida no fecho (a medicao por PR comeca no PR cota-por-pr) | - | - | -

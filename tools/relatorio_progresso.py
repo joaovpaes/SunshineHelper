@@ -10,6 +10,7 @@ Lê apenas arquivos que o projeto já mantém:
     docs/ESTADO.md                 seção "Agora"
     docs/plano/ROADMAP.md          coluna Status de cada ID
     docs/progresso/diario.log      1 linha por PR/sessão (o Claude acrescenta)
+    docs/progresso/cota.log        1 linha por PR com modelo, esforço, tipo e cota antes/depois (fechar_pr.py)
     docs/progresso/problemas.log   1 linha por problema/tentativa (o Claude acrescenta)
     docs/progresso/ideias.log      1 linha por ideia ou mudança de status (o Claude acrescenta)
     docs/testes/INDICE.md          roteiros pendentes de teste no PC
@@ -68,6 +69,21 @@ def tabelas(linhas):
         elif not all(re.fullmatch(r":?-{2,}:?", c) for c in cel if c):
             regs.append(dict(zip(cab, cel)))
     return regs
+
+
+def custo_por_pr(regs):
+    """Linhas de texto: total, média, nº de PRs e nº com '?' por modelo+esforço e por tipo (colunas do cota.log)."""
+    out = []
+    for titulo, chave in (("modelo+esforço", lambda c: f"{c[5]}/{c[6]}"), ("tipo", lambda c: c[7])):
+        grupos = OrderedDict()
+        for c in regs:
+            grupos.setdefault(chave(c), []).append(c[13])
+        out.append(f"  por {titulo}:  PRs | total | média | com ?")
+        for k, v in sorted(grupos.items()):
+            ok = [int(x) for x in v if x.isdigit()]
+            media = f"{sum(ok) / len(ok):.1f}" if ok else "?"
+            out.append(f"    {k}: {len(v)} | {sum(ok)} | {media} | {len(v) - len(ok)}")
+    return out
 
 
 def git_log():
@@ -133,6 +149,18 @@ def main():
             for ci, (n, li, fa, gr, rv) in met.items():
                 if n:
                     L.append(f"  {ci}: {n} | {li // n} | {fa / n:.1f} | {gr} | {rv}")
+
+    cota = ler("docs/progresso/cota.log")
+    L.append("[CUSTO POR PR]  custo = pontos da janela de 5 h (1 ponto da semana ~ 8 da janela)")
+    if cota is None:
+        avisos.append("docs/progresso/cota.log ausente")
+    else:
+        regs = [campos(l) for l in cota if l.strip() and not l.startswith("#")]
+        regs = [c for c in regs if len(c) >= 14]
+        if not regs:
+            L.append("  (sem medições)")
+        else:
+            L += custo_por_pr(regs)
 
     prob = ler("docs/progresso/problemas.log")
     L.append("[PROBLEMAS EM ABERTO]  data | ID | status | tentativas | resumo | evidência")

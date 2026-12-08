@@ -3,7 +3,7 @@
 
 ## Agora
 - Marco: 0.1.0 · Estável (overlay controla a transmissão sem falhas)
-- Ciclo: C1 em fase de teste; C2, C3, C5 e E48 (TA0 a TA7, catraca de cobertura) feitos e mesclados. Cota informada: semana 60%, janela 1% (2026-12-08, fim da TA7). O ciclo fecha por objetivo e a reserva de fechamento é ~8% (adendo do ADR 0055, 2026-12-08)
+- Ciclo: C1 em fase de teste; C2, C3, C5 e E48 (TA0 a TA7, catraca de cobertura) feitos e mesclados. Cota informada: semana 60%, janela 1% (2026-12-08, fim da TA7). O ciclo fecha por objetivo e a reserva de fechamento é ~8% (adendo do ADR 0055, 2026-12-08). Medição de cota por PR no `docs/progresso/cota.log` (adendo 2 do ADR 0055): `fechar_pr.py inicio` no começo, `--semana/--janela` no fim
 - **Próximo passo: S-ADB** (spike do tablet AP4 pelo cabo USB). **Exige o tablet e o PC do João**: não dá para fazer na nuvem nem pelo celular; retomar em casa. Depois dele: Q4 e interruptores no AP4 (roteiros em `docs/testes/`)
 - Bloqueios: nenhum. Diagnósticos de 2026-12-06 resolvidos (F-7, F-8; a provar no AP4)
 - Interruptores novos, desligados: `overlay.freezeFirst`, `launcher.restartOpenPlaynite`, `audio.mutePlayniteDuringGame`, `diagnostics.markProblem`
