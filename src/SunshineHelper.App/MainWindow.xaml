@@ -262,7 +262,7 @@
                     <TextBlock x:Name="ShortcutsEmpty" Margin="0,16,0,0" Style="{StaticResource Text.Dim}"
                                Text="{DynamicResource Shortcuts.Empty}" />
                     <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
-                        <Button Padding="16,8" Style="{StaticResource Button.Primary}"
+                        <Button x:Name="AddShortcutButton" Padding="16,8" Style="{StaticResource Button.Primary}"
                                 Content="{DynamicResource Shortcuts.Add}" Click="OnAddShortcut" />
                         <Button Margin="8,0,0,0" Padding="16,8" Style="{StaticResource Button.Secondary}"
                                 Content="{DynamicResource Shortcuts.Restore}" Click="OnRestoreShortcuts" />
@@ -303,7 +303,7 @@
                             <TextBlock x:Name="ShortcutEditorError" Margin="0,8,0,0" Style="{StaticResource Text.Dim}"
                                        TextWrapping="Wrap" />
                             <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
-                                <Button Padding="16,8" Style="{StaticResource Button.Primary}"
+                                <Button x:Name="SaveShortcutButton" Padding="16,8" Style="{StaticResource Button.Primary}"
                                         Content="{DynamicResource Shortcuts.Editor.Save}" Click="OnSaveShortcut" />
                                 <Button Margin="8,0,0,0" Padding="16,8" Style="{StaticResource Button.Secondary}"
                                         Content="{DynamicResource Shortcuts.Editor.Cancel}" Click="OnCancelShortcut" />
