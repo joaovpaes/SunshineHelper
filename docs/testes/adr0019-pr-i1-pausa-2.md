@@ -3,7 +3,7 @@
 - ID ou PR: PR I1 do ADR 0019
 - Versão: —
 - Situação: a automatizar
-- Destino: TA2
+- Destino: E48f
 
 **Antes:** o mesmo de [adr0019-pr-i1-pausa-1](adr0019-pr-i1-pausa-1.md).
 

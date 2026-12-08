@@ -3,7 +3,7 @@
 - ID ou PR: PR I2 do ADR 0019
 - Versão: —
 - Situação: a automatizar
-- Destino: TA3
+- Destino: E48d: conferir cada passo contra o teste que já existe (TA3 e TA3b) e passar a "automatizado"
 
 **Antes:** permissão da tela Geral (se já dada, clique em **Atualizar** e confirme o aviso do Windows), "Pausar o jogo…" marcada, transmissão com um jogo de administrador aberto **pelo Sunshine/Playnite**.
 

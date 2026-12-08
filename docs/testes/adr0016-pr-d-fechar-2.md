@@ -3,7 +3,7 @@
 - ID ou PR: PR D do ADR 0016
 - Versão: —
 - Situação: a automatizar
-- Destino: TA3
+- Destino: E48g
 
 **Antes:** o mesmo de [adr0016-pr-d-fechar-1](adr0016-pr-d-fechar-1.md).
 

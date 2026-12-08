@@ -3,7 +3,7 @@
 - ID ou PR: PR E do ADR 0015
 - Versão: —
 - Situação: a automatizar
-- Destino: TA6
+- Destino: E48d: conferir cada passo contra o teste que já existe (FlaUI) e passar a "automatizado"
 
 **Antes:** pacote de prévia e um controle visto pelo Windows (real, ou o virtual do Sunshine com `gamepad` em `x360`).
 

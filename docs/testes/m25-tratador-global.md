@@ -3,7 +3,7 @@
 - ID ou PR: M25
 - Versão: v0.1.0-preview.21
 - Situação: a automatizar
-- Destino: TA5c cobre o passo 1 sem transmissão real (`--ui-test`: erro na tela registrado com `[9001]`, overlay e pausa seguem); passos 2 a 5 (rajada, erro fatal, reabertura) seguem a automatizar
+- Destino: E48e: passos 2 a 5 (a TA5c já cobre o passo 1)
 
 **Antes:** pacote de prévia instalado, um perfil que muda a resolução (e o HDR, se a TV tiver), a pausa do jogo ligada e uma
 transmissão pelo Moonlight disponível. Saia do app pela bandeja (**Sair**) e abra o **PowerShell** na pasta do app.

@@ -2,8 +2,8 @@
 
 - ID ou PR: PR 9c
 - Versão: —
-- Situação: a automatizar
-- Destino: TA6
+- Situação: melhoria contínua
+- Destino: fora do 0.1 (E48c): ganha teste quando a área for mexida
 
 **Antes:** o caminho do log salvo.
 

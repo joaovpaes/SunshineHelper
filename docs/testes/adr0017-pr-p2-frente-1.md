@@ -3,7 +3,7 @@
 - ID ou PR: PR P2 do adendo do ADR 0017
 - Versão: —
 - Situação: a automatizar
-- Destino: TA3
+- Destino: E48g
 
 **Antes:** **Atualizar** na tela Geral ([adr0017-pr-p1-focus](adr0017-pr-p1-focus.md)); um jogo de administrador aberto pelo Playnite na transmissão.
 

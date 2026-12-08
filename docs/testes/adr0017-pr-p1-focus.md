@@ -3,7 +3,7 @@
 - ID ou PR: PR P1 do adendo do ADR 0017
 - Versão: —
 - Situação: a automatizar
-- Destino: TA3
+- Destino: E48d: conferir cada passo contra o teste que já existe (TA3 e TA3b) e passar a "automatizado"
 
 **Antes:** o app passa a usar a operação só no P2; aqui só se confere o auxiliar.
 

@@ -3,7 +3,7 @@
 - ID ou PR: PR 9b
 - Versão: —
 - Situação: a automatizar
-- Destino: TA2
+- Destino: E48e
 
 **Antes:** um perfil no `settings.json` e, no terminal, `SUNSHINE_CLIENT_NAME=Sala`.
 

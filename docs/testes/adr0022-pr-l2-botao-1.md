@@ -3,7 +3,7 @@
 - ID ou PR: PR L2 do ADR 0022
 - Versão: —
 - Situação: a automatizar
-- Destino: TA6
+- Destino: E48d: conferir cada passo contra o teste que já existe (FlaUI) e passar a "automatizado"
 
 **Antes:** o app do zip (pasta `playnite-extension` ao lado do `SunshineHelper.exe`).
 

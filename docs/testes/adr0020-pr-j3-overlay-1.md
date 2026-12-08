@@ -3,7 +3,7 @@
 - ID ou PR: PR J3 do ADR 0020
 - Versão: —
 - Situação: a automatizar
-- Destino: TA5
+- Destino: E48d: conferir cada passo contra o teste que já existe (--ui-test) e passar a "automatizado"
 
 **Antes:** transmissão com o controle do celular (AP2). Só no overlay.
 

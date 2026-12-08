@@ -3,7 +3,7 @@
 - ID ou PR: Q2b
 - Versão: —
 - Situação: a automatizar
-- Destino: TA2
+- Destino: E48d: conferir cada passo contra o teste que já existe (TA2 e --ui-test) e passar a "automatizado"
 
 **Antes:** no aplicativo, tela **Geral**, grupo **Recursos em teste**, ligar "Congelar o jogo antes do overlay e achá-lo pelo Playnite". Aparelho de teste: o tablet (AP4). Abra o `app.log` (`%LOCALAPPDATA%\SunshineHelper\logs\app.log`) para as conferências.
 

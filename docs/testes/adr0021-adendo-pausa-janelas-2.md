@@ -3,7 +3,7 @@
 - ID ou PR: adendo do ADR 0021
 - Versão: —
 - Situação: a automatizar
-- Destino: TA2
+- Destino: E48f
 
 **Antes:** o mesmo de [adr0021-adendo-pausa-janelas-1](adr0021-adendo-pausa-janelas-1.md).
 

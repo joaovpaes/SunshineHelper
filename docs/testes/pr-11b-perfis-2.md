@@ -3,7 +3,7 @@
 - ID ou PR: PR 11b
 - Versão: —
 - Situação: a automatizar
-- Destino: TA6
+- Destino: E48d: conferir cada passo contra o teste que já existe (FlaUI) e passar a "automatizado"
 
 **Antes:** um perfil salvo.
 

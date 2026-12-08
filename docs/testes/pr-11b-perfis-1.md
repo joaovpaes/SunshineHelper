@@ -3,7 +3,7 @@
 - ID ou PR: PR 11b
 - Versão: —
 - Situação: a automatizar
-- Destino: TA6
+- Destino: E48d: conferir cada passo contra o teste que já existe (FlaUI) e passar a "automatizado"
 
 **Antes:** abrir **Perfis**. Parte deste roteiro passou em 2026-11-23, sem transmitir ([registro](../historico/testes-registro-2026-11.md)).
 

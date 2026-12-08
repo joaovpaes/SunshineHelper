@@ -3,7 +3,7 @@
 - ID ou PR: T9c
 - Versão: v0.1.0-preview.21
 - Situação: a automatizar
-- Destino: TA5/TA6
+- Destino: E48d: conferir cada passo contra o teste que já existe (--ui-test (parte do overlay)) e passar a "automatizado"
 
 **Antes:** pacote de prévia instalado e uma transmissão pelo Moonlight disponível.
 

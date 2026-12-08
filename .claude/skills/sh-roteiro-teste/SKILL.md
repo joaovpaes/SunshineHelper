@@ -23,8 +23,9 @@ Um arquivo `docs/testes/<id>.md` por roteiro, listado em `docs/testes/INDICE.md`
 |---|---|---|
 | pendente / a confirmar | o João ainda testa no PC ou no aparelho | — |
 | testado no PC | provado e registrado | — |
-| a automatizar | vira teste na CI no PR indicado; o João **não** roda | obrigatório (TA1…TA6, S-ADB) |
+| a automatizar | vira teste na CI no PR indicado; o João **não** roda | obrigatório (E48d…E48g, S-ADB) |
 | automatizado | o teste existe e substituiu o roteiro | obrigatório (PR ou teste) |
+| melhoria contínua | fora do 0.1 (corte da E48c); ganha teste quando a área for mexida; o João **não** roda | opcional |
 | dia a dia | só se percebe usando; está em `uso-do-dia-a-dia.md` | item da lista |
 | arquivado | já provado ou superado | o motivo |
 

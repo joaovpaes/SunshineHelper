@@ -3,7 +3,7 @@
 - ID ou PR: PR P2 do adendo do ADR 0017
 - Versão: —
 - Situação: a automatizar
-- Destino: TA3
+- Destino: E48g
 
 **Antes:** o mesmo de [adr0017-pr-p2-frente-1](adr0017-pr-p2-frente-1.md).
 

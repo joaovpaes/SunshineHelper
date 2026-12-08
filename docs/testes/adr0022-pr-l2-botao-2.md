@@ -2,8 +2,8 @@
 
 - ID ou PR: PR L2 do ADR 0022
 - Versão: —
-- Situação: a automatizar
-- Destino: TA6
+- Situação: melhoria contínua
+- Destino: fora do 0.1 (E48c): ganha teste quando a área for mexida
 
 **Antes:** o mesmo de [adr0022-pr-l2-botao-1](adr0022-pr-l2-botao-1.md).
 

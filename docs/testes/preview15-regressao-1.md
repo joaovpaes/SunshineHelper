@@ -2,8 +2,8 @@
 
 - ID ou PR: preview.15 (PRs J1, J3, J4)
 - Versão: preview.15
-- Situação: a automatizar
-- Destino: TA5
+- Situação: melhoria contínua
+- Destino: fora do 0.1 (E48c): ganha teste quando a área for mexida
 
 **Antes:** faça na ordem; detalhes nos roteiros dos PRs J1, J3 e J4. Anote o que falhar e mande o `app.log`.
 

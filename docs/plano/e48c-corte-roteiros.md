@@ -1,7 +1,7 @@
-# E48c · Corte dos 61 roteiros "a automatizar" (proposta, 2026-12-08)
+# E48c · Corte dos 61 roteiros "a automatizar" (decidido, 2026-12-08)
 
-**A decisão do corte é do João.** Este arquivo só propõe. Depois da decisão, o mesmo PR muda a situação de cada roteiro
-e roda `python tools/gerar_indices.py`.
+**Decidido:** o João aprovou o corte como está ("pode seguir", 2026-12-08). Aplicado no índice no PR #340:
+grupo 1 → E48d, grupo 2 → E48e, E48f, E48g (f8 fica no S-ADB), grupo 3 → situação "melhoria contínua".
 
 ## O que se descobriu
 

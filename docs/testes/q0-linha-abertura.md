@@ -3,7 +3,7 @@
 - ID ou PR: Q0
 - Versão: v0.1.0-preview.21
 - Situação: a automatizar
-- Destino: TA5c cobre o passo 1 (`--ui-test`: linha `open report` com `got-front=yes` e `pause=Paused`, jogo falso); passos 2 a 4 (jogo de administrador, sem jogo, B na hora) seguem a automatizar
+- Destino: E48g: passos 2 a 4 (a TA5c já cobre o passo 1)
 
 **Antes:** pacote de prévia, transmissão ligada, "Tirar o foco do jogo…" e "Pausar o jogo…" ligadas. Depois de cada passo, veja a tela **Log**.
 
