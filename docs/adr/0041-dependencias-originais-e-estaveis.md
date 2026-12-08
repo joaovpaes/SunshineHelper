@@ -48,3 +48,25 @@ risco de segurança e mistura responsabilidades.
 
 - `docs/regras/dependencias-e-plataforma.md` traz a regra e as exceções.
 - Toda dependência nova ou exceção pede ADR com risco e saída.
+
+## Adendo (2026-12-08, decisão do João): escopo da visão (complementa o ADR 0065)
+
+Este adendo **não altera** a decisão acima (host = Sunshine oficial; clientes Moonlight oficiais). Ele registra o que está
+dentro do escopo e como tratar o que está fora.
+
+**Dentro:**
+- Windows como PC host.
+- Sunshine e Moonlight oficiais (clientes em qualquer sistema, como já é).
+- Playnite como interface (as lojas continuam por trás dele).
+- Monitor físico + RTSS como base.
+- Monitor virtual como **escolha do usuário**, sem prioridade (ADR 0026, adendo de 2026-12-08). A condição C1 do ADR 0058
+  (opcional e desligado de fábrica; só o usuário liga, pelo assistente) continua como está.
+
+**Fora por capacidade, não por princípio:** Linux como PC host, outros launchers como interface e forks (Apollo,
+Vibepollo) como servidor. Cada um é **revisável** se surgir colaborador disposto a ser dono da área (código, testes e
+manutenção).
+
+**Upstream-first:**
+- Se o Sunshine passar a resolver algo que o SunshineHelper contorna, o recurso é desativado (pelo interruptor) e depois removido.
+- Cada recurso que contorna uma limitação do Sunshine registra o **critério de desativação** (o que o Sunshine precisa passar a fazer).
+- A cada versão do Sunshine, conferir as notas de versão no fechamento do ciclo.

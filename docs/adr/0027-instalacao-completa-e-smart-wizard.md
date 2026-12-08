@@ -50,3 +50,29 @@ A registrar no marco 0.3.
 ## Consequências
 
 Itens E21, E22 e E13 no ROADMAP (marco 0.3), dependentes do S5 e do ADR 0028.
+
+## Adendo (2026-12-08, decisão do João): monitor virtual na tabela e princípios do assistente
+
+**Monitor virtual na tabela de dependências:** a linha "Monitor virtual | opcional (desmarcado)" passa a ser lida como
+**escolha do usuário, implantada sem prioridade**, depois da experiência sólida com monitor físico + RTSS (ADR 0026,
+adendo de 2026-12-08; ADR 0058, C1 inalterada: desmarcado de fábrica).
+
+**Princípios do assistente de configuração (marco 0.3):**
+1. **Ler antes de escrever.**
+2. **Mudar o mínimo:** só os `dd_*` e os comandos do Trigger; encoder, bitrate e rede ficam como o usuário deixou.
+3. **Mostrar a diferença antes de aplicar.**
+4. **Cópia de segurança e desfazer**, inclusive ao desinstalar.
+
+Vale para o `sunshine.conf` e para o `apps.json`.
+
+**Importação de configuração de derivados (Apollo, Vibepollo): a validar com usuários.** Por **tradução com relatório**:
+- importar ajustes de encoder, bitrate, rede e apps (sem duplicar);
+- **não** importar tela, resolução e HDR;
+- listar e ignorar as chaves que só o fork tem;
+- marcar para revisão os comandos de preparação que chamem ferramentas do fork;
+- **nunca** importar pareamento, credenciais nem o arquivo de estado.
+
+Só lê arquivos, então é testável com arquivos de exemplo. **Antes de qualquer código: estudo de formatos, sem código.**
+
+**Anotação:** o João precisou ajustar um valor do Sunshine em placa AMD e não lembra qual; vai abrir o `sunshine.conf`
+para identificar. O valor **ainda não está registrado** e não deve ser inventado.

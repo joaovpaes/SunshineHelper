@@ -41,3 +41,16 @@ adicional, não prioridade**: não bloqueia nenhum marco e é o primeiro a sair 
 
 - Os itens E8 a E11 do ROADMAP seguem esta ordem; o texto final deste ADR (driver principal e reserva) vem do S9.
 - Riscos D14 e D18 do plano ficam sem adaptador.
+
+## Adendo (2026-12-08, decisão do João): escolha do usuário, sem prioridade
+
+Substitui a linguagem de "recurso adicional", "primeiro a sair se a cota apertar" e "volta para planejado" acima (o texto
+original fica como histórico). Vale também para o título, que passa a ser lido como **monitor virtual, escolha do usuário**.
+
+- O monitor virtual é uma **escolha do usuário**, implantada **sem prioridade**, **depois** da experiência sólida com
+  monitor físico ligado + RTSS (ADR 0065, objetivo 1). O **S9 não será antecipado**.
+- Não é "plano B" nem recurso que sai por causa da cota: simplesmente vem depois. Sem driver aprovado no S9, o recurso
+  continua **planejado**, sem prazo.
+- **Cenário que o motiva:** o monitor físico ligado no mesmo cômodo atrapalha quem joga deitado vendo o celular. Também
+  atende quem tem monitor OLED (evitar desgaste e brilho) e quem tem monitor de 60 Hz.
+- O ADR 0058 (condições C1 a C8) não muda.
