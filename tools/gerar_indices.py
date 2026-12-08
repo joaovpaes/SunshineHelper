@@ -10,9 +10,11 @@ Uso, na raiz do repositório:
     # Título
     - ID ou PR: ...
     - Versão: ...
-    - Situação: testado no PC | pendente | a confirmar | a automatizar | automatizado | dia a dia | arquivado
+    - Situação: testado no PC | pendente | a confirmar | a automatizar | automatizado | melhoria contínua |
+                  dia a dia | arquivado
     - Destino: ...   (obrigatório em "a automatizar" e "automatizado": o ID do PR do E48, ex.: TA2; nas outras, opcional:
-                      "dia a dia" aponta o item de docs/testes/uso-do-dia-a-dia.md, "arquivado" diz por quê)
+                      "melhoria contínua" fica fora do 0.1 e ganha teste quando a área for mexida (E48c), "dia a dia"
+                      aponta o item de docs/testes/uso-do-dia-a-dia.md, "arquivado" diz por quê)
 Cada roteiro tem de 1 a 5 passos (lista numerada ou, sem ela, linhas de tabela "| 1 |").
 
 Índice de ADRs (docs/adr/README.md): escrito à mão, só conferido. Cada docs/adr/NNNN-*.md (menos o 0000) tem o
@@ -24,7 +26,8 @@ import os, re, sys
 RAIZ = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 TESTES = os.path.join(RAIZ, "docs", "testes")
 FORA = {"INDICE.md", "matriz-compatibilidade.md", "uso-do-dia-a-dia.md"}
-SITUACOES = ("testado no PC", "pendente", "a confirmar", "a automatizar", "automatizado", "dia a dia", "arquivado")
+SITUACOES = ("testado no PC", "pendente", "a confirmar", "a automatizar", "automatizado", "melhoria contínua", "dia a dia",
+             "arquivado")
 COM_DESTINO = ("a automatizar", "automatizado")
 CAMPOS = ("ID ou PR", "Versão", "Situação")
 MAX_PASSOS = 5
@@ -81,6 +84,7 @@ def indice_testes():
         "[uso-do-dia-a-dia.md](uso-do-dia-a-dia.md).",
         "",
         "Situação: **pendente** e **a confirmar** são do João; **a automatizar** vira teste no PR do Destino (épico E48);",
+        "**melhoria contínua** fica fora do 0.1 e ganha teste quando a área for mexida (E48c); "
         "**dia a dia** sai do passo a passo e vai para a lista de uso; **arquivado** já foi provado ou superado.",
         "",
         "| Roteiro | ID ou PR | Versão | Situação | Destino |",

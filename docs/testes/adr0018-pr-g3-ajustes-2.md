@@ -2,8 +2,8 @@
 
 - ID ou PR: PR G3 do ADR 0018
 - Versão: —
-- Situação: a automatizar
-- Destino: TA5
+- Situação: melhoria contínua
+- Destino: fora do 0.1 (E48c): ganha teste quando a área for mexida
 
 **Antes:** o mesmo de [adr0018-pr-g3-perfis-1](adr0018-pr-g3-perfis-1.md).
 

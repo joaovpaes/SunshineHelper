@@ -3,7 +3,7 @@
 - ID ou PR: PR D2a do ADR 0017
 - Versão: —
 - Situação: a automatizar
-- Destino: TA3
+- Destino: E48d: conferir cada passo contra o teste que já existe (TA3 e TA3b) e passar a "automatizado"
 
 **Antes:** código atualizado, **PowerShell como administrador** na pasta do projeto, uma transmissão com um jogo aberto pelo Playnite. Comando: `$g = Get-Process <processo-do-jogo>` e `dotnet run --project src\SunshineHelper.Trigger -- elevated-close close $g.Id $g.StartTime.ToFileTime(); $LASTEXITCODE`. Códigos: `0` feito, `11` não achou, `13` nome proibido, `15` não elevado, `17` não veio do Sunshine, `18` sem janela, `20` o Windows recusou, `30` erro inesperado.
 

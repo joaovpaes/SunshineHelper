@@ -3,7 +3,7 @@
 - ID ou PR: PR F do ADR 0015
 - Versão: —
 - Situação: a automatizar
-- Destino: TA5
+- Destino: E48g
 
 **Antes:** o mesmo de [adr0015-pr-f-overlay-1](adr0015-pr-f-overlay-1.md).
 

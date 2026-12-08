@@ -2,8 +2,8 @@
 
 - ID ou PR: PR 10b
 - Versão: —
-- Situação: a automatizar
-- Destino: TA6
+- Situação: melhoria contínua
+- Destino: fora do 0.1 (E48c): ganha teste quando a área for mexida
 
 **Antes:** o mesmo de [pr-10b-launcher-1](pr-10b-launcher-1.md), com o launcher fechado.
 

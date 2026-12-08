@@ -2,8 +2,8 @@
 
 - ID ou PR: preview.15 (PR J3)
 - Versão: preview.15
-- Situação: a automatizar
-- Destino: TA5
+- Situação: melhoria contínua
+- Destino: fora do 0.1 (E48c): ganha teste quando a área for mexida
 
 **Antes:** o mesmo de [preview15-regressao-1](preview15-regressao-1.md).
 

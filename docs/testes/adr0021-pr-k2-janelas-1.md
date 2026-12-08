@@ -3,7 +3,7 @@
 - ID ou PR: PR K2 do ADR 0021
 - Versão: —
 - Situação: a automatizar
-- Destino: TA5
+- Destino: E48d: conferir cada passo contra o teste que já existe (--ui-test) e passar a "automatizado"
 
 **Antes:** transmissão com um jogo aberto pelo launcher e, se puder, um navegador aberto **antes** da transmissão.
 

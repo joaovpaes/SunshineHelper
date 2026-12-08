@@ -3,7 +3,7 @@
 - ID ou PR: PR 9a
 - Versão: —
 - Situação: a automatizar
-- Destino: TA6
+- Destino: E48d: conferir cada passo contra o teste que já existe (FlaUI) e passar a "automatizado"
 
 **Antes:** abrir o app (`dotnet run --project src\SunshineHelper.App`).
 

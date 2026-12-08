@@ -3,7 +3,7 @@
 - ID ou PR: depois da preview.7
 - Versão: depois da preview.7
 - Situação: a automatizar
-- Destino: TA5
+- Destino: E48d: conferir cada passo contra o teste que já existe (--ui-test) e passar a "automatizado"
 
 **Antes:** pacote de prévia, transmissão, "Tirar o foco do jogo…" ligada. Abra e feche o overlay umas 10 vezes em jogos diferentes (pelo menos um em Unreal) e veja a tela **Log**.
 

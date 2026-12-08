@@ -3,7 +3,7 @@
 - ID ou PR: PR M1 do ADR 0023
 - Versão: —
 - Situação: a automatizar
-- Destino: TA5
+- Destino: E48d: conferir cada passo contra o teste que já existe (--ui-test) e passar a "automatizado"
 
 **Antes:** transmissão com um perfil em uso; overlay → **Ajustes**.
 

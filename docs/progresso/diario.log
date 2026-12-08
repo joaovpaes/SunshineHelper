@@ -163,3 +163,6 @@
 2026-12-08 | C1 | visao-escopo-adr0065 | feito | - | - | ADR 0065 (visao e objetivos), adendos 0041/0026/0027/0024, README e CONTRIBUTING reposicionados, docs/validacao; ramo feat/s-adb, sem PR (sai junto com o S-ADB) | - | - | -
 2026-12-08 | C1 | S-ADB | feito | #337 | - | spike aprovado: desbloqueio, transmissao, print, combos por controle virtual hid; encerrar de vez pendente | 739 | 0 | nao
 2026-12-08 | C1 | E48a | feito | #338 | - | App medido fora do processo (coverlet.console nos passos --ui-test e FlaUI): 0% -> 69,4%; linha de base 68,5 | 63 | 0 | nao
+2026-12-08 | C1 | E48b | feito | #339 | - | falha era contagem imediata (corrigida no #330); FakePlaynite tenta de novo no shutdown.flag | 5 | 0 | nao
+2026-12-08 | C1 | E48c | em andamento | #340 | - | proposta do corte; aguarda decisão do João | 82 | 0 | nao
+2026-12-08 | C1 | E48c | feito | #340 | - | corte aprovado e aplicado: 25 a conferir (E48d), 16 essenciais (E48e-g, S-ADB), 20 melhoria contínua | 85 | 0 | nao

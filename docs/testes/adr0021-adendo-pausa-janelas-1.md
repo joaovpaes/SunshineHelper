@@ -3,7 +3,7 @@
 - ID ou PR: adendo do ADR 0021
 - Versão: —
 - Situação: a automatizar
-- Destino: TA2
+- Destino: E48d: conferir cada passo contra o teste que já existe (TA2 e --ui-test) e passar a "automatizado"
 
 **Antes:** **pausa do jogo** ligada, um jogo aberto pelo launcher e o navegador aberto.
 

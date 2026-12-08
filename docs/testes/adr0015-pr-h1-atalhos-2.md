@@ -2,8 +2,8 @@
 
 - ID ou PR: PR H1 do ADR 0015
 - Versão: —
-- Situação: a automatizar
-- Destino: TA5
+- Situação: melhoria contínua
+- Destino: fora do 0.1 (E48c): ganha teste quando a área for mexida
 
 **Antes:** o mesmo de [adr0015-pr-h1-atalhos-1](adr0015-pr-h1-atalhos-1.md). A tela do app para os atalhos vem no H2; aqui só pelo `settings.json` (seção `shortcuts`).
 

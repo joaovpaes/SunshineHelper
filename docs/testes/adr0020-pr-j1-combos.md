@@ -2,8 +2,8 @@
 
 - ID ou PR: PR J1 do ADR 0020
 - Versão: —
-- Situação: a automatizar
-- Destino: TA6
+- Situação: melhoria contínua
+- Destino: fora do 0.1 (E48c): ganha teste quando a área for mexida
 
 **Antes:** sem tela ainda; edite o `settings.json` com o app fechado.
 

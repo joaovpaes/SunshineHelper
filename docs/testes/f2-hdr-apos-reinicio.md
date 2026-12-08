@@ -3,7 +3,7 @@
 - ID ou PR: F-2
 - Versão: v0.1.0-preview.21
 - Situação: a automatizar
-- Destino: TA2
+- Destino: E48e (parte do arquivo)
 
 **Antes:** pacote de prévia instalado, HDR **desligado** nas configurações de tela do Windows e um perfil que liga o HDR
 numa transmissão pelo Moonlight. Salve o que estiver aberto: o passo 2 desliga o PC à força.

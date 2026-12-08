@@ -2,8 +2,8 @@
 
 - ID ou PR: PR H2 do ADR 0015
 - Versão: —
-- Situação: a automatizar
-- Destino: TA6
+- Situação: melhoria contínua
+- Destino: fora do 0.1 (E48c): ganha teste quando a área for mexida
 
 **Antes:** o mesmo de [adr0015-pr-h2-atalhos-app-1](adr0015-pr-h2-atalhos-app-1.md).
 

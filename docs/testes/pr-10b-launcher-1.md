@@ -3,7 +3,7 @@
 - ID ou PR: PR 10b
 - Versão: —
 - Situação: a automatizar
-- Destino: TA6
+- Destino: E48d: conferir cada passo contra o teste que já existe (FlaUI) e passar a "automatizado"
 
 **Antes:** `settings.json` com um perfil e o Sunshine chamando o SunshineHelper no Prep Command. Os campos de atraso foram vistos em 2026-11-23 ([registro](../historico/testes-registro-2026-11.md)); o resto foi adiado: até lá o atraso padrão fica em 0 e o launcher só fecha se a lista de nomes for preenchida.
 

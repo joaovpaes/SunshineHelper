@@ -3,7 +3,7 @@
 - ID ou PR: T3b
 - Versão: —
 - Situação: a automatizar
-- Destino: TA5
+- Destino: E48d: conferir cada passo contra o teste que já existe (--ui-test) e passar a "automatizado"
 
 **Antes:** no aplicativo, tela **Geral**, grupo **Recursos em teste**, ligar "Marcar problema (bandeja e overlay)" (`diagnostics.markProblem`). Aparelho de teste: o tablet (AP4). A pasta das marcas é `%LOCALAPPDATA%\SunshineHelper\diagnosticos\problemas\`.
 

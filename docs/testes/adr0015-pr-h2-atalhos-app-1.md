@@ -3,7 +3,7 @@
 - ID ou PR: PR H2 do ADR 0015
 - Versão: —
 - Situação: a automatizar
-- Destino: TA6
+- Destino: E48d: conferir cada passo contra o teste que já existe (FlaUI) e passar a "automatizado"
 
 **Antes:** abrir o app (sem transmissão) e ir em **Atalhos**, depois de Controle.
 
