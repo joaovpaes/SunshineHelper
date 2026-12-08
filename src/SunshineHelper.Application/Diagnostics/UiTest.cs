@@ -37,6 +37,44 @@ public static class UiTestRequest
         ArgumentNullException.ThrowIfNull(args);
         return args.Any(a => string.Equals(a, Flag, StringComparison.OrdinalIgnoreCase));
     }
+
+    public const string StopFlag = "--ui-test-stop";
+
+    /// <summary>Where the scenario stops (E48e): anything unknown or missing runs it whole.</summary>
+    public static UiTestStop ParseStop(IReadOnlyList<string> args)
+    {
+        ArgumentNullException.ThrowIfNull(args);
+
+        for (int i = 0; i < args.Count - 1; i++)
+        {
+            if (string.Equals(args[i], StopFlag, StringComparison.OrdinalIgnoreCase))
+            {
+                return args[i + 1].ToUpperInvariant() switch
+                {
+                    "HOLD" => UiTestStop.Hold,
+                    "FATAL" => UiTestStop.Fatal,
+                    _ => UiTestStop.None,
+                };
+            }
+        }
+
+        return UiTestStop.None;
+    }
+}
+
+/// <summary>How the scenario ends (E48e, P2): the CI script then checks that the PC comes back.</summary>
+public enum UiTestStop
+{
+    /// <summary>The whole scenario, and the app closes clean.</summary>
+    None,
+
+    /// <summary>Stops with the stream on and the game frozen, and waits there: the script kills the app
+    /// and opens it again (pr-9b-bandeja-2, passo 2; i2-pausa-admin-1, passo 3).</summary>
+    Hold,
+
+    /// <summary>Stops with the stream on and the game frozen, then throws on a thread of its own: the
+    /// safety net must let the game go and undo the session before the app dies (m25, passos 3 e 4).</summary>
+    Fatal,
 }
 
 /// <summary>One check of the scenario: what was expected and whether it held.</summary>

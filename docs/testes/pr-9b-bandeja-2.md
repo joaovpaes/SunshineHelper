@@ -2,8 +2,8 @@
 
 - ID ou PR: PR 9b
 - Versão: —
-- Situação: a automatizar
-- Destino: E48e
+- Situação: automatizado
+- Destino: E48e: passo 1 pela TA4 (`ci-smoke-published.ps1`: o app responde `start` e `end`) e `SessionStatusReaderTests`; passo 2 por `scripts/ci-smoke-restore.ps1` (app derrubado e reaberto); passo 3 por `SettingsServiceTests` (JSON inválido abre com padrões e lista o erro)
 
 **Antes:** um perfil no `settings.json` e, no terminal, `SUNSHINE_CLIENT_NAME=Sala`.
 
