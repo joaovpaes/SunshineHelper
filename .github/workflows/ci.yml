@@ -265,7 +265,9 @@ jobs:
           $result = Join-Path $env:LOCALAPPDATA 'SunshineHelper\diagnosticos\ui-test.json'
           Remove-Item $result -ErrorAction SilentlyContinue
           # Through coverlet.console (E48a): the app's own lines count only when they run in its own process.
-          $dll = Join-Path $exe.DirectoryName 'SunshineHelper.dll'
+          # coverlet never instruments the file it is given (it takes it for the test assembly), so a sibling DLL
+          # anchors it and the include filter picks SunshineHelper.dll.
+          $dll = Join-Path $exe.DirectoryName 'SunshineHelper.Protocol.dll'
           $run = Start-Process dotnet -NoNewWindow -PassThru -ArgumentList 'coverlet', "`"$dll`"", '--target', "`"$($exe.FullName)`"",
             '--targetargs', "`"--minimized --ui-test $($game.FullName)`"", '--include', '[SunshineHelper]*',
             '--format', 'cobertura', '--output', 'TestResults/app-uitest/'
@@ -293,7 +295,7 @@ jobs:
           # Through coverlet.console (E48a), like the step above; the fixture ends the app cleanly so its lines are written.
           $exe = Get-ChildItem -Path src/SunshineHelper.App/bin/Release -Recurse -Filter SunshineHelper.exe |
             Select-Object -First 1
-          $dll = Join-Path $exe.DirectoryName 'SunshineHelper.dll'
+          $dll = Join-Path $exe.DirectoryName 'SunshineHelper.Protocol.dll'
           dotnet coverlet $dll --target dotnet `
             --targetargs 'test tests/SunshineHelper.UiTests --configuration Release --no-build --nologo -v q --logger console;verbosity=normal' `
             --include '[SunshineHelper]*' --format cobertura --output TestResults/app-flaui/ 2>&1 | Tee-Object -FilePath ci.log -Append
