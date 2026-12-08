@@ -150,3 +150,4 @@
 2026-12-07 | C1 | TA3b | feito | #326 | 56% | tarefa agendada real na CI; d2c automatizado | 143 | 0 | nao
 2026-12-07 | C1 | TA4b | feito | #327 | 57% | gate com Playnite de mentira e pacote com Playnite, eventos e jogo congelado na CI; f7, t9b, t9d automatizados | 331 | 2 | nao
 2026-12-07 | C1 | TA6a | feito | #329 | 58% | FlaUI: 7 telas, Perfis, Geral; janela 8% | 61 | 2 | nao
+2026-12-07 | C1 | TA6b | feito | #330 | - | 6 testes FlaUI novos (Perfis completo, Controle, Atalhos, Launcher, Fechar jogo, Log e pacote); roteiros TA6 do indice seguem a automatizar (cobertura parcial: gravar teclas, 30 atalhos, combos por perfil, botao da extensao) | 4 | 1 | nao
