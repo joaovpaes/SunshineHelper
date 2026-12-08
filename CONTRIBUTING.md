@@ -1,5 +1,16 @@
 # Como contribuir / Contributing
 
+## Getting started
+
+1. **Build:** on Windows with the .NET 10 SDK (the version in `global.json`), run `dotnet build SunshineHelper.sln` from the repository root.
+2. **Run the tests:** `dotnet test SunshineHelper.sln`. Rules that change behavior need a test; the CI runs the same checks on `windows-latest`.
+3. **Open a PR:** branch from `main` as `type/short-description` (`feat/`, `fix/`, `docs/`, ...), keep it small (about 400 changed lines at most), and use a Conventional Commit title in English.
+4. **What the maintainer reviews:** the PR is in scope (see below), has tests, passes the CI, follows the code and UI conventions of this repository, and never leaks secrets or personal data in logs or fixtures. Only the maintainer merges.
+5. **Where the decisions live:** the ADRs (architecture decision records) are in [`docs/adr/`](docs/adr/README.md). Project state is in [`docs/ESTADO.md`](docs/ESTADO.md), and the plan is in [`docs/plano/ROADMAP.md`](docs/plano/ROADMAP.md). Most docs are in Portuguese; English is fine in issues and PRs.
+6. **Out-of-scope PRs:** scope and goals are in [ADR 0065](docs/adr/0065-visao-e-objetivos-ate-a-primeira-versao-estavel.md). A PR outside them is not a rejection of the idea: the maintainer will point to the ADR, and the scope can be revisited with evidence of use. Open an issue first if you are unsure.
+7. **Bringing a new area:** if you bring an area that is outside the scope today (another launcher, Linux as the host, ...), you become its owner: code, tests and upkeep.
+8. **Good first issues** and **test reports** are welcome; see [`docs/validacao/`](docs/validacao/modelos-de-issue.md) for the templates.
+
 ## Fluxo
 
 1. `main` é protegido: nada entra direto. Todo trabalho acontece em um branch `tipo/descricao-curta` (`feat/`, `fix/`, `docs/`, `test/`, `chore/`, `ci/`, `refactor/`) e vira um Pull Request pequeno (cerca de 400 linhas alteradas, no máximo).

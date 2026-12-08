@@ -159,3 +159,6 @@
 2026-12-08 | C1 | ciclo-por-objetivo | aberto | - | semana 60%, janela 6% | skills sh-notas-release e sh-sessao e ADR 0054 alinhados ao adendo do ADR 0055 (92%) | - | 0 | nao
 2026-12-08 | C1 | ciclo-por-objetivo | feito | #335 | - | mesclado #335; cota nao medida no fecho (a medicao por PR comeca no PR cota-por-pr) | - | - | -
 2026-12-08 | C1 | cota-por-pr | feito | #336 | semana 61%, janela 14% | medicao por PR: fechar_pr inicio, cota.log, relatorio | - | - | -
+2026-12-08 | C1 | adaptacao-processo-fila | em andamento | - | - | fim da medicao de cota por PR (adendo 3 do ADR 0055), ajustes de processo dentro de PR de trabalho, fila por bloco (ADR 0064); ramo feat/s-adb, fecha junto com o PR do S-ADB | - | - | -
+2026-12-08 | C1 | visao-escopo-adr0065 | feito | - | - | ADR 0065 (visao e objetivos), adendos 0041/0026/0027/0024, README e CONTRIBUTING reposicionados, docs/validacao; ramo feat/s-adb, sem PR (sai junto com o S-ADB) | - | - | -
+2026-12-08 | C1 | S-ADB | feito | #337 | - | spike aprovado: desbloqueio, transmissao, print, combos por controle virtual hid; encerrar de vez pendente | 739 | 0 | nao

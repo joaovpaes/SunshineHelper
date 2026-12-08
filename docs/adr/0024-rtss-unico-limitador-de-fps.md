@@ -40,3 +40,11 @@ aberto, com exceções só em ADR.
 
 - O `CLAUDE.md` (P6) cita esta exceção; o ADR 0041 lista o RTSS entre as exceções.
 - Notas de versão e README listam o RTSS como dependência recomendada, com a versão aprovada.
+
+## Adendo (2026-12-08, só registro): RTSS e a frequência do monitor
+
+- **Decisão mantida:** monitor ligado, **sem mudar a frequência**, RTSS como limitador (60, 90 e 120 fps). Nos testes do
+  João, fluidez e frame pacing foram melhores assim.
+- **Pendente de teste do João:** monitor de 180 Hz com FreeSync; 120 não divide 180. Teste: FreeSync ligado × desligado
+  em 60, 90 e 120. **Hipótese:** só o 120 piora sem VRR.
+- Possível recurso (a validar após o teste, no ROADMAP): detectar a frequência e o VRR do monitor e recomendar limites de FPS que dividam a frequência quando não houver VRR. **Não implementar** antes disso.

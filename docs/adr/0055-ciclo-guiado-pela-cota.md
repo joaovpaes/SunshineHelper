@@ -75,3 +75,12 @@ semana equivale a ~8 pontos da janela de 5 h. Passa a valer a medição por PR:
 - O `relatorio_progresso.py` traz a seção "Custo por PR" (por modelo+esforço e por tipo).
 - **Recalibração:** os ~8% de reserva de fechamento e a escolha entre Sonnet e Opus usam esses dados depois de 2 a 3
   semanas de medição.
+
+## Adendo 3 (2026-12-08, decisão do autor): fim da medição por PR
+
+**Decisão (os adendos anteriores ficam como estão):**
+- O estudo de cota por PR foi encerrado: o objetivo (aprender a escolher modelo e esforço) foi atingido. O Claude **não pede mais `/usage`** no início nem no fim de cada PR e não roda `fechar_pr.py inicio`.
+- A cota só é registrada quando o autor informar (`--cota`, ou `--semana/--janela`, opcionais).
+- O **adendo 2 vira recurso opcional**: `fechar_pr.py` e `docs/progresso/cota.log` continuam no repositório; o `cota.log` fica como registro histórico (a linha do #336).
+- O ciclo continua fechando por objetivo. O fechamento a partir de ~92% só vale quando o autor avisar que a cota está perto do limite.
+- A **recalibração dos ~8%** fica sem prazo.

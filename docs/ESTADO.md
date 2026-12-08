@@ -1,13 +1,15 @@
 # Estado do projeto
-Última atualização: 2026-12-08 · limpeza da documentação pós-TA (histórico em `docs/historico/ESTADO-ate-2026-12-08.md`)
+Última atualização: 2026-12-08 · S-ADB (histórico em `docs/historico/ESTADO-ate-2026-12-08.md`)
 
 ## Agora
 - Marco: 0.1.0 · Estável (overlay controla a transmissão sem falhas)
-- Ciclo: C1 em fase de teste; C2, C3, C5 e E48 (TA0 a TA7, catraca de cobertura) feitos e mesclados. Cota informada: semana 60%, janela 1% (2026-12-08, fim da TA7). O ciclo fecha por objetivo e a reserva de fechamento é ~8% (adendo do ADR 0055, 2026-12-08). Medição de cota por PR no `docs/progresso/cota.log` (adendo 2 do ADR 0055): `fechar_pr.py inicio` no começo, `--semana/--janela` no fim
-- **Próximo passo: S-ADB** (spike do tablet AP4 pelo cabo USB). **Exige o tablet e o PC do João**: não dá para fazer na nuvem nem pelo celular; retomar em casa. Depois dele: Q4 e interruptores no AP4 (roteiros em `docs/testes/`)
+- Ciclo: C1 em fase de teste; C2, C3, C5 e E48 (TA0 a TA7, catraca de cobertura) feitos e mesclados. Ciclo fecha por objetivo (ADR 0055); medição de cota por PR encerrada (adendo 3): cota só quando o João informar
+- S-ADB feito (PR aberto, aguarda mesclar): `tools/tablet_adb.ps1` dirige o AP4 pelo cabo (desbloqueia, transmite, print, botões e combos por controle virtual); resultado em `docs/plano/s-adb-resultado.md`
+- **Próximo passo: fila 1 = E48 (a, b, c)**, depois Q4 e interruptores no AP4 (`docs/testes/`)
+- Visão e objetivos: ADR 0065 (escopo: adendo ao 0041)
 - Bloqueios: nenhum. Diagnósticos de 2026-12-06 resolvidos (F-7, F-8; a provar no AP4)
 - Interruptores novos, desligados: `overlay.freezeFirst`, `launcher.restartOpenPlaynite`, `audio.mutePlayniteDuringGame`, `diagnostics.markProblem`
-- A resolver: RTSS 7.3.7 e .NET do Playnite na fonte oficial
+- A resolver: RTSS 7.3.7 e .NET do Playnite na fonte oficial; a `preview.24` instalada não lê o `settings.json` v2 (0 perfil; a `preview.25` resolve)
 
 ## Último teste no PC
 - Feito em 2026-12-06: o João confirmou todos os testes e fechou as issues #206, #224, #230 e #239. `preview.24`: porteiro, extensão 0.3.0 e transmissão sem aviso do Defender (só SmartScreen) ok; fechar o Playnite encerra a transmissão. Falta o resultado escrito do AP2
@@ -18,7 +20,9 @@
 - A6 · revisar as propostas ADR 0050 e 0060 · DECISÃO · não bloqueia
 - CQ1 · enviar `cota-semana.txt`, `cota-blocos.txt` e `relatorio-progresso.log` ao Copilot · AÇÃO · não bloqueia
 - D-MUSICA-TELA · licença para abrir a issue do defeito no repositório do Playnite · DECISÃO · não bloqueia
-- Em casa · (1) apagar a branch `ccr-492507a3-khv6ik` no GitHub (Branches, lixeira): LEMBRAR o João ao abrir a sessão nova; (2) S-ADB com o tablet AP4 e o PC · AÇÃO + TESTE · (2) bloqueia o próximo passo
+
+## Ajustes de processo pendentes (máx. 5 linhas; levar no próximo PR de trabalho)
+- (nenhum)
 
 ## Versões
 - Estável: (nenhuma) · Candidata: (nenhuma) · Preview atual: `v0.1.0-preview.24` (2026-12-06, validada); próxima: `preview.25`
