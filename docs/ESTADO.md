@@ -5,9 +5,7 @@
 - Marco: 0.1.0 · Estável (overlay controla a transmissão sem falhas)
 - Ciclo: C1 em fase de teste; C2, C3, C5 e E48 (TA0 a TA7, catraca de cobertura) feitos e mesclados. Ciclo fecha por objetivo (ADR 0055); medição de cota por PR encerrada (adendo 3): cota só quando o João informar
 - S-ADB feito e mesclado (#337): `tools/tablet_adb.ps1` dirige o AP4 pelo cabo; resultado em `docs/plano/s-adb-resultado.md`
-- E48a, E48b e E48c feitas (#338 a #340): cobertura do App medida (linha de base 68,5), Playnite de mentira blindado, corte dos 61 roteiros (`docs/plano/e48c-corte-roteiros.md`)
-- E48d feita: os 25 roteiros do grupo 1 conferidos e marcados "automatizado"; sobras em melhoria contínua, `uso-do-dia-a-dia.md` (Foco do overlay, Extensão do Playnite) e uma na E48e (app reaberto solta o jogo de administrador pausado)
-- E48e feita (#342): `scripts/ci-smoke-restore.ps1` (app derrubado e erro fatal com o jogo congelado: o PC volta sozinho) e `--ui-test-stop hold|fatal`; pr-9b-bandeja-2, m25, f2 e o passo 3 do i2-pausa-admin-1 marcados "automatizado"
+- E48a a E48e feitas (#338 a #342): cobertura do App medida, corte dos 61 roteiros (`docs/plano/e48c-corte-roteiros.md`), grupo 1 conferido, `scripts/ci-smoke-restore.ps1` (app derrubado e erro fatal: o PC volta)
 - E48f em revisão (#343): `--ui-test-stop exit` e cenário 3 do `ci-smoke-restore.ps1` (Sair da bandeja com o jogo congelado: o jogo volta); i1-pausa-2, i1-pausa-3, q2, q3 e janelas-2 marcados "automatizado"; sobras (Select + Y solta antes de fechar; "did not bring" com administrador) na E48g
 - **Próximo passo: fila 1 = E48g**, depois Q4 e interruptores no AP4 (`docs/testes/`)
 - Visão e objetivos: ADR 0065 (escopo: adendo ao 0041)
