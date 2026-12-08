@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Reflection;
+using System.Runtime.InteropServices;
 using FlaUI.Core;
 using FlaUI.Core.AutomationElements;
 using FlaUI.UIA3;
@@ -13,7 +14,7 @@ namespace SunshineHelper.UiTests;
 /// Runs only where <c>SUNSHINEHELPER_UI_TESTS=1</c> (the CI runner): the app writes the real settings.json of
 /// whoever runs it, so a dev PC skips. The settings.json that was there is put back at the end.
 /// </summary>
-public sealed class AppFixture : IAsyncLifetime
+public sealed partial class AppFixture : IAsyncLifetime
 {
     public const string EnableVariable = "SUNSHINEHELPER_UI_TESTS";
 
@@ -63,8 +64,13 @@ public sealed class AppFixture : IAsyncLifetime
             return ValueTask.CompletedTask;
         }
 
-        // The window only hides when closed, so the process is ended outright.
-        _app?.Kill();
+        // The window only hides when closed, so the app is asked to end its message loop: a clean exit lets the
+        // coverage of the app be written (E48a). Ended outright only when it does not go.
+        if (_app is not null && !QuitGracefully(_app.ProcessId))
+        {
+            _app.Kill();
+        }
+
         _app?.Dispose();
         _automation?.Dispose();
         if (_settingsBackup is not null)
@@ -165,6 +171,32 @@ public sealed class AppFixture : IAsyncLifetime
         return text;
     }
 
+    /// <summary>Posts WM_QUIT to the UI thread (the first thread of the process) and waits for the exit.</summary>
+    private static bool QuitGracefully(int processId)
+    {
+        const uint wmQuit = 0x0012;
+        try
+        {
+            using var process = Process.GetProcessById(processId);
+            var uiThread = process.Threads.Cast<ProcessThread>().MinBy(thread => thread.StartTime);
+            if (uiThread is null || NativeMethods.PostThreadMessageW((uint)uiThread.Id, wmQuit, 0, 0) == 0)
+            {
+                return false;
+            }
+
+            return process.WaitForExit(TimeSpan.FromSeconds(15));
+        }
+        catch (ArgumentException)
+        {
+            // Already gone.
+            return true;
+        }
+        catch (InvalidOperationException)
+        {
+            return true;
+        }
+    }
+
     private static string FindExe()
     {
         string directory = typeof(AppFixture).Assembly
@@ -172,6 +204,13 @@ public sealed class AppFixture : IAsyncLifetime
             .First(a => a.Key == "AppBinDirectory").Value!;
         return Directory.EnumerateFiles(directory, "SunshineHelper.exe", SearchOption.AllDirectories).FirstOrDefault()
             ?? throw new FileNotFoundException("SunshineHelper.exe was not built in " + directory);
+    }
+
+    private static partial class NativeMethods
+    {
+        [LibraryImport("user32.dll")]
+        [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+        public static partial int PostThreadMessageW(uint threadId, uint message, nuint wParam, nint lParam);
     }
 }
 

@@ -207,6 +207,10 @@ jobs:
       - name: Restore
         run: dotnet restore -v q 2>&1 | tee -a ci.log
 
+      # coverlet.console (E48a): measures the app while it runs as its own process (the --ui-test and FlaUI steps).
+      - name: Restore tools
+        run: dotnet tool restore 2>&1 | tee -a ci.log
+
       - name: Build (Release, treat warnings as errors)
         # Directory.Build.props sets TreatWarningsAsErrors + EnforceCodeStyleInBuild + AnalysisLevel,
         # so analyzer and style violations already fail this step.
@@ -228,16 +232,6 @@ jobs:
           --results-directory TestResults
           -- DataCollectionRunSettings.DataCollectors.DataCollector.Configuration.Format=cobertura
           2>&1 | tee -a ci.log
-
-      # Domain and Application must stay at 80% (Phase 1 gate, item 5). Ratchet (E48, TA7): no assembly in
-      # scripts/coverage-baseline.json may fall below its value; raise the value when coverage rises.
-      # "sem medição" = no test reaches it yet.
-      - name: Check coverage (Phase 1 gate, item 5; ratchet TA7)
-        run: >
-          pwsh -NoProfile -Command "./scripts/check-coverage.ps1 -ResultsDirectory TestResults -Minimum 80
-          -Baseline scripts/coverage-baseline.json
-          -ReportOnly SunshineHelper.Infrastructure, SunshineHelper.Protocol, SunshineHelper, SunshineHelper.Elevated, SunshineHelper.Trigger, SunshineHelper.LaunchWait;
-          exit \$LASTEXITCODE" 2>&1 | tee -a ci.log
 
       # PF3 (ADR 0043): the app runs idle for 60 s and measures itself; it fails above the idle budget
       # (CPU < 0.2%, memory < 120 MB). The first 15 s (start-up) are not counted.
@@ -270,7 +264,11 @@ jobs:
           if (-not $exe -or -not $game) { throw 'SunshineHelper.exe or FakeGame.exe (Release) not found.' }
           $result = Join-Path $env:LOCALAPPDATA 'SunshineHelper\diagnosticos\ui-test.json'
           Remove-Item $result -ErrorAction SilentlyContinue
-          $run = Start-Process $exe.FullName -ArgumentList '--minimized', '--ui-test', "`"$($game.FullName)`"" -PassThru
+          # Through coverlet.console (E48a): the app's own lines count only when they run in its own process.
+          $dll = Join-Path $exe.DirectoryName 'SunshineHelper.dll'
+          $run = Start-Process dotnet -NoNewWindow -PassThru -ArgumentList 'coverlet', "`"$dll`"", '--target', "`"$($exe.FullName)`"",
+            '--targetargs', "`"--minimized --ui-test $($game.FullName)`"", '--include', '[SunshineHelper]*',
+            '--format', 'cobertura', '--output', 'TestResults/app-uitest/'
           $null = $run.Handle
           if (-not $run.WaitForExit(120000)) { $run.Kill(); Get-Process FakeGame -ErrorAction SilentlyContinue | Stop-Process -Force; throw 'The app did not finish the overlay test in 120 s.' }
           Get-Process FakeGame -ErrorAction SilentlyContinue | Stop-Process -Force
@@ -290,9 +288,27 @@ jobs:
       - name: Screens of the app (FlaUI)
         env:
           SUNSHINEHELPER_UI_TESTS: '1'
+        shell: pwsh
+        run: |
+          # Through coverlet.console (E48a), like the step above; the fixture ends the app cleanly so its lines are written.
+          $exe = Get-ChildItem -Path src/SunshineHelper.App/bin/Release -Recurse -Filter SunshineHelper.exe |
+            Select-Object -First 1
+          $dll = Join-Path $exe.DirectoryName 'SunshineHelper.dll'
+          dotnet coverlet $dll --target dotnet `
+            --targetargs 'test tests/SunshineHelper.UiTests --configuration Release --no-build --nologo -v q --logger console;verbosity=normal' `
+            --include '[SunshineHelper]*' --format cobertura --output TestResults/app-flaui/ 2>&1 | Tee-Object -FilePath ci.log -Append
+          if ($LASTEXITCODE -ne 0) { throw "The screen tests failed (exit code $LASTEXITCODE)." }
+
+      # After the steps that run the app (E48a): they add its coverage. Domain and Application must stay at 80%
+      # (Phase 1 gate, item 5). Ratchet (E48, TA7): no assembly in
+      # scripts/coverage-baseline.json may fall below its value; raise the value when coverage rises.
+      # "sem medição" = no test reaches it yet.
+      - name: Check coverage (Phase 1 gate, item 5; ratchet TA7)
         run: >
-          dotnet test tests/SunshineHelper.UiTests --configuration Release --no-build --nologo -v q
-          --logger "console;verbosity=normal" 2>&1 | tee -a ci.log
+          pwsh -NoProfile -Command "./scripts/check-coverage.ps1 -ResultsDirectory TestResults -Minimum 80
+          -Baseline scripts/coverage-baseline.json
+          -ReportOnly SunshineHelper.Infrastructure, SunshineHelper.Protocol, SunshineHelper, SunshineHelper.Elevated, SunshineHelper.Trigger, SunshineHelper.LaunchWait;
+          exit \$LASTEXITCODE" 2>&1 | tee -a ci.log
 
       - name: Publish SunshineHelper.Trigger with NativeAOT
         # SunshineHelper.Trigger is meant to publish as a native binary
