@@ -1,0 +1,2 @@
+# data | hora | ciclo | ID | PR | modelo | esforço | tipo | semana_ini | semana_fim | janela_ini | janela_fim | reinicio_janela | custo_janela | obs
+2026-12-08 | 12:58 | C1 | cota-por-pr | #336 | sonnet | medio | codigo | 60 | 61 | 8 | 14 | nao | 6 | medicao por PR: fechar_pr inicio, cota.log, relatorio
