@@ -4,11 +4,11 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![Platform: Windows](https://img.shields.io/badge/platform-Windows%2011-0078D6)
 
-**Per-client display profiles for [Sunshine](https://github.com/LizardByte/Sunshine) game streaming.** Start a stream from your TV, phone, tablet, Steam Deck or another PC, and the host PC switches to the resolution, HDR setting and FPS cap that device needs — then puts everything back the way you had it when the session ends.
+**A console layer for [Sunshine](https://github.com/LizardByte/Sunshine) + [Moonlight](https://moonlight-stream.org) (official), on Windows.** Control the whole PC from the gamepad during a stream — open an overlay, close or pause the game, restore the screen — and let the host switch to the resolution, HDR setting and FPS cap each device needs, then put everything back the way you had it when the session ends.
 
-A companion to Sunshine and [Moonlight](https://moonlight-stream.org), not a replacement for either. Nothing in them is patched, bundled or reconfigured behind your back.
+A companion to Sunshine and Moonlight, not a replacement for either. Nothing in them is patched, bundled or reconfigured behind your back.
 
-> **Status:** in development. Test versions (pre-releases) are on the [Releases page](https://github.com/joaovpaes/SunshineHelper/releases); the current one is `v0.1.0-preview.23`. They have **no installer and no code signing yet** (Windows shows a SmartScreen warning). The step-by-step setup is in [docs/preview-como-usar.md](docs/preview-como-usar.md) (Portuguese; it also ships inside the zip as `LEIA-ME.md`).
+> **Status:** in development. Test versions (pre-releases) are on the [Releases page](https://github.com/joaovpaes/SunshineHelper/releases); the current one is `v0.1.0-preview.24`. This is a **pre-release**: expect rough edges. They have **no installer and no code signing yet** (Windows shows a SmartScreen warning). The step-by-step setup is in [docs/preview-como-usar.md](docs/preview-como-usar.md) (Portuguese; it also ships inside the zip as `LEIA-ME.md`).
 
 🇧🇷 **[Leia em português](#português)**
 
@@ -55,6 +55,27 @@ Games and launchers: tested with games that need no launcher (normal user and ad
 
 These are one person's observations, not guarantees. The Xbox client is a community build, not an official Moonlight
 app: SunshineHelper is tested with it but does not promise support for problems that only happen in that client.
+
+## Scope and goals
+
+**Vision:** a console layer for people who want to stay on the official Sunshine and Moonlight, on Windows. It complements Sunshine; it does not replace it. Decision record: [ADR 0065](docs/adr/0065-visao-e-objetivos-ate-a-primeira-versao-estavel.md).
+
+**Goals, in priority order:**
+
+1. **Easy, stable setup with consistent streaming** *(priority)*: a fresh PC ready in under 15 minutes without editing files; the real monitor comes back on its own after a drop; a physical monitor kept on, with RTSS as the limiter and no change to the refresh rate, gives regular frame pacing at 60, 90 and 120 fps.
+2. **Control the whole PC from the gamepad** *(the differentiator)*: close the game (even one running as administrator), pause, restore. Resolution, HDR and FPS cap are not the differentiator — other Sunshine forks already have them.
+3. **Reach users:** a public release, a repositioned README, and 2 or 3 outside testers.
+4. **Trust and collaboration:** a code-signing path, SBOM and build provenance attestation, and a way in for contributors.
+
+*Not yet validated:* the demand for controlling the PC from the gamepad. It is being checked with testers.
+
+**Inside the scope:** Windows as the host PC; official Sunshine and Moonlight (clients on any system); Playnite as the interface (the stores stay behind it); a physical monitor plus RTSS as the base; a virtual monitor as the user's choice, built after the base is solid.
+
+**Outside the scope, for lack of capacity — not on principle:** Linux as the host PC, other launchers as the interface, and forks (Apollo, Vibepollo) as the server. Any of these can be revisited if a contributor offers to own the area (code, tests and upkeep).
+
+**Upstream first:** if Sunshine starts solving something SunshineHelper works around, that feature is switched off and then removed.
+
+**How the scope evolves:** with evidence of use (test or usage reports, results from testers, changes in Sunshine, Playnite or Windows, or a contributor who owns an area), not on impulse. Path: current work → public release → 2 or 3 outside testers → scope review with their reports.
 
 ## The problem
 
@@ -149,7 +170,7 @@ The controller combo to close the game, including games that run as administrato
 
 - Installer (`SunshineHelper-vX.Y.Z-setup.exe`) and code signing, with `SHA256SUMS.txt`.
 - Complete setup: the installation checks and prepares the dependencies and their settings (it stops and points to Sunshine's download page if Sunshine is missing).
-- Optional virtual monitor.
+- Virtual monitor as the user's choice, built without priority, after the physical-monitor + RTSS experience is solid.
 - New look for the app and the overlay.
 - Gamepad overlay: reading PlayStation-style virtual controllers. Restore now, Profiles, Adjustments, Windows, Shortcuts and Controller already exist in the test versions.
 - Update notice and, later, automatic update.
@@ -196,11 +217,11 @@ Issues and pull requests are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Português
 
-**Perfis de tela por aparelho para transmissões com o [Sunshine](https://github.com/LizardByte/Sunshine).** Você começa a transmitir para a TV, o celular, o tablet, o Steam Deck ou outro PC, e o PC de origem muda para a resolução, o HDR e o limite de FPS daquele aparelho — e devolve tudo como estava quando a sessão termina.
+**Uma camada de console para o [Sunshine](https://github.com/LizardByte/Sunshine) + [Moonlight](https://moonlight-stream.org) (oficiais), no Windows.** Controle o PC inteiro pelo controle durante a transmissão — abra um overlay, feche ou pause o jogo, restaure a tela — e deixe o PC de origem mudar para a resolução, o HDR e o limite de FPS que cada aparelho precisa, devolvendo tudo como estava quando a sessão termina.
 
-É um complemento ao Sunshine e ao [Moonlight](https://moonlight-stream.org), não um substituto para nenhum dos dois. Nada neles é alterado, embutido ou reconfigurado sem você saber.
+É um complemento ao Sunshine e ao Moonlight, não um substituto para nenhum dos dois. Nada neles é alterado, embutido ou reconfigurado sem você saber.
 
-> **Situação:** em desenvolvimento. Há versões de testes (pré-lançamentos) na [página de Releases](https://github.com/joaovpaes/SunshineHelper/releases); a atual é a `v0.1.0-preview.23`. Elas **ainda não têm instalador nem assinatura de código** (o Windows mostra o aviso do SmartScreen). O passo a passo está em [docs/preview-como-usar.md](docs/preview-como-usar.md), que também vai dentro do zip como `LEIA-ME.md`.
+> **Situação:** em desenvolvimento. Há versões de testes (pré-lançamentos) na [página de Releases](https://github.com/joaovpaes/SunshineHelper/releases); a atual é a `v0.1.0-preview.24`. É um **pré-lançamento**: espere arestas. Elas **ainda não têm instalador nem assinatura de código** (o Windows mostra o aviso do SmartScreen). O passo a passo está em [docs/preview-como-usar.md](docs/preview-como-usar.md), que também vai dentro do zip como `LEIA-ME.md`.
 
 ### O que o SunshineHelper faz — e o que não faz
 
@@ -244,6 +265,27 @@ Jogos e launchers: testado com jogos sem launcher (usuário normal e administrad
 
 São observações de uma pessoa, não garantias. O cliente do Xbox é uma versão da comunidade, não o app oficial do
 Moonlight: o SunshineHelper é testado com ele, mas não promete suporte a problemas que só acontecem nesse cliente.
+
+### Escopo e objetivos
+
+**Visão:** uma camada de console para quem quer continuar no Sunshine e no Moonlight oficiais, no Windows. Ela complementa o Sunshine; não o substitui. Registro da decisão: [ADR 0065](docs/adr/0065-visao-e-objetivos-ate-a-primeira-versao-estavel.md).
+
+**Objetivos, em ordem de prioridade:**
+
+1. **Configuração fácil e estável, com transmissão consistente** *(prioridade)*: PC sem configuração pronto em menos de 15 minutos, sem editar arquivos; o monitor real volta sozinho depois de uma queda; monitor físico ligado, com o RTSS como limitador e sem mudar a frequência, dá frame pacing regular em 60, 90 e 120 fps.
+2. **Controlar o PC inteiro pelo controle** *(o diferencial)*: fechar o jogo (até o que roda como administrador), pausar, restaurar. Resolução, HDR e limite de FPS não são o diferencial: outros forks do Sunshine já têm.
+3. **Chegar aos usuários:** versão pública, README reposicionado e 2 ou 3 testadores de fora.
+4. **Confiança e colaboração:** caminho de assinatura de código, SBOM e atestado de procedência, e uma porta de entrada para colaboradores.
+
+*Ainda não validado:* a demanda por controlar o PC pelo controle. Ela está sendo conferida com testadores.
+
+**Dentro do escopo:** Windows como PC host; Sunshine e Moonlight oficiais (clientes em qualquer sistema); Playnite como interface (as lojas continuam por trás); monitor físico + RTSS como base; monitor virtual como escolha do usuário, feito depois que a base estiver sólida.
+
+**Fora do escopo, por falta de capacidade — não por princípio:** Linux como PC host, outros launchers como interface e forks (Apollo, Vibepollo) como servidor. Cada um pode ser revisto se surgir colaborador disposto a ser dono da área (código, testes e manutenção).
+
+**Upstream primeiro:** se o Sunshine passar a resolver algo que o SunshineHelper contorna, esse recurso é desligado e depois removido.
+
+**Como o escopo evolui:** com evidência de uso (relatos de teste ou de uso, resultado de testadores, mudança no Sunshine, no Playnite ou no Windows, ou colaborador que seja dono de uma área), não por impulso. Caminho: trabalho atual → versão pública → 2 ou 3 testadores de fora → revisão do escopo com os relatos.
 
 ### O problema
 
@@ -338,7 +380,7 @@ O combo do controle para fechar o jogo, inclusive jogos que rodam como administr
 
 - Instalador (`SunshineHelper-vX.Y.Z-setup.exe`) e assinatura de código, com `SHA256SUMS.txt`.
 - Instalação completa: confere e prepara as dependências e as configurações delas (se faltar o Sunshine, para e aponta a página de download dele).
-- Monitor virtual opcional.
+- Monitor virtual como escolha do usuário, feito sem prioridade, depois que a experiência com monitor físico + RTSS estiver sólida.
 - Novo visual do app e do overlay.
 - Overlay pelo controle: leitura de controles virtuais estilo PlayStation. Restaurar agora, Perfis, Ajustes, Janelas, Atalhos e Controle já existem nas versões de testes.
 - Aviso de versão nova e, depois, atualização automática.
