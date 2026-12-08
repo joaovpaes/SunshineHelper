@@ -2,8 +2,8 @@
 
 - ID ou PR: Q2b
 - Versão: —
-- Situação: a automatizar
-- Destino: E48d: conferir cada passo contra o teste que já existe (TA2 e --ui-test) e passar a "automatizado"
+- Situação: automatizado
+- Destino: E48d: `OverlayFreezeFirstTests` (congela antes de mostrar, `freeze-ms` e `freeze-before-show`, limite de 1,5 s pela tarefa, aviso que some, falha da pausa abre na hora, fechar na espera não deixa congelado, chave desligada igual à anterior) e `--ui-test`; sobra o anticheat de verdade, em `uso-do-dia-a-dia.md` (Volta ao estado anterior)
 
 **Antes:** no aplicativo, tela **Geral**, grupo **Recursos em teste**, ligar "Congelar o jogo antes do overlay e achá-lo pelo Playnite". Aparelho de teste: o tablet (AP4). Abra o `app.log` (`%LOCALAPPDATA%\SunshineHelper\logs\app.log`) para as conferências.
 

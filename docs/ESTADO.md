@@ -1,5 +1,5 @@
 # Estado do projeto
-Última atualização: 2026-12-08 · E48c (histórico em `docs/historico/ESTADO-ate-2026-12-08.md`)
+Última atualização: 2026-12-08 · E48d (histórico em `docs/historico/ESTADO-ate-2026-12-08.md`)
 
 ## Agora
 - Marco: 0.1.0 · Estável (overlay controla a transmissão sem falhas)
@@ -8,7 +8,8 @@
 - E48a feito (PR #338): cobertura do App medida fora do processo (coverlet.console nos passos `--ui-test` e FlaUI; FlaUI fecha o app com WM_QUIT): 0% → 69,4%, linha de base 68,5
 - E48b: a falha "Playnite was started a second time" (run 47966324063) contava os inícios na hora; a espera de 10 s do #330 já resolveu (19 CIs verdes desde então). O PR da E48b blinda o Playnite de mentira contra o `shutdown.flag` ainda aberto
 - E48c feita (PR #340): corte aprovado pelo João e aplicado no índice: 25 roteiros a conferir (E48d), 16 essenciais ao 0.1 (E48e restauração, E48f pausa, E48g administrador e overlay; f8 no S-ADB), 20 em "melhoria contínua" (`docs/plano/e48c-corte-roteiros.md`)
-- **Próximo passo: fila 1 = E48d**, depois E48e a E48g, Q4 e interruptores no AP4 (`docs/testes/`)
+- E48d feita: os 25 roteiros do grupo 1 conferidos e marcados "automatizado"; sobras em melhoria contínua, `uso-do-dia-a-dia.md` (Foco do overlay, Extensão do Playnite) e uma na E48e (app reaberto solta o jogo de administrador pausado)
+- **Próximo passo: fila 1 = E48e**, depois E48f e E48g, Q4 e interruptores no AP4 (`docs/testes/`)
 - Visão e objetivos: ADR 0065 (escopo: adendo ao 0041)
 - Bloqueios: nenhum. Diagnósticos de 2026-12-06 resolvidos (F-7, F-8; a provar no AP4)
 - Interruptores novos, desligados: `overlay.freezeFirst`, `launcher.restartOpenPlaynite`, `audio.mutePlayniteDuringGame`, `diagnostics.markProblem`

@@ -2,8 +2,8 @@
 
 - ID ou PR: T9c
 - Versão: v0.1.0-preview.21
-- Situação: a automatizar
-- Destino: E48d: conferir cada passo contra o teste que já existe (FlaUI) e passar a "automatizado"
+- Situação: automatizado
+- Destino: E48d: FlaUI (`Log_filtra_so_problemas_e_o_pacote_aparece_com_o_que_foi_escondido`: gera, mostra onde salvou e a lista "Ocultado neste pacote"); sobra Abrir o arquivo, Abrir a pasta e os dois temas (passos 3 e 4), em melhoria contínua
 
 **Antes:** pacote de prévia instalado. Abra a janela do app e vá em **Log**.
 

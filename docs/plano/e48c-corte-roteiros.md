@@ -3,6 +3,20 @@
 **Decidido:** o João aprovou o corte como está ("pode seguir", 2026-12-08). Aplicado no índice no PR #340:
 grupo 1 → E48d, grupo 2 → E48e, E48f, E48g (f8 fica no S-ADB), grupo 3 → situação "melhoria contínua".
 
+## Resultado da conferência (E48d, 2026-12-08)
+
+Os 25 roteiros do grupo 1 passaram a **automatizado**; a linha "Destino" de cada um diz que teste cobre cada passo.
+Além do `--ui-test` e do FlaUI, boa parte é coberta pelos testes de regra (`AdjustModelTests`, `ControlModelTests`,
+`CloseGameServiceTests`, `OverlayFreezeFirstTests`, `ElevatedClose*Tests` e outros). O que sobrou:
+
+| Sobra | Vai para |
+|---|---|
+| O app reaberto solta o jogo de administrador que ficou pausado (i2-pausa-admin-1, passo 3; P2) | E48e |
+| Menu da bandeja: Marcar problema e Gerar pacote (t3, passos 1, 2 e 5; t9c-gatilhos, passo 1) | melhoria contínua |
+| Detalhes de tela: Procurar, frase do Painel, lista vazia, "Não" do Excluir, perfil padrão ao reabrir, Gravar as teclas, Abrir o arquivo e a pasta, tela Log depois do pacote do overlay | melhoria contínua |
+| Visual: barra azul, troca de tema com o app aberto, texto cortado | melhoria contínua até o E37 |
+| Só se vê usando: aparência do overlay, foco em jogos reais, som, HDR, controle físico, anticheat, extensão num Playnite de verdade | `uso-do-dia-a-dia.md` (linhas novas: Foco do overlay, Extensão do Playnite) |
+
 ## O que se descobriu
 
 As tarefas TA2 a TA6 já foram feitas e mescladas, e cada uma dizia "fecha os roteiros da área". Mas o índice

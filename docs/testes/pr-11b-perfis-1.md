@@ -2,8 +2,8 @@
 
 - ID ou PR: PR 11b
 - Versão: —
-- Situação: a automatizar
-- Destino: E48d: conferir cada passo contra o teste que já existe (FlaUI) e passar a "automatizado"
+- Situação: automatizado
+- Destino: E48d: FlaUI (`Perfil_completo_recusa_valor_ruim_e_grava_resolucao_hdr_fps_e_atraso` e `Perfil_sem_nome_e_recusado...`: caixa desligada em "Seguir", resolução ruim recusada, valores no `settings.json`) e `ProfileFormTests` (id simples, resolução inválida); sobra a lista vazia com "(novo perfil)" (passo 1), em melhoria contínua
 
 **Antes:** abrir **Perfis**. Parte deste roteiro passou em 2026-11-23, sem transmitir ([registro](../historico/testes-registro-2026-11.md)).
 

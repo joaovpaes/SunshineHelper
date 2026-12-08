@@ -2,8 +2,8 @@
 
 - ID ou PR: PR M1 do ADR 0023
 - Versão: —
-- Situação: a automatizar
-- Destino: E48d: conferir cada passo contra o teste que já existe (--ui-test) e passar a "automatizado"
+- Situação: automatizado
+- Destino: E48d: `AdjustModelTests` (nada para salvar, aplique antes, pergunta só com o que mudou, B cancela), `ProfileSaveRuleTests` (só o item mudado vira valor fixo, o resto fica) e `--ui-test` (salva no perfil, na memória e no `settings.json`)
 
 **Antes:** transmissão com um perfil em uso; overlay → **Ajustes**.
 

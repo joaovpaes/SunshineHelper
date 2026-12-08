@@ -2,8 +2,8 @@
 
 - ID ou PR: adendo do ADR 0021
 - Versão: —
-- Situação: a automatizar
-- Destino: E48d: conferir cada passo contra o teste que já existe (TA2 e --ui-test) e passar a "automatizado"
+- Situação: automatizado
+- Destino: E48d: `OverlayHostActionsTests` (outra janela mantém o jogo pausado; trazer o próprio jogo solta o botão, retoma e só então dá o foco; fechar outra janela mantém a pausa) e `OverlayFreezeTests` (volta a rodar quando o jogo está na frente; não pausa de novo ao abrir)
 
 **Antes:** **pausa do jogo** ligada, um jogo aberto pelo launcher e o navegador aberto.
 

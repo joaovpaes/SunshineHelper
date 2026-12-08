@@ -2,8 +2,8 @@
 
 - ID ou PR: PR 9c
 - Versão: —
-- Situação: a automatizar
-- Destino: E48d: conferir cada passo contra o teste que já existe (FlaUI) e passar a "automatizado"
+- Situação: automatizado
+- Destino: E48d: FlaUI (`Idioma_e_caminho_do_log_ficam_no_settings_json`: troca na hora e grava; caminho inválido recusado; caminho bom salvo) e `LogPathRuleTests` (aspas, caixa vazia desliga o leitor); sobra o botão Procurar e a frase do Painel (passos 3 a 5), em melhoria contínua
 
 **Antes:** abrir o app e ir em **Geral**.
 

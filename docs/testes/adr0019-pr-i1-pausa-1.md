@@ -2,8 +2,8 @@
 
 - ID ou PR: PR I1 do ADR 0019
 - Versão: —
-- Situação: a automatizar
-- Destino: E48d: conferir cada passo contra o teste que já existe (--ui-test) e passar a "automatizado"
+- Situação: automatizado
+- Destino: E48d: `--ui-test` (congela ao abrir e solta ao fechar com B), `GamePauseServiceTests` e `OverlayHostActionsTests` (o atalho fecha o overlay, que solta o jogo, e só depois manda as teclas); sobra o que só se vê e ouve (jogo depois de trocar a resolução pausado, estalo no áudio), em `uso-do-dia-a-dia.md` (Som, Imagem e HDR)
 
 **Antes:** versão de testes, transmissão, tela **Controle** com **"Pausar o jogo enquanto o overlay está aberto"** marcada (vem desmarcada). Veja as linhas `pause: …`. Jogo de administrador: [adr0019-pr-i2-pausa-admin-1](adr0019-pr-i2-pausa-admin-1.md).
 

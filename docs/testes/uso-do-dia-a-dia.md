@@ -17,9 +17,11 @@ Jogos só por categoria (JR1 a JR4; `docs/regras/escopo-e-aparelhos.md`).
 | **Combo dentro do jogo** | o combo também faz algo no jogo ou no Playnite (por exemplo LT + RT); não pega num jogo de tela cheia exclusiva | PR I3 do ADR 0019, JR1 a JR4 |
 | **Som** | a música do Playnite toca por cima do jogo, ou não volta depois do jogo; o som some depois do overlay | Q4, D-MUSICA-TELA |
 | **Latência** | a resposta ao controle fica perceptivelmente pior com o app ligado do que sem ele | BT-A, BT-B, PF7 |
+| **Foco do overlay** | com o overlay aberto, os botões ainda mexem no jogo; depois de fechar, o jogo não responde ao controle | foco-overlay, E48d |
 | **Aparência do overlay** | o overlay aparece cortado, fora do lugar, piscando, ou com texto ilegível sobre o jogo | ADR 0015, sunrise-ds |
 | **Jogo de administrador** | o jogo aberto como administrador não fecha pelo combo, ou o Playnite não volta depois | PR D2c do ADR 0017, TA3b |
 | **Playnite reaberto pelo porteiro** | com a chave ligada, o Playnite não volta em tela cheia no tablet, perde biblioteca ou configurações, ou o `app.log` diz `did not close within 15 s` | F-7, TA4b |
+| **Extensão do Playnite** | depois de abrir um jogo pelo Playnite, o app não sabe o nome do jogo (o pacote ou o `app.log` não citam o jogo) | adr0022-pr-l2-botao-1, E48d |
 | **Pacote de diagnóstico** | monitor, taxa, HDR, placa de vídeo ou controle no pacote diferem do que o Windows mostra (Configurações › Sistema › Tela); a pausa de um jogo de administrador não aparece na linha do tempo | T9b, T9d, TA4b |
 | **Volta ao estado anterior** | depois de encerrar, algo do PC ficou diferente (tela, HDR, FPS, som, jogo congelado) | P2 |
 

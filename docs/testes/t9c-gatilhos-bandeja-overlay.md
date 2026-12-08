@@ -2,8 +2,8 @@
 
 - ID ou PR: T9c
 - Versão: v0.1.0-preview.21
-- Situação: a automatizar
-- Destino: E48d: conferir cada passo contra o teste que já existe (--ui-test (parte do overlay)) e passar a "automatizado"
+- Situação: automatizado
+- Destino: E48d: `--ui-test` (pacote pelo overlay) e `OverlayModelPackageTests` (o overlay continua respondendo e B fecha durante o pacote); sobra a bandeja e a tela Log depois do pacote do overlay (passos 1 e 4), em melhoria contínua; o corte do texto, em `uso-do-dia-a-dia.md` (Aparência do overlay)
 
 **Antes:** pacote de prévia instalado e uma transmissão pelo Moonlight disponível.
 

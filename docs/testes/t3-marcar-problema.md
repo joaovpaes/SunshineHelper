@@ -2,8 +2,8 @@
 
 - ID ou PR: T3b
 - Versão: —
-- Situação: a automatizar
-- Destino: E48d: conferir cada passo contra o teste que já existe (--ui-test) e passar a "automatizado"
+- Situação: automatizado
+- Destino: E48d: `OverlayMarkProblemTests` e `OverlayModelMarkProblemTests` (chave desligada esconde; item entre Pacote e Restaurar; o overlay continua respondendo), `ProblemMarkerTests` (2 minutos de log, dado sensível oculto, linha em `problemas.log`) e `--ui-test` (marca e cria a pasta); sobra o item do menu da bandeja (passos 1, 2 e 5), em melhoria contínua (sem teste de bandeja, como pr-9b-bandeja-1)
 
 **Antes:** no aplicativo, tela **Geral**, grupo **Recursos em teste**, ligar "Marcar problema (bandeja e overlay)" (`diagnostics.markProblem`). Aparelho de teste: o tablet (AP4). A pasta das marcas é `%LOCALAPPDATA%\SunshineHelper\diagnosticos\problemas\`.
 

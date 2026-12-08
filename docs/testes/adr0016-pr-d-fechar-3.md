@@ -2,8 +2,8 @@
 
 - ID ou PR: PR D do ADR 0016
 - Versão: —
-- Situação: a automatizar
-- Destino: E48d: conferir cada passo contra o teste que já existe (FlaUI) e passar a "automatizado"
+- Situação: automatizado
+- Destino: E48d: `CloseGameServiceTests` (encerrar sem confirmar; administrador sem permissão aponta a tela Geral; sem launcher configurado) e FlaUI (`Fechar_jogo_liga_pela_caixa_e_fica_no_settings_json`: a caixa grava e a tela avisa)
 
 **Antes:** o mesmo de [adr0016-pr-d-fechar-1](adr0016-pr-d-fechar-1.md). Anote o que for diferente: o Windows pode recusar trazer o Playnite (`could not bring ... to the front (it may already be in front)`), o que não é erro se ele já estava na frente.
 

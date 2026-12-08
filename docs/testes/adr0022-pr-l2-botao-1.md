@@ -2,8 +2,8 @@
 
 - ID ou PR: PR L2 do ADR 0022
 - Versão: —
-- Situação: a automatizar
-- Destino: E48d: conferir cada passo contra o teste que já existe (FlaUI) e passar a "automatizado"
+- Situação: automatizado
+- Destino: E48d: `PlayniteExtensionServiceTests` (sugere a pasta do Playnite, instala só na pasta da extensão, pasta que não é do Playnite recusada, remove só o que é nosso); sobra a extensão gravar o `playnite-game.json` num Playnite de verdade (passo 4), em `uso-do-dia-a-dia.md` (Playnite)
 
 **Antes:** o app do zip (pasta `playnite-extension` ao lado do `SunshineHelper.exe`).
 

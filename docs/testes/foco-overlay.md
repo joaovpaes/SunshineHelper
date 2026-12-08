@@ -2,8 +2,8 @@
 
 - ID ou PR: depois da preview.7
 - Versão: depois da preview.7
-- Situação: a automatizar
-- Destino: E48d: conferir cada passo contra o teste que já existe (--ui-test) e passar a "automatizado"
+- Situação: automatizado
+- Destino: E48d: `--ui-test` (pega o foco e devolve ao jogo, linha `open report` com `got-front=yes`), `OverlayFocusConfirmTests` e `OverlayOpenReportTests`; sobra ver, em jogos reais, se os botões ainda chegam ao jogo, em `uso-do-dia-a-dia.md` (Foco do overlay)
 
 **Antes:** pacote de prévia, transmissão, "Tirar o foco do jogo…" ligada. Abra e feche o overlay umas 10 vezes em jogos diferentes (pelo menos um em Unreal) e veja a tela **Log**.
 
