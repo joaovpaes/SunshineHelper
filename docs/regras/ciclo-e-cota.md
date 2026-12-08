@@ -4,8 +4,9 @@ Abra este arquivo ao fechar um PR, ao falar de cota ou de sessão, e no fechamen
 
 ## Ciclo e cota
 - A cota reinicia toda sexta às 17h; chat, Desktop e Claude Code dividem a mesma cota.
-- Ciclo (ADR 0055): **construção** (vários PRs por dia, conforme as janelas de 5 h liberam) → **fechamento** (últimos ~15%: notas, issue de teste e **preview publicada antes de a cota acabar**) → **teste** (o usuário usa no dia a dia).
-- Você **não vê** a cota (`/usage` é do usuário): no fim de cada PR peça "digite /usage e me diga a % da semana e da janela de 5 h" e grave com `fechar_pr.py --cota`. Com ~85% da semana (ou "fechar o ciclo"): sem PR novo; faça o fechamento (skill `sh-notas-release`); o que sobrar vira correção pequena.
+- Ciclo (ADR 0055): **construção** (vários PRs por dia, conforme as janelas de 5 h liberam) → **fechamento** (notas, issue de teste e **preview publicada antes de a cota acabar**) → **teste** (o usuário usa no dia a dia).
+- **O ciclo fecha por objetivo** (adendo do ADR 0055, 2026-12-08): o usuário define no começo do ciclo o que entra; pronto o objetivo, o ciclo fecha mesmo que sobre cota, e a sobra fica de folga para correções do uso no dia a dia. Se a **cota for o limite**, a reserva de fechamento é de **~8%** (fechamento a partir de ~92%, antes ~15% e ~85%). O valor será recalibrado com a medição real do próximo fechamento (cota antes e depois, `fechar_pr.py --cota`).
+- Você **não vê** a cota (`/usage` é do usuário): no fim de cada PR peça "digite /usage e me diga a % da semana e da janela de 5 h" e grave com `fechar_pr.py --cota`. Com ~92% da semana (ou objetivo pronto, ou "fechar o ciclo"): sem PR novo; faça o fechamento (skill `sh-notas-release`); o que sobrar vira correção pequena.
 - Janela de 5 h ≠ fim do ciclo: em PR com mais de uma etapa, ao fim de cada etapa: commit, push do ramo e `fechar_pr.py ID "em andamento" --obs "etapa N de M; ramo X; próximo: Y"`. Sessão nova com item "em andamento": ESTADO, `git log` do ramo e `tail -1 docs/progresso/diario.log` (única exceção à regra de não ler o diário).
 - Opus só para decidir; Sonnet · médio implementa. `/clear` entre tarefas, `/compact` em sessão longa, poucos MCPs ligados.
 - **Sessões curtas (padrão do usuário, com o porquê):** uma sessão nova por PR e uma a cada sexta. Continuar na mesma
@@ -22,7 +23,7 @@ Abra este arquivo ao fechar um PR, ao falar de cota ou de sessão, e no fechamen
 
 ## Gatilhos do aviso de sessão (complemento da seção "AVISO DE SESSÃO" do `CLAUDE.md`)
 - O usuário diz que vai pausar ou parar: 🗜️ se o PR está no meio; 🆕 se concluído.
-- O usuário informa cerca de 85% da semana ou diz "fechar o ciclo": faça o fechamento (skill `sh-notas-release`) e depois 🆕.
+- O usuário informa cerca de 92% da semana, o objetivo do ciclo está pronto, ou diz "fechar o ciclo": faça o fechamento (skill `sh-notas-release`) e depois 🆕.
 - Sinais de contexto pesado → 🆕 no fim da etapa (🗜️ se estiver no meio): já houve `/compact`; mais de um PR na sessão;
   cerca de 40 trocas ou muitas saídas longas (build, testes, diffs); releitura do mesmo arquivo grande; contradição com
   decisão anterior ou repetição de erro já corrigido; `/context` acima de cerca de 150 mil tokens (valor inicial, a

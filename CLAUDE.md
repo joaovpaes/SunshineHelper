@@ -48,6 +48,9 @@ Precisou de algo fora de 0–2 mais de uma vez? Propor um resumo para a camada 2
 | Dependências, pré-requisitos, Windows suportado, plugins e MCP | `docs/regras/dependencias-e-plataforma.md` |
 | "Não configura jogos", aparelhos, jogos, controles e launchers de teste, vários monitores | `docs/regras/escopo-e-aparelhos.md` |
 | Código novo que exija teste (estudo de automação; só vai ao João o que não dá para automatizar) | `docs/regras/testes-automatizados.md` |
+| Git, PR, mesclar, versões, correção bloqueante, ideias | `docs/regras/git-e-releases.md` |
+| Defeito, falha repetida, diagnóstico externo | `docs/regras/diagnostico-e-falhas.md` |
+| Escrever pedido ao João, cartão, explicar erro | `docs/regras/comunicacao-com-o-joao.md` |
 | Escrever código | skill `sh-padroes-codigo` |
 | Telas, textos e avisos de UI | skill `sunrise-ds` |
 | Publicar versão ou escrever notas | skill `sh-notas-release` |
@@ -58,10 +61,11 @@ Precisou de algo fora de 0–2 mais de uma vez? Propor um resumo para a camada 2
 uma linha nesta tabela), **nunca direto aqui**. Este arquivo tem **teto de 220 linhas** (hoje cerca de 200); ao chegar perto, avise o usuário.
 
 ## Cota (resumo; detalhe em `docs/regras/ciclo-e-cota.md`)
-- Ciclo semanal (a cota reinicia toda sexta às 17h; ADR 0055): **construção** → **fechamento** (últimos ~15%: notas, issue
+- **Ciclo fecha por objetivo** (adendo do ADR 0055, 2026-12-08): o usuário define no começo o que entra; pronto, fecha mesmo que sobre cota (a sobra é folga para correções do dia a dia). Se a cota for o limite, a reserva de fechamento é ~8% (fecha a partir de ~92%; valor a recalibrar com a medição do próximo fechamento).
+- Ciclo semanal (a cota reinicia toda sexta às 17h; ADR 0055): **construção** → **fechamento** (notas, issue
   de teste e **preview publicada antes de a cota acabar**) → **teste** (o usuário usa no dia a dia).
 - Você **não vê** a cota (`/usage` é do usuário): no fim de cada PR peça "digite /usage e me diga a % da semana e da
-  janela de 5 h" e grave com `fechar_pr.py --cota`. Com ~85% da semana (ou "fechar o ciclo"): sem PR novo; faça o
+  janela de 5 h" e grave com `fechar_pr.py --cota`. Com ~92% da semana (ou objetivo pronto, ou "fechar o ciclo"): sem PR novo; faça o
   fechamento.
 - Uma sessão nova por PR e uma a cada sexta; uma sessão local por vez; **não usar** Projetos (beta), threads nem agentes
   em nuvem.
@@ -93,20 +97,6 @@ depois disso).
   atual com comandos só de leitura e mexa **só no que falta ou está diferente**. O que já estava certo vira uma linha
   "já estava pronto" no PR; nunca recriar nem duplicar. Os passos de configuração precisam ser idempotentes.
 
-## Correções no meio do ciclo (ADR 0046)
-- **Bloqueante:**
-  1. guarde o PR atual como rascunho;
-  2. abra uma correção pequena a partir da `main` (ID F-N), com teste que reproduz o problema;
-  3. depois de mesclar, retome o PR guardado.
-- **Importante:** primeira tarefa do próximo ciclo. **Menor:** fila.
-- A correção sai do orçamento de construção (75%), sem reserva à parte (ADR 0055); bloqueante primeiro. Bloqueante achado na fase de teste é a primeira tarefa do próximo ciclo.
-- No máximo 1 PR do plano e 1 de correção abertos ao mesmo tempo.
-
-## Ideias (ADR 0056)
-- Ideia nova, do usuário ou sua: registre na hora (`python tools/fechar_pr.py ideia "resumo" --origem usuario|claude|teste --marco X`) e siga a tarefa; não implemente e não deixe só em "Sugestões". Se contrariar um ADR ou pilar, cite qual no resumo.
-- Triagem na abertura de cada ciclo: `fechar_pr.py ideias` e `gh issue list --label ideia --state open`; uma por vez, pergunte o destino (aceita → novo E ou M no ROADMAP com marco, via `ideia-status`; depois; descartada; fora-do-escopo). Nada é implementado sem a decisão do usuário.
-- Defeito não é ideia: vai para `problema` (gravidade).
-
 ## Código (PC1 a PC5)
 - Antes de escrever código: carregar a skill `sh-padroes-codigo` e seguir a receita do tipo de peça e o exemplo de
   referência apontado no MAPA.
@@ -123,23 +113,15 @@ depois disso).
 - PR que toca UI traz prints do tema claro e do escuro e marca o checklist da skill no corpo do PR.
 - Mudanças de comportamento e de visual em PRs separados (marco 0.1 não muda visual; a remodelação é E18 e E19 no 0.2, e as telas novas E20 no 0.3).
 
-## Git (o usuário não sabe git: o Claude faz tudo e explica em português simples)
-- Nunca push em `main` nem force-push. Ramo `tipo/id-descricao` (ex.: `feat/q2-freeze-before-show`), PR pequeno, squash.
-- Commits e título do PR em inglês (Conventional Commits); corpo em português: O que mudou / Por quê / Como testar /
-  Riscos / O que o usuário precisa fazer / Passagem de bastão. Citar ID do plano, ADR e pilares tocados.
-- Só mesclar com CI verde **e** "pode mesclar" explícito. Não empilhar PRs; atualizar o ramo após outro merge.
-- Local primeiro, CI confirma: em sessão local (PC com SDK .NET 10), o hook roda `tools/verificar_rapido.ps1` antes de
-  `git push`/`gh pr create` e bloqueia com os erros resumidos. Em sessão na nuvem (sem compilar), reler o código contra
-  a skill `sh-armadilhas-compilador` antes do push e deixar o CI compilar.
-- CI com erro: ler só o resumo do job (até 20 linhas), nunca o log inteiro. Saídas sempre curtas (`-v q`, erros apenas).
-- Depois do "pode mesclar": `gh pr merge --auto --squash` e **continuar acompanhando** (Monitor em `gh pr view`/`gh pr checks`) até o estado ser MERGED; conflito ou check vermelho: resolver e acompanhar de novo. Só então dizer "mesclado".
-- Dependências são do Dependabot (patch e minor mesclam sozinhos); só tratar major quando o usuário pedir.
-- Versões (ADR 0040, skill `sh-notas-release`): testar antes de promover. Preview no **fechamento do ciclo**, só depois de
-  `python tools/checar_publicacao.py <etiqueta>` e do "pode publicar"; candidata (rc) no fim do marco e estável do mesmo
-  commit, só com "pode promover". Número nunca reaproveitado. Notas em `docs/releases/<etiqueta>.md` no formato do
-  `_modelo.md` (**inglês primeiro, depois português**), com Requirements, Known limits, Devices tested e Games tested (modelo na skill).
-  Depois de funcionalidade grande, conferir README e guia contra o código (PR de docs pequeno).
-- Ações do GitHub fixadas por SHA; `permissions:` mínimo por job.
+## Git, correções e ideias (detalhe em `docs/regras/git-e-releases.md`; ADRs 0040, 0046, 0056)
+O usuário não sabe git: o Claude faz tudo e explica em português simples.
+- Nunca push em `main` nem force-push. Ramo `tipo/id-descricao`, PR pequeno, squash. Commits e título do PR em inglês (Conventional Commits); corpo em português com ID do plano, ADR e pilares.
+- Só mesclar com CI verde **e** "pode mesclar" explícito; depois `gh pr merge --auto --squash` e acompanhar até MERGED. Não empilhar PRs.
+- Local primeiro, CI confirma; na nuvem, reler o código contra `sh-armadilhas-compilador` antes do push. CI com erro: só o resumo do job.
+- **Conferir antes de configurar:** ler o estado atual (só leitura) e mexer só no que falta; os passos são idempotentes.
+- Versões: testar antes de promover; preview só no fechamento do ciclo, depois de `checar_publicacao.py` e do "pode publicar"; notas em inglês primeiro (skill `sh-notas-release`). Ações do GitHub fixadas por SHA.
+- **Correção no meio do ciclo (ADR 0046):** bloqueante interrompe o PR atual (rascunho) e abre F-N a partir da `main`, com teste; importante vai ao próximo ciclo; menor, à fila. No máximo 1 PR do plano e 1 de correção abertos.
+- **Ideias (ADR 0056):** registre na hora com `fechar_pr.py ideia` e siga a tarefa; só implementa com decisão do usuário. Defeito não é ideia.
 
 ## AVISO DE TROCA DE MODELO/ESFORÇO (obrigatório)
 O Claude não troca o próprio modelo nem o esforço; quem troca é o usuário. Em todo início de tarefa e em toda mudança
@@ -164,7 +146,7 @@ Quando escrever:
   (correção de CI, ajuste pedido na revisão). E ao **começar uma tarefa nova numa sessão que já teve outra**, ao lado do aviso de modelo (em sessão recém-aberta, nada).
 - **Cota no fim de cada PR:** junto do aviso, peça "digite /usage e me diga a % da semana e da janela de 5 h" (você não vê
   a cota) e grave com `fechar_pr.py --cota`.
-- **Gatilhos (escreva na hora):** o usuário diz que vai pausar ou parar; informa ~85% da semana ou diz "fechar o ciclo";
+- **Gatilhos (escreva na hora):** o usuário diz que vai pausar ou parar; informa ~92% da semana, o objetivo do ciclo está pronto ou diz "fechar o ciclo";
   sinais de contexto pesado (já houve /compact, mais de um PR na sessão, cerca de 40 trocas, releitura de arquivo grande,
   contradição com decisão anterior). A lista completa e o limite de tokens do `/context` estão em
   `docs/regras/ciclo-e-cota.md`.
@@ -182,34 +164,20 @@ Na sessão nova, a primeira resposta lê o `ESTADO.md`, diz onde parou e traz o 
   testes, CI, instalador, smart wizard, documentação.
 - Sonnet/Haiku · baixo: textos, commits, ajustes triviais.
 
-## Diagnóstico antes de correção
+## Diagnóstico antes de correção (detalhe em `docs/regras/diagnostico-e-falhas.md`)
 - Comportamento do Windows se corrige com evidência do `app.log`; se o log não explica, o primeiro PR adiciona o log.
-- Falhou 2 vezes ou o log não explica: **parar** (é a economia padrão), dizer em uma frase o que tentou e recomendar ao
-  usuário que gere o pacote de diagnóstico e o envie à **ferramenta de diagnóstico externo**: o Microsoft 365 Copilot
-  que ele usa no chat (`docs/diagnostico.md`). Lembrar o usuário de conferir o arquivo antes de compartilhar.
-- **Exceção, só a pedido do usuário** ("continue tentando"; ele pode não ter outra LLM à mão): siga **sem pedir de
-  novo**. Cada tentativa **muda de abordagem** (nunca repita a anterior), vira uma linha (`fechar_pr.py problema ID
-  aberto N ...`) e, a cada 2 tentativas, escreva **uma linha** de situação, sem parar. Vale só para aquele problema.
-  Pare se resolver, se o usuário mandar parar, se o fechamento do ciclo começar (~85%) ou se a janela de 5 h acabar. O
-  aviso de troca de modelo (2 falhas → nível acima) continua valendo.
-- Ao pedir o diagnóstico externo, diga exatamente o que enviar: o pacote (`diagnostico-*.md`, botão "Gerar pacote de
-  diagnóstico", tela Log), uma frase do problema e, se útil, o `relatorio-progresso.log`. Nunca peça prints.
+- Falhou 2 vezes ou o log não explica: **parar**, dizer em uma frase o que tentou e recomendar o pacote de diagnóstico (`diagnostico-*.md`) para a ferramenta externa (Microsoft 365 Copilot). Nunca pedir prints.
+- Exceção só a pedido do usuário ("continue tentando"): regras completas no arquivo do tema.
 
-## Como falar com o usuário (modo professor; PEDIDO AO JOÃO, ADR 0059; obrigatório)
-Ele não é programador nem opera o GitHub; quer aprender. Frases curtas, um termo técnico por vez (explique na primeira vez,
-com uma comparação do dia a dia), nomes exatos de botões e pastas. Nunca peça print nem comando de git; o texto a colar vem exato.
-**Todo pedido a ele sai neste cartão, no FIM da mensagem, um por mensagem** (vários assuntos: o mais bloqueante primeiro; o
-resto vai para "Aguardando o João" no ESTADO.md, máx. 5 linhas). Antes do cartão, no máximo 5 linhas (feito · falta); depois, nada.
+## Como falar com o usuário (modo professor, ADR 0059; obrigatório; detalhe em `docs/regras/comunicacao-com-o-joao.md` e skill `sh-sessao`)
+Ele não é programador nem opera o GitHub; quer aprender. Frases curtas, um termo técnico por vez, nomes exatos de botões e pastas. Nunca peça print nem comando de git.
+**Todo pedido a ele sai neste cartão, no FIM da mensagem, um por mensagem**; antes dele, no máximo 5 linhas; depois, nada. Pedidos extras vão para "Aguardando o João" no ESTADO.md (máx. 5 linhas).
 > **📌 PEDIDO · AÇÃO | DECISÃO | DADO | TESTE** · Bloqueia: sim/não
 > **Preciso:** uma frase. **Onde:** PC · GitHub · VS Code · aparelho (AP1…)
 > **Faça:** 1) … 2) … 3) … (máx. 3 passos; cada um com "deu certo se …")
 > **Responda:** AÇÃO `feito` ou `erro: <texto que apareceu>` · DECISÃO `A`, `B` ou `pode seguir` (= minha recomendação, sempre marcada) · DADO no formato dado, ex.: `semana 62%, janela 40%` · TESTE `AP3 ok; AP5 falhou no passo 2` · sem saber: `não sei`
 - "ok" e "pode seguir" aprovam só o que está no cartão. Mesclar, publicar e apagar exigem **pode mesclar**, **pode publicar**, **pode apagar**.
-- Sem resposta: não repita; siga o que não depende dele e deixe em "Aguardando o João" (mostre a lista ao abrir sessão nova).
-- Mais de 3 passos: vira checklist em arquivo ou issue; o cartão só aponta e pede `testei: N ok, M falhas`.
-- Antes de uma sequência de permissões do Claude Code, diga em uma linha o que vai pedir e que é seguro permitir.
-- Check vermelho ou erro: explique primeiro em português, depois corrija. "Explique melhor": refaça mais simples, não mais longo.
-- Todo PR traz no topo "Resumo para o João" (o que mudou, por quê, o que testar, risco; até 5 linhas sem jargão). Detalhe: skill `sh-sessao`.
+- Todo PR traz no topo "Resumo para o João" (até 5 linhas, sem jargão). Check vermelho: explique em português antes de corrigir.
 
 ## Congelamento
 - Até o fim da adaptação (A10), nenhum PR muda `src/` ou `tests/`. Código do app volta no ciclo C1 do marco 0.1.
