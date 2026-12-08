@@ -450,6 +450,21 @@ public sealed class GamePauseServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task Jogo_de_administrador_que_ficou_pausado_e_solto_pela_tarefa_quando_o_app_abre()
+    {
+        // E48e (i2-pausa-admin-1, passo 3): the app was killed with an administrator game frozen;
+        // the new run only has the record on disk, and lets the game go through the task.
+        _env.AllowTask();
+        _paused.Content = PausedGameSerializer.Serialize(PausedGame.From(_game, elevated: true, _time.Now.AddMinutes(-1)));
+
+        (await _service.ResumeAsync("found paused when the app started", Token)).ShouldBe(ResumeResult.Resumed);
+
+        _env.Calls.ShouldContain("task:resume:200");
+        _pauser.Calls.ShouldBeEmpty();
+        _paused.Content.ShouldBeNull();
+    }
+
+    [Fact]
     public async Task Registro_quebrado_e_apagado_sem_soltar_nada()
     {
         _paused.Content = "{ isto não é json";

@@ -18,6 +18,16 @@ public class UiTestTests
     public void Request_le_o_caminho_do_jogo_falso(string[] args, string? expected) =>
         UiTestRequest.Parse(args).ShouldBe(expected);
 
+    [Theory]
+    [InlineData(new string[0], UiTestStop.None)]
+    [InlineData(new[] { "--ui-test", "game.exe" }, UiTestStop.None)]
+    [InlineData(new[] { "--ui-test-stop" }, UiTestStop.None)]
+    [InlineData(new[] { "--ui-test-stop", "depois" }, UiTestStop.None)]
+    [InlineData(new[] { "--ui-test", "game.exe", "--ui-test-stop", "hold" }, UiTestStop.Hold)]
+    [InlineData(new[] { "--UI-TEST-STOP", "Fatal" }, UiTestStop.Fatal)]
+    public void Parada_desconhecida_roda_o_cenario_inteiro(string[] args, UiTestStop expected) =>
+        UiTestRequest.ParseStop(args).ShouldBe(expected);
+
     [Fact]
     public void Flag_sem_caminho_ainda_conta_como_pedida() =>
         UiTestRequest.IsRequested(["--ui-test"]).ShouldBeTrue();

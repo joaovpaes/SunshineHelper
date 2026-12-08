@@ -3,7 +3,7 @@
 - ID ou PR: PR I2 do ADR 0019
 - Versão: —
 - Situação: automatizado
-- Destino: E48d: TA3: `GamePauseServiceTests` (jogo de administrador congela e solta pela tarefa; sem a permissão não congela; tarefa antiga pede Atualizar) e `ElevatedCloseChainTests` (Suspend e Resume); sobra o passo 3 (o app reaberto solta o jogo que ficou pausado), que vai para a E48e
+- Destino: E48d: TA3: `GamePauseServiceTests` (jogo de administrador congela e solta pela tarefa; sem a permissão não congela; tarefa antiga pede Atualizar) e `ElevatedCloseChainTests` (Suspend e Resume); passo 3 na E48e: `scripts/ci-smoke-restore.ps1` (app derrubado com o jogo congelado e reaberto: o jogo volta) e `GamePauseServiceTests.Jogo_de_administrador_que_ficou_pausado_e_solto_pela_tarefa_quando_o_app_abre`
 
 **Antes:** permissão da tela Geral (se já dada, clique em **Atualizar** e confirme o aviso do Windows), "Pausar o jogo…" marcada, transmissão com um jogo de administrador aberto **pelo Sunshine/Playnite**.
 

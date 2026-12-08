@@ -27,10 +27,11 @@ internal static class UiTestRunner
     private static readonly TimeSpan _poll = TimeSpan.FromMilliseconds(100);
     private const string ProfileId = "ui-test";
 
-    public static async Task<UiTestReport> RunAsync(AppHost host, OverlayHost overlay, ScriptedGamepadReader pad, string gameExe)
+    public static async Task<UiTestReport> RunAsync(AppHost host, OverlayHost overlay, ScriptedGamepadReader pad, string gameExe, UiTestStop stop)
     {
         var report = new UiTestReport();
         Process? game = null;
+        bool leftFrozen = false;
         // Saving a profile writes settings.json, which on a developer's PC is the user's own: put back after.
         byte[]? settingsBackup = File.Exists(AppHost.SettingsPath) ? await File.ReadAllBytesAsync(AppHost.SettingsPath) : null;
         try
@@ -76,6 +77,14 @@ internal static class UiTestRunner
             report.Add("overlay-open", await WaitAsync(() => overlay.IsOpen), "");
             report.Add("overlay-has-focus", await WaitAsync(() => WindowsForegroundFocus.GetForegroundProcessId() == Environment.ProcessId), "");
             report.Add("game-frozen", await WaitAsync(() => host.Pause.IsPaused && AllThreadsSuspended(game)), "paused: " + host.Pause.IsPaused);
+            if (stop != UiTestStop.None)
+            {
+                // E48e: the stream stays on and the game frozen; the CI script checks the way back (P2).
+                leftFrozen = true;
+                report.Add("left-frozen", true, "pid " + game.Id);
+                return report;
+            }
+
 
             // Long enough for the 300 ms focus check of the open report (Q0) to see the overlay still open.
             await Task.Delay(TimeSpan.FromMilliseconds(700));
@@ -99,7 +108,10 @@ internal static class UiTestRunner
         }
         finally
         {
-            await CleanUpAsync(host, overlay, game, settingsBackup);
+            if (!leftFrozen)
+            {
+                await CleanUpAsync(host, overlay, game, settingsBackup);
+            }
         }
 
         return report;

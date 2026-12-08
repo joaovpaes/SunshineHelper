@@ -2,8 +2,8 @@
 
 - ID ou PR: F-2
 - Versão: v0.1.0-preview.21
-- Situação: a automatizar
-- Destino: E48e (parte do arquivo)
+- Situação: automatizado
+- Destino: E48e: passos 2 e 3 por `RebootRecoveryTests` (depois do reinício o HDR é desfeito e a resolução não) e `SessionOrchestratorRestoreTests` (`RestoreAsync_apos_reinicio_desfaz_so_o_que_sobrevive_ao_reinicio`); passos 1 e 4 (HDR visto na TV) seguem no `uso-do-dia-a-dia.md` (Imagem e HDR)
 
 **Antes:** pacote de prévia instalado, HDR **desligado** nas configurações de tela do Windows e um perfil que liga o HDR
 numa transmissão pelo Moonlight. Salve o que estiver aberto: o passo 2 desliga o PC à força.

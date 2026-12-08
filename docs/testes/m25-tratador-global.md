@@ -2,8 +2,8 @@
 
 - ID ou PR: M25
 - Versão: v0.1.0-preview.21
-- Situação: a automatizar
-- Destino: E48e: passos 2 a 5 (a TA5c já cobre o passo 1)
+- Situação: automatizado
+- Destino: E48e: passo 1 pela TA5c; passos 2 e 3 por `CrashGuardTests` (terceiro erro vira fatal; solta o jogo antes de desfazer; orçamento) e por `scripts/ci-smoke-restore.ps1` (erro fatal com o jogo congelado: jogo volta, sessão desfeita, `[9003]` e `[9005]`); passo 4 pelo mesmo script (a abertura seguinte não acha sessão presa); passo 5 pelo `--ui-test` inteiro (sem `crash:` fora do passo de propósito)
 
 **Antes:** pacote de prévia instalado, um perfil que muda a resolução (e o HDR, se a TV tiver), a pausa do jogo ligada e uma
 transmissão pelo Moonlight disponível. Saia do app pela bandeja (**Sair**) e abra o **PowerShell** na pasta do app.

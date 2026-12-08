@@ -135,7 +135,7 @@ public partial class App : System.Windows.Application
 
         if (uiTestGame is not null && uiTestPad is not null)
         {
-            _host.Fire(RunUiTestAsync(overlay, uiTestPad, uiTestGame), "uitest", "ui test");
+            _host.Fire(RunUiTestAsync(overlay, uiTestPad, uiTestGame, UiTestRequest.ParseStop(e.Args)), "uitest", "ui test");
         }
 
         // PF3: the CI starts the app idle and asks it to measure itself, then close.
@@ -146,15 +146,28 @@ public partial class App : System.Windows.Application
     }
 
     /// <summary>The overlay scenario (<c>--ui-test</c>, TA5): writes <c>diagnosticos\ui-test.json</c> and
-    /// exits 0 (every step held) or 1.</summary>
-    private async Task RunUiTestAsync(OverlayHost overlay, ScriptedGamepadReader pad, string gameExe)
+    /// exits 0 (every step held) or 1. With <c>--ui-test-stop</c> (E48e) it leaves the game frozen and
+    /// either waits to be killed (hold) or goes down the fatal way (fatal).</summary>
+    private async Task RunUiTestAsync(OverlayHost overlay, ScriptedGamepadReader pad, string gameExe, UiTestStop stop)
     {
         UiTestReport report = _host is { } host
-            ? await UiTestRunner.RunAsync(host, overlay, pad, gameExe)
+            ? await UiTestRunner.RunAsync(host, overlay, pad, gameExe, stop)
             : new UiTestReport();
         Directory.CreateDirectory(DiagnosticPackageFiles.DefaultFolder);
         await File.WriteAllTextAsync(Path.Combine(DiagnosticPackageFiles.DefaultFolder, "ui-test.json"), report.ToJson());
         _host?.Log(report.Passed ? DiagnosticLevel.Info : DiagnosticLevel.Warning, "uitest", "ui test: " + report.ToJson());
+        if (report.Passed && stop == UiTestStop.Hold)
+        {
+            return;
+        }
+
+        if (report.Passed && stop == UiTestStop.Fatal)
+        {
+            // Like --crash-test fatal: a thread of its own, so the process goes down the unhandled way.
+            new Thread(() => throw new InvalidOperationException("ui test (fatal)")) { IsBackground = true }.Start();
+            return;
+        }
+
         IsExiting = true;
         Shutdown(report.Passed ? 0 : 1);
     }

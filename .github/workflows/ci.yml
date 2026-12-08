@@ -307,6 +307,18 @@ jobs:
             --include '[SunshineHelper]*' --source-mapping-file $map.FullName --format cobertura --output TestResults/app-flaui/ 2>&1 | Tee-Object -FilePath ci.log -Append
           if ($LASTEXITCODE -ne 0) { throw "The screen tests failed (exit code $LASTEXITCODE)." }
 
+      # E48e (P2): the app killed, and the app going down on a fatal error, in the middle of a stream with the fake
+      # game frozen; the PC must come back (game running, session undone) by itself.
+      - name: Way back after a crash (kill and fatal error, fake game)
+        shell: pwsh
+        run: |
+          $exe = Get-ChildItem -Path src/SunshineHelper.App/bin/Release -Recurse -Filter SunshineHelper.exe |
+            Select-Object -First 1
+          $game = Get-ChildItem -Path tests/tools/FakeGame/bin/Release -Recurse -Filter FakeGame.exe |
+            Select-Object -First 1
+          if (-not $exe -or -not $game) { throw 'SunshineHelper.exe or FakeGame.exe (Release) not found.' }
+          ./scripts/ci-smoke-restore.ps1 -AppExe $exe.FullName -GameExe $game.FullName
+
       # After the steps that run the app (E48a): they add its coverage. Domain and Application must stay at 80%
       # (Phase 1 gate, item 5). Ratchet (E48, TA7): no assembly in
       # scripts/coverage-baseline.json may fall below its value; raise the value when coverage rises.
