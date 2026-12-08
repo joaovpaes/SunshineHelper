@@ -268,9 +268,13 @@ jobs:
           # coverlet never instruments the file it is given (it takes it for the test assembly), so a sibling DLL
           # anchors it and the include filter picks SunshineHelper.dll.
           $dll = Join-Path $exe.DirectoryName 'SunshineHelper.Protocol.dll'
+          # The CI build writes /_/ paths in the PDBs (ContinuousIntegrationBuild); this file, written by the build of
+          # the App tests, maps them back to the checkout so coverlet finds the sources.
+          $map = Get-ChildItem -Path tests/SunshineHelper.App.Tests/bin/Release -Recurse -Filter 'CoverletSourceRootsMapping_*' |
+            Select-Object -First 1
           $run = Start-Process dotnet -NoNewWindow -PassThru -ArgumentList 'coverlet', "`"$dll`"", '--target', "`"$($exe.FullName)`"",
             '--targetargs', "`"--minimized --ui-test $($game.FullName)`"", '--include', '[SunshineHelper]*',
-            '--format', 'cobertura', '--output', 'TestResults/app-uitest/'
+            '--source-mapping-file', "`"$($map.FullName)`"", '--format', 'cobertura', '--output', 'TestResults/app-uitest/'
           $null = $run.Handle
           if (-not $run.WaitForExit(120000)) { $run.Kill(); Get-Process FakeGame -ErrorAction SilentlyContinue | Stop-Process -Force; throw 'The app did not finish the overlay test in 120 s.' }
           Get-Process FakeGame -ErrorAction SilentlyContinue | Stop-Process -Force
@@ -296,9 +300,11 @@ jobs:
           $exe = Get-ChildItem -Path src/SunshineHelper.App/bin/Release -Recurse -Filter SunshineHelper.exe |
             Select-Object -First 1
           $dll = Join-Path $exe.DirectoryName 'SunshineHelper.Protocol.dll'
+          $map = Get-ChildItem -Path tests/SunshineHelper.App.Tests/bin/Release -Recurse -Filter 'CoverletSourceRootsMapping_*' |
+            Select-Object -First 1
           dotnet coverlet $dll --target dotnet `
             --targetargs 'test tests/SunshineHelper.UiTests --configuration Release --no-build --nologo -v q --logger console;verbosity=normal' `
-            --include '[SunshineHelper]*' --format cobertura --output TestResults/app-flaui/ 2>&1 | Tee-Object -FilePath ci.log -Append
+            --include '[SunshineHelper]*' --source-mapping-file $map.FullName --format cobertura --output TestResults/app-flaui/ 2>&1 | Tee-Object -FilePath ci.log -Append
           if ($LASTEXITCODE -ne 0) { throw "The screen tests failed (exit code $LASTEXITCODE)." }
 
       # After the steps that run the app (E48a): they add its coverage. Domain and Application must stay at 80%
