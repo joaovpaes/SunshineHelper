@@ -308,8 +308,9 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "The screen tests failed (exit code $LASTEXITCODE)." }
 
       # E48e (P2): the app killed, and the app going down on a fatal error, in the middle of a stream with the fake
-      # game frozen; the PC must come back (game running, session undone) by itself.
-      - name: Way back after a crash (kill and fatal error, fake game)
+      # game frozen; the PC must come back (game running, session undone) by itself. E48f: the tray's Exit with the
+      # game frozen lets it go too.
+      - name: Way back after a crash or an exit (kill, fatal error and tray exit, fake game)
         shell: pwsh
         run: |
           $exe = Get-ChildItem -Path src/SunshineHelper.App/bin/Release -Recurse -Filter SunshineHelper.exe |

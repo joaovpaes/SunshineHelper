@@ -53,6 +53,7 @@ public static class UiTestRequest
                 {
                     "HOLD" => UiTestStop.Hold,
                     "FATAL" => UiTestStop.Fatal,
+                    "EXIT" => UiTestStop.Exit,
                     _ => UiTestStop.None,
                 };
             }
@@ -75,6 +76,10 @@ public enum UiTestStop
     /// <summary>Stops with the stream on and the game frozen, then throws on a thread of its own: the
     /// safety net must let the game go and undo the session before the app dies (m25, passos 3 e 4).</summary>
     Fatal,
+
+    /// <summary>Stops with the stream on and the game frozen, then leaves the way the tray's Exit does: the
+    /// closing app must let the game go (E48f: adr0019-pr-i1-pausa-2, passo 5; q3-congelar-playnite, passo 3).</summary>
+    Exit,
 }
 
 /// <summary>One check of the scenario: what was expected and whether it held.</summary>

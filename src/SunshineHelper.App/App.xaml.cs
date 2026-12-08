@@ -147,7 +147,7 @@ public partial class App : System.Windows.Application
 
     /// <summary>The overlay scenario (<c>--ui-test</c>, TA5): writes <c>diagnosticos\ui-test.json</c> and
     /// exits 0 (every step held) or 1. With <c>--ui-test-stop</c> (E48e) it leaves the game frozen and
-    /// either waits to be killed (hold) or goes down the fatal way (fatal).</summary>
+    /// either waits to be killed (hold), goes down the fatal way (fatal) or leaves like the tray's Exit (exit).</summary>
     private async Task RunUiTestAsync(OverlayHost overlay, ScriptedGamepadReader pad, string gameExe, UiTestStop stop)
     {
         UiTestReport report = _host is { } host
@@ -165,6 +165,13 @@ public partial class App : System.Windows.Application
         {
             // Like --crash-test fatal: a thread of its own, so the process goes down the unhandled way.
             new Thread(() => throw new InvalidOperationException("ui test (fatal)")) { IsBackground = true }.Start();
+            return;
+        }
+
+        if (report.Passed && stop == UiTestStop.Exit)
+        {
+            // E48f: the tray's Exit itself, with the overlay open and the game frozen.
+            ExitApp();
             return;
         }
 

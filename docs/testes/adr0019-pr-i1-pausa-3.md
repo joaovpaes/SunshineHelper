@@ -2,8 +2,8 @@
 
 - ID ou PR: PR I1 do ADR 0019
 - Versão: —
-- Situação: a automatizar
-- Destino: E48f
+- Situação: automatizado
+- Destino: E48f: passo 1 por `scripts/ci-smoke-restore.ps1` (cenário 1, E48e: app derrubado e reaberto, o jogo volta) e `GamePauseServiceTests.Pausa_nova_solta_antes_a_que_ficou_de_uma_queda`; passo 2 por `GamePauseServiceTests.Limite_de_tempo_solta_depois_de_10_minutos` e `OverlayHostActionsTests.Pausa_de_10_minutos_acaba_com_o_overlay_aberto` (aviso `Overlay.PauseExpired`); passo 3 por `GamePauseServiceTests.Desligado_nao_congela_nada` e `OverlayFreezeTests.Sem_pausa_pedida_fechar_nao_retoma_nada`
 
 **Antes:** o mesmo de [adr0019-pr-i1-pausa-1](adr0019-pr-i1-pausa-1.md).
 

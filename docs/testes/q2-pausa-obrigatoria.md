@@ -2,8 +2,8 @@
 
 - ID ou PR: Q2c
 - Versão: —
-- Situação: a automatizar
-- Destino: E48f
+- Situação: automatizado
+- Destino: E48f: passo 1 por `GamePauseServiceTargetTests.Chave_ligada_com_a_opcao_desligada_pausa_mesmo_assim` e `OverlayFreezeFirstTests.Ligada_pausa_mesmo_com_a_opcao_de_pausar_desligada`; passo 2 por `GamePauseServiceTargetTests.Jogo_nas_excecoes_nao_pausa_e_o_log_diz_o_motivo` e `Excecoes_nao_valem_com_a_chave_desligada`; passo 3 por `Chave_desligada_com_a_opcao_desligada_nao_pausa_como_hoje` e `OverlayFreezeFirstTests.Desligada_com_a_opcao_desligada_nao_pausa_como_hoje`
 
 **Antes:** no aplicativo, tela **Geral**, grupo **Recursos em teste**, ligar "Congelar o jogo antes do overlay e achá-lo pelo Playnite". Aparelho de teste: o tablet (AP4). Abra o `app.log` (`%LOCALAPPDATA%\SunshineHelper\logs\app.log`) para as conferências.
 
