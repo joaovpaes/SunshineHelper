@@ -87,7 +87,7 @@ Regras:
 | Cota | Fim de cada PR | Cartão **DADO**: `semana 62%, janela 40%` |
 | Plano apresentado | Antes de mexer | Cartão **DECISÃO**: `pode seguir` |
 | PR aberto | Depois do resumo | `pode mesclar` |
-| Fechamento do ciclo | Cota perto de 85% | `pode publicar` |
+| Fechamento do ciclo | Objetivo pronto ou cota perto de 92% | `pode publicar` |
 | Teste da semana | Depois da publicação | Cartão **TESTE** |
 | 2 falhas | O Claude para | Cartão **DECISÃO**: `A` (pacote de diagnóstico para a ferramenta externa) ou `B` (continue tentando) |
 
