@@ -12,7 +12,7 @@ Publicar uma preview antes do teste é o normal: ela é o veículo do teste.
 | Degrau | Nome e etiqueta | Quando | Como publica |
 |---|---|---|---|
 | 1 | Pacote de PR (sem etiqueta) | Só em PR arriscado, se o usuário quiser testar antes de mesclar (rótulo `testar-pr`) | Artefato da CI por 7 dias; **não** é versão |
-| 2 | Preview `vX.Y.0-preview.N` | **Fechamento do ciclo, antes de a cota acabar** | Pré-versão no GitHub; nunca marcada como a mais recente |
+| 2 | Preview `vX.Y.0-preview.N` | **Fechamento do ciclo, quando o objetivo estiver pronto** | Pré-versão no GitHub; nunca marcada como a mais recente |
 | 3 | Candidata `vX.Y.0-rc.N` | Todos os itens do marco feitos e a última preview aprovada | Pré-versão; só correções a partir daqui (nada novo) |
 | 4 | Estável `vX.Y.0` | Candidata aprovada no teste completo | release-please cria a versão como rascunho; workflow `promover` publica |
 
@@ -22,7 +22,7 @@ Numeração:
 - Correção urgente de estável: `vX.Y.1`, `vX.Y.2`…
 - **Nunca** republique um número já usado: correção sai no número seguinte.
 
-## Fechamento do ciclo (antes de a cota acabar)
+## Fechamento do ciclo (quando o objetivo estiver pronto)
 Quando o objetivo do ciclo estiver pronto, ou o usuário informar cerca de 92% da cota semanal (quando a cota for o limite), ou disser "fechar o ciclo": **sem PR novo do plano**. Ordem:
 1. Terminar (ou parar em ponto seguro) o PR em andamento.
 2. Escrever as notas (`docs/releases/<etiqueta>.md`), com Resumo para o João, Pré-requisitos, Limites conhecidos e Aparelhos

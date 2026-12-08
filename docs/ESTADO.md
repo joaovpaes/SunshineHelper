@@ -23,7 +23,7 @@
 - Em casa · S-ADB com o tablet AP4 e o PC · AÇÃO + TESTE · bloqueia o próximo passo
 
 ## Ajustes de processo pendentes (máx. 5 linhas; levar no próximo PR de trabalho)
-- Trocar "antes de a cota acabar" por "quando o objetivo estiver pronto" no título do fechamento da skill `sh-notas-release` e na linha 7 do `docs/regras/ciclo-e-cota.md`
+- (nenhum)
 
 ## Versões
 - Estável: (nenhuma) · Candidata: (nenhuma) · Preview atual: `v0.1.0-preview.24` (2026-12-06, validada); próxima: `preview.25`

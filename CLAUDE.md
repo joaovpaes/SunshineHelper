@@ -63,7 +63,7 @@ uma linha nesta tabela), **nunca direto aqui**. Este arquivo tem **teto de 220 l
 ## Cota (resumo; detalhe em `docs/regras/ciclo-e-cota.md`)
 - **Ciclo fecha por objetivo** (adendo do ADR 0055, 2026-12-08): o usuário define no começo o que entra; pronto, fecha mesmo que sobre cota (a sobra é folga para correções do dia a dia). Se a cota for o limite, a reserva de fechamento é ~8% (fecha a partir de ~92%; valor a recalibrar com a medição do próximo fechamento).
 - Ciclo semanal (a cota reinicia toda sexta às 17h; ADR 0055): **construção** → **fechamento** (notas, issue
-  de teste e **preview publicada antes de a cota acabar**) → **teste** (o usuário usa no dia a dia).
+  de teste e **preview publicada quando o objetivo estiver pronto**) → **teste** (o usuário usa no dia a dia).
 - Você **não vê** a cota (`/usage` é do usuário). **Não peça `/usage` nem rode `fechar_pr.py inicio`** a cada PR: o estudo de cota por PR foi encerrado (adendo 3 do ADR 0055). A cota só é registrada quando o João informar (`--cota`, ou `--semana/--janela`, opcionais); `fechar_pr.py` e `cota.log` ficam como recurso opcional e registro histórico. O fechamento a partir de ~92% só vale quando o João avisar que a cota está perto do limite (ou objetivo pronto, ou "fechar o ciclo"): sem PR novo; faça o fechamento.
 - Uma sessão nova por PR e uma a cada sexta; uma sessão local por vez; **não usar** Projetos (beta), threads nem agentes
   em nuvem (exceção: sessão na nuvem só para documentação, sem compilar, a pedido do João).
