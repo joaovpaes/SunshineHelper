@@ -85,7 +85,7 @@ As referências "seção N" apontam para o documento da adaptação. Decisões: 
 | TA5c | `--ui-test`: aplicar e salvar perfil, linha q0, erro injetado (m25); sobra da TA5b | — | 0.1 | C2 | feito | TA5b | — | — |
 | TA6a | Telas do app com FlaUI: projeto `tests/SunshineHelper.UiTests`, passo da CI, os 7 itens do menu, Perfis (recusar, salvar, excluir) e Geral (idioma, caminho do log) lidos de volta no `settings.json` (M18 antecipado) | — | 0.1 | C2 | feito | TA5b | — | — |
 | TA6b | FlaUI nas telas que sobram: Perfis completo (resolução, HDR, FPS, combos), Controle, Atalhos, Launcher e fechar jogo, Log (pacote), extensão do Playnite; depois marca os roteiros TA6 do índice como automatizados | — | 0.1 | C2 | feito | TA6a | — | — |
-| TA7 | Cobertura vira portão da CI: não pode cair (catraca) | — | 0.1 | C2 | a fazer | TA6b | — | — |
+| TA7 | Cobertura vira portão da CI: não pode cair (catraca) | — | 0.1 | C2 | feito | TA6b | — | — |
 | S-ADB | Spike do tablet AP4 pelo cabo USB (E47 antecipado): abrir a transmissão no Moonlight, print, toque nos controles na tela, encerrar; **tela bloqueada**: o script desbloqueia com a senha guardada no Gerenciador de Credenciais do Windows (nunca no repositório, P11) e bloqueia de novo no fim; risco: opção extra de depuração da Xiaomi | — | 0.1 | C2 | a fazer | TA0 | — | — |
 
 Os ciclos são estimativas: recalibre depois de C1 e C2 com a quantidade real de PRs por ciclo.
