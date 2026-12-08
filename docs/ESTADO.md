@@ -1,12 +1,13 @@
 # Estado do projeto
-Última atualização: 2026-12-08 · E48a (histórico em `docs/historico/ESTADO-ate-2026-12-08.md`)
+Última atualização: 2026-12-08 · E48b (histórico em `docs/historico/ESTADO-ate-2026-12-08.md`)
 
 ## Agora
 - Marco: 0.1.0 · Estável (overlay controla a transmissão sem falhas)
 - Ciclo: C1 em fase de teste; C2, C3, C5 e E48 (TA0 a TA7, catraca de cobertura) feitos e mesclados. Ciclo fecha por objetivo (ADR 0055); medição de cota por PR encerrada (adendo 3): cota só quando o João informar
 - S-ADB feito e mesclado (#337): `tools/tablet_adb.ps1` dirige o AP4 pelo cabo; resultado em `docs/plano/s-adb-resultado.md`
 - E48a feito (PR #338): cobertura do App medida fora do processo (coverlet.console nos passos `--ui-test` e FlaUI; FlaUI fecha o app com WM_QUIT): 0% → 69,4%, linha de base 68,5
-- **Próximo passo: fila 1 = E48b**, depois E48c, Q4 e interruptores no AP4 (`docs/testes/`)
+- E48b: a falha "Playnite was started a second time" (run 47966324063) contava os inícios na hora; a espera de 10 s do #330 já resolveu (19 CIs verdes desde então). O PR da E48b blinda o Playnite de mentira contra o `shutdown.flag` ainda aberto
+- **Próximo passo: fila 1 = E48c**, depois Q4 e interruptores no AP4 (`docs/testes/`)
 - Visão e objetivos: ADR 0065 (escopo: adendo ao 0041)
 - Bloqueios: nenhum. Diagnósticos de 2026-12-06 resolvidos (F-7, F-8; a provar no AP4)
 - Interruptores novos, desligados: `overlay.freezeFirst`, `launcher.restartOpenPlaynite`, `audio.mutePlayniteDuringGame`, `diagnostics.markProblem`
