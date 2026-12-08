@@ -34,3 +34,7 @@ medidor de contexto nem o relógio; o autor não sabe quando trocar.
 
 - O manual (partes 6.3, 7.1, 16.8 e 9) mostra o aviso e o que responder; a skill `sh-sessao` o descreve.
 - **Revisão:** só com novo ADR e decisão do autor, depois de medir o consumo por PR com e sem o aviso (CQ1).
+
+## Adendo (2026-12-08, decisão do autor): gatilho de fechamento por objetivo
+
+O gatilho "cota a 85%" passa a ser "objetivo do ciclo pronto ou cota a ~92%" (quando a cota for o limite; reserva de ~8%, provisória), conforme o adendo do ADR 0055. O resto do ADR fica como está.

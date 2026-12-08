@@ -23,7 +23,7 @@ Numeração:
 - **Nunca** republique um número já usado: correção sai no número seguinte.
 
 ## Fechamento do ciclo (antes de a cota acabar)
-Quando o usuário informar cerca de 85% da cota semanal, ou disser "fechar o ciclo": **sem PR novo do plano**. Ordem:
+Quando o objetivo do ciclo estiver pronto, ou o usuário informar cerca de 92% da cota semanal (quando a cota for o limite), ou disser "fechar o ciclo": **sem PR novo do plano**. Ordem:
 1. Terminar (ou parar em ponto seguro) o PR em andamento.
 2. Escrever as notas (`docs/releases/<etiqueta>.md`), com Resumo para o João, Pré-requisitos, Limites conhecidos e Aparelhos
    testados.
