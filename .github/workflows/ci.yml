@@ -229,11 +229,13 @@ jobs:
           -- DataCollectionRunSettings.DataCollectors.DataCollector.Configuration.Format=cobertura
           2>&1 | tee -a ci.log
 
-      # Domain and Application must stay at 80% (Phase 1 gate, item 5); the rest is only reported
-      # in the job summary (E48, TA1) until the ratchet (TA7). "sem medição" = no test reaches it yet.
-      - name: Check coverage (Phase 1 gate, item 5; report for the rest)
+      # Domain and Application must stay at 80% (Phase 1 gate, item 5). Ratchet (E48, TA7): no assembly in
+      # scripts/coverage-baseline.json may fall below its value; raise the value when coverage rises.
+      # "sem medição" = no test reaches it yet.
+      - name: Check coverage (Phase 1 gate, item 5; ratchet TA7)
         run: >
           pwsh -NoProfile -Command "./scripts/check-coverage.ps1 -ResultsDirectory TestResults -Minimum 80
+          -Baseline scripts/coverage-baseline.json
           -ReportOnly SunshineHelper.Infrastructure, SunshineHelper.Protocol, SunshineHelper, SunshineHelper.Elevated, SunshineHelper.Trigger, SunshineHelper.LaunchWait;
           exit \$LASTEXITCODE" 2>&1 | tee -a ci.log
 

@@ -1,0 +1,11 @@
+{
+  "_comment": "TA7 (E48): line coverage per assembly on the CI runner may not fall below these values (minus the tolerance). Raise a value in the same PR that raises the coverage; never lower one without a reason in the PR body.",
+  "tolerancePoints": 0.3,
+  "assemblies": {
+    "SunshineHelper.Domain": 99.7,
+    "SunshineHelper.Application": 92.6,
+    "SunshineHelper.Infrastructure": 61.5,
+    "SunshineHelper.Protocol": 100.0,
+    "SunshineHelper": 0.0
+  }
+}
