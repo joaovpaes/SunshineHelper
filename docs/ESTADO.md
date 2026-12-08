@@ -3,8 +3,9 @@
 
 ## Agora
 - Marco: 0.1.0 · Estável (overlay controla a transmissão sem falhas)
-- Ciclo: C1 em fase de teste; C2, C3, C5 e E48 (TA0 a TA7, catraca de cobertura) feitos e mesclados. Cota informada: semana 60%, janela 1% (2026-12-08, fim da TA7). O ciclo fecha por objetivo e a reserva de fechamento é ~8% (adendo do ADR 0055, 2026-12-08). Medição de cota por PR no `docs/progresso/cota.log` (adendo 2 do ADR 0055): `fechar_pr.py inicio` no começo, `--semana/--janela` no fim
-- **Próximo passo: S-ADB** (spike do tablet AP4 pelo cabo USB). **Exige o tablet e o PC do João**: não dá para fazer na nuvem nem pelo celular; retomar em casa. Depois dele: Q4 e interruptores no AP4 (roteiros em `docs/testes/`)
+- Ciclo: C1 em fase de teste; C2, C3, C5 e E48 (TA0 a TA7, catraca de cobertura) feitos e mesclados. Ciclo fecha por objetivo (ADR 0055); medição de cota por PR encerrada (adendo 3): cota só quando o João informar
+- **Próximo passo: S-ADB** (spike do tablet AP4 pelo cabo USB; exige o tablet e o PC). Depois: **fila 1 = E48 (a, b, c)**, depois Q4 e interruptores no AP4 (`docs/testes/`)
+- Branch `feat/s-adb` já contém os ajustes de processo de 08/12; continuar o S-ADB nela e abrir um único PR
 - Bloqueios: nenhum. Diagnósticos de 2026-12-06 resolvidos (F-7, F-8; a provar no AP4)
 - Interruptores novos, desligados: `overlay.freezeFirst`, `launcher.restartOpenPlaynite`, `audio.mutePlayniteDuringGame`, `diagnostics.markProblem`
 - A resolver: RTSS 7.3.7 e .NET do Playnite na fonte oficial
@@ -18,7 +19,10 @@
 - A6 · revisar as propostas ADR 0050 e 0060 · DECISÃO · não bloqueia
 - CQ1 · enviar `cota-semana.txt`, `cota-blocos.txt` e `relatorio-progresso.log` ao Copilot · AÇÃO · não bloqueia
 - D-MUSICA-TELA · licença para abrir a issue do defeito no repositório do Playnite · DECISÃO · não bloqueia
-- Em casa · (1) apagar a branch `ccr-492507a3-khv6ik` no GitHub (Branches, lixeira): LEMBRAR o João ao abrir a sessão nova; (2) S-ADB com o tablet AP4 e o PC · AÇÃO + TESTE · (2) bloqueia o próximo passo
+- Em casa · S-ADB com o tablet AP4 e o PC · AÇÃO + TESTE · bloqueia o próximo passo
+
+## Ajustes de processo pendentes (máx. 5 linhas; levar no próximo PR de trabalho)
+- (nenhum)
 
 ## Versões
 - Estável: (nenhuma) · Candidata: (nenhuma) · Preview atual: `v0.1.0-preview.24` (2026-12-06, validada); próxima: `preview.25`

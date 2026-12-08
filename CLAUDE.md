@@ -64,10 +64,7 @@ uma linha nesta tabela), **nunca direto aqui**. Este arquivo tem **teto de 220 l
 - **Ciclo fecha por objetivo** (adendo do ADR 0055, 2026-12-08): o usuário define no começo o que entra; pronto, fecha mesmo que sobre cota (a sobra é folga para correções do dia a dia). Se a cota for o limite, a reserva de fechamento é ~8% (fecha a partir de ~92%; valor a recalibrar com a medição do próximo fechamento).
 - Ciclo semanal (a cota reinicia toda sexta às 17h; ADR 0055): **construção** → **fechamento** (notas, issue
   de teste e **preview publicada antes de a cota acabar**) → **teste** (o usuário usa no dia a dia).
-- Você **não vê** a cota (`/usage` é do usuário): no INÍCIO de cada PR peça "digite /usage e me diga a % da semana e da
-  janela de 5 h, e qual modelo e esforço estão selecionados" e rode `fechar_pr.py inicio`; no FIM peça o /usage de novo e
-  feche com `fechar_pr.py ID feito --semana S --janela J` (grava o `docs/progresso/cota.log`). Com ~92% da semana (ou objetivo pronto, ou "fechar o ciclo"): sem PR novo; faça o
-  fechamento.
+- Você **não vê** a cota (`/usage` é do usuário). **Não peça `/usage` nem rode `fechar_pr.py inicio`** a cada PR: o estudo de cota por PR foi encerrado (adendo 3 do ADR 0055). A cota só é registrada quando o João informar (`--cota`, ou `--semana/--janela`, opcionais); `fechar_pr.py` e `cota.log` ficam como recurso opcional e registro histórico. O fechamento a partir de ~92% só vale quando o João avisar que a cota está perto do limite (ou objetivo pronto, ou "fechar o ciclo"): sem PR novo; faça o fechamento.
 - Uma sessão nova por PR e uma a cada sexta; uma sessão local por vez; **não usar** Projetos (beta), threads nem agentes
   em nuvem.
 
@@ -87,7 +84,7 @@ depois disso).
 - Início: aviso de modelo/esforço e aviso de sessão → ler ESTADO → localizar o ID no ROADMAP → consultar o índice de ADRs (`docs/adr/README.md`) e o MAPA → plano curto.
 - Fim (passagem de bastão, no corpo do PR): feito · decisões · pendente · próximo passo · arquivos tocados · roteiro.
   Atualizar a seção Agora do ESTADO.md (máx. ~3 KB; excedente para docs/historico/). **Fechar com o aviso de sessão.**
-- Status e progresso por script, sem ler os arquivos: `python tools/fechar_pr.py ID STATUS --pr N --semana S --janela J --obs "..."`
+- Status e progresso por script, sem ler os arquivos: `python tools/fechar_pr.py ID STATUS --pr N --obs "..."` (`--cota` ou `--semana/--janela` só se o João informar)
   (atualiza o ROADMAP e acrescenta a linha do diário); travamento, CI falhando 2x ou teste do PC falhando:
   `python tools/fechar_pr.py problema ID aberto N "resumo" --evidencia "..."`; ideias: `fechar_pr.py ideia|ideias|ideia-status` (seção "Ideias"). Índices: `python tools/gerar_indices.py`.
   Relatório: fluxo semanal do GitHub ou `python tools/relatorio_progresso.py`.
@@ -118,6 +115,8 @@ depois disso).
 O usuário não sabe git: o Claude faz tudo e explica em português simples.
 - Nunca push em `main` nem force-push. Ramo `tipo/id-descricao`, PR pequeno, squash. Commits e título do PR em inglês (Conventional Commits); corpo em português com ID do plano, ADR e pilares.
 - Só mesclar com CI verde **e** "pode mesclar" explícito; depois `gh pr merge --auto --squash` e acompanhar até MERGED. Não empilhar PRs.
+- **Fila por bloco (ADR 0064):** "pode mesclar a fila" autoriza mesclar cada PR da fila com CI verde, um por vez, a partir da `main` atualizada; perde a validade nos casos do ADR (escopo, 2 falhas, Elevated/Trigger/admin, UI visível, dependência, interruptor, publicar, apagar, regra/ADR).
+- **Ajuste pequeno de regra, skill ou documentação não vira branch/PR/CI próprio:** anote em "Ajustes de processo pendentes" do `docs/ESTADO.md` (máx. 5 linhas) e leve no próximo PR de trabalho; PR só de documentação apenas para limpeza grande e a pedido do João.
 - Local primeiro, CI confirma; na nuvem, reler o código contra `sh-armadilhas-compilador` antes do push. CI com erro: só o resumo do job.
 - **Conferir antes de configurar:** ler o estado atual (só leitura) e mexer só no que falta; os passos são idempotentes.
 - Versões: testar antes de promover; preview só no fechamento do ciclo, depois de `checar_publicacao.py` e do "pode publicar"; notas em inglês primeiro (skill `sh-notas-release`). Ações do GitHub fixadas por SHA.
@@ -145,9 +144,7 @@ Blocos (citação, negrito, uma linha de motivo):
 Quando escrever:
 - **Sempre:** ao **fim de cada PR** (depois de `fechar_pr.py`), o 🆕; só use ✅ se o próximo passo ainda for do mesmo PR
   (correção de CI, ajuste pedido na revisão). E ao **começar uma tarefa nova numa sessão que já teve outra**, ao lado do aviso de modelo (em sessão recém-aberta, nada).
-- **Cota no início e no fim de cada PR:** no início, "digite /usage e me diga a % da semana e da janela de 5 h, e qual
-  modelo e esforço estão selecionados" (`fechar_pr.py inicio`); no fim, junto do aviso, o /usage de novo e
-  `fechar_pr.py ID feito --semana S --janela J`. Você não vê a cota.
+- **Cota:** só quando o João informar (cartão DADO opcional); sem /usage no início nem no fim de cada PR. Você não vê a cota.
 - **Gatilhos (escreva na hora):** o usuário diz que vai pausar ou parar; informa ~92% da semana, o objetivo do ciclo está pronto ou diz "fechar o ciclo";
   sinais de contexto pesado (já houve /compact, mais de um PR na sessão, cerca de 40 trocas, releitura de arquivo grande,
   contradição com decisão anterior). A lista completa e o limite de tokens do `/context` estão em

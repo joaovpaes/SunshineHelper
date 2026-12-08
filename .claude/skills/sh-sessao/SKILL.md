@@ -20,7 +20,7 @@ O resumo está no `CLAUDE.md` ("Protocolo de sessão", "AVISO DE SESSÃO", "Como
    A9, à mão).
 3. Ramo enviado e `git status` limpo.
 4. Resposta ao João: resumo curto, **um** cartão e o aviso de sessão com a primeira mensagem pronta.
-5. Cota: pedir "digite /usage e me diga a % da semana e da janela de 5 h" (cartão **DADO**) e fechar com `fechar_pr.py ID feito --semana S --janela J`. O início do PR pede o mesmo, mais modelo e esforço (`fechar_pr.py inicio`).
+5. Cota: só quando o João informar (cartão **DADO** opcional); não pedir `/usage` por PR (adendo 3 do ADR 0055). Se informar, `fechar_pr.py ID feito --cota "..."`.
 
 ## Aviso de sessão (ADR 0054)
 O Claude diz **quando**; quem abre é o usuário. Nasce de eventos: PR concluído, pedido de pausa, assunto novo, sinais de
@@ -71,6 +71,7 @@ Regras:
   ID · o quê · tipo · bloqueia?).
 - "ok" e "pode seguir" aprovam só o que está no cartão. Mesclar, publicar e apagar exigem **pode mesclar**, **pode
   publicar** e **pode apagar** (promover versão: **pode promover**).
+- Fila por bloco (ADR 0064): só chamar o João para decisão de produto ou nos casos em que a autorização perde a validade; decisão técnica dentro do escopo segue a recomendação e vai no resumo. Perguntas com opções terminam com "Nenhuma: descrevo a minha necessidade" (registrar quando ele escolher). No fim, UM resumo: itens mesclados (PR e uma linha), decisões técnicas, o que ficou para testar, pendências.
 - Sem resposta: não repetir; seguir o que não depende dele.
 - Mais de 3 passos: arquivo ou issue com checklist; o cartão aponta e pede `testei: N ok, M falhas`.
 - Antes de uma sequência de pedidos de permissão do Claude Code: uma linha com o que vai pedir e se é seguro. Pedido de
@@ -84,9 +85,10 @@ Regras:
 | 🆕 ABRIR SESSÃO NOVA | Fim de cada PR e gatilhos | Abre a sessão e cola a primeira mensagem |
 | 🗜️ COMPACTAR ANTES DE PAUSAR | Ele vai parar | `/compact` e para |
 | ✅ CONTINUAR NESTA SESSÃO | Mesmo PR e mesmo dia | Nada |
-| Cota | Início e fim de cada PR | Cartão **DADO**: `semana 62%, janela 40%` (no início, mais `sonnet medio`) |
+| Cota | Só quando o João informar | Cartão **DADO** opcional: `semana 62%, janela 40%` |
+| Fila por bloco | O João aprova 3 a 5 itens do ROADMAP (ADR 0064) | `pode mesclar a fila`; um PR por vez, a partir da `main` atualizada |
 | Plano apresentado | Antes de mexer | Cartão **DECISÃO**: `pode seguir` |
-| PR aberto | Depois do resumo | `pode mesclar` |
+| PR aberto | Depois do resumo | `pode mesclar` (ou `pode mesclar a fila`) |
 | Fechamento do ciclo | Objetivo pronto ou cota perto de 92% | `pode publicar` |
 | Teste da semana | Depois da publicação | Cartão **TESTE** |
 | 2 falhas | O Claude para | Cartão **DECISÃO**: `A` (pacote de diagnóstico para a ferramenta externa) ou `B` (continue tentando) |
