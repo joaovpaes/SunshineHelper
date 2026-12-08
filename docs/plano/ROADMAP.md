@@ -48,7 +48,7 @@ As referências "seção N" apontam para o documento da adaptação. Decisões: 
 | E50 | Agrupar tarefas pequenas da mesma área num único PR (regra do plano, para gastar menos cota por PR) | E | 0.1 | — | a fazer | — | 0055 | — |
 | E48a | Cobertura do App aparece como 0% na catraca (`scripts/coverage-baseline.json`) mesmo com `--ui-test` e FlaUI na CI: medir, corrigir a coleta ou o piso. Fila 1, depois do S-ADB | E | 0.1 | — | feito | S-ADB | — | — |
 | E48b | Teste instável `ci-smoke-launchwait.ps1` (TA4b: "Playnite was started a second time", passou ao reexecutar): achar a causa e estabilizar. Fila 1 | E | 0.1 | — | feito | S-ADB | — | — |
-| E48c | Corte dos 61 roteiros "a automatizar" em `docs/testes/INDICE.md`: propor quais são essenciais para o 0.1 e quais viram melhoria contínua; **a decisão do corte é do João**. Fila 1 | E | 0.1 | — | a fazer | S-ADB | — | — |
+| E48c | Corte dos 61 roteiros "a automatizar" em `docs/testes/INDICE.md`: propor quais são essenciais para o 0.1 e quais viram melhoria contínua; **a decisão do corte é do João**. Fila 1 | E | 0.1 | — | em andamento | S-ADB | — | — |
 | E51 | **Revisão final de limpeza de código e scripts sem uso** (antes da versão estável; não executar agora). Lista levantada: `tools/make-icon.py`, `tools/phase0/`, `tools/checar_semanal.py`, `tools/manual-tests/` já automatizados, analisadores IDE0051, IDE0052, IDE0060 e IDE0005; avaliar se o recurso opcional de medição por PR (`fechar_pr.py inicio`, `cota.log`) ainda é útil. Manter o código Legacy do Trigger | E | 0.1 | antes de A11 | a fazer | — | 0055 | — |
 
 Os ciclos são estimativas: recalibre depois de C1 e C2 com a quantidade real de PRs por ciclo.

@@ -164,3 +164,4 @@
 2026-12-08 | C1 | S-ADB | feito | #337 | - | spike aprovado: desbloqueio, transmissao, print, combos por controle virtual hid; encerrar de vez pendente | 739 | 0 | nao
 2026-12-08 | C1 | E48a | feito | #338 | - | App medido fora do processo (coverlet.console nos passos --ui-test e FlaUI): 0% -> 69,4%; linha de base 68,5 | 63 | 0 | nao
 2026-12-08 | C1 | E48b | feito | #339 | - | falha era contagem imediata (corrigida no #330); FakePlaynite tenta de novo no shutdown.flag | 5 | 0 | nao
+2026-12-08 | C1 | E48c | em andamento | #340 | - | proposta do corte; aguarda decisão do João | 82 | 0 | nao
