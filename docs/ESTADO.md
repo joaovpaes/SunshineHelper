@@ -1,5 +1,5 @@
 # Estado do projeto
-Última atualização: 2026-12-08 · E48b (histórico em `docs/historico/ESTADO-ate-2026-12-08.md`)
+Última atualização: 2026-12-08 · E48c (histórico em `docs/historico/ESTADO-ate-2026-12-08.md`)
 
 ## Agora
 - Marco: 0.1.0 · Estável (overlay controla a transmissão sem falhas)
@@ -7,7 +7,8 @@
 - S-ADB feito e mesclado (#337): `tools/tablet_adb.ps1` dirige o AP4 pelo cabo; resultado em `docs/plano/s-adb-resultado.md`
 - E48a feito (PR #338): cobertura do App medida fora do processo (coverlet.console nos passos `--ui-test` e FlaUI; FlaUI fecha o app com WM_QUIT): 0% → 69,4%, linha de base 68,5
 - E48b: a falha "Playnite was started a second time" (run 47966324063) contava os inícios na hora; a espera de 10 s do #330 já resolveu (19 CIs verdes desde então). O PR da E48b blinda o Playnite de mentira contra o `shutdown.flag` ainda aberto
-- **Próximo passo: fila 1 = E48c**, depois Q4 e interruptores no AP4 (`docs/testes/`)
+- E48c: proposta do corte em `docs/plano/e48c-corte-roteiros.md` (61 roteiros: 25 já cobertos pelas TA2–TA6, só falta reclassificar; 16 essenciais ao 0.1; 20 viram melhoria contínua). Aguarda a decisão do João
+- **Próximo passo:** com a decisão, aplicar o corte no índice (mesmo PR da E48c); depois Q4 e interruptores no AP4 (`docs/testes/`)
 - Visão e objetivos: ADR 0065 (escopo: adendo ao 0041)
 - Bloqueios: nenhum. Diagnósticos de 2026-12-06 resolvidos (F-7, F-8; a provar no AP4)
 - Interruptores novos, desligados: `overlay.freezeFirst`, `launcher.restartOpenPlaynite`, `audio.mutePlayniteDuringGame`, `diagnostics.markProblem`
@@ -18,6 +19,7 @@
 - Daqui em diante só teste no tablet (AP4, adendo 2 do ADR 0053); os outros aparelhos são uso do dia a dia. Índice: `docs/testes/INDICE.md`
 
 ## Aguardando o João (máx. 5 linhas: ID · o quê · tipo · bloqueia?)
+- E48c · aprovar ou mudar o corte dos 61 roteiros (`docs/plano/e48c-corte-roteiros.md`) · DECISÃO · bloqueia a E48c
 - SS0/SS1 · a SignPath Foundation recusou (2026-12-07: falta visibilidade pública); decidir o caminho de assinatura (reaplicar depois ou plano pago) · DECISÃO · não bloqueia; avisar se o WDSI `3845da77` sair de "In progress"; não restaurar a quarentena da `preview.22`
 - A6 · revisar as propostas ADR 0050 e 0060 · DECISÃO · não bloqueia
 - CQ1 · enviar `cota-semana.txt`, `cota-blocos.txt` e `relatorio-progresso.log` ao Copilot · AÇÃO · não bloqueia
