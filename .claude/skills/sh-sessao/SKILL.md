@@ -20,7 +20,7 @@ O resumo está no `CLAUDE.md` ("Protocolo de sessão", "AVISO DE SESSÃO", "Como
    A9, à mão).
 3. Ramo enviado e `git status` limpo.
 4. Resposta ao João: resumo curto, **um** cartão e o aviso de sessão com a primeira mensagem pronta.
-5. Cota: pedir "digite /usage e me diga a % da semana e da janela de 5 h" (cartão **DADO**).
+5. Cota: pedir "digite /usage e me diga a % da semana e da janela de 5 h" (cartão **DADO**) e fechar com `fechar_pr.py ID feito --semana S --janela J`. O início do PR pede o mesmo, mais modelo e esforço (`fechar_pr.py inicio`).
 
 ## Aviso de sessão (ADR 0054)
 O Claude diz **quando**; quem abre é o usuário. Nasce de eventos: PR concluído, pedido de pausa, assunto novo, sinais de
@@ -84,7 +84,7 @@ Regras:
 | 🆕 ABRIR SESSÃO NOVA | Fim de cada PR e gatilhos | Abre a sessão e cola a primeira mensagem |
 | 🗜️ COMPACTAR ANTES DE PAUSAR | Ele vai parar | `/compact` e para |
 | ✅ CONTINUAR NESTA SESSÃO | Mesmo PR e mesmo dia | Nada |
-| Cota | Fim de cada PR | Cartão **DADO**: `semana 62%, janela 40%` |
+| Cota | Início e fim de cada PR | Cartão **DADO**: `semana 62%, janela 40%` (no início, mais `sonnet medio`) |
 | Plano apresentado | Antes de mexer | Cartão **DECISÃO**: `pode seguir` |
 | PR aberto | Depois do resumo | `pode mesclar` |
 | Fechamento do ciclo | Objetivo pronto ou cota perto de 92% | `pode publicar` |

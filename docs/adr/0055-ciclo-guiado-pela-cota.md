@@ -62,3 +62,16 @@ anterior era por calendário e deixava a preview para depois de a cota acabar.
   gravada com `fechar_pr.py --cota`). Ponto de partida medido: TA7 (#332) fechou com semana 60% e janela 1% (2026-12-08).
 - Registrados no ROADMAP como "a fazer", sem implementar: **E49** (script que gera o rascunho das notas de versão a
   partir do `docs/progresso/diario.log`) e **E50** (agrupar tarefas pequenas da mesma área num único PR).
+
+## Adendo 2 (2026-12-08): medição de cota por PR
+
+**Decisão:** o `diario.log` guarda só a cota "depois", em % inteiro da semana e sem modelo; não basta, porque 1 ponto da
+semana equivale a ~8 pontos da janela de 5 h. Passa a valer a medição por PR:
+- `docs/progresso/cota.log` (só acréscimo): data, hora, ciclo, ID, PR, **modelo** (sonnet, opus, haiku), **esforço**
+  (baixo, medio, alto), **tipo** (codigo, correcao, investigacao, testes, docs, release), semana e janela **antes e
+  depois**, reinício da janela, custo da janela e observação. Dado que falta é gravado como "?", nunca inventado.
+- No início do PR: `fechar_pr.py inicio` (pendente em `docs/progresso/.cota-pendente.json`, fora do git). No fim:
+  `fechar_pr.py ID feito --semana S --janela J`. O formato do `diario.log` não muda.
+- O `relatorio_progresso.py` traz a seção "Custo por PR" (por modelo+esforço e por tipo).
+- **Recalibração:** os ~8% de reserva de fechamento e a escolha entre Sonnet e Opus usam esses dados depois de 2 a 3
+  semanas de medição.

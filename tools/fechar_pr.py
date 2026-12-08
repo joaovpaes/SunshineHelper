@@ -3,7 +3,9 @@
 """Passagem de bastão sem gastar tokens: atualiza o ROADMAP e os logs de progresso com um único comando.
 
 Uso (na raiz do repositório):
-    python tools/fechar_pr.py ID STATUS [--pr 123] [--cota 40%] [--obs "texto curto"]
+    python tools/fechar_pr.py inicio ID --modelo sonnet|opus|haiku --esforco baixo|medio|alto --tipo TIPO --semana 60 --janela 6
+    python tools/fechar_pr.py ID STATUS [--pr 123] [--semana 61] [--janela 14] [--reinicio sim] [--obs "texto curto"]
+    python tools/fechar_pr.py ID STATUS [--pr 123] [--cota 40%] [--obs "texto curto"]      (forma antiga, ainda aceita)
     python tools/fechar_pr.py problema ID aberto|resolvido|descartado TENTATIVAS "resumo" [--evidencia "onde"]
     python tools/fechar_pr.py ideia "resumo" [--origem usuario|claude|teste|copilot] [--marco 0.3]
     python tools/fechar_pr.py ideias                      (lista as ideias sem triagem; no máximo 10 linhas)
@@ -12,7 +14,14 @@ Uso (na raiz do repositório):
 Métricas (automáticas quando o GitHub CLI está disponível e --pr foi informado): linhas alteradas fora de testes,
 execuções da CI que falharam no PR e se o PR é uma reversão. Sem gh, grava "-" e segue.
 
+Medição de cota por PR (ADR 0055, adendo 2): `inicio` grava a medição pendente em docs/progresso/.cota-pendente.json
+(fora do git). Ao fechar com --semana e --janela, a linha completa vai para docs/progresso/cota.log (só acréscimo) e o
+pendente é apagado. TIPO: codigo | correcao | investigacao | testes | docs | release. Sem início pendente, os campos de
+início ficam "?". Janela que reiniciou no meio: --reinicio sim (custo = (100 - janela_ini) + janela_fim).
+
 Exemplos:
+    python tools/fechar_pr.py inicio A9 --modelo sonnet --esforco medio --tipo codigo --semana 60 --janela 6
+    python tools/fechar_pr.py A9 feito --pr 336 --semana 61 --janela 14
     python tools/fechar_pr.py Q0 feito --pr 171 --cota 35% --obs "log por abertura do overlay"
     python tools/fechar_pr.py problema Q2 aberto 2 "jogo admin não congela" --evidencia "app.log pause:"
     python tools/fechar_pr.py ideia "atalho para trocar de perfil no overlay" --origem usuario --marco 0.3
@@ -32,6 +41,13 @@ ESTADO = os.path.join(RAIZ, "docs", "ESTADO.md")
 DIARIO = os.path.join(RAIZ, "docs", "progresso", "diario.log")
 PROBLEMAS = os.path.join(RAIZ, "docs", "progresso", "problemas.log")
 IDEIAS = os.path.join(RAIZ, "docs", "progresso", "ideias.log")
+COTA = os.path.join(RAIZ, "docs", "progresso", "cota.log")
+PENDENTE = os.path.join(RAIZ, "docs", "progresso", ".cota-pendente.json")
+COTA_CAB = ("# data | hora | ciclo | ID | PR | modelo | esforço | tipo | semana_ini | semana_fim | janela_ini | janela_fim"
+            " | reinicio_janela | custo_janela | obs")
+MODELOS = ["sonnet", "opus", "haiku"]
+ESFORCOS = ["baixo", "medio", "alto"]
+TIPOS = ["codigo", "correcao", "investigacao", "testes", "docs", "release"]
 IDEIA_STATUS = ["nova", "aceita", "depois", "descartada", "fora-do-escopo"]
 IDEIA_CAB = "# data | ID | status | origem | marco | resumo | destino"
 STATUS = ["a fazer", "em andamento", "feito", "testado no PC"]
@@ -40,6 +56,54 @@ HOJE = datetime.date.today().isoformat()
 
 def limpa(t):
     return " ".join(str(t).replace("|", "/").split())
+
+
+def hora():
+    return datetime.datetime.now().strftime("%H:%M")
+
+
+def pct(v):
+    """Aceita 61, 61% ou ? e devolve '61' ou '?'. Qualquer outra coisa é erro de uso."""
+    t = str(v).strip().rstrip("%").strip()
+    if t in ("?", "-", ""):
+        return "?"
+    if t.isdigit() and 0 <= int(t) <= 100:
+        return str(int(t))
+    raise argparse.ArgumentTypeError(f"valor de cota inválido: {v!r} (use 0 a 100, com ou sem %)")
+
+
+def custo_janela(ini, fim, reinicio):
+    """(custo, aviso). Falta dado ou valor sem sentido: '?' (nunca inventa)."""
+    if "?" in (ini, fim):
+        return "?", None
+    i, f = int(ini), int(fim)
+    if reinicio == "sim":
+        return str((100 - i) + f), None
+    if f < i:
+        return "?", "janela_fim menor que janela_ini: se a janela reiniciou, use --reinicio sim"
+    return str(f - i), None
+
+
+def le_pendentes():
+    try:
+        with open(PENDENTE, encoding="utf-8-sig") as f:
+            d = json.load(f)
+        return d if isinstance(d, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def grava_pendentes(d):
+    if not d:
+        try:
+            os.remove(PENDENTE)
+        except OSError:
+            pass
+        return
+    os.makedirs(os.path.dirname(PENDENTE), exist_ok=True)
+    with open(PENDENTE, "w", encoding="utf-8", newline="\n") as f:
+        json.dump(d, f, ensure_ascii=False, indent=1)
+        f.write("\n")
 
 
 def ciclo_atual():
@@ -84,7 +148,10 @@ def metricas(pr):
 
 def anexa(caminho, linha):
     os.makedirs(os.path.dirname(caminho), exist_ok=True)
-    precisa_nl = os.path.exists(caminho) and os.path.getsize(caminho) > 0 and not open(caminho, "rb").read().endswith(b"\n")
+    precisa_nl = False
+    if os.path.exists(caminho) and os.path.getsize(caminho) > 0:
+        with open(caminho, "rb") as f:
+            precisa_nl = not f.read().endswith(b"\n")
     with open(caminho, "a", encoding="utf-8", newline="\n") as f:
         f.write(("\n" if precisa_nl else "") + linha + "\n")
 
@@ -177,16 +244,58 @@ def main(argv):
         anexa(PROBLEMAS, " | ".join([HOJE, limpa(a.id), a.situacao, str(a.tentativas), limpa(a.resumo), limpa(a.evidencia)]))
         print(f"problemas.log: {a.id} {a.situacao}")
         return 0
+    if argv and argv[0] == "inicio":
+        ap = argparse.ArgumentParser(prog="fechar_pr.py inicio")
+        ap.add_argument("id")
+        ap.add_argument("--modelo", required=True, choices=MODELOS)
+        ap.add_argument("--esforco", required=True, choices=ESFORCOS)
+        ap.add_argument("--tipo", required=True, choices=TIPOS)
+        ap.add_argument("--semana", type=pct, default="?"); ap.add_argument("--janela", type=pct, default="?")
+        a = ap.parse_args(argv[1:])
+        pend = le_pendentes()
+        sobre = " (substituiu um início pendente)" if a.id in pend else ""
+        pend[a.id] = {"data": HOJE, "hora": hora(), "modelo": a.modelo, "esforco": a.esforco, "tipo": a.tipo,
+                      "semana": a.semana, "janela": a.janela}
+        grava_pendentes(pend)
+        print(f".cota-pendente.json: {a.id} {a.modelo}/{a.esforco}/{a.tipo}, semana {a.semana}%, janela {a.janela}%{sobre}")
+        return 0
     ap = argparse.ArgumentParser(prog="fechar_pr.py")
     ap.add_argument("id"); ap.add_argument("status", choices=STATUS)
     ap.add_argument("--pr", default="-"); ap.add_argument("--cota", default="-"); ap.add_argument("--obs", default="-")
+    ap.add_argument("--semana", type=pct, default=None); ap.add_argument("--janela", type=pct, default=None)
+    ap.add_argument("--reinicio", choices=["sim", "nao"], default=None)
     a = ap.parse_args(argv)
+    medido = a.semana is not None or a.janela is not None
+    if medido:
+        partes = ([f"semana {a.semana}%"] if a.semana is not None else []) + ([f"janela {a.janela}%"] if a.janela is not None else [])
+        a.cota = ", ".join(partes)
     pr = a.pr if a.pr.startswith("#") or a.pr == "-" else "#" + a.pr
     n = atualiza_roadmap(a.id, a.status)
     linhas, falhas, rev = metricas(pr)
     anexa(DIARIO, " | ".join([HOJE, ciclo_atual(), limpa(a.id), a.status, pr, limpa(a.cota), limpa(a.obs), linhas, falhas, rev]))
     print(f"ROADMAP: {n} linha(s) de {a.id} -> {a.status} · diario.log: +1 linha (linhas {linhas} · falhas CI {falhas} · reversão {rev})")
+    if medido and a.status in ("feito", "testado no PC"):
+        grava_cota(a, pr)
     return 0
+
+
+def grava_cota(a, pr):
+    """Fecha a medição de cota: junta o início pendente (se houver) com o fim e acrescenta ao cota.log."""
+    pend = le_pendentes()
+    ini = pend.pop(a.id, None)
+    d = ini or {"data": HOJE, "hora": "?", "modelo": "?", "esforco": "?", "tipo": "?", "semana": "?", "janela": "?"}
+    sem_fim = a.semana if a.semana is not None else "?"
+    jan_fim = a.janela if a.janela is not None else "?"
+    reinicio = a.reinicio or "nao"
+    custo, aviso = custo_janela(d["janela"], jan_fim, reinicio)
+    if not os.path.exists(COTA):
+        anexa(COTA, COTA_CAB)
+    anexa(COTA, " | ".join([HOJE, hora(), ciclo_atual(), limpa(a.id), pr, d["modelo"], d["esforco"], d["tipo"],
+                            d["semana"], sem_fim, d["janela"], jan_fim, reinicio, custo, limpa(a.obs)]))
+    grava_pendentes(pend)
+    print(f"cota.log: +1 linha · custo da janela {custo}" + ("" if ini else " · aviso: sem início pendente (campos de início = ?)"))
+    if aviso:
+        print("aviso: " + aviso)
 
 
 if __name__ == "__main__":
