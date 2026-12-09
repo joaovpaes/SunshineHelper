@@ -158,6 +158,21 @@ public sealed class OverlayFreezeFirstTests : OverlayHostTest
     }
 
     [Fact]
+    public void Freeze_ms_do_relatorio_vem_do_relogio_do_overlay()
+    {
+        Start(freezeFirst: true);
+        var hold = Services.PausedStore.Hold = new TaskCompletionSource();
+
+        Host.Open();
+        Clock.Advance(TimeSpan.FromMilliseconds(300));
+        hold.SetResult();
+        Step();
+        Clock.Advance(TimeSpan.FromMilliseconds(300));
+
+        Logged("freeze-ms=300;").ShouldBeTrue();
+    }
+
+    [Fact]
     public void Desligada_o_relatorio_nao_ganha_campos_novos()
     {
         Start();

@@ -89,7 +89,7 @@ public sealed partial class OverlaySession
             return;
         }
 
-        long openStarted = Stopwatch.GetTimestamp();
+        TimeSpan openStarted = _clock.Elapsed;
         var settings = _host.Settings.Current.Controller.Overlay;
         _takeFocus = settings.TakeFocus;
         _model = new OverlayModel();
@@ -138,7 +138,7 @@ public sealed partial class OverlaySession
     /// <summary>Puts the window on screen and starts what follows. <paramref name="early"/> is set
     /// when the game was frozen before this (<see cref="FreezeThenShowAsync"/>), and then the pause
     /// is not asked for again.</summary>
-    private void Show(long openStarted, bool holding, ForegroundWindow pauseTarget, int frontBefore, EarlyFreeze? early)
+    private void Show(TimeSpan openStarted, bool holding, ForegroundWindow pauseTarget, int frontBefore, EarlyFreeze? early)
     {
         _window = _desktop.CreateSurface(_host.GameNames.Display);
         _window.Open(_takeFocus);
@@ -176,7 +176,7 @@ public sealed partial class OverlaySession
         _host.Log(DiagnosticLevel.Info, "overlay", "opened");
         Render();
         _timer.Start();
-        int openMs = (int)Stopwatch.GetElapsedTime(openStarted).TotalMilliseconds;
+        int openMs = (int)(_clock.Elapsed - openStarted).TotalMilliseconds;
         if (_takeFocus && FreezeFirstOn)
         {
             ConfirmFocusAsync(_window).Observe(_fireLog, "overlay", "confirm focus");
