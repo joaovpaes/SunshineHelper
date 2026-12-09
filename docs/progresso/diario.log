@@ -193,3 +193,4 @@
 2026-12-09 | C1 | E41 | feito | - | - | Verificador aceita rc; etiqueta conferida também no git (script e workflow); 6 testes | - | - | -
 2026-12-09 | C1 | PF1 | feito | - | - | Orçamento de performance na skill sh-padroes-codigo (já estava no ADR 0043) | - | - | -
 2026-12-09 | C1 | E49 | feito | - | - | tools/gerar_rascunho_notas.py gera o rascunho das notas do diario.log; checar_publicacao barra TODO(E49); 7 testes | - | - | -
+2026-12-09 | C1 | Q7 | em andamento | #373 | - | Q7a: matriz gerada do log (gerar_matriz.py) | 402 | 0 | nao
