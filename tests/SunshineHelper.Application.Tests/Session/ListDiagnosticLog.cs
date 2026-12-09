@@ -7,8 +7,41 @@ internal sealed class ListDiagnosticLog : IDiagnosticLog
 {
     public List<(DiagnosticLevel Level, string Area, string Message)> Entries { get; } = [];
 
-    public void Write(DiagnosticLevel level, string area, string message) =>
-        Entries.Add((level, area, message));
+    private readonly object _gate = new();
+    private readonly List<(DiagnosticLevel Level, string Text, TaskCompletionSource Signal)> _waiters = [];
+
+    public void Write(DiagnosticLevel level, string area, string message)
+    {
+        lock (_gate)
+        {
+            Entries.Add((level, area, message));
+            foreach (var waiter in _waiters.ToArray())
+            {
+                if (waiter.Level == level && message.Contains(waiter.Text, StringComparison.Ordinal))
+                {
+                    waiter.Signal.TrySetResult();
+                    _waiters.Remove(waiter);
+                }
+            }
+        }
+    }
+
+    /// <summary>Completes when a line of this level containing the text has been written
+    /// (at once if it already was) — a signal instead of polling with a real delay.</summary>
+    public Task WaitForAsync(DiagnosticLevel level, string text)
+    {
+        lock (_gate)
+        {
+            if (Entries.Any(entry => entry.Level == level && entry.Message.Contains(text, StringComparison.Ordinal)))
+            {
+                return Task.CompletedTask;
+            }
+
+            var signal = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            _waiters.Add((level, text, signal));
+            return signal.Task;
+        }
+    }
 
     public bool Contains(DiagnosticLevel level, string text) =>
         Entries.Any(entry => entry.Level == level && entry.Message.Contains(text, StringComparison.Ordinal));

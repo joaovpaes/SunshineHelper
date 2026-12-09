@@ -211,10 +211,9 @@ public class SunshineProcessWatchdogTests
 
         using var stopping = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
         var run = watchdog.RunAsync(TimeSpan.FromMilliseconds(1), stopping.Token);
-        while (probe.Calls < 2)
-        {
-            await Task.Delay(1, TestContext.Current.CancellationToken);
-        }
+
+        // Two failed checks: the first was logged, the second proves the loop kept going.
+        await probe.WaitForCallsAsync(2).WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
 
         await stopping.CancelAsync();
         await run;

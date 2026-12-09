@@ -370,10 +370,8 @@ public class ControllerWatcherTests
         using var cts = new CancellationTokenSource();
 
         var running = watcher.RunAsync(cts.Token);
-        for (int i = 0; i < 100 && !log.Contains(DiagnosticLevel.Error, "boom"); i++)
-        {
-            await Task.Delay(20, TestContext.Current.CancellationToken);
-        }
+        await log.WaitForAsync(DiagnosticLevel.Error, "boom")
+            .WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
 
         await cts.CancelAsync();
         await running.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
