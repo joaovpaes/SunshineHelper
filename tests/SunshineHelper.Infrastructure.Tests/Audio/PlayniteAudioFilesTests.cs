@@ -1,4 +1,5 @@
 using Shouldly;
+using SunshineHelper.Application.Diagnostics;
 using SunshineHelper.Infrastructure.Audio;
 using Xunit;
 
@@ -26,7 +27,8 @@ public sealed class PlayniteAudioFilesTests : IDisposable
     public async Task TheSignalFollowsTheGameFileByEvent()
     {
         string file = Path.Combine(_folder, "playnite-game.json");
-        var signal = new FilePlayniteGameSignal(file);
+        // Playnite opened before the game file was written: the file counts.
+        var signal = new FilePlayniteGameSignal(file, () => [DateTimeOffset.UtcNow.AddHours(-1)]);
         using var seen = new SemaphoreSlim(0);
         using IDisposable watch = signal.Watch(() => seen.Release());
 
@@ -46,6 +48,39 @@ public sealed class PlayniteAudioFilesTests : IDisposable
     }
 
     [Fact]
+    public void AFileLeftByAPlayniteThatIsGoneMeansNoGameAndIsLoggedOnce()
+    {
+        // F-9 (D-MUDO-ARQUIVO-VELHO): the Playnite running now opened after the file was written.
+        string file = Path.Combine(_folder, "playnite-game.json");
+        File.WriteAllText(file, "{}");
+        File.SetLastWriteTimeUtc(file, DateTime.UtcNow.AddMinutes(-30));
+        var log = new ListLog();
+        var signal = new FilePlayniteGameSignal(file, () => [DateTimeOffset.UtcNow.AddMinutes(-1)], log);
+
+        signal.GameIsOpen().ShouldBeFalse();
+        signal.GameIsOpen().ShouldBeFalse();
+
+        log.Lines.Count.ShouldBe(1);
+        log.Lines[0].ShouldContain("left over");
+        File.Exists(file).ShouldBeTrue(); // Read-only: the app never deletes the extension's file.
+    }
+
+    [Fact]
+    public void AFileWithNoPlayniteRunningMeansNoGame()
+    {
+        string file = Path.Combine(_folder, "playnite-game.json");
+        File.WriteAllText(file, "{}");
+
+        new FilePlayniteGameSignal(file, () => []).GameIsOpen().ShouldBeFalse();
+    }
+
+    [Fact]
+    public void TheRealPlayniteLookupNeverThrows()
+    {
+        Should.NotThrow(() => FilePlayniteGameSignal.RunningPlayniteStartTimes());
+    }
+
+    [Fact]
     public void TheMixerReadsWithoutChangingAnything()
     {
         // Smoke test of the Core Audio calls: on a machine with no Playnite playing, there is no session.
@@ -56,4 +91,11 @@ public sealed class PlayniteAudioFilesTests : IDisposable
     }
 
     public void Dispose() => Directory.Delete(_folder, recursive: true);
+
+    private sealed class ListLog : IDiagnosticLog
+    {
+        public List<string> Lines { get; } = [];
+
+        public void Write(DiagnosticLevel level, string area, string message) => Lines.Add(message);
+    }
 }
