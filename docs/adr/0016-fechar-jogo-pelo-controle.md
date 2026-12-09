@@ -162,6 +162,55 @@ desconexão é curta.
 
 **PRs:** F-8 (este adendo, código com testes e roteiro `docs/testes/f8-retomada-fechar-jogo.md` no AP4).
 
+### 9. Adendo (2026-12-09, proposto): pedir para o jogo fechar no "Sair do Jogo" (M35)
+
+**Problema (D-SAIR-JOGO-ABERTO):** no "Sair do Jogo" do Moonlight, o Sunshine encerra só os processos do app (o
+Playnite). Um jogo que nasce fora dessa árvore (Steam, e provavelmente EA e outros) fica aberto no PC depois da
+transmissão. Visto no AP4 em 2026-12-08: no S-ADB3 (`docs/plano/s-adb-resultado.md`) e no Q4, com o Black Myth: Wukong
+pela Steam. O João fechou o jogo à mão. A pessoa que sai pelo Moonlight espera que o jogo feche, como num console (P1).
+
+**Decisão:**
+1. **Interruptor `session.closeGameOnQuit`, desligado de fábrica** (PC3). Desligado, nada muda.
+2. **Só no fim de verdade:** só age no `session-end` com motivo `cancel` (o "Sair do Jogo", ou o fim sem motivo, que
+   vale `cancel`). Desconexão simples (`disconnect`, que ainda pode ter `/resume`), "Restaurar agora" do overlay e
+   Sunshine encerrado (`sunshine-exited`) **não** fecham o jogo.
+3. **Quem é o alvo, decidido antes de reverter:** o alvo é escolhido no começo do `session-end`, antes de o módulo do
+   launcher reverter. Pode ser que o Sunshine já tenha derrubado o Playnite. O app usa o mesmo caminho da pausa (ADR 0029, `PauseTargetResolver`):
+   o PID que a extensão do Playnite gravou, ou então os programas com janela na pasta de instalação do jogo ou abertos
+   por aquele PID. Precisa haver **exatamente um**. Com nenhum ou com vários, não faz nada e registra os nomes no log.
+   Aqui o `playnite-game.json` passa a apontar o alvo também para fechar, o que a seção 2 do ADR 0022 só permitia mostrar (a pausa já abriu essa porta no ADR 0029).
+   Ele só aponta: quem decide são as proteções do item 4.
+4. **Proteções, todas as de hoje, sem a exceção da pausa:**
+   - a lista fixa de proibidos, a lista do launcher, os protegidos do usuário e o anticheat (`AntiCheatProcesses`);
+   - **começou durante a transmissão:** o processo e o registro do Playnite, depois de `streamStartedAt ?? capturedAt`
+     (regra 4 da seção 1 e adendo da seção 8). Um jogo que já estava aberto antes da transmissão nunca é fechado aqui. A
+     pausa abre essa exceção, mas fechar é mais grave. Isso também cobre o arquivo velho do F-9: um registro gravado
+     antes da transmissão não conta;
+   - **identidade conferida:** PID **e** horário de início guardados na escolha e conferidos de novo antes de agir.
+5. **Só pedir, nunca encerrar:** o app manda `WM_CLOSE` à janela do jogo (como clicar no X) e espera até
+   `controller.closeGame.politeTimeoutMs`. Se o jogo não fechar (abriu um "tem certeza?" que ninguém vai responder, ou
+   ignorou o pedido), o app **não força**: registra `game still open after quit` com o nome e segue. Isso vale mesmo
+   com `forceWithoutConfirm` ligado, porque ninguém está vendo a tela para confirmar e encerrar à força pode perder o
+   progresso.
+6. **Jogo de administrador:** usa o modo de pedido da tarefa elevada (ADR 0017), se ela estiver instalada. Sem ela, só
+   o aviso no log da seção 6. Nunca abre UAC no fim da transmissão (P4).
+7. **Sem segurar o Trigger (P3):** o pedido e a espera rodam no app, **depois** de responder ao Trigger e de reverter
+   tela, HDR e FPS. O fim da transmissão não espera o jogo fechar.
+8. **Log:** área `close-game`, com o motivo de cada recusa e o resultado (`closed`, `still open`, `no target`,
+   `ambiguous`, `protected`). Nomes de processo podem ir ao log; caminhos passam pelo `LogRedactor` (P11).
+
+**Riscos:**
+- Um jogo que salva só no menu perde o que não foi salvo, como no X da janela. É o mesmo que a pessoa teria ao fechar
+  pelo X; aceito, porque o pedido é o mesmo que o jogo recebe do Windows.
+- Um jogo aberto à mão na pasta de outro jogo do Playnite, durante a transmissão, poderia virar alvo. Isso exige a mesma
+  pasta e um candidato único, e o pedido é educado. Aceito.
+- O "tem certeza?" pode ficar na tela do PC depois da transmissão. A pessoa vê na próxima vez; o log explica.
+
+**Fora deste adendo:** encerrar à força no fim, fechar o launcher de terceiros (Steam continua aberta) e fechar jogos
+abertos fora do Playnite.
+
+**PRs:** M35 (este adendo e o código com testes, atrás do interruptor desligado; roteiro no AP4 com o fluxo S-ADB).
+
 ## Alternativas consideradas
 
 - **Encerrar direto, como o AutoHotkey:** mais simples, mas perde o progresso dos jogos que salvam ao fechar e
