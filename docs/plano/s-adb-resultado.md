@@ -54,3 +54,23 @@ Achados do João no primeiro teste com ela, todos corrigidos em `tools/tablet_ad
   mínimo no analógico direito (11%, dentro da zona morta de 24%; nada se mexe), nunca um botão. No AP4: reconhecido
   11 s depois da tela; `press` e `tap` esperam o mesmo antes de agir. Botões chegaram na 1ª tentativa.
 - Mensagens ao João durante o teste saem também como notificação do Windows (o Playnite fica em tela cheia).
+
+## S-ADB3 · o teste imita o uso real (2026-12-08)
+Pedido do João depois do Q4: o teste no AP4 tem de fazer o que ele faz, não atalhos no PC. Feito em
+`tools/tablet_adb.ps1` e provado no AP4 com o Black Myth: Wukong:
+| Uso real | Comando | Resultado |
+|---|---|---|
+| Abrir: Moonlight › o PC › o app | `stream` | ok; a capa do app não tem texto: o script acha a capa pela ordem alfabética do `apps.json` (a do Moonlight). Não usa mais o atalho nem o `uniqueid` |
+| Controle ligado a sessão toda | (automático) | ok; `hid -` lê comandos de um `tail -f` no tablet; um processo `adb` oculto no PC o mantém; `stop` e `cleanup` desligam |
+| Abrir o jogo navegando no Playnite | `press -Buttons right` / `a` | ok; direcional novo (`up`, `down`, `left`, `right`) conferido no XInput; sem `playnite://` |
+| Pausar: Voltar do tablet | `pause` | ok; lista do Moonlight; jogo e Playnite seguem abertos |
+| Retomar pela lista | `resume` | ok; tocar no app que roda abre um menu: **Retornar ao Jogo** |
+| Encerrar: Voltar › segurar › Sair do Jogo › Sim | `stop` | ok, sem `force-stop`; sai do Moonlight pelo Voltar |
+| Print do PC | `pcshot` | ok, todos os monitores; mostra o Playnite e o jogo (o print do tablet sai preto na transmissão) |
+
+Achados:
+- Na pausa o Sunshine **mantém** o controle do PC (a sessão continua). O sinal de "controle pronto" agora é o PC ver o
+  toque mínimo no analógico direito, não um controle novo.
+- **Defeito D-SAIR-JOGO-ABERTO:** "Sair do Jogo" encerra a transmissão e fecha o Playnite, mas o jogo da Steam fica
+  aberto (o Sunshine só encerra os processos do app; o jogo nasce fora deles). O João fechou o jogo à mão. Mesmo
+  resultado do Q4. Decisão do João: se e quando corrigir.

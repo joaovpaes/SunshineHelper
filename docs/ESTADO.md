@@ -1,5 +1,5 @@
 # Estado do projeto
-Última atualização: 2026-12-08 · E48g (histórico em `docs/historico/ESTADO-ate-2026-12-08.md`)
+Última atualização: 2026-12-08 · S-ADB3 (histórico em `docs/historico/ESTADO-ate-2026-12-08.md`)
 
 ## Agora
 - Marco: 0.1.0 · Estável (overlay controla a transmissão sem falhas)
@@ -8,7 +8,8 @@
 - E48a a E48e feitas (#338 a #342): cobertura do App medida, corte dos 61 roteiros (`docs/plano/e48c-corte-roteiros.md`), grupo 1 conferido, `scripts/ci-smoke-restore.ps1` (app derrubado e erro fatal: o PC volta)
 - E48f e E48g feitas (#343, #344): Sair da bandeja solta o jogo congelado; os 7 roteiros de administrador e overlay e as 2 sobras conferidos contra os testes e marcados "automatizado"; `CloseGameRound` prova que o Select + Y solta o jogo pausado antes de fechar. Grupo 2 do corte pronto, só o f8 fica no S-ADB
 - Q4 no AP4 (2026-12-08, Black Myth: Wukong, versão da `main`): passos 1 e 3 ok (mudo em <1 s; sai em ~1 s pelo combo e no fim da transmissão); passo 4 só no teste de unidade; passo 2 não provado (no Playnite, "Silenciar quando em segundo plano" estava desmarcado); **passo 5 falhou**: defeito D-MUDO-ARQUIVO-VELHO (`problemas.log`). Visto também: "Sair do Jogo" fecha o Playnite, mas o jogo fica aberto
-- **Próximo passo: S-ADB3** (pedido do João, antes da `preview.25`): o teste no AP4 imitar o uso real: controle virtual ligado a sessão toda (hoje cada `press` cria e desliga um); abrir o jogo navegando no Playnite pelo controle (não `playnite://`); `pause` = Voltar do tablet e `resume` pela lista do Moonlight; `stop` sem `force-stop` (Voltar › segurar › Sair do Jogo); print do PC (o do tablet saiu preto). Depois, rodar o Q4 de novo e ver se o "Sair do Jogo" fecha o jogo (no uso do João fecha; no teste o Wukong ficou aberto; o Sunshine só termina os processos do app, e o jogo da Steam nasce fora deles). Em seguida decidir o F-9 (D-MUDO-ARQUIVO-VELHO)
+- S-ADB3 feito (este PR): o teste no AP4 imita o uso real (abrir pela lista do Moonlight, controle ligado a sessão toda, navegar no Playnite pelo direcional, `pause` = Voltar, `resume` = Retornar ao Jogo, `stop` sem `force-stop`, `pcshot`); `docs/plano/s-adb-resultado.md`. Confirmado: "Sair do Jogo" fecha o Playnite, mas o jogo da Steam fica aberto (D-SAIR-JOGO-ABERTO, `problemas.log`)
+- **Próximo passo:** decisão do João sobre D-SAIR-JOGO-ABERTO e F-9 (D-MUDO-ARQUIVO-VELHO); depois rodar o Q4 de novo pelo fluxo novo, com a versão da `main`, antes da `preview.25`
 - Visão e objetivos: ADR 0065 (escopo: adendo ao 0041)
 - Bloqueios: nenhum. Diagnósticos de 2026-12-06 resolvidos (F-7, F-8; a provar no AP4)
 - Interruptores novos, desligados: `overlay.freezeFirst`, `launcher.restartOpenPlaynite`, `audio.mutePlayniteDuringGame`, `diagnostics.markProblem`
@@ -22,7 +23,7 @@
 - SS0/SS1 · a SignPath Foundation recusou (2026-12-07: falta visibilidade pública); decidir o caminho de assinatura (reaplicar depois ou plano pago) · DECISÃO · não bloqueia; avisar se o WDSI `3845da77` sair de "In progress"; não restaurar a quarentena da `preview.22`
 - A6 · revisar as propostas ADR 0050 e 0060 · DECISÃO · não bloqueia
 - CQ1 · enviar `cota-semana.txt`, `cota-blocos.txt` e `relatorio-progresso.log` ao Copilot · AÇÃO · não bloqueia
-- D-MUDO-ARQUIVO-VELHO · gravidade e quando corrigir (F-9) · DECISÃO · não bloqueia (chave desligada por padrão)
+- D-MUDO-ARQUIVO-VELHO (F-9) e D-SAIR-JOGO-ABERTO ("Sair do Jogo" deixa o jogo aberto) · gravidade e quando corrigir · DECISÃO · não bloqueia
 - D-MUSICA-TELA · licença para abrir a issue do defeito no repositório do Playnite · DECISÃO · não bloqueia
 
 ## Ajustes de processo pendentes (máx. 5 linhas; levar no próximo PR de trabalho)
