@@ -234,10 +234,10 @@ public sealed class GamePauseServiceTargetTests : IDisposable
     }
 
     [Fact]
-    public void A_chave_esta_no_catalogo_e_comeca_desligada()
+    public void A_chave_esta_no_catalogo_e_vem_ligada_na_candidata_0_1_0()
     {
         FeatureCatalog.All.ShouldContain(feature => feature.Key == FeatureCatalog.FreezeFirstKey);
-        new FeatureFlags(_settings).IsEnabled(FeatureCatalog.FreezeFirstKey).ShouldBeFalse();
+        new FeatureFlags(_settings).IsEnabled(FeatureCatalog.FreezeFirstKey).ShouldBeTrue();
     }
 
     [Fact]

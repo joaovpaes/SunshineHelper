@@ -10,7 +10,7 @@ namespace SunshineHelper.Application.Tests.Settings;
 public class FeatureFlagsTests
 {
     [Fact]
-    public void Arquivo_sem_features_carrega_tudo_desligado()
+    public void Arquivo_sem_features_nao_liga_chave_desconhecida()
     {
         var settings = SettingsSerializer.Deserialize(SettingsSerializer.ParseRaw("""{ "schemaVersion": 2 }"""));
 
@@ -25,6 +25,22 @@ public class FeatureFlagsTests
 
         features.IsEnabled("a").ShouldBeTrue();
         features.IsEnabled("b").ShouldBeFalse();
+    }
+
+    [Fact]
+    public void Chave_ausente_vale_o_padrao_do_catalogo_e_o_valor_do_arquivo_manda()
+    {
+        var empty = new FeatureSettings();
+
+        foreach (var feature in FeatureCatalog.All)
+        {
+            empty.IsEnabled(feature.Key).ShouldBe(feature.OnByDefault);
+            empty.With(feature.Key, false).IsEnabled(feature.Key).ShouldBeFalse();
+        }
+
+        // 0.1.0 candidate (decision of 2026-12-09): six proven switches on, "Mark problem" off.
+        FeatureCatalog.All.Count(f => f.OnByDefault).ShouldBe(6);
+        empty.IsEnabled(FeatureCatalog.MarkProblemKey).ShouldBeFalse();
     }
 
     [Fact]

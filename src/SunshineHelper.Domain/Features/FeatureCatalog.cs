@@ -2,7 +2,9 @@ namespace SunshineHelper.Domain.Features;
 
 /// <summary>One release switch the General screen can show. <see cref="TextKey"/> is the prefix of
 /// the two UI strings (<c>TextKey.Name</c> and <c>TextKey.Hint</c>).</summary>
-public sealed record FeatureDefinition(string Key, string TextKey);
+/// <param name="OnByDefault">The state when the key is missing from the file (decided per release; the
+/// 0.1.0 candidate turns the six proven switches on, ADR 0040).</param>
+public sealed record FeatureDefinition(string Key, string TextKey, bool OnByDefault = false);
 
 /// <summary>The release switches this build ships with. Every key here must also have a line in
 /// docs/interruptores.md (rule of the sh-padroes-codigo skill).</summary>
@@ -38,12 +40,15 @@ public static class FeatureCatalog
 
     public static IReadOnlyList<FeatureDefinition> All { get; } =
     [
-        new FeatureDefinition(FreezeFirstKey, "Feature.FreezeFirst"),
-        new FeatureDefinition(RestartOpenPlayniteKey, "Feature.RestartOpenPlaynite"),
-        new FeatureDefinition(MutePlayniteDuringGameKey, "Feature.MutePlayniteDuringGame"),
+        new FeatureDefinition(FreezeFirstKey, "Feature.FreezeFirst", OnByDefault: true),
+        new FeatureDefinition(RestartOpenPlayniteKey, "Feature.RestartOpenPlaynite", OnByDefault: true),
+        new FeatureDefinition(MutePlayniteDuringGameKey, "Feature.MutePlayniteDuringGame", OnByDefault: true),
         new FeatureDefinition(MarkProblemKey, "Feature.MarkProblem"),
-        new FeatureDefinition(CloseGameOnQuitKey, "Feature.CloseGameOnQuit"),
-        new FeatureDefinition(InputThreadKey, "Feature.InputThread"),
-        new FeatureDefinition(EventIdsKey, "Feature.EventIds"),
+        new FeatureDefinition(CloseGameOnQuitKey, "Feature.CloseGameOnQuit", OnByDefault: true),
+        new FeatureDefinition(InputThreadKey, "Feature.InputThread", OnByDefault: true),
+        new FeatureDefinition(EventIdsKey, "Feature.EventIds", OnByDefault: true),
     ];
+
+    /// <summary>The state of a key the file does not mention: the catalog default; unknown keys are off.</summary>
+    public static bool IsOnByDefault(string key) => All.Any(f => f.Key == key && f.OnByDefault);
 }

@@ -10,7 +10,10 @@ public sealed record FeatureSettings
 {
     public IReadOnlyDictionary<string, bool> Flags { get; init; } = new Dictionary<string, bool>();
 
-    public bool IsEnabled(string key) => Flags.TryGetValue(key, out bool on) && on;
+    /// <summary>The value in the file; a missing key takes the catalog default (off for keys the catalog
+    /// does not know, so a hand-edited file never turns on something unknown).</summary>
+    public bool IsEnabled(string key) =>
+        Flags.TryGetValue(key, out bool on) ? on : Features.FeatureCatalog.IsOnByDefault(key);
 
     /// <summary>A copy with <paramref name="key"/> set. Other keys, even ones this build does not
     /// know, are kept as they are.</summary>
