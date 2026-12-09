@@ -1,0 +1,12 @@
+--------- beginning of main
+12-08 22:18:19.123 11699 11712 I com.limelight.LimeLog: Starting stream to <ip> (<pc>)
+12-08 22:18:19.140 11699 11712 I com.limelight.LimeLog: Local address <ip>%wlan0, remote <ip>
+12-08 22:18:19.141 11699 11712 I com.limelight.LimeLog: Full form <ip> and loopback <ip>
+12-08 22:18:19.150 11699 11712 I com.limelight.LimeLog: GET https://<ip>:47984/launch?uniqueid=<redacted>&rikey=<redacted>&rikeyid=<redacted>
+12-08 22:18:19.160 11699 11712 I com.limelight.LimeLog: Wake-on-LAN to <mac> and <mac>
+12-08 22:18:19.170 11699 11712 D moonlight-common-c: RTSP DESCRIBE rtsp://<pc>:48010 ok
+12-08 22:18:19.180 11699 11712 W com.limelight.LimeLog: Video Decoder::feed late by 12 ms (frame 00:1f)
+12-08 22:18:19.190 11699 11712 I com.limelight.LimeLog: Host path C:\Users\<user>\AppData\Local\Sunshine, owner <email>
+12-08 22:18:19.200 11699 11712 I com.limelight.LimeLog: Steam user <steamid> in Steam\userdata\<steamid>
+12-08 22:18:19.210 11699 11712 I MediaCodec: [c2.qti.hevc.decoder] configured 1920x1080 @ 60 fps, gaming-rigs stays
+12-08 22:18:19.220 11699 11712 I com.limelight.LimeLog: Paired with "<pc>"

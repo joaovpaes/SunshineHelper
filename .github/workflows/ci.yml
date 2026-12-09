@@ -137,6 +137,16 @@ jobs:
           PYTHONDONTWRITEBYTECODE: "1"
         run: python3 tools/gerar_indices.py --check 2>&1 | tee -a ci.log
 
+      # S-ADB4 (P11): the tablet's Moonlight log hides the same data as the app's LogRedactor (plus IPv6).
+      - name: Tablet log redaction (S-ADB4)
+        if: ${{ !cancelled() }}
+        run: |
+          pwsh -NoProfile -File tools/tablet_adb.ps1 redact -In tests/fixtures/tablet/moonlight-logcat.txt \
+            -Out "$RUNNER_TEMP/moonlight-logcat.txt" -PcName GAMING-RIG -UserName jogador \
+            -SunshineConfig tests/fixtures/tablet 2>&1 | tee -a ci.log
+          diff <(tr -d '\r' < tests/fixtures/tablet/moonlight-logcat.expected.txt) \
+            <(tr -d '\r' < "$RUNNER_TEMP/moonlight-logcat.txt") 2>&1 | tee -a ci.log   # pipefail: a difference fails
+
       # UX1 (ADR 0048): the design system checks run even when a .NET step failed.
       - name: UI tokens (L1)
         if: ${{ !cancelled() }}
