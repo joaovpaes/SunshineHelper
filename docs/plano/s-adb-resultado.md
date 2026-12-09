@@ -74,3 +74,17 @@ Achados:
 - **Defeito D-SAIR-JOGO-ABERTO:** "Sair do Jogo" encerra a transmissão e fecha o Playnite, mas o jogo da Steam fica
   aberto (o Sunshine só encerra os processos do app; o jogo nasce fora deles). O João fechou o jogo à mão. Mesmo
   resultado do Q4. Decisão do João: se e quando corrigir.
+
+## S-ADB4 · log do Moonlight do tablet (2026-12-08)
+Comando `logcat` no `tools/tablet_adb.ps1` (decisão do João, ideia I11). Provado no AP4 (Android 14):
+- Pega só o log do Moonlight: filtro pelo usuário Android do app (`--uid`, todos os processos dele), desde o início do
+  último `stream` (o `stream` guarda a hora do tablet em `%TEMP%\sunshinehelper-tablet\session-start.txt`). Sem marca,
+  o buffer inteiro do Moonlight.
+- Corta o ruído da tag `gralloc4` (buffers do vídeo): no AP4, de 14.484 para 3.316 linhas.
+- Oculta IPv4, IPv6, MAC, `uniqueid`, `rikey`, e-mail, Steam ID, o nome do PC (e o `sunshine_name`) e o usuário do
+  Windows: as regras do `LogRedactor` copiadas no script (o PowerShell do Windows não carrega a biblioteca .NET 10 do
+  app), mais o IPv6. Mudou o `LogRedactor`? Mude o script junto. O log cru nunca vai ao disco.
+- No AP4: 210 endereços e 220 nomes do PC ocultos; nenhum IP, MAC, `uniqueid`, `rikey` ou nome restante.
+- A CI confere as regras com dados falsos (`tests/fixtures/tablet`, passo "Tablet log redaction" no job `rapido`).
+- Uso: depois do `cleanup` (o "Sair do Jogo" fica no log), `tablet_adb.ps1 logcat`; o `run` já grava no fim.
+

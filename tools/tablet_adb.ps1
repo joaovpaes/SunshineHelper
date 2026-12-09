@@ -22,7 +22,11 @@
 #   stop                   end the session for good (Back > hold the app > Quit game > Yes), then leave Moonlight
 #   cleanup                stop (if a session is running), unplug the controller and lock; never throws. Run it at
 #                          the end of every test
-#   run [-App name]        unlock, stream, wait, shot, pcshot, cleanup (the whole spike once)
+#   logcat [-Out file.log] Moonlight's own log since the last stream started (the whole buffer if none), with IPs,
+#                          MACs, uniqueid, rikey, the PC's name and the Windows user hidden (P11, LogRedactor rules).
+#                          Run it after cleanup too: the quit is in it. The raw log never touches the disk (S-ADB4)
+#   redact -In file [-Out file]   hide the same data in a text file (no tablet needed; the CI checks it)
+#   run [-App name]        unlock, stream, wait, shot, pcshot, cleanup, logcat (the whole spike once)
 #
 # The controller is a virtual USB gamepad on the tablet, plugged in by the first stream, press or tap and kept until
 # stop or cleanup (a hidden adb process on the PC; its id in %TEMP%\sunshinehelper-tablet\pad.pid).
@@ -31,10 +35,11 @@
 param(
     [Parameter(Position = 0, Mandatory)]
     [ValidateSet('check', 'unlock', 'lock', 'stream', 'pause', 'resume', 'press', 'shot', 'pcshot', 'tap', 'key', 'stop',
-        'cleanup', 'run')]
+        'cleanup', 'logcat', 'redact', 'run')]
     [string]$Command,
     [string]$App,
     [string]$Out,
+    [string]$In,
     [double]$X = 0.5,
     [double]$Y = 0.5,
     [int]$HoldMs = 0,
@@ -43,12 +48,15 @@ param(
     [int]$WaitSeconds = 15,
     [string]$Adb,
     [string]$CredentialTarget = 'SunshineHelper/AP4',
-    [string]$SunshineConfig = 'C:\Program Files\Sunshine\config'
+    [string]$SunshineConfig = 'C:\Program Files\Sunshine\config',
+    [string]$PcName = $env:COMPUTERNAME,
+    [string]$UserName = $env:USERNAME
 )
 
 $ErrorActionPreference = 'Stop'
 $moonlight = 'com.limelight'
-$stateDir = Join-Path $env:TEMP 'sunshinehelper-tablet'
+$stateDir = Join-Path ([System.IO.Path]::GetTempPath()) 'sunshinehelper-tablet'
+$sessionMark = Join-Path $stateDir 'session-start.txt'   # the tablet's clock when the last stream started
 
 function Find-Adb {
     if ($Adb) { return $Adb }
@@ -255,6 +263,7 @@ function Invoke-Stream {
         $App = @((Get-Content $apps -Raw | ConvertFrom-Json).apps)[0].name
         if (-not $App) { throw "No app in ${apps}: give -App." }
     }
+    Save-SessionMark
     Open-AppList
     $node = Find-AppTile $App
     if (-not $node) { throw "stream: no app '$App' in Moonlight's list." }
@@ -578,6 +587,93 @@ function Invoke-Cleanup {
     try { Invoke-Lock } catch { Write-Warning "cleanup: $($_.Exception.Message)" }
 }
 
+# ---- Moonlight's log (S-ADB4) ------------------------------------------------------------------------------------------
+
+# The same rules as src/SunshineHelper.Domain/Diagnostics/LogRedactor.cs (Redact, then RedactNames), copied because
+# Windows PowerShell cannot load the app's .NET 10 library; change both together. One rule more for Android: IPv6
+# addresses (Moonlight logs the PC's and the tablet's). Checked by the CI against tests/fixtures/tablet.
+$script:redactRules = @(
+    @{ P = '(?<key>rikey|uniqueid|rikeyid|password|passwd|access_token|token|api_key|apikey|secret)(?<sep>\s*[=:]\s*|":\s*"|\s+--\s+)[^\s&",;]+'
+       I = $true; R = '${key}${sep}<redacted>' },
+    @{ P = '[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}'; R = '<email>' },
+    @{ P = '\b[0-9A-Fa-f]{2}([:-])(?:[0-9A-Fa-f]{2}\1){4}[0-9A-Fa-f]{2}\b'; R = '<mac>' },
+    @{ P = '\b(?:\d{1,3}\.){3}\d{1,3}\b'; R = '<ip>' },
+    @{ P = '(?<![\w:])(?:(?:[0-9A-Fa-f]{1,4}:){7}[0-9A-Fa-f]{1,4}|(?:[0-9A-Fa-f]{1,4}:){1,7}:(?:[0-9A-Fa-f]{1,4}(?::[0-9A-Fa-f]{1,4}){0,6})?|::[0-9A-Fa-f]{1,4}(?::[0-9A-Fa-f]{1,4}){0,6})(?![\w:])'
+       R = '<ip>' },
+    @{ P = '(?<!\d)765(?:6119|6120)\d{10}(?!\d)|\[U:1:\d+\]'; R = '<steamid>' },
+    @{ P = '(?<prefix>Steam[\\/]+userdata[\\/]+)\d+'; I = $true; R = '${prefix}<steamid>' },
+    @{ P = '(?<prefix>[A-Za-z]:[\\/]+Users[\\/]+)[^\\/"''\s]+'; I = $true; R = '${prefix}<user>' }
+)
+
+# The names to hide wherever they appear: the PC's name (and the name Sunshine gives Moonlight) and the Windows user.
+function Get-HiddenNames {
+    $pcNames = @($PcName)
+    $conf = Join-Path $SunshineConfig 'sunshine.conf'
+    if (Test-Path -LiteralPath $conf) {
+        $line = Get-Content -LiteralPath $conf | Where-Object { $_ -match '^\s*sunshine_name\s*=' } | Select-Object -First 1
+        if ($line) { $pcNames += ($line -split '=', 2)[1].Trim() }
+    }
+    return @(
+        $pcNames | ForEach-Object { @{ Name = $_; R = '<pc>' } }
+        @{ Name = $UserName; R = '<user>' }
+    ) | Where-Object { $_.Name -and $_.Name.Length -ge 3 }   # LogRedactor.MinNameLength
+}
+
+function Hide-Private([string]$Text) {
+    $culture = [System.Text.RegularExpressions.RegexOptions]::CultureInvariant
+    $ignore = [System.Text.RegularExpressions.RegexOptions]::IgnoreCase
+    foreach ($rule in $script:redactRules) {
+        $options = if ($rule.I) { $culture -bor $ignore } else { $culture }
+        $Text = [regex]::new($rule.P, $options).Replace($Text, $rule.R)
+    }
+    foreach ($name in Get-HiddenNames) {
+        $pattern = '(?<![\p{L}\p{N}_])' + [regex]::Escape($name.Name) + '(?![\p{L}\p{N}_])'
+        $Text = [regex]::new($pattern, $culture -bor $ignore).Replace($Text, $name.R)
+    }
+    return $Text
+}
+
+function Write-Hidden([string]$Text, [string]$Target) {
+    $hidden = Hide-Private $Text
+    [System.IO.File]::WriteAllText($Target, $hidden + [Environment]::NewLine, [System.Text.UTF8Encoding]::new($false))
+    $counts = foreach ($p in '<ip>', '<mac>', '<redacted>', '<email>', '<user>', '<pc>', '<steamid>') {
+        $n = ([regex]::Matches($hidden, [regex]::Escape($p))).Count
+        if ($n) { "$p $n" }
+    }
+    Write-Host ('hidden: ' + $(if ($counts) { $counts -join ', ' } else { 'nothing' }))
+}
+
+function Save-SessionMark {
+    New-Item -ItemType Directory -Force $stateDir | Out-Null
+    Set-Content -LiteralPath $sessionMark -Value (Invoke-Shell "date '+%m-%d %H:%M:%S.000'") -Encoding ascii
+}
+
+# Moonlight's log only (all of its processes, by its Android user id), from the last stream's start. The video buffer
+# notes (gralloc4, thousands of lines a session) are left out.
+function Invoke-Logcat {
+    $m = [regex]::Match((Invoke-Shell "pm list packages -U $moonlight"), "package:$([regex]::Escape($moonlight)) uid:(\d+)")
+    if (-not $m.Success) { throw 'logcat: Moonlight is not installed.' }
+    $since = ''
+    if (Test-Path -LiteralPath $sessionMark) {
+        $mark = (Get-Content -LiteralPath $sessionMark -Raw).Trim()
+        if ($mark -match '^\d\d-\d\d \d\d:\d\d:\d\d\.\d{3}$') { $since = " -t '$mark'" }
+    }
+    $text = Invoke-Shell "logcat -d -v threadtime --uid=$($m.Groups[1].Value)$since '*:V' 'gralloc4:S'"
+    if ($Out) { $target = $Out } else {
+        New-Item -ItemType Directory -Force $stateDir | Out-Null
+        $target = Join-Path $stateDir ('moonlight-' + (Get-Date -Format 'yyyyMMdd-HHmmss') + '.log')
+    }
+    Write-Hidden $text $target
+    $lines = @($text -split "`n").Count
+    Write-Host "logcat: $target ($lines lines, $(if ($since) { "since$($since.Replace("'", ''))" } else { 'whole buffer: no stream mark' }))"
+}
+
+function Invoke-Redact {
+    if (-not $In -or -not (Test-Path -LiteralPath $In)) { throw 'redact: give -In, a text file.' }
+    $text = [System.IO.File]::ReadAllText((Resolve-Path -LiteralPath $In).Path)
+    if ($Out) { Write-Hidden $text.TrimEnd() $Out; Write-Host "redact: $Out" } else { Hide-Private $text }
+}
+
 function Invoke-Check {
     Write-Host "adb: $(Find-Adb)"
     Get-Device
@@ -604,6 +700,8 @@ switch ($Command) {
     'key' { Get-Device; Invoke-Shell "input keyevent KEYCODE_$($Key.ToUpperInvariant())" | Out-Null; Write-Host "key: $Key" }
     'stop' { Get-Device; Invoke-Stop }
     'cleanup' { Get-Device; Invoke-Cleanup }
+    'logcat' { Get-Device; Invoke-Logcat }
+    'redact' { Invoke-Redact }
     'run' {
         Get-Device
         try {
@@ -611,6 +709,9 @@ switch ($Command) {
             Start-Sleep -Seconds $WaitSeconds
             Invoke-Shot
             Invoke-PcShot
-        } finally { Invoke-Cleanup }
+        } finally {
+            Invoke-Cleanup
+            try { $Out = $null; Invoke-Logcat } catch { Write-Warning "logcat: $($_.Exception.Message)" }
+        }
     }
 }

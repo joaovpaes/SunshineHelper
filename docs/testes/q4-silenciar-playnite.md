@@ -13,4 +13,4 @@
 4. [ ] **Dado** o Playnite que **você** deixou no mudo no Mixer antes do jogo, **quando** abrir e fechar o jogo, **então** o app não grava o arquivo e o mudo continua do jeito que você deixou.
 5. [ ] **Dado** um jogo aberto e o Playnite mudo pelo app, **quando** encerrar o app à força (Gerenciador de Tarefas), fechar o Playnite e abrir os dois de novo, **então** assim que o Playnite tocar áudio o mudo sai e o arquivo some (anote quanto tempo levou).
 
-**Se algo falhar:** gere o pacote de diagnóstico (tela Log) e anote o passo que falhou. Se o Playnite ficar mudo sem o jogo aberto, desfaça pelo Mixer e anote.
+**Se algo falhar:** gere o pacote de diagnóstico (tela Log) e anote o passo que falhou. No teste pelo cabo (Claude), grave também o log do Moonlight do tablet: `tools	ablet_adb.ps1 logcat` depois do `cleanup` (S-ADB4). Se o Playnite ficar mudo sem o jogo aberto, desfaça pelo Mixer e anote.

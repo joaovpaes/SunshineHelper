@@ -1,0 +1,12 @@
+--------- beginning of main
+12-08 22:18:19.123 11699 11712 I com.limelight.LimeLog: Starting stream to 192.168.1.50 (GAMING-RIG)
+12-08 22:18:19.140 11699 11712 I com.limelight.LimeLog: Local address fe80::1a2b:3c4d:5e6f:7a8b%wlan0, remote 2804:14c:65a1::10
+12-08 22:18:19.141 11699 11712 I com.limelight.LimeLog: Full form 2001:0db8:85a3:0000:0000:8a2e:0370:7334 and loopback ::1
+12-08 22:18:19.150 11699 11712 I com.limelight.LimeLog: GET https://192.168.1.50:47984/launch?uniqueid=0123456789ABCDEF&rikey=00112233445566778899aabbccddeeff&rikeyid=12345
+12-08 22:18:19.160 11699 11712 I com.limelight.LimeLog: Wake-on-LAN to AA:BB:CC:DD:EE:FF and 11-22-33-44-55-66
+12-08 22:18:19.170 11699 11712 D moonlight-common-c: RTSP DESCRIBE rtsp://gaming-rig:48010 ok
+12-08 22:18:19.180 11699 11712 W com.limelight.LimeLog: Video Decoder::feed late by 12 ms (frame 00:1f)
+12-08 22:18:19.190 11699 11712 I com.limelight.LimeLog: Host path C:\Users\jogador\AppData\Local\Sunshine, owner jogador@example.com
+12-08 22:18:19.200 11699 11712 I com.limelight.LimeLog: Steam user 76561198000000001 in Steam\userdata\40000001
+12-08 22:18:19.210 11699 11712 I MediaCodec: [c2.qti.hevc.decoder] configured 1920x1080 @ 60 fps, gaming-rigs stays
+12-08 22:18:19.220 11699 11712 I com.limelight.LimeLog: Paired with "Sala Gamer"

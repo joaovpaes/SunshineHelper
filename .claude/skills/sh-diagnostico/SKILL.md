@@ -15,6 +15,10 @@ sensíveis ocultos. Guia do usuário: `docs/diagnostico.md`. Nunca peça prints 
 - **Pelo usuário:** tela **Log** (**Gerar pacote de diagnóstico**), ícone da bandeja ou overlay.
 - Pasta: `%LOCALAPPDATA%\SunshineHelper\diagnosticos\diagnostico-AAAAMMDD-HHMM.md`.
 - Versão instalada anterior ao T9 não tem o comando: confira a versão em `docs/ESTADO.md`.
+- **Lado do tablet (AP4, teste pelo cabo):** `tools	ablet_adb.ps1 logcat`, depois do `cleanup`, grava o log do
+  Moonlight da sessão, já oculto (S-ADB4), em `%TEMP%\sunshinehelper-tablet\moonlight-*.log`. Junte ao pacote do PC
+  quando o defeito pode estar na transmissão (conexão, vídeo, controle, "Sair do Jogo"); tags úteis:
+  `com.limelight.LimeLog`, `moonlight-common-c`, `MediaCodec`.
 
 ## Ler (nesta ordem, parando quando bastar)
 O arquivo vai até 200 KB: **não leia inteiro**. Ache os títulos com Grep (`^## `) e leia por faixa de linhas.
