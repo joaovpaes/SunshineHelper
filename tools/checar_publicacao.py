@@ -10,7 +10,7 @@ Uso (na raiz do repositório):
 Confere: etiqueta válida e nova; notas em docs/releases/<etiqueta>.md no formato do repositório (## English antes de
 ## Português, 800+ caracteres, Requirements, Known limits, Devices tested, Games tested e Launchers tested; Windows 11 com a versão e a build deste PC,
 ADR 0051); último run da CI na main
-verde; nenhum PR aberto; performance do último fluxo semanal dentro do orçamento (rc e estável, PF5); issue "Teste da <etiqueta>" criada (preview e rc); nenhum problema "bloqueante" aberto.
+verde; nenhum PR aberto; performance do último fluxo semanal dentro do orçamento (rc e estável, PF5); estável: a issue da última rc com o AP4 (BT-A, BT-B) e a regressão de 15 min marcados (Q7c); issue "Teste da <etiqueta>" criada (preview e rc); nenhum problema "bloqueante" aberto.
 Sem o GitHub CLI, os itens que dependem dele saem como "não verificado". Saída: até 14 linhas; código 0 se tudo OK.
 """
 import json, os, re, subprocess, sys, tempfile
@@ -58,6 +58,42 @@ def performance_da_semana():
     if v.get("status") == "dentro":
         return "OK", rotulo
     return "FALTA", rotulo + ": " + "; ".join(v.get("avisos") or ["fora do orçamento"])
+
+
+CAIXA = re.compile(r"^\s*[-*]\s*\[([ xX])\]\s*(.*\S)\s*$")
+PORTAO_AP4 = ("AP4 · BT-A e BT-B", "Regressão de 15 min no AP4")  # caixas do teste-candidata.yml (Q7c, adendo 2 do ADR 0053)
+
+
+def issue_da_candidata(tag, issues_json):
+    """Número da issue "Teste da vX.Y.Z-rc.N" mais recente (maior N) da estável `tag`, ou None."""
+    rc = re.compile(r"^Teste da " + re.escape(tag) + r"-rc\.(\d+)\s*$")
+    achadas = [(int(m.group(1)), i["number"]) for i in json.loads(issues_json or "[]") if (m := rc.match(i.get("title", "")))]
+    return max(achadas)[1] if achadas else None
+
+
+def portao_ap4_faltando(corpo):
+    """Itens do portão da candidata (só o AP4) que não estão marcados na issue de teste da rc (Q7c)."""
+    marcadas = {}
+    for linha in (corpo or "").replace("\r\n", "\n").split("\n"):
+        if m := CAIXA.match(linha):
+            marcadas[m.group(2)] = m.group(1) != " "
+    return [item for item in PORTAO_AP4 if not any(t.startswith(item) and ok for t, ok in marcadas.items())]
+
+
+def portao_da_candidata(tag):
+    """Portão da estável (Q7c): a issue de teste da rc aprovada traz o AP4 (BT-A, BT-B) e a regressão de 15 min marcados."""
+    rotulo = "candidata aprovada no AP4 (BT-A, BT-B e regressão de 15 min)"
+    achadas = gh(["issue", "list", "--state", "all", "--limit", "200", "--json", "number,title"])
+    if achadas is None:
+        return "NÃO VERIFICADO", rotulo + ": sem GitHub CLI"
+    num = issue_da_candidata(tag, achadas)
+    if num is None:
+        return "FALTA", rotulo + f': nenhuma issue "Teste da {tag}-rc.N"'
+    bruto = gh(["issue", "view", str(num), "--json", "body"])
+    if bruto is None:
+        return "NÃO VERIFICADO", rotulo + f": issue #{num} ilegível"
+    faltam = portao_ap4_faltando(json.loads(bruto).get("body"))
+    return ("OK", rotulo + f" (issue #{num})") if not faltam else ("FALTA", rotulo + f" (issue #{num}; falta marcar: {'; '.join(faltam)})")
 
 
 def windows_deste_pc():
@@ -138,6 +174,9 @@ def main(argv):
 
     if tipo != "preview":  # a candidata (rc) e a estável só saem com a performance dentro do orçamento
         res.append(performance_da_semana())
+
+    if tipo == "estável":  # só o AP4 conta (adendo 2 do ADR 0053); a rc em si publica antes de ser testada
+        res.append(portao_da_candidata(tag))
 
     blq = gh(["issue", "list", "--state", "open", "--label", "bloqueante", "--json", "number"])
     if blq is None:

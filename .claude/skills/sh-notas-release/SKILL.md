@@ -28,7 +28,7 @@ Quando o objetivo do ciclo estiver pronto, ou o usuário informar cerca de 92% d
 2. Gerar o rascunho com `python tools/gerar_rascunho_notas.py <etiqueta>` (lê o `diario.log` desde a etiqueta anterior; E49) e reescrever cada `TODO(E49)` (a lista de publicação barra notas com o marcador). Notas (`docs/releases/<etiqueta>.md`), com Resumo para o João, Pré-requisitos, Limites conhecidos e Aparelhos
    testados.
 3. Criar a issue "Teste da <etiqueta>".
-4. Rodar `python tools/checar_publicacao.py <etiqueta>` e mostrar o resultado.
+4. Rodar `python tools/checar_publicacao.py <etiqueta>` e mostrar o resultado. Na estável, o script exige a issue da última rc com "AP4 · BT-A e BT-B" e "Regressão de 15 min no AP4" marcados (Q7c).
 5. Esperar o **"pode publicar"** e publicar.
 6. Atualizar a seção Versões do `ESTADO.md` e escrever o aviso de sessão com a primeira mensagem da próxima sexta.
 O que sobrar de cota vira correção pequena. Sem preview publicada não há o que testar; por isso publica-se **antes** de a

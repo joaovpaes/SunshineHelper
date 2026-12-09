@@ -26,6 +26,7 @@ body:
       options:
         - label: Matriz de compatibilidade atualizada
         - label: AP4 · BT-A e BT-B (JR1 a JR4) sem bloqueante
+        - label: Regressão de 15 min no AP4 sem falha bloqueante (docs/testes/regressao-15min.md)
   - type: textarea
     id: devices
     attributes:
