@@ -34,6 +34,13 @@ public sealed class WindowsElevatedGameCloser : IElevatedGameCloser
     /// finished. A new run waits until this long after the last one started.</summary>
     private static readonly TimeSpan _distinctRun = TimeSpan.FromMilliseconds(1100);
 
+    private readonly TimeProvider _time;
+
+    public WindowsElevatedGameCloser(TimeProvider? time = null)
+    {
+        _time = time ?? TimeProvider.System;
+    }
+
     public async Task<ElevatedCloseAttempt> RunAsync(ElevatedCloseOperation operation, ProcessIdentity process, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(process);
@@ -76,20 +83,21 @@ public sealed class WindowsElevatedGameCloser : IElevatedGameCloser
             }
 
             DateTime lastRunBefore = (DateTime)task.LastRunTime;
-            TimeSpan sinceLastRun = DateTime.Now - lastRunBefore;
+            // LastRunTime is local time, so the local clock of the provider is compared with it.
+            TimeSpan sinceLastRun = _time.GetLocalNow().DateTime - lastRunBefore;
             if (sinceLastRun >= TimeSpan.Zero && sinceLastRun < _distinctRun)
             {
-                await Task.Delay(_distinctRun - sinceLastRun, cancellationToken).ConfigureAwait(false);
+                await Task.Delay(_distinctRun - sinceLastRun, _time, cancellationToken).ConfigureAwait(false);
             }
 
             // Flags 0 and no user: the task runs as registered (the user, elevated).
             task.RunEx(values, 0, 0, string.Empty);
 
-            DateTimeOffset deadline = DateTimeOffset.UtcNow + _answerTimeout;
+            DateTimeOffset deadline = _time.GetUtcNow() + _answerTimeout;
             int? finishedOnce = null;
-            while (DateTimeOffset.UtcNow < deadline)
+            while (_time.GetUtcNow() < deadline)
             {
-                await Task.Delay(_poll, cancellationToken).ConfigureAwait(false);
+                await Task.Delay(_poll, _time, cancellationToken).ConfigureAwait(false);
 
                 // Read again each time, so the state is the scheduler's, not a cached copy.
                 int? finished = ReadFinished((object)service, lastRunBefore, out bool missing);
@@ -135,7 +143,7 @@ public sealed class WindowsElevatedGameCloser : IElevatedGameCloser
     {
         ArgumentNullException.ThrowIfNull(process);
 
-        DateTimeOffset deadline = DateTimeOffset.UtcNow + timeout;
+        DateTimeOffset deadline = _time.GetUtcNow() + timeout;
         while (true)
         {
             if (!SystemProcessList.Contains(SystemProcessList.Read(), process))
@@ -143,12 +151,12 @@ public sealed class WindowsElevatedGameCloser : IElevatedGameCloser
                 return true;
             }
 
-            if (DateTimeOffset.UtcNow >= deadline)
+            if (_time.GetUtcNow() >= deadline)
             {
                 return false;
             }
 
-            await Task.Delay(_exitPoll, cancellationToken).ConfigureAwait(false);
+            await Task.Delay(_exitPoll, _time, cancellationToken).ConfigureAwait(false);
         }
     }
 

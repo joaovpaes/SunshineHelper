@@ -65,9 +65,52 @@ public sealed class WindowsElevatedGameCloserTests
         attempt.Status.ShouldBe(ElevatedCloseStatus.NotAllowed);
     }
 
+    [Fact]
+    public async Task A_espera_pelo_fim_usa_o_relogio_injetado_e_nao_o_do_sistema()
+    {
+        // The test process never exits; the stepping clock jumps over each wait, so a 30 s timeout
+        // ends at once instead of after 30 real seconds.
+        var clock = new SteppingTimeProvider();
+        var closer = new WindowsElevatedGameCloser(clock);
+
+        bool gone = await closer.WaitForExitAsync(Self(), TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken);
+
+        gone.ShouldBeFalse();
+        clock.Waited.ShouldBeGreaterThanOrEqualTo(TimeSpan.FromSeconds(30));
+    }
+
     private static ProcessIdentity Self()
     {
         using Process self = Process.GetCurrentProcess();
         return new ProcessIdentity(self.Id, self.ProcessName, new DateTimeOffset(self.StartTime));
+    }
+}
+
+/// <summary>A clock whose timers fire at once and move the time forward by the wait.</summary>
+internal sealed class SteppingTimeProvider : TimeProvider
+{
+    private DateTimeOffset _now = new(2026, 12, 9, 12, 0, 0, TimeSpan.Zero);
+
+    public TimeSpan Waited { get; private set; }
+
+    public override DateTimeOffset GetUtcNow() => _now;
+
+    public override ITimer CreateTimer(TimerCallback callback, object? state, TimeSpan dueTime, TimeSpan period)
+    {
+        _now += dueTime;
+        Waited += dueTime;
+        callback(state);
+        return new NoTimer();
+    }
+
+    private sealed class NoTimer : ITimer
+    {
+        public bool Change(TimeSpan dueTime, TimeSpan period) => true;
+
+        public void Dispose()
+        {
+        }
+
+        public ValueTask DisposeAsync() => ValueTask.CompletedTask;
     }
 }
