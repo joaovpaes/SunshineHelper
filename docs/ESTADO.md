@@ -9,7 +9,7 @@
 - S-ADB3 feito (este PR): o teste no AP4 imita o uso real (abrir pela lista do Moonlight, controle ligado a sessão toda, navegar no Playnite pelo direcional, `pause` = Voltar, `resume` = Retornar ao Jogo, `stop` sem `force-stop`, `pcshot`); `docs/plano/s-adb-resultado.md`. Confirmado: "Sair do Jogo" fecha o Playnite, mas o jogo da Steam fica aberto (D-SAIR-JOGO-ABERTO, `problemas.log`)
 - Decisão do João (2026-12-08, opção A): F-9 agora, antes da `preview.25`; D-SAIR-JOGO-ABERTO vira M31 no próximo ciclo (adendo ao ADR 0016 com Opus, fechar com pedido educado, interruptor desligado)
 - F-9 (este PR): `playnite-game.json` deixado por um Playnite que já fechou não conta como jogo aberto (`PlayniteGameFileRule`; log "left over")
-- **Próximo passo:** mesclar o F-9; depois rodar o Q4 de novo pelo fluxo novo (S-ADB3), com a versão da `main`, antes da `preview.25`
+- **Próximo passo:** mesclar o F-9; depois S-ADB4 (log do Moonlight do tablet pelo `logcat`, decisão do João 2026-12-08); depois rodar o Q4 de novo pelo fluxo novo (S-ADB3), com a versão da `main`, antes da `preview.25`
 - Visão e objetivos: ADR 0065 (escopo: adendo ao 0041)
 - Bloqueios: nenhum. Diagnósticos de 2026-12-06 resolvidos (F-7, F-8; a provar no AP4)
 - Interruptores novos, desligados: `overlay.freezeFirst`, `launcher.restartOpenPlaynite`, `audio.mutePlayniteDuringGame`, `diagnostics.markProblem`
