@@ -7,11 +7,11 @@
 - S-ADB feito e mesclado (#337): `tools/tablet_adb.ps1` dirige o AP4 pelo cabo; resultado em `docs/plano/s-adb-resultado.md`
 - E48a a E48e feitas (#338 a #342): cobertura do App medida, corte dos 61 roteiros (`docs/plano/e48c-corte-roteiros.md`), grupo 1 conferido, `scripts/ci-smoke-restore.ps1` (app derrubado e erro fatal: o PC volta)
 - E48f e E48g feitas (#343, #344): Sair da bandeja solta o jogo congelado; os 7 roteiros de administrador e overlay e as 2 sobras conferidos contra os testes e marcados "automatizado"; `CloseGameRound` prova que o Select + Y solta o jogo pausado antes de fechar. Grupo 2 do corte pronto, só o f8 fica no S-ADB
-- **Próximo passo: Q4 e interruptores no AP4** (`docs/testes/`)
+- **Próximo passo: Q4 e interruptores no AP4** (`docs/testes/`): versão da `main` em `C:\Projetos\Preview` (no lugar da `preview.24`), 4 chaves ligadas; S-ADB2 corrigiu o `tablet_adb.ps1` (`docs/plano/s-adb-resultado.md`). Falta escolher o jogo e rodar
 - Visão e objetivos: ADR 0065 (escopo: adendo ao 0041)
 - Bloqueios: nenhum. Diagnósticos de 2026-12-06 resolvidos (F-7, F-8; a provar no AP4)
 - Interruptores novos, desligados: `overlay.freezeFirst`, `launcher.restartOpenPlaynite`, `audio.mutePlayniteDuringGame`, `diagnostics.markProblem`
-- A resolver: RTSS 7.3.7 e .NET do Playnite na fonte oficial; a `preview.24` instalada não lê o `settings.json` v2 (0 perfil; a `preview.25` resolve)
+- A resolver: a `preview.24` regravou o `settings.json` em v1 com 1 perfil às 19:11 de 08/12 (o app da `main` lê). RTSS 7.3.7 e .NET do Playnite na fonte oficial; a `preview.24` instalada não lê o `settings.json` v2 (0 perfil; a `preview.25` resolve)
 
 ## Último teste no PC
 - Feito em 2026-12-06: o João confirmou todos os testes e fechou as issues #206, #224, #230 e #239. `preview.24`: porteiro, extensão 0.3.0 e transmissão sem aviso do Defender (só SmartScreen) ok; fechar o Playnite encerra a transmissão. Falta o resultado escrito do AP2

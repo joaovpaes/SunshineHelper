@@ -15,11 +15,16 @@
 #   tap -X 0.5 -Y 0.5 [-HoldMs 0]   touch at a fraction of the screen (0..1); HoldMs > 0 holds it
 #   press -Buttons 'back,y' -HoldMs 5000   controller buttons, together (a virtual gamepad; about 4 s more)
 #   key -Key BACK          send an Android key (BACK, HOME, ...)
-#   stop                   close Moonlight (ends the stream from the client side)
-#   run [-App name]        unlock, stream, wait, shot, stop, lock (the whole spike once)
+#   stop                   end the stream for good (Moonlight > Quit game: Playnite closes), then close Moonlight
+#   disconnect             only close Moonlight: the session stays open on the PC to be resumed (F-8)
+#   cleanup                stop (if a session is running) and lock; never throws. Run it at the end of every test
+#   run [-App name]        unlock, stream, wait, shot, cleanup (the whole spike once)
+#
+# Tablet setting the controller needs: Moonlight > Settings > "Show on-screen controls" ON. With it on, Moonlight keeps
+# controller 0 alive on the PC; with it off, Sunshine unplugs the virtual pad as soon as it is made (S-ADB2).
 param(
     [Parameter(Position = 0, Mandatory)]
-    [ValidateSet('check', 'unlock', 'lock', 'stream', 'shot', 'tap', 'press', 'key', 'stop', 'run')]
+    [ValidateSet('check', 'unlock', 'lock', 'stream', 'shot', 'tap', 'press', 'key', 'stop', 'disconnect', 'cleanup', 'run')]
     [string]$Command,
     [string]$App,
     [string]$Out,
@@ -165,10 +170,27 @@ function Invoke-Stream {
         $App = @((Get-Content $apps -Raw | ConvertFrom-Json).apps)[0].name
         if (-not $App) { throw "No app in ${apps}: give -App." }
     }
+    Initialize-XInput
+    $baseline = [ShXInput]::Count()   # pads already on the PC (a real controller, say): the stream's must be a new one
     $line = "am start -n $moonlight/.ShortcutTrampoline --es UUID '$id' --es Name '$env:COMPUTERNAME' --es AppName '$App'"
     $result = Invoke-Shell $line
     if ($result -match 'Error') { throw 'Moonlight refused the start command (see adb output, uniqueid hidden).' }
     Write-Host "stream: asked Moonlight to open '$App'"
+    Wait-StreamShown
+    # Nothing is sent before the PC recognizes the controller (it takes a while after the stream starts).
+    Wait-PadReady $baseline
+}
+
+# The stream screen (Moonlight's Game activity) is in front on the tablet.
+function Test-StreamShown { return [bool]((Invoke-Shell 'dumpsys activity activities') -match 'ResumedActivity.*com\.limelight/\.Game') }
+function Wait-StreamShown([int]$TimeoutSeconds = 30) {
+    $until = (Get-Date).AddSeconds($TimeoutSeconds)
+    while (-not (Test-StreamShown)) {
+        if ((Get-Date) -gt $until) { throw "stream: not on screen after $TimeoutSeconds s (is Sunshine running?)." }
+        Start-Sleep -Milliseconds 700
+    }
+    Start-Sleep -Seconds 2   # the first second of the stream is black
+    Write-Host 'stream: on screen'
 }
 
 function Invoke-Shot {
@@ -189,6 +211,7 @@ function Invoke-Tap {
     if ($X -lt 0 -or $X -gt 1 -or $Y -lt 0 -or $Y -gt 1) { throw 'X and Y are fractions of the screen, 0 to 1.' }
     $size = Get-ScreenSize
     $px = [int]($size.W * $X); $py = [int]($size.H * $Y)
+    if (Test-StreamShown) { Wait-PadReady }   # a tap on the stream may be an on-screen button: wait for the controller
     if ($HoldMs -gt 0) { Invoke-Shell "input swipe $px $py $px $py $HoldMs" | Out-Null }
     else { Invoke-Shell "input tap $px $py" | Out-Null }
     Write-Host "tap: $px,$py hold $HoldMs ms"
@@ -216,11 +239,106 @@ function Get-PadReport([string]$ButtonList) {
     return "$($mask -band 0xFF),$(($mask -shr 8) -band 0xFF),0,0,0,0"
 }
 
+$script:padRefused = 'controller refused: Sunshine unplugged the virtual pad. Turn on Moonlight > Settings > "Show on-screen controls" on the tablet.'
+
+# What the PC sees for each name (XInput wButtons; lt/rt are the trigger values). guide is not in XInputGetState.
+$script:xinputMask = @{
+    a = 0x1000; b = 0x2000; x = 0x4000; y = 0x8000; lb = 0x0100; rb = 0x0200
+    back = 0x0020; view = 0x0020; start = 0x0010; menu = 0x0010; l3 = 0x0040; ls = 0x0040; r3 = 0x0080; rs = 0x0080
+}
+
+# Whether Sunshine unplugged the virtual pad right after making it (Moonlight's on-screen controls off), from its log.
+function Test-PadDropped {
+    $log = Join-Path (Split-Path $SunshineState) 'sunshine.log'
+    if (-not (Test-Path $log)) { return $false }
+    $state = ''
+    foreach ($line in (Get-Content $log -Tail 4000)) {
+        if ($line -match 'CLIENT CONNECTED') { $state = '' }
+        elseif ($line -match 'Connecting to ViGEmBus') { $state = 'alive' }
+        elseif ($line -match 'Disconnecting from ViGEmBus' -and $state -eq 'alive') { $state = 'dropped' }
+    }
+    return $state -eq 'dropped'
+}
+
+function Initialize-XInput {
+    if ('ShXInput' -as [type]) { return }
+    Add-Type -TypeDefinition @'
+using System.Runtime.InteropServices;
+public static class ShXInput {
+    [StructLayout(LayoutKind.Sequential)]
+    struct STATE { public uint Packet; public ushort Buttons; public byte LeftTrigger; public byte RightTrigger; public short LX, LY, RX, RY; }
+    [DllImport("xinput1_4.dll")] static extern int XInputGetState(int index, out STATE state);
+    public static int Count() {
+        int n = 0; STATE s;
+        for (int i = 0; i < 4; i++) if (XInputGetState(i, out s) == 0) n++;
+        return n;
+    }
+    // True when any connected pad holds all the wanted buttons (and triggers, when asked).
+    public static bool Holds(int buttons, bool lt, bool rt) {
+        for (int i = 0; i < 4; i++) {
+            STATE s;
+            if (XInputGetState(i, out s) != 0) continue;
+            if ((s.Buttons & buttons) == buttons && (!lt || s.LeftTrigger > 100) && (!rt || s.RightTrigger > 100)) return true;
+        }
+        return false;
+    }
+}
+'@
+}
+
+# Runs one virtual-pad script on the tablet and watches the PC meanwhile; true when $Done held at some moment.
+function Send-PadScript([string[]]$Lines, [scriptblock]$Done) {
+    $local = Join-Path $env:TEMP ('sh-pad-' + [guid]::NewGuid().ToString('n') + '.json')
+    try {
+        [IO.File]::WriteAllText($local, ($Lines -join "`n"))
+        Invoke-Adb @('push', $local, '/data/local/tmp/sh-pad.json') | Out-Null
+        if (-not $script:adbExe) { $script:adbExe = Find-Adb }
+        $proc = Start-Process -FilePath $script:adbExe -ArgumentList 'shell', 'hid', '/data/local/tmp/sh-pad.json' -NoNewWindow -PassThru
+        $seen = $false
+        while (-not $proc.HasExited) {
+            if (-not $seen -and (& $Done)) { $seen = $true }
+            Start-Sleep -Milliseconds 15
+        }
+        Invoke-Shell 'rm /data/local/tmp/sh-pad.json' | Out-Null
+        return $seen
+    } finally { Remove-Item $local -ErrorAction SilentlyContinue }
+}
+
+$script:padRegister = "{`"id`":1,`"command`":`"register`",`"name`":`"SunshineHelper test pad`",`"vid`":4660,`"pid`":22136,`"bus`":`"usb`",`"descriptor`":[$($script:padDescriptor)]}"
+
+# Waits until the PC has more pads than $Baseline (the pad is only made after Moonlight reports a controller). With
+# the on-screen controls on, the pad stays after the virtual one is gone.
+function Wait-PadReady([int]$Baseline = 0) {
+    Initialize-XInput
+    if ([ShXInput]::Count() -gt $Baseline) { return }
+    # Moonlight only reports a controller after some input: a tiny right-stick nudge (about 11%, inside the usual 24%
+    # stick dead zone, so neither Playnite nor a game moves) each second, never a button.
+    $rest = @($script:padRegister, '{"id":1,"command":"delay","duration":1000}') + @(1..8 | ForEach-Object {
+        '{"id":1,"command":"report","report":[0,0,0,0,14,0]}', '{"id":1,"command":"delay","duration":150}',
+        '{"id":1,"command":"report","report":[0,0,0,0,0,0]}', '{"id":1,"command":"delay","duration":850}' })
+    $started = Get-Date
+    for ($try = 1; $try -le 3; $try++) {
+        if (Send-PadScript $rest { [ShXInput]::Count() -gt $Baseline }) {
+            Start-Sleep -Seconds 1
+            if ([ShXInput]::Count() -le $Baseline) { break }   # made and unplugged at once
+            Write-Host ("controller: recognized on the PC after {0:N0} s" -f ((Get-Date) - $started).TotalSeconds)
+            return
+        }
+        if (Test-PadDropped) { break }
+    }
+    if (Test-PadDropped) { throw $script:padRefused }
+    throw 'controller: the PC never recognized it (is the stream open?).'
+}
+
 function Invoke-Press([string]$ButtonList, [int]$Hold) {
+    Wait-PadReady
     $report = Get-PadReport $ButtonList
+    $names = @($ButtonList -split '[,+ ]' | Where-Object { $_ } | ForEach-Object { $_.ToLowerInvariant() })
+    $want = 0; foreach ($n in $names) { if ($script:xinputMask[$n]) { $want = $want -bor $script:xinputMask[$n] } }
+    $lt = $names -contains 'lt'; $rt = $names -contains 'rt'
     $holdMs = [Math]::Max($Hold, 100)
     $lines = @(
-        "{`"id`":1,`"command`":`"register`",`"name`":`"SunshineHelper test pad`",`"vid`":4660,`"pid`":22136,`"bus`":`"usb`",`"descriptor`":[$($script:padDescriptor)]}",
+        $script:padRegister,
         '{"id":1,"command":"delay","duration":3000}',          # Moonlight and Sunshine see the new controller
         '{"id":1,"command":"report","report":[0,0,0,0,0,0]}',
         '{"id":1,"command":"delay","duration":500}',
@@ -229,14 +347,79 @@ function Invoke-Press([string]$ButtonList, [int]$Hold) {
         '{"id":1,"command":"report","report":[0,0,0,0,0,0]}',
         '{"id":1,"command":"delay","duration":800}'
     )
-    $local = Join-Path $env:TEMP ('sh-pad-' + [guid]::NewGuid().ToString('n') + '.json')
-    try {
-        [IO.File]::WriteAllText($local, ($lines -join "`n"))
-        Invoke-Adb @('push', $local, '/data/local/tmp/sh-pad.json') | Out-Null
-        Invoke-Shell 'hid /data/local/tmp/sh-pad.json' | Out-Null
-        Invoke-Shell 'rm /data/local/tmp/sh-pad.json' | Out-Null
-    } finally { Remove-Item $local -ErrorAction SilentlyContinue }
-    Write-Host "press: $ButtonList for $holdMs ms"
+    # The pad is already on the PC (Wait-PadReady); still, try up to 3 times until the PC shows the buttons
+    # (guide cannot be read, so it is sent once and not checked).
+    $checkable = $want -ne 0 -or $lt -or $rt
+    for ($try = 1; $try -le 3; $try++) {
+        $seen = Send-PadScript $lines { [ShXInput]::Holds($want, $lt, $rt) }
+        if (-not $checkable) { Write-Host "press: $ButtonList for $holdMs ms (not checked)"; return }
+        if ($seen) { Write-Host "press: $ButtonList for $holdMs ms, seen on the PC (try $try)"; return }
+        if (Test-PadDropped) { throw $script:padRefused }
+    }
+    throw "press: the PC never saw '$ButtonList' after 3 tries (is the stream open?)."
+}
+
+# Screen of the tablet as uiautomator sees it: text, id and center of each node.
+function Get-UiNodes {
+    Invoke-Shell 'uiautomator dump /sdcard/sh-ui.xml' | Out-Null
+    [xml]$doc = Invoke-Shell 'cat /sdcard/sh-ui.xml'
+    Invoke-Shell 'rm /sdcard/sh-ui.xml' | Out-Null
+    foreach ($n in $doc.SelectNodes('//node')) {
+        if ($n.bounds -match '\[(\d+),(\d+)\]\[(\d+),(\d+)\]') {
+            [pscustomobject]@{
+                Text = $n.text; Id = $n.'resource-id'
+                X = [int](([int]$Matches[1] + [int]$Matches[3]) / 2); Y = [int](([int]$Matches[2] + [int]$Matches[4]) / 2)
+            }
+        }
+    }
+}
+function Find-UiNode([string]$Pattern, [int]$TimeoutMs = 6000) {
+    $until = (Get-Date).AddMilliseconds($TimeoutMs)
+    do {
+        $node = Get-UiNodes | Where-Object { "$($_.Text)|$($_.Id)" -match $Pattern } | Select-Object -First 1
+        if ($node) { return $node }
+        Start-Sleep -Milliseconds 700
+    } while ((Get-Date) -lt $until)
+    return $null
+}
+
+# Ends the session for good, as a person would: Moonlight > the PC > hold the running app > Quit game > Yes.
+# Closing Moonlight alone only disconnects: Playnite and the session stay open on the PC (S-ADB2).
+function Invoke-Quit {
+    Invoke-Unlock   # a locked tablet shows no Moonlight; the session may still be open on the PC
+    Invoke-Shell "am force-stop $moonlight" | Out-Null
+    Invoke-Shell "monkey -p $moonlight -c android.intent.category.LAUNCHER 1" | Out-Null
+    $pc = Find-UiNode "(?i)^$([regex]::Escape($env:COMPUTERNAME))\|.*grid_text"
+    if (-not $pc) { throw "quit: the PC '$env:COMPUTERNAME' is not in Moonlight's list." }
+    Invoke-Shell "input tap $($pc.X) $($pc.Y)" | Out-Null
+    if (-not (Find-UiNode 'appListText')) { throw "quit: Moonlight did not open the PC's app list." }
+    $running = Find-UiNode 'grid_overlay' 2500   # the play mark on the app that is running
+    if (-not $running) { Write-Host 'quit: no session running'; return }
+    Invoke-Shell "input swipe $($running.X) $($running.Y) $($running.X) $($running.Y) 900" | Out-Null
+    $quit = Find-UiNode '^(Sair do Jogo|Quit Session|Quit Game)\|'
+    if (-not $quit) { throw 'quit: no "Quit game" in the app menu.' }
+    Invoke-Shell "input tap $($quit.X) $($quit.Y)" | Out-Null
+    $yes = Find-UiNode 'android:id/button1'
+    if (-not $yes) { throw 'quit: no confirmation button.' }
+    Invoke-Shell "input tap $($yes.X) $($yes.Y)" | Out-Null
+    # Moonlight clears the "running" mark only after Sunshine answers: wait up to 10 s for it to go.
+    $until = (Get-Date).AddSeconds(10)
+    while (Get-UiNodes | Where-Object { $_.Id -match 'grid_overlay' }) {
+        if ((Get-Date) -gt $until) { throw 'quit: the app still shows as running after 10 s.' }
+        Start-Sleep -Milliseconds 800
+    }
+    Write-Host 'quit: session ended on the PC'
+}
+
+function Invoke-Stop {
+    try { Invoke-Quit } finally { Invoke-Shell "am force-stop $moonlight" | Out-Null }
+    Write-Host 'stop: Moonlight closed'
+}
+
+# End of every test: never leaves the stream, Playnite or the tablet open, and never throws (only warns).
+function Invoke-Cleanup {
+    try { Invoke-Stop } catch { Write-Warning "cleanup: $($_.Exception.Message)"; Invoke-Shell "am force-stop $moonlight" | Out-Null }
+    try { Invoke-Lock } catch { Write-Warning "cleanup: $($_.Exception.Message)" }
 }
 function Invoke-Check {
     Write-Host "adb: $(Find-Adb)"
@@ -258,7 +441,9 @@ switch ($Command) {
     'tap' { Get-Device; Invoke-Tap }
     'press' { Get-Device; Invoke-Press $Buttons $HoldMs }
     'key' { Get-Device; Invoke-Shell "input keyevent KEYCODE_$($Key.ToUpperInvariant())" | Out-Null; Write-Host "key: $Key" }
-    'stop' { Get-Device; Invoke-Shell "am force-stop $moonlight" | Out-Null; Write-Host 'stop: Moonlight closed' }
+    'stop' { Get-Device; Invoke-Stop }
+    'disconnect' { Get-Device; Invoke-Shell "am force-stop $moonlight" | Out-Null; Write-Host 'disconnect: Moonlight closed, session left open' }
+    'cleanup' { Get-Device; Invoke-Cleanup }
     'run' {
         Get-Device
         try {
@@ -266,9 +451,6 @@ switch ($Command) {
             Invoke-Stream
             Start-Sleep -Seconds $WaitSeconds
             Invoke-Shot
-        } finally {
-            Invoke-Shell "am force-stop $moonlight" | Out-Null
-            Invoke-Lock
-        }
+        } finally { Invoke-Cleanup }
     }
 }
