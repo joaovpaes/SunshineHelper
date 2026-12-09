@@ -27,13 +27,6 @@ def gh(args):
         return None
 
 
-def aviso_do_tipo(tipo):
-    """Aviso de quem publica cada tipo de etiqueta (E41): preview e rc saem pelo preview-release.yml; só a estável não."""
-    if tipo == "estável":
-        return "a estável sai pelo fluxo promover (A11), não pelo preview-release.yml"
-    return None
-
-
 def etiqueta_usada(tag, releases_json, tags_git):
     """True se a etiqueta já existe como release OU como etiqueta do git (E41/I2: o preview-release apaga releases
     antigas e mantém as etiquetas, então só olhar as releases deixaria reusar um número)."""
@@ -118,10 +111,6 @@ def main(argv):
     if not m:
         print(f"FALTA  etiqueta '{tag}' fora do padrão (vX.Y.Z, vX.Y.Z-preview.N ou vX.Y.Z-rc.N)"); return 1
     tipo = m.group(4) or "estável"
-    aviso = aviso_do_tipo(tipo)
-    if aviso:
-        res.append(("NÃO VERIFICADO", aviso))
-
     etiquetas = gh(["release", "list", "--limit", "200", "--json", "tagName"])
     if etiquetas is None:
         res.append(("NÃO VERIFICADO", "etiqueta nova (sem GitHub CLI)"))

@@ -40,7 +40,7 @@ Formato e modelo: `0000-template.md`. Um ADR por arquivo; quando um deles for tr
 | 0033 | Sunrise DS v2 (linguagem Xbox Series) como padrão visual | aceita | — |
 | 0034 | Transições sem Windows: cortina do app; Playnite e launchers configurados pelo app só durante a sessão, com reversão | planejada | — |
 | 0035 | Extensão do Playnite em C# (Playnite 11 remove PowerShell); canal de eventos com o app | planejada | — |
-| 0036 | Esteira automatizada: CI em dois níveis, auto-merge, Dependabot, release-please, hooks e scripts de bastão | aceita | — |
+| 0036 | Esteira automatizada: CI em dois níveis, auto-merge, Dependabot, hooks e scripts de bastão (release-please retirado, adendo de 2026-12-09) | aceita | — |
 | 0037 | Testes manuais medidos pelo app: autoverificação, simulador, marcar problema, teste da semana como issue | aceita | — |
 | 0038 | Pacote de diagnóstico v2: coleta de logs das dependências, linha do tempo e resumo, com dados sensíveis ocultos | aceita | 2026-12-05 |
 | 0039 | Processo de código: receitas e exemplos de referência, teste antes do código, interruptor de recurso, PR pequeno, auto-revisão e métricas por PR | aceita | — |

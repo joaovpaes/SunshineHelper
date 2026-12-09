@@ -30,6 +30,22 @@ Publicar a preview antes do teste é normal: ela é o veículo do teste. O detal
 - **Primeira aplicação:** `v0.1.0-preview.21` (ciclo C1); `v0.1.0-rc.1` no fim do C6; `v0.1.0` só depois de uma semana de
   teste completo da candidata.
 
+## Adendo (2026-12-09, aceito pelo autor): o fluxo `promover` (A11)
+
+**Problema:** o release-please criaria a estável em um commit diferente do testado (adendo do ADR 0036).
+
+**Decisão:**
+
+- `promover.yml` roda à mão, na `main`, com a etiqueta da candidata. Só aceita a candidata **mais nova** da versão, já
+  publicada como pré-versão.
+- Recompila **o commit da etiqueta da candidata**, carimba `vX.Y.Z` e cria a release como **rascunho**. As notas vêm da
+  `main` (`docs/releases/vX.Y.Z.md`), porque são escritas depois da candidata.
+- Publicar o rascunho é um passo à parte, depois do "pode promover".
+- As três etiquetas (preview, candidata e estável) usam a mesma compilação, `build-package.yml`.
+
+**Risco aceito:** recompilar não garante um arquivo idêntico byte a byte (a versão carimbada muda, e a imagem do runner
+pode mudar). O teste rápido de 5 min da estável cobre isso.
+
 ## Alternativas consideradas
 
 - **Publicar estável direto da `main`:** sem teste no PC, contraria P10.
