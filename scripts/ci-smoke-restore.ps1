@@ -6,6 +6,8 @@
 #      undoes the session and lets the game go by itself.
 #   2. Fatal: the app (--ui-test --ui-test-stop fatal) throws on a thread of its own with the game frozen. Before
 #      it dies it lets the game go and undoes the session ([9003] then [9005]); the next start finds nothing stuck.
+#   3. Exit (E48f): the app (--ui-test --ui-test-stop exit) leaves through the tray's Exit with the overlay open
+#      and the game frozen; the closing app lets the game go (adr0019-pr-i1-pausa-2 passo 5; q3 passo 3).
 # The stream asks for nothing (a profile that leaves the screen alone): the runner's display is never touched.
 # It writes under %LOCALAPPDATA%\SunshineHelper: only run it on a disposable machine (the CI runner).
 param(
@@ -133,6 +135,19 @@ try {
     Assert-That (@($log | Where-Object { $_ -match 'restore start:' }).Count -eq 0) 'after the fatal error: no session was left stuck'
     Stop-Process -Id $app.Id -Force
     $app.WaitForExit()
+    Stop-Leftovers
+
+    # --- 3. Exit from the tray with the game frozen (i1-pausa-2 passo 5; q3-congelar-playnite passo 3) ----
+    $before = Get-LogLength
+    $app = Start-FrozenStream 'exit'
+    $game = Get-Game
+    Assert-That ($null -ne $game) 'the fake game is running'
+    Assert-That ($app.WaitForExit(20000)) 'exit: the app closed within 20 s'
+    Assert-That ($app.ExitCode -eq 0) "exit: the app closed clean ($($app.ExitCode))"
+    Assert-That (Test-Running $game) 'exit: the game runs again'
+    Assert-That (-not (Test-Path $paused)) 'exit: no paused game record left'
+    $resumed = @(Get-NewLog $before | Where-Object { $_ -match "resumed '$([regex]::Escape($gameName))'" })
+    Assert-That ($resumed.Count -gt 0) "exit: the log has 'resumed '<game>''"
 }
 catch {
     if (Test-Path $appLog) {

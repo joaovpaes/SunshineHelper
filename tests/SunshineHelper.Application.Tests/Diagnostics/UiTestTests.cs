@@ -25,6 +25,7 @@ public class UiTestTests
     [InlineData(new[] { "--ui-test-stop", "depois" }, UiTestStop.None)]
     [InlineData(new[] { "--ui-test", "game.exe", "--ui-test-stop", "hold" }, UiTestStop.Hold)]
     [InlineData(new[] { "--UI-TEST-STOP", "Fatal" }, UiTestStop.Fatal)]
+    [InlineData(new[] { "--ui-test", "game.exe", "--ui-test-stop", "exit" }, UiTestStop.Exit)]
     public void Parada_desconhecida_roda_o_cenario_inteiro(string[] args, UiTestStop expected) =>
         UiTestRequest.ParseStop(args).ShouldBe(expected);
 

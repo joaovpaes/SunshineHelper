@@ -2,8 +2,8 @@
 
 - ID ou PR: adendo do ADR 0021
 - Versão: —
-- Situação: a automatizar
-- Destino: E48f
+- Situação: automatizado
+- Destino: E48f: passo 1 por `OverlayHostActionsTests.Foco_recusado_na_janela_escolhida_deixa_o_overlay_aberto` (texto `Overlay.Windows.FocusRefused`) e `OverlayFocusConfirmTests.Windows_recusa_e_o_log_diz`; passo 2 (jogo de administrador) vai para a E48g, junto com a frente sobre jogo de administrador (p2)
 
 **Antes:** o mesmo de [adr0021-adendo-pausa-janelas-1](adr0021-adendo-pausa-janelas-1.md).
 
