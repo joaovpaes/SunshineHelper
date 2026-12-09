@@ -43,7 +43,7 @@ Ao fechar um PR do E48, os roteiros com aquele Destino passam a `automatizado` (
 - **Se toca UI:** um passo de conferência visual nos **dois temas, claro e escuro** (checklist da skill `sunrise-ds`).
 
 ## Checklist de regressão de 15 minutos
-- Uma lista numerada, na ordem de execução, que cabe em 15 minutos; cada item cita o ID ou o PR de origem.
+- Fica em `docs/testes/regressao-15min.md` (fora do índice e do limite de 5 passos). Uma lista numerada, na ordem de execução, que cabe em 15 minutos; cada item cita o ID ou o PR de origem.
 - Começa pelo que impede jogar: abrir, transmitir, perfil aplicado, overlay, encerrar e o PC voltar como estava.
 - Termina com "nada do que já funcionava quebrou", dizendo o que conferir.
 - Mais de 3 passos para o usuário: vai num arquivo ou issue; o cartão pede `testei: N ok, M falhas`.

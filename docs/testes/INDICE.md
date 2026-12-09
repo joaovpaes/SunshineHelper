@@ -2,7 +2,7 @@
 
 Gerado por `python tools/gerar_indices.py`: não edite à mão. Matriz por jogo:
 [matriz-compatibilidade.md](matriz-compatibilidade.md). O que só se vê usando:
-[uso-do-dia-a-dia.md](uso-do-dia-a-dia.md).
+[uso-do-dia-a-dia.md](uso-do-dia-a-dia.md). Passada final no AP4: [regressao-15min.md](regressao-15min.md).
 
 Situação: **pendente** e **a confirmar** são do João; **a automatizar** vira teste no PR do Destino (épico E48);
 **melhoria contínua** fica fora do 0.1 e ganha teste quando a área for mexida (E48c); **dia a dia** sai do passo a passo e vai para a lista de uso; **arquivado** já foi provado ou superado.
