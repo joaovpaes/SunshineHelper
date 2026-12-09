@@ -357,8 +357,20 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
 
         // Q4b: a mute this app left behind (crash) is undone at start and when Playnite plays again.
         await playniteAudio.RecoverAsync(cancellationToken).ConfigureAwait(false);
-        var audioWatcher = new PlayniteAudioSessionWatcher(() => _ = playniteAudio.RecoverAsync(CancellationToken.None));
-        if (audioWatcher.Start())
+        var audioWatcher = new PlayniteAudioSessionWatcher(() =>
+        {
+            // F-10: the log tells whether the event arrived (the recovery then logs what it did).
+            diagnosticLog.Write(DiagnosticLevel.Info, "audio", "Nova sessão de áudio do Playnite.");
+            _ = playniteAudio.RecoverAsync(CancellationToken.None);
+        });
+        int watchedDevices = await audioWatcher.StartAsync().ConfigureAwait(false);
+        diagnosticLog.Write(
+            DiagnosticLevel.Info,
+            "audio",
+            watchedDevices > 0
+                ? $"Vigia do áudio do Playnite ligada em {watchedDevices} saída(s) de som."
+                : "Vigia do áudio do Playnite não iniciou (nenhuma saída de som ativa).");
+        if (watchedDevices > 0)
         {
             host._audioWatcher = audioWatcher;
         }

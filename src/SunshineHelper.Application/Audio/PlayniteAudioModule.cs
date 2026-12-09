@@ -100,7 +100,21 @@ public sealed class PlayniteAudioModule : IEnvironmentModule
     /// is the app's own.</summary>
     public Task RecoverAsync(CancellationToken cancellationToken)
     {
-        TryUnmute();
+        lock (_gate)
+        {
+            if (!_note.Exists())
+            {
+                return Task.CompletedTask; // Nothing of this app to undo: silent, it runs at every start.
+            }
+        }
+
+        // F-10: the log tells whether the recovery acted, so a mute that stays is explained by app.log.
+        _log.Write(
+            DiagnosticLevel.Info,
+            LogArea,
+            TryUnmute()
+                ? "Recuperação: mudo do Playnite desfeito."
+                : "Recuperação: sem sessão de áudio do Playnite; a nota fica e o app tenta de novo quando o Playnite tocar áudio.");
         return Task.CompletedTask;
     }
 

@@ -175,3 +175,4 @@
 2026-12-08 | C1 | F-9 | em andamento | #347 | - | decisao A do Joao; arquivo playnite-game.json deixado por Playnite fechado nao conta; M31 (Sair do Jogo) no proximo ciclo | 136 | 0 | nao
 2026-12-08 | C1 | F-9 | feito | #347 | - | mesclado; S-ADB4 no ROADMAP; provar no Q4 passo 5 no AP4 | 140 | 0 | nao
 2026-12-08 | C1 | S-ADB4 | em andamento | #348 | - | logcat do Moonlight com dados ocultos (regras do LogRedactor + IPv6); provado no AP4; CI confere com dados falsos | 163 | 0 | nao
+2026-12-08 | C1 | S-ADB4 | feito | #348 | - | mesclado; logcat do Moonlight com dados ocultos; proximo: Q4 de novo no AP4 | 164 | 0 | nao
