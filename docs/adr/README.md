@@ -48,7 +48,7 @@ Formato e modelo: `0000-template.md`. Um ADR por arquivo; quando um deles for tr
 | 0041 | Dependências só originais e estáveis; host = Sunshine oficial; clientes Moonlight oficiais (o do Xbox, da comunidade, é testado sem promessa de suporte: 0053); critério de "fork que virou a linha principal"; exceções RTSS, ViGEmBus e monitor virtual | aceita | — |
 | 0042 | Controle virtual: ViGEmBus Xbox 360 como padrão; DualShock 4 só depois do E14 (E34); driver pago excluído; escolha única para o PC | aceita | — |
 | 0043 | Performance como requisito: orçamento de custo, medição automática, teste de fumaça na CI e relatório | aceita | — |
-| 0044 | Persistência de dados e regras de log | aceita | — |
+| 0044 | Persistência de dados e regras de log (adendo 2026-12-09: código de evento e resumo da sessão, M19) | aceita | — |
 | 0045 | Recuperação após desligamento e queda de energia, antes do login (R1 a R3) | aceita | — |
 | 0046 | Faixa de correção no meio do ciclo | aceita | — |
 | 0047 | Assinatura gratuita (SignPath Foundation) contra o SmartScreen; WDSI por versão estável | aceita | — |
