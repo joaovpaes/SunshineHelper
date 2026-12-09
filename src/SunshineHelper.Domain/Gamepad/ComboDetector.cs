@@ -70,7 +70,7 @@ public sealed class ComboDetector
     {
         CheckIndex(controllerIndex);
 
-        GamepadButtons mask = pressed & GamepadButtonMask.AllDigital;
+        GamepadButtons mask = HeldButtons.Digital(pressed);
         ref ControllerState state = ref _states[controllerIndex];
         ComboDefinition? cancelled = null;
         TimeSpan heldFor = TimeSpan.Zero;
@@ -78,7 +78,7 @@ public sealed class ComboDetector
         switch (state.Phase)
         {
             case Phase.WaitingRelease:
-                if ((mask & state.Combo!.Buttons) != GamepadButtons.None)
+                if (!HeldButtons.AllReleased(mask, state.Combo!.Buttons))
                 {
                     return default;
                 }

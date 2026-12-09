@@ -35,8 +35,8 @@ public sealed class ComboRecorder
             return;
         }
 
-        buttons &= GamepadButtonMask.AllDigital;
-        if (buttons != GamepadButtons.None)
+        buttons = HeldButtons.Digital(buttons);
+        if (!HeldButtons.AllReleased(buttons))
         {
             _seen |= buttons;
             _pressing = true;
