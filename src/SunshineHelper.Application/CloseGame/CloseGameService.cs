@@ -111,7 +111,7 @@ public sealed class CloseGameService
     {
         if (Interlocked.CompareExchange(ref _busy, 1, 0) != 0)
         {
-            _log.Write(DiagnosticLevel.Info, Area, "combo ignored: still waiting for the previous game to close");
+            _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.CloseIgnored, "combo ignored: still waiting for the previous game to close");
             return new CloseGameOutcome(CloseGameResult.Busy);
         }
 
@@ -157,13 +157,14 @@ public sealed class CloseGameService
             _log.Write(
                 DiagnosticLevel.Warning,
                 Area,
+                DiagnosticEvents.CloseProtected,
                 "'" + process.Name + "' runs as administrator, so the shortcut keys cannot reach it; turn on 'close the game with the controller' to close it from the overlay");
             return true;
         }
 
         if (Interlocked.CompareExchange(ref _busy, 1, 0) != 0)
         {
-            _log.Write(DiagnosticLevel.Info, Area, "shortcut ignored: still waiting for the previous game to close");
+            _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.CloseIgnored, "shortcut ignored: still waiting for the previous game to close");
             return true;
         }
 
@@ -172,14 +173,14 @@ public sealed class CloseGameService
             SessionStatus status = await _session.ReadAsync(cancellationToken).ConfigureAwait(false);
             if (status.Kind != SessionStatusKind.Active || status.Since is not { } sessionStartedAt)
             {
-                _log.Write(DiagnosticLevel.Info, Area, "shortcut ignored: no stream is on");
+                _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.CloseIgnored, "shortcut ignored: no stream is on");
                 return true;
             }
 
             CloseGameProtectionReason reason = CloseGameProtection.Check(process, sessionStartedAt, settings);
             if (reason != CloseGameProtectionReason.None)
             {
-                _log.Write(DiagnosticLevel.Info, Area, "'" + process.Name + "' runs as administrator and is protected (" + Describe(reason) + "); nothing was closed");
+                _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.CloseProtected, "'" + process.Name + "' runs as administrator and is protected (" + Describe(reason) + "); nothing was closed");
                 return true;
             }
 
@@ -225,14 +226,14 @@ public sealed class CloseGameService
             _roundResets = _resets;
             if (now < _cooldownUntil)
             {
-                _log.Write(DiagnosticLevel.Info, Area, "combo ignored: pause after the last round");
+                _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.CloseIgnored, "combo ignored: pause after the last round");
                 return new CloseGameOutcome(CloseGameResult.CoolingDown);
             }
 
             pending = _pending;
             if (pending is not null && now >= _pendingUntil)
             {
-                _log.Write(DiagnosticLevel.Info, Area, "the confirmation to end '" + pending.Process.Name + "' expired; starting over");
+                _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.CloseConfirmationExpired, "the confirmation to end '" + pending.Process.Name + "' expired; starting over");
                 pending = null;
             }
 
@@ -247,7 +248,7 @@ public sealed class CloseGameService
         SessionStatus status = await _session.ReadAsync(cancellationToken).ConfigureAwait(false);
         if (status.Kind != SessionStatusKind.Active || status.Since is not { } sessionStartedAt)
         {
-            _log.Write(DiagnosticLevel.Info, Area, "combo ignored: no stream is on");
+            _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.CloseIgnored, "combo ignored: no stream is on");
             return new CloseGameOutcome(CloseGameResult.NoSession);
         }
 
@@ -257,13 +258,14 @@ public sealed class CloseGameService
             _log.Write(
                 DiagnosticLevel.Warning,
                 Area,
+                DiagnosticEvents.CloseNotInspectable,
                 "the program in the foreground could not be identified; nothing was closed");
             return new CloseGameOutcome(CloseGameResult.NotInspectable);
         }
 
         if (foreground.Status is not (ForegroundStatus.Found or ForegroundStatus.Elevated) || foreground.Process is not { } process)
         {
-            _log.Write(DiagnosticLevel.Info, Area, "combo ignored: no window in the foreground");
+            _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.CloseIgnored, "combo ignored: no window in the foreground");
             return new CloseGameOutcome(CloseGameResult.NoTarget);
         }
 
@@ -286,7 +288,7 @@ public sealed class CloseGameService
         }
         else if (reason != CloseGameProtectionReason.None)
         {
-            _log.Write(DiagnosticLevel.Info, Area, "'" + process.Name + "' is protected (" + Describe(reason) + "); nothing was closed");
+            _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.CloseProtected, "'" + process.Name + "' is protected (" + Describe(reason) + "); nothing was closed");
             return new CloseGameOutcome(CloseGameResult.Protected, process.Name, reason);
         }
 
@@ -335,7 +337,7 @@ public sealed class CloseGameService
         CloseGameSettings closeGame = settings.Controller.CloseGame;
         TimeSpan timeout = TimeSpan.FromMilliseconds(closeGame.PoliteTimeoutMs);
         string timeoutText = closeGame.PoliteTimeoutMs.ToString(CultureInfo.InvariantCulture);
-        _log.Write(DiagnosticLevel.Info, Area, asked + "; waiting up to " + timeoutText + " ms");
+        _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.CloseAsked, asked + "; waiting up to " + timeoutText + " ms");
 
         bool exited = await WaitForExitAsync(target, timeout, cancellationToken).ConfigureAwait(false);
         if (exited)
@@ -352,7 +354,7 @@ public sealed class CloseGameService
         {
             if (_resets != _roundResets)
             {
-                _log.Write(DiagnosticLevel.Info, Area, "'" + target.Process.Name + "' did not close, and the stream ended meanwhile; nothing waits for a second hold");
+                _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.CloseNeedsSecondHold, "'" + target.Process.Name + "' did not close, and the stream ended meanwhile; nothing waits for a second hold");
                 return new CloseGameOutcome(CloseGameResult.NoSession, target.Process.Name);
             }
 
@@ -364,6 +366,7 @@ public sealed class CloseGameService
         _log.Write(
             DiagnosticLevel.Info,
             Area,
+            DiagnosticEvents.CloseNeedsSecondHold,
             "'" + target.Process.Name + "' did not close; hold the combo again within " + windowText + " s to end it");
         return new CloseGameOutcome(CloseGameResult.AwaitingConfirmation, target.Process.Name);
     }
@@ -384,6 +387,7 @@ public sealed class CloseGameService
                 _log.Write(
                     DiagnosticLevel.Warning,
                     Area,
+                    DiagnosticEvents.CloseTask,
                     "'" + name + "' runs as administrator, and closing such games is not allowed yet; " + AllowHint + attempt.LogSuffix);
                 return TaskAnswer.Refused;
 
@@ -391,11 +395,12 @@ public sealed class CloseGameService
                 _log.Write(
                     DiagnosticLevel.Warning,
                     Area,
+                    DiagnosticEvents.CloseTask,
                     "could not start the scheduled task to " + verb + " '" + name + "' (runs as administrator); if it keeps failing, " + AllowHint + " again");
                 return TaskAnswer.Refused;
 
             case ElevatedCloseStatus.Unknown:
-                _log.Write(DiagnosticLevel.Info, Area, "the scheduled task to " + verb + " '" + name + "' was started, but its answer was not read in time");
+                _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.CloseTask, "the scheduled task to " + verb + " '" + name + "' was started, but its answer was not read in time");
                 return TaskAnswer.Proceed;
         }
 
@@ -414,6 +419,7 @@ public sealed class CloseGameService
         _log.Write(
             DiagnosticLevel.Warning,
             Area,
+            DiagnosticEvents.CloseTask,
             "the scheduled task did not " + verb + " '" + name + "': " + ElevatedCloseReasons.Describe(code, attempt.Detail));
         return TaskAnswer.Refused;
     }
@@ -436,6 +442,7 @@ public sealed class CloseGameService
             _log.Write(
                 DiagnosticLevel.Info,
                 Area,
+                DiagnosticEvents.CloseLauncherTarget,
                 "'" + launcher.Name + "' (the launcher) is in front; closing the game it started, '" + games[0].Game.Process.Name + "'");
             return (games[0].Game, games[0].Window, null);
         }
@@ -447,6 +454,7 @@ public sealed class CloseGameService
             _log.Write(
                 DiagnosticLevel.Info,
                 Area,
+                DiagnosticEvents.CloseLauncherTarget,
                 "'" + launcher.Name + "' (the launcher) is in front and started " + count + " programs with a window during the stream (" + names + "); the app does not guess, nothing was closed");
             return (null, 0, new CloseGameOutcome(CloseGameResult.AmbiguousTarget, launcher.Name, CloseGameProtectionReason.Launcher));
         }
@@ -456,6 +464,7 @@ public sealed class CloseGameService
             _log.Write(
                 DiagnosticLevel.Warning,
                 Area,
+                DiagnosticEvents.CloseLauncherTarget,
                 "'" + launcher.Name + "' (the launcher) is in front and the game it started could not be identified; nothing was closed");
             return (null, 0, new CloseGameOutcome(CloseGameResult.NotInspectable, launcher.Name, CloseGameProtectionReason.Launcher));
         }
@@ -463,6 +472,7 @@ public sealed class CloseGameService
         _log.Write(
             DiagnosticLevel.Info,
             Area,
+            DiagnosticEvents.CloseLauncherTarget,
             "'" + launcher.Name + "' is protected (it is the launcher) and started no game with a window during the stream; nothing was closed");
         return (null, 0, new CloseGameOutcome(CloseGameResult.Protected, launcher.Name, CloseGameProtectionReason.Launcher));
     }
@@ -481,7 +491,7 @@ public sealed class CloseGameService
             if (CloseGameProtection.CheckName(child.Name, settings) != CloseGameProtectionReason.None)
             {
                 protectedChild = true;
-                _log.Write(DiagnosticLevel.Warning, Area, "'" + process.Name + "' started the protected program '" + child.Name + "'; ending only the game itself");
+                _log.Write(DiagnosticLevel.Warning, Area, DiagnosticEvents.CloseProtected, "'" + process.Name + "' started the protected program '" + child.Name + "'; ending only the game itself");
                 break;
             }
         }
@@ -496,6 +506,7 @@ public sealed class CloseGameService
             _log.Write(
                 DiagnosticLevel.Warning,
                 Area,
+                DiagnosticEvents.CloseForceFailed,
                 "could not end '" + process.Name + "'; it may run as administrator or be protected by anti-cheat");
             return new CloseGameOutcome(CloseGameResult.ForceFailed, process.Name);
         }
@@ -526,6 +537,7 @@ public sealed class CloseGameService
                 _log.Write(
                     DiagnosticLevel.Warning,
                     Area,
+                    DiagnosticEvents.CloseForceFailed,
                     "could not end '" + process.Name + "' (runs as administrator); it may be protected by anti-cheat");
             }
 
@@ -538,7 +550,7 @@ public sealed class CloseGameService
     private CloseGameOutcome Finish(CloseGameResult result, ProcessIdentity target, AppSettings settings, string message)
     {
         StartCooldown();
-        _log.Write(DiagnosticLevel.Info, Area, message);
+        _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.CloseForced, message);
         ReturnToLauncher(settings);
         return new CloseGameOutcome(result, target.Name);
     }
@@ -568,6 +580,7 @@ public sealed class CloseGameService
         _log.Write(
             DiagnosticLevel.Info,
             Area,
+            DiagnosticEvents.CloseLauncherToFront,
             front
                 ? "brought '" + launchers[0].Name + "' to the front"
                 : "could not bring '" + launchers[0].Name + "' to the front (it may already be in front)");
@@ -580,12 +593,14 @@ public sealed class CloseGameService
                 _log.Write(
                     DiagnosticLevel.Info,
                     Area,
+                    DiagnosticEvents.CloseLauncherToFront,
                     "fitted '" + launchers[0].Name + "' to its monitor (it was full-screen sized but shifted, which leaves the taskbar over it)");
                 break;
             case LauncherFit.Failed:
                 _log.Write(
                     DiagnosticLevel.Warning,
                     Area,
+                    DiagnosticEvents.CloseLauncherToFront,
                     "'" + launchers[0].Name + "' does not cover its monitor and could not be fitted to it; the taskbar may stay over it");
                 break;
             default:
@@ -597,7 +612,7 @@ public sealed class CloseGameService
         string? layout = _windows.DescribeWindowLayout(launchers[0]);
         if (layout is not null)
         {
-            _log.Write(DiagnosticLevel.Info, Area, "launcher layout: " + layout);
+            _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.CloseLauncherToFront, "launcher layout: " + layout);
         }
     }
 

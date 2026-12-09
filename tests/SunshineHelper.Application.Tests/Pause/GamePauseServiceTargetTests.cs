@@ -1,6 +1,7 @@
 using Shouldly;
 using SunshineHelper.Application.CloseGame;
 using SunshineHelper.Application.Controller;
+using SunshineHelper.Application.Diagnostics;
 using SunshineHelper.Application.Features;
 using SunshineHelper.Application.Launcher;
 using SunshineHelper.Application.Pause;
@@ -91,6 +92,8 @@ public sealed class GamePauseServiceTargetTests : IDisposable
         _pauser.Calls.ShouldBe(["suspend:200"]);
         PausedGameSerializer.TryDeserialize(_paused.Content!)!.ToIdentity().ShouldBe(_game);
         _log.Entries.ShouldContain(entry => entry.Message == "target: extension ('SuperOdysseyRecomp')");
+        _log.Events.ShouldContain(DiagnosticEvents.PauseTarget);
+        _log.Events.ShouldContain(DiagnosticEvents.PauseApplied);
     }
 
     [Fact]
@@ -203,6 +206,7 @@ public sealed class GamePauseServiceTargetTests : IDisposable
         _pauser.Calls.ShouldBeEmpty();
         _paused.Content.ShouldBeNull();
         _log.Entries.ShouldContain(entry => entry.Message.Contains("pause exceptions", StringComparison.Ordinal));
+        _log.Events.ShouldContain(DiagnosticEvents.PauseSkipped);
     }
 
     [Fact]
