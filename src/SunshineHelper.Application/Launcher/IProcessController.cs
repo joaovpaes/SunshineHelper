@@ -1,5 +1,3 @@
-using System.Threading;
-
 namespace SunshineHelper.Application.Launcher;
 
 /// <summary>One running process, identified the only way that survives PID reuse: the PID

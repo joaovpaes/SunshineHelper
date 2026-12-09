@@ -1,11 +1,8 @@
-using System.Diagnostics;
 using SunshineHelper.Application.CloseGame;
 using SunshineHelper.Application.Controller;
 using SunshineHelper.Application.DesktopWindows;
 using SunshineHelper.Application.Diagnostics;
-using SunshineHelper.Application.Pause;
 using SunshineHelper.Application.Session;
-using SunshineHelper.Domain.Gamepad;
 using SunshineHelper.Domain.Keyboard;
 using SunshineHelper.Domain.Session;
 using SunshineHelper.Domain.Settings;

@@ -1,6 +1,6 @@
 # Fase 0: resultados dos testes na máquina do autor
 
-Testes executados em 22/11/2026, Windows 11 Pro 26H2 (26300.9974), Sunshine 2026.914.233613, RTSS 7.3.7, monitor único AOC Q27G4 (2560x1440 @ 180 Hz). Scripts em `tools/phase0/`.
+Testes executados em 22/11/2026, Windows 11 Pro 26H2 (26300.9974), Sunshine 2026.914.233613, RTSS 7.3.7, monitor único AOC Q27G4 (2560x1440 @ 180 Hz). Scripts removidos no E51 (ficam no histórico do git, pasta `tools/phase0/`).
 
 ## Resumo
 

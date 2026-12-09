@@ -1,6 +1,5 @@
 using System.ComponentModel;
 using System.Diagnostics;
-using SunshineHelper.Application.Launcher;
 using SunshineHelper.Application.Pause;
 using SunshineHelper.Infrastructure.CloseGame;
 using SunshineHelper.Infrastructure.Launcher;

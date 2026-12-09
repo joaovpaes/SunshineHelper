@@ -3,7 +3,6 @@ using System.Security.AccessControl;
 using System.Security.Principal;
 using System.Text;
 using System.Text.Json;
-using System.Threading;
 using SunshineHelper.Application.Channel;
 using SunshineHelper.Protocol;
 

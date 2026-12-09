@@ -1,5 +1,4 @@
 using Shouldly;
-using SunshineHelper.Application.Channel;
 using SunshineHelper.Application.Controller;
 using SunshineHelper.Application.Diagnostics;
 using SunshineHelper.Application.Tests.Channel;

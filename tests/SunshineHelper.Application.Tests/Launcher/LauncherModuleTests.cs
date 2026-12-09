@@ -1,4 +1,3 @@
-using System.Threading;
 using Shouldly;
 using SunshineHelper.Application.Launcher;
 using SunshineHelper.Application.Session;

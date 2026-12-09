@@ -3,7 +3,6 @@ using System.Diagnostics;
 using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Security.Principal;
-using System.Threading;
 using SunshineHelper.Application.CloseGame;
 using SunshineHelper.Protocol;
 

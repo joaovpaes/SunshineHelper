@@ -1,5 +1,4 @@
 using System.Text.Json.Nodes;
-using System.Threading;
 using SunshineHelper.Application.Diagnostics;
 using SunshineHelper.Application.Features;
 using SunshineHelper.Application.Session;
@@ -98,7 +97,7 @@ public sealed class PlayniteAudioModule : IEnvironmentModule
     /// <summary>After a crash, at startup, when a session opens and when Playnite starts playing audio again
     /// (new-session event): undoes a mute this app left behind. Works with the switch off too, because the mute
     /// is the app's own.</summary>
-    public Task RecoverAsync(CancellationToken cancellationToken)
+    public Task RecoverAsync()
     {
         lock (_gate)
         {

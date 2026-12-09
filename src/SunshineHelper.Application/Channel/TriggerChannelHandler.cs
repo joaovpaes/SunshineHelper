@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Threading;
 using SunshineHelper.Application.CloseGame;
 using SunshineHelper.Application.Devices;
 using SunshineHelper.Application.Diagnostics;
@@ -31,7 +30,7 @@ namespace SunshineHelper.Application.Channel;
 /// </para>
 /// <para>
 /// <b>The <c>waitMs</c> race is a reply deadline, not a work deadline:</b> the real
-/// <see cref="SessionOrchestrator"/> call is handed <paramref name="serverLifetime"/> (tied
+/// <see cref="SessionOrchestrator"/> call is handed the server lifetime token (tied
 /// to the app itself, never to one connection), so it keeps running to completion even
 /// after this method has already replied <see cref="ChannelState.Timeout"/> and the
 /// auxiliary has moved on. The semaphore still serializes it correctly: the next op simply

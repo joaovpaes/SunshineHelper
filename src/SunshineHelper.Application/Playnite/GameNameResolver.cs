@@ -1,4 +1,3 @@
-using System.Threading;
 using SunshineHelper.Application.Diagnostics;
 
 namespace SunshineHelper.Application.Playnite;

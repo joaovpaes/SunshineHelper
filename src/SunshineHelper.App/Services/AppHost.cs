@@ -1,6 +1,5 @@
 using System.IO;
 using System.Reflection;
-using System.Threading;
 using SunshineHelper.Application.Audio;
 using SunshineHelper.Application.Channel;
 using SunshineHelper.Application.CloseGame;
@@ -378,12 +377,12 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
         var host = new AppHost(settings, status, problems, handler, pipeServer, settingsService, store, diagnosticLog, devices, pause, gameWindows, gameNames);
 
         // Q4b: a mute this app left behind (crash) is undone at start and when Playnite plays again.
-        await playniteAudio.RecoverAsync(cancellationToken).ConfigureAwait(false);
+        await playniteAudio.RecoverAsync().ConfigureAwait(false);
         var audioWatcher = new PlayniteAudioSessionWatcher(() =>
         {
             // F-10: the log tells whether the event arrived (the recovery then logs what it did).
             diagnosticLog.Write(DiagnosticLevel.Info, "audio", DiagnosticEvents.AudioNewSession, "Nova sessão de áudio do Playnite.");
-            _ = playniteAudio.RecoverAsync(CancellationToken.None);
+            _ = playniteAudio.RecoverAsync();
         });
         int watchedDevices = await audioWatcher.StartAsync().ConfigureAwait(false);
         diagnosticLog.Write(

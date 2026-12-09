@@ -1,4 +1,3 @@
-using System.Threading;
 using SunshineHelper.Application.CloseGame;
 using SunshineHelper.Application.Diagnostics;
 using SunshineHelper.Application.Launcher;

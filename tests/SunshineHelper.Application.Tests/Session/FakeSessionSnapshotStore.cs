@@ -1,4 +1,3 @@
-using System.Threading;
 using SunshineHelper.Application.Session;
 
 namespace SunshineHelper.Application.Tests.Session;

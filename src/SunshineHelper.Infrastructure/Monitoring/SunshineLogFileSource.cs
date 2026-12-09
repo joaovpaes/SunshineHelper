@@ -1,6 +1,5 @@
 using System.Runtime.CompilerServices;
 using System.Text;
-using System.Threading;
 using SunshineHelper.Application.Monitoring;
 
 namespace SunshineHelper.Infrastructure.Monitoring;

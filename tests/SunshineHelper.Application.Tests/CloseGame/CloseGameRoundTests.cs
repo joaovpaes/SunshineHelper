@@ -4,7 +4,6 @@ using SunshineHelper.Application.Launcher;
 using SunshineHelper.Application.Pause;
 using SunshineHelper.Application.Session;
 using SunshineHelper.Application.Tests.Channel;
-using SunshineHelper.Application.Tests.Pause;
 using SunshineHelper.Application.Tests.Session;
 using SunshineHelper.Application.Tests.Settings;
 using SunshineHelper.Domain.Session;

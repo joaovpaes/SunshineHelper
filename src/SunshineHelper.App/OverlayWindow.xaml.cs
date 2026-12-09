@@ -2,7 +2,6 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Interop;
-using SunshineHelper.App.Services;
 using SunshineHelper.Application.Controller;
 using SunshineHelper.Application.Overlay;
 

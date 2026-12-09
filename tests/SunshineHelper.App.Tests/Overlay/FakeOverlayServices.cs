@@ -1,4 +1,3 @@
-using SunshineHelper.App.Services;
 using SunshineHelper.Application.CloseGame;
 using SunshineHelper.Application.Controller;
 using SunshineHelper.Application.DesktopWindows;

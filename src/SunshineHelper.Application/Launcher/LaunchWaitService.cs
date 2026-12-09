@@ -1,4 +1,3 @@
-using System.Threading;
 using SunshineHelper.Application.Diagnostics;
 using SunshineHelper.Domain.Launcher;
 

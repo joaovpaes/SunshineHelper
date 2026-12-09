@@ -1,4 +1,3 @@
-using System.Threading;
 using Shouldly;
 using SunshineHelper.Application.Audio;
 using SunshineHelper.Application.Diagnostics;
@@ -136,7 +135,7 @@ public class PlayniteAudioModuleTests
         _note.Exists.ShouldBeTrue();
 
         _mixer.HasSession = true;
-        await module.RecoverAsync(Token);
+        await module.RecoverAsync();
 
         _mixer.Muted.ShouldBeFalse();
         _note.Exists.ShouldBeFalse();
@@ -147,7 +146,7 @@ public class PlayniteAudioModuleTests
     {
         var module = NewModule();
 
-        await module.RecoverAsync(Token);
+        await module.RecoverAsync();
 
         _mixer.Calls.ShouldBeEmpty();
     }
@@ -160,7 +159,7 @@ public class PlayniteAudioModuleTests
         _flags.On = false;
         var module = NewModule();
 
-        await module.RecoverAsync(Token);
+        await module.RecoverAsync();
 
         _mixer.Muted.ShouldBeFalse();
         _note.Exists.ShouldBeFalse();
@@ -174,7 +173,7 @@ public class PlayniteAudioModuleTests
         var log = new ListLog();
         var module = NewModule(log);
 
-        await module.RecoverAsync(Token);
+        await module.RecoverAsync();
 
         log.Messages.ShouldContain(m => m.Contains("mudo do Playnite desfeito", StringComparison.Ordinal));
     }
@@ -188,7 +187,7 @@ public class PlayniteAudioModuleTests
         var log = new ListLog();
         var module = NewModule(log);
 
-        await module.RecoverAsync(Token);
+        await module.RecoverAsync();
 
         _note.Exists.ShouldBeTrue();
         log.Messages.ShouldContain(m => m.Contains("sem sessão de áudio do Playnite", StringComparison.Ordinal));
@@ -200,7 +199,7 @@ public class PlayniteAudioModuleTests
         var log = new ListLog();
         var module = NewModule(log);
 
-        await module.RecoverAsync(Token);
+        await module.RecoverAsync();
 
         log.Messages.ShouldBeEmpty();
     }

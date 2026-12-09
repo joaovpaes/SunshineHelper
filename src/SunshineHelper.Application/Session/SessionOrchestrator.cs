@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Threading;
 using SunshineHelper.Application.Diagnostics;
 using SunshineHelper.Domain.Session;
 using SunshineHelper.Domain.Settings;
