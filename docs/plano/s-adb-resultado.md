@@ -48,4 +48,9 @@ Achados do João no primeiro teste com ela, todos corrigidos em `tools/tablet_ad
 - **`press` confere no PC:** lê o XInput enquanto aperta e repete até 3 vezes (o primeiro controle da sessão só cria o
   controle no PC e perde o botão); sem chegar, diz se foi recusa (dica acima) ou se a transmissão não está aberta.
   O log do Sunshine é gravado com atraso e não serve para isso.
+- **Só manda comandos com o controle reconhecido** (pedido do João: o controle demora a ser reconhecido depois que a
+  transmissão começa): o `stream` só termina com a tela da transmissão aberta no tablet (`com.limelight/.Game`) **e**
+  um controle novo no PC (XInput). O Moonlight só anuncia o controle depois de algum movimento: o script dá um toque
+  mínimo no analógico direito (11%, dentro da zona morta de 24%; nada se mexe), nunca um botão. No AP4: reconhecido
+  11 s depois da tela; `press` e `tap` esperam o mesmo antes de agir. Botões chegaram na 1ª tentativa.
 - Mensagens ao João durante o teste saem também como notificação do Windows (o Playnite fica em tela cheia).

@@ -170,10 +170,27 @@ function Invoke-Stream {
         $App = @((Get-Content $apps -Raw | ConvertFrom-Json).apps)[0].name
         if (-not $App) { throw "No app in ${apps}: give -App." }
     }
+    Initialize-XInput
+    $baseline = [ShXInput]::Count()   # pads already on the PC (a real controller, say): the stream's must be a new one
     $line = "am start -n $moonlight/.ShortcutTrampoline --es UUID '$id' --es Name '$env:COMPUTERNAME' --es AppName '$App'"
     $result = Invoke-Shell $line
     if ($result -match 'Error') { throw 'Moonlight refused the start command (see adb output, uniqueid hidden).' }
     Write-Host "stream: asked Moonlight to open '$App'"
+    Wait-StreamShown
+    # Nothing is sent before the PC recognizes the controller (it takes a while after the stream starts).
+    Wait-PadReady $baseline
+}
+
+# The stream screen (Moonlight's Game activity) is in front on the tablet.
+function Test-StreamShown { return [bool]((Invoke-Shell 'dumpsys activity activities') -match 'ResumedActivity.*com\.limelight/\.Game') }
+function Wait-StreamShown([int]$TimeoutSeconds = 30) {
+    $until = (Get-Date).AddSeconds($TimeoutSeconds)
+    while (-not (Test-StreamShown)) {
+        if ((Get-Date) -gt $until) { throw "stream: not on screen after $TimeoutSeconds s (is Sunshine running?)." }
+        Start-Sleep -Milliseconds 700
+    }
+    Start-Sleep -Seconds 2   # the first second of the stream is black
+    Write-Host 'stream: on screen'
 }
 
 function Invoke-Shot {
@@ -194,6 +211,7 @@ function Invoke-Tap {
     if ($X -lt 0 -or $X -gt 1 -or $Y -lt 0 -or $Y -gt 1) { throw 'X and Y are fractions of the screen, 0 to 1.' }
     $size = Get-ScreenSize
     $px = [int]($size.W * $X); $py = [int]($size.H * $Y)
+    if (Test-StreamShown) { Wait-PadReady }   # a tap on the stream may be an on-screen button: wait for the controller
     if ($HoldMs -gt 0) { Invoke-Shell "input swipe $px $py $px $py $HoldMs" | Out-Null }
     else { Invoke-Shell "input tap $px $py" | Out-Null }
     Write-Host "tap: $px,$py hold $HoldMs ms"
@@ -250,6 +268,11 @@ public static class ShXInput {
     [StructLayout(LayoutKind.Sequential)]
     struct STATE { public uint Packet; public ushort Buttons; public byte LeftTrigger; public byte RightTrigger; public short LX, LY, RX, RY; }
     [DllImport("xinput1_4.dll")] static extern int XInputGetState(int index, out STATE state);
+    public static int Count() {
+        int n = 0; STATE s;
+        for (int i = 0; i < 4; i++) if (XInputGetState(i, out s) == 0) n++;
+        return n;
+    }
     // True when any connected pad holds all the wanted buttons (and triggers, when asked).
     public static bool Holds(int buttons, bool lt, bool rt) {
         for (int i = 0; i < 4; i++) {
@@ -263,8 +286,8 @@ public static class ShXInput {
 '@
 }
 
-# Runs one virtual-pad script on the tablet and watches the PC pad meanwhile; true when the buttons arrived.
-function Send-PadScript([string[]]$Lines, [int]$Want, [bool]$Lt, [bool]$Rt) {
+# Runs one virtual-pad script on the tablet and watches the PC meanwhile; true when $Done held at some moment.
+function Send-PadScript([string[]]$Lines, [scriptblock]$Done) {
     $local = Join-Path $env:TEMP ('sh-pad-' + [guid]::NewGuid().ToString('n') + '.json')
     try {
         [IO.File]::WriteAllText($local, ($Lines -join "`n"))
@@ -273,7 +296,7 @@ function Send-PadScript([string[]]$Lines, [int]$Want, [bool]$Lt, [bool]$Rt) {
         $proc = Start-Process -FilePath $script:adbExe -ArgumentList 'shell', 'hid', '/data/local/tmp/sh-pad.json' -NoNewWindow -PassThru
         $seen = $false
         while (-not $proc.HasExited) {
-            if (-not $seen -and [ShXInput]::Holds($Want, $Lt, $Rt)) { $seen = $true }
+            if (-not $seen -and (& $Done)) { $seen = $true }
             Start-Sleep -Milliseconds 15
         }
         Invoke-Shell 'rm /data/local/tmp/sh-pad.json' | Out-Null
@@ -281,15 +304,41 @@ function Send-PadScript([string[]]$Lines, [int]$Want, [bool]$Lt, [bool]$Rt) {
     } finally { Remove-Item $local -ErrorAction SilentlyContinue }
 }
 
-function Invoke-Press([string]$ButtonList, [int]$Hold) {
+$script:padRegister = "{`"id`":1,`"command`":`"register`",`"name`":`"SunshineHelper test pad`",`"vid`":4660,`"pid`":22136,`"bus`":`"usb`",`"descriptor`":[$($script:padDescriptor)]}"
+
+# Waits until the PC has more pads than $Baseline (the pad is only made after Moonlight reports a controller). With
+# the on-screen controls on, the pad stays after the virtual one is gone.
+function Wait-PadReady([int]$Baseline = 0) {
     Initialize-XInput
+    if ([ShXInput]::Count() -gt $Baseline) { return }
+    # Moonlight only reports a controller after some input: a tiny right-stick nudge (about 11%, inside the usual 24%
+    # stick dead zone, so neither Playnite nor a game moves) each second, never a button.
+    $rest = @($script:padRegister, '{"id":1,"command":"delay","duration":1000}') + @(1..8 | ForEach-Object {
+        '{"id":1,"command":"report","report":[0,0,0,0,14,0]}', '{"id":1,"command":"delay","duration":150}',
+        '{"id":1,"command":"report","report":[0,0,0,0,0,0]}', '{"id":1,"command":"delay","duration":850}' })
+    $started = Get-Date
+    for ($try = 1; $try -le 3; $try++) {
+        if (Send-PadScript $rest { [ShXInput]::Count() -gt $Baseline }) {
+            Start-Sleep -Seconds 1
+            if ([ShXInput]::Count() -le $Baseline) { break }   # made and unplugged at once
+            Write-Host ("controller: recognized on the PC after {0:N0} s" -f ((Get-Date) - $started).TotalSeconds)
+            return
+        }
+        if (Test-PadDropped) { break }
+    }
+    if (Test-PadDropped) { throw $script:padRefused }
+    throw 'controller: the PC never recognized it (is the stream open?).'
+}
+
+function Invoke-Press([string]$ButtonList, [int]$Hold) {
+    Wait-PadReady
     $report = Get-PadReport $ButtonList
     $names = @($ButtonList -split '[,+ ]' | Where-Object { $_ } | ForEach-Object { $_.ToLowerInvariant() })
     $want = 0; foreach ($n in $names) { if ($script:xinputMask[$n]) { $want = $want -bor $script:xinputMask[$n] } }
     $lt = $names -contains 'lt'; $rt = $names -contains 'rt'
     $holdMs = [Math]::Max($Hold, 100)
     $lines = @(
-        "{`"id`":1,`"command`":`"register`",`"name`":`"SunshineHelper test pad`",`"vid`":4660,`"pid`":22136,`"bus`":`"usb`",`"descriptor`":[$($script:padDescriptor)]}",
+        $script:padRegister,
         '{"id":1,"command":"delay","duration":3000}',          # Moonlight and Sunshine see the new controller
         '{"id":1,"command":"report","report":[0,0,0,0,0,0]}',
         '{"id":1,"command":"delay","duration":500}',
@@ -298,11 +347,11 @@ function Invoke-Press([string]$ButtonList, [int]$Hold) {
         '{"id":1,"command":"report","report":[0,0,0,0,0,0]}',
         '{"id":1,"command":"delay","duration":800}'
     )
-    # The first controller of a session only makes the pad on the PC and its buttons are lost: try again, up to 3 times,
-    # until the PC pad shows the buttons (guide cannot be read, so it is sent once and not checked).
+    # The pad is already on the PC (Wait-PadReady); still, try up to 3 times until the PC shows the buttons
+    # (guide cannot be read, so it is sent once and not checked).
     $checkable = $want -ne 0 -or $lt -or $rt
     for ($try = 1; $try -le 3; $try++) {
-        $seen = Send-PadScript $lines $want $lt $rt
+        $seen = Send-PadScript $lines { [ShXInput]::Holds($want, $lt, $rt) }
         if (-not $checkable) { Write-Host "press: $ButtonList for $holdMs ms (not checked)"; return }
         if ($seen) { Write-Host "press: $ButtonList for $holdMs ms, seen on the PC (try $try)"; return }
         if (Test-PadDropped) { throw $script:padRefused }
