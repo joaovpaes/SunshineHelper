@@ -21,8 +21,11 @@ public sealed class SunshineLogFileSource : ISunshineLogSource
 
     private readonly string _path;
     private readonly int _pollIntervalMs;
+    private readonly TimeProvider _timeProvider;
 
-    public SunshineLogFileSource(string path, int pollIntervalMs)
+    /// <param name="timeProvider">Times the poll interval; the system clock unless a
+    /// test hands in one it controls.</param>
+    public SunshineLogFileSource(string path, int pollIntervalMs, TimeProvider? timeProvider = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(path);
         if (pollIntervalMs <= 0)
@@ -32,6 +35,7 @@ public sealed class SunshineLogFileSource : ISunshineLogSource
 
         _path = path;
         _pollIntervalMs = pollIntervalMs;
+        _timeProvider = timeProvider ?? TimeProvider.System;
     }
 
     public async IAsyncEnumerable<string> ReadLinesAsync(
@@ -165,7 +169,7 @@ public sealed class SunshineLogFileSource : ISunshineLogSource
     }
 
     private Task DelayAsync(CancellationToken cancellationToken) =>
-        Task.Delay(_pollIntervalMs, cancellationToken);
+        Task.Delay(TimeSpan.FromMilliseconds(_pollIntervalMs), _timeProvider, cancellationToken);
 
     /// <summary>The first <c>Count</c> bytes of <c>Buffer</c>, read from <c>Start</c> in
     /// the file — <c>Start</c> is zero when the file was found to have shrunk.</summary>

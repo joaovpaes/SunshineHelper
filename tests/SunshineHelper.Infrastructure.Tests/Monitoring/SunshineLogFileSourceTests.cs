@@ -8,6 +8,7 @@ namespace SunshineHelper.Infrastructure.Tests.Monitoring;
 public class SunshineLogFileSourceTests
 {
     private const int PollIntervalMs = 30;
+    private static readonly TimeSpan PollInterval = TimeSpan.FromMilliseconds(PollIntervalMs);
 
     [Fact]
     public void Construtor_recusa_caminho_vazio()
@@ -26,11 +27,12 @@ public class SunshineLogFileSourceTests
     {
         var cancellationToken = TestContext.Current.CancellationToken;
         string path = NewTempPath();
+        var clock = new ManualTimeProvider();
         try
         {
             await WriteAsync(path, "linha antiga 1\nlinha antiga 2\n", cancellationToken);
 
-            var source = new SunshineLogFileSource(path, PollIntervalMs);
+            var source = new SunshineLogFileSource(path, PollIntervalMs, clock);
             await using var enumerator = source.ReadLinesAsync(cancellationToken).GetAsyncEnumerator(cancellationToken);
 
             // The source only reads its own "where does the log start" position once
@@ -40,14 +42,17 @@ public class SunshineLogFileSourceTests
             // backed by a reusable, single-consumption source, so calling AsTask() more
             // than once on the same instance is not safe.
             Task<bool> pending = enumerator.MoveNextAsync().AsTask();
-            await Task.Delay(300, cancellationToken);
+            await clock.WaitForPendingTimerAsync(); // baseline taken, loop is sleeping
 
             await AppendAsync(path, "linha nova 1\n", cancellationToken);
-            (await pending).ShouldBeTrue();
+            clock.Advance(PollInterval);
+            (await pending.WaitAsync(Timeout, cancellationToken)).ShouldBeTrue();
             enumerator.Current.ShouldBe("linha nova 1");
 
             await AppendAsync(path, "linha nova 2\n", cancellationToken);
-            (await enumerator.MoveNextAsync()).ShouldBeTrue();
+            Task<bool> next = enumerator.MoveNextAsync().AsTask();
+            await clock.PollOnceAsync(PollInterval);
+            (await next.WaitAsync(Timeout, cancellationToken)).ShouldBeTrue();
             enumerator.Current.ShouldBe("linha nova 2");
         }
         finally
@@ -61,26 +66,29 @@ public class SunshineLogFileSourceTests
     {
         var cancellationToken = TestContext.Current.CancellationToken;
         string path = NewTempPath();
+        var clock = new ManualTimeProvider();
         try
         {
             await WriteAsync(path, string.Empty, cancellationToken);
 
-            var source = new SunshineLogFileSource(path, PollIntervalMs);
+            var source = new SunshineLogFileSource(path, PollIntervalMs, clock);
             await using var enumerator = source.ReadLinesAsync(cancellationToken).GetAsyncEnumerator(cancellationToken);
 
             Task<bool> pending = enumerator.MoveNextAsync().AsTask();
-            await Task.Delay(300, cancellationToken); // baseline: empty file, position 0
+            await clock.WaitForPendingTimerAsync(); // baseline: empty file, position 0
 
             await AppendAsync(path, "parte inicial sem quebra", cancellationToken);
 
             // A few poll cycles go by with an unterminated line sitting in the file; it
-            // must not be handed out as if it were complete.
-            var finishedEarly = await Task.WhenAny(pending, Task.Delay(200, cancellationToken));
-            finishedEarly.ShouldNotBe(pending, "a linha ainda não tem quebra de linha");
+            // must not be handed out as if it were complete. Each cycle is done once the
+            // loop is sleeping again.
+            await PollCyclesAsync(clock, 3);
+            pending.IsCompleted.ShouldBeFalse("a linha ainda não tem quebra de linha");
 
             await AppendAsync(path, " - resto da linha\n", cancellationToken);
+            clock.Advance(PollInterval);
 
-            (await pending).ShouldBeTrue();
+            (await pending.WaitAsync(Timeout, cancellationToken)).ShouldBeTrue();
             enumerator.Current.ShouldBe("parte inicial sem quebra - resto da linha");
         }
         finally
@@ -94,21 +102,23 @@ public class SunshineLogFileSourceTests
     {
         var cancellationToken = TestContext.Current.CancellationToken;
         string path = NewTempPath();
+        var clock = new ManualTimeProvider();
         try
         {
             await WriteAsync(path, "linha antiga bem mais longa que a próxima\n", cancellationToken);
 
-            var source = new SunshineLogFileSource(path, PollIntervalMs);
+            var source = new SunshineLogFileSource(path, PollIntervalMs, clock);
             await using var enumerator = source.ReadLinesAsync(cancellationToken).GetAsyncEnumerator(cancellationToken);
 
             Task<bool> pending = enumerator.MoveNextAsync().AsTask();
-            await Task.Delay(300, cancellationToken); // baseline at the end of the old file
+            await clock.WaitForPendingTimerAsync(); // baseline at the end of the old file
 
             // Simulates Sunshine restarting with a fresh, shorter log — the old position
             // no longer exists in the new file.
             await WriteAsync(path, "nova\n", cancellationToken);
+            clock.Advance(PollInterval);
 
-            (await pending).ShouldBeTrue();
+            (await pending.WaitAsync(Timeout, cancellationToken)).ShouldBeTrue();
             enumerator.Current.ShouldBe("nova");
         }
         finally
@@ -122,25 +132,27 @@ public class SunshineLogFileSourceTests
     {
         var cancellationToken = TestContext.Current.CancellationToken;
         string path = NewTempPath();
+        var clock = new ManualTimeProvider();
         try
         {
             await WriteAsync(path, "linha antiga bem mais longa que a que vai voltar\n", cancellationToken);
 
-            var source = new SunshineLogFileSource(path, PollIntervalMs);
+            var source = new SunshineLogFileSource(path, PollIntervalMs, clock);
             await using var enumerator = source.ReadLinesAsync(cancellationToken).GetAsyncEnumerator(cancellationToken);
 
             Task<bool> pending = enumerator.MoveNextAsync().AsTask();
-            await Task.Delay(300, cancellationToken); // baseline at the end of the old file
+            await clock.WaitForPendingTimerAsync(); // baseline at the end of the old file
 
             // Every poll now fails to open the file. None of them may end the watch.
             File.Delete(path);
-            var finishedEarly = await Task.WhenAny(pending, Task.Delay(300, cancellationToken));
-            finishedEarly.ShouldNotBe(pending, "o arquivo sumir não pode encerrar nem travar a leitura");
+            await PollCyclesAsync(clock, 3);
+            pending.IsCompleted.ShouldBeFalse("o arquivo sumir não pode encerrar nem travar a leitura");
 
             // Sunshine starting again with a fresh, shorter log.
             await WriteAsync(path, "volta\n", cancellationToken);
+            clock.Advance(PollInterval);
 
-            (await pending).ShouldBeTrue();
+            (await pending.WaitAsync(Timeout, cancellationToken)).ShouldBeTrue();
             enumerator.Current.ShouldBe("volta");
         }
         finally
@@ -154,29 +166,46 @@ public class SunshineLogFileSourceTests
     {
         var cancellationToken = TestContext.Current.CancellationToken;
         string path = NewTempPath(); // deliberately never created before this point
+        var clock = new ManualTimeProvider();
 
-        var source = new SunshineLogFileSource(path, PollIntervalMs);
+        var source = new SunshineLogFileSource(path, PollIntervalMs, clock);
         await using var enumerator = source.ReadLinesAsync(cancellationToken).GetAsyncEnumerator(cancellationToken);
 
         Task<bool> pending = enumerator.MoveNextAsync().AsTask();
 
         // A few poll cycles with no file at all must not throw or complete.
-        var finishedEarly = await Task.WhenAny(pending, Task.Delay(200, cancellationToken));
-        finishedEarly.ShouldNotBe(pending);
+        await PollCyclesAsync(clock, 3);
+        pending.IsCompleted.ShouldBeFalse();
 
         try
         {
             await WriteAsync(path, string.Empty, cancellationToken);
-            await Task.Delay(300, cancellationToken); // baseline: now it exists, empty
+            await clock.PollOnceAsync(PollInterval); // the file shows up: baseline, empty
+            await clock.WaitForPendingTimerAsync();
 
             await AppendAsync(path, "primeira linha\n", cancellationToken);
+            clock.Advance(PollInterval);
 
-            (await pending).ShouldBeTrue();
+            (await pending.WaitAsync(Timeout, cancellationToken)).ShouldBeTrue();
             enumerator.Current.ShouldBe("primeira linha");
         }
         finally
         {
             File.Delete(path);
+        }
+    }
+
+    private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(10);
+
+    // One poll cycle per iteration: wait until the loop is asleep, let that sleep end, and
+    // wait until it is asleep again — the second wait is the signal that the cycle (its
+    // file read included) has finished, so what comes next is not racing it.
+    private static async Task PollCyclesAsync(ManualTimeProvider clock, int cycles)
+    {
+        for (int i = 0; i < cycles; i++)
+        {
+            await clock.PollOnceAsync(PollInterval);
+            await clock.WaitForPendingTimerAsync();
         }
     }
 
