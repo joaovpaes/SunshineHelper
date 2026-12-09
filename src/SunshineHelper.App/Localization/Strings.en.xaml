@@ -122,6 +122,8 @@
     <sys:String x:Key="Feature.MarkProblem.Hint">Adds "Mark problem" to the tray and to the overlay. When used, the app keeps the last 2 minutes of the log, a picture of the main monitor and the current game in the diagnosticos\problemas folder, and writes a line to problemas.log. Nothing is sent anywhere. Turn it off to remove the item.</sys:String>
     <sys:String x:Key="Feature.CloseGameOnQuit.Name">Close the game on "Quit" in Moonlight</sys:String>
     <sys:String x:Key="Feature.CloseGameOnQuit.Hint">When you choose "Quit" in Moonlight, the app asks the game Playnite opened during the stream to close, like clicking its X, so a Steam game does not stay open on the PC. It never forces the game closed: if the game asks "are you sure?" or ignores the request, it stays open and the log says why. Turn it off to go back to how it worked before.</sys:String>
+    <sys:String x:Key="Feature.InputThread.Name">Read the overlay controller on its own thread</sys:String>
+    <sys:String x:Key="Feature.InputThread.Hint">The overlay reads the controller on a thread of its own instead of on each screen frame, so a slow frame no longer delays or loses a button press. Turn it off to go back to how it worked before.</sys:String>
     <sys:String x:Key="Crash.Ui.Title">Something went wrong</sys:String>
     <sys:String x:Key="Crash.Ui.Text">A SunshineHelper screen had an error. Your stream goes on. The details are in app.log.</sys:String>
     <sys:String x:Key="Trigger.Missing.Title">The Trigger is gone</sys:String>

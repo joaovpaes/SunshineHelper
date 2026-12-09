@@ -122,6 +122,8 @@
     <sys:String x:Key="Feature.MarkProblem.Hint">Acrescenta "Marcar problema" na bandeja e no overlay. Ao usar, o app guarda os últimos 2 minutos do registro, uma foto do monitor principal e o jogo atual na pasta diagnosticos\problemas, e escreve uma linha em problemas.log. Nada é enviado. Desligue para tirar o item.</sys:String>
     <sys:String x:Key="Feature.CloseGameOnQuit.Name">Fechar o jogo no "Sair do Jogo" do Moonlight</sys:String>
     <sys:String x:Key="Feature.CloseGameOnQuit.Hint">Quando você escolhe "Sair do Jogo" no Moonlight, o app pede para o jogo que o Playnite abriu durante a transmissão fechar, como clicar no X, para um jogo da Steam não ficar aberto no PC. Nunca fecha à força: se o jogo perguntar "tem certeza?" ou ignorar o pedido, ele fica aberto e o registro diz o motivo. Desligue para voltar ao jeito anterior.</sys:String>
+    <sys:String x:Key="Feature.InputThread.Name">Ler o controle do overlay em thread própria</sys:String>
+    <sys:String x:Key="Feature.InputThread.Hint">O overlay lê o controle numa thread própria, e não a cada quadro da tela, para que um quadro lento não atrase nem perca um toque de botão. Desligue para voltar ao funcionamento de antes.</sys:String>
     <sys:String x:Key="Crash.Ui.Title">Algo deu errado</sys:String>
     <sys:String x:Key="Crash.Ui.Text">Uma tela do SunshineHelper teve um erro. A transmissão continua. Os detalhes estão no app.log.</sys:String>
     <sys:String x:Key="Trigger.Missing.Title">O Trigger sumiu</sys:String>
