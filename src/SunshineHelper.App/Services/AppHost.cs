@@ -327,6 +327,7 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
         var gameWindows = new WindowsGameWindowController();
         var status = new SessionStatusReader(store);
         var gameNames = new GameNameResolver(new FilePlayniteGameSource(), new WindowsGameProcessLookup(), diagnosticLog);
+        var gameTargets = new PauseTargetResolver(gameNames, new WindowsGameProcessSearch());
         var pause = new GamePauseService(
             gameWindows,
             new WindowsProcessPauser(),
@@ -337,14 +338,23 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
             diagnosticLog,
             new WindowsElevatedGameCloser(),
             new FeatureFlags(settings),
-            new PauseTargetResolver(gameNames, new WindowsGameProcessSearch()));
+            gameTargets);
         await pause.ResumeAsync("found paused when the app started", cancellationToken).ConfigureAwait(false);
 
         // Only for the Devices screen; a missing or broken devices.json just starts a new list.
         var devices = new DeviceRegistry(new FileSettingsFileStore(), DevicesPath, TimeProvider.System, diagnosticLog);
         await devices.LoadAsync(cancellationToken).ConfigureAwait(false);
 
-        var handler = new TriggerChannelHandler(orchestrator, settings, diagnosticLog, devices);
+        // M35: "Quit" in Moonlight asks the game Playnite opened to close (off by default).
+        var quitCloser = new QuitGameCloser(
+            gameTargets,
+            gameWindows,
+            new WindowsProcessController(),
+            new WindowsElevatedGameCloser(),
+            new FeatureFlags(settings),
+            settings,
+            diagnosticLog);
+        var handler = new TriggerChannelHandler(orchestrator, settings, diagnosticLog, devices, quitCloser);
         var pipeServer = new NamedPipeChannelServer(handler);
 
         // T1: the session report, written off the channel's thread so the end of a session never waits for it.

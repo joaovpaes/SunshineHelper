@@ -10,7 +10,7 @@
 - F-10 feito e mesclado (#349): vigia do áudio do Playnite em todas as saídas, lista de sessões antes de registrar, thread MTA e logs da área `audio`
 - **Q4 passo 5 ok no AP4** (2026-12-09 00:06, `main` eef543e com F-10): app derrubado com o Wukong aberto, Sair do Jogo fechou jogo e Playnite; app e transmissão de novo: mudo desfeito 7 ms após a sessão de áudio do Playnite (4,3 s após abrir); mixer sem mudo. D-MUDO-SEM-RECUPERAR resolvido; F-10 testado no PC
 - **`preview.25` aprovada** (2026-12-09): issue #350 com todas as caixas marcadas e fechada; AP4 ok (o João). **Próximo passo:** ciclo novo na sexta 17h (objetivo a definir com o João); registro no ramo `docs/registros-pos-preview25` (sem PR; levar no próximo PR de trabalho)
-- **Ciclo novo (decisão do João, 2026-12-09, opção A; cota semanal informada: 73% livre):** M35 (o antigo "M31", D-SAIR-JOGO-ABERTO) e depois C4 (Q5, M29, M30). M35: adendo 9 ao ADR 0016 **proposto** no ramo `feat/m35-close-game-on-quit`, que também leva os registros da `preview.25`; o código vem depois do aceite
+- **Ciclo novo (decisão do João, 2026-12-09, opção A; cota semanal informada: 73% livre):** M35 (o antigo "M31", D-SAIR-JOGO-ABERTO) e depois C4 (Q5, M29, M30). M35: adendo 9 ao ADR 0016 **aceito** (2026-12-09) no ramo `feat/m35-close-game-on-quit`, que também leva os registros da `preview.25`; código em andamento
 - Visão e objetivos: ADR 0065 (escopo: adendo ao 0041)
 - Bloqueios: nenhum. Diagnósticos de 2026-12-06 resolvidos (F-7, F-8; a provar no AP4)
 - Interruptores novos, desligados: `overlay.freezeFirst`, `launcher.restartOpenPlaynite`, `audio.mutePlayniteDuringGame`, `diagnostics.markProblem`

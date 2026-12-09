@@ -20,7 +20,7 @@ Formato e modelo: `0000-template.md`. Um ADR por arquivo; quando um deles for tr
 | 0013 | Restaurar sozinho quando o Sunshine encerra no meio da sessão (PR 16) | aceita | 2026-11-23 |
 | 0014 | Registro dos aparelhos que conectaram (`devices.json`) | aceita | 2026-11-23 |
 | 0015 | Overlay pelo controle: leitura do controle (XInput), máquina de estados do combo e janela (Fase 2) | aceita | 2026-11-23 |
-| 0016 | Fechar o jogo pelo controle sem atingir outro programa (Select + Y, proteções, confirmação, pausa); adendo 8: a retomada do mesmo cliente mantém o início da transmissão (F-8); adendo 9 (proposto): pedir para o jogo fechar no "Sair do Jogo" (M35) | aceita; adendo 9 proposto | 2026-11-27 |
+| 0016 | Fechar o jogo pelo controle sem atingir outro programa (Select + Y, proteções, confirmação, pausa); adendo 8: a retomada do mesmo cliente mantém o início da transmissão (F-8); adendo 9: pedir para o jogo fechar no "Sair do Jogo" (M35) | aceita | 2026-11-27 |
 | 0017 | Fechar jogos de administrador: modo elevado do auxiliar, chamado por tarefa agendada (seção 1 substituída por 0061) | aceita | 2026-11-27 |
 | 0018 | Trocar de perfil e ajustar no meio da sessão sem refazer a foto de antes (PR G do 0015) | aceita | 2026-11-28 |
 | 0019 | Pausar o jogo com o overlay aberto (também os de administrador) e combos que incomodam menos (LT e RT) | aceita | 2026-11-29 |

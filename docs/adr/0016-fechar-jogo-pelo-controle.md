@@ -162,7 +162,7 @@ desconexão é curta.
 
 **PRs:** F-8 (este adendo, código com testes e roteiro `docs/testes/f8-retomada-fechar-jogo.md` no AP4).
 
-### 9. Adendo (2026-12-09, proposto): pedir para o jogo fechar no "Sair do Jogo" (M35)
+### 9. Adendo (2026-12-09, aceito pelo autor): pedir para o jogo fechar no "Sair do Jogo" (M35)
 
 **Problema (D-SAIR-JOGO-ABERTO):** no "Sair do Jogo" do Moonlight, o Sunshine encerra só os processos do app (o
 Playnite). Um jogo que nasce fora dessa árvore (Steam, e provavelmente EA e outros) fica aberto no PC depois da
@@ -182,10 +182,10 @@ pela Steam. O João fechou o jogo à mão. A pessoa que sai pelo Moonlight esper
    Ele só aponta: quem decide são as proteções do item 4.
 4. **Proteções, todas as de hoje, sem a exceção da pausa:**
    - a lista fixa de proibidos, a lista do launcher, os protegidos do usuário e o anticheat (`AntiCheatProcesses`);
-   - **começou durante a transmissão:** o processo e o registro do Playnite, depois de `streamStartedAt ?? capturedAt`
+   - **começou durante a transmissão:** o processo do jogo começou depois de `streamStartedAt ?? capturedAt`
      (regra 4 da seção 1 e adendo da seção 8). Um jogo que já estava aberto antes da transmissão nunca é fechado aqui. A
-     pausa abre essa exceção, mas fechar é mais grave. Isso também cobre o arquivo velho do F-9: um registro gravado
-     antes da transmissão não conta;
+     pausa abre essa exceção, mas fechar é mais grave. Isso também cobre o arquivo velho do F-9: um registro esquecido
+     aponta para um processo de antes da transmissão, que é recusado;
    - **identidade conferida:** PID **e** horário de início guardados na escolha e conferidos de novo antes de agir.
 5. **Só pedir, nunca encerrar:** o app manda `WM_CLOSE` à janela do jogo (como clicar no X) e espera até
    `controller.closeGame.politeTimeoutMs`. Se o jogo não fechar (abriu um "tem certeza?" que ninguém vai responder, ou

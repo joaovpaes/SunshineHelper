@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Threading;
+using SunshineHelper.Application.CloseGame;
 using SunshineHelper.Application.Devices;
 using SunshineHelper.Application.Diagnostics;
 using SunshineHelper.Application.Launcher;
@@ -44,6 +45,7 @@ public sealed class TriggerChannelHandler : IDisposable
     private readonly SemaphoreSlim _gate = new(1, 1);
     private readonly IDiagnosticLog _log;
     private readonly DeviceRegistry? _devices;
+    private readonly QuitGameCloser? _quitCloser;
 
     /// <summary>The stream a plain disconnect just reverted, for a <c>/resume</c> of the same
     /// client (addendum 8 of docs/adr/0016-fechar-jogo-pelo-controle.md). Only touched under
@@ -54,12 +56,14 @@ public sealed class TriggerChannelHandler : IDisposable
         SessionOrchestrator orchestrator,
         ICurrentSettingsProvider settingsProvider,
         IDiagnosticLog? log = null,
-        DeviceRegistry? devices = null)
+        DeviceRegistry? devices = null,
+        QuitGameCloser? quitCloser = null)
     {
         _orchestrator = orchestrator;
         _settingsProvider = settingsProvider;
         _log = log ?? NullDiagnosticLog.Instance;
         _devices = devices;
+        _quitCloser = quitCloser;
     }
 
     /// <summary>Raised after a <c>session-end</c> was answered and logged (ROADMAP T1: the session report).
@@ -356,8 +360,16 @@ public sealed class TriggerChannelHandler : IDisposable
         StreamOrigin? origin = disconnect
             ? await _orchestrator.ReadStreamOriginAsync(cancellationToken).ConfigureAwait(false)
             : null;
+
+        // "Quit" in Moonlight: the game is chosen before the launcher module closes Playnite, and
+        // asked to close only after everything is back (addendum 9 of ADR 0016).
+        GameCandidate? quitGame = await ChooseQuitGameAsync(request.Reason, cancellationToken).ConfigureAwait(false);
         var result = await _orchestrator.RestoreAsync(modulesToLeave, cancellationToken).ConfigureAwait(false);
         _disconnected = result.Status is RestoreStatus.Restored or RestoreStatus.Incomplete ? origin : null;
+        if (quitGame is not null && _quitCloser is not null)
+        {
+            _quitCloser.StartClosing(quitGame, cancellationToken);
+        }
 
         return result.Status switch
         {
@@ -378,6 +390,22 @@ public sealed class TriggerChannelHandler : IDisposable
                 Error = JoinProblems(result.Problems),
             },
         };
+    }
+
+    /// <summary>The game to ask to close, only for the real end of the stream ("Quit"): never for a
+    /// plain disconnect (it may still be resumed) nor when Sunshine itself went away.</summary>
+    private async Task<GameCandidate?> ChooseQuitGameAsync(string? reason, CancellationToken cancellationToken)
+    {
+        if (_quitCloser is not { Enabled: true }
+            || string.Equals(reason, SessionEndReason.Disconnect, StringComparison.Ordinal)
+            || string.Equals(reason, SessionEndReason.SunshineExited, StringComparison.Ordinal))
+        {
+            return null;
+        }
+
+        // No session on disk (already ended by the other path): nothing to close.
+        StreamOrigin? stream = await _orchestrator.ReadStreamOriginAsync(cancellationToken).ConfigureAwait(false);
+        return stream is null ? null : _quitCloser.Choose(stream.StartedAt);
     }
 
     private static ClientRequest ToClientRequest(ClientInfo? client) => new()
