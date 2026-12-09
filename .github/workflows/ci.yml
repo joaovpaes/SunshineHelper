@@ -135,7 +135,17 @@ jobs:
         if: ${{ !cancelled() }}
         env:
           PYTHONDONTWRITEBYTECODE: "1"
-        run: python3 tools/gerar_indices.py --check 2>&1 | tee -a ci.log
+        run: |
+          python3 tools/gerar_indices.py --check 2>&1 | tee -a ci.log
+          python3 tools/gerar_matriz.py --check 2>&1 | tee -a ci.log
+
+      # Q7a: the tools' own tests (they only ran on the PC before).
+      - name: Tools tests
+        if: ${{ !cancelled() }}
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
+          GITHUB_STEP_SUMMARY: ""
+        run: python3 -m unittest discover -b -s tools 2>&1 | tee -a ci.log
 
       # S-ADB4 (P11): the tablet's Moonlight log hides the same data as the app's LogRedactor (plus IPv6).
       - name: Tablet log redaction (S-ADB4)

@@ -49,8 +49,9 @@ Ao fechar um PR do E48, os roteiros com aquele Destino passam a `automatizado` (
 - Mais de 3 passos para o usuário: vai num arquivo ou issue; o cartão pede `testei: N ok, M falhas`.
 
 ## Matriz de compatibilidade
-- Por jogo (ID) e por aparelho. Colunas: jogo · privilégio · pausa · foco · som · versão · data
-  (`docs/testes/matriz-compatibilidade.md`, a partir do A4; aparelhos em `docs/matriz-dispositivos.md`, a partir do A5).
+- Por aparelho e jogo (IDs), em `docs/testes/matriz-compatibilidade.md`, **gerada** por `tools/gerar_matriz.py` (Q7a): não
+  editar à mão. No PC do João: `gerar_matriz.py colher` mede pausa e frente no log; `gerar_matriz.py anotar` registra o
+  que ele disse (som e pior problema). Aparelhos em `docs/matriz-dispositivos.md`.
 - Preencher **só com o que foi testado e registrado**; o resto é "a confirmar" ou "não testado nesta versão".
 
 ## Registrar o resultado
