@@ -181,3 +181,4 @@
 2026-12-09 | C1 | M35 | feito | #352 | - | Sair do Jogo pede ao jogo para fechar (adendo 9 ao ADR 0016); interruptor session.closeGameOnQuit desligado; teste AP4 pendente | 333 | 0 | nao
 2026-12-09 | C1 | Q5 | em andamento | #353 | - | Q5a feito: regra unica de botoes soltos no Domain (HeldButtons); faltam Q5b e Q5c | 90 | 0 | nao
 2026-12-09 | C1 | Q5 | em andamento | - | - | Q5b feito: leitura do controle do overlay em thread propria (overlay.inputThread, desligado); falta Q5c | - | - | -
+2026-12-09 | C1 | M30 | feito | #356 | - | TimeProvider no WindowsElevatedGameCloser; teste com relógio que avança sozinho | 24 | 0 | nao
