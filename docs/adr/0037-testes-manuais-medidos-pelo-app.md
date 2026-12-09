@@ -39,3 +39,20 @@ caixas, usa "Marcar problema" e as issues "Problema" e "Ideia"; na sexta 17h seg
 
 - `gerar_indices.py --check` valida que cada roteiro tem de 1 a 5 passos.
 - O diagnóstico passa a depender do pacote (ADR 0038), não de prints.
+
+## Adendo (2026-12-09): a matriz de compatibilidade sai do log (Q7a)
+
+**Problema:** a matriz por jogo era preenchida à mão e ficou quase toda "a confirmar", embora o app já registre a cada
+abertura do overlay se o jogo pausou e se o overlay ficou na frente (T1, Q0).
+
+**Decisão:**
+
+- `tools/gerar_matriz.py` gera `docs/testes/matriz-compatibilidade.md` a partir de `docs/testes/matriz-resultados.csv`,
+  que fica no repositório porque o log do app é apagado com o tempo. A CI confere se a tabela está em dia.
+- **Medido** (comando `colher`): pausa e frente, por versão publicada, aparelho e jogo, só dentro de uma transmissão.
+  **Relatado** (comando `anotar`): som e pior problema, que nenhuma ferramenta mede. Sem registro, "a confirmar".
+- **Nenhum nome de jogo no repositório:** a correspondência programa → JR e perfil → AP fica só no PC do autor
+  (`matriz-local.json`); o script só aceita IDs no CSV, e a CI recusa o resto.
+- O portão da candidata olha só o AP4 (adendo 2 do ADR 0053). Os outros aparelhos entram como uso do dia a dia.
+
+**Consequência:** versões de teste (`dev`, builds locais) não entram na matriz, mesmo que tenham sido provadas no PC.
