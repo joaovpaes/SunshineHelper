@@ -34,3 +34,18 @@ sessão local do Claude rode sozinha o teste de ponta a ponta? **Resposta: sim.*
 1. Comando "encerrar de vez" (lista de apps do Moonlight › Encerrar, achado pelo `uiautomator`, que já funciona).
 2. Limite de tempo e conferência pelo `app.log` (`session-start`) no `run`.
 3. Roteiros com destino S-ADB (ex.: `f8-retomada-fechar-jogo.md`) viram passos do script, com a versão da `main`.
+
+## S-ADB2 · correção da ferramenta (2026-12-08)
+Achados do João no primeiro teste com ela, todos corrigidos em `tools/tablet_adb.ps1`:
+- **Encerrar de vez:** `stop` agora faz o caminho de uma pessoa (Moonlight › o PC › segurar o app que roda ›
+  **Sair do Jogo** › **SIM**): o Sunshine encerra, o porteiro fecha o Playnite e o app volta o PC. O antigo (só fechar o
+  Moonlight, a sessão fica para retomar, F-8) virou `disconnect`.
+- **`cleanup`** no fim de todo teste (e no `finally` do `run`): desbloqueia se preciso, encerra, fecha o Moonlight e
+  bloqueia; nunca para com erro, só avisa.
+- **Controle recusado:** com "Mostrar controles na tela" **desligado** no Moonlight, o Sunshine cria o controle virtual
+  e o desliga no mesmo instante (`Connecting`/`Disconnecting from ViGEmBus`). Ligado, o Moonlight mantém o controle 0
+  vivo. Precondição do `press`; o S-ADB funcionou porque estava ligado.
+- **`press` confere no PC:** lê o XInput enquanto aperta e repete até 3 vezes (o primeiro controle da sessão só cria o
+  controle no PC e perde o botão); sem chegar, diz se foi recusa (dica acima) ou se a transmissão não está aberta.
+  O log do Sunshine é gravado com atraso e não serve para isso.
+- Mensagens ao João durante o teste saem também como notificação do Windows (o Playnite fica em tela cheia).
