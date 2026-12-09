@@ -33,17 +33,17 @@ public sealed partial class OverlaySession
 
     /// <summary>Asks for the pause, waits for it within the limit, then shows the window (or, when the
     /// overlay was closed meanwhile, lets the game run again and shows nothing).</summary>
-    private async Task FreezeThenShowAsync(long openStarted, ForegroundWindow pauseTarget, int frontBefore)
+    private async Task FreezeThenShowAsync(TimeSpan openStarted, ForegroundWindow pauseTarget, int frontBefore)
     {
         try
         {
-            long freezeStarted = Stopwatch.GetTimestamp();
+            TimeSpan freezeStarted = _clock.Elapsed;
             var report = new TaskCompletionSource<string>();
             Task<PauseOutcome?> pause = _freeze.PauseAsync(pauseTarget, report);
             Task cancelled = _openCancelled!.Task;
 
             bool done = await WaitForPauseAsync(pause, cancelled);
-            int freezeMs = (int)Stopwatch.GetElapsedTime(freezeStarted).TotalMilliseconds;
+            int freezeMs = (int)(_clock.Elapsed - freezeStarted).TotalMilliseconds;
 
             if (cancelled.IsCompleted)
             {
