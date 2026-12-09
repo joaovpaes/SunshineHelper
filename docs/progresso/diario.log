@@ -178,3 +178,4 @@
 2026-12-08 | C1 | S-ADB4 | feito | #348 | - | mesclado; logcat do Moonlight com dados ocultos; proximo: Q4 de novo no AP4 | 164 | 0 | nao
 2026-12-09 | C1 | F-10 | feito | #349 | - | vigia do audio do Playnite em todas as saidas, lista de sessoes antes de registrar, MTA e logs; provar no Q4 passo 5 no AP4 | 150 | 0 | nao
 2026-12-09 | C1 | F-10 | testado no PC | - | - | Q4 passo 5 ok no AP4 (2026-12-09 00:06): mudo desfeito 7 ms apos o Playnite tocar audio | - | - | -
+2026-12-09 | C1 | M35 | feito | #352 | - | Sair do Jogo pede ao jogo para fechar (adendo 9 ao ADR 0016); interruptor session.closeGameOnQuit desligado; teste AP4 pendente | 333 | 0 | nao
