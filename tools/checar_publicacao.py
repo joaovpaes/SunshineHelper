@@ -102,6 +102,7 @@ def main(argv):
         ie, ip = txt.find("## English"), txt.find("## Português")
         res.append(("OK" if (ie >= 0 and ip >= 0 and ie < ip) else "FALTA", "notas com ## English primeiro e ## Português depois (o workflow recusa se não)"))
         res.append(("OK" if len(txt) >= 800 else "FALTA", f"notas com pelo menos 800 caracteres (têm {len(txt)})"))
+        res.append(("FALTA" if "TODO(E49)" in txt else "OK", "notas sem marcador TODO(E49) do rascunho gerado (E49)"))
         faltam = [w for w in ("Known limits", "Limites conhecidos", "Devices tested", "Aparelhos testados", "Games tested", "Jogos testados", "Launchers tested", "Launchers testados") if w not in txt]
         res.append(("OK" if not faltam else "FALTA", "notas com Known limits, Devices tested, Games tested e Launchers tested (e os equivalentes em português)" + ("" if not faltam else f" (faltam: {', '.join(faltam)})")))
         tem_secao = "Pré-requisitos" in txt and "Requirements" in txt and "Sunshine" in txt
