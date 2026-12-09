@@ -10,10 +10,10 @@ Uso (na raiz do repositório):
 Confere: etiqueta válida e nova; notas em docs/releases/<etiqueta>.md no formato do repositório (## English antes de
 ## Português, 800+ caracteres, Requirements, Known limits, Devices tested, Games tested e Launchers tested; Windows 11 com a versão e a build deste PC,
 ADR 0051); último run da CI na main
-verde; nenhum PR aberto; issue "Teste da <etiqueta>" criada (preview e rc); nenhum problema "bloqueante" aberto.
+verde; nenhum PR aberto; performance do último fluxo semanal dentro do orçamento (rc e estável, PF5); issue "Teste da <etiqueta>" criada (preview e rc); nenhum problema "bloqueante" aberto.
 Sem o GitHub CLI, os itens que dependem dele saem como "não verificado". Saída: até 14 linhas; código 0 se tudo OK.
 """
-import json, os, re, subprocess, sys
+import json, os, re, subprocess, sys, tempfile
 
 RAIZ = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 PADRAO = re.compile(r"^v(\d+)\.(\d+)\.(\d+)(?:-(preview|rc)\.(\d+))?$")
@@ -25,6 +25,25 @@ def gh(args):
         return r.stdout if r.returncode == 0 else None
     except (OSError, subprocess.SubprocessError):
         return None
+
+
+def performance_da_semana():
+    """Veredito de performance do último fluxo semanal (PF5, ADR 0043): ('OK'|'FALTA'|'NÃO VERIFICADO', texto)."""
+    rotulo = "performance dentro do orçamento (último fluxo semanal)"
+    run = gh(["run", "list", "--workflow", "semanal.yml", "--branch", "main", "--status", "success", "-L", "1", "--json", "databaseId"])
+    if run is None or not json.loads(run or "[]"):
+        return "NÃO VERIFICADO", rotulo + ": sem execução semanal encontrada"
+    with tempfile.TemporaryDirectory() as pasta:
+        if gh(["run", "download", str(json.loads(run)[0]["databaseId"]), "-n", "performance", "-D", pasta]) is None:
+            return "NÃO VERIFICADO", rotulo + ": artefato 'performance' ausente ou expirado"
+        try:
+            with open(os.path.join(pasta, "performance.json"), encoding="utf-8") as f:
+                v = json.load(f)
+        except (OSError, ValueError):
+            return "NÃO VERIFICADO", rotulo + ": veredito ilegível"
+    if v.get("status") == "dentro":
+        return "OK", rotulo
+    return "FALTA", rotulo + ": " + "; ".join(v.get("avisos") or ["fora do orçamento"])
 
 
 def windows_deste_pc():
@@ -99,6 +118,9 @@ def main(argv):
             res.append(("NÃO VERIFICADO", f"issue \"Teste da {tag}\""))
         else:
             res.append(("OK" if json.loads(iss) else "FALTA", f"issue \"Teste da {tag}\" criada"))
+
+    if tipo != "preview":  # a candidata (rc) e a estável só saem com a performance dentro do orçamento
+        res.append(performance_da_semana())
 
     blq = gh(["issue", "list", "--state", "open", "--label", "bloqueante", "--json", "number"])
     if blq is None:

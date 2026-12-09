@@ -9,6 +9,8 @@ Abra este arquivo antes de mexer em código de sessão, leitura do controle, ove
   de 120 MB.
 - Todo PR que toca código de sessão registra o custo medido na auto-revisão. O teste de fumaça de performance da CI
   (PF3) precisa passar.
+- Toda sexta o fluxo semanal grava a seção PERFORMANCE (microbenchmarks contra a base e contra a semana anterior, PF4/PF5);
+  a candidata (rc) e a estável só saem com esse veredito "dentro" (`checar_publicacao.py` barra).
 
 ## Persistência e logs (ADR 0044)
 - Tudo em `%LOCALAPPDATA%\SunshineHelper\`, dividido em `config\`, `state\`, `logs\`, `diagnosticos\` e `cache\`.
