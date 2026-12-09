@@ -25,7 +25,7 @@ Numeração:
 ## Fechamento do ciclo (quando o objetivo estiver pronto)
 Quando o objetivo do ciclo estiver pronto, ou o usuário informar cerca de 92% da cota semanal (quando a cota for o limite), ou disser "fechar o ciclo": **sem PR novo do plano**. Ordem:
 1. Terminar (ou parar em ponto seguro) o PR em andamento.
-2. Escrever as notas (`docs/releases/<etiqueta>.md`), com Resumo para o João, Pré-requisitos, Limites conhecidos e Aparelhos
+2. Gerar o rascunho com `python tools/gerar_rascunho_notas.py <etiqueta>` (lê o `diario.log` desde a etiqueta anterior; E49) e reescrever cada `TODO(E49)` (a lista de publicação barra notas com o marcador). Notas (`docs/releases/<etiqueta>.md`), com Resumo para o João, Pré-requisitos, Limites conhecidos e Aparelhos
    testados.
 3. Criar a issue "Teste da <etiqueta>".
 4. Rodar `python tools/checar_publicacao.py <etiqueta>` e mostrar o resultado.
