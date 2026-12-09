@@ -37,13 +37,6 @@ body:
         Uso do dia a dia (opcional): AP1, AP2, AP3, AP5, AP6 — só o que notou:
     validations:
       required: true
-  - type: checkboxes
-    id: use
-    attributes:
-      label: Uso
-      options:
-        - label: 1 semana de uso real
-        - label: "Teste rápido de 5 min (abrir, transmitir, abrir o overlay, fechar)"
   - type: textarea
     id: notes
     attributes:
