@@ -203,7 +203,7 @@ public sealed class GamePauseService : IDisposable
             // A pause that could not be undone earlier comes first: never two frozen games.
             if (await ResumeCoreAsync("before a new pause", cancellationToken).ConfigureAwait(false) == ResumeResult.Failed)
             {
-                _log.Write(DiagnosticLevel.Warning, Area, "not paused: a game paused earlier could not be resumed yet");
+                _log.Write(DiagnosticLevel.Warning, Area, DiagnosticEvents.PauseSkipped, "not paused: a game paused earlier could not be resumed yet");
                 return new PauseOutcome(PauseResult.PreviousStillPaused);
             }
 
@@ -232,13 +232,13 @@ public sealed class GamePauseService : IDisposable
 
             if (mandatory && settings.Controller.Overlay.IsPauseException(game.Process.Name))
             {
-                _log.Write(DiagnosticLevel.Info, Area, "not paused: '" + game.Process.Name + "' is in the pause exceptions");
+                _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.PauseSkipped, "not paused: '" + game.Process.Name + "' is in the pause exceptions");
                 return new PauseOutcome(PauseResult.Excepted, "it is in the pause exceptions", source);
             }
 
             if (game.Elevated && _elevated is null)
             {
-                _log.Write(DiagnosticLevel.Info, Area, "'" + game.Process.Name + "' runs as administrator and cannot be paused here; the overlay works without the pause");
+                _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.PauseAdminGame, "'" + game.Process.Name + "' runs as administrator and cannot be paused here; the overlay works without the pause");
                 return new PauseOutcome(PauseResult.Elevated);
             }
 
@@ -303,11 +303,11 @@ public sealed class GamePauseService : IDisposable
         PauseOutcome outcome = (fromPlaynite.Refused ?? new PauseOutcome(PauseResult.Paused)) with { Source = fromPlaynite.Source };
         if (fromPlaynite.Game is null)
         {
-            _log.Write(DiagnosticLevel.Info, Area, "not paused: the game Playnite points at was refused (" + outcome.Result + (outcome.Detail is null ? string.Empty : ", " + outcome.Detail) + "; target: " + fromPlaynite.Source + ")");
+            _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.PauseSkipped, "not paused: the game Playnite points at was refused (" + outcome.Result + (outcome.Detail is null ? string.Empty : ", " + outcome.Detail) + "; target: " + fromPlaynite.Source + ")");
         }
         else
         {
-            _log.Write(DiagnosticLevel.Info, Area, "target: " + fromPlaynite.Source + " ('" + fromPlaynite.Game.Process.Name + "')");
+            _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.PauseTarget, "target: " + fromPlaynite.Source + " ('" + fromPlaynite.Game.Process.Name + "')");
         }
 
         return (fromPlaynite.Game, outcome, fromPlaynite.Source);
@@ -317,13 +317,13 @@ public sealed class GamePauseService : IDisposable
     {
         if (foreground.Status == ForegroundStatus.NotInspectable)
         {
-            _log.Write(DiagnosticLevel.Info, Area, "not paused: the program in front could not be identified");
+            _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.PauseSkipped, "not paused: the program in front could not be identified");
             return (null, new PauseOutcome(PauseResult.NotInspectable));
         }
 
         if (foreground.Status is not (ForegroundStatus.Found or ForegroundStatus.Elevated) || foreground.Process is not { } process)
         {
-            _log.Write(DiagnosticLevel.Info, Area, "not paused: no window was in front");
+            _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.PauseSkipped, "not paused: no window was in front");
             return (null, new PauseOutcome(PauseResult.NoTarget));
         }
 
@@ -335,7 +335,7 @@ public sealed class GamePauseService : IDisposable
 
         if (reason != CloseGameProtectionReason.Launcher)
         {
-            _log.Write(DiagnosticLevel.Info, Area, "not paused: '" + process.Name + "' is protected (" + Describe(reason) + ")");
+            _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.PauseSkipped, "not paused: '" + process.Name + "' is protected (" + Describe(reason) + ")");
             return (null, new PauseOutcome(PauseResult.Protected, Describe(reason)));
         }
 
@@ -347,17 +347,17 @@ public sealed class GamePauseService : IDisposable
 
         if (found.Games.Count > 1)
         {
-            _log.Write(DiagnosticLevel.Info, Area, "not paused: the launcher started more than one program with a window; the app does not guess");
+            _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.PauseSkipped, "not paused: the launcher started more than one program with a window; the app does not guess");
             return (null, new PauseOutcome(PauseResult.AmbiguousTarget));
         }
 
         if (found.NotInspectable > 0)
         {
-            _log.Write(DiagnosticLevel.Info, Area, "not paused: the game the launcher started could not be identified");
+            _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.PauseSkipped, "not paused: the game the launcher started could not be identified");
             return (null, new PauseOutcome(PauseResult.NotInspectable));
         }
 
-        _log.Write(DiagnosticLevel.Info, Area, "not paused: '" + process.Name + "' is the launcher and started no game with a window");
+        _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.PauseSkipped, "not paused: '" + process.Name + "' is the launcher and started no game with a window");
         return (null, new PauseOutcome(PauseResult.Protected, "the launcher started no game with a window"));
     }
 
@@ -373,7 +373,7 @@ public sealed class GamePauseService : IDisposable
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            _log.Write(DiagnosticLevel.Warning, Area, "not paused: paused.json could not be written (" + ex.Message + ")");
+            _log.Write(DiagnosticLevel.Warning, Area, DiagnosticEvents.PauseSkipped, "not paused: paused.json could not be written (" + ex.Message + ")");
             return PauseResult.NotSaved;
         }
 
@@ -387,7 +387,7 @@ public sealed class GamePauseService : IDisposable
             // reached). Either way the same request goes through the task, as closing does.
             if (!game.Elevated)
             {
-                _log.Write(DiagnosticLevel.Info, Area, "Windows refused to pause '" + game.Process.Name + "' directly; trying through the scheduled task (administrator game)");
+                _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.PauseAdminGame, "Windows refused to pause '" + game.Process.Name + "' directly; trying through the scheduled task (administrator game)");
                 try
                 {
                     await _store.WriteAtomicAsync(
@@ -397,7 +397,7 @@ public sealed class GamePauseService : IDisposable
                 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
                 {
                     await ForgetAsync(cancellationToken).ConfigureAwait(false);
-                    _log.Write(DiagnosticLevel.Warning, Area, "not paused: paused.json could not be written (" + ex.Message + ")");
+                    _log.Write(DiagnosticLevel.Warning, Area, DiagnosticEvents.PauseSkipped, "not paused: paused.json could not be written (" + ex.Message + ")");
                     return PauseResult.NotSaved;
                 }
             }
@@ -413,7 +413,7 @@ public sealed class GamePauseService : IDisposable
         if (result == ProcessPauseResult.Done)
         {
             _paused = game.Process;
-            _log.Write(DiagnosticLevel.Info, Area, "paused '" + game.Process.Name + "' while the overlay is open");
+            _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.PauseApplied, "paused '" + game.Process.Name + "' while the overlay is open");
             await FreezeLauncherAsync(game, cancellationToken).ConfigureAwait(false);
             return PauseResult.Paused;
         }
@@ -421,13 +421,14 @@ public sealed class GamePauseService : IDisposable
         await ForgetAsync(cancellationToken).ConfigureAwait(false);
         if (result == ProcessPauseResult.Gone)
         {
-            _log.Write(DiagnosticLevel.Info, Area, "not paused: '" + game.Process.Name + "' is gone");
+            _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.PauseSkipped, "not paused: '" + game.Process.Name + "' is gone");
             return PauseResult.Gone;
         }
 
         _log.Write(
             DiagnosticLevel.Warning,
             Area,
+            DiagnosticEvents.PauseSkipped,
             result == ProcessPauseResult.Denied
                 ? "not paused: Windows refused to pause '" + game.Process.Name + "' (some anti-cheat does that); the overlay works without the pause"
                 : "not paused: pausing '" + game.Process.Name + "' failed; the overlay works without the pause");
@@ -456,33 +457,33 @@ public sealed class GamePauseService : IDisposable
 
         if (running.Count > 1)
         {
-            _log.Write(DiagnosticLevel.Info, Area, "launcher not paused: more than one launcher program is running; the app does not guess");
+            _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.LauncherNotPaused, "launcher not paused: more than one launcher program is running; the app does not guess");
             return;
         }
 
         FoundProcess launcher = running[0];
         if (launcher.Elevated || launcher.Process.Id == game.Process.Id)
         {
-            _log.Write(DiagnosticLevel.Info, Area, "launcher not paused: '" + launcher.Process.Name + "' runs as administrator or is the game itself");
+            _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.LauncherNotPaused, "launcher not paused: '" + launcher.Process.Name + "' runs as administrator or is the game itself");
             return;
         }
 
         PausedGame gameOnly = PausedGame.From(game.Process, game.Elevated || _throughTask, _time.GetUtcNow());
         if (!await TryWriteAsync(gameOnly with { Launcher = PausedProcess.From(launcher.Process) }, cancellationToken).ConfigureAwait(false))
         {
-            _log.Write(DiagnosticLevel.Warning, Area, "launcher not paused: paused.json could not be written");
+            _log.Write(DiagnosticLevel.Warning, Area, DiagnosticEvents.LauncherNotPaused, "launcher not paused: paused.json could not be written");
             return;
         }
 
         ProcessPauseResult result = _pauser.Freeze(launcher.Process);
         if (result == ProcessPauseResult.Done)
         {
-            _log.Write(DiagnosticLevel.Info, Area, "paused the launcher '" + launcher.Process.Name + "' too");
+            _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.LauncherPaused, "paused the launcher '" + launcher.Process.Name + "' too");
             return;
         }
 
         await TryWriteAsync(gameOnly, cancellationToken).ConfigureAwait(false);
-        _log.Write(DiagnosticLevel.Warning, Area, "launcher not paused: '" + launcher.Process.Name + "' " + (result == ProcessPauseResult.Gone ? "is gone" : "refused or failed") + "; the game stays paused alone");
+        _log.Write(DiagnosticLevel.Warning, Area, DiagnosticEvents.LauncherNotPaused, "launcher not paused: '" + launcher.Process.Name + "' " + (result == ProcessPauseResult.Gone ? "is gone" : "refused or failed") + "; the game stays paused alone");
     }
 
     private async Task<bool> TryWriteAsync(PausedGame record, CancellationToken cancellationToken)
@@ -494,7 +495,7 @@ public sealed class GamePauseService : IDisposable
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            _log.Write(DiagnosticLevel.Warning, Area, "paused.json could not be written (" + ex.Message + ")");
+            _log.Write(DiagnosticLevel.Warning, Area, DiagnosticEvents.PausedFileProblem, "paused.json could not be written (" + ex.Message + ")");
             return false;
         }
     }
@@ -519,7 +520,7 @@ public sealed class GamePauseService : IDisposable
         bool launcherBack = launcherResult is ProcessPauseResult.Done or ProcessPauseResult.Gone;
         if (paused.Launcher is { } resumedLauncher && launcherBack)
         {
-            _log.Write(DiagnosticLevel.Info, Area, "resumed the launcher '" + resumedLauncher.Name + "' (" + why + ")");
+            _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.Resumed, "resumed the launcher '" + resumedLauncher.Name + "' (" + why + ")");
         }
 
         switch (result)
@@ -527,15 +528,15 @@ public sealed class GamePauseService : IDisposable
             case ProcessPauseResult.Done when launcherBack:
                 _paused = null;
                 await ForgetAsync(cancellationToken).ConfigureAwait(false);
-                _log.Write(DiagnosticLevel.Info, Area, "resumed '" + paused.Name + "' (" + why + ")");
+                _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.Resumed, "resumed '" + paused.Name + "' (" + why + ")");
                 return ResumeResult.Resumed;
             case ProcessPauseResult.Gone when launcherBack:
                 _paused = null;
                 await ForgetAsync(cancellationToken).ConfigureAwait(false);
-                _log.Write(DiagnosticLevel.Info, Area, "'" + paused.Name + "' is gone; nothing to resume (" + why + ")");
+                _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.Resumed, "'" + paused.Name + "' is gone; nothing to resume (" + why + ")");
                 return ResumeResult.Gone;
             default:
-                _log.Write(DiagnosticLevel.Warning, Area, "could not resume '" + paused.Name + "'" + (launcherBack ? string.Empty : " or its launcher") + " (" + why + "); the app tries again when the overlay opens and when the app starts");
+                _log.Write(DiagnosticLevel.Warning, Area, DiagnosticEvents.ResumeFailed, "could not resume '" + paused.Name + "'" + (launcherBack ? string.Empty : " or its launcher") + " (" + why + "); the app tries again when the overlay opens and when the app starts");
                 return ResumeResult.Failed;
         }
     }
@@ -562,19 +563,19 @@ public sealed class GamePauseService : IDisposable
         switch (attempt.Status)
         {
             case ElevatedCloseStatus.NotAllowed:
-                _log.Write(DiagnosticLevel.Info, Area, "'" + process.Name + "' runs as administrator; on the General screen, use 'Allow closing administrator games' to pause it too" + attempt.LogSuffix);
+                _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.PauseAdminGame, "'" + process.Name + "' runs as administrator; on the General screen, use 'Allow closing administrator games' to pause it too" + attempt.LogSuffix);
                 return (ProcessPauseResult.Denied, false);
             case ElevatedCloseStatus.Unknown when operation == ElevatedCloseOperation.Resume:
                 // Unfreezing a process that is not frozen changes nothing, so the record stays and
                 // the resume is tried again (overlay opened, app started), rather than dropping it
                 // and leaving the game frozen with nothing to undo it.
-                _log.Write(DiagnosticLevel.Warning, Area, "the scheduled task did not answer in time for '" + process.Name + "'; the resume will be tried again");
+                _log.Write(DiagnosticLevel.Warning, Area, DiagnosticEvents.PauseAdminGame, "the scheduled task did not answer in time for '" + process.Name + "'; the resume will be tried again");
                 return (ProcessPauseResult.Failed, true);
             case ElevatedCloseStatus.Unknown:
-                _log.Write(DiagnosticLevel.Warning, Area, "the scheduled task did not answer in time for '" + process.Name + "'; counting it as done");
+                _log.Write(DiagnosticLevel.Warning, Area, DiagnosticEvents.PauseAdminGame, "the scheduled task did not answer in time for '" + process.Name + "'; counting it as done");
                 return (ProcessPauseResult.Done, true);
             case ElevatedCloseStatus.Failed:
-                _log.Write(DiagnosticLevel.Warning, Area, "the Task Scheduler did not start the task for '" + process.Name + "'");
+                _log.Write(DiagnosticLevel.Warning, Area, DiagnosticEvents.PauseAdminGame, "the Task Scheduler did not start the task for '" + process.Name + "'");
                 return (ProcessPauseResult.Failed, true);
         }
 
@@ -586,10 +587,10 @@ public sealed class GamePauseService : IDisposable
             case ElevatedCloseReason.NotFound:
                 return (ProcessPauseResult.Gone, true);
             case ElevatedCloseReason.BadArguments:
-                _log.Write(DiagnosticLevel.Info, Area, "the administrator permission is from an older version that cannot pause; on the General screen, use 'Update'");
+                _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.PauseAdminGame, "the administrator permission is from an older version that cannot pause; on the General screen, use 'Update'");
                 return (ProcessPauseResult.Denied, false);
             default:
-                _log.Write(DiagnosticLevel.Warning, Area, "the scheduled task did not act on '" + process.Name + "': " + ElevatedCloseReasons.Describe(code, attempt.Detail));
+                _log.Write(DiagnosticLevel.Warning, Area, DiagnosticEvents.PauseAdminGame, "the scheduled task did not act on '" + process.Name + "': " + ElevatedCloseReasons.Describe(code, attempt.Detail));
                 return (ProcessPauseResult.Failed, true);
         }
     }
@@ -604,7 +605,7 @@ public sealed class GamePauseService : IDisposable
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            _log.Write(DiagnosticLevel.Warning, Area, "paused.json could not be read (" + ex.Message + ")");
+            _log.Write(DiagnosticLevel.Warning, Area, DiagnosticEvents.PausedFileProblem, "paused.json could not be read (" + ex.Message + ")");
             return null;
         }
 
@@ -616,7 +617,7 @@ public sealed class GamePauseService : IDisposable
         PausedGame? paused = PausedGameSerializer.TryDeserialize(json);
         if (paused is null)
         {
-            _log.Write(DiagnosticLevel.Warning, Area, "paused.json was not valid and was deleted");
+            _log.Write(DiagnosticLevel.Warning, Area, DiagnosticEvents.PausedFileProblem, "paused.json was not valid and was deleted");
             await ForgetAsync(cancellationToken).ConfigureAwait(false);
         }
 
@@ -631,7 +632,7 @@ public sealed class GamePauseService : IDisposable
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            _log.Write(DiagnosticLevel.Warning, Area, "paused.json could not be deleted (" + ex.Message + ")");
+            _log.Write(DiagnosticLevel.Warning, Area, DiagnosticEvents.PausedFileProblem, "paused.json could not be deleted (" + ex.Message + ")");
         }
     }
 

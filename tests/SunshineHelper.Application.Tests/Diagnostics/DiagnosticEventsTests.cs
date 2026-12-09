@@ -22,6 +22,17 @@ public class DiagnosticEventsTests
     }
 
     [Fact]
+    public void Eventos_de_pausa_e_de_fechar_jogo_ficam_nas_faixas_3xxx_e_4xxx()
+    {
+        var all = DiagnosticEvents.All;
+
+        all.Where(e => e.Name.StartsWith("pause", StringComparison.Ordinal) || e.Name.StartsWith("launcher-", StringComparison.Ordinal) || e.Name.StartsWith("resume", StringComparison.Ordinal))
+            .ShouldAllBe(e => e.Id / 1000 == 3);
+        all.Where(e => e.Name.StartsWith("close-", StringComparison.Ordinal) || e.Name.StartsWith("quit-", StringComparison.Ordinal))
+            .ShouldAllBe(e => e.Id / 1000 == 4);
+    }
+
+    [Fact]
     public void ParseAppLine_le_o_codigo_de_evento_depois_da_area()
     {
         var entry = App("2026-12-06 20:05:00.000 [INFO] overlay#2001: open report: focus=ok");

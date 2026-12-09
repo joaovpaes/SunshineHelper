@@ -7,8 +7,24 @@ internal sealed class ListDiagnosticLog : IDiagnosticLog
 {
     public List<(DiagnosticLevel Level, string Area, string Message)> Entries { get; } = [];
 
+    /// <summary>The event code of each line that carried one (M19), in order.</summary>
+    public List<DiagnosticEvent> Events { get; } = [];
+
     private readonly object _gate = new();
     private readonly List<(DiagnosticLevel Level, string Text, TaskCompletionSource Signal)> _waiters = [];
+
+    public void Write(DiagnosticLevel level, string area, DiagnosticEvent logEvent, string message)
+    {
+        if (logEvent.Id != 0)
+        {
+            lock (_gate)
+            {
+                Events.Add(logEvent);
+            }
+        }
+
+        Write(level, area, message);
+    }
 
     public void Write(DiagnosticLevel level, string area, string message)
     {

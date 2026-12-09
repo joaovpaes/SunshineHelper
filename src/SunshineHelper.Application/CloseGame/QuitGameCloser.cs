@@ -88,7 +88,7 @@ public sealed class QuitGameCloser
         PauseTargetResult? found = _resolver.Resolve(settings);
         if (found is null)
         {
-            _log.Write(DiagnosticLevel.Info, Area, "quit: Playnite reports no game with a window; nothing to close");
+            _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.QuitSkipped, "quit: Playnite reports no game with a window; nothing to close");
             return null;
         }
 
@@ -97,7 +97,7 @@ public sealed class QuitGameCloser
             string why = found.Refused?.Result == PauseResult.AmbiguousTarget
                 ? "more than one program could be the game, and the app does not guess"
                 : "the game is protected (" + (found.Refused?.Detail ?? "protected") + ")";
-            _log.Write(DiagnosticLevel.Info, Area, "quit: " + why + "; nothing was closed");
+            _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.QuitSkipped, "quit: " + why + "; nothing was closed");
             return null;
         }
 
@@ -107,17 +107,17 @@ public sealed class QuitGameCloser
             string why = reason == CloseGameProtectionReason.StartedBeforeSession
                 ? "it was open before the stream began"
                 : "it is protected";
-            _log.Write(DiagnosticLevel.Info, Area, "quit: '" + game.Process.Name + "' stays open (" + why + ")");
+            _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.QuitSkipped, "quit: '" + game.Process.Name + "' stays open (" + why + ")");
             return null;
         }
 
         if (!game.Elevated && game.Window == 0)
         {
-            _log.Write(DiagnosticLevel.Info, Area, "quit: '" + game.Process.Name + "' has no window to ask; nothing was closed");
+            _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.QuitSkipped, "quit: '" + game.Process.Name + "' has no window to ask; nothing was closed");
             return null;
         }
 
-        _log.Write(DiagnosticLevel.Info, Area, "quit: will ask '" + game.Process.Name + "' to close (source " + found.Source + ")");
+        _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.QuitAsked, "quit: will ask '" + game.Process.Name + "' to close (source " + found.Source + ")");
         return game;
     }
 
@@ -144,7 +144,7 @@ public sealed class QuitGameCloser
             WindowCloseResult request = _windows.RequestCloseWindow(process, game.Window);
             if (request == WindowCloseResult.Gone)
             {
-                _log.Write(DiagnosticLevel.Info, Area, "quit: '" + process.Name + "' was already gone");
+                _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.QuitClosed, "quit: '" + process.Name + "' was already gone");
                 return QuitCloseResult.Closed;
             }
 
@@ -157,7 +157,7 @@ public sealed class QuitGameCloser
         }
 
         string timeoutText = ((int)timeout.TotalMilliseconds).ToString(CultureInfo.InvariantCulture);
-        _log.Write(DiagnosticLevel.Info, Area, "quit: asked '" + process.Name + "' to close; waiting up to " + timeoutText + " ms");
+        _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.QuitAsked, "quit: asked '" + process.Name + "' to close; waiting up to " + timeoutText + " ms");
         bool exited = elevated
             ? await _elevated.WaitForExitAsync(process, timeout, cancellationToken).ConfigureAwait(false)
             : await _processes.WaitForExitAsync(process, timeout, cancellationToken).ConfigureAwait(false);
@@ -166,7 +166,7 @@ public sealed class QuitGameCloser
             return StillOpen(process);
         }
 
-        _log.Write(DiagnosticLevel.Info, Area, "quit: '" + process.Name + "' closed");
+        _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.QuitClosed, "quit: '" + process.Name + "' closed");
         return QuitCloseResult.Closed;
     }
 
@@ -186,7 +186,7 @@ public sealed class QuitGameCloser
         string why = attempt.Status == ElevatedCloseStatus.Finished
             ? ElevatedCloseReasons.Describe(attempt.ExitCode ?? (int)ElevatedCloseReason.UnexpectedError, attempt.Detail)
             : "closing administrator games is not allowed or the scheduled task could not start" + attempt.LogSuffix;
-        _log.Write(DiagnosticLevel.Warning, Area, "quit: '" + process.Name + "' runs as administrator and was not asked to close: " + why);
+        _log.Write(DiagnosticLevel.Warning, Area, DiagnosticEvents.QuitAdminRefused, "quit: '" + process.Name + "' runs as administrator and was not asked to close: " + why);
         return false;
     }
 
@@ -195,6 +195,7 @@ public sealed class QuitGameCloser
         _log.Write(
             DiagnosticLevel.Warning,
             Area,
+            DiagnosticEvents.QuitStillOpen,
             "quit: game still open after quit: '" + process.Name + "' was only asked to close, never ended (nobody is there to confirm)");
         return QuitCloseResult.StillOpen;
     }
