@@ -69,3 +69,8 @@ Cópia integral do `docs/ESTADO.md` de 2026-12-07 (TA6b/TA7), guardada na limpez
 - E48a feito (PR #338): cobertura do App medida fora do processo (coverlet.console nos passos `--ui-test` e FlaUI; FlaUI fecha o app com WM_QUIT): 0% → 69,4%, linha de base 68,5
 - E48b: a falha "Playnite was started a second time" (run 47966324063) contava os inícios na hora; a espera de 10 s do #330 já resolveu (19 CIs verdes desde então). O PR da E48b blinda o Playnite de mentira contra o `shutdown.flag` ainda aberto
 - E48c feita (PR #340): corte aprovado pelo João e aplicado no índice: 25 roteiros a conferir (E48d), 16 essenciais ao 0.1 (E48e restauração, E48f pausa, E48g administrador e overlay; f8 no S-ADB), 20 em "melhoria contínua" (`docs/plano/e48c-corte-roteiros.md`)
+
+## Agora (linhas movidas em 2026-12-08, F-9)
+- S-ADB feito e mesclado (#337): `tools/tablet_adb.ps1` dirige o AP4 pelo cabo; resultado em `docs/plano/s-adb-resultado.md`
+- E48a a E48e feitas (#338 a #342): cobertura do App medida, corte dos 61 roteiros (`docs/plano/e48c-corte-roteiros.md`), grupo 1 conferido, `scripts/ci-smoke-restore.ps1` (app derrubado e erro fatal: o PC volta)
+- E48f e E48g feitas (#343, #344): Sair da bandeja solta o jogo congelado; os 7 roteiros de administrador e overlay e as 2 sobras conferidos contra os testes e marcados "automatizado"; `CloseGameRound` prova que o Select + Y solta o jogo pausado antes de fechar. Grupo 2 do corte pronto, só o f8 fica no S-ADB

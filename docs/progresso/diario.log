@@ -171,3 +171,5 @@
 2026-12-08 | C1 | E48f | em andamento | #343 | - | modo --ui-test-stop exit + cenário 3 do ci-smoke-restore; 5 roteiros automatizados; sobras na E48g | 71 | 0 | nao
 2026-12-08 | C1 | E48f | feito | #343 | - | mesclado; sobras na E48g | 81 | 0 | nao
 2026-12-08 | C1 | E48g | feito | #344 | - | 7 roteiros de administrador e overlay + 2 sobras da E48f automatizados; CloseGameRound prova Select+Y solta o jogo pausado antes de fechar | 86 | 0 | nao
+2026-12-08 | C1 | S-ADB | feito | #346 | - | S-ADB3: teste no AP4 imita o uso real (lista do Moonlight, controle persistente, pause/resume, Sair do Jogo, pcshot); achado D-SAIR-JOGO-ABERTO | 533 | 0 | nao
+2026-12-08 | C1 | F-9 | em andamento | #347 | - | decisao A do Joao; arquivo playnite-game.json deixado por Playnite fechado nao conta; M31 (Sair do Jogo) no proximo ciclo | 136 | 0 | nao

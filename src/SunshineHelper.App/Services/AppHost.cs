@@ -302,7 +302,7 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
         var store = new FileSessionSnapshotStore();
         var playniteAudio = new PlayniteAudioModule(
             new WindowsPlayniteMixer(),
-            new FilePlayniteGameSignal(),
+            new FilePlayniteGameSignal(log: diagnosticLog),
             new FilePlayniteMuteNote(),
             new FeatureFlags(settings),
             diagnosticLog);
