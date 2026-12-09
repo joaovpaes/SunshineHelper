@@ -59,12 +59,23 @@ public sealed class FileDiagnosticLog : IDiagnosticLog, IDisposable
         "logs",
         "app.log");
 
+    /// <summary>Whether the event code goes in the line (the <c>diagnostics.eventIds</c> switch, M19).
+    /// Read at each write, so the switch takes effect without restarting. Null: never.</summary>
+    public Func<bool>? EventIdsEnabled { get; set; }
+
     /// <summary>Queues the line and returns at once; a full queue drops the line.</summary>
-    public void Write(DiagnosticLevel level, string area, string message)
+    public void Write(DiagnosticLevel level, string area, string message) =>
+        Write(level, area, DiagnosticEvents.None, message);
+
+    /// <summary>Like the plain write; with the switch on, the line reads <c>area#code: message</c>.</summary>
+    public void Write(DiagnosticLevel level, string area, DiagnosticEvent logEvent, string message)
     {
+        string tag = logEvent.Id > 0 && EventIdsEnabled?.Invoke() == true
+            ? string.Create(CultureInfo.InvariantCulture, $"{area}#{logEvent.Id}")
+            : area;
         string line = string.Create(
             CultureInfo.InvariantCulture,
-            $"{_time.GetLocalNow():yyyy-MM-dd HH:mm:ss.fff} [{level.ToString().ToUpperInvariant()}] {area}: {LogRedactor.Redact(message)}")
+            $"{_time.GetLocalNow():yyyy-MM-dd HH:mm:ss.fff} [{level.ToString().ToUpperInvariant()}] {tag}: {LogRedactor.Redact(message)}")
             .ReplaceLineEndings(" | ");
 
         Enqueue(new Entry(line, null));

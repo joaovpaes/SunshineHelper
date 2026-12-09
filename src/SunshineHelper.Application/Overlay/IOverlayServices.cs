@@ -41,6 +41,10 @@ public interface IOverlayServices
 
     void Log(DiagnosticLevel level, string source, string message);
 
+    /// <summary>The same line with its event code (M19); a host with no use for the code drops it.</summary>
+    void Log(DiagnosticLevel level, string source, DiagnosticEvent logEvent, string message) =>
+        Log(level, source, message);
+
     /// <summary>"Mark problem" (T3): keeps the log, a picture and the game. Blocking (reads files,
     /// takes the picture): the caller runs it off the UI thread. Never throws.</summary>
     ProblemMark MarkProblem(ProblemOrigin origin);

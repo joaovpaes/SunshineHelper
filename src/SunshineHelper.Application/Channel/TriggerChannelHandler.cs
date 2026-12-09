@@ -119,6 +119,7 @@ public sealed class TriggerChannelHandler : IDisposable
         _log.Write(
             response.Ok ? DiagnosticLevel.Info : DiagnosticLevel.Error,
             "channel",
+            request.Op == TriggerOp.SessionEnd ? DiagnosticEvents.SessionEndAnswered : DiagnosticEvents.SessionStartAnswered,
             string.Create(
                 CultureInfo.InvariantCulture,
                 $"request answered: op '{request.Op}', ok {response.Ok}, state '{response.State}', profile '{response.Profile ?? "-"}', elapsed {elapsedText}{(response.Error is { } error ? ", error: " + error : string.Empty)}"));

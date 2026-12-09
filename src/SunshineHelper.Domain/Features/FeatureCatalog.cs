@@ -32,6 +32,10 @@ public static class FeatureCatalog
     /// delays or loses a button press (Q5b, ROADMAP Q5).</summary>
     public const string InputThreadKey = "overlay.inputThread";
 
+    /// <summary>Puts a numbered event code in each log line (<c>area#2001: message</c>) so readers find an
+    /// event by its code (M19, addendum of 2026-12-09 to docs/adr/0044-persistencia-de-dados-e-logs.md).</summary>
+    public const string EventIdsKey = "diagnostics.eventIds";
+
     public static IReadOnlyList<FeatureDefinition> All { get; } =
     [
         new FeatureDefinition(FreezeFirstKey, "Feature.FreezeFirst"),
@@ -40,5 +44,6 @@ public static class FeatureCatalog
         new FeatureDefinition(MarkProblemKey, "Feature.MarkProblem"),
         new FeatureDefinition(CloseGameOnQuitKey, "Feature.CloseGameOnQuit"),
         new FeatureDefinition(InputThreadKey, "Feature.InputThread"),
+        new FeatureDefinition(EventIdsKey, "Feature.EventIds"),
     ];
 }

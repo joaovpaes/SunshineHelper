@@ -67,7 +67,7 @@ public static class SessionReport
                 continue;
             }
 
-            if (string.Equals(entry.Area, "overlay", StringComparison.Ordinal) && entry.Message.StartsWith(OpenPrefix, StringComparison.Ordinal))
+            if (Is(entry, DiagnosticEvents.OverlayOpenReport, "overlay", OpenPrefix))
             {
                 opens++;
                 switch (Field(entry.Message, "got-front"))
@@ -90,7 +90,7 @@ public static class SessionReport
                     openMax = Math.Max(openMax, openMs);
                 }
             }
-            else if (string.Equals(entry.Area, CostSampler.Area, StringComparison.Ordinal) && entry.Message.StartsWith(CostSampler.LinePrefix, StringComparison.Ordinal))
+            else if (Is(entry, DiagnosticEvents.CostSample, CostSampler.Area, CostSampler.LinePrefix))
             {
                 if (double.TryParse(Field(entry.Message, "cpu"), NumberStyles.Float, CultureInfo.InvariantCulture, out double cpu)
                     && double.TryParse(Field(entry.Message, "mem-mb"), NumberStyles.Float, CultureInfo.InvariantCulture, out double memory))
@@ -101,7 +101,7 @@ public static class SessionReport
                     memoryPeak = Math.Max(memoryPeak, memory);
                 }
             }
-            else if (string.Equals(entry.Area, "channel", StringComparison.Ordinal) && entry.Message.StartsWith(StartAnswered, StringComparison.Ordinal))
+            else if (Is(entry, DiagnosticEvents.SessionStartAnswered, "channel", StartAnswered))
             {
                 applyMs = ElapsedMs(entry.Message) ?? applyMs;
             }
@@ -196,6 +196,14 @@ public static class SessionReport
         int end = rest.IndexOf(' ', StringComparison.Ordinal);
         return int.TryParse(end < 0 ? rest : rest[..end], NumberStyles.None, CultureInfo.InvariantCulture, out int ms) ? ms : null;
     }
+
+    /// <summary>The line is this event: by its code (M19) or, for a line written without one, by the
+    /// old area and phrase.</summary>
+    private static bool Is(DiagnosticEntry entry, DiagnosticEvent logEvent, string legacyArea, string legacyPrefix) =>
+        entry.EventId == logEvent.Id
+        || (entry.EventId == 0
+            && string.Equals(entry.Area, legacyArea, StringComparison.Ordinal)
+            && entry.Message.StartsWith(legacyPrefix, StringComparison.Ordinal));
 
     private static string Over(bool over, string budget) => over ? $" (acima do orçamento de {budget})" : string.Empty;
 
