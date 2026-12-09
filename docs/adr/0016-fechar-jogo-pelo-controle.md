@@ -177,6 +177,9 @@ pela Steam. O João fechou o jogo à mão. A pessoa que sai pelo Moonlight esper
    tablet já encerra a sessão por `disconnect` (o perfil reverte ao desconectar), então o "Sair do Jogo" chega sem
    sessão no disco. Nesse caso o app usa o início da transmissão que o `disconnect` guardou para o `/resume`
    (esquecido por qualquer início novo e por qualquer fim que não seja `disconnect`); sem ele, registra o motivo e não faz nada.
+   **Iniciador sem janela (F-12, 2026-12-09):** quando o programa que o Playnite registrou não tem janela (o `b1` do
+   Black Myth: Wukong só inicia o `b1-Win64-Shipping`, dono da janela), o alvo vem da pasta de instalação e dos filhos
+   desse programa, com a mesma regra de "exatamente um com janela"; vale também para a pausa (mesmo `PauseTargetResolver`).
 3. **Quem é o alvo, decidido antes de reverter:** o alvo é escolhido no começo do `session-end`, antes de o módulo do
    launcher reverter. Pode ser que o Sunshine já tenha derrubado o Playnite. O app usa o mesmo caminho da pausa (ADR 0029, `PauseTargetResolver`):
    o PID que a extensão do Playnite gravou, ou então os programas com janela na pasta de instalação do jogo ou abertos

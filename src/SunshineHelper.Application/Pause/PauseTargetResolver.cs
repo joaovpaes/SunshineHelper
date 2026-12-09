@@ -26,8 +26,9 @@ public sealed record PauseTargetResult(GameCandidate? Game, PauseOutcome? Refuse
 /// <summary>
 /// Finds the game to pause from what Playnite says about it, so the app does not depend on which
 /// window is in front (docs/adr/0029-overlay-congela-antes-de-aparecer.md, ROADMAP Q2a). Order: the process id
-/// the extension reported, then the programs in the install folder or started by that process
-/// (exactly one with a window; more than one is ambiguous, never a guess). Null means Playnite
+/// the extension reported when it has a window (or runs as administrator), then the programs in the
+/// install folder or started by that process (exactly one with a window; more than one is ambiguous,
+/// never a guess), then the reported program without a window (F-12). Null means Playnite
 /// does not know the game and the caller falls back to the window in front.
 /// </summary>
 /// <remarks>A game found this way may have been open before the stream began (that is the point:
@@ -58,11 +59,23 @@ public sealed class PauseTargetResolver
             return null;
         }
 
-        if (hint.ConfirmedProcessId > 0 && _search.Find(hint.ConfirmedProcessId) is { } reported)
+        FoundProcess? reported = hint.ConfirmedProcessId > 0 ? _search.Find(hint.ConfirmedProcessId) : null;
+        if (reported is not null && (reported.Window != 0 || reported.Elevated))
         {
             return Judge(reported, settings, PauseTargetSources.Extension);
         }
 
+        // No window on the reported program: it may be only the starter of the game (Black Myth:
+        // Wukong's 'b1' starts 'b1-Win64-Shipping', which owns the window; F-12). Look for the one
+        // with the window; when there is none, keep the reported program, as before.
+        PauseTargetResult? fromTree = FromTree(hint, settings);
+        return fromTree is null && reported is not null
+            ? Judge(reported, settings, PauseTargetSources.Extension)
+            : fromTree;
+    }
+
+    private PauseTargetResult? FromTree(PlayniteTargetHint hint, AppSettings settings)
+    {
         var candidates = new List<FoundProcess>();
         if (hint.InstallDirectory.Length > 0)
         {

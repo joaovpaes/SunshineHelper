@@ -55,6 +55,79 @@ public sealed class PauseTargetResolverTests
         result.Refused.ShouldBeNull();
     }
 
+    private static FoundProcess Windowless(int id, string name = "b1") =>
+        new(new ProcessIdentity(id, name, _startedAt.AddMinutes(-30)), 0, Elevated: false);
+
+    [Fact]
+    public void Pid_da_extensao_sem_janela_usa_o_filho_com_janela()
+    {
+        // The Black Myth: Wukong case (D-M35-QUIT-JANELA): Playnite records the windowless starter
+        // 'b1'; the window belongs to its child 'b1-Win64-Shipping'.
+        _source.Text = Record();
+        _lookup.Running[4321] = "b1";
+        _search.ById[4321] = Windowless(4321);
+        _search.Descendants[4321] = [Game(999, "b1-Win64-Shipping")];
+
+        PauseTargetResult? result = _resolver.Resolve(_settings);
+
+        result!.Source.ShouldBe(PauseTargetSources.Tree);
+        result.Game!.Process.Id.ShouldBe(999);
+        result.Game.Window.ShouldNotBe(0);
+    }
+
+    [Fact]
+    public void Pid_da_extensao_sem_janela_usa_o_programa_com_janela_na_pasta()
+    {
+        _source.Text = Record();
+        _lookup.Running[4321] = "b1";
+        _search.ById[4321] = Windowless(4321);
+        _search.InFolder.Add(Game(999, "b1-Win64-Shipping"));
+
+        _resolver.Resolve(_settings)!.Game!.Process.Id.ShouldBe(999);
+    }
+
+    [Fact]
+    public void Pid_da_extensao_sem_janela_e_dois_com_janela_e_ambiguo()
+    {
+        _source.Text = Record();
+        _lookup.Running[4321] = "b1";
+        _search.ById[4321] = Windowless(4321);
+        _search.InFolder.Add(Game(999, "b1-Win64-Shipping"));
+        _search.Descendants[4321] = [Game(998, "CrashReporter")];
+
+        PauseTargetResult? result = _resolver.Resolve(_settings);
+
+        result!.Game.ShouldBeNull();
+        result.Refused.ShouldBe(new PauseOutcome(PauseResult.AmbiguousTarget));
+    }
+
+    [Fact]
+    public void Pid_da_extensao_sem_janela_e_ninguem_com_janela_fica_como_antes()
+    {
+        _source.Text = Record();
+        _lookup.Running[4321] = "b1";
+        _search.ById[4321] = Windowless(4321);
+
+        PauseTargetResult? result = _resolver.Resolve(_settings);
+
+        result!.Source.ShouldBe(PauseTargetSources.Extension);
+        result.Game!.Process.Id.ShouldBe(4321);
+    }
+
+    [Fact]
+    public void Pid_da_extensao_de_administrador_sem_janela_vence_a_arvore()
+    {
+        _source.Text = Record();
+        _lookup.Running[4321] = "Odyssey";
+        _search.ById[4321] = new FoundProcess(new ProcessIdentity(4321, "Odyssey", _startedAt), 0, Elevated: true);
+        _search.Descendants[4321] = [Game(999, "Child")];
+
+        PauseTargetResult? result = _resolver.Resolve(_settings);
+
+        result!.Source.ShouldBe(PauseTargetSources.Extension);
+        result.Game!.Process.Id.ShouldBe(4321);
+    }
+
     [Fact]
     public void Jogo_aberto_antes_da_sessao_vale_quando_vem_do_playnite()
     {

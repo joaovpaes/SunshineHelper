@@ -183,3 +183,4 @@
 2026-12-09 | C1 | Q5 | em andamento | - | - | Q5b feito: leitura do controle do overlay em thread propria (overlay.inputThread, desligado); falta Q5c | - | - | -
 2026-12-09 | C1 | M30 | feito | #356 | - | TimeProvider no WindowsElevatedGameCloser; teste com relógio que avança sozinho | 24 | 0 | nao
 2026-12-09 | C1 | M29 | feito | #357 | - | esperas reais trocadas por sinal e TimeProvider (log, vigia, controle); Pauser e Elevated leem thread real, ficam | 8 | 0 | nao
+2026-12-09 | C1 | F-11 | feito | #360 | - | Sair do Jogo depois do Voltar usa a origem guardada pelo disconnect; 5 testes novos; falta provar no AP4 (m35 passo 1) | 28 | 0 | nao
