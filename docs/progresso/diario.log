@@ -187,3 +187,4 @@
 2026-12-09 | C1 | M19a | feito | #362 | - | EventId nas linhas do app.log atrás de diagnostics.eventIds; relatório lê pelo código | 141 | 0 | nao
 2026-12-09 | C1 | M19 | feito | #365 | - | linha de resumo da sessão (M19c); códigos em todas as áreas, exceto orquestrador, PrimaryDisplayModule, SafeFire e CrashGuard | 89 | 0 | nao
 2026-12-09 | C1 | E43 | feito | #366 | - | Resumo do pacote traz as sessoes (linha session summary); 7 testes | 110 | 0 | nao
+2026-12-09 | C1 | PF4 | em andamento | #367 | - | microbenchmarks do Domain no fluxo semanal; linha de base a gravar | 237 | 0 | nao
