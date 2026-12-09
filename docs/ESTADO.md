@@ -9,7 +9,7 @@
 - S-ADB4 feito e mesclado (#348): `tablet_adb.ps1 logcat` grava o log do Moonlight com dados ocultos
 - F-10 feito e mesclado (#349): vigia do áudio do Playnite em todas as saídas, lista de sessões antes de registrar, thread MTA e logs da área `audio`
 - **Q4 passo 5 ok no AP4** (2026-12-09 00:06, `main` eef543e com F-10): app derrubado com o Wukong aberto, Sair do Jogo fechou jogo e Playnite; app e transmissão de novo: mudo desfeito 7 ms após a sessão de áudio do Playnite (4,3 s após abrir); mixer sem mudo. D-MUDO-SEM-RECUPERAR resolvido; F-10 testado no PC
-- **Próximo passo:** fechamento do ciclo com a `preview.25` (`checar_publicacao.py` e "pode publicar"). Registros pós-F-10 no ramo `docs/registros-pos-f10` (sem PR; levar no próximo PR de trabalho)
+- **Próximo passo:** fechamento do ciclo com a `preview.25` (decisão do João, 2026-12-09: fechar agora) (`checar_publicacao.py` e "pode publicar"). Registros pós-F-10 no ramo `docs/registros-pos-f10` (sem PR; levar no próximo PR de trabalho)
 - Visão e objetivos: ADR 0065 (escopo: adendo ao 0041)
 - Bloqueios: nenhum. Diagnósticos de 2026-12-06 resolvidos (F-7, F-8; a provar no AP4)
 - Interruptores novos, desligados: `overlay.freezeFirst`, `launcher.restartOpenPlaynite`, `audio.mutePlayniteDuringGame`, `diagnostics.markProblem`
