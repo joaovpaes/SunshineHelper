@@ -1,5 +1,8 @@
+using System.Diagnostics.CodeAnalysis;
 using SunshineHelper.Application.Controller;
 using SunshineHelper.Application.Diagnostics;
+using SunshineHelper.Application.Features;
+using SunshineHelper.Domain.Features;
 using SunshineHelper.Domain.Gamepad;
 
 namespace SunshineHelper.Application.Overlay;
@@ -9,14 +12,18 @@ namespace SunshineHelper.Application.Overlay;
 /// held into presses, waiting for them to be released when the overlay closes, keeping the
 /// watcher's combos suspended while a combo is recorded, and telling when a recording changed what
 /// is on screen. It moved out of the overlay host without changing what it does; the order of the
-/// calls and the log lines are the same. Everything here runs on the overlay's thread.
+/// calls and the log lines are the same. Everything here runs on the overlay's thread; with the
+/// switch <c>overlay.inputThread</c> on (Q5b) only the reading of the controller moves to a thread of
+/// its own (<see cref="BackgroundGamepadSampler"/>) and the overlay takes what it found.
 /// </summary>
+[SuppressMessage("Design", "CA1001:Types that own disposable fields should be disposable", Justification = "The sampler lives from Start to Stop (the overlay's close), which the session calls in a finally; the thread is a background one.")]
 public sealed class OverlayInputGate
 {
     private readonly IOverlayServices _host;
     private readonly IOverlayClock _clock;
     private readonly GamepadNavigator _navigator = new();
     private GamepadPoller? _poller;
+    private BackgroundGamepadSampler? _sampler;
     private IDisposable? _suspension;
     private string _signature = string.Empty;
 
@@ -29,10 +36,13 @@ public sealed class OverlayInputGate
     }
 
     /// <summary>True once <see cref="Start"/> ran: the controller can be read.</summary>
-    public bool Started => _poller is not null;
+    public bool Started => _poller is not null || _sampler is not null;
+
+    /// <summary>True while the controller is read on its own thread (<c>overlay.inputThread</c>).</summary>
+    public bool Threaded => _sampler is not null;
 
     /// <summary>True when any controller answered on the last reading.</summary>
-    public bool AnyConnected => _poller?.AnyConnected ?? false;
+    public bool AnyConnected => _sampler?.AnyConnected ?? _poller?.AnyConnected ?? false;
 
     /// <summary>True while the watcher's combos are suspended by this gate.</summary>
     public bool Suspended => _suspension is not null;
@@ -41,14 +51,49 @@ public sealed class OverlayInputGate
     /// press, and nothing is on screen from a recording yet.</summary>
     public void Start()
     {
-        _poller ??= new GamepadPoller(_host.GamepadReader);
-        _navigator.Reset(_poller.Read(_clock.Elapsed));
+        Stop();
+        if (new FeatureFlags(_host.Settings).IsEnabled(FeatureCatalog.InputThreadKey))
+        {
+            _poller = null;
+            _sampler = new BackgroundGamepadSampler(
+                _host.GamepadReader,
+                ex => _host.Log(DiagnosticLevel.Warning, "overlay", "the controller reading failed on its thread: " + ex.Message));
+            _sampler.Start();
+            _navigator.Reset(_sampler.Take());
+            _host.Log(DiagnosticLevel.Info, "overlay", "reading the controller on its own thread");
+        }
+        else
+        {
+            _poller ??= new GamepadPoller(_host.GamepadReader);
+            _navigator.Reset(_poller.Read(_clock.Elapsed));
+        }
+
         _signature = string.Empty;
     }
 
+    /// <summary>Ends the thread that reads the controller, if there is one. The readings of the next
+    /// <see cref="Start"/> decide again which way the controller is read.</summary>
+    public void Stop()
+    {
+        if (_sampler is null)
+        {
+            return;
+        }
+
+        _sampler.Dispose();
+        _sampler = null;
+    }
+
     /// <summary>The buttons held now, on every controller. Call <see cref="Start"/> first.</summary>
-    public GamepadButtons Read(TimeSpan now) =>
-        (_poller ?? throw new InvalidOperationException("Start first.")).Read(now);
+    public GamepadButtons Read(TimeSpan now)
+    {
+        if (_sampler is { } sampler)
+        {
+            return sampler.Take();
+        }
+
+        return (_poller ?? throw new InvalidOperationException("Start first.")).Read(now);
+    }
 
     /// <summary>What is held now must not count as a press later (a recording owns the buttons).</summary>
     public void Rearm(GamepadButtons held) => _navigator.Reset(held);
@@ -105,7 +150,16 @@ public sealed class OverlayInputGate
     /// the focus back, does not read the button that closed the overlay as a press of its own.</summary>
     public async Task WaitForReleaseAsync()
     {
-        if (_poller is not { } poller)
+        Func<GamepadButtons> readHeld;
+        if (_sampler is { } sampler)
+        {
+            readHeld = () => sampler.Current;
+        }
+        else if (_poller is { } poller)
+        {
+            readHeld = () => poller.Read(_clock.Elapsed);
+        }
+        else
         {
             return;
         }
@@ -113,7 +167,7 @@ public sealed class OverlayInputGate
         bool released;
         try
         {
-            released = await ButtonRelease.WaitAsync(() => poller.Read(_clock.Elapsed), () => _clock.Elapsed, _clock.Delay);
+            released = await ButtonRelease.WaitAsync(readHeld, () => _clock.Elapsed, _clock.Delay);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {

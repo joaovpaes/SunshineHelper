@@ -326,6 +326,7 @@ public sealed partial class OverlaySession
         }
         finally
         {
+            _input.Stop();
             _closing = false;
         }
 

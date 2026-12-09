@@ -19,6 +19,15 @@ public sealed class OverlayInputGateTests : OverlayHostTest
 
     private void Wait(TimeSpan time) => Clock.Advance(time);
 
+    private OverlayInputGate NewThreadedGate()
+    {
+        Start(inputThread: true);
+        return new OverlayInputGate(Services, Clock);
+    }
+
+    private static void WaitUntil(Func<bool> condition) =>
+        SpinWait.SpinUntil(condition, TimeSpan.FromSeconds(5)).ShouldBeTrue("the condition was not met in time");
+
     [Fact]
     public void Antes_de_iniciar_nao_ha_leitura()
     {
@@ -163,5 +172,84 @@ public sealed class OverlayInputGateTests : OverlayHostTest
         var gate = NewGate();
 
         gate.RecordingChanged(null).ShouldBeFalse();
+    }
+
+    [Fact]
+    public void Sem_o_interruptor_o_controle_e_lido_no_quadro_e_nao_numa_thread()
+    {
+        var gate = NewGate();
+
+        gate.Start();
+
+        gate.Started.ShouldBeTrue();
+        gate.Threaded.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void Com_o_interruptor_o_controle_e_lido_numa_thread_e_para_no_Stop()
+    {
+        var gate = NewThreadedGate();
+        Services.Gamepad.Held = GamepadButtons.A;
+        gate.Start();
+
+        gate.Threaded.ShouldBeTrue();
+        gate.Started.ShouldBeTrue();
+        gate.AnyConnected.ShouldBeTrue();
+
+        gate.Stop();
+
+        gate.Threaded.ShouldBeFalse();
+        gate.Started.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void Com_o_interruptor_o_botao_segurado_ao_abrir_nao_conta_e_o_seguinte_conta_uma_vez()
+    {
+        var gate = NewThreadedGate();
+        Services.Gamepad.Held = GamepadButtons.A;
+        gate.Start();
+        try
+        {
+            gate.Presses(gate.Read(Clock.Elapsed), Clock.Elapsed).ShouldBeEmpty();
+
+            Services.Gamepad.Held = GamepadButtons.B;
+            var presses = new List<NavInput>();
+            WaitUntil(() =>
+            {
+                presses.AddRange(gate.Presses(gate.Read(Clock.Elapsed), Clock.Elapsed));
+                return presses.Count > 0;
+            });
+
+            presses.ShouldBe([NavInput.Back]);
+        }
+        finally
+        {
+            gate.Stop();
+        }
+    }
+
+    [Fact]
+    public async Task Com_o_interruptor_o_fechamento_espera_o_botao_ser_solto()
+    {
+        var gate = NewThreadedGate();
+        Services.Gamepad.Held = GamepadButtons.B;
+        gate.Start();
+        try
+        {
+            var waiting = gate.WaitForReleaseAsync();
+            waiting.IsCompleted.ShouldBeFalse();
+
+            Services.Gamepad.Held = GamepadButtons.None;
+            WaitUntil(() =>
+            {
+                Wait(ButtonRelease.PollInterval);
+                return waiting.IsCompleted;
+            });
+            await waiting;
+        }
+        finally
+        {
+            gate.Stop();
+        }
     }
 }

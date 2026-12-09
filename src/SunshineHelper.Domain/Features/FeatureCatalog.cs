@@ -28,6 +28,10 @@ public static class FeatureCatalog
     /// in Moonlight; never ends it (M35, addendum 9 of docs/adr/0016-fechar-jogo-pelo-controle.md).</summary>
     public const string CloseGameOnQuitKey = "session.closeGameOnQuit";
 
+    /// <summary>Reads the controller of the overlay on a thread of its own, so a slow frame no longer
+    /// delays or loses a button press (Q5b, ROADMAP Q5).</summary>
+    public const string InputThreadKey = "overlay.inputThread";
+
     public static IReadOnlyList<FeatureDefinition> All { get; } =
     [
         new FeatureDefinition(FreezeFirstKey, "Feature.FreezeFirst"),
@@ -35,5 +39,6 @@ public static class FeatureCatalog
         new FeatureDefinition(MutePlayniteDuringGameKey, "Feature.MutePlayniteDuringGame"),
         new FeatureDefinition(MarkProblemKey, "Feature.MarkProblem"),
         new FeatureDefinition(CloseGameOnQuitKey, "Feature.CloseGameOnQuit"),
+        new FeatureDefinition(InputThreadKey, "Feature.InputThread"),
     ];
 }
