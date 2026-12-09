@@ -225,7 +225,7 @@ public sealed partial class OverlaySession
                 pause,
                 openMs,
                 freeze);
-            _host.Log(DiagnosticLevel.Info, "overlay", line);
+            _host.Log(DiagnosticLevel.Info, "overlay", DiagnosticEvents.OverlayOpenReport, line);
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {

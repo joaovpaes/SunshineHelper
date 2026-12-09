@@ -24,6 +24,49 @@ public sealed class FileDiagnosticLogTests : IDisposable
     }
 
     [Fact]
+    public void Write_com_evento_grava_area_e_codigo_so_com_o_interruptor_ligado()
+    {
+        string path = Path.Combine(_directory, "app.log");
+        bool on = true;
+        using var log = new FileDiagnosticLog(path) { EventIdsEnabled = () => on };
+
+        log.Write(DiagnosticLevel.Info, "overlay", DiagnosticEvents.OverlayOpenReport, "open report: a");
+        log.Flush();
+        on = false;
+        log.Write(DiagnosticLevel.Info, "overlay", DiagnosticEvents.OverlayOpenReport, "open report: b");
+        log.Flush();
+
+        string[] lines = File.ReadAllLines(path);
+        lines[0].ShouldContain($"[INFO] overlay#{DiagnosticEvents.OverlayOpenReport.Id}: open report: a");
+        lines[1].ShouldContain("[INFO] overlay: open report: b");
+        lines[1].ShouldNotContain("#");
+    }
+
+    [Fact]
+    public void Write_com_evento_sem_interruptor_configurado_sai_como_antes()
+    {
+        string path = Path.Combine(_directory, "app.log");
+        using var log = new FileDiagnosticLog(path);
+
+        log.Write(DiagnosticLevel.Info, "perf", DiagnosticEvents.CostSample, "cost sample: cpu=1");
+        log.Flush();
+
+        File.ReadAllLines(path).ShouldHaveSingleItem().ShouldContain("[INFO] perf: cost sample");
+    }
+
+    [Fact]
+    public void Write_com_codigo_ainda_oculta_dado_sensivel()
+    {
+        string path = Path.Combine(_directory, "app.log");
+        using var log = new FileDiagnosticLog(path) { EventIdsEnabled = () => true };
+
+        log.Write(DiagnosticLevel.Info, "channel", DiagnosticEvents.SessionStartAnswered, "from 192.168.5.146");
+        log.Flush();
+
+        File.ReadAllText(path).ShouldNotContain("192.168");
+    }
+
+    [Fact]
     public void Write_apaga_ip_e_nome_de_usuario_antes_de_gravar()
     {
         string path = Path.Combine(_directory, "app.log");

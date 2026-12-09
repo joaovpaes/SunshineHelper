@@ -17,6 +17,11 @@ public interface IDiagnosticLog
 {
     /// <param name="area">Short source name, such as <c>channel</c> or <c>orchestrator</c>.</param>
     void Write(DiagnosticLevel level, string area, string message);
+
+    /// <summary>The same line with its event code (M19). A log that has no use for the code just
+    /// writes the line without it, so older fakes and writers keep working.</summary>
+    void Write(DiagnosticLevel level, string area, DiagnosticEvent logEvent, string message) =>
+        Write(level, area, message);
 }
 
 /// <summary>Used when nothing is listening (and by tests that do not care).</summary>

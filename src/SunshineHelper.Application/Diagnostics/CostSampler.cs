@@ -89,7 +89,7 @@ public sealed class CostSampler : IDisposable
         double cpu = CpuPercent(now.CpuTime - _previous.CpuTime, _time.GetElapsedTime(_previousAt, at), _cores);
         _previous = now;
         _previousAt = at;
-        _log.Write(DiagnosticLevel.Info, Area, Describe(cpu, now.WorkingSetBytes / 1048576.0));
+        _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.CostSample, Describe(cpu, now.WorkingSetBytes / 1048576.0));
     }
 
     private async Task RunAsync(CancellationToken token)

@@ -158,6 +158,9 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
     public void Log(DiagnosticLevel level, string source, string message) =>
         _diagnosticLog.Write(level, source, message);
 
+    public void Log(DiagnosticLevel level, string source, DiagnosticEvent logEvent, string message) =>
+        _diagnosticLog.Write(level, source, logEvent, message);
+
     /// <summary>"Mark problem" (T3): log of the last two minutes, picture of the main monitor and the
     /// current game, kept in <c>diagnosticos\problemas</c>. Off the UI thread; never throws.</summary>
     public ProblemMark MarkProblem(ProblemOrigin origin)
@@ -288,6 +291,14 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
         }
 
         var settings = new CurrentSettingsHolder(loadedSettings);
+
+        // M19: the event code in each line follows the "diagnostics.eventIds" switch, read at every write.
+        if (diagnosticLog is FileDiagnosticLog fileLog)
+        {
+            var eventIdFlags = new FeatureFlags(settings);
+            fileLog.EventIdsEnabled = () => eventIdFlags.IsEnabled(FeatureCatalog.EventIdsKey);
+        }
+
         diagnosticLog.Write(
             DiagnosticLevel.Info,
             "app",

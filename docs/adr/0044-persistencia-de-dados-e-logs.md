@@ -42,3 +42,29 @@ para `app-AAAAMMDD.log` (`-2`, `-3` se já houver o do dia). Retenção, ao inic
 de 14 dias e, somando o ativo, os mais antigos que passarem de 100 MB; o `app.log.1` do formato antigo é apagado.
 **Por quê o nome ativo fixo:** o nome com data no arquivo ativo obrigaria cada leitor (e o porteiro, outro processo) a
 recalcular o caminho na virada do dia. **Fica para depois:** Debug que expira em 24 h e `EventId` em toda linha.
+
+## Adendo (2026-12-09, aceito pelo autor): código de evento em toda linha e resumo da sessão (M19)
+
+**Problema:** o relatório da sessão (`SessionReport`) e o pacote de diagnóstico acham os eventos por **trechos de texto**
+(`open report:`, `request answered: op 'session-start'`). Mudar a frase de um log quebra o relatório sem aviso, e não há
+um resumo da sessão gravado no próprio log (o E43 precisa dele).
+
+**Decisão (opção A do João):** peça própria, sem dependência nova.
+- `DiagnosticEvent` (`Id` inteiro e `Name` curto) no Application; catálogo único `DiagnosticEvents`. Faixas por área,
+  e **um código nunca é reaproveitado**: 0 = sem código · 1xxx canal e sessão · 2xxx overlay e controle · 3xxx pausa ·
+  4xxx fechar jogo · 5xxx áudio · 6xxx launcher e Playnite · 7xxx monitoramento (log do Sunshine, vigia) · 8xxx aparelhos
+  e janelas · 9xxx diagnóstico, custo e app. Um teste garante códigos únicos e dentro da faixa da área.
+- `IDiagnosticLog` ganha `Write(level, area, DiagnosticEvent, message)`; o `Write` de 3 argumentos continua (código 0),
+  para migrar as ~115 chamadas por área, sem um PR gigante.
+- Linha: `AAAA-MM-DD HH:mm:ss.fff [INFO] overlay#2001: mensagem` (sem código: igual a hoje). O leitor de entradas aceita
+  os dois formatos (logs antigos continuam legíveis); o relatório procura pelo código e, sem ele, pelo texto antigo.
+- Fim da sessão: uma linha `session summary` com código próprio e campos `campo=valor;` (aparelho, perfil, duração, se
+  aplicou e se reverteu bem), base do E43. Passa pelo `LogRedactor` como toda linha.
+- Interruptor `diagnostics.eventIds`, desligado na primeira preview: desligado, a linha sai como hoje.
+
+**Descartado:** Microsoft.Extensions.Logging com `LoggerMessage` (opção B; antes prevista na seção 16 do plano): troca o
+log inteiro, traz dependência nova e PRs muito acima de ~400 linhas; volta a ser avaliada com a injeção de dependência
+(M15, E7). **Custo (P13):** um inteiro a mais por linha, na mesma fila assíncrona; nada muda no caminho do overlay.
+
+**PRs:** M19a (contrato, formato, leitor, catálogo, os 3 eventos do relatório, interruptor) · M19b (demais áreas, em 1
+ou 2 PRs) · M19c (linha de resumo da sessão).
