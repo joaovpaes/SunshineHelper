@@ -82,7 +82,7 @@ public sealed class OverlayFrontService
         ProcessIdentity? app = _self();
         if (app is null)
         {
-            _log.Write(DiagnosticLevel.Warning, Area, "could not read this app's own process, so the administrator task was not asked to bring the overlay over '" + program + "' (" + moment + ")");
+            _log.Write(DiagnosticLevel.Warning, Area, DiagnosticEvents.FrontOwnProcessUnreadable, "could not read this app's own process, so the administrator task was not asked to bring the overlay over '" + program + "' (" + moment + ")");
             return OverlayFrontResult.Failed;
         }
 
@@ -91,27 +91,27 @@ public sealed class OverlayFrontService
         switch (attempt.Status)
         {
             case ElevatedCloseStatus.NotAllowed:
-                _log.Write(DiagnosticLevel.Info, Area, "'" + program + "' runs as administrator and keeps the front (" + moment + "); on the General screen, 'Allow closing administrator games' lets the overlay take it" + attempt.LogSuffix);
+                _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.FrontNotAllowed, "'" + program + "' runs as administrator and keeps the front (" + moment + "); on the General screen, 'Allow closing administrator games' lets the overlay take it" + attempt.LogSuffix);
                 return OverlayFrontResult.NotAllowed;
 
             case ElevatedCloseStatus.Finished when code == (int)ElevatedCloseReason.Done:
-                _log.Write(DiagnosticLevel.Info, Area, "took the front over '" + program + "' through the administrator task (" + moment + ")");
+                _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.FrontTaken, "took the front over '" + program + "' through the administrator task (" + moment + ")");
                 return OverlayFrontResult.InFront;
 
             case ElevatedCloseStatus.Finished when code == (int)ElevatedCloseReason.BadArguments:
-                _log.Write(DiagnosticLevel.Warning, Area, "the administrator task is from an older version and cannot bring the overlay to the front; click 'Update' on the General screen");
+                _log.Write(DiagnosticLevel.Warning, Area, DiagnosticEvents.FrontTaskOutdated, "the administrator task is from an older version and cannot bring the overlay to the front; click 'Update' on the General screen");
                 return OverlayFrontResult.Outdated;
 
             case ElevatedCloseStatus.Finished:
-                _log.Write(DiagnosticLevel.Warning, Area, "the administrator task did not bring the overlay over '" + program + "' (" + moment + "): " + ElevatedCloseReasons.Describe(code, attempt.Detail));
+                _log.Write(DiagnosticLevel.Warning, Area, DiagnosticEvents.FrontTaskRefused, "the administrator task did not bring the overlay over '" + program + "' (" + moment + "): " + ElevatedCloseReasons.Describe(code, attempt.Detail));
                 return OverlayFrontResult.Refused;
 
             case ElevatedCloseStatus.Unknown:
-                _log.Write(DiagnosticLevel.Info, Area, "the administrator task did not answer in time (" + moment + "); the overlay may still come to the front");
+                _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.FrontTaskNoAnswer, "the administrator task did not answer in time (" + moment + "); the overlay may still come to the front");
                 return OverlayFrontResult.NoAnswer;
 
             default:
-                _log.Write(DiagnosticLevel.Warning, Area, "the administrator task could not be started to bring the overlay to the front (" + moment + ")");
+                _log.Write(DiagnosticLevel.Warning, Area, DiagnosticEvents.FrontTaskNotStarted, "the administrator task could not be started to bring the overlay to the front (" + moment + ")");
                 return OverlayFrontResult.Failed;
         }
     }

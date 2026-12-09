@@ -302,12 +302,13 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
         diagnosticLog.Write(
             DiagnosticLevel.Info,
             "app",
+            DiagnosticEvents.AppStarted,
             string.Create(
                 System.Globalization.CultureInfo.InvariantCulture,
                 $"started: version {AppVersion}, OS {Environment.OSVersion.Version}, {loadedSettings.Profiles.Count} profile(s), log path set: {!string.IsNullOrWhiteSpace(loadedSettings.SunshineLogPath)}"));
         foreach (string problem in problems)
         {
-            diagnosticLog.Write(DiagnosticLevel.Warning, "app", "startup problem: " + problem);
+            diagnosticLog.Write(DiagnosticLevel.Warning, "app", DiagnosticEvents.AppStartupProblem, "startup problem: " + problem);
         }
 
         var store = new FileSessionSnapshotStore();
@@ -381,13 +382,14 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
         var audioWatcher = new PlayniteAudioSessionWatcher(() =>
         {
             // F-10: the log tells whether the event arrived (the recovery then logs what it did).
-            diagnosticLog.Write(DiagnosticLevel.Info, "audio", "Nova sessão de áudio do Playnite.");
+            diagnosticLog.Write(DiagnosticLevel.Info, "audio", DiagnosticEvents.AudioNewSession, "Nova sessão de áudio do Playnite.");
             _ = playniteAudio.RecoverAsync(CancellationToken.None);
         });
         int watchedDevices = await audioWatcher.StartAsync().ConfigureAwait(false);
         diagnosticLog.Write(
             DiagnosticLevel.Info,
             "audio",
+            DiagnosticEvents.AudioWatcherStarted,
             watchedDevices > 0
                 ? $"Vigia do áudio do Playnite ligada em {watchedDevices} saída(s) de som."
                 : "Vigia do áudio do Playnite não iniciou (nenhuma saída de som ativa).");
@@ -613,7 +615,7 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            _diagnosticLog.Write(DiagnosticLevel.Error, "closeGame", "failed: " + ex.Message);
+            _diagnosticLog.Write(DiagnosticLevel.Error, "closeGame", DiagnosticEvents.CloseGameFailed, "failed: " + ex.Message);
             CloseGameAlert.Reset();
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)

@@ -58,7 +58,7 @@ public sealed class MissingTriggerWatch
                 catch (Exception ex) when (ex is not OperationCanceledException)
                 {
                     // One bad check must not stop the watching for the rest of the app's life.
-                    _log.Write(DiagnosticLevel.Error, "trigger", "check failed: " + ex.Message);
+                    _log.Write(DiagnosticLevel.Error, "trigger", DiagnosticEvents.TriggerCheckFailed, "check failed: " + ex.Message);
                 }
 
                 await Task.Delay(interval, _timeProvider, cancellationToken).ConfigureAwait(false);
@@ -97,7 +97,7 @@ public sealed class MissingTriggerWatch
             }
             else if (_warned.Remove(path))
             {
-                _log.Write(DiagnosticLevel.Info, "trigger", "a missing Trigger is back");
+                _log.Write(DiagnosticLevel.Info, "trigger", DiagnosticEvents.TriggerBack, "a missing Trigger is back");
             }
         }
 
@@ -111,6 +111,7 @@ public sealed class MissingTriggerWatch
         _log.Write(
             DiagnosticLevel.Warning,
             "trigger",
+            DiagnosticEvents.TriggerMissing,
             string.Create(
                 CultureInfo.InvariantCulture,
                 $"Sunshine runs a Trigger that is gone ({missing.Count} of {referenced.Count} path(s)); the antivirus may have quarantined it"));

@@ -72,7 +72,7 @@ public sealed class ProblemMarker(IProblemStore store, IPlayniteGameSource game,
 
         if (!store.SaveLog(folder, text.ToString()))
         {
-            log.Write(DiagnosticLevel.Warning, "problem", "mark not saved: the folder could not be written");
+            log.Write(DiagnosticLevel.Warning, "problem", DiagnosticEvents.ProblemMarkNotSaved, "mark not saved: the folder could not be written");
             return new ProblemMark(false, folder, gameName, kept.Count, false);
         }
 
@@ -81,7 +81,7 @@ public sealed class ProblemMarker(IProblemStore store, IPlayniteGameSource game,
         store.AppendLine(string.Create(
             CultureInfo.InvariantCulture,
             $"{now:yyyy-MM-dd HH:mm:ss} | {origemText} | game: {gameName} | log {kept.Count} lines | screen {(screen ? "yes" : "no")} | {folder}"));
-        log.Write(DiagnosticLevel.Info, "problem", string.Create(CultureInfo.InvariantCulture, $"marked from {origemText}: {folder}, log {kept.Count} lines, screen {(screen ? "yes" : "no")}"));
+        log.Write(DiagnosticLevel.Info, "problem", DiagnosticEvents.ProblemMarked, string.Create(CultureInfo.InvariantCulture, $"marked from {origemText}: {folder}, log {kept.Count} lines, screen {(screen ? "yes" : "no")}"));
         return new ProblemMark(true, folder, gameName, kept.Count, screen);
     }
 }

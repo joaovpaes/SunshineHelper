@@ -71,6 +71,138 @@ public static class DiagnosticEvents
 
     public static DiagnosticEvent QuitStillOpen { get; } = new(4025, "quit-still-open");
 
+    public static DiagnosticEvent RequestReceived { get; } = new(1003, "request-received");
+
+    public static DiagnosticEvent InProcessEndAnswered { get; } = new(1004, "in-process-end-answered");
+
+    public static DiagnosticEvent InProcessChangeAnswered { get; } = new(1005, "in-process-change-answered");
+
+    public static DiagnosticEvent LeftoverSessionRestored { get; } = new(1006, "leftover-session-restored");
+
+    public static DiagnosticEvent ResumeSameClient { get; } = new(1007, "session-same-client-resumed");
+
+    public static DiagnosticEvent ControllerReadFailed { get; } = new(2101, "controller-read-failed");
+
+    public static DiagnosticEvent ControllerProfileReadFailed { get; } = new(2102, "controller-profile-read-failed");
+
+    public static DiagnosticEvent ControllerDisconnected { get; } = new(2103, "controller-disconnected");
+
+    public static DiagnosticEvent ControllerConnected { get; } = new(2104, "controller-connected");
+
+    public static DiagnosticEvent ComboCancelled { get; } = new(2105, "combo-cancelled");
+
+    public static DiagnosticEvent ComboFired { get; } = new(2106, "combo-fired");
+
+    public static DiagnosticEvent ControllersWatching { get; } = new(2107, "controllers-watching");
+
+    public static DiagnosticEvent FrontOwnProcessUnreadable { get; } = new(2201, "front-own-process-unreadable");
+
+    public static DiagnosticEvent FrontNotAllowed { get; } = new(2202, "front-not-allowed");
+
+    public static DiagnosticEvent FrontTaken { get; } = new(2203, "front-taken");
+
+    public static DiagnosticEvent FrontTaskOutdated { get; } = new(2204, "front-task-outdated");
+
+    public static DiagnosticEvent FrontTaskRefused { get; } = new(2205, "front-task-refused");
+
+    public static DiagnosticEvent FrontTaskNoAnswer { get; } = new(2206, "front-task-no-answer");
+
+    public static DiagnosticEvent FrontTaskNotStarted { get; } = new(2207, "front-task-not-started");
+
+    public static DiagnosticEvent QuitAfterDisconnect { get; } = new(4026, "quit-after-disconnect");
+
+    public static DiagnosticEvent QuitNoSession { get; } = new(4027, "quit-no-session");
+
+    public static DiagnosticEvent CloseGameFailed { get; } = new(4028, "close-failed");
+
+    public static DiagnosticEvent AudioRecovery { get; } = new(5001, "audio-recovery");
+
+    public static DiagnosticEvent AudioAdjustFailed { get; } = new(5002, "audio-adjust-failed");
+
+    public static DiagnosticEvent AudioUnmuteFailed { get; } = new(5003, "audio-unmute-failed");
+
+    public static DiagnosticEvent AudioNewSession { get; } = new(5004, "audio-new-session");
+
+    public static DiagnosticEvent AudioWatcherStarted { get; } = new(5005, "audio-watcher-started");
+
+    public static DiagnosticEvent AudioStaleGameSignal { get; } = new(5006, "audio-stale-game-signal");
+
+    public static DiagnosticEvent LaunchStarted { get; } = new(6001, "launch-started");
+
+    public static DiagnosticEvent LaunchNotReopening { get; } = new(6002, "launch-not-reopening");
+
+    public static DiagnosticEvent LaunchShutdownFailed { get; } = new(6003, "launch-shutdown-failed");
+
+    public static DiagnosticEvent LaunchReopening { get; } = new(6004, "launch-reopening");
+
+    public static DiagnosticEvent LaunchNotClosed { get; } = new(6005, "launch-not-closed");
+
+    public static DiagnosticEvent LaunchEnding { get; } = new(6006, "launch-ending");
+
+    public static DiagnosticEvent LaunchNoProgram { get; } = new(6007, "launch-no-program");
+
+    public static DiagnosticEvent LaunchUnexpected { get; } = new(6008, "launch-unexpected");
+
+    public static DiagnosticEvent GameNameResolved { get; } = new(6101, "game-name-resolved");
+
+    public static DiagnosticEvent WatchdogCheckFailed { get; } = new(7001, "watchdog-check-failed");
+
+    public static DiagnosticEvent WatchdogSunshineGone { get; } = new(7002, "watchdog-sunshine-gone");
+
+    public static DiagnosticEvent WatchdogNoProcess { get; } = new(7003, "watchdog-no-process");
+
+    public static DiagnosticEvent WatchdogWatching { get; } = new(7004, "watchdog-watching");
+
+    public static DiagnosticEvent TriggerCheckFailed { get; } = new(7011, "trigger-check-failed");
+
+    public static DiagnosticEvent TriggerBack { get; } = new(7012, "trigger-back");
+
+    public static DiagnosticEvent TriggerMissing { get; } = new(7013, "trigger-missing");
+
+    public static DiagnosticEvent SunshineLogEvent { get; } = new(7021, "sunshine-log-event");
+
+    public static DiagnosticEvent DevicesReadFailed { get; } = new(8001, "devices-read-failed");
+
+    public static DiagnosticEvent DevicesInvalid { get; } = new(8002, "devices-invalid");
+
+    public static DiagnosticEvent DevicesWriteFailed { get; } = new(8003, "devices-write-failed");
+
+    public static DiagnosticEvent WindowCloseAsked { get; } = new(8101, "window-close-asked");
+
+    public static DiagnosticEvent WindowGone { get; } = new(8102, "window-gone");
+
+    public static DiagnosticEvent WindowCloseNotDelivered { get; } = new(8103, "window-close-not-delivered");
+
+    public static DiagnosticEvent WindowEndAdminFailed { get; } = new(8104, "window-end-admin-failed");
+
+    public static DiagnosticEvent WindowEndedAdmin { get; } = new(8105, "window-ended-admin");
+
+    public static DiagnosticEvent WindowProtectedChild { get; } = new(8106, "window-protected-child");
+
+    public static DiagnosticEvent WindowEndFailed { get; } = new(8107, "window-end-failed");
+
+    public static DiagnosticEvent WindowEnded { get; } = new(8108, "window-ended");
+
+    public static DiagnosticEvent WindowTargetGone { get; } = new(8109, "window-target-gone");
+
+    public static DiagnosticEvent WindowBlocked { get; } = new(8110, "window-blocked");
+
+    public static DiagnosticEvent WindowNotAllowed { get; } = new(8111, "window-not-allowed");
+
+    public static DiagnosticEvent WindowTaskNotStarted { get; } = new(8112, "window-task-not-started");
+
+    public static DiagnosticEvent WindowTaskRefused { get; } = new(8113, "window-task-refused");
+
+    public static DiagnosticEvent WindowDone { get; } = new(8114, "window-done");
+
+    public static DiagnosticEvent AppStarted { get; } = new(9002, "app-started");
+
+    public static DiagnosticEvent AppStartupProblem { get; } = new(9003, "app-startup-problem");
+
+    public static DiagnosticEvent ProblemMarkNotSaved { get; } = new(9004, "problem-mark-not-saved");
+
+    public static DiagnosticEvent ProblemMarked { get; } = new(9005, "problem-marked");
+
     public static DiagnosticEvent CostSample { get; } = new(9001, "cost-sample");
 
     public static IReadOnlyList<DiagnosticEvent> All { get; } =
@@ -103,6 +235,72 @@ public static class DiagnosticEvents
         QuitClosed,
         QuitAdminRefused,
         QuitStillOpen,
+        RequestReceived,
+        InProcessEndAnswered,
+        InProcessChangeAnswered,
+        LeftoverSessionRestored,
+        ResumeSameClient,
+        ControllerReadFailed,
+        ControllerProfileReadFailed,
+        ControllerDisconnected,
+        ControllerConnected,
+        ComboCancelled,
+        ComboFired,
+        ControllersWatching,
+        FrontOwnProcessUnreadable,
+        FrontNotAllowed,
+        FrontTaken,
+        FrontTaskOutdated,
+        FrontTaskRefused,
+        FrontTaskNoAnswer,
+        FrontTaskNotStarted,
+        QuitAfterDisconnect,
+        QuitNoSession,
+        CloseGameFailed,
+        AudioRecovery,
+        AudioAdjustFailed,
+        AudioUnmuteFailed,
+        AudioNewSession,
+        AudioWatcherStarted,
+        AudioStaleGameSignal,
+        LaunchStarted,
+        LaunchNotReopening,
+        LaunchShutdownFailed,
+        LaunchReopening,
+        LaunchNotClosed,
+        LaunchEnding,
+        LaunchNoProgram,
+        LaunchUnexpected,
+        GameNameResolved,
+        WatchdogCheckFailed,
+        WatchdogSunshineGone,
+        WatchdogNoProcess,
+        WatchdogWatching,
+        TriggerCheckFailed,
+        TriggerBack,
+        TriggerMissing,
+        SunshineLogEvent,
+        DevicesReadFailed,
+        DevicesInvalid,
+        DevicesWriteFailed,
+        WindowCloseAsked,
+        WindowGone,
+        WindowCloseNotDelivered,
+        WindowEndAdminFailed,
+        WindowEndedAdmin,
+        WindowProtectedChild,
+        WindowEndFailed,
+        WindowEnded,
+        WindowTargetGone,
+        WindowBlocked,
+        WindowNotAllowed,
+        WindowTaskNotStarted,
+        WindowTaskRefused,
+        WindowDone,
+        AppStarted,
+        AppStartupProblem,
+        ProblemMarkNotSaved,
+        ProblemMarked,
         CostSample,
     ];
 }

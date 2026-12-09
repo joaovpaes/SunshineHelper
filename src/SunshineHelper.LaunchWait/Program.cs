@@ -14,7 +14,7 @@ try
 {
     if (args.Length == 0 || string.IsNullOrWhiteSpace(args[0]))
     {
-        log.Write(DiagnosticLevel.Error, "launchWait", "ending: failed to start (no program given)");
+        log.Write(DiagnosticLevel.Error, "launchWait", DiagnosticEvents.LaunchNoProgram, "ending: failed to start (no program given)");
         return 0;
     }
 
@@ -30,7 +30,7 @@ try
 catch (Exception ex)
 {
     // The edge of the program: whatever happens, record it and let Sunshine carry on.
-    log.Write(DiagnosticLevel.Error, "launchWait", $"ending: unexpected {ex.GetType().Name}: {ex.Message}");
+    log.Write(DiagnosticLevel.Error, "launchWait", DiagnosticEvents.LaunchUnexpected, $"ending: unexpected {ex.GetType().Name}: {ex.Message}");
 }
 
 return 0;

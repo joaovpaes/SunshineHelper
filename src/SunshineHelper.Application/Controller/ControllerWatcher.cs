@@ -133,7 +133,7 @@ public sealed class ControllerWatcher
                 catch (Exception ex) when (ex is not OperationCanceledException)
                 {
                     // One bad pass must not stop the watching for the rest of the app's life.
-                    _log.Write(DiagnosticLevel.Error, "controller", "read failed: " + ex.Message);
+                    _log.Write(DiagnosticLevel.Error, "controller", DiagnosticEvents.ControllerReadFailed, "read failed: " + ex.Message);
                     wait = SlowInterval;
                 }
 
@@ -171,7 +171,7 @@ public sealed class ControllerWatcher
         _profileId = _sessionActive && read.IsCompletedSuccessfully ? read.Result : null;
         if (read.IsFaulted)
         {
-            _log.Write(DiagnosticLevel.Error, "controller", "profile read failed: " + read.Exception?.GetBaseException().Message);
+            _log.Write(DiagnosticLevel.Error, "controller", DiagnosticEvents.ControllerProfileReadFailed, "profile read failed: " + read.Exception?.GetBaseException().Message);
         }
     }
 
@@ -285,7 +285,7 @@ public sealed class ControllerWatcher
             {
                 _connected[index] = false;
                 ComboDefinition? dropped = _detector.Disconnect(index);
-                _log.Write(DiagnosticLevel.Info, "controller", string.Create(CultureInfo.InvariantCulture, $"controller {index} disconnected"));
+                _log.Write(DiagnosticLevel.Info, "controller", DiagnosticEvents.ControllerDisconnected, string.Create(CultureInfo.InvariantCulture, $"controller {index} disconnected"));
                 if (dropped is not null)
                 {
                     ComboHoldCancelled?.Invoke(dropped, index);
@@ -299,7 +299,7 @@ public sealed class ControllerWatcher
         if (!_connected[index])
         {
             _connected[index] = true;
-            _log.Write(DiagnosticLevel.Info, "controller", string.Create(CultureInfo.InvariantCulture, $"controller {index} connected (Xbox-style, read by XInput)"));
+            _log.Write(DiagnosticLevel.Info, "controller", DiagnosticEvents.ControllerConnected, string.Create(CultureInfo.InvariantCulture, $"controller {index} connected (Xbox-style, read by XInput)"));
         }
 
         if (_waitRelease[index])
@@ -321,6 +321,7 @@ public sealed class ControllerWatcher
                 _log.Write(
                     DiagnosticLevel.Info,
                     "controller",
+                    DiagnosticEvents.ComboCancelled,
                     string.Create(
                         CultureInfo.InvariantCulture,
                         $"combo '{cancelled.Id}' let go on controller {index} after {heldText} ms; nothing done"));
@@ -339,6 +340,7 @@ public sealed class ControllerWatcher
             _log.Write(
                 DiagnosticLevel.Info,
                 "controller",
+                DiagnosticEvents.ComboFired,
                 string.Create(
                     CultureInfo.InvariantCulture,
                     $"combo '{fired.Id}' fired on controller {index} (held {fired.Hold.TotalMilliseconds:0} ms)"));
@@ -359,6 +361,7 @@ public sealed class ControllerWatcher
         _log.Write(
             DiagnosticLevel.Info,
             "controller",
+            DiagnosticEvents.ControllersWatching,
             string.Create(CultureInfo.InvariantCulture, $"watching the controllers for {wanted.Count} combo(s): {ids}"));
     }
 

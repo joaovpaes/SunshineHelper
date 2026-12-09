@@ -67,7 +67,7 @@ public sealed class LaunchWaitService(
             return;
         }
 
-        log.Write(DiagnosticLevel.Info, Area, $"started '{target.Name}'; an instance was already open: {(openBefore ? "yes" : "no")}");
+        log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.LaunchStarted, $"started '{target.Name}'; an instance was already open: {(openBefore ? "yes" : "no")}");
 
         long started = time.GetTimestamp();
         LaunchWaitState state = LaunchWaitState.Initial;
@@ -96,13 +96,13 @@ public sealed class LaunchWaitService(
             probe.SwitchOn(), fullscreenOpen: true, probe.DesktopOpen(), probe.GameRunning());
         if (decision != PlayniteRestartDecision.Restart)
         {
-            log.Write(DiagnosticLevel.Info, Area, $"not reopening '{target.Name}': {decision}");
+            log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.LaunchNotReopening, $"not reopening '{target.Name}': {decision}");
             return true;
         }
 
         if (probe.RequestShutdown() is { } failure)
         {
-            log.Write(DiagnosticLevel.Warning, Area, $"not reopening '{target.Name}': shutdown request failed ({failure})");
+            log.Write(DiagnosticLevel.Warning, Area, DiagnosticEvents.LaunchShutdownFailed, $"not reopening '{target.Name}': shutdown request failed ({failure})");
             return true;
         }
 
@@ -112,13 +112,13 @@ public sealed class LaunchWaitService(
             TimeSpan elapsed = time.GetElapsedTime(asked);
             if (!target.IsRunning())
             {
-                log.Write(DiagnosticLevel.Info, Area, $"reopening '{target.Name}': it closed in {(int)elapsed.TotalMilliseconds} ms");
+                log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.LaunchReopening, $"reopening '{target.Name}': it closed in {(int)elapsed.TotalMilliseconds} ms");
                 return false;
             }
 
             if (elapsed >= ShutdownTimeout)
             {
-                log.Write(DiagnosticLevel.Warning, Area, $"not reopening '{target.Name}': it did not close within {(int)ShutdownTimeout.TotalSeconds} s");
+                log.Write(DiagnosticLevel.Warning, Area, DiagnosticEvents.LaunchNotClosed, $"not reopening '{target.Name}': it did not close within {(int)ShutdownTimeout.TotalSeconds} s");
                 return true;
             }
 
@@ -126,5 +126,5 @@ public sealed class LaunchWaitService(
         }
     }
 
-    private void End(DiagnosticLevel level, string reason) => log.Write(level, Area, $"ending ('{target.Name}'): {reason}");
+    private void End(DiagnosticLevel level, string reason) => log.Write(level, Area, DiagnosticEvents.LaunchEnding, $"ending ('{target.Name}'): {reason}");
 }

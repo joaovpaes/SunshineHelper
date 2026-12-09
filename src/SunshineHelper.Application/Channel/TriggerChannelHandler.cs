@@ -102,6 +102,7 @@ public sealed class TriggerChannelHandler : IDisposable
         _log.Write(
             DiagnosticLevel.Info,
             "channel",
+            DiagnosticEvents.RequestReceived,
             string.Create(
                 CultureInfo.InvariantCulture,
                 $"request received: op '{request.Op}', reason '{request.Reason ?? "-"}', client {clientText}"));
@@ -163,6 +164,7 @@ public sealed class TriggerChannelHandler : IDisposable
         _log.Write(
             response.Ok ? DiagnosticLevel.Info : DiagnosticLevel.Error,
             "channel",
+            DiagnosticEvents.InProcessEndAnswered,
             string.Create(
                 CultureInfo.InvariantCulture,
                 $"in-process end answered: reason '{reason}', ok {response.Ok}, state '{response.State}'{(response.Error is { } error ? ", error: " + error : string.Empty)}"));
@@ -200,6 +202,7 @@ public sealed class TriggerChannelHandler : IDisposable
             _log.Write(
                 result.Status == SessionChangeStatus.Changed ? DiagnosticLevel.Info : DiagnosticLevel.Warning,
                 "channel",
+                DiagnosticEvents.InProcessChangeAnswered,
                 string.Create(
                     CultureInfo.InvariantCulture,
                     $"in-process change answered: status '{result.Status}', {result.Problems.Count} warning(s){errorText}"));
@@ -269,7 +272,7 @@ public sealed class TriggerChannelHandler : IDisposable
         if (!string.Equals(request.Reason, SessionStartReason.Resume, StringComparison.Ordinal)
             && _orchestrator.HasSessionOnDisk)
         {
-            _log.Write(DiagnosticLevel.Warning, "channel", "session-start found a previous session on disk; restoring it first");
+            _log.Write(DiagnosticLevel.Warning, "channel", DiagnosticEvents.LeftoverSessionRestored, "session-start found a previous session on disk; restoring it first");
             var leftover = await _orchestrator.RestoreAsync(cancellationToken).ConfigureAwait(false);
             if (leftover.Status == RestoreStatus.Failed)
             {
@@ -344,7 +347,7 @@ public sealed class TriggerChannelHandler : IDisposable
             return null;
         }
 
-        _log.Write(DiagnosticLevel.Info, "channel", "resume of the same client: keeping when the stream began");
+        _log.Write(DiagnosticLevel.Info, "channel", DiagnosticEvents.ResumeSameClient, "resume of the same client: keeping when the stream began");
         return disconnected.StartedAt;
     }
 
@@ -414,11 +417,11 @@ public sealed class TriggerChannelHandler : IDisposable
         // with no session on disk: the stream that disconnect kept for a /resume is the one to use (F-11).
         if (_disconnected is { } kept)
         {
-            _log.Write(DiagnosticLevel.Info, "closeGame", "quit: session already ended by a disconnect; using the stream it kept");
+            _log.Write(DiagnosticLevel.Info, "closeGame", DiagnosticEvents.QuitAfterDisconnect, "quit: session already ended by a disconnect; using the stream it kept");
             return _quitCloser.Choose(kept.StartedAt);
         }
 
-        _log.Write(DiagnosticLevel.Info, "closeGame", "quit: no session on disk and no disconnected stream; nothing to close");
+        _log.Write(DiagnosticLevel.Info, "closeGame", DiagnosticEvents.QuitNoSession, "quit: no session on disk and no disconnected stream; nothing to close");
         return null;
     }
 

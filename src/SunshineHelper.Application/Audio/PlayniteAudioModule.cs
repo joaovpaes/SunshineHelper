@@ -112,6 +112,7 @@ public sealed class PlayniteAudioModule : IEnvironmentModule
         _log.Write(
             DiagnosticLevel.Info,
             LogArea,
+            DiagnosticEvents.AudioRecovery,
             TryUnmute()
                 ? "Recuperação: mudo do Playnite desfeito."
                 : "Recuperação: sem sessão de áudio do Playnite; a nota fica e o app tenta de novo quando o Playnite tocar áudio.");
@@ -136,7 +137,7 @@ public sealed class PlayniteAudioModule : IEnvironmentModule
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
                 // Border of an event handler: a mixer failure must never stop the stream (ADR 0011).
-                _log.Write(DiagnosticLevel.Warning, LogArea, $"Não foi possível ajustar o áudio do Playnite: {ex.GetType().Name}.");
+                _log.Write(DiagnosticLevel.Warning, LogArea, DiagnosticEvents.AudioAdjustFailed, $"Não foi possível ajustar o áudio do Playnite: {ex.GetType().Name}.");
             }
         }
     }
@@ -170,7 +171,7 @@ public sealed class PlayniteAudioModule : IEnvironmentModule
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
-                _log.Write(DiagnosticLevel.Warning, LogArea, $"Não foi possível tirar o mudo do Playnite: {ex.GetType().Name}.");
+                _log.Write(DiagnosticLevel.Warning, LogArea, DiagnosticEvents.AudioUnmuteFailed, $"Não foi possível tirar o mudo do Playnite: {ex.GetType().Name}.");
                 return false;
             }
         }
