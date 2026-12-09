@@ -182,3 +182,4 @@
 2026-12-09 | C1 | Q5 | em andamento | #353 | - | Q5a feito: regra unica de botoes soltos no Domain (HeldButtons); faltam Q5b e Q5c | 90 | 0 | nao
 2026-12-09 | C1 | Q5 | em andamento | - | - | Q5b feito: leitura do controle do overlay em thread propria (overlay.inputThread, desligado); falta Q5c | - | - | -
 2026-12-09 | C1 | M30 | feito | #356 | - | TimeProvider no WindowsElevatedGameCloser; teste com relógio que avança sozinho | 24 | 0 | nao
+2026-12-09 | C1 | M29 | feito | #357 | - | esperas reais trocadas por sinal e TimeProvider (log, vigia, controle); Pauser e Elevated leem thread real, ficam | 8 | 0 | nao
