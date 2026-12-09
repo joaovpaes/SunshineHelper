@@ -167,6 +167,45 @@ public class PlayniteAudioModuleTests
     }
 
     [Fact]
+    public async Task Recuperacao_com_nota_registra_no_log_que_desfez_o_mudo()
+    {
+        _note.Exists = true;
+        _mixer.Muted = true;
+        var log = new ListLog();
+        var module = NewModule(log);
+
+        await module.RecoverAsync(Token);
+
+        log.Messages.ShouldContain(m => m.Contains("mudo do Playnite desfeito", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task Recuperacao_sem_sessao_do_Playnite_registra_no_log_que_espera()
+    {
+        _note.Exists = true;
+        _mixer.Muted = true;
+        _mixer.HasSession = false;
+        var log = new ListLog();
+        var module = NewModule(log);
+
+        await module.RecoverAsync(Token);
+
+        _note.Exists.ShouldBeTrue();
+        log.Messages.ShouldContain(m => m.Contains("sem sessão de áudio do Playnite", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task Recuperacao_sem_nota_nao_escreve_no_log()
+    {
+        var log = new ListLog();
+        var module = NewModule(log);
+
+        await module.RecoverAsync(Token);
+
+        log.Messages.ShouldBeEmpty();
+    }
+
+    [Fact]
     public async Task Erro_do_Core_Audio_vira_aviso_e_nao_derruba()
     {
         var log = new ListLog();
@@ -303,8 +342,11 @@ public class PlayniteAudioModuleTests
     {
         public int Warnings { get; private set; }
 
+        public List<string> Messages { get; } = [];
+
         public void Write(DiagnosticLevel level, string area, string message)
         {
+            Messages.Add(message);
             if (level == DiagnosticLevel.Warning)
             {
                 Warnings++;
