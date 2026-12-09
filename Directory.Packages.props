@@ -13,6 +13,8 @@
     <PackageVersion Include="Shouldly" Version="4.3.0" />
     <!-- Architecture test (ROADMAP Q1): which layer may use which. MIT license, test projects only. -->
     <PackageVersion Include="NetArchTest.Rules" Version="1.3.2" />
+    <!-- Microbenchmarks (ROADMAP PF4, ADR 0043). MIT license, benchmarks project only: nothing ships. -->
+    <PackageVersion Include="BenchmarkDotNet" Version="0.15.8" />
     <!-- UI Automation driver for the screen tests (ROADMAP TA6). MIT license, test projects only: nothing ships. -->
     <PackageVersion Include="FlaUI.Core" Version="5.0.0" />
     <PackageVersion Include="FlaUI.UIA3" Version="5.0.0" />
