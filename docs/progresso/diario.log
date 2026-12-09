@@ -196,3 +196,5 @@
 2026-12-09 | C1 | Q7 | em andamento | #373 | - | Q7a: matriz gerada do log (gerar_matriz.py) | 402 | 0 | nao
 2026-12-09 | C1 | Q7 | em andamento | - | - | Q7b: checklist de 15 min no AP4 (docs/testes/regressao-15min.md) | - | - | -
 2026-12-09 | C1 | Q7 | em andamento | - | - | Q7c: portão da candidata (só AP4) no checar_publicacao.py | - | - | -
+2026-12-09 | C1 | Q7 | feito | #375 | - | Q7a #373, Q7b #374, Q7c #375 | 70 | 0 | nao
+2026-12-09 | C1 | A11 | em andamento | #376 | - | A11a: fluxo promover e compilação única (build-package.yml); sem release-please | - | - | -

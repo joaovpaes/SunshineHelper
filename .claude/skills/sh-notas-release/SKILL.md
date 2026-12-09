@@ -14,7 +14,7 @@ Publicar uma preview antes do teste é o normal: ela é o veículo do teste.
 | 1 | Pacote de PR (sem etiqueta) | Só em PR arriscado, se o usuário quiser testar antes de mesclar (rótulo `testar-pr`) | Artefato da CI por 7 dias; **não** é versão |
 | 2 | Preview `vX.Y.0-preview.N` | **Fechamento do ciclo, quando o objetivo estiver pronto** | Pré-versão no GitHub; nunca marcada como a mais recente |
 | 3 | Candidata `vX.Y.0-rc.N` | Todos os itens do marco feitos e a última preview aprovada | Pré-versão; só correções a partir daqui (nada novo) |
-| 4 | Estável `vX.Y.0` | Candidata aprovada no teste completo | release-please cria a versão como rascunho; workflow `promover` publica |
+| 4 | Estável `vX.Y.0` | Candidata aprovada no teste completo | workflow `promover.yml` cria o rascunho; publicar o rascunho depois do "pode promover" |
 
 Numeração:
 - As previews continuam a sequência atual (0.1.0-preview.21, .22…) e recomeçam em 1 a cada marco
@@ -75,6 +75,9 @@ Leia a issue com `python tools/ler_teste_semana.py <etiqueta>` (5 linhas); não 
 ## Promoção para estável
 - A estável sai **do mesmo commit** da candidata aprovada (a etiqueta aponta para ele). A CI recompila só para
   carimbar a versão e confere que o commit é o da candidata; nada novo entra.
+- Ordem: notas `docs/releases/vX.Y.Z.md` mescladas na `main` → `checar_publicacao.py vX.Y.Z` → **"pode promover"** →
+  `gh workflow run promover.yml -f candidate=vX.Y.Z-rc.N` → conferir o rascunho → `gh release edit vX.Y.Z --draft=false
+  --latest` → conferir que `gh api repos/{owner}/{repo}/commits/vX.Y.Z --jq .sha` é o commit da candidata.
 - Antes de anunciar, o usuário faz o **teste rápido da estável** (5 min: abrir, transmitir, abrir o overlay, fechar).
 - Velopack (a partir do 0.2): preview e candidata no canal `preview`; estável no canal `stable`.
 

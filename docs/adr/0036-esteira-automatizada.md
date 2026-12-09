@@ -28,6 +28,14 @@ fixadas por SHA; `permissions` mínimo por job; gatilho `pull_request` (nunca `p
   fluxo semanal só com resumo e artefato (PR aberto pelo `GITHUB_TOKEN` não dispara a CI), `ler_teste_semana.py`.
 - **release-please (A11, 0.1 · C6):** só a estável, em rascunho; previews e candidatas pelo workflow de pré-versão.
 
+## Adendo (2026-12-09, aceito pelo autor): sem release-please
+
+**Problema:** o release-please marca a versão no commit do PR que ele mesmo abre, e a estável precisa sair do commit da
+candidata (ADR 0040). O PR aberto pelo `GITHUB_TOKEN` também não dispara os checks obrigatórios (risco C8).
+
+**Decisão:** o release-please sai do plano. A estável vem do fluxo `promover.yml` (adendo do ADR 0040), e a lista de
+mudanças, do `tools/gerar_rascunho_notas.py` (E49). O risco C11 deixa de existir.
+
 ## Riscos aceitos
 
 | # | Risco | Como o plano evita |

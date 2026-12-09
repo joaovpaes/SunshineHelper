@@ -1,0 +1,107 @@
+name: Promote to stable
+
+# Builds the stable version from the very commit of the approved candidate and leaves it as a
+# draft release (ADR 0040). Nothing becomes public here: a person publishes the draft.
+on:
+  workflow_dispatch:
+    inputs:
+      candidate:
+        description: "Approved release candidate, e.g. v0.1.0-rc.1"
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: promote
+  cancel-in-progress: false
+
+jobs:
+  candidate:
+    name: Find the candidate
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      tag: ${{ steps.find.outputs.tag }}
+      sha: ${{ steps.find.outputs.sha }}
+    steps:
+      - name: Check the candidate and find its commit
+        id: find
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CANDIDATE: ${{ inputs.candidate }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          if [[ ! "$CANDIDATE" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-rc\.[0-9]+$ ]]; then
+            echo "::error::Invalid candidate: use the shape v0.1.0-rc.1"
+            exit 1
+          fi
+          stable="${CANDIDATE%-rc.*}"
+          newest=$(gh api --paginate "repos/$REPO/git/matching-refs/tags/$stable-rc." --jq '.[].ref' \
+            | sed 's#^refs/tags/##' | sort -V | tail -n 1)
+          if [[ "$newest" != "$CANDIDATE" ]]; then
+            echo "::error::$CANDIDATE is not the newest candidate of $stable (newest: ${newest:-none})"
+            exit 1
+          fi
+          published=$(gh release view "$CANDIDATE" --repo "$REPO" --json isDraft,isPrerelease \
+            --jq '(.isDraft | not) and .isPrerelease')
+          if [[ "$published" != "true" ]]; then
+            echo "::error::$CANDIDATE is not a published pre-release"
+            exit 1
+          fi
+          sha=$(gh api "repos/$REPO/commits/$CANDIDATE" --jq .sha)
+          echo "tag=$stable" >> "$GITHUB_OUTPUT"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "$stable will be built from $sha, the commit of $CANDIDATE" >> "$GITHUB_STEP_SUMMARY"
+
+  build:
+    name: Build stable package
+    needs: candidate
+    permissions:
+      contents: read
+    uses: ./.github/workflows/build-package.yml
+    with:
+      tag: ${{ needs.candidate.outputs.tag }}
+      ref: ${{ needs.candidate.outputs.sha }}
+      kind: stable
+
+  draft:
+    name: Create the draft release
+    needs: [candidate, build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ needs.candidate.outputs.tag }}
+      SHA: ${{ needs.candidate.outputs.sha }}
+      REPO: ${{ github.repository }}
+      RUN_ID: ${{ github.run_id }}
+    steps:
+      - name: Check out repository (for the release notes)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v5.1.0
+        with:
+          persist-credentials: false
+
+      - name: Download the package built above
+        run: gh run download "$RUN_ID" --repo "$REPO" --name release-package --dir dist
+
+      - name: Create the draft
+        run: |
+          set -euo pipefail
+          # Drafts have no git tag yet, so the tag check of the build does not see them.
+          drafts=$(gh release list --repo "$REPO" --limit 200 --json tagName --jq '.[].tagName')
+          if grep -Fxq "$TAG" <<< "$drafts"; then
+            echo "::error::A release or draft of $TAG already exists"
+            exit 1
+          fi
+          gh release create "$TAG" dist/* \
+            --repo "$REPO" \
+            --target "$SHA" \
+            --draft \
+            --title "SunshineHelper $TAG" \
+            --notes-file "docs/releases/$TAG.md"
