@@ -1,6 +1,5 @@
 using System.ComponentModel;
 using System.Diagnostics;
-using System.Threading;
 using SunshineHelper.Application.Launcher;
 
 namespace SunshineHelper.Infrastructure.Launcher;

@@ -1,6 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
-using System.Threading;
 using System.Windows;
 using System.Windows.Threading;
 using Microsoft.Win32;

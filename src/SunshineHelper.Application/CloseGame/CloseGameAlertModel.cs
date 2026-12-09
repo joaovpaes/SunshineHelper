@@ -1,5 +1,3 @@
-using System.Threading;
-
 namespace SunshineHelper.Application.CloseGame;
 
 /// <summary>What the on-screen alert of the close-game combo is doing.</summary>

@@ -1,4 +1,3 @@
-using System.Threading;
 using SunshineHelper.Application.Monitoring;
 
 namespace SunshineHelper.Application.Tests.Monitoring;

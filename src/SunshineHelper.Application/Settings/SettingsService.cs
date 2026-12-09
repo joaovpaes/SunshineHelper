@@ -1,5 +1,4 @@
 using System.Text.Json.Nodes;
-using System.Threading;
 using SunshineHelper.Domain.Settings;
 
 namespace SunshineHelper.Application.Settings;

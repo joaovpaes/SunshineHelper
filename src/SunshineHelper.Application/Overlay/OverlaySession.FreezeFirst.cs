@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using SunshineHelper.Application.CloseGame;
 using SunshineHelper.Application.Diagnostics;
 using SunshineHelper.Application.Features;

@@ -1,6 +1,5 @@
 using System.Runtime.InteropServices;
 using System.Text.Json.Nodes;
-using System.Threading;
 using SunshineHelper.Application.Session;
 using SunshineHelper.Domain.Session;
 using Windows.Win32;

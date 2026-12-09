@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Threading;
 using System.Windows;
 using System.Windows.Controls;
 using SunshineHelper.Domain.Devices;

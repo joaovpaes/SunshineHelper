@@ -1,7 +1,6 @@
 using System.Diagnostics;
 using System.Reflection;
 using System.Runtime.InteropServices;
-using FlaUI.Core;
 using FlaUI.Core.AutomationElements;
 using FlaUI.UIA3;
 using Xunit;
@@ -142,7 +141,7 @@ public sealed partial class AppFixture : IAsyncLifetime
             : element.Name ?? string.Empty;
     }
 
-    /// <summary>The settings.json as text, once it contains <paramref name="expected"/> (the save is asynchronous).</summary>
+    /// <summary>The settings.json as text, once it contains the expected text (the save is asynchronous).</summary>
     public static string WaitForSettings(Func<string, bool> condition)
     {
         string text = string.Empty;

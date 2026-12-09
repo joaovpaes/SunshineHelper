@@ -2,7 +2,6 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
-using SunshineHelper.App.Services;
 using SunshineHelper.Application.Overlay;
 using SunshineHelper.Application.Shortcuts;
 using SunshineHelper.Domain.Keyboard;

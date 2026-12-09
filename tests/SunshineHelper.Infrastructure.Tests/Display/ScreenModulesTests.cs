@@ -2,7 +2,6 @@ using System.Text.Json.Nodes;
 using Shouldly;
 using SunshineHelper.Application.Session;
 using SunshineHelper.Domain.Session;
-using SunshineHelper.Domain.Settings;
 using SunshineHelper.Infrastructure.Display;
 using Xunit;
 

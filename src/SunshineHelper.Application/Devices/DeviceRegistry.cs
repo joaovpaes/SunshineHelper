@@ -1,5 +1,4 @@
 using System.Text.Json;
-using System.Threading;
 using SunshineHelper.Application.Diagnostics;
 using SunshineHelper.Application.Settings;
 using SunshineHelper.Domain.Devices;

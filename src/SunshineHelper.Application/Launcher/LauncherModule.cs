@@ -1,6 +1,5 @@
 using System.Globalization;
 using System.Text.Json.Nodes;
-using System.Threading;
 using SunshineHelper.Application.Channel;
 using SunshineHelper.Application.Session;
 using SunshineHelper.Domain.Session;

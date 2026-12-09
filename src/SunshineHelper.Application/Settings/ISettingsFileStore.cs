@@ -1,5 +1,3 @@
-using System.Threading;
-
 namespace SunshineHelper.Application.Settings;
 
 /// <summary>The minimal file-system access settings loading/saving needs, kept as an

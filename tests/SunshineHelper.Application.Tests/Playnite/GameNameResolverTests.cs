@@ -1,5 +1,4 @@
 using Shouldly;
-using SunshineHelper.Application.Diagnostics;
 using SunshineHelper.Application.Playnite;
 using SunshineHelper.Application.Tests.Session;
 using Xunit;

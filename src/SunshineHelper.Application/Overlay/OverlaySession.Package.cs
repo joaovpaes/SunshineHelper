@@ -1,5 +1,3 @@
-using System.Threading;
-using System.Threading.Tasks;
 using SunshineHelper.Application.Diagnostics;
 
 namespace SunshineHelper.Application.Overlay;

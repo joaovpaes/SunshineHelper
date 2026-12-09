@@ -1,4 +1,3 @@
-using SunshineHelper.App.Services;
 using SunshineHelper.Application.Overlay;
 using SunshineHelper.Application.Tests.Settings;
 

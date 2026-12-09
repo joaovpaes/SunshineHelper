@@ -1,5 +1,4 @@
 using System.Text;
-using System.Threading;
 using SunshineHelper.Application.Session;
 
 namespace SunshineHelper.Infrastructure.Session;

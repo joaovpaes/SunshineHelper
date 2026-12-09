@@ -1,5 +1,3 @@
-using System.Windows.Forms;
-
 namespace SunshineHelper.FakeGame;
 
 internal static class Program

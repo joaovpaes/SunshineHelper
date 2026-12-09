@@ -1,7 +1,6 @@
 using Shouldly;
 using SunshineHelper.Application.Diagnostics;
 using SunshineHelper.Application.Session;
-using SunshineHelper.Domain.Session;
 using Xunit;
 
 namespace SunshineHelper.Application.Tests.Session;
