@@ -2,8 +2,8 @@
 
 - ID ou PR: PR P2 do adendo do ADR 0017
 - Versão: —
-- Situação: a automatizar
-- Destino: E48g
+- Situação: automatizado
+- Destino: E48g: `OverlayFrontServiceTests.Com_um_programa_comum_na_frente_nao_chama_a_tarefa` e `So_um_programa_de_administrador_precisa_da_tarefa`
 
 **Antes:** o mesmo de [adr0017-pr-p2-frente-1](adr0017-pr-p2-frente-1.md).
 

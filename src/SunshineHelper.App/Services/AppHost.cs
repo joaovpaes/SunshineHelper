@@ -575,9 +575,7 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
     {
         try
         {
-            // A paused game cannot answer "close your window"; it runs again first.
-            await Pause.ResumeAsync("the close-game combo", cancellationToken).ConfigureAwait(false);
-            var outcome = await closeGame.HandleComboAsync(cancellationToken).ConfigureAwait(false);
+            var outcome = await CloseGameRound.RunAsync(Pause, closeGame, cancellationToken).ConfigureAwait(false);
             CloseGameAlert.Completed(outcome with { ProcessName = outcome.ProcessName is null ? null : GameNames.Display(outcome.ProcessName) });
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
