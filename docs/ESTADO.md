@@ -1,5 +1,5 @@
 # Estado do projeto
-Última atualização: 2026-12-08 · Q4 de novo no AP4 (histórico em `docs/historico/ESTADO-ate-2026-12-08.md`)
+Última atualização: 2026-12-09 · notas da preview.25 e issue #350 (histórico em `docs/historico/ESTADO-ate-2026-12-08.md`)
 
 ## Agora
 - Marco: 0.1.0 · Estável (overlay controla a transmissão sem falhas)
@@ -7,8 +7,9 @@
 - S-ADB (#337) e E48a a E48g (#338 a #344) feitos e mesclados; detalhes em `docs/historico/ESTADO-ate-2026-12-08.md`
 - Q4 de novo no AP4 (2026-12-08 23:39, `main` b975997, fluxo S-ADB3): passos 1, 2 e 3 ok (mudo 60 ms após o jogo; passo 2 com HDR trocado pelo Win+Alt+B: a música do menu voltou a tocar, mas mudo, sem chegar ao tablet; sai em <1 s no combo e no fim). F-9 provado (arquivo velho ignorado). **Passo 5 falhou:** D-MUDO-SEM-RECUPERAR (`problemas.log`): o mudo ficou no menu até o fim da transmissão seguinte; suspeita: o vigia não chama `GetSessionEnumerator` antes de registrar. Sair do Jogo fechou o jogo 2 de 2 vezes (D-SAIR-JOGO-ABERTO não repetiu)
 - S-ADB4 feito e mesclado (#348): `tablet_adb.ps1 logcat` grava o log do Moonlight com dados ocultos
-- F-10 em PR (ramo `fix/f-10-playnite-unmute-recovery`): o vigia do áudio do Playnite observa todas as saídas de som, pede a lista de sessões antes de registrar e registra em thread MTA; o `app.log` diz se o vigia ligou, se o aviso chegou e o que a recuperação fez
-- **Próximo passo:** mesclar o F-10 e repetir o Q4 passo 5 no AP4; se passar, fechar D-MUDO-SEM-RECUPERAR e seguir para a `preview.25`
+- F-10 feito e mesclado (#349): vigia do áudio do Playnite em todas as saídas, lista de sessões antes de registrar, thread MTA e logs da área `audio`
+- **Q4 passo 5 ok no AP4** (2026-12-09 00:06, `main` eef543e com F-10): app derrubado com o Wukong aberto, Sair do Jogo fechou jogo e Playnite; app e transmissão de novo: mudo desfeito 7 ms após a sessão de áudio do Playnite (4,3 s após abrir); mixer sem mudo. D-MUDO-SEM-RECUPERAR resolvido; F-10 testado no PC
+- **Próximo passo:** fechamento do ciclo com a `preview.25` (decisão do João, 2026-12-09): notas e issue de teste #350 prontas no PR das notas (leva os registros pós-F-10); falta mesclar e o "pode publicar"
 - Visão e objetivos: ADR 0065 (escopo: adendo ao 0041)
 - Bloqueios: nenhum. Diagnósticos de 2026-12-06 resolvidos (F-7, F-8; a provar no AP4)
 - Interruptores novos, desligados: `overlay.freezeFirst`, `launcher.restartOpenPlaynite`, `audio.mutePlayniteDuringGame`, `diagnostics.markProblem`

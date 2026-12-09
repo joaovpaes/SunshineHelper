@@ -176,3 +176,5 @@
 2026-12-08 | C1 | F-9 | feito | #347 | - | mesclado; S-ADB4 no ROADMAP; provar no Q4 passo 5 no AP4 | 140 | 0 | nao
 2026-12-08 | C1 | S-ADB4 | em andamento | #348 | - | logcat do Moonlight com dados ocultos (regras do LogRedactor + IPv6); provado no AP4; CI confere com dados falsos | 163 | 0 | nao
 2026-12-08 | C1 | S-ADB4 | feito | #348 | - | mesclado; logcat do Moonlight com dados ocultos; proximo: Q4 de novo no AP4 | 164 | 0 | nao
+2026-12-09 | C1 | F-10 | feito | #349 | - | vigia do audio do Playnite em todas as saidas, lista de sessoes antes de registrar, MTA e logs; provar no Q4 passo 5 no AP4 | 150 | 0 | nao
+2026-12-09 | C1 | F-10 | testado no PC | - | - | Q4 passo 5 ok no AP4 (2026-12-09 00:06): mudo desfeito 7 ms apos o Playnite tocar audio | - | - | -
