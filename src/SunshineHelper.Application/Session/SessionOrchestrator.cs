@@ -608,6 +608,7 @@ public sealed class SessionOrchestrator
         if (plan.IsEmpty)
         {
             _ = await TryDeleteAsync(cancellationToken).ConfigureAwait(false);
+            LogSummary(snapshot, RestoreStatus.Restored, plan.RebootDetected);
             return new SessionRestoreResult
             {
                 Status = RestoreStatus.Restored,
@@ -622,6 +623,7 @@ public sealed class SessionOrchestrator
         if (anyFailed)
         {
             _ = await TryWriteAsync(snapshot.WithState(SessionState.RevertFailed), cancellationToken).ConfigureAwait(false);
+            LogSummary(snapshot, RestoreStatus.Failed, plan.RebootDetected);
             return new SessionRestoreResult
             {
                 Status = RestoreStatus.Failed,
@@ -636,9 +638,11 @@ public sealed class SessionOrchestrator
             problems.Add($"O ambiente voltou ao normal, mas o snapshot não pôde ser apagado: {deleteError}");
         }
 
+        RestoreStatus finalStatus = problems.Count == 0 ? RestoreStatus.Restored : RestoreStatus.Incomplete;
+        LogSummary(snapshot, finalStatus, plan.RebootDetected);
         return new SessionRestoreResult
         {
-            Status = problems.Count == 0 ? RestoreStatus.Restored : RestoreStatus.Incomplete,
+            Status = finalStatus,
             RebootDetected = plan.RebootDetected,
             Problems = problems,
         };
@@ -772,6 +776,13 @@ public sealed class SessionOrchestrator
             return null;
         }
     }
+
+    private void LogSummary(SessionSnapshot snapshot, RestoreStatus status, bool rebootDetected) =>
+        _log.Write(
+            status == RestoreStatus.Restored ? DiagnosticLevel.Info : DiagnosticLevel.Warning,
+            "orchestrator",
+            DiagnosticEvents.SessionSummary,
+            SessionSummary.Format(snapshot, _timeProvider.GetUtcNow(), status, rebootDetected));
 
     private void Log(DiagnosticLevel level, string message) => _log.Write(level, "orchestrator", message);
 
