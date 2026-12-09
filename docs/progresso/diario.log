@@ -189,3 +189,6 @@
 2026-12-09 | C1 | E43 | feito | #366 | - | Resumo do pacote traz as sessoes (linha session summary); 7 testes | 110 | 0 | nao
 2026-12-09 | C1 | PF4 | em andamento | #367 | - | microbenchmarks do Domain no fluxo semanal; linha de base a gravar | 237 | 0 | nao
 2026-12-09 | C1 | PF4 | feito | #367 | - | mesclado; falta gravar baseline.json do artefato semanal | 240 | 0 | nao
+2026-12-09 | C1 | PF5 | feito | #370 | - | Seção PERFORMANCE no resumo semanal e portão da rc/estável (checar_publicacao) | 214 | 0 | nao
+2026-12-09 | C1 | E41 | feito | - | - | Verificador aceita rc; etiqueta conferida também no git (script e workflow); 6 testes | - | - | -
+2026-12-09 | C1 | PF1 | feito | - | - | Orçamento de performance na skill sh-padroes-codigo (já estava no ADR 0043) | - | - | -

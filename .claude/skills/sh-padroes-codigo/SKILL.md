@@ -59,6 +59,10 @@ modo professor): **Bloqueio** (ID) · **Pergunta** objetiva · **Opções** A e 
 - **Telas e monitores (ADR 0050):** resolução, HDR e FPS miram o monitor de transmissão pelo ID estável, nunca
   "o principal" nem `\\.\DISPLAYn` fixo; mudança de topologia só temporária e pelo snapshot; taxa de atualização nunca
   muda.
+- **Orçamento de performance (P13, ADR 0043; tabela completa em `docs/regras/desempenho-e-dados.md`):** ocioso
+  CPU < 0,2% e memória < 120 MB; sessão com overlay fechado CPU < 0,5% (pico < 2%) e GPU 0%; controle em thread própria
+  a cada 16 ms sem alocação por leitura; log assíncrono em lote; abrir o overlay < 150 ms; aplicar o perfil < 10 s (teto
+  55 s); monitorar processos por evento (consulta periódica só a cada ≥ 2 s). Recurso que estoura não entra.
 - **Tamanho:** PR com até cerca de 400 linhas alteradas fora de testes. Se passar, divida: primeiro a estrutura sem
   mudar comportamento, depois a mudança.
 
@@ -82,6 +86,7 @@ modo professor): **Bloqueio** (ID) · **Pergunta** objetiva · **Opções** A e 
 - [ ] Log com `EventId` e sem dado sensível
 - [ ] Mudança de comportamento atrás de interruptor, desligado na primeira preview e registrado em `docs/interruptores.md`
 - [ ] Settings: `schemaVersion` e migração se mudou o formato
+- [ ] Custo medido dentro do orçamento de performance (P13), se tocou sessão, controle, overlay ou log
 - [ ] Nenhum pré-requisito novo (P14), nenhum código para Windows legado; se mudou requisito, README atualizado
 - [ ] Nada que configure jogos ou escolha ajuste por jogo/aparelho (ADR 0052)
 - [ ] Li as regras do tema em `docs/regras/` (Mapa de regras do `CLAUDE.md`), ou não se aplica

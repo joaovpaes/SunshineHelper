@@ -43,6 +43,19 @@ jobs:
           }
           "VERSION=$($env:TAG.Substring(1))" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
 
+      - name: Check the tag is new
+        shell: pwsh
+        # Old preview releases are removed but their git tags stay (ADR 0040): a number is never reused,
+        # so look at the git tags too, not only at the releases.
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $found = gh api "repos/$env:GITHUB_REPOSITORY/git/matching-refs/tags/$($env:TAG)" --jq '.[].ref'
+          if ($LASTEXITCODE -ne 0) { throw "Could not read the git tags of the repository." }
+          if ($found -contains "refs/tags/$($env:TAG)") {
+            throw "The tag $($env:TAG) already exists: use the next number."
+          }
+
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v5.1.0
         with:

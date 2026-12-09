@@ -27,6 +27,20 @@ def gh(args):
         return None
 
 
+def aviso_do_tipo(tipo):
+    """Aviso de quem publica cada tipo de etiqueta (E41): preview e rc saem pelo preview-release.yml; só a estável não."""
+    if tipo == "estável":
+        return "a estável sai pelo fluxo promover (A11), não pelo preview-release.yml"
+    return None
+
+
+def etiqueta_usada(tag, releases_json, tags_git):
+    """True se a etiqueta já existe como release OU como etiqueta do git (E41/I2: o preview-release apaga releases
+    antigas e mantém as etiquetas, então só olhar as releases deixaria reusar um número)."""
+    em_release = any(x.get("tagName") == tag for x in json.loads(releases_json or "[]"))
+    return em_release or ("refs/tags/" + tag) in (tags_git or "").split()
+
+
 def performance_da_semana():
     """Veredito de performance do último fluxo semanal (PF5, ADR 0043): ('OK'|'FALTA'|'NÃO VERIFICADO', texto)."""
     rotulo = "performance dentro do orçamento (último fluxo semanal)"
@@ -68,14 +82,16 @@ def main(argv):
     if not m:
         print(f"FALTA  etiqueta '{tag}' fora do padrão (vX.Y.Z, vX.Y.Z-preview.N ou vX.Y.Z-rc.N)"); return 1
     tipo = m.group(4) or "estável"
-    if tipo != "preview":
-        res.append(("NÃO VERIFICADO", "o workflow preview-release.yml só aceita -preview.N; o -rc.N entra no PR A10 e a estável sai pelo fluxo promover"))
+    aviso = aviso_do_tipo(tipo)
+    if aviso:
+        res.append(("NÃO VERIFICADO", aviso))
 
     etiquetas = gh(["release", "list", "--limit", "200", "--json", "tagName"])
     if etiquetas is None:
         res.append(("NÃO VERIFICADO", "etiqueta nova (sem GitHub CLI)"))
     else:
-        usada = any(x.get("tagName") == tag for x in json.loads(etiquetas))
+        tags_git = gh(["api", "--paginate", "repos/{owner}/{repo}/git/matching-refs/tags/" + tag, "--jq", ".[].ref"])
+        usada = etiqueta_usada(tag, etiquetas, tags_git)
         res.append(("FALTA" if usada else "OK", "etiqueta nova" if not usada else "etiqueta já usada: use o número seguinte"))
 
     notas = os.path.join(RAIZ, "docs", "releases", tag + ".md")
