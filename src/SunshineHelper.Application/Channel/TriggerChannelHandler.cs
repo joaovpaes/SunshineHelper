@@ -403,9 +403,22 @@ public sealed class TriggerChannelHandler : IDisposable
             return null;
         }
 
-        // No session on disk (already ended by the other path): nothing to close.
         StreamOrigin? stream = await _orchestrator.ReadStreamOriginAsync(cancellationToken).ConfigureAwait(false);
-        return stream is null ? null : _quitCloser.Choose(stream.StartedAt);
+        if (stream is not null)
+        {
+            return _quitCloser.Choose(stream.StartedAt);
+        }
+
+        // "Back" on the tablet already ended the session as a plain disconnect, so "Quit" arrives
+        // with no session on disk: the stream that disconnect kept for a /resume is the one to use (F-11).
+        if (_disconnected is { } kept)
+        {
+            _log.Write(DiagnosticLevel.Info, "closeGame", "quit: session already ended by a disconnect; using the stream it kept");
+            return _quitCloser.Choose(kept.StartedAt);
+        }
+
+        _log.Write(DiagnosticLevel.Info, "closeGame", "quit: no session on disk and no disconnected stream; nothing to close");
+        return null;
     }
 
     private static ClientRequest ToClientRequest(ClientInfo? client) => new()

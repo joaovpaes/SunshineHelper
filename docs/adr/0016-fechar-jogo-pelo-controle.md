@@ -173,7 +173,10 @@ pela Steam. O João fechou o jogo à mão. A pessoa que sai pelo Moonlight esper
 1. **Interruptor `session.closeGameOnQuit`, desligado de fábrica** (PC3). Desligado, nada muda.
 2. **Só no fim de verdade:** só age no `session-end` com motivo `cancel` (o "Sair do Jogo", ou o fim sem motivo, que
    vale `cancel`). Desconexão simples (`disconnect`, que ainda pode ter `/resume`), "Restaurar agora" do overlay e
-   Sunshine encerrado (`sunshine-exited`) **não** fecham o jogo.
+   Sunshine encerrado (`sunshine-exited`) **não** fecham o jogo. **Depois do Voltar (F-11, 2026-12-09):** o Voltar do
+   tablet já encerra a sessão por `disconnect` (o perfil reverte ao desconectar), então o "Sair do Jogo" chega sem
+   sessão no disco. Nesse caso o app usa o início da transmissão que o `disconnect` guardou para o `/resume`
+   (esquecido por qualquer início novo e por qualquer fim que não seja `disconnect`); sem ele, registra o motivo e não faz nada.
 3. **Quem é o alvo, decidido antes de reverter:** o alvo é escolhido no começo do `session-end`, antes de o módulo do
    launcher reverter. Pode ser que o Sunshine já tenha derrubado o Playnite. O app usa o mesmo caminho da pausa (ADR 0029, `PauseTargetResolver`):
    o PID que a extensão do Playnite gravou, ou então os programas com janela na pasta de instalação do jogo ou abertos
