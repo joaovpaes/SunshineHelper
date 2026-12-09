@@ -3,7 +3,7 @@
 - ID ou PR: adendo do ADR 0021
 - Versão: —
 - Situação: automatizado
-- Destino: E48f: passo 1 por `OverlayHostActionsTests.Foco_recusado_na_janela_escolhida_deixa_o_overlay_aberto` (texto `Overlay.Windows.FocusRefused`) e `OverlayFocusConfirmTests.Windows_recusa_e_o_log_diz`; passo 2 (jogo de administrador) vai para a E48g, junto com a frente sobre jogo de administrador (p2)
+- Destino: E48f: passo 1 por `OverlayHostActionsTests.Foco_recusado_na_janela_escolhida_deixa_o_overlay_aberto` (texto `Overlay.Windows.FocusRefused`) e `OverlayFocusConfirmTests.Windows_recusa_e_o_log_diz`; passo 2 (jogo de administrador): a regra por `OverlayHostActionsTests.Trazer_outra_janela_mantem_o_jogo_pausado_ate_ele_voltar_para_a_frente` e os testes do p2; o Windows real entre programa comum e de administrador não dá para reproduzir na CI (lá tudo roda como administrador) e fica no uso do dia a dia (linha Jogo de administrador, E48g)
 
 **Antes:** o mesmo de [adr0021-adendo-pausa-janelas-1](adr0021-adendo-pausa-janelas-1.md).
 

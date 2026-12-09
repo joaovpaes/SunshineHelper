@@ -2,8 +2,8 @@
 
 - ID ou PR: Q0
 - Versão: v0.1.0-preview.21
-- Situação: a automatizar
-- Destino: E48g: passos 2 a 4 (a TA5c já cobre o passo 1)
+- Situação: automatizado
+- Destino: TA5c (passo 1) e E48g: passo 2 por `OverlayOpenReportTests.Espera_a_pausa_terminar_antes_de_escrever` (`pause=Elevated`) e `OverlayHostOpenCloseTests.Foco_recusado_por_programa_de_administrador_pausa_e_depois_pede_a_frente_a_tarefa`; passo 3 por `OverlayOpenReportTests.A_parte_da_pausa_traz_o_resultado_e_o_motivo` e `GamePauseServiceTests.Launcher_sozinho_diz_o_motivo`; passo 4 por `OverlayOpenReportTests.Overlay_fechado_antes_da_leitura_aparece_na_linha` e `OverlayHostOpenCloseTests.Fechar_com_B_retoma_o_jogo_e_depois_devolve_o_foco`
 
 **Antes:** pacote de prévia, transmissão ligada, "Tirar o foco do jogo…" e "Pausar o jogo…" ligadas. Depois de cada passo, veja a tela **Log**.
 

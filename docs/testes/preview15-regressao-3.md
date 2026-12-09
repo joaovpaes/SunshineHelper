@@ -2,8 +2,8 @@
 
 - ID ou PR: preview.15 (PRs J3, J4)
 - Versão: preview.15
-- Situação: a automatizar
-- Destino: E48g
+- Situação: automatizado
+- Destino: E48g: passo 1 por `OverlayInputGateTests.Combos_suspensos_so_uma_vez_enquanto_a_gravacao_segura_os_botoes`, `OverlayFreezeTests.Com_o_overlay_aberto_o_jogo_mantido_pausado_nao_volta_so_por_estar_na_frente` e `OverlayHostOpenCloseTests.Fechar_com_B_retoma_o_jogo_e_depois_devolve_o_foco`; passo 3 pela CI inteira (`--ui-test`, FlaUI e os testes de regra). Passo 2 (aviso dos perfis na tela Controle do app): melhoria contínua, como preview15-regressao-1 e 2
 
 **Antes:** o mesmo de [preview15-regressao-1](preview15-regressao-1.md).
 
