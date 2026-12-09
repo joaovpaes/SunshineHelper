@@ -81,7 +81,7 @@ public sealed class SunshineProcessWatchdog
                 catch (Exception ex) when (ex is not OperationCanceledException)
                 {
                     // One bad check must not stop the watching for the rest of the app's life.
-                    _log.Write(DiagnosticLevel.Error, "watchdog", "check failed: " + ex.Message);
+                    _log.Write(DiagnosticLevel.Error, "watchdog", DiagnosticEvents.WatchdogCheckFailed, "check failed: " + ex.Message);
                 }
 
                 await Task.Delay(interval, _timeProvider, cancellationToken).ConfigureAwait(false);
@@ -140,7 +140,7 @@ public sealed class SunshineProcessWatchdog
         }
 
         _handled = true;
-        _log.Write(DiagnosticLevel.Warning, "watchdog", "the Sunshine process of this session is gone; restoring the environment");
+        _log.Write(DiagnosticLevel.Warning, "watchdog", DiagnosticEvents.WatchdogSunshineGone, "the Sunshine process of this session is gone; restoring the environment");
         await _handler
             .EndSessionIfCurrentAsync(snapshot.SessionId, SessionEndReason.SunshineExited, cancellationToken)
             .ConfigureAwait(false);
@@ -157,6 +157,7 @@ public sealed class SunshineProcessWatchdog
                 _log.Write(
                     DiagnosticLevel.Warning,
                     "watchdog",
+                    DiagnosticEvents.WatchdogNoProcess,
                     "no Sunshine process found during this session; it will not be restored automatically if Sunshine stops");
             }
 
@@ -165,7 +166,7 @@ public sealed class SunshineProcessWatchdog
 
         _watchedIds = [.. running];
         string count = running.Count.ToString(CultureInfo.InvariantCulture);
-        _log.Write(DiagnosticLevel.Info, "watchdog", "watching " + count + " Sunshine process(es) for this session");
+        _log.Write(DiagnosticLevel.Info, "watchdog", DiagnosticEvents.WatchdogWatching, "watching " + count + " Sunshine process(es) for this session");
     }
 
     private bool IsAnyWatchedRunning(IReadOnlyCollection<int> running)

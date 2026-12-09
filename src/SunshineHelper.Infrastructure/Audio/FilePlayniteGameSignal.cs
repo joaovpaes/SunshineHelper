@@ -45,7 +45,7 @@ public sealed class FilePlayniteGameSignal : IPlayniteGameSignal
         if (state == PlayniteGameFileState.LeftOver && writtenUtc != _loggedLeftOver)
         {
             _loggedLeftOver = writtenUtc; // Once per file, not at every event.
-            _log.Write(DiagnosticLevel.Info, "audio", "playnite-game.json is left over from a Playnite that is no longer running: no game counted as open");
+            _log.Write(DiagnosticLevel.Info, "audio", DiagnosticEvents.AudioStaleGameSignal, "playnite-game.json is left over from a Playnite that is no longer running: no game counted as open");
         }
 
         return state == PlayniteGameFileState.GameOpen;

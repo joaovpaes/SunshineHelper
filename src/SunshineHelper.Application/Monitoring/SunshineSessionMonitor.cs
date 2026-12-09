@@ -88,6 +88,7 @@ public sealed class SunshineSessionMonitor
         _log.Write(
             DiagnosticLevel.Info,
             "monitor",
+            DiagnosticEvents.SunshineLogEvent,
             string.Create(CultureInfo.InvariantCulture, $"sunshine log event: {sunshineEvent}"));
 
         switch (sunshineEvent)

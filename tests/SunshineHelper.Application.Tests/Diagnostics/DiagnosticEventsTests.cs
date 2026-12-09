@@ -32,6 +32,43 @@ public class DiagnosticEventsTests
             .ShouldAllBe(e => e.Id / 1000 == 4);
     }
 
+    [Theory]
+    [InlineData("request-", 1)]
+    [InlineData("in-process-", 1)]
+    [InlineData("controller", 2)]
+    [InlineData("combo-", 2)]
+    [InlineData("front-", 2)]
+    [InlineData("audio-", 5)]
+    [InlineData("launch-", 6)]
+    [InlineData("game-name-", 6)]
+    [InlineData("watchdog-", 7)]
+    [InlineData("trigger-", 7)]
+    [InlineData("sunshine-", 7)]
+    [InlineData("devices-", 8)]
+    [InlineData("window-", 8)]
+    [InlineData("app-", 9)]
+    [InlineData("problem-", 9)]
+    public void Eventos_das_demais_areas_ficam_na_faixa_da_area(string namePrefix, int thousands)
+    {
+        var matching = DiagnosticEvents.All.Where(e => e.Name.StartsWith(namePrefix, StringComparison.Ordinal)).ToList();
+
+        matching.ShouldNotBeEmpty();
+        matching.ShouldAllBe(e => e.Id / 1000 == thousands);
+    }
+
+    [Fact]
+    public async Task Arquivo_de_aparelhos_invalido_grava_o_evento_devices_invalid()
+    {
+        var store = new Settings.FakeSettingsFileStore();
+        store.Seed("devices.json", "{ not json");
+        var log = new Session.ListDiagnosticLog();
+        using var registry = new Application.Devices.DeviceRegistry(store, "devices.json", log: log);
+
+        await registry.LoadAsync(TestContext.Current.CancellationToken);
+
+        log.Events.ShouldBe([DiagnosticEvents.DevicesInvalid]);
+    }
+
     [Fact]
     public void ParseAppLine_le_o_codigo_de_evento_depois_da_area()
     {

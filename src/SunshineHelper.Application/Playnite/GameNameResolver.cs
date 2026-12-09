@@ -74,7 +74,7 @@ public sealed class GameNameResolver
             {
                 if (!_known.TryGetValue(key, out string? before) || !string.Equals(before, fresh, StringComparison.Ordinal))
                 {
-                    _log.Write(DiagnosticLevel.Info, Area, "'" + key + "' is the game '" + fresh + "' in Playnite");
+                    _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.GameNameResolved, "'" + key + "' is the game '" + fresh + "' in Playnite");
                 }
 
                 _known[key] = fresh;

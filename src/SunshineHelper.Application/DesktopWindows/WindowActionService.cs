@@ -116,13 +116,13 @@ public sealed class WindowActionService
         switch (_windows.RequestCloseWindow(process, current.Handle))
         {
             case WindowCloseResult.Sent:
-                _log.Write(DiagnosticLevel.Info, Area, "asked '" + process.Name + "' to close its window");
+                _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.WindowCloseAsked, "asked '" + process.Name + "' to close its window");
                 return new WindowActionOutcome(WindowActionStatus.Requested, process.Name);
             case WindowCloseResult.Gone:
-                _log.Write(DiagnosticLevel.Info, Area, "'" + process.Name + "' was already gone");
+                _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.WindowGone, "'" + process.Name + "' was already gone");
                 return new WindowActionOutcome(WindowActionStatus.Gone, process.Name);
             default:
-                _log.Write(DiagnosticLevel.Warning, Area, "Windows did not deliver the request to close to '" + process.Name + "'");
+                _log.Write(DiagnosticLevel.Warning, Area, DiagnosticEvents.WindowCloseNotDelivered, "Windows did not deliver the request to close to '" + process.Name + "'");
                 return new WindowActionOutcome(WindowActionStatus.Failed, process.Name);
         }
     }
@@ -151,11 +151,11 @@ public sealed class WindowActionService
             bool goneElevated = await _elevated.WaitForExitAsync(process, ElevatedExitWait, cancellationToken).ConfigureAwait(false);
             if (!goneElevated)
             {
-                _log.Write(DiagnosticLevel.Warning, Area, "could not end '" + process.Name + "' (runs as administrator); it may be protected by anti-cheat");
+                _log.Write(DiagnosticLevel.Warning, Area, DiagnosticEvents.WindowEndAdminFailed, "could not end '" + process.Name + "' (runs as administrator); it may be protected by anti-cheat");
                 return new WindowActionOutcome(WindowActionStatus.Failed, process.Name);
             }
 
-            _log.Write(DiagnosticLevel.Info, Area, "ended '" + process.Name + "' (runs as administrator) through the scheduled task");
+            _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.WindowEndedAdmin, "ended '" + process.Name + "' (runs as administrator) through the scheduled task");
             return outcome;
         }
 
@@ -166,7 +166,7 @@ public sealed class WindowActionService
             if (CloseGameProtection.CheckName(child.Name, settings) != CloseGameProtectionReason.None)
             {
                 protectedChild = true;
-                _log.Write(DiagnosticLevel.Warning, Area, "'" + process.Name + "' started the protected program '" + child.Name + "'; ending only the program itself");
+                _log.Write(DiagnosticLevel.Warning, Area, DiagnosticEvents.WindowProtectedChild, "'" + process.Name + "' started the protected program '" + child.Name + "'; ending only the program itself");
                 break;
             }
         }
@@ -176,11 +176,11 @@ public sealed class WindowActionService
             : await _processes.KillTreeAsync(process, cancellationToken).ConfigureAwait(false);
         if (!gone)
         {
-            _log.Write(DiagnosticLevel.Warning, Area, "could not end '" + process.Name + "'; it may be protected by anti-cheat");
+            _log.Write(DiagnosticLevel.Warning, Area, DiagnosticEvents.WindowEndFailed, "could not end '" + process.Name + "'; it may be protected by anti-cheat");
             return new WindowActionOutcome(WindowActionStatus.Failed, process.Name);
         }
 
-        _log.Write(DiagnosticLevel.Info, Area, "ended '" + process.Name + "'");
+        _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.WindowEnded, "ended '" + process.Name + "'");
         return new WindowActionOutcome(WindowActionStatus.Ended, process.Name);
     }
 
@@ -201,7 +201,7 @@ public sealed class WindowActionService
 
         if (current is null)
         {
-            _log.Write(DiagnosticLevel.Info, Area, "the window of '" + (name ?? "?") + "' is gone, or now belongs to another program; nothing was done");
+            _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.WindowTargetGone, "the window of '" + (name ?? "?") + "' is gone, or now belongs to another program; nothing was done");
             return (null, new WindowActionOutcome(WindowActionStatus.Gone, name));
         }
 
@@ -209,7 +209,7 @@ public sealed class WindowActionService
         WindowActionBlock block = WindowActionPolicy.Check(action, current, rules);
         if (block != WindowActionBlock.None)
         {
-            _log.Write(DiagnosticLevel.Info, Area, "'" + (name ?? "?") + "' not touched: " + block);
+            _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.WindowBlocked, "'" + (name ?? "?") + "' not touched: " + block);
             return (null, new WindowActionOutcome(WindowActionStatus.Blocked, name, block));
         }
 
@@ -222,24 +222,24 @@ public sealed class WindowActionService
         switch (attempt.Status)
         {
             case ElevatedCloseStatus.NotAllowed:
-                _log.Write(DiagnosticLevel.Info, Area, "'" + process.Name + "' runs as administrator and the permission on the General screen is not there; nothing was done" + attempt.LogSuffix);
+                _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.WindowNotAllowed, "'" + process.Name + "' runs as administrator and the permission on the General screen is not there; nothing was done" + attempt.LogSuffix);
                 return new WindowActionOutcome(WindowActionStatus.NotAllowed, process.Name);
             case ElevatedCloseStatus.Failed:
-                _log.Write(DiagnosticLevel.Warning, Area, "the Task Scheduler did not start the task for '" + process.Name + "'");
+                _log.Write(DiagnosticLevel.Warning, Area, DiagnosticEvents.WindowTaskNotStarted, "the Task Scheduler did not start the task for '" + process.Name + "'");
                 return new WindowActionOutcome(WindowActionStatus.Failed, process.Name);
             case ElevatedCloseStatus.Finished when attempt.ExitCode is { } code && code != (int)ElevatedCloseReason.Done:
                 if (code == (int)ElevatedCloseReason.NotFound)
                 {
-                    _log.Write(DiagnosticLevel.Info, Area, "'" + process.Name + "' was already gone");
+                    _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.WindowGone, "'" + process.Name + "' was already gone");
                     return new WindowActionOutcome(WindowActionStatus.Gone, process.Name);
                 }
 
-                _log.Write(DiagnosticLevel.Warning, Area, "the scheduled task refused '" + process.Name + "': " + ElevatedCloseReasons.Describe(code, attempt.Detail));
+                _log.Write(DiagnosticLevel.Warning, Area, DiagnosticEvents.WindowTaskRefused, "the scheduled task refused '" + process.Name + "': " + ElevatedCloseReasons.Describe(code, attempt.Detail));
                 return new WindowActionOutcome(WindowActionStatus.Refused, process.Name);
             default:
                 if (doneLog is not null)
                 {
-                    _log.Write(DiagnosticLevel.Info, Area, doneLog);
+                    _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.WindowDone, doneLog);
                 }
 
                 return new WindowActionOutcome(done, process.Name);

@@ -51,7 +51,7 @@ public sealed class DeviceRegistry : IDisposable
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            _log.Write(DiagnosticLevel.Warning, "devices", "could not read devices.json: " + ex.Message);
+            _log.Write(DiagnosticLevel.Warning, "devices", DiagnosticEvents.DevicesReadFailed, "could not read devices.json: " + ex.Message);
             return;
         }
 
@@ -68,7 +68,7 @@ public sealed class DeviceRegistry : IDisposable
         catch (JsonException ex)
         {
             // Starts empty; the next connection writes a fresh, valid file.
-            _log.Write(DiagnosticLevel.Warning, "devices", "devices.json is not valid, starting an empty list: " + ex.Message);
+            _log.Write(DiagnosticLevel.Warning, "devices", DiagnosticEvents.DevicesInvalid, "devices.json is not valid, starting an empty list: " + ex.Message);
         }
     }
 
@@ -121,7 +121,7 @@ public sealed class DeviceRegistry : IDisposable
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            _log.Write(DiagnosticLevel.Warning, "devices", "could not write devices.json: " + ex.Message);
+            _log.Write(DiagnosticLevel.Warning, "devices", DiagnosticEvents.DevicesWriteFailed, "could not write devices.json: " + ex.Message);
         }
     }
 
