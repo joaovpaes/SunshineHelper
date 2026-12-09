@@ -43,6 +43,7 @@ public static partial class DiagnosticPackageBuilder
     public const int StateLimit = 40;
     public const int ExcerptContext = 5;
     public const int TopSignatures = 5;
+    public const int SessionsShown = 5;
     private const int MessageLimit = 300;
 
     public static string Build(DiagnosticPackageInput input)
@@ -111,6 +112,8 @@ public static partial class DiagnosticPackageBuilder
             }
         }
 
+        Sessions(text, sources);
+
         var top = sources.SelectMany(s => s.Entries)
             .Where(e => e.Level >= EntryLevel.Warning)
             .GroupBy(Signature)
@@ -123,6 +126,32 @@ public static partial class DiagnosticPackageBuilder
         {
             var first = group.First();
             Line(text, Invariant($"  - ×{group.Count()} {first.Level} {Cut(group.Key)}"));
+        }
+    }
+
+    // E43: what the "session summary" line of each session says, newest last.
+    private static void Sessions(StringBuilder text, IReadOnlyList<DiagnosticSourceResult> sources)
+    {
+        var app = sources.FirstOrDefault(source => source.Name == "app" && source.HasLog);
+        if (app is null)
+        {
+            return;
+        }
+
+        var sessions = SessionSummaryReading.Read(app.Entries.OrderBy(entry => entry.Time));
+        if (sessions.Count == 0)
+        {
+            Line(text, "- No session summary in the window (no stream ended in it, or the app closed before writing it).");
+            return;
+        }
+
+        Line(text, sessions.Count > SessionsShown
+            ? Invariant($"- Sessions in the window: {sessions.Count} (last {SessionsShown} shown)")
+            : Invariant($"- Sessions in the window: {sessions.Count}"));
+        foreach (var session in sessions.Skip(Math.Max(0, sessions.Count - SessionsShown)))
+        {
+            Line(text, Invariant($"  - {session.Time:MM-dd HH:mm:ss} · device={session.Device} · profile={session.Profile} · {session.DurationSeconds} s · applied={session.Applied} · reverted={session.Reverted} · reboot={session.Reboot}")
+                + (session.NotFullyRestored ? " · PC not fully restored" : string.Empty));
         }
     }
 
