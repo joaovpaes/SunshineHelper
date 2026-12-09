@@ -1,5 +1,5 @@
 # Estado do projeto
-Última atualização: 2026-12-09 · notas da preview.25 e issue #350 (histórico em `docs/historico/ESTADO-ate-2026-12-08.md`)
+Última atualização: 2026-12-09 · preview.25 publicada e aprovada; ciclo C1 fechado (histórico em `docs/historico/ESTADO-ate-2026-12-08.md`)
 
 ## Agora
 - Marco: 0.1.0 · Estável (overlay controla a transmissão sem falhas)
@@ -9,7 +9,8 @@
 - S-ADB4 feito e mesclado (#348): `tablet_adb.ps1 logcat` grava o log do Moonlight com dados ocultos
 - F-10 feito e mesclado (#349): vigia do áudio do Playnite em todas as saídas, lista de sessões antes de registrar, thread MTA e logs da área `audio`
 - **Q4 passo 5 ok no AP4** (2026-12-09 00:06, `main` eef543e com F-10): app derrubado com o Wukong aberto, Sair do Jogo fechou jogo e Playnite; app e transmissão de novo: mudo desfeito 7 ms após a sessão de áudio do Playnite (4,3 s após abrir); mixer sem mudo. D-MUDO-SEM-RECUPERAR resolvido; F-10 testado no PC
-- **Próximo passo:** fechamento do ciclo com a `preview.25` (decisão do João, 2026-12-09): notas e issue de teste #350 prontas no PR das notas (leva os registros pós-F-10); falta mesclar e o "pode publicar"
+- **`preview.25` aprovada** (2026-12-09): issue #350 com todas as caixas marcadas e fechada; AP4 ok (o João). **Próximo passo:** ciclo novo na sexta 17h (objetivo a definir com o João); registro no ramo `docs/registros-pos-preview25` (sem PR; levar no próximo PR de trabalho)
+- **Ciclo novo (decisão do João, 2026-12-09, opção A; cota semanal informada: 73% livre):** M35 (o antigo "M31", D-SAIR-JOGO-ABERTO) e depois C4 (Q5, M29, M30). M35: adendo 9 ao ADR 0016 **aceito** (2026-12-09) no ramo `feat/m35-close-game-on-quit`, que também leva os registros da `preview.25`; código em andamento
 - Visão e objetivos: ADR 0065 (escopo: adendo ao 0041)
 - Bloqueios: nenhum. Diagnósticos de 2026-12-06 resolvidos (F-7, F-8; a provar no AP4)
 - Interruptores novos, desligados: `overlay.freezeFirst`, `launcher.restartOpenPlaynite`, `audio.mutePlayniteDuringGame`, `diagnostics.markProblem`
@@ -29,7 +30,7 @@
 - (nenhum)
 
 ## Versões
-- Estável: (nenhuma) · Candidata: (nenhuma) · Preview atual: `v0.1.0-preview.24` (2026-12-06, validada); próxima: `preview.25`
+- Estável: (nenhuma) · Candidata: (nenhuma) · Preview atual: `v0.1.0-preview.25` (2026-12-09, validada, issue #350 fechada)
 - Dependabot #241 (EventLog 11, major) aberto, só a pedido
 
 ## Histórico

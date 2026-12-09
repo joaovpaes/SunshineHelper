@@ -24,11 +24,16 @@ public static class FeatureCatalog
     /// main monitor and the current game (T3, docs/adr/0037-testes-manuais-medidos-pelo-app.md).</summary>
     public const string MarkProblemKey = "diagnostics.markProblem";
 
+    /// <summary>Asks the game Playnite opened during the stream to close when the stream ends with "Quit"
+    /// in Moonlight; never ends it (M35, addendum 9 of docs/adr/0016-fechar-jogo-pelo-controle.md).</summary>
+    public const string CloseGameOnQuitKey = "session.closeGameOnQuit";
+
     public static IReadOnlyList<FeatureDefinition> All { get; } =
     [
         new FeatureDefinition(FreezeFirstKey, "Feature.FreezeFirst"),
         new FeatureDefinition(RestartOpenPlayniteKey, "Feature.RestartOpenPlaynite"),
         new FeatureDefinition(MutePlayniteDuringGameKey, "Feature.MutePlayniteDuringGame"),
         new FeatureDefinition(MarkProblemKey, "Feature.MarkProblem"),
+        new FeatureDefinition(CloseGameOnQuitKey, "Feature.CloseGameOnQuit"),
     ];
 }
