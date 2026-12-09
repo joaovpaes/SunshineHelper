@@ -99,6 +99,125 @@ public sealed class TriggerChannelHandlerQuitTests
         _env.Calls.ShouldBeEmpty();
     }
 
+    // F-11: "Back" on the tablet already ends the session as a plain disconnect, so "Quit" arrives
+    // with no session on disk; the stream the disconnect kept (for a /resume) is what it uses.
+    [Fact]
+    public async Task Sair_do_jogo_depois_de_desconectar_fecha_o_jogo()
+    {
+        using var handler = NewHandler();
+        await StartAsync(handler);
+        await EndAsync(handler, SessionEndReason.Disconnect);
+
+        await EndNothingAsync(handler, SessionEndReason.Cancel);
+
+        (await _closer!.Running).ShouldBe(QuitCloseResult.Closed);
+        _env.Calls.ShouldContain("closeWindow:900:9000");
+    }
+
+    [Fact]
+    public async Task Sair_do_jogo_sem_motivo_depois_de_desconectar_fecha_o_jogo()
+    {
+        using var handler = NewHandler();
+        await StartAsync(handler);
+        await EndAsync(handler, SessionEndReason.Disconnect);
+
+        await EndNothingAsync(handler, reason: null);
+
+        (await _closer!.Running).ShouldBe(QuitCloseResult.Closed);
+    }
+
+    [Fact]
+    public async Task Retomar_depois_de_desconectar_nao_fecha_e_o_fim_seguinte_fecha()
+    {
+        using var handler = NewHandler();
+        await StartAsync(handler);
+        await EndAsync(handler, SessionEndReason.Disconnect);
+
+        ChannelResponse resumed = await handler.HandleAsync(
+            new TriggerRequest
+            {
+                Op = TriggerOp.SessionStart,
+                Reason = SessionStartReason.Resume,
+                Client = new ClientInfo { Name = "Tablet" },
+            },
+            TestContext.Current.CancellationToken);
+        resumed.Ok.ShouldBeTrue();
+        _env.Calls.ShouldNotContain("closeWindow:900:9000");
+
+        await EndAsync(handler, SessionEndReason.Cancel);
+
+        (await _closer!.Running).ShouldBe(QuitCloseResult.Closed);
+    }
+
+    [Fact]
+    public async Task Fim_depois_de_desconectar_e_nova_transmissao_usa_a_origem_nova()
+    {
+        using var handler = NewHandler();
+        await StartAsync(handler);
+        await EndAsync(handler, SessionEndReason.Disconnect);
+
+        // A new stream (not a resume) forgets the kept one, and the game started before it is
+        // protected: "started during the stream" no longer holds.
+        _time.Now = QuitGameCloserTests.StreamStart.AddMinutes(60);
+        ChannelResponse started = await handler.HandleAsync(
+            new TriggerRequest { Op = TriggerOp.SessionStart, Client = new ClientInfo { Name = "Tablet" } },
+            TestContext.Current.CancellationToken);
+        started.Ok.ShouldBeTrue();
+
+        await EndAsync(handler, SessionEndReason.Cancel);
+
+        (await _closer!.Running).ShouldBeNull();
+        _env.Calls.ShouldNotContain("closeWindow:900:9000");
+    }
+
+    [Fact]
+    public async Task Sair_do_jogo_repetido_depois_de_desconectar_nao_pede_de_novo()
+    {
+        using var handler = NewHandler();
+        await StartAsync(handler);
+        await EndAsync(handler, SessionEndReason.Disconnect);
+        await EndNothingAsync(handler, SessionEndReason.Cancel);
+        await _closer!.Running;
+        _env.Calls.Clear();
+
+        await EndNothingAsync(handler, SessionEndReason.Cancel);
+
+        _env.Calls.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task Interruptor_desligado_depois_de_desconectar_nao_fecha_o_jogo()
+    {
+        _fakes.Flags.On = false;
+        using var handler = NewHandler();
+        await StartAsync(handler);
+        await EndAsync(handler, SessionEndReason.Disconnect);
+
+        await EndNothingAsync(handler, SessionEndReason.Cancel);
+
+        (await _closer!.Running).ShouldBeNull();
+        _env.Calls.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task Sair_do_jogo_sem_sessao_e_sem_desconexao_nao_fecha_nada()
+    {
+        using var handler = NewHandler();
+
+        await EndNothingAsync(handler, SessionEndReason.Cancel);
+
+        (await _closer!.Running).ShouldBeNull();
+        _env.Calls.ShouldBeEmpty();
+    }
+
+    private static async Task EndNothingAsync(TriggerChannelHandler handler, string? reason)
+    {
+        ChannelResponse response = await handler.HandleAsync(
+            new TriggerRequest { Op = TriggerOp.SessionEnd, Reason = reason },
+            TestContext.Current.CancellationToken);
+        response.State.ShouldBe(ChannelState.NothingToDo);
+    }
+
     private TriggerChannelHandler NewHandler()
     {
         var profile = TestProfiles.FollowClient();
