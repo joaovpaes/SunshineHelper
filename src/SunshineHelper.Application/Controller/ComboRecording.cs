@@ -181,11 +181,11 @@ public sealed class ComboRecording
         }
 
         TimeSpan now = Now;
-        GamepadButtons buttons = sample.Buttons & GamepadButtonMask.AllDigital;
+        GamepadButtons buttons = HeldButtons.Digital(sample.Buttons);
         switch (Stage)
         {
             case ComboRecordingStage.Releasing:
-                if (buttons == GamepadButtons.None)
+                if (HeldButtons.AllReleased(buttons))
                 {
                     Stage = ComboRecordingStage.Waiting;
                     _deadline = now + IdleTimeout;
@@ -198,7 +198,7 @@ public sealed class ComboRecording
                 break;
 
             case ComboRecordingStage.Waiting:
-                if (buttons != GamepadButtons.None)
+                if (!HeldButtons.AllReleased(buttons))
                 {
                     Stage = ComboRecordingStage.Pressing;
                     _recorder.Feed(buttons);

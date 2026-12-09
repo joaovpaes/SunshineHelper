@@ -52,6 +52,15 @@ public class ButtonReleaseTests
     }
 
     [Fact]
+    public async Task Bit_fora_dos_botoes_conhecidos_nao_segura_o_jogo()
+    {
+        // Same rule as the combo detector (HeldButtons): 0x0400 (Guide) is never a held button.
+        (await ButtonRelease.WaitAsync(() => (GamepadButtons)0x0400, () => _now, Delay)).ShouldBeTrue();
+
+        _delays.ShouldBe(0);
+    }
+
+    [Fact]
     public async Task Argumentos_nulos_sao_recusados()
     {
         await Should.ThrowAsync<ArgumentNullException>(() => ButtonRelease.WaitAsync(null!, () => _now, Delay));

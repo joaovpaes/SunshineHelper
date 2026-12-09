@@ -54,33 +54,29 @@ public sealed class GamepadNavigator
     ];
 
     private readonly TimeSpan[] _nextRepeat = new TimeSpan[_directions.Length];
-    private GamepadButtons _previous;
+    private readonly PressLatch _latch = new();
 
     /// <summary>Takes what is held right now as already pressed, so the buttons still down
     /// when the overlay opens (the combo that opened it) do not count as presses.</summary>
-    public void Reset(GamepadButtons held)
-    {
-        _previous = held & GamepadButtonMask.AllDigital;
-    }
+    public void Reset(GamepadButtons held) => _latch.Reset(held);
 
     /// <summary>The presses since the last call, in the order they happened to be checked
     /// (directions first, then A, B, X, Y).</summary>
     public IReadOnlyList<NavInput> Update(GamepadButtons held, TimeSpan now)
     {
-        held &= GamepadButtonMask.AllDigital;
+        GamepadButtons pressed = _latch.Feed(held);
+        held = _latch.Held;
         var presses = new List<NavInput>();
 
         for (int i = 0; i < _directions.Length; i++)
         {
             var (button, input) = _directions[i];
-            bool down = (held & button) != GamepadButtons.None;
-            bool wasDown = (_previous & button) != GamepadButtons.None;
-            if (!down)
+            if (HeldButtons.AllReleased(held, button))
             {
                 continue;
             }
 
-            if (!wasDown)
+            if (!HeldButtons.AllReleased(pressed, button))
             {
                 presses.Add(input);
                 _nextRepeat[i] = now + RepeatDelay;
@@ -94,13 +90,12 @@ public sealed class GamepadNavigator
 
         foreach (var (button, input) in _actions)
         {
-            if ((held & button) != GamepadButtons.None && (_previous & button) == GamepadButtons.None)
+            if (!HeldButtons.AllReleased(pressed, button))
             {
                 presses.Add(input);
             }
         }
 
-        _previous = held;
         return presses;
     }
 }

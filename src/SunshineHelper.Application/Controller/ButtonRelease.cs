@@ -17,7 +17,8 @@ public static class ButtonRelease
     /// <summary>How often the controller is read while waiting (one frame at 60 Hz).</summary>
     public static readonly TimeSpan PollInterval = TimeSpan.FromMilliseconds(16);
 
-    /// <summary>Waits until <paramref name="readHeld"/> reports no button.</summary>
+    /// <summary>Waits until <paramref name="readHeld"/> reports no button (the rule of
+    /// <see cref="HeldButtons.AllReleased(GamepadButtons)"/>).</summary>
     /// <param name="readHeld">The buttons held right now, on every controller.</param>
     /// <param name="now">A monotonic clock.</param>
     /// <param name="delay">Waits the given time (<see cref="Task.Delay(TimeSpan)"/> in the app).</param>
@@ -29,7 +30,7 @@ public static class ButtonRelease
         ArgumentNullException.ThrowIfNull(delay);
 
         TimeSpan deadline = now() + Timeout;
-        while (readHeld() != GamepadButtons.None)
+        while (!HeldButtons.AllReleased(readHeld()))
         {
             if (now() >= deadline)
             {
