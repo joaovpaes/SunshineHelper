@@ -1,2 +1,11 @@
 versao,aparelho,jogo,data,origem,aberturas,pausas,frente,frente_medida,som,problema
 v0.1.0-preview.21,AP2,JR1,2026-12-05,relato,,,,,falhou,
+v0.1.0-preview.24,AP4,JR1,2026-12-06,medido,1,0,1,1,,
+v0.1.0-rc.1,AP4,JR1,2026-12-09,medido,1,1,1,1,,
+v0.1.0-rc.1,AP4,JR1,2026-12-09,relato,,,,,ok,nenhum
+v0.1.0-rc.1,AP4,JR2,2026-12-09,medido,1,1,1,1,,
+v0.1.0-rc.1,AP4,JR2,2026-12-09,relato,,,,,ok,nenhum
+v0.1.0-rc.1,AP4,JR3,2026-12-09,medido,1,1,1,1,,
+v0.1.0-rc.1,AP4,JR3,2026-12-09,relato,,,,,ok,nenhum
+v0.1.0-rc.1,AP4,JR4,2026-12-09,medido,1,1,1,1,,
+v0.1.0-rc.1,AP4,JR4,2026-12-09,relato,,,,,ok,nenhum

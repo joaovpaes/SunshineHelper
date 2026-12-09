@@ -10,8 +10,8 @@ Ubisoft, Epic e Battle.net (previstos).
 
 | aparelho | jogo | privilégio | pausa | frente | som | pior problema | versão | data |
 |---|---|---|---|---|---|---|---|---|
-| AP4 | JR1 | normal | a confirmar | a confirmar | a confirmar | a confirmar | a confirmar | a confirmar |
-| AP4 | JR2 | administrador | a confirmar | a confirmar | a confirmar | a confirmar | a confirmar | a confirmar |
-| AP4 | JR3 | normal | a confirmar | a confirmar | a confirmar | a confirmar | a confirmar | a confirmar |
-| AP4 | JR4 | normal | a confirmar | a confirmar | a confirmar | a confirmar | a confirmar | a confirmar |
+| AP4 | JR1 | normal | 1 de 1 | 1 de 1 | ok | nenhum | v0.1.0-rc.1 | 2026-12-09 |
+| AP4 | JR2 | administrador | 1 de 1 | 1 de 1 | ok | nenhum | v0.1.0-rc.1 | 2026-12-09 |
+| AP4 | JR3 | normal | 1 de 1 | 1 de 1 | ok | nenhum | v0.1.0-rc.1 | 2026-12-09 |
+| AP4 | JR4 | normal | 1 de 1 | 1 de 1 | ok | nenhum | v0.1.0-rc.1 | 2026-12-09 |
 | AP2 (uso do dia a dia) | JR1 | normal | a confirmar | a confirmar | falhou | a confirmar | v0.1.0-preview.21 | 2026-12-05 |
