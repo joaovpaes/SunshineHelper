@@ -25,7 +25,7 @@ import os, re, sys
 
 RAIZ = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 TESTES = os.path.join(RAIZ, "docs", "testes")
-FORA = {"INDICE.md", "matriz-compatibilidade.md", "uso-do-dia-a-dia.md"}
+FORA = {"INDICE.md", "matriz-compatibilidade.md", "uso-do-dia-a-dia.md", "regressao-15min.md"}
 SITUACOES = ("testado no PC", "pendente", "a confirmar", "a automatizar", "automatizado", "melhoria contínua", "dia a dia",
              "arquivado")
 COM_DESTINO = ("a automatizar", "automatizado")
@@ -81,7 +81,7 @@ def indice_testes():
         "",
         "Gerado por `python tools/gerar_indices.py`: não edite à mão. Matriz por jogo:",
         "[matriz-compatibilidade.md](matriz-compatibilidade.md). O que só se vê usando:",
-        "[uso-do-dia-a-dia.md](uso-do-dia-a-dia.md).",
+        "[uso-do-dia-a-dia.md](uso-do-dia-a-dia.md). Passada final no AP4: [regressao-15min.md](regressao-15min.md).",
         "",
         "Situação: **pendente** e **a confirmar** são do João; **a automatizar** vira teste no PR do Destino (épico E48);",
         "**melhoria contínua** fica fora do 0.1 e ganha teste quando a área for mexida (E48c); "
