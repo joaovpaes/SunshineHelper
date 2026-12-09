@@ -8,7 +8,7 @@ namespace SunshineHelper.Infrastructure.Tests.Monitoring;
 public class SunshineLogFileSourceTests
 {
     private const int PollIntervalMs = 30;
-    private static readonly TimeSpan PollInterval = TimeSpan.FromMilliseconds(PollIntervalMs);
+    private static readonly TimeSpan _pollInterval = TimeSpan.FromMilliseconds(PollIntervalMs);
 
     [Fact]
     public void Construtor_recusa_caminho_vazio()
@@ -45,14 +45,14 @@ public class SunshineLogFileSourceTests
             await clock.WaitForPendingTimerAsync(); // baseline taken, loop is sleeping
 
             await AppendAsync(path, "linha nova 1\n", cancellationToken);
-            clock.Advance(PollInterval);
-            (await pending.WaitAsync(Timeout, cancellationToken)).ShouldBeTrue();
+            clock.Advance(_pollInterval);
+            (await pending.WaitAsync(_timeout, cancellationToken)).ShouldBeTrue();
             enumerator.Current.ShouldBe("linha nova 1");
 
             await AppendAsync(path, "linha nova 2\n", cancellationToken);
             Task<bool> next = enumerator.MoveNextAsync().AsTask();
-            await clock.PollOnceAsync(PollInterval);
-            (await next.WaitAsync(Timeout, cancellationToken)).ShouldBeTrue();
+            await clock.PollOnceAsync(_pollInterval);
+            (await next.WaitAsync(_timeout, cancellationToken)).ShouldBeTrue();
             enumerator.Current.ShouldBe("linha nova 2");
         }
         finally
@@ -86,9 +86,9 @@ public class SunshineLogFileSourceTests
             pending.IsCompleted.ShouldBeFalse("a linha ainda não tem quebra de linha");
 
             await AppendAsync(path, " - resto da linha\n", cancellationToken);
-            clock.Advance(PollInterval);
+            clock.Advance(_pollInterval);
 
-            (await pending.WaitAsync(Timeout, cancellationToken)).ShouldBeTrue();
+            (await pending.WaitAsync(_timeout, cancellationToken)).ShouldBeTrue();
             enumerator.Current.ShouldBe("parte inicial sem quebra - resto da linha");
         }
         finally
@@ -116,9 +116,9 @@ public class SunshineLogFileSourceTests
             // Simulates Sunshine restarting with a fresh, shorter log — the old position
             // no longer exists in the new file.
             await WriteAsync(path, "nova\n", cancellationToken);
-            clock.Advance(PollInterval);
+            clock.Advance(_pollInterval);
 
-            (await pending.WaitAsync(Timeout, cancellationToken)).ShouldBeTrue();
+            (await pending.WaitAsync(_timeout, cancellationToken)).ShouldBeTrue();
             enumerator.Current.ShouldBe("nova");
         }
         finally
@@ -150,9 +150,9 @@ public class SunshineLogFileSourceTests
 
             // Sunshine starting again with a fresh, shorter log.
             await WriteAsync(path, "volta\n", cancellationToken);
-            clock.Advance(PollInterval);
+            clock.Advance(_pollInterval);
 
-            (await pending.WaitAsync(Timeout, cancellationToken)).ShouldBeTrue();
+            (await pending.WaitAsync(_timeout, cancellationToken)).ShouldBeTrue();
             enumerator.Current.ShouldBe("volta");
         }
         finally
@@ -180,13 +180,13 @@ public class SunshineLogFileSourceTests
         try
         {
             await WriteAsync(path, string.Empty, cancellationToken);
-            await clock.PollOnceAsync(PollInterval); // the file shows up: baseline, empty
+            await clock.PollOnceAsync(_pollInterval); // the file shows up: baseline, empty
             await clock.WaitForPendingTimerAsync();
 
             await AppendAsync(path, "primeira linha\n", cancellationToken);
-            clock.Advance(PollInterval);
+            clock.Advance(_pollInterval);
 
-            (await pending.WaitAsync(Timeout, cancellationToken)).ShouldBeTrue();
+            (await pending.WaitAsync(_timeout, cancellationToken)).ShouldBeTrue();
             enumerator.Current.ShouldBe("primeira linha");
         }
         finally
@@ -195,7 +195,7 @@ public class SunshineLogFileSourceTests
         }
     }
 
-    private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(10);
+    private static readonly TimeSpan _timeout = TimeSpan.FromSeconds(10);
 
     // One poll cycle per iteration: wait until the loop is asleep, let that sleep end, and
     // wait until it is asleep again — the second wait is the signal that the cycle (its
@@ -204,7 +204,7 @@ public class SunshineLogFileSourceTests
     {
         for (int i = 0; i < cycles; i++)
         {
-            await clock.PollOnceAsync(PollInterval);
+            await clock.PollOnceAsync(_pollInterval);
             await clock.WaitForPendingTimerAsync();
         }
     }
