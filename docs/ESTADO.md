@@ -1,13 +1,13 @@
 # Estado do projeto
-Última atualização: 2026-12-08 · S-ADB4 (histórico em `docs/historico/ESTADO-ate-2026-12-08.md`)
+Última atualização: 2026-12-08 · Q4 de novo no AP4 (histórico em `docs/historico/ESTADO-ate-2026-12-08.md`)
 
 ## Agora
 - Marco: 0.1.0 · Estável (overlay controla a transmissão sem falhas)
 - Ciclo: C1 em fase de teste; C2, C3, C5 e E48 (TA0 a TA7, catraca de cobertura) feitos e mesclados. Ciclo fecha por objetivo (ADR 0055); medição de cota por PR encerrada (adendo 3): cota só quando o João informar
 - S-ADB (#337) e E48a a E48g (#338 a #344) feitos e mesclados; detalhes em `docs/historico/ESTADO-ate-2026-12-08.md`
-- Q4 no AP4 (2026-12-08): passos 1 e 3 ok; passo 5 falhou (D-MUDO-ARQUIVO-VELHO, corrigido no F-9 #347, a provar); S-ADB3 (#346) e F-9 (#347) mesclados; "Sair do Jogo" deixa o jogo aberto (D-SAIR-JOGO-ABERTO → M31, próximo ciclo). Detalhes no histórico
-- S-ADB4 (este PR): `tablet_adb.ps1 logcat` grava o log do Moonlight da sessão, oculto pelas regras do `LogRedactor` (+ IPv6); provado no AP4; a CI confere as regras (`tests/fixtures/tablet`)
-- **Próximo passo:** rodar o Q4 de novo pelo fluxo novo (S-ADB3), com a versão da `main` e o `logcat` no fim, antes da `preview.25`
+- Q4 de novo no AP4 (2026-12-08 23:39, `main` b975997, fluxo S-ADB3): passos 1, 2 e 3 ok (mudo 60 ms após o jogo; passo 2 com HDR trocado pelo Win+Alt+B: a música do menu voltou a tocar, mas mudo, sem chegar ao tablet; sai em <1 s no combo e no fim). F-9 provado (arquivo velho ignorado). **Passo 5 falhou:** D-MUDO-SEM-RECUPERAR (`problemas.log`): o mudo ficou no menu até o fim da transmissão seguinte; suspeita: o vigia não chama `GetSessionEnumerator` antes de registrar. Sair do Jogo fechou o jogo 2 de 2 vezes (D-SAIR-JOGO-ABERTO não repetiu)
+- S-ADB4 feito e mesclado (#348): `tablet_adb.ps1 logcat` grava o log do Moonlight com dados ocultos
+- **Próximo passo:** F-10 (decisão do João, 2026-12-08: corrigir D-MUDO-SEM-RECUPERAR antes da `preview.25`), ramo `fix/f-10-playnite-unmute-recovery` já criado com os registros do Q4; depois repetir o Q4 passo 5 no AP4
 - Visão e objetivos: ADR 0065 (escopo: adendo ao 0041)
 - Bloqueios: nenhum. Diagnósticos de 2026-12-06 resolvidos (F-7, F-8; a provar no AP4)
 - Interruptores novos, desligados: `overlay.freezeFirst`, `launcher.restartOpenPlaynite`, `audio.mutePlayniteDuringGame`, `diagnostics.markProblem`
