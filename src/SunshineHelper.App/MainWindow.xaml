@@ -747,7 +747,7 @@
                                    Text="{DynamicResource General.Features.Hint}" />
                         <StackPanel x:Name="FeaturesList" />
 </StackPanel></Border>
-                <TextBlock x:Name="GeneralMessage" Margin="{StaticResource Space.Top.4}" Style="{StaticResource Text.Message}" />
+                <TextBlock x:Name="GeneralMessage" Margin="{StaticResource Space.Top.4}" Style="{StaticResource Text.Dim}" TextWrapping="Wrap" />
             </StackPanel>
         </StackPanel>
         </ScrollViewer>
