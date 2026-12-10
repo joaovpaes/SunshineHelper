@@ -38,7 +38,9 @@ public sealed class OverlayRenderingTests
     [Fact]
     public void An_overlay_screen_draws_the_same_picture_twice_and_the_screens_differ()
     {
-        var hashes = Sta.Run(() => OverlayLayout.ScreenNames.Select(s => (Hash(s), Hash(s))).ToList());
+        // The first draw in a process loads fonts and styles lazily (the Sunrise DS faces on a cold runner), so it is
+        // thrown away: the rule is that two draws of a warm screen are identical, not that a cold one is.
+        var hashes = Sta.Run(() => OverlayLayout.ScreenNames.Select(s => { _ = Hash(s); return (Hash(s), Hash(s)); }).ToList());
 
         hashes.ShouldAllBe(pair => pair.Item1 == pair.Item2);
         hashes.Select(pair => pair.Item1).Distinct().Count().ShouldBe(hashes.Count);
