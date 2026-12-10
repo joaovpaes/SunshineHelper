@@ -12,11 +12,11 @@
     <sys:Double x:Key="Space.10">40</sys:Double>
     <sys:Double x:Key="Space.12">48</sys:Double>
     <sys:Double x:Key="Space.16">64</sys:Double>
-    <CornerRadius x:Key="Radius.XSmall">2</CornerRadius>
-    <CornerRadius x:Key="Radius.Small">4</CornerRadius>
-    <CornerRadius x:Key="Radius.Medium">4</CornerRadius>
-    <CornerRadius x:Key="Radius.Large">6</CornerRadius>
-    <CornerRadius x:Key="Radius.XLarge">8</CornerRadius>
+    <CornerRadius x:Key="Radius.XSmall">1</CornerRadius>
+    <CornerRadius x:Key="Radius.Small">2</CornerRadius>
+    <CornerRadius x:Key="Radius.Medium">2</CornerRadius>
+    <CornerRadius x:Key="Radius.Large">3</CornerRadius>
+    <CornerRadius x:Key="Radius.XLarge">4</CornerRadius>
     <CornerRadius x:Key="Radius.Pill">999</CornerRadius>
     <FontFamily x:Key="Font.Display">Bahnschrift SemiBold, Segoe UI Semibold</FontFamily>
     <FontFamily x:Key="Font.Text">Segoe UI</FontFamily>

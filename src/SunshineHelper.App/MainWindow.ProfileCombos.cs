@@ -49,14 +49,13 @@ public partial class MainWindow
 
     private void BuildProfileCombos()
     {
-        var title = new TextBlock { Style = (Style)FindResource("Text.Label") };
+        var title = new TextBlock { Style = (Style)FindResource("Text.CardTitle") };
         title.SetResourceReference(TextBlock.TextProperty, "Profiles.Combos.Title");
-        var hint = new TextBlock { Margin = new Thickness(0, 8, 0, 0), Style = (Style)FindResource("Text.Dim"), TextWrapping = TextWrapping.Wrap };
+        var hint = new TextBlock { Style = (Style)FindResource("Text.Dim") };
         hint.SetResourceReference(TextBlock.TextProperty, "Profiles.Combos.Hint");
 
-        _profileCombosNote.Margin = new Thickness(0, 8, 0, 0);
+        _profileCombosNote.SetResourceReference(MarginProperty, "Space.Top.2");
         _profileCombosNote.Style = (Style)FindResource("Text.Dim");
-        _profileCombosNote.TextWrapping = TextWrapping.Wrap;
         _profileCombosNote.SetResourceReference(TextBlock.TextProperty, "Profiles.Combos.SaveFirst");
 
         ProfileCombosHost.Children.Add(title);
@@ -67,44 +66,39 @@ public partial class MainWindow
         foreach (string comboId in _profileComboIds)
         {
             var row = new ProfileComboRow(comboId);
-            var name = new TextBlock { Margin = new Thickness(0, 16, 0, 0), Style = (Style)FindResource("Text.Body"), FontWeight = FontWeights.SemiBold };
+            var name = new TextBlock { Margin = (Thickness)FindResource("Space.Top.4"), Style = (Style)FindResource("Text.Body"), FontWeight = FontWeights.SemiBold };
             name.SetResourceReference(TextBlock.TextProperty, "Overlay.Control.Combo." + comboId);
 
-            row.State.Margin = new Thickness(0, 4, 0, 0);
+            row.State.SetResourceReference(MarginProperty, "Space.Top.2");
             row.State.Style = (Style)FindResource("Text.Body");
-            row.State.TextWrapping = TextWrapping.Wrap;
 
-            row.Record.Padding = new Thickness(16, 6, 16, 6);
+            row.Record.SetResourceReference(MarginProperty, "Space.Buttons");
             row.Record.Style = (Style)FindResource("Button.Primary");
             row.Record.Click += (_, _) => OnProfileComboRecord(row);
 
-            row.UseGlobal.Margin = new Thickness(8, 0, 0, 0);
-            row.UseGlobal.Padding = new Thickness(16, 6, 16, 6);
+            row.UseGlobal.SetResourceReference(MarginProperty, "Space.Buttons");
             row.UseGlobal.Style = (Style)FindResource("Button.Secondary");
             row.UseGlobal.SetResourceReference(ContentControl.ContentProperty, "Profiles.Combos.UseGlobal");
             row.UseGlobal.Click += async (_, _) => await OnProfileComboUseGlobalAsync(row);
 
-            row.Less.Margin = new Thickness(16, 0, 0, 0);
-            row.Less.Padding = new Thickness(12, 6, 12, 6);
+            row.Less.SetResourceReference(MarginProperty, "Space.Buttons");
             row.Less.Style = (Style)FindResource("Button.Secondary");
             row.Less.SetResourceReference(ContentControl.ContentProperty, "Controller.Hold.Less");
             row.Less.Click += async (_, _) => await OnProfileComboHoldAsync(row, -HoldStepMs);
 
-            row.More.Margin = new Thickness(8, 0, 0, 0);
-            row.More.Padding = new Thickness(12, 6, 12, 6);
+            row.More.SetResourceReference(MarginProperty, "Space.Buttons");
             row.More.Style = (Style)FindResource("Button.Secondary");
             row.More.SetResourceReference(ContentControl.ContentProperty, "Controller.Hold.More");
             row.More.Click += async (_, _) => await OnProfileComboHoldAsync(row, HoldStepMs);
 
-            var buttons = new StackPanel { Orientation = System.Windows.Controls.Orientation.Horizontal, Margin = new Thickness(0, 8, 0, 0) };
+            var buttons = new WrapPanel();
             buttons.Children.Add(row.Record);
             buttons.Children.Add(row.UseGlobal);
             buttons.Children.Add(row.Less);
             buttons.Children.Add(row.More);
 
-            row.Message.Margin = new Thickness(0, 6, 0, 0);
+            row.Message.SetResourceReference(MarginProperty, "Space.Top.2");
             row.Message.Style = (Style)FindResource("Text.Dim");
-            row.Message.TextWrapping = TextWrapping.Wrap;
 
             _profileCombosBody.Children.Add(name);
             _profileCombosBody.Children.Add(row.State);

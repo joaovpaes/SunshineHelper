@@ -19,7 +19,7 @@ TOKENS = ROOT / ".claude/skills/sunrise-ds/tokens"
 BASELINE = Path(__file__).with_name("literals-baseline.json")
 # Dictionaries that define the values; every other XAML or C# file may only use keys.
 DEFINITIONS = {"Colors.Dark.xaml", "Colors.Light.xaml", "Metrics.xaml"}
-RADII = {2, 4, 6, 8, 999}
+RADII = {1, 2, 3, 4, 999}
 
 # ---------- 1. literals ----------
 

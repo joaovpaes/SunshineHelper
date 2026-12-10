@@ -40,9 +40,9 @@ Escala `Space.*`: 4 · 8 · 12 · 16 · 20 · 24 · 32 · 40 · 48 · 64.
 Padrões: página 48; card 32 interno; entre cards e seções 24; cabeçalho de card → conteúdo 24; título de página →
 conteúdo 32; linha de lista 16 vertical; ícone ↔ texto 16; overlay 32 lateral, itens com 8 entre si.
 
-## Forma (cantos discretos como no Xbox)
-`XS` 2 (checkbox, tecla) · `SM` 4 (botão, chip, item do overlay, ícone) · `MD` 4 (campo, segmentado) · `LG` 6 (card,
-tile, janela) · `XL` 8 (hero, modal, assistente) · `Pill` só para glifos do controle, toggles e pontos de estado.
+## Forma (cantos quase retos)
+`XS` 1 (checkbox, tecla, botão do toggle) · `SM` 2 (botão, chip, toggle, item do overlay, ícone) · `MD` 2 (campo, segmentado) · `LG` 3 (card,
+tile, janela) · `XL` 4 (hero, modal, assistente) · `Pill` só para glifos do controle e pontos de estado.
 
 ## Foco e seleção
 Foco = contorno sólido de 3 px (`Focus`) + escala 1,03 + fundo `SurfaceRaised`; o ícone do item focado vira bloco verde.

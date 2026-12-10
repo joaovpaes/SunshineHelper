@@ -2,17 +2,17 @@
 
 | Componente | Anatomia e medidas | Variantes | Regras |
 |---|---|---|---|
-| Botão | altura 44 (sm 36); padding 24 (sm 16); raio SM (4); ícone 20 + 8 de gap | primary (verde Xbox, texto branco), secondary (SurfaceRaised + LineStrong), ghost (AccentText), danger (DangerTint/Danger) | Um primary por área; verbo de ação; pressão escala .98 |
-| Chip | altura 28; padding 10; raio SM (4); ícone 14 | neutro, ok, warn, danger, info, frozen, accent | Estado curto (1–2 palavras); nunca clicável sem parecer botão |
+| Botão | altura 44 (sm 36); padding 24 (sm 16); raio SM (2); ícone 20 + 8 de gap | primary (verde Xbox, texto branco), secondary (SurfaceRaised + LineStrong), ghost (AccentText), danger (DangerTint/Danger) | Um primary por área; verbo de ação; pressão escala .98 |
+| Chip | altura 28; padding 10; raio SM (2); ícone 14 | neutro, ok, warn, danger, info, frozen, accent | Estado curto (1–2 palavras); nunca clicável sem parecer botão |
 | Badge | 20 × 20 mín.; Warn com texto escuro | — | Contagem na navegação |
-| Card / bloco | Surface; Line 1 px; raio LG (6); padding 32; plano | card, hero (raio XL, gradiente verde Xbox) | Cabeçalho: título Title + subtítulo TextDim + ação à direita |
+| Card / bloco | Surface; Line 1 px; raio LG (3); padding 32; plano | card, hero (raio XL, gradiente verde Xbox) | Cabeçalho: título Title + subtítulo TextDim + ação à direita |
 | Tile (métrica) | ícone 40 em tint; rótulo Caption maiúsculo; valor 20/26 semibold; dica Caption | por cor de estado | 4 por linha em desktop |
 | Linha de lista | ícone de estado 32 (raio SM, tint); título 600; detalhe Caption; ações à direita | ok, warn, danger, info, mute | Divisória Line entre linhas, não em volta |
-| Navegação lateral | item 44 alto, raio MD (4), ícone 20; atual: AccentTint + barra 3 px verde; foco: contorno 3 px | com badge | Recolhe só para ícones abaixo de 1100 px |
-| Toggle | 44 × 24; botão 18 | ligado = Accent; desabilitado 55% | Rótulo sempre ao lado; obrigatório mostra chip "Obrigatório" |
+| Navegação lateral | item 44 alto, raio MD (2), ícone 20; atual: AccentTint + barra 3 px verde; foco: contorno 3 px | com badge | Recolhe só para ícones abaixo de 1100 px |
+| Toggle | 44 × 24, raio SM; botão quadrado 18, raio XS | ligado = Accent; desabilitado 55% | Rótulo sempre ao lado; obrigatório mostra chip "Obrigatório" |
 | Segmentado | SurfaceRaised; raio MD; opção 7×14 raio XS; selecionada Surface | — | 2 a 4 opções mutuamente exclusivas (ex.: Seguir o cliente / Fixar / Não mexer) |
 | Callout | raio MD; padding 16; ícone 24 | info, warn | Título em negrito + frase; ação à direita |
-| Modal | raio XL (8); padding 40; Shadow.3; fundo com véu 55% | confirmação, alerta | Título em pergunta; ação explícita ("Restaurar", "Cancelar") |
+| Modal | raio XL (4); padding 40; Shadow.3; fundo com véu 55% | confirmação, alerta | Título em pergunta; ação explícita ("Restaurar", "Cancelar") |
 | Aviso flutuante (toast) | 340 de largura; SurfaceOverlay + desfoque; barra de progresso 8 | progresso de combo | Não rouba foco nem clique |
 | Stepper | círculo 28; barra 2 px; feito = Ok com check; atual = verde com contorno Focus | — | Até 5 passos com nome curto |
 | Diff (antes/depois) | grade 5 colunas; antes riscado TextMute mono; depois Ok mono | — | Uma linha por valor alterado |
