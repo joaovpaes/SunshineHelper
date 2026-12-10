@@ -218,10 +218,10 @@ public partial class MainWindow
 
         panel.Track.Height = 8;
         panel.Track.Margin = new Thickness(0, 12, 0, 0);
-        panel.Track.CornerRadius = new CornerRadius(4);
+        panel.Track.CornerRadius = (CornerRadius)FindResource("Radius.Small");
         panel.Track.SetResourceReference(Border.BackgroundProperty, "Brush.Line");
         panel.Fill.HorizontalAlignment = System.Windows.HorizontalAlignment.Left;
-        panel.Fill.CornerRadius = new CornerRadius(4);
+        panel.Fill.CornerRadius = (CornerRadius)FindResource("Radius.Small");
         panel.Fill.Width = 0;
         panel.Fill.SetResourceReference(Border.BackgroundProperty, "Brush.Accent");
         panel.Track.Child = panel.Fill;

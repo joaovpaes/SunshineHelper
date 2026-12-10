@@ -94,7 +94,7 @@
                     <CheckBox x:Name="LogOnlyProblemsBox" Margin="0,16,0,0"
                               Content="{DynamicResource LogView.OnlyProblems}"
                               Checked="OnLogFilterChanged" Unchecked="OnLogFilterChanged" />
-                    <TextBox x:Name="LogViewBox" Margin="0,12,0,0" Height="360" IsReadOnly="True"
+                    <TextBox x:Name="LogViewBox" Margin="0,12,0,0" Height="360" IsReadOnly="True" VerticalContentAlignment="Top"
                              FontFamily="Consolas" FontSize="12" TextWrapping="NoWrap"
                              HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" />
                     <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
@@ -138,90 +138,114 @@
                 </StackPanel>
             </Border>
 
-            <!-- Profiles: one per device; resolution, HDR and FPS limit. -->
-            <Border x:Name="ProfilesCard" Margin="0,32,0,0" Padding="16" Visibility="Collapsed"
-                    Background="{DynamicResource Brush.Panel}"
-                    BorderBrush="{DynamicResource Brush.Line}"
-                    BorderThickness="1"
-                    CornerRadius="{StaticResource Radius.Medium}">
-                <StackPanel>
-                    <ListBox x:Name="ProfileList" Height="110" SelectionChanged="OnProfileSelected" />
-                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
-                        <Button x:Name="NewProfileButton" Padding="12,6" Style="{StaticResource Button.Secondary}"
-                                Content="{DynamicResource Profiles.New}" Click="OnNewProfile" />
-                        <Button x:Name="DeleteProfileButton" Margin="8,0,0,0" Padding="12,6"
-                                Style="{StaticResource Button.Secondary}"
-                                Content="{DynamicResource Profiles.Delete}" Click="OnDeleteProfile" />
+            <!-- Profiles: one per device; resolution, HDR and FPS limit. One card per subject. -->
+            <StackPanel x:Name="ProfilesCard" Visibility="Collapsed">
+                <Border Margin="{StaticResource Space.Top.8}" Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource Text.CardTitle}" Text="{DynamicResource Profiles.Card.List}" />
+                        <ListBox x:Name="ProfileList" Style="{StaticResource List.Rows}" SelectionChanged="OnProfileSelected"
+                                 AutomationProperties.Name="{DynamicResource Profiles.Card.List}" />
+                        <StackPanel Orientation="Horizontal" Margin="{StaticResource Space.Top.4}">
+                            <Button x:Name="NewProfileButton" Style="{StaticResource Button.Secondary}"
+                                    Content="{DynamicResource Profiles.New}" Click="OnNewProfile" />
+                            <Button x:Name="DeleteProfileButton" Margin="{StaticResource Space.Left.2}"
+                                    Style="{StaticResource Button.Secondary}"
+                                    Content="{DynamicResource Profiles.Delete}" Click="OnDeleteProfile" />
+                        </StackPanel>
                     </StackPanel>
+                </Border>
 
-                    <TextBlock Margin="0,24,0,0" Style="{StaticResource Text.Label}" Text="{DynamicResource Profiles.Name}" />
-                    <TextBox x:Name="ProfileNameBox" Margin="0,8,0,0" Padding="6,4" />
-
-                    <TextBlock Margin="0,16,0,0" Style="{StaticResource Text.Label}" Text="{DynamicResource Profiles.ClientNames}" />
-                    <TextBox x:Name="ProfileClientsBox" Margin="0,8,0,0" Padding="6,4" Height="60"
-                             AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" />
-                    <TextBlock Margin="0,8,0,0" Style="{StaticResource Text.Dim}" TextWrapping="Wrap"
-                               Text="{DynamicResource Profiles.ClientNames.Hint}" />
-
-                    <TextBlock Margin="0,16,0,0" Style="{StaticResource Text.Label}" Text="{DynamicResource Profiles.Resolution}" />
-                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
-                        <ComboBox x:Name="ResolutionModeBox" Width="200" SelectionChanged="OnProfileModeChanged">
-                                                        <ComboBoxItem Tag="FollowClient" Content="{DynamicResource Profiles.Mode.Follow}" />
-                            <ComboBoxItem Tag="Fixed" Content="{DynamicResource Profiles.Mode.Fixed}" />
-                            <ComboBoxItem Tag="Leave" Content="{DynamicResource Profiles.Mode.Leave}" />
-                        </ComboBox>
-                        <TextBox x:Name="ResolutionBox" Margin="8,0,0,0" Width="140" Padding="6,4" VerticalContentAlignment="Center" />
+                <Border Margin="{StaticResource Space.Top.6}" Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource Text.CardTitle}" Text="{DynamicResource Profiles.Card.Identity}" />
+                        <TextBlock Margin="{StaticResource Space.Top.4}" Style="{StaticResource Text.Label}" Text="{DynamicResource Profiles.Name}" />
+                        <TextBox x:Name="ProfileNameBox" Margin="{StaticResource Space.Top.2}"
+                                 AutomationProperties.Name="{DynamicResource Profiles.Name}" />
+                        <TextBlock Margin="{StaticResource Space.Top.4}" Style="{StaticResource Text.Label}" Text="{DynamicResource Profiles.ClientNames}" />
+                        <TextBox x:Name="ProfileClientsBox" Margin="{StaticResource Space.Top.2}" Height="{StaticResource Size.TextArea}"
+                                 AutomationProperties.Name="{DynamicResource Profiles.ClientNames}"
+                                 AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" />
+                        <TextBlock Margin="{StaticResource Space.Top.2}" Style="{StaticResource Text.Dim}"
+                                   Text="{DynamicResource Profiles.ClientNames.Hint}" />
+                        <CheckBox x:Name="DefaultProfileBox" Margin="{StaticResource Space.Top.4}"
+                                  Content="{DynamicResource Profiles.Default}" />
                     </StackPanel>
-                    <TextBlock Margin="0,8,0,0" Style="{StaticResource Text.Dim}" Text="{DynamicResource Profiles.Resolution.Hint}" />
+                </Border>
 
-                    <TextBlock Margin="0,16,0,0" Style="{StaticResource Text.Label}" Text="HDR" />
-                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
-                        <ComboBox x:Name="HdrModeBox" Width="200" SelectionChanged="OnProfileModeChanged">
-                                                        <ComboBoxItem Tag="FollowClient" Content="{DynamicResource Profiles.Mode.Follow}" />
-                            <ComboBoxItem Tag="Fixed" Content="{DynamicResource Profiles.Mode.Fixed}" />
-                            <ComboBoxItem Tag="Leave" Content="{DynamicResource Profiles.Mode.Leave}" />
-                        </ComboBox>
-                        <CheckBox x:Name="HdrOnBox" Margin="8,0,0,0" VerticalAlignment="Center"
-                                  Content="{DynamicResource Profiles.Hdr.On}" />
+                <Border Margin="{StaticResource Space.Top.6}" Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource Text.CardTitle}" Text="{DynamicResource Profiles.Card.Screen}" />
+                        <TextBlock Margin="{StaticResource Space.Top.4}" Style="{StaticResource Text.Label}" Text="{DynamicResource Profiles.Resolution}" />
+                        <StackPanel Orientation="Horizontal" Margin="{StaticResource Space.Top.2}">
+                            <ComboBox x:Name="ResolutionModeBox" Width="{StaticResource Size.FieldMode}" SelectionChanged="OnProfileModeChanged"
+                                      AutomationProperties.Name="{DynamicResource Profiles.Resolution}">
+                                <ComboBoxItem Tag="FollowClient" Content="{DynamicResource Profiles.Mode.Follow}" />
+                                <ComboBoxItem Tag="Fixed" Content="{DynamicResource Profiles.Mode.Fixed}" />
+                                <ComboBoxItem Tag="Leave" Content="{DynamicResource Profiles.Mode.Leave}" />
+                            </ComboBox>
+                            <TextBox x:Name="ResolutionBox" Margin="{StaticResource Space.Left.2}" Width="{StaticResource Size.FieldValue}"
+                                     AutomationProperties.Name="{DynamicResource Profiles.Resolution}" />
+                        </StackPanel>
+                        <TextBlock Margin="{StaticResource Space.Top.2}" Style="{StaticResource Text.Dim}" Text="{DynamicResource Profiles.Resolution.Hint}" />
+
+                        <TextBlock Margin="{StaticResource Space.Top.4}" Style="{StaticResource Text.Label}" Text="HDR" />
+                        <StackPanel Orientation="Horizontal" Margin="{StaticResource Space.Top.2}">
+                            <ComboBox x:Name="HdrModeBox" Width="{StaticResource Size.FieldMode}" SelectionChanged="OnProfileModeChanged"
+                                      AutomationProperties.Name="HDR">
+                                <ComboBoxItem Tag="FollowClient" Content="{DynamicResource Profiles.Mode.Follow}" />
+                                <ComboBoxItem Tag="Fixed" Content="{DynamicResource Profiles.Mode.Fixed}" />
+                                <ComboBoxItem Tag="Leave" Content="{DynamicResource Profiles.Mode.Leave}" />
+                            </ComboBox>
+                            <CheckBox x:Name="HdrOnBox" Margin="{StaticResource Space.Left.2}" VerticalAlignment="Center"
+                                      Content="{DynamicResource Profiles.Hdr.On}" />
+                        </StackPanel>
+
+                        <TextBlock Margin="{StaticResource Space.Top.4}" Style="{StaticResource Text.Label}" Text="{DynamicResource Profiles.Fps}" />
+                        <StackPanel Orientation="Horizontal" Margin="{StaticResource Space.Top.2}">
+                            <ComboBox x:Name="FpsModeBox" Width="{StaticResource Size.FieldMode}" SelectionChanged="OnProfileModeChanged"
+                                      AutomationProperties.Name="{DynamicResource Profiles.Fps}">
+                                <ComboBoxItem Tag="FollowClient" Content="{DynamicResource Profiles.Mode.Follow}" />
+                                <ComboBoxItem Tag="Fixed" Content="{DynamicResource Profiles.Mode.Fixed}" />
+                                <ComboBoxItem Tag="Leave" Content="{DynamicResource Profiles.Mode.Leave}" />
+                            </ComboBox>
+                            <TextBox x:Name="FpsBox" Margin="{StaticResource Space.Left.2}" Width="{StaticResource Size.FieldValue}"
+                                     AutomationProperties.Name="{DynamicResource Profiles.Fps}" />
+                        </StackPanel>
+
+                        <StackPanel x:Name="FpsPermissionPanel" Margin="{StaticResource Space.Top.4}" Visibility="Collapsed">
+                            <ContentControl Style="{StaticResource Callout.Warn}">
+                                <TextBlock Style="{StaticResource Text.Body}" Text="{DynamicResource Profiles.Fps.NoPermission}" />
+                            </ContentControl>
+                            <Button x:Name="RepairButton" Margin="{StaticResource Space.Top.2}" HorizontalAlignment="Left"
+                                    Style="{StaticResource Button.Secondary}"
+                                    Content="{DynamicResource Profiles.Fps.Repair}" Click="OnRepairRtss" />
+                        </StackPanel>
                     </StackPanel>
+                </Border>
 
-                    <TextBlock Margin="0,16,0,0" Style="{StaticResource Text.Label}" Text="{DynamicResource Profiles.Fps}" />
-                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
-                        <ComboBox x:Name="FpsModeBox" Width="200" SelectionChanged="OnProfileModeChanged">
-                                                        <ComboBoxItem Tag="FollowClient" Content="{DynamicResource Profiles.Mode.Follow}" />
-                            <ComboBoxItem Tag="Fixed" Content="{DynamicResource Profiles.Mode.Fixed}" />
-                            <ComboBoxItem Tag="Leave" Content="{DynamicResource Profiles.Mode.Leave}" />
-                        </ComboBox>
-                        <TextBox x:Name="FpsBox" Margin="8,0,0,0" Width="80" Padding="6,4" VerticalContentAlignment="Center" />
+                <Border Margin="{StaticResource Space.Top.6}" Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource Text.CardTitle}" Text="{DynamicResource Profiles.Card.Behavior}" />
+                        <CheckBox x:Name="RevertOnDisconnectBox" Margin="{StaticResource Space.Top.2}"
+                                  Content="{DynamicResource Profiles.Revert}" />
+                        <TextBlock Margin="{StaticResource Space.Top.4}" Style="{StaticResource Text.Label}" Text="{DynamicResource Profiles.Delay}" />
+                        <TextBox x:Name="ProfileDelayBox" Margin="{StaticResource Space.Top.2}" Width="{StaticResource Size.FieldValue}"
+                                 HorizontalAlignment="Left" AutomationProperties.Name="{DynamicResource Profiles.Delay}" />
+                        <TextBlock Margin="{StaticResource Space.Top.2}" Style="{StaticResource Text.Dim}"
+                                   Text="{DynamicResource Profiles.Delay.Hint}" />
                     </StackPanel>
+                </Border>
 
-                    <StackPanel x:Name="FpsPermissionPanel" Margin="0,8,0,0" Visibility="Collapsed">
-                        <TextBlock Style="{StaticResource Text.Body}" TextWrapping="Wrap"
-                                   Text="{DynamicResource Profiles.Fps.NoPermission}" />
-                        <Button x:Name="RepairButton" Margin="0,8,0,0" Padding="12,6" HorizontalAlignment="Left"
-                                Style="{StaticResource Button.Secondary}"
-                                Content="{DynamicResource Profiles.Fps.Repair}" Click="OnRepairRtss" />
-                    </StackPanel>
+                <!-- The combos of this profile (docs/adr/0020-combos-por-perfil-e-gravacao-pelo-overlay.md); built in MainWindow.ProfileCombos.cs. -->
+                <Border Margin="{StaticResource Space.Top.6}" Style="{StaticResource Card}">
+                    <StackPanel x:Name="ProfileCombosHost" />
+                </Border>
 
-                    <CheckBox x:Name="RevertOnDisconnectBox" Margin="0,16,0,0"
-                              Content="{DynamicResource Profiles.Revert}" />
-                    <CheckBox x:Name="DefaultProfileBox" Margin="0,8,0,0"
-                              Content="{DynamicResource Profiles.Default}" />
-
-                    <TextBlock Margin="0,16,0,0" Style="{StaticResource Text.Label}" Text="{DynamicResource Profiles.Delay}" />
-                    <TextBox x:Name="ProfileDelayBox" Margin="0,8,0,0" Width="120" Padding="6,4" HorizontalAlignment="Left" />
-                    <TextBlock Margin="0,8,0,0" Style="{StaticResource Text.Dim}" TextWrapping="Wrap"
-                               Text="{DynamicResource Profiles.Delay.Hint}" />
-
-                    <!-- The combos of this profile (docs/adr/0020-combos-por-perfil-e-gravacao-pelo-overlay.md); built in MainWindow.ProfileCombos.cs. -->
-                    <StackPanel x:Name="ProfileCombosHost" Margin="0,24,0,0" />
-
-                    <Button x:Name="SaveProfileButton" Margin="0,16,0,0" Padding="16,8" HorizontalAlignment="Left"
-                            Style="{StaticResource Button.Primary}"
-                            Content="{DynamicResource Profiles.Save}" Click="OnSaveProfile" />
-                    <TextBlock x:Name="ProfilesMessage" Margin="0,16,0,0" Style="{StaticResource Text.Dim}" TextWrapping="Wrap" />
-                </StackPanel>
-            </Border>
+                <Button x:Name="SaveProfileButton" Margin="{StaticResource Space.Top.6}" HorizontalAlignment="Left"
+                        Style="{StaticResource Button.Primary}"
+                        Content="{DynamicResource Profiles.Save}" Click="OnSaveProfile" />
+                <TextBlock x:Name="ProfilesMessage" Margin="{StaticResource Space.Top.4}" Style="{StaticResource Text.Dim}" />
+            </StackPanel>
 
             <!-- Devices: who has connected, by the name Moonlight gives. -->
             <Border x:Name="DevicesCard" Margin="0,32,0,0" Padding="16" Visibility="Collapsed"

@@ -33,7 +33,7 @@ reaproveitável; o que é próprio de cada produto fica em `profiles/<produto>.m
 6. **Foco no estilo Xbox:** contorno sólido de 3 px (`Focus`: branco no escuro, preto no claro) e aumento de 3%; tudo
    funciona por teclado e o overlay por controle.
 7. **Movimento curto e com propósito** (120/200/320 ms, curva `0.2,0,0,1`); respeitar "reduzir animações".
-8. **Formas:** cantos discretos (2–8 px); pill só em glifos, toggles e pontos. **Ícones:** Fluent UI System Icons (MIT),
+8. **Formas:** cantos quase retos (1–4 px), inclusive nos toggles; pill só em glifos e pontos. **Ícones:** Fluent UI System Icons (MIT),
    contorno 24 px; **glifos do controle Xbox:** botão escuro redondo com letra colorida (A verde, B vermelho, X azul,
    Y amarelo), View, Menu, LB/RB, LS/RS e direcional. Nomes Xbox na interface (View, Menu, LS, RS).
 9. **Texto curto, em português simples,** voz ativa, sem jargão; ação no botão ("Restaurar", não "OK").

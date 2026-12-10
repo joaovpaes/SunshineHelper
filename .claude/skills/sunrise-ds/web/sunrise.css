@@ -113,8 +113,8 @@ svg.i.xl{width:32px;height:32px;stroke-width:1.6}
 .status-ico.danger{background:var(--color-danger-tint);color:var(--color-danger)}
 .status-ico.info{background:var(--color-info-tint);color:var(--color-info)}
 .status-ico.mute{background:var(--color-surface-raised);color:var(--color-text-mute)}
-.toggle{position:relative;width:44px;height:24px;border-radius:var(--radius-pill);background:var(--color-control-stroke);flex:none;transition:background var(--motion-fast) var(--ease)}
-.toggle::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform var(--motion-base) var(--ease);box-shadow:var(--shadow-1)}
+.toggle{position:relative;width:44px;height:24px;border-radius:var(--radius-sm);background:var(--color-control-stroke);flex:none;transition:background var(--motion-fast) var(--ease)}
+.toggle::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:var(--radius-xs);background:#fff;transition:transform var(--motion-base) var(--ease);box-shadow:var(--shadow-1)}
 .toggle[aria-checked="true"]{background:var(--color-accent)}
 .toggle[aria-checked="true"]::after{transform:translateX(20px);background:var(--color-on-accent)}
 .toggle[aria-disabled="true"]{opacity:.55;cursor:not-allowed}
