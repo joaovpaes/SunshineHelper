@@ -5,6 +5,8 @@
          Tone: a tool, not an assistant — direct, no exclamation marks. -->
 
     <sys:String x:Key="App.Title">SunshineHelper</sys:String>
+    <sys:String x:Key="App.Tagline">Companheiro do Sunshine</sys:String>
+    <sys:String x:Key="Nav.Foot.Ready">Pronto para transmitir</sys:String>
 
     <sys:String x:Key="Nav.Panel">Painel</sys:String>
     <sys:String x:Key="Nav.Profiles">Perfis</sys:String>
@@ -15,7 +17,7 @@
 
     <sys:String x:Key="Nav.Shortcuts">Atalhos</sys:String>
     <sys:String x:Key="Page.Shortcuts.Title">Atalhos</sys:String>
-    <sys:String x:Key="Page.Shortcuts.Description">Atalhos de teclado que o overlay manda para o jogo.</sys:String>
+    <sys:String x:Key="Page.Shortcuts.Description">Teclas enviadas ao jogo pelo overlay.</sys:String>
     <sys:String x:Key="Shortcuts.Hint">Estes são os atalhos da tela Atalhos do overlay. Escolher um lá fecha o overlay, devolve o foco ao jogo e envia as teclas. Um jogo aberto como administrador ignora as teclas.</sys:String>
     <sys:String x:Key="Shortcuts.Empty">Nenhum atalho. Adicione um ou restaure os de fábrica.</sys:String>
     <sys:String x:Key="Shortcuts.Add">Adicionar atalho</sys:String>
@@ -44,15 +46,15 @@
     <sys:String x:Key="Page.Panel.Title">Painel</sys:String>
     <sys:String x:Key="Page.Panel.Description">Estado da transmissão, aparelho e perfil em uso.</sys:String>
     <sys:String x:Key="Page.Profiles.Title">Perfis</sys:String>
-    <sys:String x:Key="Page.Profiles.Description">Resolução, HDR e limite de FPS de cada aparelho.</sys:String>
+    <sys:String x:Key="Page.Profiles.Description">Um perfil por aparelho. O PC sempre volta ao que era no fim.</sys:String>
     <sys:String x:Key="Page.Devices.Title">Dispositivos</sys:String>
-    <sys:String x:Key="Page.Devices.Description">Aparelhos que já se conectaram e o perfil de cada um.</sys:String>
+    <sys:String x:Key="Page.Devices.Description">Aparelhos que já se conectaram ao Sunshine.</sys:String>
     <sys:String x:Key="Page.Controller.Title">Controle</sys:String>
-    <sys:String x:Key="Page.Controller.Description">Os combos que você segura no controle e por quanto tempo.</sys:String>
+    <sys:String x:Key="Page.Controller.Description">Combos durante a transmissão. Funcionam com controle no estilo Xbox.</sys:String>
     <sys:String x:Key="Page.Log.Title">Log</sys:String>
-    <sys:String x:Key="Page.Log.Description">O que o app fez em cada sessão.</sys:String>
+    <sys:String x:Key="Page.Log.Description">Diagnóstico do app. Dados sensíveis já vêm ocultos.</sys:String>
     <sys:String x:Key="Page.General.Title">Geral</sys:String>
-    <sys:String x:Key="Page.General.Description">Idioma, tema e caminho do log do Sunshine.</sys:String>
+    <sys:String x:Key="Page.General.Description">Preferências do app.</sys:String>
 
     <sys:String x:Key="Page.NotReady">Esta tela chega em um próximo PR.</sys:String>
     <sys:String x:Key="Devices.Card.List">Aparelhos conhecidos</sys:String>
@@ -276,7 +278,19 @@
     <sys:String x:Key="Panel.RtssClosed">Aviso: este perfil limita o FPS, mas o RTSS não está aberto. O limite só vale depois que o RTSS abrir.</sys:String>
     <sys:String x:Key="Controller.Status.None">Nenhum controle visto agora.</sys:String>
     <sys:String x:Key="Controller.Status.Connected">Controle conectado.</sys:String>
-    <sys:String x:Key="Controller.Card.Status">Controle</sys:String>
+    <sys:String x:Key="Controller.Card.More">Mais opções</sys:String>
+    <sys:String x:Key="Controller.Hold.Summary">Segurar {0} s</sys:String>
+    <sys:String x:Key="Controller.CloseGame.Again">repetir em {0} s finaliza</sys:String>
+    <sys:String x:Key="Controller.Freeze.Title">Congelar o jogo com o overlay aberto</sys:String>
+    <sys:String x:Key="Controller.Freeze.Required">Obrigatório</sys:String>
+    <sys:String x:Key="Controller.Freeze.Hint.Required">Sempre ligado: garante que o jogo e o Playnite não recebam os comandos</sys:String>
+    <sys:String x:Key="Controller.Freeze.Hint.Optional">A imagem e o som do jogo param até o overlay fechar</sys:String>
+    <sys:String x:Key="Controller.Exceptions.Title">Exceções</sys:String>
+    <sys:String x:Key="Controller.Exceptions.Hint">Jogos online ou com anticheat que não podem ser congelados</sys:String>
+    <sys:String x:Key="Controller.Exceptions.One">{0} jogo</sys:String>
+    <sys:String x:Key="Controller.Exceptions.Many">{0} jogos</sys:String>
+    <sys:String x:Key="Controller.Mute.Title">Silenciar o Playnite durante o jogo</sys:String>
+    <sys:String x:Key="Controller.Mute.Hint">Pelo volume por aplicativo do Windows; volta no fim</sys:String>
     <sys:String x:Key="Controller.Hint">Aqui você grava os botões de cada combo e testa por quanto tempo segurar. A tela lê controle no estilo Xbox (no Sunshine, deixe a opção gamepad em x360). A barra de tempo é só um teste, mas se houver transmissão e o combo estiver ligado, segurar até o fim faz mesmo o que o combo faz.</sys:String>
     <sys:String x:Key="Controller.CloseGame.Title">Fechar o jogo</sys:String>
     <sys:String x:Key="Controller.CloseGame.Hint">Ligado na tela Geral. Pede ao jogo que está na frente para fechar; segure de novo para encerrá-lo.</sys:String>

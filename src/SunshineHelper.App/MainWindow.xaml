@@ -3,44 +3,159 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="{DynamicResource App.Title}"
         Icon="Assets/app.ico"
-        Width="960" Height="600" MinWidth="720" MinHeight="480"
+        Width="{StaticResource Size.WindowWidth}" Height="{StaticResource Size.WindowHeight}"
+        MinWidth="{StaticResource Size.WindowMinWidth}" MinHeight="{StaticResource Size.WindowMinHeight}"
         Background="{DynamicResource Brush.Window}"
         WindowStartupLocation="CenterScreen">
     <Grid Background="{DynamicResource Brush.Window}">
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="220" />
+            <ColumnDefinition Width="{StaticResource Size.Sidebar}" />
             <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
 
-        <!-- Fixed side navigation -->
+        <!-- Fixed side navigation: brand, pages with their icons, and the state at the foot. -->
         <Border Grid.Column="0"
-                Background="{DynamicResource Brush.Band}"
+                Background="{DynamicResource Brush.Surface}"
                 BorderBrush="{DynamicResource Brush.Line}"
-                BorderThickness="0,0,1,0">
+                BorderThickness="{StaticResource Line.Right}"
+                Padding="{StaticResource Pad.Side}">
             <DockPanel>
-                <TextBlock DockPanel.Dock="Top" Margin="16,24,16,16"
-                           Style="{StaticResource Text.Label}"
-                           Text="SUNSHINEHELPER" />
+                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="{StaticResource Pad.Logo}">
+                    <Viewbox Width="{StaticResource Size.Mark}" Height="{StaticResource Size.Mark}">
+                        <Grid>
+                            <Path Data="{StaticResource Brand.Block}" Fill="{DynamicResource Brush.Accent}" />
+                            <Path Data="{StaticResource Brand.Sun}" Fill="{DynamicResource Brush.OnAccent}" />
+                            <Path Data="{StaticResource Brand.Rays}" Stroke="{DynamicResource Brush.OnAccent}"
+                                  StrokeThickness="{StaticResource Brand.RayThickness}"
+                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                        </Grid>
+                    </Viewbox>
+                    <StackPanel Margin="{StaticResource Space.Left.3}" VerticalAlignment="Center">
+                        <TextBlock Style="{StaticResource Text.Brand}" Text="{DynamicResource App.Title}" />
+                        <TextBlock Style="{StaticResource Text.Foot}" Text="{DynamicResource App.Tagline}" />
+                    </StackPanel>
+                </StackPanel>
+                <Border DockPanel.Dock="Bottom" Padding="{StaticResource Pad.SideFoot}"
+                        BorderBrush="{DynamicResource Brush.Line}" BorderThickness="{StaticResource Line.Top}">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <Ellipse x:Name="FootDot" Style="{StaticResource Chip.Dot}" />
+                            <TextBlock x:Name="FootStatusText" Margin="{StaticResource Space.Left.2}" Style="{StaticResource Text.Foot}" />
+                        </StackPanel>
+                        <TextBlock x:Name="FootVersionText" Margin="{StaticResource Space.Top.2}" Style="{StaticResource Text.Foot}" />
+                    </StackPanel>
+                </Border>
                 <ListBox x:Name="NavList"
                          Background="Transparent" BorderThickness="0"
                          ItemContainerStyle="{StaticResource NavItem}"
                          SelectionChanged="OnNavSelectionChanged">
-                    <ListBoxItem x:Name="NavPanel" Tag="Panel" Content="{DynamicResource Nav.Panel}" />
-                    <ListBoxItem x:Name="NavProfiles" Tag="Profiles" Content="{DynamicResource Nav.Profiles}" />
-                    <ListBoxItem x:Name="NavDevices" Tag="Devices" Content="{DynamicResource Nav.Devices}" />
-                    <ListBoxItem x:Name="NavController" Tag="Controller" Content="{DynamicResource Nav.Controller}" />
-                    <ListBoxItem x:Name="NavShortcuts" Tag="Shortcuts" Content="{DynamicResource Nav.Shortcuts}" />
-                    <ListBoxItem x:Name="NavLog" Tag="Log" Content="{DynamicResource Nav.Log}" />
-                    <ListBoxItem x:Name="NavGeneral" Tag="General" Content="{DynamicResource Nav.General}" />
+                    <ListBoxItem x:Name="NavPanel" Tag="Panel" AutomationProperties.Name="{DynamicResource Nav.Panel}">
+                        <StackPanel Orientation="Horizontal">
+                            <Viewbox Style="{StaticResource Nav.Icon}">
+                                <Canvas Width="{StaticResource Size.Icon}" Height="{StaticResource Size.Icon}">
+                                    <Path Data="{StaticResource Icon.Home}" Style="{StaticResource Nav.IconPath}" />
+                                </Canvas>
+                            </Viewbox>
+                            <TextBlock Margin="{StaticResource Space.Left.3}" VerticalAlignment="Center" Text="{DynamicResource Nav.Panel}" />
+                        </StackPanel>
+                    </ListBoxItem>
+                    <ListBoxItem x:Name="NavProfiles" Tag="Profiles" AutomationProperties.Name="{DynamicResource Nav.Profiles}">
+                        <StackPanel Orientation="Horizontal">
+                            <Viewbox Style="{StaticResource Nav.Icon}">
+                                <Canvas Width="{StaticResource Size.Icon}" Height="{StaticResource Size.Icon}">
+                                    <Path Data="{StaticResource Icon.Options}" Style="{StaticResource Nav.IconPath}" />
+                                </Canvas>
+                            </Viewbox>
+                            <TextBlock Margin="{StaticResource Space.Left.3}" VerticalAlignment="Center" Text="{DynamicResource Nav.Profiles}" />
+                        </StackPanel>
+                    </ListBoxItem>
+                    <ListBoxItem x:Name="NavDevices" Tag="Devices" AutomationProperties.Name="{DynamicResource Nav.Devices}">
+                        <StackPanel Orientation="Horizontal">
+                            <Viewbox Style="{StaticResource Nav.Icon}">
+                                <Canvas Width="{StaticResource Size.Icon}" Height="{StaticResource Size.Icon}">
+                                    <Path Data="{StaticResource Icon.Devices}" Style="{StaticResource Nav.IconPath}" />
+                                </Canvas>
+                            </Viewbox>
+                            <TextBlock Margin="{StaticResource Space.Left.3}" VerticalAlignment="Center" Text="{DynamicResource Nav.Devices}" />
+                        </StackPanel>
+                    </ListBoxItem>
+                    <ListBoxItem x:Name="NavController" Tag="Controller" AutomationProperties.Name="{DynamicResource Nav.Controller}">
+                        <StackPanel Orientation="Horizontal">
+                            <Viewbox Style="{StaticResource Nav.Icon}">
+                                <Canvas Width="{StaticResource Size.Icon}" Height="{StaticResource Size.Icon}">
+                                    <Path Data="{StaticResource Icon.Controller}" Style="{StaticResource Nav.IconPath}" />
+                                </Canvas>
+                            </Viewbox>
+                            <TextBlock Margin="{StaticResource Space.Left.3}" VerticalAlignment="Center" Text="{DynamicResource Nav.Controller}" />
+                        </StackPanel>
+                    </ListBoxItem>
+                    <ListBoxItem x:Name="NavShortcuts" Tag="Shortcuts" AutomationProperties.Name="{DynamicResource Nav.Shortcuts}">
+                        <StackPanel Orientation="Horizontal">
+                            <Viewbox Style="{StaticResource Nav.Icon}">
+                                <Canvas Width="{StaticResource Size.Icon}" Height="{StaticResource Size.Icon}">
+                                    <Path Data="{StaticResource Icon.Keyboard}" Style="{StaticResource Nav.IconPath}" />
+                                </Canvas>
+                            </Viewbox>
+                            <TextBlock Margin="{StaticResource Space.Left.3}" VerticalAlignment="Center" Text="{DynamicResource Nav.Shortcuts}" />
+                        </StackPanel>
+                    </ListBoxItem>
+                    <ListBoxItem x:Name="NavGeneral" Tag="General" AutomationProperties.Name="{DynamicResource Nav.General}">
+                        <StackPanel Orientation="Horizontal">
+                            <Viewbox Style="{StaticResource Nav.Icon}">
+                                <Canvas Width="{StaticResource Size.Icon}" Height="{StaticResource Size.Icon}">
+                                    <Path Data="{StaticResource Icon.Settings}" Style="{StaticResource Nav.IconPath}" />
+                                </Canvas>
+                            </Viewbox>
+                            <TextBlock Margin="{StaticResource Space.Left.3}" VerticalAlignment="Center" Text="{DynamicResource Nav.General}" />
+                        </StackPanel>
+                    </ListBoxItem>
+                    <ListBoxItem x:Name="NavLog" Tag="Log" AutomationProperties.Name="{DynamicResource Nav.Log}">
+                        <StackPanel Orientation="Horizontal">
+                            <Viewbox Style="{StaticResource Nav.Icon}">
+                                <Canvas Width="{StaticResource Size.Icon}" Height="{StaticResource Size.Icon}">
+                                    <Path Data="{StaticResource Icon.Log}" Style="{StaticResource Nav.IconPath}" />
+                                </Canvas>
+                            </Viewbox>
+                            <TextBlock Margin="{StaticResource Space.Left.3}" VerticalAlignment="Center" Text="{DynamicResource Nav.Log}" />
+                        </StackPanel>
+                    </ListBoxItem>
                 </ListBox>
             </DockPanel>
         </Border>
 
-        <!-- Page area. Every screen says in one line what it is for. -->
+        <!-- Page area. Every screen says in one line what it is for; its main action sits on the right. -->
         <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
-        <StackPanel Margin="32">
-            <TextBlock x:Name="PageTitle" Style="{StaticResource Text.Title}" />
-            <TextBlock x:Name="PageDescription" Margin="0,8,0,0" Style="{StaticResource Text.Dim}" />
+        <StackPanel Margin="{StaticResource Pad.Page}">
+            <DockPanel>
+                <Button x:Name="NewProfileButton" DockPanel.Dock="Right" VerticalAlignment="Bottom" Visibility="Collapsed"
+                        Style="{StaticResource Button.Primary}" Click="OnNewProfile"
+                        AutomationProperties.Name="{DynamicResource Profiles.New}">
+                    <StackPanel Orientation="Horizontal">
+                        <Viewbox Width="{StaticResource Size.NavIcon}" Height="{StaticResource Size.NavIcon}">
+                            <Canvas Width="{StaticResource Size.Icon}" Height="{StaticResource Size.Icon}">
+                                <Path Data="{StaticResource Icon.Add}" Fill="{DynamicResource Brush.OnAccent}" />
+                            </Canvas>
+                        </Viewbox>
+                        <TextBlock Margin="{StaticResource Space.Left.2}" VerticalAlignment="Center" Text="{DynamicResource Profiles.New}" />
+                    </StackPanel>
+                </Button>
+                <Button x:Name="AddShortcutButton" DockPanel.Dock="Right" VerticalAlignment="Bottom" Visibility="Collapsed"
+                        Style="{StaticResource Button.Primary}" Click="OnAddShortcut"
+                        AutomationProperties.Name="{DynamicResource Shortcuts.Add}">
+                    <StackPanel Orientation="Horizontal">
+                        <Viewbox Width="{StaticResource Size.NavIcon}" Height="{StaticResource Size.NavIcon}">
+                            <Canvas Width="{StaticResource Size.Icon}" Height="{StaticResource Size.Icon}">
+                                <Path Data="{StaticResource Icon.Add}" Fill="{DynamicResource Brush.OnAccent}" />
+                            </Canvas>
+                        </Viewbox>
+                        <TextBlock Margin="{StaticResource Space.Left.2}" VerticalAlignment="Center" Text="{DynamicResource Shortcuts.Add}" />
+                    </StackPanel>
+                </Button>
+                <StackPanel>
+                    <TextBlock x:Name="PageTitle" Style="{StaticResource Text.Title}" />
+                    <TextBlock x:Name="PageDescription" Margin="{StaticResource Space.Top.2}" Style="{StaticResource Text.Dim}" />
+                </StackPanel>
+            </DockPanel>
             <Border x:Name="NotReadyCard" Margin="0,32,0,0" Padding="16"
                     Background="{DynamicResource Brush.Panel}"
                     BorderBrush="{DynamicResource Brush.Line}"
@@ -146,9 +261,7 @@
                         <ListBox x:Name="ProfileList" Style="{StaticResource List.Rows}" SelectionChanged="OnProfileSelected"
                                  AutomationProperties.Name="{DynamicResource Profiles.Card.List}" />
                         <StackPanel Orientation="Horizontal" Margin="{StaticResource Space.Top.4}">
-                            <Button x:Name="NewProfileButton" Style="{StaticResource Button.Secondary}"
-                                    Content="{DynamicResource Profiles.New}" Click="OnNewProfile" />
-                            <Button x:Name="DeleteProfileButton" Margin="{StaticResource Space.Left.2}"
+                            <Button x:Name="DeleteProfileButton"
                                     Style="{StaticResource Button.Secondary}"
                                     Content="{DynamicResource Profiles.Delete}" Click="OnDeleteProfile" />
                         </StackPanel>
@@ -271,28 +384,153 @@
                 </Border>
             </StackPanel>
 
-            <!-- Controller: record the combos and try the hold time (ADR 0015, PR E). The two
-                 combo blocks are built in MainWindow.Controller.cs. -->
+            <!-- Controller: the two combos side by side, what the overlay does to the game, and below
+                 them what the prototype does not draw (hold time, test bar, overlay switches). -->
             <StackPanel x:Name="ControllerCard" Visibility="Collapsed">
-                <StackPanel x:Name="ControllerHost">
-                    <Border Margin="{StaticResource Space.Top.8}" Style="{StaticResource Card}">
-                        <StackPanel>
-                            <TextBlock Style="{StaticResource Text.CardTitle}" Text="{DynamicResource Controller.Card.Status}" />
-                            <Border Margin="{StaticResource Space.Top.2}" Style="{StaticResource Chip}">
-                                <StackPanel Orientation="Horizontal">
-                                    <Ellipse x:Name="ControllerStatusDot" Style="{StaticResource Chip.Dot}" />
-                                    <TextBlock x:Name="ControllerStatusText" Margin="{StaticResource Space.Left.2}"
-                                               Style="{StaticResource Text.Chip}" />
+                <Grid Margin="{StaticResource Space.Top.8}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Border Grid.Column="0" Margin="{StaticResource Space.Right.3}" Style="{StaticResource Card}">
+                        <DockPanel LastChildFill="False">
+                            <DockPanel DockPanel.Dock="Top">
+                                <Border DockPanel.Dock="Left" Style="{StaticResource Tile}">
+                                    <Viewbox Width="{StaticResource Size.NavIcon}" Height="{StaticResource Size.NavIcon}">
+                                        <Canvas Width="{StaticResource Size.Icon}" Height="{StaticResource Size.Icon}">
+                                            <Path Data="{StaticResource Icon.Controller}" Fill="{DynamicResource Brush.Info}" />
+                                        </Canvas>
+                                    </Viewbox>
+                                </Border>
+                                <Button x:Name="OverlayRecordButton" DockPanel.Dock="Right" VerticalAlignment="Top"
+                                        Style="{StaticResource Button.Secondary}"
+                                        Padding="{StaticResource Space.Button}" Content="{DynamicResource Controller.Record}" />
+                                <StackPanel Margin="{StaticResource Space.Left.3}">
+                                    <TextBlock Style="{StaticResource Text.Strong}" Text="{DynamicResource Controller.Overlay.Title}" />
+                                    <TextBlock x:Name="OverlayHoldSummary" Style="{StaticResource Text.Caption}" />
                                 </StackPanel>
-                            </Border>
-                            <TextBlock Margin="{StaticResource Space.Top.4}" Style="{StaticResource Text.Dim}"
-                                       Text="{DynamicResource Controller.Hint}" />
-                            <TextBlock x:Name="ControllerProfilesNotice" Margin="{StaticResource Space.Top.4}"
-                                       Style="{StaticResource Text.Dim}" Visibility="Collapsed" />
-                        </StackPanel>
+                            </DockPanel>
+                            <StackPanel DockPanel.Dock="Bottom" Margin="{StaticResource Space.Top.6}">
+                                <DockPanel>
+                                    <StackPanel x:Name="OverlayGlyphs" Orientation="Horizontal" DockPanel.Dock="Left" Margin="{StaticResource Space.Right.3}" />
+                                    <TextBlock x:Name="OverlayNote" VerticalAlignment="Center" Style="{StaticResource Text.Caption}" />
+                                </DockPanel>
+                                <TextBlock x:Name="OverlayMessage" Margin="{StaticResource Space.Top.2}" Style="{StaticResource Text.Message}" />
+                            </StackPanel>
+                        </DockPanel>
                     </Border>
-                    <TextBlock x:Name="ControllerMessage" Margin="{StaticResource Space.Top.4}" Style="{StaticResource Text.Message}" />
-                </StackPanel>
+                    <Border Grid.Column="1" Margin="{StaticResource Space.Left.3}" Style="{StaticResource Card}">
+                        <DockPanel LastChildFill="False">
+                            <DockPanel DockPanel.Dock="Top">
+                                <Border DockPanel.Dock="Left" Style="{StaticResource Tile.Danger}">
+                                    <Viewbox Width="{StaticResource Size.NavIcon}" Height="{StaticResource Size.NavIcon}">
+                                        <Canvas Width="{StaticResource Size.Icon}" Height="{StaticResource Size.Icon}">
+                                            <Path Data="{StaticResource Icon.Power}" Fill="{DynamicResource Brush.Danger}" />
+                                        </Canvas>
+                                    </Viewbox>
+                                </Border>
+                                <Button x:Name="CloseRecordButton" DockPanel.Dock="Right" VerticalAlignment="Top"
+                                        Style="{StaticResource Button.Secondary}"
+                                        Padding="{StaticResource Space.Button}" Content="{DynamicResource Controller.Record}" />
+                                <StackPanel Margin="{StaticResource Space.Left.3}">
+                                    <TextBlock Style="{StaticResource Text.Strong}" Text="{DynamicResource Controller.CloseGame.Title}" />
+                                    <TextBlock x:Name="CloseHoldSummary" Style="{StaticResource Text.Caption}" />
+                                </StackPanel>
+                            </DockPanel>
+                            <StackPanel DockPanel.Dock="Bottom" Margin="{StaticResource Space.Top.6}">
+                                <DockPanel>
+                                    <StackPanel x:Name="CloseGlyphs" Orientation="Horizontal" DockPanel.Dock="Left" Margin="{StaticResource Space.Right.3}" />
+                                    <TextBlock x:Name="CloseNote" VerticalAlignment="Center" Style="{StaticResource Text.Caption}" />
+                                </DockPanel>
+                                <TextBlock x:Name="CloseMessage" Margin="{StaticResource Space.Top.2}" Style="{StaticResource Text.Message}" />
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+                </Grid>
+
+                <Border Margin="{StaticResource Space.Top.6}" Style="{StaticResource Card}">
+                    <StackPanel>
+                        <Border Style="{StaticResource Row}" BorderThickness="0" Padding="{StaticResource Pad.RowFirst}">
+                            <DockPanel>
+                                <Border DockPanel.Dock="Left" Style="{StaticResource Tile.Row}">
+                                    <Viewbox Width="{StaticResource Size.NavIcon}" Height="{StaticResource Size.NavIcon}">
+                                        <Canvas Width="{StaticResource Size.Icon}" Height="{StaticResource Size.Icon}">
+                                            <Path Data="{StaticResource Icon.Snowflake}" Fill="{DynamicResource Brush.Info}" />
+                                        </Canvas>
+                                    </Viewbox>
+                                </Border>
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Border x:Name="FreezeChip" Style="{StaticResource Chip}" VerticalAlignment="Center">
+                                        <TextBlock x:Name="FreezeChipText" Style="{StaticResource Text.Chip}" Text="{DynamicResource Controller.Freeze.Required}" />
+                                    </Border>
+                                    <CheckBox x:Name="FreezeBox" Margin="{StaticResource Space.Left.3}"
+                                              AutomationProperties.Name="{DynamicResource Controller.Freeze.Title}" />
+                                </StackPanel>
+                                <StackPanel Margin="{StaticResource Space.Left.4}" VerticalAlignment="Center">
+                                    <TextBlock Style="{StaticResource Text.Strong}" Text="{DynamicResource Controller.Freeze.Title}" />
+                                    <TextBlock Style="{StaticResource Text.Caption}" x:Name="FreezeHint" />
+                                </StackPanel>
+                            </DockPanel>
+                        </Border>
+                        <Border Style="{StaticResource Row}">
+                            <DockPanel>
+                                <Border DockPanel.Dock="Left" Style="{StaticResource Tile.Neutral}">
+                                    <Viewbox Width="{StaticResource Size.NavIcon}" Height="{StaticResource Size.NavIcon}">
+                                        <Canvas Width="{StaticResource Size.Icon}" Height="{StaticResource Size.Icon}">
+                                            <Path Data="{StaticResource Icon.Shield}" Fill="{DynamicResource Brush.TextDim}" />
+                                        </Canvas>
+                                    </Viewbox>
+                                </Border>
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Border x:Name="ExceptionsChip" Style="{StaticResource Chip}" VerticalAlignment="Center">
+                                        <TextBlock x:Name="ExceptionsText" Style="{StaticResource Text.Chip}" />
+                                    </Border>
+                                </StackPanel>
+                                <StackPanel Margin="{StaticResource Space.Left.4}" VerticalAlignment="Center">
+                                    <TextBlock Style="{StaticResource Text.Strong}" Text="{DynamicResource Controller.Exceptions.Title}" />
+                                    <TextBlock Style="{StaticResource Text.Caption}" Text="{DynamicResource Controller.Exceptions.Hint}" />
+                                </StackPanel>
+                            </DockPanel>
+                        </Border>
+                        <Border Style="{StaticResource Row}" Padding="{StaticResource Pad.RowLast}">
+                            <DockPanel>
+                                <Border DockPanel.Dock="Left" Style="{StaticResource Tile.Neutral}">
+                                    <Viewbox Width="{StaticResource Size.NavIcon}" Height="{StaticResource Size.NavIcon}">
+                                        <Canvas Width="{StaticResource Size.Icon}" Height="{StaticResource Size.Icon}">
+                                            <Path Data="{StaticResource Icon.SpeakerMute}" Fill="{DynamicResource Brush.TextDim}" />
+                                        </Canvas>
+                                    </Viewbox>
+                                </Border>
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <CheckBox x:Name="MutePlayniteBox"
+                                              AutomationProperties.Name="{DynamicResource Controller.Mute.Title}" />
+                                </StackPanel>
+                                <StackPanel Margin="{StaticResource Space.Left.4}" VerticalAlignment="Center">
+                                    <TextBlock Style="{StaticResource Text.Strong}" Text="{DynamicResource Controller.Mute.Title}" />
+                                    <TextBlock Style="{StaticResource Text.Caption}" Text="{DynamicResource Controller.Mute.Hint}" />
+                                </StackPanel>
+                            </DockPanel>
+                        </Border>
+                    </StackPanel>
+                </Border>
+
+                <Border Margin="{StaticResource Space.Top.6}" Style="{StaticResource Card}">
+                    <StackPanel x:Name="ControllerHost">
+                        <TextBlock Style="{StaticResource Text.CardTitle}" Text="{DynamicResource Controller.Card.More}" />
+                        <Border Margin="{StaticResource Space.Top.2}" Style="{StaticResource Chip}">
+                            <StackPanel Orientation="Horizontal">
+                                <Ellipse x:Name="ControllerStatusDot" Style="{StaticResource Chip.Dot}" />
+                                <TextBlock x:Name="ControllerStatusText" Margin="{StaticResource Space.Left.2}"
+                                           Style="{StaticResource Text.Chip}" />
+                            </StackPanel>
+                        </Border>
+                        <TextBlock Margin="{StaticResource Space.Top.4}" Style="{StaticResource Text.Dim}"
+                                   Text="{DynamicResource Controller.Hint}" />
+                        <TextBlock x:Name="ControllerProfilesNotice" Margin="{StaticResource Space.Top.4}"
+                                   Style="{StaticResource Text.Dim}" Visibility="Collapsed" />
+                        <TextBlock x:Name="ControllerMessage" Margin="{StaticResource Space.Top.4}" Style="{StaticResource Text.Message}" />
+                    </StackPanel>
+                </Border>
             </StackPanel>
 
             <!-- Shortcuts: the keyboard shortcuts the overlay can send (ADR 0015, PR H2). The rows are
@@ -309,9 +547,7 @@
                     <TextBlock x:Name="ShortcutsEmpty" Margin="0,16,0,0" Style="{StaticResource Text.Dim}"
                                Text="{DynamicResource Shortcuts.Empty}" />
                     <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
-                        <Button x:Name="AddShortcutButton" Padding="16,8" Style="{StaticResource Button.Primary}"
-                                Content="{DynamicResource Shortcuts.Add}" Click="OnAddShortcut" />
-                        <Button Margin="8,0,0,0" Padding="16,8" Style="{StaticResource Button.Secondary}"
+                        <Button Padding="16,8" Style="{StaticResource Button.Secondary}"
                                 Content="{DynamicResource Shortcuts.Restore}" Click="OnRestoreShortcuts" />
                     </StackPanel>
 

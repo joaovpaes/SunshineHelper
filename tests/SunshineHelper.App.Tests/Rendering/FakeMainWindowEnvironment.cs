@@ -14,6 +14,8 @@ internal sealed class FakeMainWindowEnvironment : IMainWindowEnvironment
 
     public string AppDataFolder => @"X:\AppData";
 
+    public string AppVersion => "0.0.0";
+
     public bool IsStartupEnabled() => false;
 
     public void EnableStartup(string exePath) => Calls.Add("EnableStartup");

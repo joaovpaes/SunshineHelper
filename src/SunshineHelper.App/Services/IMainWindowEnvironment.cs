@@ -31,6 +31,9 @@ internal interface IMainWindowEnvironment
 
     bool IsRtssRunning();
 
+    /// <summary>The version shown at the foot of the menu (fixed in the tests, so the pictures do not change per release).</summary>
+    string AppVersion { get; }
+
     /// <summary>The last lines of the app's own log (app.log), or null when it cannot be read.</summary>
     IReadOnlyList<string>? ReadLogLines(int maxLines);
 
@@ -50,6 +53,8 @@ internal sealed class WindowsMainWindowEnvironment : IMainWindowEnvironment
     public PlayniteExtensionService Playnite { get; } = new(
         new FilePlayniteFiles(),
         Path.Combine(AppContext.BaseDirectory, "playnite-extension", PlayniteExtensionService.FolderName));
+
+    public string AppVersion => AppHost.AppVersion;
 
     public string AppDataFolder => Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
 

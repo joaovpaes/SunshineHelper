@@ -3,7 +3,9 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Threading;
+using SunshineHelper.Application.CloseGame;
 using SunshineHelper.Application.Controller;
+using SunshineHelper.Domain.Features;
 using SunshineHelper.Domain.Gamepad;
 using SunshineHelper.Domain.Settings;
 
@@ -25,43 +27,39 @@ public partial class MainWindow
     private readonly ComboRecorder _recorder = new();
     private readonly System.Windows.Controls.CheckBox _overlayEnableBox = new();
     private readonly System.Windows.Controls.CheckBox _overlayFocusBox = new();
-    private readonly System.Windows.Controls.CheckBox _overlayPauseBox = new();
     private GamepadPoller? _controllerPoller;
     private bool _loadingController;
     private ComboPanel? _recording;
 
-    /// <summary>The controls of one combo and how to read and write it in the settings.</summary>
+    /// <summary>The controls of one combo and how to read and write it in the settings. The record
+    /// button, the glyphs, the note and the message live in the card at the top of the screen; the
+    /// hold time and the test bar in "more options".</summary>
     private sealed class ComboPanel
     {
-        public ComboPanel(
-            Func<ControllerSettings, ComboSettings> get,
-            Func<ControllerSettings, ComboSettings, ControllerSettings> set,
-            Func<ControllerSettings, ComboSettings> getOther,
-            ComboSettings defaultCombo)
-        {
-            Get = get;
-            Set = set;
-            GetOther = getOther;
-            DefaultCombo = defaultCombo;
-        }
+        public required Func<ControllerSettings, ComboSettings> Get { get; init; }
 
-        public Func<ControllerSettings, ComboSettings> Get { get; }
+        public required Func<ControllerSettings, ComboSettings, ControllerSettings> Set { get; init; }
 
-        public Func<ControllerSettings, ComboSettings, ControllerSettings> Set { get; }
+        public required Func<ControllerSettings, ComboSettings> GetOther { get; init; }
 
-        public Func<ControllerSettings, ComboSettings> GetOther { get; }
+        public required ComboSettings DefaultCombo { get; init; }
 
-        public ComboSettings DefaultCombo { get; }
+        public required System.Windows.Controls.Button RecordButton { get; init; }
 
-        public TextBlock ButtonsText { get; } = new();
+        public required System.Windows.Controls.Panel Glyphs { get; init; }
+
+        public required TextBlock Note { get; init; }
+
+        public required TextBlock HoldSummary { get; init; }
+
+        public required TextBlock Message { get; init; }
+
+        /// <summary>What follows the buttons in the note (closing: holding again ends the game), or null.</summary>
+        public Func<ControllerSettings, string?>? Extra { get; init; }
 
         public TextBlock HoldText { get; } = new();
 
         public TextBlock BarText { get; } = new();
-
-        public TextBlock Message { get; } = new();
-
-        public System.Windows.Controls.Button RecordButton { get; } = new();
 
         public Border Track { get; } = new();
 
@@ -76,39 +74,55 @@ public partial class MainWindow
 
     private void BuildControllerPanels()
     {
-        AddComboPanel(
-            "Controller.CloseGame.Title",
-            "Controller.CloseGame.Hint",
-            new ComboPanel(
-                c => c.CloseGame.Combo,
-                (c, combo) => c with { CloseGame = c.CloseGame with { Combo = combo } },
-                c => c.Overlay.Combo,
-                new CloseGameSettings().Combo));
-        var overlayCard = AddComboPanel(
-            "Controller.Overlay.Title",
-            "Controller.Overlay.Hint",
-            new ComboPanel(
-                c => c.Overlay.Combo,
-                (c, combo) => c with { Overlay = c.Overlay with { Combo = combo } },
-                c => c.CloseGame.Combo,
-                new OverlaySettings().Combo));
-        AddOverlayOptions(overlayCard);
+        AddComboPanel("Controller.Overlay.Title", "Controller.Overlay.Hint", new ComboPanel
+        {
+            Get = c => c.Overlay.Combo,
+            Set = (c, combo) => c with { Overlay = c.Overlay with { Combo = combo } },
+            GetOther = c => c.CloseGame.Combo,
+            DefaultCombo = new OverlaySettings().Combo,
+            RecordButton = OverlayRecordButton,
+            Glyphs = OverlayGlyphs,
+            Note = OverlayNote,
+            HoldSummary = OverlayHoldSummary,
+            Message = OverlayMessage,
+        });
+        AddOverlayOptions();
+        AddComboPanel("Controller.CloseGame.Title", "Controller.CloseGame.Hint", new ComboPanel
+        {
+            Get = c => c.CloseGame.Combo,
+            Set = (c, combo) => c with { CloseGame = c.CloseGame with { Combo = combo } },
+            GetOther = c => c.Overlay.Combo,
+            DefaultCombo = new CloseGameSettings().Combo,
+            RecordButton = CloseRecordButton,
+            Glyphs = CloseGlyphs,
+            Note = CloseNote,
+            HoldSummary = CloseHoldSummary,
+            Message = CloseMessage,
+            Extra = c => c.CloseGame.ForceWithoutConfirm
+                ? null
+                : string.Format(CultureInfo.CurrentCulture, Text("Controller.CloseGame.Again"), CloseGameService.ConfirmWindow.TotalSeconds),
+        });
+
+        FreezeBox.Checked += OnOverlayOptionsChanged;
+        FreezeBox.Unchecked += OnOverlayOptionsChanged;
+        MutePlayniteBox.Checked += OnMutePlayniteChanged;
+        MutePlayniteBox.Unchecked += OnMutePlayniteChanged;
     }
 
-    /// <summary>The overlay's switches, right under its combo: on or off, whether it takes the focus
-    /// from the game (docs/adr/0015-overlay-pelo-controle.md, "Janela do overlay"), and whether it
-    /// pauses the game while open (docs/adr/0019-pausar-o-jogo-e-combos-menos-intrusivos.md).</summary>
-    private void AddOverlayOptions(StackPanel card)
+    /// <summary>The overlay's switches the prototype does not draw: on or off and whether it takes
+    /// the focus from the game (docs/adr/0015-overlay-pelo-controle.md, "Janela do overlay"). Pausing
+    /// the game is the first row of the card above.</summary>
+    private void AddOverlayOptions()
     {
         // ADR 0019, section 5: the app only listens to the controller, so the combo's buttons also
         // reach the game and the launcher the moment they are pressed.
-        card.Children.Add(Line("Controller.ComboTip", "Text.Dim", "Space.Top.4"));
-        card.Children.Add(Switch(_overlayEnableBox, "Controller.Overlay.Enable", "Space.Top.4"));
-        card.Children.Add(Switch(_overlayFocusBox, "Controller.Overlay.TakeFocus", "Space.Top.2"));
-        card.Children.Add(Line("Controller.Overlay.TakeFocus.Hint", "Text.Dim", "Space.Top.2"));
-        card.Children.Add(Switch(_overlayPauseBox, "Controller.Overlay.PauseGame", "Space.Top.4"));
-        card.Children.Add(Line("Controller.Overlay.PauseGame.Hint", "Text.Dim", "Space.Top.2"));
+        AddMore(Line("Controller.ComboTip", "Text.Dim", "Space.Top.4"));
+        AddMore(Switch(_overlayEnableBox, "Controller.Overlay.Enable", "Space.Top.4"));
+        AddMore(Switch(_overlayFocusBox, "Controller.Overlay.TakeFocus", "Space.Top.2"));
+        AddMore(Line("Controller.Overlay.TakeFocus.Hint", "Text.Dim", "Space.Top.2"));
     }
+
+    private void AddMore(UIElement element) => ControllerHost.Children.Insert(ControllerHost.Children.IndexOf(ControllerMessage), element);
 
     private System.Windows.Controls.CheckBox Switch(System.Windows.Controls.CheckBox box, string textKey, string marginKey)
     {
@@ -158,7 +172,8 @@ public partial class MainWindow
 
         bool enabled = _overlayEnableBox.IsChecked == true;
         bool takeFocus = _overlayFocusBox.IsChecked == true;
-        bool pauseGame = _overlayPauseBox.IsChecked == true;
+        // With the mandatory freeze (ADR 0029) the row is locked on: the saved choice stays as it was.
+        bool pauseGame = FreezeBox.IsEnabled ? FreezeBox.IsChecked == true : _host.Settings.Current.Controller.Overlay.PauseGame;
         bool saved = await TrySaveAsync(settings => settings with
         {
             Controller = settings.Controller with
@@ -175,33 +190,52 @@ public partial class MainWindow
     private void ShowOverlayOptions()
     {
         _loadingController = true;
-        var overlay = _host.Settings.Current.Controller.Overlay;
+        var current = _host.Settings.Current;
+        var overlay = current.Controller.Overlay;
         _overlayEnableBox.IsChecked = overlay.Enabled;
         _overlayFocusBox.IsChecked = overlay.TakeFocus;
-        _overlayPauseBox.IsChecked = overlay.PauseGame;
+
+        bool required = current.Features.IsEnabled(FeatureCatalog.FreezeFirstKey);
+        FreezeBox.IsEnabled = !required;
+        FreezeBox.IsChecked = required || overlay.PauseGame;
+        FreezeChip.Visibility = required ? Visibility.Visible : Visibility.Collapsed;
+        FreezeHint.SetResourceReference(TextBlock.TextProperty, required ? "Controller.Freeze.Hint.Required" : "Controller.Freeze.Hint.Optional");
+
+        int exceptions = overlay.PauseExceptions.Count;
+        ExceptionsText.Text = string.Format(
+            CultureInfo.CurrentCulture, Text(exceptions == 1 ? "Controller.Exceptions.One" : "Controller.Exceptions.Many"), exceptions);
+
+        MutePlayniteBox.IsChecked = current.Features.IsEnabled(FeatureCatalog.MutePlayniteDuringGameKey);
         _loadingController = false;
     }
 
-    /// <summary>One card per combo, before the shared message line at the end of the screen.</summary>
-    private StackPanel AddComboPanel(string titleKey, string hintKey, ComboPanel panel)
+    private void OnMutePlayniteChanged(object sender, RoutedEventArgs e) => _host.Fire(OnMutePlayniteChangedAsync(), "ui", "OnMutePlayniteChanged");
+
+    private async Task OnMutePlayniteChangedAsync()
     {
-        var content = new StackPanel();
+        if (_loadingController)
+        {
+            return;
+        }
 
-        panel.ButtonsText.SetResourceReference(MarginProperty, "Space.Top.4");
-        panel.ButtonsText.SetResourceReference(StyleProperty, "Text.Title");
+        bool wanted = MutePlayniteBox.IsChecked == true;
+        bool saved = await TrySaveAsync(settings => settings with
+        {
+            Features = settings.Features.With(FeatureCatalog.MutePlayniteDuringGameKey, wanted),
+        });
 
-        panel.RecordButton.SetResourceReference(StyleProperty, "Button.Primary");
-        panel.RecordButton.SetResourceReference(PaddingProperty, "Space.Button");
-        panel.RecordButton.SetResourceReference(ContentControl.ContentProperty, "Controller.Record");
+        ShowOverlayOptions();
+        ControllerMessage.Text = saved ? string.Empty : GeneralMessage.Text;
+    }
+
+    /// <summary>Hooks the card's record button and adds the hold time and the test bar of this
+    /// combo to "more options".</summary>
+    private void AddComboPanel(string titleKey, string hintKey, ComboPanel panel)
+    {
         panel.RecordButton.Click += (_, _) => OnRecordClicked(panel);
 
-        var reset = ComboButton("Controller.Reset", "Button.Secondary", "Space.Left.2");
+        var reset = ComboButton("Controller.Reset", "Button.Secondary", "Space.Left.3");
         reset.Click += async (_, _) => await OnResetComboAsync(panel);
-
-        var buttonRow = new StackPanel { Orientation = System.Windows.Controls.Orientation.Horizontal };
-        buttonRow.SetResourceReference(MarginProperty, "Space.Top.4");
-        buttonRow.Children.Add(panel.RecordButton);
-        buttonRow.Children.Add(reset);
 
         var less = ComboButton("Controller.Hold.Less", "Button.Secondary", "Space.Left.3");
         less.SetResourceReference(MinWidthProperty, "Size.Control");
@@ -219,6 +253,7 @@ public partial class MainWindow
         holdRow.Children.Add(panel.HoldText);
         holdRow.Children.Add(less);
         holdRow.Children.Add(more);
+        holdRow.Children.Add(reset);
 
         panel.Track.SetResourceReference(HeightProperty, "Space.2");
         panel.Track.SetResourceReference(MarginProperty, "Space.Top.4");
@@ -232,25 +267,16 @@ public partial class MainWindow
 
         panel.BarText.SetResourceReference(MarginProperty, "Space.Top.2");
         panel.BarText.SetResourceReference(StyleProperty, "Text.Dim");
-        panel.Message.SetResourceReference(MarginProperty, "Space.Top.2");
-        panel.Message.SetResourceReference(StyleProperty, "Text.Message");
 
         foreach (UIElement element in new UIElement[]
         {
-            Line(titleKey, "Text.CardTitle"), Line(hintKey, "Text.Dim"), panel.ButtonsText, buttonRow, holdRow,
-            panel.Track, panel.BarText, panel.Message,
+            Line(titleKey, "Text.Strong", "Space.Top.6"), Line(hintKey, "Text.Dim"), holdRow, panel.Track, panel.BarText,
         })
         {
-            content.Children.Add(element);
+            AddMore(element);
         }
 
-        var card = new Border { Child = content };
-        card.SetResourceReference(StyleProperty, "Card");
-        card.SetResourceReference(MarginProperty, "Space.Top.6");
-        ControllerHost.Children.Insert(ControllerHost.Children.IndexOf(ControllerMessage), card);
-
         _comboPanels.Add(panel);
-        return content;
     }
 
     private void StartControllerScreen()
@@ -287,11 +313,27 @@ public partial class MainWindow
     private void ShowCombo(ComboPanel panel)
     {
         var combo = panel.Get(_host.Settings.Current.Controller);
-        panel.ButtonsText.Text = DescribeButtons(combo.ToMask());
+        ShowButtons(panel, combo.ToMask());
+        var note = string.Join(" + ", ComboCheck.Split(combo.ToMask()).Select(NoteName));
+        var extra = panel.Extra?.Invoke(_host.Settings.Current.Controller);
+        panel.Note.Text = extra is null ? note : note + " · " + extra;
+        panel.HoldSummary.Text = string.Format(
+            CultureInfo.CurrentCulture, Text("Controller.Hold.Summary"), (combo.HoldMs / 1000.0).ToString("0.#", CultureInfo.CurrentCulture));
         panel.HoldText.Text = string.Format(CultureInfo.CurrentCulture, Text("Controller.Hold"), HoldSeconds(combo.HoldMs));
         panel.BarText.Text = Text("Controller.Hold.Idle");
         panel.RecordButton.SetResourceReference(ContentControl.ContentProperty, "Controller.Record");
     }
+
+    private void ShowButtons(ComboPanel panel, GamepadButtons mask) =>
+        ControllerGlyphs.Show(panel.Glyphs, ComboCheck.Split(mask), button => Text("Button." + button));
+
+    /// <summary>The note beside the glyphs also gives the other names players know.</summary>
+    private string NoteName(GamepadButtons button) => button switch
+    {
+        GamepadButtons.Back => "View (Select)",
+        GamepadButtons.Start => "Menu (Start)",
+        _ => Text("Button." + button),
+    };
 
     private static string HoldSeconds(int holdMs) =>
         (holdMs / 1000.0).ToString("0.0", CultureInfo.CurrentCulture);
@@ -326,7 +368,8 @@ public partial class MainWindow
         _recording = panel;
         _recorder.Reset();
         panel.Message.Text = string.Empty;
-        panel.ButtonsText.Text = Text("Controller.Record.Prompt");
+        panel.Glyphs.Children.Clear();
+        panel.Note.Text = Text("Controller.Record.Prompt");
         panel.RecordButton.SetResourceReference(ContentControl.ContentProperty, "Controller.Record.Cancel");
     }
 
@@ -362,7 +405,7 @@ public partial class MainWindow
             }
             else if (_recorder.Recorded != GamepadButtons.None)
             {
-                recording.ButtonsText.Text = DescribeButtons(_recorder.Recorded);
+                ShowButtons(recording, _recorder.Recorded);
             }
 
             return;

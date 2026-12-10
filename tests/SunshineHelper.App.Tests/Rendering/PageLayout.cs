@@ -10,7 +10,7 @@ internal static class PageLayout
 {
     public static readonly string[] PageNames = ["Panel", "Profiles", "Devices", "Controller", "Shortcuts", "Log", "General"];
 
-    public static readonly Size WindowSize = new(960, 600);
+    public static readonly Size WindowSize = new(1240, 800);
 
     public static FrameworkElement Open(AppHost host, IMainWindowEnvironment environment, string page, string theme = "Dark", SessionStatus? status = null)
     {

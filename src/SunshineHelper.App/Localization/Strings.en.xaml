@@ -5,6 +5,8 @@
          drift. Tone: a tool, not an assistant — direct, no exclamation marks. -->
 
     <sys:String x:Key="App.Title">SunshineHelper</sys:String>
+    <sys:String x:Key="App.Tagline">Sunshine companion</sys:String>
+    <sys:String x:Key="Nav.Foot.Ready">Ready to stream</sys:String>
 
     <sys:String x:Key="Nav.Panel">Dashboard</sys:String>
     <sys:String x:Key="Nav.Profiles">Profiles</sys:String>
@@ -15,7 +17,7 @@
 
     <sys:String x:Key="Nav.Shortcuts">Shortcuts</sys:String>
     <sys:String x:Key="Page.Shortcuts.Title">Shortcuts</sys:String>
-    <sys:String x:Key="Page.Shortcuts.Description">Keyboard shortcuts the overlay sends to the game.</sys:String>
+    <sys:String x:Key="Page.Shortcuts.Description">Keys the overlay sends to the game.</sys:String>
     <sys:String x:Key="Shortcuts.Hint">These are the shortcuts on the overlay's Shortcuts screen. Choosing one there closes the overlay, gives the focus back to the game and sends the keys. A game running as administrator ignores them.</sys:String>
     <sys:String x:Key="Shortcuts.Empty">No shortcuts. Add one, or restore the factory ones.</sys:String>
     <sys:String x:Key="Shortcuts.Add">Add shortcut</sys:String>
@@ -44,15 +46,15 @@
     <sys:String x:Key="Page.Panel.Title">Dashboard</sys:String>
     <sys:String x:Key="Page.Panel.Description">Stream state, device and profile in use.</sys:String>
     <sys:String x:Key="Page.Profiles.Title">Profiles</sys:String>
-    <sys:String x:Key="Page.Profiles.Description">Resolution, HDR and FPS limit for each device.</sys:String>
+    <sys:String x:Key="Page.Profiles.Description">One profile per device. The PC always goes back to how it was.</sys:String>
     <sys:String x:Key="Page.Devices.Title">Devices</sys:String>
-    <sys:String x:Key="Page.Devices.Description">Devices that have connected, and the profile for each.</sys:String>
+    <sys:String x:Key="Page.Devices.Description">Devices that have connected to Sunshine.</sys:String>
     <sys:String x:Key="Page.Controller.Title">Controller</sys:String>
-    <sys:String x:Key="Page.Controller.Description">The combos you hold on the controller, and how long.</sys:String>
+    <sys:String x:Key="Page.Controller.Description">Combos during the stream. They work with an Xbox-style controller.</sys:String>
     <sys:String x:Key="Page.Log.Title">Log</sys:String>
-    <sys:String x:Key="Page.Log.Description">What the app did in each session.</sys:String>
+    <sys:String x:Key="Page.Log.Description">App diagnostics. Sensitive data is already hidden.</sys:String>
     <sys:String x:Key="Page.General.Title">General</sys:String>
-    <sys:String x:Key="Page.General.Description">Language, theme and the Sunshine log path.</sys:String>
+    <sys:String x:Key="Page.General.Description">App preferences.</sys:String>
 
     <sys:String x:Key="Page.NotReady">This screen arrives in an upcoming PR.</sys:String>
     <sys:String x:Key="Devices.Card.List">Known devices</sys:String>
@@ -276,7 +278,19 @@
     <sys:String x:Key="Panel.RtssClosed">Warning: this profile caps FPS, but RTSS is not running. The limit only applies once RTSS is open.</sys:String>
     <sys:String x:Key="Controller.Status.None">No controller seen right now.</sys:String>
     <sys:String x:Key="Controller.Status.Connected">Controller connected.</sys:String>
-    <sys:String x:Key="Controller.Card.Status">Controller</sys:String>
+    <sys:String x:Key="Controller.Card.More">More options</sys:String>
+    <sys:String x:Key="Controller.Hold.Summary">Hold {0} s</sys:String>
+    <sys:String x:Key="Controller.CloseGame.Again">hold again within {0} s to end it</sys:String>
+    <sys:String x:Key="Controller.Freeze.Title">Freeze the game while the overlay is open</sys:String>
+    <sys:String x:Key="Controller.Freeze.Required">Required</sys:String>
+    <sys:String x:Key="Controller.Freeze.Hint.Required">Always on: the game and Playnite do not get the buttons</sys:String>
+    <sys:String x:Key="Controller.Freeze.Hint.Optional">The game's picture and sound stop until the overlay closes</sys:String>
+    <sys:String x:Key="Controller.Exceptions.Title">Exceptions</sys:String>
+    <sys:String x:Key="Controller.Exceptions.Hint">Online games or games with anti-cheat that cannot be frozen</sys:String>
+    <sys:String x:Key="Controller.Exceptions.One">{0} game</sys:String>
+    <sys:String x:Key="Controller.Exceptions.Many">{0} games</sys:String>
+    <sys:String x:Key="Controller.Mute.Title">Mute Playnite during the game</sys:String>
+    <sys:String x:Key="Controller.Mute.Hint">Through the Windows per-app volume; it comes back at the end</sys:String>
     <sys:String x:Key="Controller.Hint">Here you can record the buttons of each combo and try how long to hold. The screen reads an Xbox-style controller (in Sunshine, keep the gamepad option at x360). The time bar is only a test, but if a stream is on and the combo is turned on, holding it to the end really does what the combo does.</sys:String>
     <sys:String x:Key="Controller.CloseGame.Title">Close the game</sys:String>
     <sys:String x:Key="Controller.CloseGame.Hint">Turned on in General. Asks the game in front to close; hold again to end it.</sys:String>
