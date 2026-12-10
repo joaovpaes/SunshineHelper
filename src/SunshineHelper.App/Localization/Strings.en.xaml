@@ -5,6 +5,8 @@
          drift. Tone: a tool, not an assistant — direct, no exclamation marks. -->
 
     <sys:String x:Key="App.Title">SunshineHelper</sys:String>
+    <sys:String x:Key="App.Tagline">Sunshine companion</sys:String>
+    <sys:String x:Key="Nav.Foot.Ready">Ready to stream</sys:String>
 
     <sys:String x:Key="Nav.Panel">Dashboard</sys:String>
     <sys:String x:Key="Nav.Profiles">Profiles</sys:String>
@@ -15,7 +17,7 @@
 
     <sys:String x:Key="Nav.Shortcuts">Shortcuts</sys:String>
     <sys:String x:Key="Page.Shortcuts.Title">Shortcuts</sys:String>
-    <sys:String x:Key="Page.Shortcuts.Description">Keyboard shortcuts the overlay sends to the game.</sys:String>
+    <sys:String x:Key="Page.Shortcuts.Description">Keys the overlay sends to the game.</sys:String>
     <sys:String x:Key="Shortcuts.Hint">These are the shortcuts on the overlay's Shortcuts screen. Choosing one there closes the overlay, gives the focus back to the game and sends the keys. A game running as administrator ignores them.</sys:String>
     <sys:String x:Key="Shortcuts.Empty">No shortcuts. Add one, or restore the factory ones.</sys:String>
     <sys:String x:Key="Shortcuts.Add">Add shortcut</sys:String>
@@ -44,15 +46,15 @@
     <sys:String x:Key="Page.Panel.Title">Dashboard</sys:String>
     <sys:String x:Key="Page.Panel.Description">Stream state, device and profile in use.</sys:String>
     <sys:String x:Key="Page.Profiles.Title">Profiles</sys:String>
-    <sys:String x:Key="Page.Profiles.Description">Resolution, HDR and FPS limit for each device.</sys:String>
+    <sys:String x:Key="Page.Profiles.Description">One profile per device. The PC always goes back to how it was.</sys:String>
     <sys:String x:Key="Page.Devices.Title">Devices</sys:String>
-    <sys:String x:Key="Page.Devices.Description">Devices that have connected, and the profile for each.</sys:String>
+    <sys:String x:Key="Page.Devices.Description">Devices that have connected to Sunshine.</sys:String>
     <sys:String x:Key="Page.Controller.Title">Controller</sys:String>
-    <sys:String x:Key="Page.Controller.Description">The combos you hold on the controller, and how long.</sys:String>
+    <sys:String x:Key="Page.Controller.Description">Combos during the stream. They work with an Xbox-style controller.</sys:String>
     <sys:String x:Key="Page.Log.Title">Log</sys:String>
-    <sys:String x:Key="Page.Log.Description">What the app did in each session.</sys:String>
+    <sys:String x:Key="Page.Log.Description">App diagnostics. Sensitive data is already hidden.</sys:String>
     <sys:String x:Key="Page.General.Title">General</sys:String>
-    <sys:String x:Key="Page.General.Description">Language, theme and the Sunshine log path.</sys:String>
+    <sys:String x:Key="Page.General.Description">App preferences.</sys:String>
 
     <sys:String x:Key="Page.NotReady">This screen arrives in an upcoming PR.</sys:String>
     <sys:String x:Key="Devices.Card.List">Known devices</sys:String>

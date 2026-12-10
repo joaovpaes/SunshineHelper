@@ -29,6 +29,11 @@ public partial class MainWindow : Window
         _environment = environment ?? new WindowsMainWindowEnvironment();
         InitializeComponent();
 
+        // A small or heavily scaled screen: the window never opens larger than what is free.
+        Width = Math.Min(Width, SystemParameters.WorkArea.Width);
+        Height = Math.Min(Height, SystemParameters.WorkArea.Height);
+        FootVersionText.Text = "v" + _environment.AppVersion;
+
         _statusTimer.Tick += async (_, _) => await RefreshPanelAsync();
         _statusTimer.Tick += (_, _) => RefreshDevicesIfVisible();
         _statusTimer.Tick += (_, _) => RefreshLogViewIfVisible();
@@ -87,6 +92,9 @@ public partial class MainWindow : Window
         NotReadyCard.Visibility = isPanel || isGeneral || isProfiles || isDevices || isLog || isController || isShortcuts ? Visibility.Collapsed : Visibility.Visible;
 
         // The controller is read only while this screen is on (and a combo is being recorded or tried).
+        NewProfileButton.Visibility = isProfiles ? Visibility.Visible : Visibility.Collapsed;
+        AddShortcutButton.Visibility = isShortcuts ? Visibility.Visible : Visibility.Collapsed;
+
         if (isController)
         {
             StartControllerScreen();
@@ -464,7 +472,7 @@ public partial class MainWindow : Window
     private async Task RefreshPanelAsync()
     {
         // A slow disk must not stack up ticks, and a hidden window has nobody to show it to.
-        if (_refreshing || !IsVisible || PanelCard.Visibility != Visibility.Visible)
+        if (_refreshing || !IsVisible)
         {
             return;
         }
@@ -489,6 +497,11 @@ public partial class MainWindow : Window
             SessionStatusKind.NeedsAttention => ("Panel.Chip.NeedsAttention", "Brush.Warn"),
             _ => ("Panel.Chip.Idle", "Brush.TextMute"),
         };
+        // The foot of the menu says the same on every page; idle reads as "ready".
+        bool idle = chipText == "Panel.Chip.Idle";
+        FootStatusText.SetResourceReference(TextBlock.TextProperty, idle ? "Nav.Foot.Ready" : chipText);
+        FootDot.SetResourceReference(System.Windows.Shapes.Shape.FillProperty, idle ? "Brush.Ok" : dotBrush);
+
         StatusChipText.Text = Text(chipText);
         StatusDot.SetResourceReference(System.Windows.Shapes.Shape.FillProperty, dotBrush);
 

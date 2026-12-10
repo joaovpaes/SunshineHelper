@@ -79,4 +79,19 @@
     <sys:Double x:Key="Size.ListMax">220</sys:Double>
     <Thickness x:Key="Space.Buttons">0,8,8,0</Thickness>
     <Thickness x:Key="Space.Field.Area">16,8</Thickness>
+    <!-- Window shell: side menu, brand and page header. -->
+    <GridLength x:Key="Size.Sidebar">264</GridLength>
+    <sys:Double x:Key="Size.Icon">24</sys:Double>
+    <sys:Double x:Key="Size.NavIcon">20</sys:Double>
+    <sys:Double x:Key="Size.Mark">36</sys:Double>
+    <sys:Double x:Key="Brand.RayThickness">18</sys:Double>
+    <Thickness x:Key="Pad.Side">16,24</Thickness>
+    <Thickness x:Key="Pad.Logo">12,8,12,20</Thickness>
+    <Thickness x:Key="Pad.SideFoot">12,16,12,0</Thickness>
+    <Thickness x:Key="Line.Top">0,1,0,0</Thickness>
+    <Thickness x:Key="Line.Right">0,0,1,0</Thickness>
+    <sys:Double x:Key="Size.WindowWidth">1240</sys:Double>
+    <sys:Double x:Key="Size.WindowHeight">800</sys:Double>
+    <sys:Double x:Key="Size.WindowMinWidth">960</sys:Double>
+    <sys:Double x:Key="Size.WindowMinHeight">600</sys:Double>
 </ResourceDictionary>
