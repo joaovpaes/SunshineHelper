@@ -248,29 +248,28 @@
             </StackPanel>
 
             <!-- Devices: who has connected, by the name Moonlight gives. -->
-            <Border x:Name="DevicesCard" Margin="0,32,0,0" Padding="16" Visibility="Collapsed"
-                    Background="{DynamicResource Brush.Panel}"
-                    BorderBrush="{DynamicResource Brush.Line}"
-                    BorderThickness="1"
-                    CornerRadius="{StaticResource Radius.Medium}">
-                <StackPanel>
-                    <TextBlock Style="{StaticResource Text.Dim}" TextWrapping="Wrap"
-                               Text="{DynamicResource Devices.Hint}" />
-                    <TextBlock x:Name="DevicesEmptyText" Margin="0,16,0,0" Style="{StaticResource Text.Dim}"
-                               TextWrapping="Wrap" Text="{DynamicResource Devices.Empty}" />
-                    <ListBox x:Name="DevicesList" Margin="0,16,0,0" MinHeight="110" MaxHeight="360"
-                             SelectionChanged="OnDeviceSelected" />
-                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
-                        <Button x:Name="DeviceProfileButton" Padding="12,6"
-                                Style="{StaticResource Button.Primary}" IsEnabled="False"
-                                Content="{DynamicResource Devices.CreateProfile}" Click="OnDeviceProfile" />
-                        <Button x:Name="ForgetDeviceButton" Margin="8,0,0,0" Padding="12,6"
-                                Style="{StaticResource Button.Secondary}" IsEnabled="False"
-                                Content="{DynamicResource Devices.Forget}" Click="OnForgetDevice" />
+            <StackPanel x:Name="DevicesCard" Visibility="Collapsed">
+                <Border Margin="{StaticResource Space.Top.8}" Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource Text.CardTitle}" Text="{DynamicResource Devices.Card.List}" />
+                        <TextBlock Style="{StaticResource Text.Dim}" Text="{DynamicResource Devices.Hint}" />
+                        <TextBlock x:Name="DevicesEmptyText" Margin="{StaticResource Space.Top.4}" Style="{StaticResource Text.Body}"
+                                   Text="{DynamicResource Devices.Empty}" />
+                        <ListBox x:Name="DevicesList" Margin="{StaticResource Space.Top.4}" Style="{StaticResource List.Rows}"
+                                 ItemContainerStyle="{StaticResource ListRow.TwoLines}"
+                                 AutomationProperties.Name="{DynamicResource Devices.Card.List}"
+                                 SelectionChanged="OnDeviceSelected" />
+                        <StackPanel Orientation="Horizontal" Margin="{StaticResource Space.Top.4}">
+                            <Button x:Name="DeviceProfileButton" Style="{StaticResource Button.Primary}" IsEnabled="False"
+                                    Content="{DynamicResource Devices.CreateProfile}" Click="OnDeviceProfile" />
+                            <Button x:Name="ForgetDeviceButton" Margin="{StaticResource Space.Left.2}"
+                                    Style="{StaticResource Button.Secondary}" IsEnabled="False"
+                                    Content="{DynamicResource Devices.Forget}" Click="OnForgetDevice" />
+                        </StackPanel>
+                        <TextBlock x:Name="DevicesMessage" Margin="{StaticResource Space.Top.4}" Style="{StaticResource Text.Dim}" />
                     </StackPanel>
-                    <TextBlock x:Name="DevicesMessage" Margin="0,16,0,0" Style="{StaticResource Text.Dim}" TextWrapping="Wrap" />
-                </StackPanel>
-            </Border>
+                </Border>
+            </StackPanel>
 
             <!-- Controller: record the combos and try the hold time (ADR 0015, PR E). The two
                  combo blocks are built in MainWindow.Controller.cs. -->

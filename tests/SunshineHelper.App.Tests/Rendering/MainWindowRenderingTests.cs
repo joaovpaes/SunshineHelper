@@ -1,4 +1,6 @@
 using System.Security.Cryptography;
+using System.Windows.Automation;
+using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using Shouldly;
@@ -134,6 +136,36 @@ public sealed class MainWindowRenderingTests : IDisposable
 
             changed.ShouldNotBeNull("a red block on the screen is a visual change");
             missing.ShouldNotBeNull();
+        }
+        finally
+        {
+            await host.DisposeAsync();
+        }
+    }
+
+    /// <summary>The references only draw the empty list, so the rows are checked by the rules.</summary>
+    [Fact]
+    public async Task The_devices_list_names_each_row_and_cuts_no_text()
+    {
+        var host = await AppHost.StartOfflineAsync(AppSettings.CreateDefault(), _folder);
+        try
+        {
+            await host.Devices.RecordConnectionAsync("Tablet", "tablet", CancellationToken.None);
+            await host.Devices.RecordConnectionAsync("Living room TV", profileName: null, CancellationToken.None);
+
+            var (names, clipped, unnamed) = Sta.Run(() =>
+            {
+                var content = PageLayout.Open(host, new FakeMainWindowEnvironment(), "Devices");
+                var list = (ListBox)content.FindName("DevicesList");
+                return (list.Items.Cast<ListBoxItem>().Select(AutomationProperties.GetName).ToList(),
+                    VisualRules.ClippedTexts(content),
+                    VisualRules.UnnamedTargets(content));
+            });
+
+            names.Count.ShouldBe(2);
+            names.ShouldContain(n => n.StartsWith("Tablet, ", StringComparison.Ordinal));
+            clipped.ShouldBeEmpty();
+            unnamed.ShouldBeEmpty();
         }
         finally
         {

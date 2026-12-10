@@ -33,6 +33,10 @@
         <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
 
+    <Style x:Key="Text.Strong" TargetType="TextBlock" BasedOn="{StaticResource Text.Body}">
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+
     <!-- Card: surface, 1 px line, radius 6, 32 px inside (24 px between cards is on the page). -->
     <Style x:Key="Card" TargetType="Border">
         <Setter Property="Background" Value="{DynamicResource Brush.Surface}" />
@@ -310,6 +314,12 @@
     <Style x:Key="ListRow" TargetType="ListBoxItem" BasedOn="{StaticResource NavItem}">
         <Setter Property="Foreground" Value="{DynamicResource Brush.Text}" />
         <Setter Property="BorderBrush" Value="{DynamicResource Brush.Line}" />
+    </Style>
+
+    <!-- A row with a name and a line of details below it. -->
+    <Style x:Key="ListRow.TwoLines" TargetType="ListBoxItem" BasedOn="{StaticResource ListRow}">
+        <Setter Property="Padding" Value="{StaticResource Space.Field.Area}" />
+        <Setter Property="FontWeight" Value="Normal" />
     </Style>
 
     <Style x:Key="List.Rows" TargetType="ListBox">
