@@ -32,3 +32,10 @@ o nome exato que o Moonlight informa, e um erro de digitação faz o perfil não
 - A lista começa vazia e vai enchendo a partir das próximas transmissões (não há como reconstruir o passado).
 - Retomadas (`/resume`) detectadas só pelo leitor do log não contam como nova conexão.
 - O botão "Criar perfil para este aparelho" fica para o PR seguinte.
+
+## Adendo (2026-12-10): resolução e HDR da última conexão
+
+A tela Dispositivos do protótipo mostra, sob o nome, a resolução e o HDR da última conexão. O `devices.json` passa a
+guardar também `lastWidth`, `lastHeight` e `lastHdr`: o que o **aparelho pediu** ao Sunshine, não o que o perfil
+aplicou. São opcionais (arquivo antigo continua válido, sem mudar o `schemaVersion`) e a linha mostra só o que veio.
+Nenhum deles é dado sensível. Som (5.1/estéreo) fica fora (ideia I17).

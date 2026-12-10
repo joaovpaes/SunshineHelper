@@ -27,7 +27,7 @@ public sealed class DevicesPageTests : IDisposable
         var host = await AppHost.StartOfflineAsync(AppSettings.CreateDefault(), _folder);
         try
         {
-            await host.Devices.RecordConnectionAsync("Steam Deck", profileName: null, CancellationToken.None);
+            await host.Devices.RecordConnectionAsync("Steam Deck", profileName: null, default, CancellationToken.None);
 
             var (buttons, name) = Sta.Run(() =>
             {

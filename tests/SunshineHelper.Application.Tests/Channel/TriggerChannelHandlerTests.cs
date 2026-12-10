@@ -46,6 +46,9 @@ public class TriggerChannelHandlerTests
         devices.Devices.Count.ShouldBe(1);
         devices.Devices[0].Name.ShouldBe("Sala");
         devices.Devices[0].LastProfileName.ShouldBe(profile.Name);
+        var sent = StartRequest().Client.ShouldNotBeNull();
+        devices.Devices[0].LastWidth.ShouldBe(sent.Width);
+        devices.Devices[0].LastHdr.ShouldBe(sent.Hdr);
     }
 
     [Fact]

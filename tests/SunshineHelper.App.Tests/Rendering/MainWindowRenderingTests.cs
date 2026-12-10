@@ -6,6 +6,7 @@ using System.Windows.Media.Imaging;
 using Shouldly;
 using SunshineHelper.App.Services;
 using SunshineHelper.Application.Session;
+using SunshineHelper.Domain.Devices;
 using SunshineHelper.Domain.Settings;
 using Xunit;
 
@@ -150,8 +151,8 @@ public sealed class MainWindowRenderingTests : IDisposable
         var host = await AppHost.StartOfflineAsync(AppSettings.CreateDefault(), _folder);
         try
         {
-            await host.Devices.RecordConnectionAsync("Tablet", "tablet", CancellationToken.None);
-            await host.Devices.RecordConnectionAsync("Living room TV", profileName: null, CancellationToken.None);
+            await host.Devices.RecordConnectionAsync("Tablet", "tablet", new DeviceDisplay(2560, 1600, true), CancellationToken.None);
+            await host.Devices.RecordConnectionAsync("Living room TV", profileName: null, default, CancellationToken.None);
 
             var (names, clipped, unnamed) = Sta.Run(() =>
             {

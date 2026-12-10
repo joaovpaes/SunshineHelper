@@ -4,6 +4,7 @@ using SunshineHelper.Application.Devices;
 using SunshineHelper.Application.Diagnostics;
 using SunshineHelper.Application.Launcher;
 using SunshineHelper.Application.Session;
+using SunshineHelper.Domain.Devices;
 using SunshineHelper.Domain.Session;
 using SunshineHelper.Domain.Settings;
 using SunshineHelper.Protocol;
@@ -297,7 +298,8 @@ public sealed class TriggerChannelHandler : IDisposable
         // which is how the user finds the name to give a new profile.
         if (_devices is not null)
         {
-            await _devices.RecordConnectionAsync(clientRequest.Name, profile?.Name, cancellationToken).ConfigureAwait(false);
+            var display = new DeviceDisplay(clientRequest.Width, clientRequest.Height, clientRequest.Hdr);
+            await _devices.RecordConnectionAsync(clientRequest.Name, profile?.Name, display, cancellationToken).ConfigureAwait(false);
         }
 
         if (profile is null)
