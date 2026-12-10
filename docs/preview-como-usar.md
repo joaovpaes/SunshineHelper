@@ -12,7 +12,7 @@ São três degraus, como um prato que vai do teste na cozinha até o cardápio:
 |---|---|---|
 | **Preview** (prévia) | `v0.1.0-preview.22` | Versão de teste, publicada no fim de cada ciclo para você usar no dia a dia |
 | **Candidata** | `v0.1.0-rc.1` | A que pode virar a definitiva; daqui em diante só entram correções |
-| **Estável** | `v0.1.0` | A aprovada no teste completo; é a mesma candidata, sem mudanças. Ainda não existe nenhuma |
+| **Estável** | `v0.1.0` | A aprovada no teste de 15 min; é a mesma candidata, sem mudanças. Ainda não existe nenhuma |
 
 ## Baixar e instalar
 

@@ -14,7 +14,7 @@ Publicar uma preview antes do teste é o normal: ela é o veículo do teste.
 | 1 | Pacote de PR (sem etiqueta) | Só em PR arriscado, se o usuário quiser testar antes de mesclar (rótulo `testar-pr`) | Artefato da CI por 7 dias; **não** é versão |
 | 2 | Preview `vX.Y.0-preview.N` | **Fechamento do ciclo, quando o objetivo estiver pronto** | Pré-versão no GitHub; nunca marcada como a mais recente |
 | 3 | Candidata `vX.Y.0-rc.N` | Todos os itens do marco feitos e a última preview aprovada | Pré-versão; só correções a partir daqui (nada novo) |
-| 4 | Estável `vX.Y.0` | Candidata aprovada no teste completo | workflow `promover.yml` cria o rascunho; publicar o rascunho depois do "pode promover" |
+| 4 | Estável `vX.Y.0` | Candidata aprovada no teste de 15 min no AP4 | workflow `promover.yml` cria o rascunho; publicar o rascunho depois do "pode promover" |
 
 Numeração:
 - As previews continuam a sequência atual (0.1.0-preview.21, .22…) e recomeçam em 1 a cada marco
@@ -55,8 +55,9 @@ Só publique depois do **"pode publicar"** do usuário. Candidata e estável exi
 
 ## Quando uma versão está aprovada
 - Preview: todas as caixas da issue marcadas, nenhum problema **bloqueante** aberto, autoverificação dentro das metas.
-- Candidata: o mesmo + checklist completo de regressão (15 min) + matriz de compatibilidade atualizada + pelo menos
-  uma semana de uso real.
+- Candidata: o mesmo + regressão de 15 min no AP4 + matriz de compatibilidade atualizada. **Não se espera tempo de uso**
+  (nem uma semana, nem relato): o único teste manual do autor é o teste livre de 15 min; relatos de uso ele envia quando
+  quiser e **nenhuma issue fica presa a eles** (decisão de 2026-12-09).
 Leia a issue com `python tools/ler_teste_semana.py <etiqueta>` (5 linhas); não peça prints.
 
 ## Gravidade de problema (rótulo na issue do problema)
@@ -78,7 +79,7 @@ Leia a issue com `python tools/ler_teste_semana.py <etiqueta>` (5 linhas); não 
 - Ordem: notas `docs/releases/vX.Y.Z.md` mescladas na `main` → `checar_publicacao.py vX.Y.Z` → **"pode promover"** →
   `gh workflow run promover.yml -f candidate=vX.Y.Z-rc.N` → conferir o rascunho → `gh release edit vX.Y.Z --draft=false
   --latest` → conferir que `gh api repos/{owner}/{repo}/commits/vX.Y.Z --jq .sha` é o commit da candidata.
-- Antes de anunciar, o usuário faz o **teste rápido da estável** (5 min: abrir, transmitir, abrir o overlay, fechar).
+- Não há teste manual extra na estável: ela é o mesmo commit da candidata, já testada (15 min no AP4); o `promover.yml` confere o commit.
 - Velopack (a partir do 0.2): preview e candidata no canal `preview`; estável no canal `stable`.
 
 ## Correção urgente (hotfix)
