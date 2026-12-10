@@ -3,6 +3,7 @@ using System.IO;
 using SunshineHelper.Application.CloseGame;
 using SunshineHelper.Application.Playnite;
 using SunshineHelper.Infrastructure.CloseGame;
+using SunshineHelper.Infrastructure.Diagnostics;
 using SunshineHelper.Infrastructure.Playnite;
 using SunshineHelper.Infrastructure.Startup;
 
@@ -29,6 +30,9 @@ internal interface IMainWindowEnvironment
     Task<ElevatedCloseSetupResult> UninstallElevatedCloseAsync(CancellationToken cancellationToken);
 
     bool IsRtssRunning();
+
+    /// <summary>The last lines of the app's own log (app.log), or null when it cannot be read.</summary>
+    IReadOnlyList<string>? ReadLogLines(int maxLines);
 
     /// <summary>Installs and removes the Playnite extension; its disk operations are part of the environment.</summary>
     PlayniteExtensionService Playnite { get; }
@@ -63,6 +67,9 @@ internal sealed class WindowsMainWindowEnvironment : IMainWindowEnvironment
 
     public Task<ElevatedCloseSetupResult> UninstallElevatedCloseAsync(CancellationToken cancellationToken) =>
         _elevatedClose.UninstallAsync(cancellationToken);
+
+    public IReadOnlyList<string>? ReadLogLines(int maxLines) =>
+        DiagnosticFiles.ReadLastLines(FileDiagnosticLog.DefaultPath, maxLines);
 
     public bool IsRtssRunning()
     {

@@ -193,6 +193,12 @@ public sealed class MainWindowRenderingTests : IDisposable
         }
 
         public bool IsRtssRunning() => false;
+
+        public IReadOnlyList<string>? ReadLogLines(int maxLines)
+        {
+            // A question, not a change: it does not go in Calls.
+            return ["2026-12-10 10:00:00 INFO  Session started", "2026-12-10 10:00:01 WARN  Profile applied with one warning"];
+        }
     }
 
     private sealed class NothingOnDisk : IPlayniteFiles

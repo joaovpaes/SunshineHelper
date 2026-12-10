@@ -17,7 +17,7 @@ public partial class MainWindow
 
     private void LoadLogView(bool force)
     {
-        var lines = DiagnosticFiles.ReadLastLines(FileDiagnosticLog.DefaultPath, LogViewLineLimit);
+        var lines = _environment.ReadLogLines(LogViewLineLimit);
         string text = lines is null
             ? Text("LogView.Unavailable")
             : LogViewFilter.Join(LogViewFilter.Apply(lines, LogOnlyProblemsBox.IsChecked == true));
