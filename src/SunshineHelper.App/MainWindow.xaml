@@ -384,28 +384,153 @@
                 </Border>
             </StackPanel>
 
-            <!-- Controller: record the combos and try the hold time (ADR 0015, PR E). The two
-                 combo blocks are built in MainWindow.Controller.cs. -->
+            <!-- Controller: the two combos side by side, what the overlay does to the game, and below
+                 them what the prototype does not draw (hold time, test bar, overlay switches). -->
             <StackPanel x:Name="ControllerCard" Visibility="Collapsed">
-                <StackPanel x:Name="ControllerHost">
-                    <Border Margin="{StaticResource Space.Top.8}" Style="{StaticResource Card}">
-                        <StackPanel>
-                            <TextBlock Style="{StaticResource Text.CardTitle}" Text="{DynamicResource Controller.Card.Status}" />
-                            <Border Margin="{StaticResource Space.Top.2}" Style="{StaticResource Chip}">
-                                <StackPanel Orientation="Horizontal">
-                                    <Ellipse x:Name="ControllerStatusDot" Style="{StaticResource Chip.Dot}" />
-                                    <TextBlock x:Name="ControllerStatusText" Margin="{StaticResource Space.Left.2}"
-                                               Style="{StaticResource Text.Chip}" />
+                <Grid Margin="{StaticResource Space.Top.8}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Border Grid.Column="0" Margin="{StaticResource Space.Right.3}" Style="{StaticResource Card}">
+                        <DockPanel LastChildFill="False">
+                            <DockPanel DockPanel.Dock="Top">
+                                <Border DockPanel.Dock="Left" Style="{StaticResource Tile}">
+                                    <Viewbox Width="{StaticResource Size.NavIcon}" Height="{StaticResource Size.NavIcon}">
+                                        <Canvas Width="{StaticResource Size.Icon}" Height="{StaticResource Size.Icon}">
+                                            <Path Data="{StaticResource Icon.Controller}" Fill="{DynamicResource Brush.Info}" />
+                                        </Canvas>
+                                    </Viewbox>
+                                </Border>
+                                <Button x:Name="OverlayRecordButton" DockPanel.Dock="Right" VerticalAlignment="Top"
+                                        Style="{StaticResource Button.Secondary}"
+                                        Padding="{StaticResource Space.Button}" Content="{DynamicResource Controller.Record}" />
+                                <StackPanel Margin="{StaticResource Space.Left.3}">
+                                    <TextBlock Style="{StaticResource Text.Strong}" Text="{DynamicResource Controller.Overlay.Title}" />
+                                    <TextBlock x:Name="OverlayHoldSummary" Style="{StaticResource Text.Caption}" />
                                 </StackPanel>
-                            </Border>
-                            <TextBlock Margin="{StaticResource Space.Top.4}" Style="{StaticResource Text.Dim}"
-                                       Text="{DynamicResource Controller.Hint}" />
-                            <TextBlock x:Name="ControllerProfilesNotice" Margin="{StaticResource Space.Top.4}"
-                                       Style="{StaticResource Text.Dim}" Visibility="Collapsed" />
-                        </StackPanel>
+                            </DockPanel>
+                            <StackPanel DockPanel.Dock="Bottom" Margin="{StaticResource Space.Top.6}">
+                                <DockPanel>
+                                    <StackPanel x:Name="OverlayGlyphs" Orientation="Horizontal" DockPanel.Dock="Left" Margin="{StaticResource Space.Right.3}" />
+                                    <TextBlock x:Name="OverlayNote" VerticalAlignment="Center" Style="{StaticResource Text.Caption}" />
+                                </DockPanel>
+                                <TextBlock x:Name="OverlayMessage" Margin="{StaticResource Space.Top.2}" Style="{StaticResource Text.Message}" />
+                            </StackPanel>
+                        </DockPanel>
                     </Border>
-                    <TextBlock x:Name="ControllerMessage" Margin="{StaticResource Space.Top.4}" Style="{StaticResource Text.Message}" />
-                </StackPanel>
+                    <Border Grid.Column="1" Margin="{StaticResource Space.Left.3}" Style="{StaticResource Card}">
+                        <DockPanel LastChildFill="False">
+                            <DockPanel DockPanel.Dock="Top">
+                                <Border DockPanel.Dock="Left" Style="{StaticResource Tile.Danger}">
+                                    <Viewbox Width="{StaticResource Size.NavIcon}" Height="{StaticResource Size.NavIcon}">
+                                        <Canvas Width="{StaticResource Size.Icon}" Height="{StaticResource Size.Icon}">
+                                            <Path Data="{StaticResource Icon.Power}" Fill="{DynamicResource Brush.Danger}" />
+                                        </Canvas>
+                                    </Viewbox>
+                                </Border>
+                                <Button x:Name="CloseRecordButton" DockPanel.Dock="Right" VerticalAlignment="Top"
+                                        Style="{StaticResource Button.Secondary}"
+                                        Padding="{StaticResource Space.Button}" Content="{DynamicResource Controller.Record}" />
+                                <StackPanel Margin="{StaticResource Space.Left.3}">
+                                    <TextBlock Style="{StaticResource Text.Strong}" Text="{DynamicResource Controller.CloseGame.Title}" />
+                                    <TextBlock x:Name="CloseHoldSummary" Style="{StaticResource Text.Caption}" />
+                                </StackPanel>
+                            </DockPanel>
+                            <StackPanel DockPanel.Dock="Bottom" Margin="{StaticResource Space.Top.6}">
+                                <DockPanel>
+                                    <StackPanel x:Name="CloseGlyphs" Orientation="Horizontal" DockPanel.Dock="Left" Margin="{StaticResource Space.Right.3}" />
+                                    <TextBlock x:Name="CloseNote" VerticalAlignment="Center" Style="{StaticResource Text.Caption}" />
+                                </DockPanel>
+                                <TextBlock x:Name="CloseMessage" Margin="{StaticResource Space.Top.2}" Style="{StaticResource Text.Message}" />
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+                </Grid>
+
+                <Border Margin="{StaticResource Space.Top.6}" Style="{StaticResource Card}">
+                    <StackPanel>
+                        <Border Style="{StaticResource Row}" BorderThickness="0" Padding="{StaticResource Pad.RowFirst}">
+                            <DockPanel>
+                                <Border DockPanel.Dock="Left" Style="{StaticResource Tile.Row}">
+                                    <Viewbox Width="{StaticResource Size.NavIcon}" Height="{StaticResource Size.NavIcon}">
+                                        <Canvas Width="{StaticResource Size.Icon}" Height="{StaticResource Size.Icon}">
+                                            <Path Data="{StaticResource Icon.Snowflake}" Fill="{DynamicResource Brush.Info}" />
+                                        </Canvas>
+                                    </Viewbox>
+                                </Border>
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Border x:Name="FreezeChip" Style="{StaticResource Chip}" VerticalAlignment="Center">
+                                        <TextBlock x:Name="FreezeChipText" Style="{StaticResource Text.Chip}" Text="{DynamicResource Controller.Freeze.Required}" />
+                                    </Border>
+                                    <CheckBox x:Name="FreezeBox" Margin="{StaticResource Space.Left.3}"
+                                              AutomationProperties.Name="{DynamicResource Controller.Freeze.Title}" />
+                                </StackPanel>
+                                <StackPanel Margin="{StaticResource Space.Left.4}" VerticalAlignment="Center">
+                                    <TextBlock Style="{StaticResource Text.Strong}" Text="{DynamicResource Controller.Freeze.Title}" />
+                                    <TextBlock Style="{StaticResource Text.Caption}" x:Name="FreezeHint" />
+                                </StackPanel>
+                            </DockPanel>
+                        </Border>
+                        <Border Style="{StaticResource Row}">
+                            <DockPanel>
+                                <Border DockPanel.Dock="Left" Style="{StaticResource Tile.Neutral}">
+                                    <Viewbox Width="{StaticResource Size.NavIcon}" Height="{StaticResource Size.NavIcon}">
+                                        <Canvas Width="{StaticResource Size.Icon}" Height="{StaticResource Size.Icon}">
+                                            <Path Data="{StaticResource Icon.Shield}" Fill="{DynamicResource Brush.TextDim}" />
+                                        </Canvas>
+                                    </Viewbox>
+                                </Border>
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Border x:Name="ExceptionsChip" Style="{StaticResource Chip}" VerticalAlignment="Center">
+                                        <TextBlock x:Name="ExceptionsText" Style="{StaticResource Text.Chip}" />
+                                    </Border>
+                                </StackPanel>
+                                <StackPanel Margin="{StaticResource Space.Left.4}" VerticalAlignment="Center">
+                                    <TextBlock Style="{StaticResource Text.Strong}" Text="{DynamicResource Controller.Exceptions.Title}" />
+                                    <TextBlock Style="{StaticResource Text.Caption}" Text="{DynamicResource Controller.Exceptions.Hint}" />
+                                </StackPanel>
+                            </DockPanel>
+                        </Border>
+                        <Border Style="{StaticResource Row}" Padding="{StaticResource Pad.RowLast}">
+                            <DockPanel>
+                                <Border DockPanel.Dock="Left" Style="{StaticResource Tile.Neutral}">
+                                    <Viewbox Width="{StaticResource Size.NavIcon}" Height="{StaticResource Size.NavIcon}">
+                                        <Canvas Width="{StaticResource Size.Icon}" Height="{StaticResource Size.Icon}">
+                                            <Path Data="{StaticResource Icon.SpeakerMute}" Fill="{DynamicResource Brush.TextDim}" />
+                                        </Canvas>
+                                    </Viewbox>
+                                </Border>
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <CheckBox x:Name="MutePlayniteBox"
+                                              AutomationProperties.Name="{DynamicResource Controller.Mute.Title}" />
+                                </StackPanel>
+                                <StackPanel Margin="{StaticResource Space.Left.4}" VerticalAlignment="Center">
+                                    <TextBlock Style="{StaticResource Text.Strong}" Text="{DynamicResource Controller.Mute.Title}" />
+                                    <TextBlock Style="{StaticResource Text.Caption}" Text="{DynamicResource Controller.Mute.Hint}" />
+                                </StackPanel>
+                            </DockPanel>
+                        </Border>
+                    </StackPanel>
+                </Border>
+
+                <Border Margin="{StaticResource Space.Top.6}" Style="{StaticResource Card}">
+                    <StackPanel x:Name="ControllerHost">
+                        <TextBlock Style="{StaticResource Text.CardTitle}" Text="{DynamicResource Controller.Card.More}" />
+                        <Border Margin="{StaticResource Space.Top.2}" Style="{StaticResource Chip}">
+                            <StackPanel Orientation="Horizontal">
+                                <Ellipse x:Name="ControllerStatusDot" Style="{StaticResource Chip.Dot}" />
+                                <TextBlock x:Name="ControllerStatusText" Margin="{StaticResource Space.Left.2}"
+                                           Style="{StaticResource Text.Chip}" />
+                            </StackPanel>
+                        </Border>
+                        <TextBlock Margin="{StaticResource Space.Top.4}" Style="{StaticResource Text.Dim}"
+                                   Text="{DynamicResource Controller.Hint}" />
+                        <TextBlock x:Name="ControllerProfilesNotice" Margin="{StaticResource Space.Top.4}"
+                                   Style="{StaticResource Text.Dim}" Visibility="Collapsed" />
+                        <TextBlock x:Name="ControllerMessage" Margin="{StaticResource Space.Top.4}" Style="{StaticResource Text.Message}" />
+                    </StackPanel>
+                </Border>
             </StackPanel>
 
             <!-- Shortcuts: the keyboard shortcuts the overlay can send (ADR 0015, PR H2). The rows are
