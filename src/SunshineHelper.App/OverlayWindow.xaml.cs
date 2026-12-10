@@ -368,8 +368,13 @@ public partial class OverlayWindow : Window, IOverlaySurface
         return arrow;
     }
 
-    private static System.Windows.Media.SolidColorBrush Rgb(string hex) =>
-        new((System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(hex));
+    /// <summary>A fixed color as a frozen brush: cheap to draw and usable from any thread (the L2 tests draw on several).</summary>
+    private static System.Windows.Media.SolidColorBrush Rgb(string hex)
+    {
+        var brush = new System.Windows.Media.SolidColorBrush((System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(hex));
+        brush.Freeze();
+        return brush;
+    }
 
     private string Text(string key) => TryFindResource(key) as string ?? key;
 

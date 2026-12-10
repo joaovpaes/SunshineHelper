@@ -1,0 +1,19 @@
+{
+  "Controller|clipped-long": 1,
+  "Controller|targets": 18,
+  "Devices|targets": 9,
+  "General|clipped": 1,
+  "General|clipped-long": 1,
+  "General|names": 6,
+  "General|targets": 31,
+  "Log|names": 2,
+  "Log|targets": 12,
+  "Overlay-Adjust|font": 14,
+  "Overlay-Home|font": 19,
+  "Overlay-Profiles|font": 13,
+  "Overlay-Shortcuts|font": 9,
+  "Panel|targets": 7,
+  "Profiles|names": 8,
+  "Profiles|targets": 21,
+  "Shortcuts|targets": 25
+}
