@@ -48,6 +48,77 @@ public sealed class MainWindowRenderingTests : IDisposable
         }
     }
 
+    public static TheoryData<string, string, int> Matrix()
+    {
+        var data = new TheoryData<string, string, int>();
+        foreach (string page in _pageNames)
+        {
+            foreach (string theme in new[] { "Dark", "Light" })
+            {
+                foreach (int dpi in new[] { 96, 144 })
+                {
+                    data.Add(page, theme, dpi);
+                }
+            }
+        }
+
+        return data;
+    }
+
+    [Theory]
+    [MemberData(nameof(Matrix))]
+    public async Task Every_page_matches_its_reference_picture(string page, string theme, int dpi)
+    {
+        var host = await AppHost.StartOfflineAsync(AppSettings.CreateDefault(), _folder);
+        try
+        {
+            string name = $"{page.ToLowerInvariant()}-{theme.ToLowerInvariant()}-{dpi * 100 / 96}";
+            string? problem = Sta.Run(() => ReferencePictures.Compare(name, Draw(host, new FakeEnvironment(), page, theme, dpi)));
+
+            problem.ShouldBeNull();
+        }
+        finally
+        {
+            await host.DisposeAsync();
+        }
+    }
+
+    [Fact]
+    public async Task A_changed_picture_or_a_missing_reference_fails()
+    {
+        ReferencePictures.Accepting.ShouldBeFalse("this test must not rewrite the references");
+        var host = await AppHost.StartOfflineAsync(AppSettings.CreateDefault(), _folder);
+        try
+        {
+            var (changed, missing) = Sta.Run(() =>
+            {
+                var picture = Draw(host, new FakeEnvironment(), "Panel", "Dark", 96);
+                byte[] pixels = ReferencePictures.Pixels(picture);
+                for (int y = 100; y < 200; y++)
+                {
+                    for (int x = 100; x < 300; x++)
+                    {
+                        int i = ((y * picture.PixelWidth) + x) * 4;
+                        pixels[i] = 0;
+                        pixels[i + 1] = 0;
+                        pixels[i + 2] = 255;
+                        pixels[i + 3] = 255;
+                    }
+                }
+
+                var edited = BitmapSource.Create(picture.PixelWidth, picture.PixelHeight, 96, 96, PixelFormats.Pbgra32, null, pixels, picture.PixelWidth * 4);
+                return (ReferencePictures.Compare("panel-dark-100", edited), ReferencePictures.Compare("no-such-screen-dark-100", picture));
+            });
+
+            changed.ShouldNotBeNull("a red block on the screen is a visual change");
+            missing.ShouldNotBeNull();
+        }
+        finally
+        {
+            await host.DisposeAsync();
+        }
+    }
+
     [Fact]
     public async Task The_pages_are_different_from_each_other()
     {
@@ -64,9 +135,9 @@ public sealed class MainWindowRenderingTests : IDisposable
         }
     }
 
-    private static RenderTargetBitmap Draw(AppHost host, IMainWindowEnvironment environment, string page)
+    private static RenderTargetBitmap Draw(AppHost host, IMainWindowEnvironment environment, string page, string theme = "Dark", int dpi = 96)
     {
-        Sta.UseTheme("Dark");
+        Sta.UseTheme(theme);
         var window = new MainWindow(host, environment);
         var content = (FrameworkElement)window.Content;
         var nav = (ListBox)content.FindName("NavList");
@@ -76,7 +147,8 @@ public sealed class MainWindowRenderingTests : IDisposable
         content.Measure(size);
         content.Arrange(new Rect(size));
         content.UpdateLayout();
-        var bitmap = new RenderTargetBitmap(960, 600, 96, 96, PixelFormats.Pbgra32);
+        double scale = dpi / 96.0;
+        var bitmap = new RenderTargetBitmap((int)(960 * scale), (int)(600 * scale), dpi, dpi, PixelFormats.Pbgra32);
         bitmap.Render(content);
         bitmap.Freeze();
         return bitmap;
@@ -121,6 +193,12 @@ public sealed class MainWindowRenderingTests : IDisposable
         }
 
         public bool IsRtssRunning() => false;
+
+        public IReadOnlyList<string>? ReadLogLines(int maxLines)
+        {
+            // A question, not a change: it does not go in Calls.
+            return ["2026-12-10 10:00:00 INFO  Session started", "2026-12-10 10:00:01 WARN  Profile applied with one warning"];
+        }
     }
 
     private sealed class NothingOnDisk : IPlayniteFiles

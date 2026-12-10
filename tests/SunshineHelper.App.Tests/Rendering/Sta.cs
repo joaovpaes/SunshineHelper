@@ -59,7 +59,13 @@ internal static class Sta
             {
                 failure = ex;
             }
+            finally
+            {
+                // A window makes a Dispatcher for this thread; shutting it down leaves no thread behind for the test run.
+                System.Windows.Threading.Dispatcher.CurrentDispatcher.InvokeShutdown();
+            }
         });
+        thread.IsBackground = true;
         thread.SetApartmentState(ApartmentState.STA);
         thread.Start();
         thread.Join();
