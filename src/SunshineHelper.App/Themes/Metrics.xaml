@@ -49,10 +49,16 @@
     <!-- The same grid as margins and paddings, where XAML asks for a Thickness. -->
     <Thickness x:Key="Space.Top.2">0,8,0,0</Thickness>
     <Thickness x:Key="Space.Top.4">0,16,0,0</Thickness>
+    <Thickness x:Key="Space.Top.6">0,24,0,0</Thickness>
     <Thickness x:Key="Space.Top.8">0,32,0,0</Thickness>
     <Thickness x:Key="Space.Left.2">8,0,0,0</Thickness>
     <Thickness x:Key="Space.Button">12,8</Thickness>
     <Thickness x:Key="Space.Button.Wide">24,0</Thickness>
+    <Thickness x:Key="Pad.Callout">16</Thickness>
+    <Thickness x:Key="Pad.Chip">10,0</Thickness>
+    <sys:Double x:Key="Size.Chip">28</sys:Double>
+    <sys:Double x:Key="Size.Dot">8</sys:Double>
+    <sys:Double x:Key="Size.CalloutIcon">24</sys:Double>
     <Thickness x:Key="Space.Field">16,0</Thickness>
     <Thickness x:Key="Focus.Thickness">3</Thickness>
     <Thickness x:Key="Line.Thickness">1</Thickness>
