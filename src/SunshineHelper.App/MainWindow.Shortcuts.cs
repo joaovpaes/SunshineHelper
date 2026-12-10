@@ -1,11 +1,15 @@
 using System.Globalization;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Shapes;
 using SunshineHelper.Application.Overlay;
 using SunshineHelper.Application.Shortcuts;
 using SunshineHelper.Domain.Keyboard;
 using SunshineHelper.Domain.Settings;
+using Path = System.Windows.Shapes.Path;
 
 namespace SunshineHelper.App;
 
@@ -28,6 +32,7 @@ public partial class MainWindow
         _recordingShortcutKey = false;
         ShortcutEditor.Visibility = Visibility.Collapsed;
         ShortcutsMessage.Text = string.Empty;
+        ShortcutsRestoreMessage.Text = string.Empty;
         ShortcutKeyBox.ItemsSource ??= KeyCatalog.MainKeys;
         ShowShortcutList();
     }
@@ -38,56 +43,64 @@ public partial class MainWindow
         ShortcutsList.Children.Clear();
         for (int i = 0; i < items.Count; i++)
         {
-            ShortcutsList.Children.Add(BuildShortcutRow(items[i], i, items.Count));
+            ShortcutsList.Children.Add(BuildShortcutRow(items[i], first: i == 0, last: i == items.Count - 1));
         }
 
         ShortcutsEmpty.Visibility = items.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
-    private Border BuildShortcutRow(KeyShortcut shortcut, int index, int count)
+    /// <summary>One row as in the prototype: icon, name over the keys, and the keys drawn on the right.</summary>
+    private System.Windows.Controls.Button BuildShortcutRow(KeyShortcut shortcut, bool first, bool last)
     {
-        var name = new TextBlock { Style = (Style)FindResource("Text.Body"), Text = ShortcutNames.Of(shortcut, Text) };
-        var keys = new TextBlock { Margin = new Thickness(0, 2, 0, 0), Style = (Style)FindResource("Text.Dim"), Text = shortcut.KeysText() };
-        var texts = new StackPanel { VerticalAlignment = System.Windows.VerticalAlignment.Center };
-        texts.Children.Add(name);
-        texts.Children.Add(keys);
+        string title = ShortcutNames.Of(shortcut, Text);
 
-        var buttons = new StackPanel { Orientation = System.Windows.Controls.Orientation.Horizontal };
-        buttons.Children.Add(SmallButton("▲", enabled: index > 0, () => _ = MoveShortcutAsync(shortcut.Id, -1)));
-        buttons.Children.Add(SmallButton("▼", enabled: index < count - 1, () => _ = MoveShortcutAsync(shortcut.Id, 1)));
-        buttons.Children.Add(SmallButton(Text("Shortcuts.Edit"), enabled: true, () => OpenShortcutEditor(shortcut)));
-        buttons.Children.Add(SmallButton(Text("Shortcuts.Delete"), enabled: true, () => _ = DeleteShortcutAsync(shortcut.Id)));
+        var icon = new Path { Data = (Geometry)FindResource(shortcut.Id == "switchWindow" ? "Icon.Windows" : "Icon.Keyboard") };
+        icon.SetResourceReference(Shape.FillProperty, "Brush.Info");
+        var canvas = new Canvas { Width = (double)FindResource("Size.Icon"), Height = (double)FindResource("Size.Icon") };
+        canvas.Children.Add(icon);
+        var tile = new Border
+        {
+            Style = (Style)FindResource("Tile.Row"),
+            Child = new Viewbox { Width = (double)FindResource("Size.NavIcon"), Height = (double)FindResource("Size.NavIcon"), Child = canvas },
+        };
+        DockPanel.SetDock(tile, Dock.Left);
+
+        var caps = new StackPanel { Orientation = System.Windows.Controls.Orientation.Horizontal, VerticalAlignment = System.Windows.VerticalAlignment.Center };
+        foreach (var key in shortcut.Keys)
+        {
+            var cap = new Border { Style = (Style)FindResource("Keycap"), Child = new TextBlock { Style = (Style)FindResource("Text.Keycap"), Text = key } };
+            caps.Children.Add(cap);
+        }
+
+        DockPanel.SetDock(caps, Dock.Right);
+
+        var texts = new StackPanel { VerticalAlignment = System.Windows.VerticalAlignment.Center };
+        texts.SetResourceReference(MarginProperty, "Space.Left.4");
+        texts.Children.Add(new TextBlock { Style = (Style)FindResource("Text.Strong"), Text = title });
+        texts.Children.Add(new TextBlock { Style = (Style)FindResource("Text.Caption"), Text = shortcut.KeysText() });
 
         var content = new DockPanel();
-        DockPanel.SetDock(buttons, Dock.Right);
-        content.Children.Add(buttons);
+        content.Children.Add(tile);
+        content.Children.Add(caps);
         content.Children.Add(texts);
 
-        var row = new Border
+        var line = new Border { Style = (Style)FindResource("Row"), Child = content };
+        if (first)
         {
-            Margin = new Thickness(0, 0, 0, 8),
-            Padding = new Thickness(12, 8, 12, 8),
-            BorderThickness = new Thickness(1),
-            CornerRadius = (CornerRadius)FindResource("Radius.Medium"),
-            Child = content,
-        };
-        row.SetResourceReference(Border.BackgroundProperty, "Brush.PanelRaised");
-        row.SetResourceReference(Border.BorderBrushProperty, "Brush.Line");
-        return row;
-    }
+            line.BorderThickness = default;
+        }
 
-    private System.Windows.Controls.Button SmallButton(string label, bool enabled, Action click)
-    {
-        var button = new System.Windows.Controls.Button
+        // The card already gives the room above the first row and below the last one.
+        if (first || last)
         {
-            Margin = new Thickness(6, 0, 0, 0),
-            Padding = new Thickness(10, 4, 10, 4),
-            Style = (Style)FindResource("Button.Secondary"),
-            Content = label,
-            IsEnabled = enabled,
-        };
-        button.Click += (_, _) => click();
-        return button;
+            line.Padding = (Thickness)FindResource("Pad.Row");
+            line.Padding = new Thickness(0, first ? 0 : line.Padding.Top, 0, last ? 0 : line.Padding.Bottom);
+        }
+
+        var row = new System.Windows.Controls.Button { Style = (Style)FindResource("Button.Row"), Content = line };
+        AutomationProperties.SetName(row, title);
+        row.Click += (_, _) => OpenShortcutEditor(shortcut);
+        return row;
     }
 
     private void OnAddShortcut(object sender, RoutedEventArgs e)
@@ -121,8 +134,39 @@ public partial class MainWindow
 
         ShortcutRecordButton.SetResourceReference(ContentControl.ContentProperty, "Shortcuts.Editor.Record");
         UpdateShortcutPreview();
+        ShortcutEditActions.Visibility = shortcut is null ? Visibility.Collapsed : Visibility.Visible;
+        UpdateShortcutMoves();
         ShortcutEditor.Visibility = Visibility.Visible;
         ShortcutNameBox.Focus();
+        ShortcutEditor.BringIntoView();
+    }
+
+    private void UpdateShortcutMoves()
+    {
+        var ids = _host.Settings.Current.Shortcuts.Effective().Select(item => item.Id).ToList();
+        int index = _editingShortcutId is null ? -1 : ids.IndexOf(_editingShortcutId);
+        ShortcutUpButton.IsEnabled = index > 0;
+        ShortcutDownButton.IsEnabled = index >= 0 && index < ids.Count - 1;
+    }
+
+    private void OnShortcutUp(object sender, RoutedEventArgs e) => MoveEditedShortcut(-1);
+
+    private void OnShortcutDown(object sender, RoutedEventArgs e) => MoveEditedShortcut(1);
+
+    private void MoveEditedShortcut(int step)
+    {
+        if (_editingShortcutId is { } id)
+        {
+            _host.Fire(MoveShortcutAsync(id, step), "ui", "MoveShortcut");
+        }
+    }
+
+    private void OnDeleteShortcut(object sender, RoutedEventArgs e)
+    {
+        if (_editingShortcutId is { } id)
+        {
+            _host.Fire(DeleteShortcutAsync(id), "ui", "DeleteShortcut");
+        }
     }
 
     private void OnShortcutEditorChanged(object sender, RoutedEventArgs e)
@@ -258,17 +302,14 @@ public partial class MainWindow
         if (await SaveShortcutListAsync(list))
         {
             ShortcutsMessage.Text = string.Empty;
+            UpdateShortcutMoves();
         }
     }
 
     private async Task DeleteShortcutAsync(string id)
     {
-        if (string.Equals(id, _editingShortcutId, StringComparison.Ordinal))
-        {
-            ShortcutEditor.Visibility = Visibility.Collapsed;
-            _recordingShortcutKey = false;
-        }
-
+        ShortcutEditor.Visibility = Visibility.Collapsed;
+        _recordingShortcutKey = false;
         var list = ShortcutsEditor.Remove(_host.Settings.Current.Shortcuts.Effective(), id);
         if (await SaveShortcutListAsync(list))
         {
@@ -283,7 +324,7 @@ public partial class MainWindow
     {
         if (_host.Settings.Current.Shortcuts.IsFactory())
         {
-            ShortcutsMessage.Text = Text("Shortcuts.AlreadyFactory");
+            ShortcutsRestoreMessage.Text = Text("Shortcuts.AlreadyFactory");
             return;
         }
 
@@ -305,11 +346,11 @@ public partial class MainWindow
             ShortcutEditor.Visibility = Visibility.Collapsed;
             _recordingShortcutKey = false;
             ShowShortcutList();
-            ShortcutsMessage.Text = Text("Shortcuts.Restored");
+            ShortcutsRestoreMessage.Text = Text("Shortcuts.Restored");
         }
         else
         {
-            ShortcutsMessage.Text = GeneralMessage.Text;
+            ShortcutsRestoreMessage.Text = GeneralMessage.Text;
         }
     }
 

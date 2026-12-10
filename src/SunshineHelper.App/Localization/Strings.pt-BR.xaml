@@ -20,13 +20,15 @@
     <sys:String x:Key="Page.Shortcuts.Description">Teclas enviadas ao jogo pelo overlay.</sys:String>
     <sys:String x:Key="Shortcuts.Hint">Estes são os atalhos da tela Atalhos do overlay. Escolher um lá fecha o overlay, devolve o foco ao jogo e envia as teclas. Um jogo aberto como administrador ignora as teclas.</sys:String>
     <sys:String x:Key="Shortcuts.Empty">Nenhum atalho. Adicione um ou restaure os de fábrica.</sys:String>
-    <sys:String x:Key="Shortcuts.Add">Adicionar atalho</sys:String>
+    <sys:String x:Key="Shortcuts.Add">Novo atalho</sys:String>
     <sys:String x:Key="Shortcuts.Restore">Restaurar os atalhos de fábrica</sys:String>
     <sys:String x:Key="Shortcuts.Restore.Title">Restaurar os atalhos de fábrica</sys:String>
     <sys:String x:Key="Shortcuts.Restore.Confirm">Isto troca a sua lista pelos quatro atalhos de fábrica (Alt + F4, Alt + Tab, Win + D e Esc). Os atalhos que você criou ou mudou serão perdidos. Continuar?</sys:String>
     <sys:String x:Key="Shortcuts.Restored">Atalhos de fábrica restaurados.</sys:String>
     <sys:String x:Key="Shortcuts.AlreadyFactory">A lista já é a de fábrica.</sys:String>
-    <sys:String x:Key="Shortcuts.Edit">Editar</sys:String>
+    <sys:String x:Key="Shortcuts.Up">Subir</sys:String>
+    <sys:String x:Key="Shortcuts.Down">Descer</sys:String>
+    <sys:String x:Key="Shortcuts.Card.More">Mais opções</sys:String>
     <sys:String x:Key="Shortcuts.Delete">Apagar</sys:String>
     <sys:String x:Key="Shortcuts.Saved">Salvo.</sys:String>
     <sys:String x:Key="Shortcuts.Deleted">Apagado. Você pode restaurar os atalhos de fábrica quando quiser.</sys:String>
