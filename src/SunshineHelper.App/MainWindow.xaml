@@ -273,19 +273,27 @@
 
             <!-- Controller: record the combos and try the hold time (ADR 0015, PR E). The two
                  combo blocks are built in MainWindow.Controller.cs. -->
-            <Border x:Name="ControllerCard" Margin="0,32,0,0" Padding="16" Visibility="Collapsed"
-                    Background="{DynamicResource Brush.Panel}"
-                    BorderBrush="{DynamicResource Brush.Line}"
-                    BorderThickness="1"
-                    CornerRadius="{StaticResource Radius.Medium}">
+            <StackPanel x:Name="ControllerCard" Visibility="Collapsed">
                 <StackPanel x:Name="ControllerHost">
-                    <TextBlock x:Name="ControllerStatusText" Style="{StaticResource Text.Label}" />
-                    <TextBlock Margin="0,8,0,0" Style="{StaticResource Text.Dim}" TextWrapping="Wrap"
-                               Text="{DynamicResource Controller.Hint}" />
-                    <TextBlock x:Name="ControllerProfilesNotice" Margin="0,16,0,0" Style="{StaticResource Text.Dim}" TextWrapping="Wrap" Visibility="Collapsed" />
-                    <TextBlock x:Name="ControllerMessage" Margin="0,16,0,0" Style="{StaticResource Text.Dim}" TextWrapping="Wrap" />
+                    <Border Margin="{StaticResource Space.Top.8}" Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource Text.CardTitle}" Text="{DynamicResource Controller.Card.Status}" />
+                            <Border Margin="{StaticResource Space.Top.2}" Style="{StaticResource Chip}">
+                                <StackPanel Orientation="Horizontal">
+                                    <Ellipse x:Name="ControllerStatusDot" Style="{StaticResource Chip.Dot}" />
+                                    <TextBlock x:Name="ControllerStatusText" Margin="{StaticResource Space.Left.2}"
+                                               Style="{StaticResource Text.Chip}" />
+                                </StackPanel>
+                            </Border>
+                            <TextBlock Margin="{StaticResource Space.Top.4}" Style="{StaticResource Text.Dim}"
+                                       Text="{DynamicResource Controller.Hint}" />
+                            <TextBlock x:Name="ControllerProfilesNotice" Margin="{StaticResource Space.Top.4}"
+                                       Style="{StaticResource Text.Dim}" Visibility="Collapsed" />
+                        </StackPanel>
+                    </Border>
+                    <TextBlock x:Name="ControllerMessage" Margin="{StaticResource Space.Top.4}" Style="{StaticResource Text.Message}" />
                 </StackPanel>
-            </Border>
+            </StackPanel>
 
             <!-- Shortcuts: the keyboard shortcuts the overlay can send (ADR 0015, PR H2). The rows are
                  built in MainWindow.Shortcuts.cs. -->

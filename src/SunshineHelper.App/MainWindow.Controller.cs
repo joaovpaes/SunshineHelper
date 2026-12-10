@@ -84,7 +84,7 @@ public partial class MainWindow
                 (c, combo) => c with { CloseGame = c.CloseGame with { Combo = combo } },
                 c => c.Overlay.Combo,
                 new CloseGameSettings().Combo));
-        AddComboPanel(
+        var overlayCard = AddComboPanel(
             "Controller.Overlay.Title",
             "Controller.Overlay.Hint",
             new ComboPanel(
@@ -92,46 +92,58 @@ public partial class MainWindow
                 (c, combo) => c with { Overlay = c.Overlay with { Combo = combo } },
                 c => c.CloseGame.Combo,
                 new OverlaySettings().Combo));
-        AddOverlayOptions();
+        AddOverlayOptions(overlayCard);
     }
 
     /// <summary>The overlay's switches, right under its combo: on or off, whether it takes the focus
     /// from the game (docs/adr/0015-overlay-pelo-controle.md, "Janela do overlay"), and whether it
     /// pauses the game while open (docs/adr/0019-pausar-o-jogo-e-combos-menos-intrusivos.md).</summary>
-    private void AddOverlayOptions()
+    private void AddOverlayOptions(StackPanel card)
     {
         // ADR 0019, section 5: the app only listens to the controller, so the combo's buttons also
         // reach the game and the launcher the moment they are pressed.
-        var comboTip = new TextBlock { Margin = new Thickness(0, 12, 0, 0), Style = (Style)FindResource("Text.Dim"), TextWrapping = TextWrapping.Wrap };
-        comboTip.SetResourceReference(TextBlock.TextProperty, "Controller.ComboTip");
-        ControllerHost.Children.Insert(ControllerHost.Children.IndexOf(ControllerMessage), comboTip);
+        card.Children.Add(Line("Controller.ComboTip", "Text.Dim", "Space.Top.4"));
+        card.Children.Add(Switch(_overlayEnableBox, "Controller.Overlay.Enable", "Space.Top.4"));
+        card.Children.Add(Switch(_overlayFocusBox, "Controller.Overlay.TakeFocus", "Space.Top.2"));
+        card.Children.Add(Line("Controller.Overlay.TakeFocus.Hint", "Text.Dim", "Space.Top.2"));
+        card.Children.Add(Switch(_overlayPauseBox, "Controller.Overlay.PauseGame", "Space.Top.4"));
+        card.Children.Add(Line("Controller.Overlay.PauseGame.Hint", "Text.Dim", "Space.Top.2"));
+    }
 
-        _overlayEnableBox.Margin = new Thickness(0, 16, 0, 0);
-        _overlayEnableBox.SetResourceReference(ContentControl.ContentProperty, "Controller.Overlay.Enable");
-        _overlayEnableBox.Checked += OnOverlayOptionsChanged;
-        _overlayEnableBox.Unchecked += OnOverlayOptionsChanged;
+    private System.Windows.Controls.CheckBox Switch(System.Windows.Controls.CheckBox box, string textKey, string marginKey)
+    {
+        box.SetResourceReference(MarginProperty, marginKey);
+        box.SetResourceReference(ContentControl.ContentProperty, textKey);
+        box.Checked += OnOverlayOptionsChanged;
+        box.Unchecked += OnOverlayOptionsChanged;
+        return box;
+    }
 
-        _overlayFocusBox.Margin = new Thickness(0, 8, 0, 0);
-        _overlayFocusBox.SetResourceReference(ContentControl.ContentProperty, "Controller.Overlay.TakeFocus");
-        _overlayFocusBox.Checked += OnOverlayOptionsChanged;
-        _overlayFocusBox.Unchecked += OnOverlayOptionsChanged;
-
-        var hint = new TextBlock { Margin = new Thickness(0, 8, 0, 0), Style = (Style)FindResource("Text.Dim"), TextWrapping = TextWrapping.Wrap };
-        hint.SetResourceReference(TextBlock.TextProperty, "Controller.Overlay.TakeFocus.Hint");
-
-        _overlayPauseBox.Margin = new Thickness(0, 16, 0, 0);
-        _overlayPauseBox.SetResourceReference(ContentControl.ContentProperty, "Controller.Overlay.PauseGame");
-        _overlayPauseBox.Checked += OnOverlayOptionsChanged;
-        _overlayPauseBox.Unchecked += OnOverlayOptionsChanged;
-
-        var pauseHint = new TextBlock { Margin = new Thickness(0, 8, 0, 0), Style = (Style)FindResource("Text.Dim"), TextWrapping = TextWrapping.Wrap };
-        pauseHint.SetResourceReference(TextBlock.TextProperty, "Controller.Overlay.PauseGame.Hint");
-
-        int at = ControllerHost.Children.IndexOf(ControllerMessage);
-        foreach (UIElement element in new UIElement[] { _overlayEnableBox, _overlayFocusBox, hint, _overlayPauseBox, pauseHint })
+    private static TextBlock Line(string textKey, string styleKey, string? marginKey = null)
+    {
+        var line = new TextBlock();
+        line.SetResourceReference(TextBlock.TextProperty, textKey);
+        line.SetResourceReference(StyleProperty, styleKey);
+        if (marginKey is not null)
         {
-            ControllerHost.Children.Insert(at++, element);
+            line.SetResourceReference(MarginProperty, marginKey);
         }
+
+        return line;
+    }
+
+    private static System.Windows.Controls.Button ComboButton(string textKey, string styleKey, string? marginKey = null)
+    {
+        var button = new System.Windows.Controls.Button();
+        button.SetResourceReference(ContentControl.ContentProperty, textKey);
+        button.SetResourceReference(StyleProperty, styleKey);
+        button.SetResourceReference(PaddingProperty, "Space.Button");
+        if (marginKey is not null)
+        {
+            button.SetResourceReference(MarginProperty, marginKey);
+        }
+
+        return button;
     }
 
     private void OnOverlayOptionsChanged(object sender, RoutedEventArgs e) => _host.Fire(OnOverlayOptionsChangedAsync(sender, e), "ui", "OnOverlayOptionsChanged");
@@ -170,76 +182,75 @@ public partial class MainWindow
         _loadingController = false;
     }
 
-    private void AddComboPanel(string titleKey, string hintKey, ComboPanel panel)
+    /// <summary>One card per combo, before the shared message line at the end of the screen.</summary>
+    private StackPanel AddComboPanel(string titleKey, string hintKey, ComboPanel panel)
     {
-        var separator = new Border
-        {
-            Margin = new Thickness(0, 24, 0, 0),
-            BorderThickness = new Thickness(0, 1, 0, 0),
-        };
-        separator.SetResourceReference(Border.BorderBrushProperty, "Brush.Line");
+        var content = new StackPanel();
 
-        var title = new TextBlock { Margin = new Thickness(0, 24, 0, 0), Style = (Style)FindResource("Text.Label") };
-        title.SetResourceReference(TextBlock.TextProperty, titleKey);
-        var hint = new TextBlock { Margin = new Thickness(0, 8, 0, 0), Style = (Style)FindResource("Text.Dim"), TextWrapping = TextWrapping.Wrap };
-        hint.SetResourceReference(TextBlock.TextProperty, hintKey);
+        panel.ButtonsText.SetResourceReference(MarginProperty, "Space.Top.4");
+        panel.ButtonsText.SetResourceReference(StyleProperty, "Text.Title");
 
-        panel.ButtonsText.Margin = new Thickness(0, 16, 0, 0);
-        panel.ButtonsText.Style = (Style)FindResource("Text.Title");
-        panel.ButtonsText.TextWrapping = TextWrapping.Wrap;
-
-        panel.RecordButton.Padding = new Thickness(16, 8, 16, 8);
-        panel.RecordButton.Style = (Style)FindResource("Button.Primary");
+        panel.RecordButton.SetResourceReference(StyleProperty, "Button.Primary");
+        panel.RecordButton.SetResourceReference(PaddingProperty, "Space.Button");
         panel.RecordButton.SetResourceReference(ContentControl.ContentProperty, "Controller.Record");
         panel.RecordButton.Click += (_, _) => OnRecordClicked(panel);
 
-        var reset = new System.Windows.Controls.Button { Margin = new Thickness(8, 0, 0, 0), Padding = new Thickness(16, 8, 16, 8), Style = (Style)FindResource("Button.Secondary") };
-        reset.SetResourceReference(ContentControl.ContentProperty, "Controller.Reset");
+        var reset = ComboButton("Controller.Reset", "Button.Secondary", "Space.Left.2");
         reset.Click += async (_, _) => await OnResetComboAsync(panel);
 
-        var buttonRow = new StackPanel { Orientation = System.Windows.Controls.Orientation.Horizontal, Margin = new Thickness(0, 12, 0, 0) };
+        var buttonRow = new StackPanel { Orientation = System.Windows.Controls.Orientation.Horizontal };
+        buttonRow.SetResourceReference(MarginProperty, "Space.Top.4");
         buttonRow.Children.Add(panel.RecordButton);
         buttonRow.Children.Add(reset);
 
-        var less = new System.Windows.Controls.Button { Padding = new Thickness(12, 4, 12, 4), Style = (Style)FindResource("Button.Secondary") };
-        less.SetResourceReference(ContentControl.ContentProperty, "Controller.Hold.Less");
+        var less = ComboButton("Controller.Hold.Less", "Button.Secondary", "Space.Left.3");
+        less.SetResourceReference(MinWidthProperty, "Size.Control");
+        less.SetResourceReference(System.Windows.Automation.AutomationProperties.NameProperty, "Controller.Hold.Less.Name");
         less.Click += async (_, _) => await OnChangeHoldAsync(panel, -HoldStepMs);
-        var more = new System.Windows.Controls.Button { Margin = new Thickness(8, 0, 0, 0), Padding = new Thickness(12, 4, 12, 4), Style = (Style)FindResource("Button.Secondary") };
-        more.SetResourceReference(ContentControl.ContentProperty, "Controller.Hold.More");
+        var more = ComboButton("Controller.Hold.More", "Button.Secondary", "Space.Left.2");
+        more.SetResourceReference(MinWidthProperty, "Size.Control");
+        more.SetResourceReference(System.Windows.Automation.AutomationProperties.NameProperty, "Controller.Hold.More.Name");
         more.Click += async (_, _) => await OnChangeHoldAsync(panel, HoldStepMs);
 
         panel.HoldText.VerticalAlignment = System.Windows.VerticalAlignment.Center;
-        panel.HoldText.Margin = new Thickness(0, 0, 16, 0);
-        panel.HoldText.Style = (Style)FindResource("Text.Body");
-        var holdRow = new StackPanel { Orientation = System.Windows.Controls.Orientation.Horizontal, Margin = new Thickness(0, 16, 0, 0) };
+        panel.HoldText.SetResourceReference(StyleProperty, "Text.Body");
+        var holdRow = new StackPanel { Orientation = System.Windows.Controls.Orientation.Horizontal };
+        holdRow.SetResourceReference(MarginProperty, "Space.Top.4");
         holdRow.Children.Add(panel.HoldText);
         holdRow.Children.Add(less);
         holdRow.Children.Add(more);
 
-        panel.Track.Height = 8;
-        panel.Track.Margin = new Thickness(0, 12, 0, 0);
-        panel.Track.CornerRadius = (CornerRadius)FindResource("Radius.Small");
+        panel.Track.SetResourceReference(HeightProperty, "Space.2");
+        panel.Track.SetResourceReference(MarginProperty, "Space.Top.4");
+        panel.Track.SetResourceReference(Border.CornerRadiusProperty, "Radius.Small");
         panel.Track.SetResourceReference(Border.BackgroundProperty, "Brush.Line");
         panel.Fill.HorizontalAlignment = System.Windows.HorizontalAlignment.Left;
-        panel.Fill.CornerRadius = (CornerRadius)FindResource("Radius.Small");
+        panel.Fill.SetResourceReference(Border.CornerRadiusProperty, "Radius.Small");
         panel.Fill.Width = 0;
         panel.Fill.SetResourceReference(Border.BackgroundProperty, "Brush.Accent");
         panel.Track.Child = panel.Fill;
 
-        panel.BarText.Margin = new Thickness(0, 6, 0, 0);
-        panel.BarText.Style = (Style)FindResource("Text.Dim");
-        panel.Message.Margin = new Thickness(0, 8, 0, 0);
-        panel.Message.Style = (Style)FindResource("Text.Dim");
-        panel.Message.TextWrapping = TextWrapping.Wrap;
+        panel.BarText.SetResourceReference(MarginProperty, "Space.Top.2");
+        panel.BarText.SetResourceReference(StyleProperty, "Text.Dim");
+        panel.Message.SetResourceReference(MarginProperty, "Space.Top.2");
+        panel.Message.SetResourceReference(StyleProperty, "Text.Message");
 
-        // Before the last child (the shared message line at the end of the card).
-        int at = ControllerHost.Children.IndexOf(ControllerMessage);
-        foreach (UIElement element in new UIElement[] { separator, title, hint, panel.ButtonsText, buttonRow, holdRow, panel.Track, panel.BarText, panel.Message })
+        foreach (UIElement element in new UIElement[]
         {
-            ControllerHost.Children.Insert(at++, element);
+            Line(titleKey, "Text.CardTitle"), Line(hintKey, "Text.Dim"), panel.ButtonsText, buttonRow, holdRow,
+            panel.Track, panel.BarText, panel.Message,
+        })
+        {
+            content.Children.Add(element);
         }
 
+        var card = new Border { Child = content };
+        card.SetResourceReference(StyleProperty, "Card");
+        card.SetResourceReference(MarginProperty, "Space.Top.6");
+        ControllerHost.Children.Insert(ControllerHost.Children.IndexOf(ControllerMessage), card);
+
         _comboPanels.Add(panel);
+        return content;
     }
 
     private void StartControllerScreen()
@@ -255,7 +266,15 @@ public partial class MainWindow
 
         ShowOverlayOptions();
         ShowControllerProfilesNotice();
+        ShowControllerStatus();
         _controllerTimer.Start();
+    }
+
+    private void ShowControllerStatus()
+    {
+        bool connected = _controllerPoller is { AnyConnected: true };
+        ControllerStatusText.Text = Text(connected ? "Controller.Status.Connected" : "Controller.Status.None");
+        ControllerStatusDot.SetResourceReference(System.Windows.Shapes.Shape.FillProperty, connected ? "Brush.Ok" : "Brush.TextMute");
     }
 
     private void StopControllerScreen()
@@ -331,7 +350,7 @@ public partial class MainWindow
 
         _controllerPoller ??= new GamepadPoller(_host.GamepadReader);
         var held = _controllerPoller.Read(_controllerClock.Elapsed);
-        ControllerStatusText.Text = Text(_controllerPoller.AnyConnected ? "Controller.Status.Connected" : "Controller.Status.None");
+        ShowControllerStatus();
 
         if (_recording is { } recording)
         {
