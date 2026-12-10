@@ -1,5 +1,5 @@
-using WpfApplication = System.Windows.Application;
 using System.Windows;
+using WpfApplication = System.Windows.Application;
 
 namespace SunshineHelper.App.Tests.Rendering;
 
