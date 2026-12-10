@@ -534,24 +534,15 @@
             </StackPanel>
 
             <!-- Shortcuts: the keyboard shortcuts the overlay can send (ADR 0015, PR H2). The rows are
-                 built in MainWindow.Shortcuts.cs. -->
-            <Border x:Name="ShortcutsCard" Margin="0,32,0,0" Padding="16" Visibility="Collapsed"
-                    Background="{DynamicResource Brush.Panel}"
-                    BorderBrush="{DynamicResource Brush.Line}"
-                    BorderThickness="1"
-                    CornerRadius="{StaticResource Radius.Medium}">
-                <StackPanel>
-                    <TextBlock Style="{StaticResource Text.Dim}" TextWrapping="Wrap"
-                               Text="{DynamicResource Shortcuts.Hint}" />
-                    <StackPanel x:Name="ShortcutsList" Margin="0,16,0,0" />
-                    <TextBlock x:Name="ShortcutsEmpty" Margin="0,16,0,0" Style="{StaticResource Text.Dim}"
-                               Text="{DynamicResource Shortcuts.Empty}" />
-                    <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
-                        <Button Padding="16,8" Style="{StaticResource Button.Secondary}"
-                                Content="{DynamicResource Shortcuts.Restore}" Click="OnRestoreShortcuts" />
-                    </StackPanel>
-
-                    <Border x:Name="ShortcutEditor" Margin="0,16,0,0" Padding="16" Visibility="Collapsed"
+                 built in MainWindow.Shortcuts.cs; choosing one opens the editor below the list, and
+                 what the prototype does not draw sits in "More options". -->
+            <StackPanel x:Name="ShortcutsCard" Visibility="Collapsed">
+                <Border Margin="{StaticResource Space.Top.8}" Style="{StaticResource Card}">
+                    <StackPanel>
+                        <StackPanel x:Name="ShortcutsList" />
+                        <TextBlock x:Name="ShortcutsEmpty" Style="{StaticResource Text.Dim}"
+                                   Text="{DynamicResource Shortcuts.Empty}" />
+                    <Border x:Name="ShortcutEditor" Margin="{StaticResource Space.Top.4}" Padding="{StaticResource Pad.Callout}" Visibility="Collapsed"
                             Background="{DynamicResource Brush.PanelRaised}"
                             BorderBrush="{DynamicResource Brush.Line}"
                             BorderThickness="1"
@@ -585,17 +576,38 @@
                             <TextBlock x:Name="ShortcutPreview" Margin="0,16,0,0" Style="{StaticResource Text.Title}" />
                             <TextBlock x:Name="ShortcutEditorError" Margin="0,8,0,0" Style="{StaticResource Text.Dim}"
                                        TextWrapping="Wrap" />
-                            <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
+                            <DockPanel Margin="{StaticResource Space.Top.4}" LastChildFill="False">
+                                <StackPanel x:Name="ShortcutEditActions" DockPanel.Dock="Right" Orientation="Horizontal">
+                                    <Button x:Name="ShortcutUpButton" Padding="{StaticResource Space.Button}" Style="{StaticResource Button.Secondary}"
+                                            Content="{DynamicResource Shortcuts.Up}" Click="OnShortcutUp" />
+                                    <Button x:Name="ShortcutDownButton" Margin="{StaticResource Space.Left.2}" Padding="{StaticResource Space.Button}"
+                                            Style="{StaticResource Button.Secondary}"
+                                            Content="{DynamicResource Shortcuts.Down}" Click="OnShortcutDown" />
+                                    <Button x:Name="ShortcutDeleteButton" Margin="{StaticResource Space.Left.2}" Padding="{StaticResource Space.Button}"
+                                            Style="{StaticResource Button.Secondary}"
+                                            Content="{DynamicResource Shortcuts.Delete}" Click="OnDeleteShortcut" />
+                                </StackPanel>
                                 <Button x:Name="SaveShortcutButton" Padding="16,8" Style="{StaticResource Button.Primary}"
                                         Content="{DynamicResource Shortcuts.Editor.Save}" Click="OnSaveShortcut" />
                                 <Button Margin="8,0,0,0" Padding="16,8" Style="{StaticResource Button.Secondary}"
                                         Content="{DynamicResource Shortcuts.Editor.Cancel}" Click="OnCancelShortcut" />
-                            </StackPanel>
+                            </DockPanel>
                         </StackPanel>
                     </Border>
-                    <TextBlock x:Name="ShortcutsMessage" Margin="0,16,0,0" Style="{StaticResource Text.Dim}" TextWrapping="Wrap" />
-                </StackPanel>
-            </Border>
+                    <TextBlock x:Name="ShortcutsMessage" Margin="{StaticResource Space.Top.2}" Style="{StaticResource Text.Message}" />
+                    </StackPanel>
+                </Border>
+                <Border Margin="{StaticResource Space.Top.6}" Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource Text.CardTitle}" Text="{DynamicResource Shortcuts.Card.More}" />
+                        <TextBlock Style="{StaticResource Text.Dim}" Text="{DynamicResource Shortcuts.Hint}" />
+                        <Button Margin="{StaticResource Space.Top.4}" Padding="{StaticResource Space.Button}" HorizontalAlignment="Left"
+                                Style="{StaticResource Button.Secondary}"
+                                Content="{DynamicResource Shortcuts.Restore}" Click="OnRestoreShortcuts" />
+                        <TextBlock x:Name="ShortcutsRestoreMessage" Margin="{StaticResource Space.Top.4}" Style="{StaticResource Text.Message}" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
 
             <!-- General: language and the Sunshine log path. -->
             <StackPanel x:Name="GeneralCard" Visibility="Collapsed">

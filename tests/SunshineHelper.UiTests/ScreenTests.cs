@@ -27,7 +27,7 @@ public class ScreenTests(AppFixture app)
             ("NavProfiles", "ProfileList"),
             ("NavDevices", "DevicesMessage"),
             ("NavController", "ControllerStatusText"),
-            ("NavShortcuts", "ShortcutsMessage"),
+            ("NavShortcuts", "AddShortcutButton"),
             ("NavLog", "LogViewBox"),
             ("NavGeneral", "LanguageBox"),
         };

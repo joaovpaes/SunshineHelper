@@ -20,13 +20,15 @@
     <sys:String x:Key="Page.Shortcuts.Description">Keys the overlay sends to the game.</sys:String>
     <sys:String x:Key="Shortcuts.Hint">These are the shortcuts on the overlay's Shortcuts screen. Choosing one there closes the overlay, gives the focus back to the game and sends the keys. A game running as administrator ignores them.</sys:String>
     <sys:String x:Key="Shortcuts.Empty">No shortcuts. Add one, or restore the factory ones.</sys:String>
-    <sys:String x:Key="Shortcuts.Add">Add shortcut</sys:String>
+    <sys:String x:Key="Shortcuts.Add">New shortcut</sys:String>
     <sys:String x:Key="Shortcuts.Restore">Restore factory shortcuts</sys:String>
     <sys:String x:Key="Shortcuts.Restore.Title">Restore factory shortcuts</sys:String>
     <sys:String x:Key="Shortcuts.Restore.Confirm">This replaces your list with the four factory shortcuts (Alt + F4, Alt + Tab, Win + D and Esc). The shortcuts you created or changed are lost. Continue?</sys:String>
     <sys:String x:Key="Shortcuts.Restored">Factory shortcuts restored.</sys:String>
     <sys:String x:Key="Shortcuts.AlreadyFactory">The list is already the factory one.</sys:String>
-    <sys:String x:Key="Shortcuts.Edit">Edit</sys:String>
+    <sys:String x:Key="Shortcuts.Up">Move up</sys:String>
+    <sys:String x:Key="Shortcuts.Down">Move down</sys:String>
+    <sys:String x:Key="Shortcuts.Card.More">More options</sys:String>
     <sys:String x:Key="Shortcuts.Delete">Delete</sys:String>
     <sys:String x:Key="Shortcuts.Saved">Saved.</sys:String>
     <sys:String x:Key="Shortcuts.Deleted">Deleted. You can restore the factory shortcuts at any time.</sys:String>
