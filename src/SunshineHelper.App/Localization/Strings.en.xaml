@@ -276,6 +276,7 @@
     <sys:String x:Key="Panel.RtssClosed">Warning: this profile caps FPS, but RTSS is not running. The limit only applies once RTSS is open.</sys:String>
     <sys:String x:Key="Controller.Status.None">No controller seen right now.</sys:String>
     <sys:String x:Key="Controller.Status.Connected">Controller connected.</sys:String>
+    <sys:String x:Key="Controller.Card.Status">Controller</sys:String>
     <sys:String x:Key="Controller.Hint">Here you can record the buttons of each combo and try how long to hold. The screen reads an Xbox-style controller (in Sunshine, keep the gamepad option at x360). The time bar is only a test, but if a stream is on and the combo is turned on, holding it to the end really does what the combo does.</sys:String>
     <sys:String x:Key="Controller.CloseGame.Title">Close the game</sys:String>
     <sys:String x:Key="Controller.CloseGame.Hint">Turned on in General. Asks the game in front to close; hold again to end it.</sys:String>
@@ -289,6 +290,8 @@
     <sys:String x:Key="Controller.Hold">Hold time: {0} s</sys:String>
     <sys:String x:Key="Controller.Hold.Less">−</sys:String>
     <sys:String x:Key="Controller.Hold.More">+</sys:String>
+    <sys:String x:Key="Controller.Hold.Less.Name">Decrease the hold time</sys:String>
+    <sys:String x:Key="Controller.Hold.More.Name">Increase the hold time</sys:String>
     <sys:String x:Key="Controller.Hold.Idle">Hold exactly these buttons to try the time.</sys:String>
     <sys:String x:Key="Controller.Hold.Reached">Done: that is how long it takes.</sys:String>
     <sys:String x:Key="Controller.Saved">Saved: {0}. It applies right away.</sys:String>

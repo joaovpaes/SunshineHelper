@@ -21,6 +21,15 @@
         <Setter Property="FontSize" Value="{StaticResource FontSize.Heading}" />
     </Style>
 
+    <!-- A message line takes no room while it has nothing to say. -->
+    <Style x:Key="Text.Message" TargetType="TextBlock" BasedOn="{StaticResource Text.Dim}">
+        <Style.Triggers>
+            <Trigger Property="Text" Value="">
+                <Setter Property="Visibility" Value="Collapsed" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
     <!-- Card heading (Bahnschrift, 22 px) -->
     <Style x:Key="Text.CardTitle" TargetType="TextBlock" BasedOn="{StaticResource Text.Body}">
         <Setter Property="FontFamily" Value="{StaticResource Font.Display}" />
