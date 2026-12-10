@@ -38,14 +38,32 @@ public sealed class OverlayRenderingTests
     [Fact]
     public void An_overlay_screen_draws_the_same_picture_twice_and_the_screens_differ()
     {
-        // The first draw in a process loads fonts and styles lazily (the Sunrise DS faces on a cold runner), so it is
-        // thrown away: the rule is that two draws of a warm screen are identical, not that a cold one is.
-        var hashes = Sta.Run(() => OverlayLayout.ScreenNames.Select(s => { _ = Hash(s); return (Hash(s), Hash(s)); }).ToList());
+        var pictures = Sta.Run(() => OverlayLayout.ScreenNames.Select(s => (Screen: s, First: Draw(s), Second: Draw(s))).ToList());
 
-        hashes.ShouldAllBe(pair => pair.Item1 == pair.Item2);
-        hashes.Select(pair => pair.Item1).Distinct().Count().ShouldBe(hashes.Count);
+        pictures.Select(p => Difference(p.Screen, p.First, p.Second)).Where(d => d is not null).ShouldBeEmpty();
+        pictures.Select(p => Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(p.First))).Distinct().Count().ShouldBe(pictures.Count);
     }
 
-    private static string Hash(string screen) =>
-        Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(ReferencePictures.Pixels(OverlayLayout.Draw(OverlayLayout.Open(screen), 96))));
+    private static byte[] Draw(string screen) => ReferencePictures.Pixels(OverlayLayout.Draw(OverlayLayout.Open(screen), 96));
+
+    /// <summary>Null when the two pictures are the same byte for byte; otherwise one line saying how much and where they
+    /// differ, because the hash alone does not explain a failure that only happens on the CI machine.</summary>
+    private static string? Difference(string screen, byte[] first, byte[] second)
+    {
+        if (first.Length != second.Length)
+        {
+            return $"{screen}: {first.Length} and {second.Length} bytes";
+        }
+
+        const int Width = 640;
+        int[] pixels = [.. Enumerable.Range(0, first.Length / 4).Where(i => !first.AsSpan(i * 4, 4).SequenceEqual(second.AsSpan(i * 4, 4)))];
+        if (pixels.Length == 0)
+        {
+            return null;
+        }
+
+        int worst = pixels.Max(i => Enumerable.Range(i * 4, 4).Max(b => Math.Abs(first[b] - second[b])));
+        return $"{screen}: {pixels.Length} of {first.Length / 4} pixels differ, worst channel {worst}, "
+            + $"x {pixels.Min(i => i % Width)}-{pixels.Max(i => i % Width)}, y {pixels.Min(i => i / Width)}-{pixels.Max(i => i / Width)}";
+    }
 }
