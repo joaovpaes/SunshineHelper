@@ -3,6 +3,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using Shouldly;
 using SunshineHelper.App.Services;
+using SunshineHelper.Application.Session;
 using SunshineHelper.Domain.Settings;
 using Xunit;
 
@@ -79,6 +80,31 @@ public sealed class MainWindowRenderingTests : IDisposable
         }
     }
 
+    /// <summary>The dashboard in the states that bring warnings: a stream missing one module, and a failed restore.</summary>
+    [Theory]
+    [InlineData("active", "Dark", 96)]
+    [InlineData("active", "Light", 96)]
+    [InlineData("attention", "Dark", 96)]
+    [InlineData("attention", "Light", 96)]
+    public async Task The_dashboard_matches_its_reference_picture_in_each_state(string state, string theme, int dpi)
+    {
+        var status = state == "active"
+            ? new SessionStatus(SessionStatusKind.Active, "Tablet", "tablet") { NotAppliedModules = ["hdr"] }
+            : new SessionStatus(SessionStatusKind.NeedsAttention, "Tablet", "tablet");
+        var host = await AppHost.StartOfflineAsync(AppSettings.CreateDefault(), _folder);
+        try
+        {
+            string name = $"panel-{state}-{theme.ToLowerInvariant()}-{dpi * 100 / 96}";
+            string? problem = Sta.Run(() => ReferencePictures.Compare(name, Draw(host, new FakeMainWindowEnvironment(), "Panel", theme, dpi, status)));
+
+            (problem ?? string.Empty).ShouldBeEmpty();
+        }
+        finally
+        {
+            await host.DisposeAsync();
+        }
+    }
+
     [Fact]
     public async Task A_changed_picture_or_a_missing_reference_fails()
     {
@@ -131,9 +157,9 @@ public sealed class MainWindowRenderingTests : IDisposable
         }
     }
 
-    private static RenderTargetBitmap Draw(AppHost host, IMainWindowEnvironment environment, string page, string theme = "Dark", int dpi = 96)
+    private static RenderTargetBitmap Draw(AppHost host, IMainWindowEnvironment environment, string page, string theme = "Dark", int dpi = 96, SessionStatus? status = null)
     {
-        var content = PageLayout.Open(host, environment, page, theme);
+        var content = PageLayout.Open(host, environment, page, theme, status);
         double scale = dpi / 96.0;
         var bitmap = new RenderTargetBitmap((int)(PageLayout.WindowSize.Width * scale), (int)(PageLayout.WindowSize.Height * scale), dpi, dpi, PixelFormats.Pbgra32);
         bitmap.Render(content);

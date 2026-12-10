@@ -6,7 +6,7 @@
         Width="960" Height="600" MinWidth="720" MinHeight="480"
         Background="{DynamicResource Brush.Window}"
         WindowStartupLocation="CenterScreen">
-    <Grid>
+    <Grid Background="{DynamicResource Brush.Window}">
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="220" />
             <ColumnDefinition Width="*" />
@@ -50,21 +50,37 @@
             </Border>
 
             <!-- Dashboard: what the app is doing right now. -->
-            <Border x:Name="PanelCard" Margin="0,32,0,0" Padding="16" Visibility="Collapsed"
-                    Background="{DynamicResource Brush.Panel}"
-                    BorderBrush="{DynamicResource Brush.Line}"
-                    BorderThickness="1"
-                    CornerRadius="{StaticResource Radius.Medium}">
-                <StackPanel>
-                    <TextBlock x:Name="StatusText" Style="{StaticResource Text.Body}" />
-                    <TextBlock x:Name="ClientText" Margin="0,8,0,0" Style="{StaticResource Text.Dim}" />
-                    <TextBlock x:Name="ProfileText" Margin="0,4,0,0" Style="{StaticResource Text.Dim}" />
-                    <TextBlock x:Name="NotAppliedText" Margin="0,8,0,0" Style="{StaticResource Text.Body}" TextWrapping="Wrap" />
-                    <TextBlock x:Name="RtssClosedText" Margin="0,8,0,0" Style="{StaticResource Text.Body}" TextWrapping="Wrap" />
-                    <TextBlock x:Name="LogText" Margin="0,16,0,0" Style="{StaticResource Text.Dim}" TextWrapping="Wrap" />
-                    <TextBlock x:Name="ProblemsText" Margin="0,16,0,0" Style="{StaticResource Text.Dim}" TextWrapping="Wrap" />
-                </StackPanel>
-            </Border>
+            <StackPanel x:Name="PanelCard" Visibility="Collapsed">
+                <Border Margin="{StaticResource Space.Top.8}" Style="{StaticResource Card}">
+                    <StackPanel>
+                        <Border x:Name="StatusChip" Style="{StaticResource Chip}">
+                            <StackPanel Orientation="Horizontal">
+                                <Ellipse x:Name="StatusDot" Style="{StaticResource Chip.Dot}" />
+                                <TextBlock x:Name="StatusChipText" Margin="{StaticResource Space.Left.2}"
+                                           Style="{StaticResource Text.Chip}" />
+                            </StackPanel>
+                        </Border>
+                        <TextBlock x:Name="StatusText" Margin="{StaticResource Space.Top.4}" Style="{StaticResource Text.CardTitle}" />
+                        <TextBlock x:Name="ClientText" Margin="{StaticResource Space.Top.2}" Style="{StaticResource Text.Body}" />
+                        <TextBlock x:Name="ProfileText" Margin="{StaticResource Space.Top.2}" Style="{StaticResource Text.Body}" />
+                    </StackPanel>
+                </Border>
+                <ContentControl x:Name="ProblemsCallout" Margin="{StaticResource Space.Top.6}" Style="{StaticResource Callout.Warn}">
+                    <TextBlock x:Name="ProblemsText" Style="{StaticResource Text.Body}" />
+                </ContentControl>
+                <ContentControl x:Name="NotAppliedCallout" Margin="{StaticResource Space.Top.6}" Style="{StaticResource Callout.Warn}">
+                    <TextBlock x:Name="NotAppliedText" Style="{StaticResource Text.Body}" />
+                </ContentControl>
+                <ContentControl x:Name="RtssClosedCallout" Margin="{StaticResource Space.Top.6}" Style="{StaticResource Callout.Warn}">
+                    <TextBlock x:Name="RtssClosedText" Style="{StaticResource Text.Body}" />
+                </ContentControl>
+                <Border Margin="{StaticResource Space.Top.6}" Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource Text.CardTitle}" Text="{DynamicResource Panel.Card.Log}" />
+                        <TextBlock x:Name="LogText" Style="{StaticResource Text.Dim}" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
 
             <!-- Log: the end of app.log, read-only. -->
             <Border x:Name="LogCard" Margin="0,32,0,0" Padding="16" Visibility="Collapsed"

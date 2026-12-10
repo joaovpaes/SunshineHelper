@@ -42,6 +42,52 @@
         <Setter Property="Padding" Value="{StaticResource Pad.Card}" />
     </Style>
 
+    <!-- Chip: a short state; the dot carries the state color, the word says it too. -->
+    <Style x:Key="Chip" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource Brush.SurfaceRaised}" />
+        <Setter Property="CornerRadius" Value="{StaticResource Radius.Small}" />
+        <Setter Property="Padding" Value="{StaticResource Pad.Chip}" />
+        <Setter Property="Height" Value="{StaticResource Size.Chip}" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+    </Style>
+
+    <Style x:Key="Chip.Dot" TargetType="Ellipse">
+        <Setter Property="Width" Value="{StaticResource Size.Dot}" />
+        <Setter Property="Height" Value="{StaticResource Size.Dot}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Fill" Value="{DynamicResource Brush.TextMute}" />
+    </Style>
+
+    <Style x:Key="Text.Chip" TargetType="TextBlock" BasedOn="{StaticResource Text.Body}">
+        <Setter Property="FontSize" Value="{StaticResource FontSize.Caption}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <!-- Warning callout: tinted block, "!" on the first line, the text beside it. -->
+    <Style x:Key="Callout.Warn" TargetType="ContentControl">
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ContentControl">
+                    <Border Background="{DynamicResource Brush.WarnTint}" Padding="{StaticResource Pad.Callout}"
+                            CornerRadius="{StaticResource Radius.Medium}">
+                        <DockPanel>
+                            <Grid DockPanel.Dock="Left" VerticalAlignment="Top"
+                                  Width="{StaticResource Size.CalloutIcon}" Height="{StaticResource Size.CalloutIcon}">
+                                <Ellipse Fill="{DynamicResource Brush.Warn}" />
+                                <TextBlock Text="!" FontFamily="{StaticResource Font.Display}" FontSize="{StaticResource FontSize.Subtitle}"
+                                           Foreground="{DynamicResource Brush.OnWarn}"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Grid>
+                            <ContentPresenter Margin="{StaticResource Space.Left.3}" VerticalAlignment="Center" />
+                        </DockPanel>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <Style x:Key="Button.Primary" TargetType="Button">
         <Setter Property="FontFamily" Value="{StaticResource Font.Text}" />
         <Setter Property="FontSize" Value="{StaticResource FontSize.Body}" />

@@ -99,6 +99,10 @@
     <sys:String x:Key="Panel.Status.Idle">Nenhuma transmissão ativa.</sys:String>
     <sys:String x:Key="Panel.Status.Active">Transmissão ativa: o ambiente está modificado.</sys:String>
     <sys:String x:Key="Panel.Status.NeedsAttention">Atenção: não foi possível restaurar o ambiente.</sys:String>
+    <sys:String x:Key="Panel.Card.Log">Log do Sunshine</sys:String>
+    <sys:String x:Key="Panel.Chip.Active">Transmitindo</sys:String>
+    <sys:String x:Key="Panel.Chip.NeedsAttention">Atenção</sys:String>
+    <sys:String x:Key="Panel.Chip.Idle">Inativo</sys:String>
     <sys:String x:Key="Panel.Device">Dispositivo: {0}</sys:String>
     <sys:String x:Key="Panel.Profile">Perfil: {0}</sys:String>
     <sys:String x:Key="Panel.Log.Off">Leitor do log desligado: o caminho do log do Sunshine ainda não foi definido.</sys:String>

@@ -472,41 +472,61 @@ public partial class MainWindow : Window
         _refreshing = true;
         try
         {
-            var status = await _host.Status.ReadAsync(CancellationToken.None);
-
-            StatusText.Text = Text(status.Kind switch
-            {
-                SessionStatusKind.Active => "Panel.Status.Active",
-                SessionStatusKind.NeedsAttention => "Panel.Status.NeedsAttention",
-                _ => "Panel.Status.Idle",
-            });
-
-            ClientText.Text = Formatted("Panel.Device", status.ClientName);
-            string? shownProfile = status.Active?.ProfileId ?? status.ProfileId;
-            ProfileText.Text = Formatted("Panel.Profile", shownProfile);
-            NotAppliedText.Text = status.NotAppliedModules.Count == 0
-                ? string.Empty
-                : string.Format(
-                    CultureInfo.CurrentCulture,
-                    Text("Panel.NotApplied"),
-                    string.Join(", ", status.NotAppliedModules.Select(id => Text("Module." + id))));
-            RtssClosedText.Text = status.Kind == SessionStatusKind.Active
-                && ProfileUsesFps(shownProfile)
-                && !_environment.IsRtssRunning()
-                    ? Text("Panel.RtssClosed")
-                    : string.Empty;
-            LogText.Text = Text(_host.LogMonitorRunning ? "Panel.Log.On" : "Panel.Log.Off");
-            if (_host.LogLevel == LogLevelVerdict.Insufficient)
-            {
-                LogText.Text += " " + Text("Panel.Log.LowLevel");
-            }
-
-            ProblemsText.Text = PanelProblems();
+            ShowPanel(await _host.Status.ReadAsync(CancellationToken.None));
         }
         finally
         {
             _refreshing = false;
         }
+    }
+
+    /// <summary>Puts a session status on the dashboard. Apart from the reading, so the L2 pictures can show any state.</summary>
+    internal void ShowPanel(SessionStatus status)
+    {
+        var (chipText, dotBrush) = status.Kind switch
+        {
+            SessionStatusKind.Active => ("Panel.Chip.Active", "Brush.Info"),
+            SessionStatusKind.NeedsAttention => ("Panel.Chip.NeedsAttention", "Brush.Warn"),
+            _ => ("Panel.Chip.Idle", "Brush.TextMute"),
+        };
+        StatusChipText.Text = Text(chipText);
+        StatusDot.SetResourceReference(System.Windows.Shapes.Shape.FillProperty, dotBrush);
+
+        StatusText.Text = Text(status.Kind switch
+        {
+            SessionStatusKind.Active => "Panel.Status.Active",
+            SessionStatusKind.NeedsAttention => "Panel.Status.NeedsAttention",
+            _ => "Panel.Status.Idle",
+        });
+
+        ShowOrHide(ClientText, ClientText, Formatted("Panel.Device", status.ClientName));
+        string? shownProfile = status.Active?.ProfileId ?? status.ProfileId;
+        ShowOrHide(ProfileText, ProfileText, Formatted("Panel.Profile", shownProfile));
+        ShowOrHide(NotAppliedCallout, NotAppliedText, status.NotAppliedModules.Count == 0
+            ? string.Empty
+            : string.Format(
+                CultureInfo.CurrentCulture,
+                Text("Panel.NotApplied"),
+                string.Join(", ", status.NotAppliedModules.Select(id => Text("Module." + id)))));
+        ShowOrHide(RtssClosedCallout, RtssClosedText, status.Kind == SessionStatusKind.Active
+            && ProfileUsesFps(shownProfile)
+            && !_environment.IsRtssRunning()
+                ? Text("Panel.RtssClosed")
+                : string.Empty);
+        LogText.Text = Text(_host.LogMonitorRunning ? "Panel.Log.On" : "Panel.Log.Off");
+        if (_host.LogLevel == LogLevelVerdict.Insufficient)
+        {
+            LogText.Text += " " + Text("Panel.Log.LowLevel");
+        }
+
+        ShowOrHide(ProblemsCallout, ProblemsText, PanelProblems());
+    }
+
+    /// <summary>Sets a text and hides its place on the screen while there is nothing to say.</summary>
+    private static void ShowOrHide(UIElement place, TextBlock block, string text)
+    {
+        block.Text = text;
+        place.Visibility = text.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
     }
 
     /// <summary>A missing Trigger first (it keeps streams from opening), then what went wrong
