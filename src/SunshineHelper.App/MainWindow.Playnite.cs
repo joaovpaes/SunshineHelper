@@ -4,7 +4,6 @@ using System.Windows;
 using System.Windows.Controls;
 using SunshineHelper.Application.Playnite;
 using SunshineHelper.Domain.Settings;
-using SunshineHelper.Infrastructure.Playnite;
 
 namespace SunshineHelper.App;
 
@@ -16,14 +15,12 @@ namespace SunshineHelper.App;
 /// </summary>
 public partial class MainWindow
 {
-    private static readonly string _playniteSource = Path.Combine(AppContext.BaseDirectory, "playnite-extension", PlayniteExtensionService.FolderName);
-
-    private readonly PlayniteExtensionService _playnite = new(new FilePlayniteFiles(), _playniteSource);
+    private PlayniteExtensionService _playnite => _environment.Playnite;
 
     private void FillPlaynite(AppSettings current)
     {
         string? folder = current.Playnite.Folder
-            ?? _playnite.SuggestFolder(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData));
+            ?? _playnite.SuggestFolder(_environment.AppDataFolder);
         PlayniteFolderBox.Text = folder ?? string.Empty;
         RefreshPlaynite();
     }

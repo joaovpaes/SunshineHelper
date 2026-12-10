@@ -26,9 +26,8 @@ dá `cleanup`). O mapa JR → posição na lista do Playnite fica fora do reposi
 - **API gráfica do JR3 e do JR4** estava "a confirmar": confirmada DirectX 12.
 
 ## Limites (não provado)
-- **Captura pelo Sunshine:** a cortina foi vista no PC (print do PC), mas o que o Moonlight recebe não foi conferido: o print
-  do tablet sai preto na transmissão (S-ADB). A cortina aparecer ou não no vídeo fica para o E23, com a medida possível
-  pelo log do Sunshine ou pela gravação do PC.
+- **Captura pelo Sunshine:** resolvido (2026-12-10, observação do João no AP4): a cortina **chega ao Moonlight**. Antes só
+  se tinha o print do PC (o print do tablet sai preto na transmissão, S-ADB). O E23 não precisa mais provar isso.
 - **Jogo de administrador:** a sonda de um processo elevado não lista os módulos; a API do JR2 segue sem ser conferida.
 - Uma execução por jogo; nenhum anticheat nem jogo online (ADR 0057).
 - O "Sair do Jogo" fechou os 4 jogos (nenhum ficou aberto), diferente do D-SAIR-JOGO-ABERTO visto antes na Steam.

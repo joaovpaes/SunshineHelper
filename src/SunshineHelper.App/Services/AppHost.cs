@@ -261,21 +261,56 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
         "SunshineHelper",
         "devices.json");
 
+    /// <summary>The settings file this host reads and saves: the user's own, or a test folder's.</summary>
+    public string SettingsFile { get; private init; } = SettingsPath;
+
+    /// <summary>The host of the UI tests (E37a, ADR 0048): fake settings given by the test, every file under
+    /// <paramref name="folder"/>, and nothing that listens or watches (no pipe, no log reader, no controller, no
+    /// audio), no modules (nothing is applied to the PC) and no recovery of a session left behind. The user's own
+    /// settings.json, snapshot and devices list are never read or written.</summary>
+    internal static Task<AppHost> StartOfflineAsync(AppSettings settings, string folder, IDiagnosticLog? diagnosticLog = null) =>
+        BuildAsync(
+            diagnosticLog ?? new NullDiagnosticLog(),
+            uiTestGamepad: null,
+            new AppPaths(
+                Path.Combine(folder, "settings.json"),
+                Path.Combine(folder, "session.json"),
+                Path.Combine(folder, "paused.json"),
+                Path.Combine(folder, "devices.json")),
+            settings,
+            CancellationToken.None);
+
     /// <param name="diagnosticLog">The app log, created by the app before anything else so the
     /// crash guard can write to it even when this start fails.</param>
-    public static async Task<AppHost> StartAsync(IDiagnosticLog diagnosticLog, CancellationToken cancellationToken, IGamepadReader? uiTestGamepad = null)
+    public static Task<AppHost> StartAsync(IDiagnosticLog diagnosticLog, CancellationToken cancellationToken, IGamepadReader? uiTestGamepad = null) =>
+        BuildAsync(
+            diagnosticLog,
+            uiTestGamepad,
+            new AppPaths(SettingsPath, FileSessionSnapshotStore.DefaultPath(), PausedGamePath, DevicesPath),
+            offlineSettings: null,
+            cancellationToken);
+
+    /// <param name="offlineSettings">Set only by <see cref="StartOfflineAsync"/>: the settings to use instead of the
+    /// file, and the sign for "offline".</param>
+    private static async Task<AppHost> BuildAsync(IDiagnosticLog diagnosticLog, IGamepadReader? uiTestGamepad, AppPaths paths, AppSettings? offlineSettings, CancellationToken cancellationToken)
     {
+        bool offline = offlineSettings is not null;
         List<string> problems = [];
 
         // A broken or unreadable settings.json must not stop the app: it runs with no
         // profiles (so nothing is applied) and says why.
-        var loadedSettings = AppSettings.CreateDefault();
+        var loadedSettings = offlineSettings ?? AppSettings.CreateDefault();
         var settingsService = new SettingsService(new FileSettingsFileStore());
         try
         {
-            var loaded = await settingsService
-                .LoadAsync(SettingsPath, cancellationToken).ConfigureAwait(false);
-            if (loaded.Validation.IsValid)
+            var loaded = offline
+                ? null
+                : await settingsService.LoadAsync(paths.Settings, cancellationToken).ConfigureAwait(false);
+            if (loaded is null)
+            {
+                // Offline: the settings were given, the file is not read.
+            }
+            else if (loaded.Validation.IsValid)
             {
                 loadedSettings = loaded.Settings;
             }
@@ -310,7 +345,7 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
             diagnosticLog.Write(DiagnosticLevel.Warning, "app", DiagnosticEvents.AppStartupProblem, "startup problem: " + problem);
         }
 
-        var store = new FileSessionSnapshotStore();
+        var store = new FileSessionSnapshotStore(paths.Snapshot);
         var playniteAudio = new PlayniteAudioModule(
             new WindowsPlayniteMixer(),
             new FilePlayniteGameSignal(log: diagnosticLog),
@@ -318,13 +353,15 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
             new FeatureFlags(settings),
             diagnosticLog);
         var orchestrator = new SessionOrchestrator(
-            [
-                new PrimaryDisplayModule(diagnosticLog),
-                new HdrModule(),
-                new RtssFpsLimitModule(),
-                new LauncherModule(new WindowsProcessController(), settings),
-                playniteAudio,
-            ],
+            offline
+                ? []
+                : [
+                    new PrimaryDisplayModule(diagnosticLog),
+                    new HdrModule(),
+                    new RtssFpsLimitModule(),
+                    new LauncherModule(new WindowsProcessController(), settings),
+                    playniteAudio,
+                ],
             store,
             new UptimeBootIdentityProvider(),
             diagnosticLog);
@@ -342,7 +379,7 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
         var pause = new GamePauseService(
             gameWindows,
             new WindowsProcessPauser(),
-            new FileSessionSnapshotStore(PausedGamePath),
+            new FileSessionSnapshotStore(paths.Paused),
             settings,
             status,
             TimeProvider.System,
@@ -353,7 +390,7 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
         await pause.ResumeAsync("found paused when the app started", cancellationToken).ConfigureAwait(false);
 
         // Only for the Devices screen; a missing or broken devices.json just starts a new list.
-        var devices = new DeviceRegistry(new FileSettingsFileStore(), DevicesPath, TimeProvider.System, diagnosticLog);
+        var devices = new DeviceRegistry(new FileSettingsFileStore(), paths.Devices, TimeProvider.System, diagnosticLog);
         await devices.LoadAsync(cancellationToken).ConfigureAwait(false);
 
         // M35: "Quit" in Moonlight asks the game Playnite opened to close (off by default).
@@ -374,7 +411,16 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
         handler.SessionStartApplied += costSampler.Start;
         handler.SessionEndAnswered += costSampler.Stop;
         handler.SessionEndAnswered += () => _ = Task.Run(() => SessionReportFile.TryWrite(FileDiagnosticLog.DefaultPath));
-        var host = new AppHost(settings, status, problems, handler, pipeServer, settingsService, store, diagnosticLog, devices, pause, gameWindows, gameNames);
+        var host = new AppHost(settings, status, problems, handler, pipeServer, settingsService, store, diagnosticLog, devices, pause, gameWindows, gameNames)
+        {
+            SettingsFile = paths.Settings,
+        };
+
+        if (offline)
+        {
+            // E37a: no audio recovery or watcher, no pipe, no log reader, no watchdog, no controller.
+            return host;
+        }
 
         // Q4b: a mute this app left behind (crash) is undone at start and when Playnite plays again.
         await playniteAudio.RecoverAsync().ConfigureAwait(false);
@@ -416,6 +462,9 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
         return host;
     }
 
+    /// <summary>Where the files of one host live: the user's own folders, or a test folder.</summary>
+    private sealed record AppPaths(string Settings, string Snapshot, string Paused, string Devices);
+
     internal static ProcessReading ReadOwnProcess()
     {
         using var process = System.Diagnostics.Process.GetCurrentProcess();
@@ -436,7 +485,7 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
             AppVersion = AppVersion,
             OsVersion = Environment.OSVersion.Version.ToString(),
             Description = description,
-            SettingsJson = DiagnosticFiles.ReadText(SettingsPath),
+            SettingsJson = DiagnosticFiles.ReadText(SettingsFile),
             StartupProblems = StartupProblems,
             AppLogLines = DiagnosticFiles.ReadLastLines(FileDiagnosticLog.DefaultPath, DiagnosticReportBuilder.AppLogLineLimit),
             SunshineLogPath = sunshineLogPath,
@@ -470,7 +519,7 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
 
             // Saved before it is used: a failed write must not leave the app running with
             // settings that the next start would not find.
-            await _settingsService.SaveAsync(SettingsPath, updated, cancellationToken).ConfigureAwait(false);
+            await _settingsService.SaveAsync(SettingsFile, updated, cancellationToken).ConfigureAwait(false);
             Settings.Publish(updated);
 
             if (!string.Equals(previous.SunshineLogPath, updated.SunshineLogPath, StringComparison.Ordinal))
