@@ -2,14 +2,18 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Shapes;
 using SunshineHelper.Domain.Devices;
 using SunshineHelper.Domain.Settings;
+using Button = System.Windows.Controls.Button;
+using Path = System.Windows.Shapes.Path;
 
 namespace SunshineHelper.App;
 
 /// <summary>The Devices screen (docs/adr/0014-registro-de-aparelhos.md): the devices that
-/// have connected, as Moonlight names them. The list itself lives in
-/// <c>DeviceRegistry</c> (Application); this file only shows it.</summary>
+/// have connected, as Moonlight names them, one row each as in the prototype. The list itself
+/// lives in <c>DeviceRegistry</c> (Application); this file only shows it.</summary>
 public partial class MainWindow
 {
     /// <summary>The registry builds a new list on every change, so comparing the reference is
@@ -25,26 +29,13 @@ public partial class MainWindow
         }
 
         _devicesShown = devices;
-        string? selected = (DevicesList.SelectedItem as ListBoxItem)?.Tag as string;
-
-        DevicesList.Items.Clear();
-        foreach (var device in devices)
+        DevicesList.Children.Clear();
+        for (int i = 0; i < devices.Count; i++)
         {
-            string profile = device.LastProfileName ?? Text("Devices.NoProfile");
-            string last = device.LastSeen.ToLocalTime().ToString("g", CultureInfo.CurrentCulture);
-            string details = string.Format(CultureInfo.CurrentCulture, Text("Devices.Details"), device.ConnectionCount, last, profile);
-            var item = DeviceRow(device.Name, details);
-            DevicesList.Items.Add(item);
-            if (string.Equals(device.Name, selected, StringComparison.Ordinal))
-            {
-                DevicesList.SelectedItem = item;
-            }
+            DevicesList.Children.Add(BuildDeviceRow(devices[i], first: i == 0, last: i == devices.Count - 1));
         }
 
-        bool empty = devices.Count == 0;
-        DevicesEmptyText.Visibility = empty ? Visibility.Visible : Visibility.Collapsed;
-        DevicesList.Visibility = empty ? Visibility.Collapsed : Visibility.Visible;
-        UpdateDeviceButtons();
+        DevicesEmptyText.Visibility = devices.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
     /// <summary>Called by the one-second timer: a device that connects while the screen is
@@ -57,46 +48,110 @@ public partial class MainWindow
         }
     }
 
-    /// <summary>The name on top and the details below; a screen reader hears both.</summary>
-    private static ListBoxItem DeviceRow(string name, string details)
+    /// <summary>One row: icon, name over the last connection and the profile badge, which together
+    /// open the profile; the actions sit on the right, outside that button.</summary>
+    private Border BuildDeviceRow(KnownDevice device, bool first, bool last)
     {
-        var title = new TextBlock { Text = name };
-        title.SetResourceReference(StyleProperty, "Text.Strong");
-        var line = new TextBlock { Text = details };
-        line.SetResourceReference(StyleProperty, "Text.Dim");
+        var settings = _host.Settings.Current;
+        var own = ClientProfileSelector.FindByClientName(settings, device.Name);
+        var shown = own ?? settings.Profiles.FirstOrDefault(
+            profile => string.Equals(profile.Name, device.LastProfileName, StringComparison.OrdinalIgnoreCase));
+        string badge = shown?.Name ?? Text("Devices.FollowClient");
+        string details = LastSeenText(device.LastSeen);
 
-        var item = new ListBoxItem { Tag = name, Content = new StackPanel { Children = { title, line } } };
-        AutomationProperties.SetName(item, name + ", " + details);
-        return item;
-    }
-
-    private void OnDeviceSelected(object sender, SelectionChangedEventArgs e) => UpdateDeviceButtons();
-
-    /// <summary>The profile button says "Open" when the device already has a profile and
-    /// "Create" when it does not.</summary>
-    private void UpdateDeviceButtons()
-    {
-        string? name = (DevicesList.SelectedItem as ListBoxItem)?.Tag as string;
-        bool selected = name is not null;
-        ForgetDeviceButton.IsEnabled = selected;
-        DeviceProfileButton.IsEnabled = selected;
-
-        bool hasProfile = selected && ClientProfileSelector.FindByClientName(_host.Settings.Current, name) is not null;
-        DeviceProfileButton.Content = Text(hasProfile ? "Devices.OpenProfile" : "Devices.CreateProfile");
-    }
-
-    /// <summary>Opens the Profiles screen: on the device's own profile if it has one,
-    /// otherwise on a new profile already named after the device. Nothing is saved until
-    /// the user clicks Save profile.</summary>
-    private void OnDeviceProfile(object sender, RoutedEventArgs e)
-    {
-        if (DevicesList.SelectedItem is not ListBoxItem { Tag: string name })
+        var icon = new Path { Data = (Geometry)FindResource("Icon.Monitor") };
+        icon.SetResourceReference(Shape.FillProperty, "Brush.Info");
+        var canvas = new Canvas { Width = (double)FindResource("Size.Icon"), Height = (double)FindResource("Size.Icon") };
+        canvas.Children.Add(icon);
+        var tile = new Border
         {
-            return;
+            Style = (Style)FindResource("Tile.Row"),
+            Child = new Viewbox { Width = (double)FindResource("Size.NavIcon"), Height = (double)FindResource("Size.NavIcon"), Child = canvas },
+        };
+        DockPanel.SetDock(tile, Dock.Left);
+
+        var badgeText = new TextBlock { Style = (Style)FindResource(shown is null ? "Text.Chip" : "Text.Chip.Accent"), Text = badge };
+        var chip = new Border { Style = (Style)FindResource(shown is null ? "Chip" : "Chip.Accent"), Child = badgeText };
+        chip.VerticalAlignment = System.Windows.VerticalAlignment.Center;
+        chip.SetResourceReference(MarginProperty, "Space.Left.4");
+        DockPanel.SetDock(chip, Dock.Right);
+
+        var texts = new StackPanel { VerticalAlignment = System.Windows.VerticalAlignment.Center };
+        texts.SetResourceReference(MarginProperty, "Space.Left.4");
+        texts.Children.Add(new TextBlock { Style = (Style)FindResource("Text.Strong"), Text = device.Name });
+        texts.Children.Add(new TextBlock { Style = (Style)FindResource("Text.Caption"), Text = details });
+
+        var summary = new DockPanel();
+        summary.Children.Add(tile);
+        summary.Children.Add(chip);
+        summary.Children.Add(texts);
+
+        var open = new Button { Style = (Style)FindResource("Button.Row"), Content = summary, HorizontalContentAlignment = System.Windows.HorizontalAlignment.Stretch };
+        AutomationProperties.SetName(open, device.Name + ", " + details + ", " + badge);
+        open.Click += (_, _) => OpenDeviceProfile(device.Name, shown?.Id);
+
+        var content = new DockPanel();
+        var forget = RowButton("Devices.Forget", "Devices.ForgetNamed", device.Name);
+        forget.Click += (_, _) => _host.Fire(ForgetDeviceAsync(device.Name), "ui", "OnForgetDevice");
+        DockPanel.SetDock(forget, Dock.Right);
+        content.Children.Add(forget);
+
+        if (own is null)
+        {
+            var create = RowButton("Devices.CreateProfile", "Devices.CreateProfileNamed", device.Name);
+            create.Click += (_, _) => OpenDeviceProfile(device.Name, profileId: null);
+            DockPanel.SetDock(create, Dock.Right);
+            content.Children.Add(create);
         }
 
-        var existing = ClientProfileSelector.FindByClientName(_host.Settings.Current, name);
+        content.Children.Add(open);
 
+        var line = new Border { Style = (Style)FindResource("Row"), Child = content };
+        if (first)
+        {
+            line.BorderThickness = default;
+        }
+
+        // The card already gives the room above the first row and below the last one.
+        var pad = (Thickness)FindResource("Pad.Row");
+        line.Padding = new Thickness(0, first ? 0 : pad.Top, 0, last ? 0 : pad.Bottom);
+        return line;
+    }
+
+    private Button RowButton(string textKey, string nameKey, string device)
+    {
+        var button = new Button
+        {
+            Style = (Style)FindResource("Button.Secondary"),
+            Content = Text(textKey),
+            VerticalAlignment = System.Windows.VerticalAlignment.Center,
+        };
+        button.SetResourceReference(MarginProperty, "Space.Left.2");
+        AutomationProperties.SetName(button, string.Format(CultureInfo.CurrentCulture, Text(nameKey), device));
+        return button;
+    }
+
+    private string LastSeenText(DateTimeOffset lastSeen)
+    {
+        var local = lastSeen.ToLocalTime().DateTime;
+        switch (LastSeen.AgeOf(local, DateTime.Now))
+        {
+            case LastSeenAge.Today:
+                return string.Format(CultureInfo.CurrentCulture, Text("Devices.SeenToday"), local.ToString("t", CultureInfo.CurrentCulture));
+            case LastSeenAge.ThisWeek:
+                // The day's name follows the app's language, not the one Windows formats dates in.
+                var language = CultureInfo.GetCultureInfo(Text("App.Culture"));
+                string day = local.ToString("dddd", language);
+                return char.ToUpper(day[0], language) + day[1..];
+            default:
+                return local.ToString("d", CultureInfo.CurrentCulture);
+        }
+    }
+
+    /// <summary>Opens the Profiles screen: on the given profile, otherwise on a new profile
+    /// already named after the device. Nothing is saved until the user clicks Save profile.</summary>
+    private void OpenDeviceProfile(string name, string? profileId)
+    {
         foreach (ListBoxItem nav in NavList.Items)
         {
             if (nav.Tag is "Profiles")
@@ -105,9 +160,9 @@ public partial class MainWindow
             }
         }
 
-        if (existing is not null)
+        if (profileId is not null)
         {
-            LoadProfiles(existing.Id);
+            LoadProfiles(profileId);
             ProfilesMessage.Text = string.Empty;
             return;
         }
@@ -121,16 +176,8 @@ public partial class MainWindow
         ProfilesMessage.Text = string.Format(CultureInfo.CurrentCulture, Text("Devices.ProfileDraft"), name);
     }
 
-    private void OnForgetDevice(object sender, RoutedEventArgs e) => _host.Fire(OnForgetDeviceAsync(sender, e), "ui", "OnForgetDevice");
-
-
-    private async Task OnForgetDeviceAsync(object sender, RoutedEventArgs e)
+    private async Task ForgetDeviceAsync(string name)
     {
-        if (DevicesList.SelectedItem is not ListBoxItem { Tag: string name })
-        {
-            return;
-        }
-
         await _host.Devices.ForgetAsync(name, CancellationToken.None);
         DevicesMessage.Text = Text("Devices.Forgotten");
         LoadDevices(force: true);

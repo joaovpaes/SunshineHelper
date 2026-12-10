@@ -60,14 +60,15 @@
 
     <sys:String x:Key="Page.NotReady">This screen arrives in an upcoming PR.</sys:String>
     <sys:String x:Key="Devices.Card.List">Known devices</sys:String>
-    <sys:String x:Key="Devices.Hint">Devices that have connected, by the name Moonlight reports. Only the name, the number of connections, the last time and the profile used are kept, on this PC (devices.json). Forgetting a device only deletes that record: profiles are not touched.</sys:String>
+    <sys:String x:Key="App.Culture">en-US</sys:String>
     <sys:String x:Key="Devices.Empty">No device has connected yet. They show up here on the first stream.</sys:String>
-    <sys:String x:Key="Devices.Details">connections: {0}  ·  last: {1}  ·  profile: {2}</sys:String>
-    <sys:String x:Key="Devices.NoProfile">none matched</sys:String>
-    <sys:String x:Key="Devices.Forget">Forget device</sys:String>
+    <sys:String x:Key="Devices.FollowClient">Follow the client</sys:String>
+    <sys:String x:Key="Devices.SeenToday">Last connected today {0}</sys:String>
+    <sys:String x:Key="Devices.Forget">Forget</sys:String>
+    <sys:String x:Key="Devices.ForgetNamed">Forget {0}</sys:String>
     <sys:String x:Key="Devices.Forgotten">Device removed from the list. It shows up again on its next connection.</sys:String>
-    <sys:String x:Key="Devices.CreateProfile">Create profile for this device</sys:String>
-    <sys:String x:Key="Devices.OpenProfile">Open this device's profile</sys:String>
+    <sys:String x:Key="Devices.CreateProfile">Create profile</sys:String>
+    <sys:String x:Key="Devices.CreateProfileNamed">Create profile for {0}</sys:String>
     <sys:String x:Key="Devices.ProfileDraft">New profile for "{0}": choose the resolution, HDR and FPS limit and click Save profile. Nothing is saved until then.</sys:String>
     <sys:String x:Key="LogView.Hint">The end of the app's own log (app.log): what the app did in each session. It updates by itself. Nothing here is changed or sent anywhere. If you share it, read it first.</sys:String>
     <sys:String x:Key="LogView.OnlyProblems">Show only warnings and errors</sys:String>

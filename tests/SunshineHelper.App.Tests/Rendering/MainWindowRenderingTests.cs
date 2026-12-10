@@ -156,8 +156,10 @@ public sealed class MainWindowRenderingTests : IDisposable
             var (names, clipped, unnamed) = Sta.Run(() =>
             {
                 var content = PageLayout.Open(host, new FakeMainWindowEnvironment(), "Devices");
-                var list = (ListBox)content.FindName("DevicesList");
-                return (list.Items.Cast<ListBoxItem>().Select(AutomationProperties.GetName).ToList(),
+                var list = (Panel)content.FindName("DevicesList");
+                return (list.Children.Cast<Border>()
+                        .Select(line => AutomationProperties.GetName(((DockPanel)line.Child).Children.OfType<System.Windows.Controls.Button>().Last()))
+                        .ToList(),
                     VisualRules.ClippedTexts(content),
                     VisualRules.UnnamedTargets(content));
             });

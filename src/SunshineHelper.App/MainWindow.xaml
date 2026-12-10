@@ -364,24 +364,11 @@
             <StackPanel x:Name="DevicesCard" Visibility="Collapsed">
                 <Border Margin="{StaticResource Space.Top.8}" Style="{StaticResource Card}">
                     <StackPanel>
-                        <TextBlock Style="{StaticResource Text.CardTitle}" Text="{DynamicResource Devices.Card.List}" />
-                        <TextBlock Style="{StaticResource Text.Dim}" Text="{DynamicResource Devices.Hint}" />
-                        <TextBlock x:Name="DevicesEmptyText" Margin="{StaticResource Space.Top.4}" Style="{StaticResource Text.Body}"
-                                   Text="{DynamicResource Devices.Empty}" />
-                        <ListBox x:Name="DevicesList" Margin="{StaticResource Space.Top.4}" Style="{StaticResource List.Rows}"
-                                 ItemContainerStyle="{StaticResource ListRow.TwoLines}"
-                                 AutomationProperties.Name="{DynamicResource Devices.Card.List}"
-                                 SelectionChanged="OnDeviceSelected" />
-                        <StackPanel Orientation="Horizontal" Margin="{StaticResource Space.Top.4}">
-                            <Button x:Name="DeviceProfileButton" Style="{StaticResource Button.Primary}" IsEnabled="False"
-                                    Content="{DynamicResource Devices.CreateProfile}" Click="OnDeviceProfile" />
-                            <Button x:Name="ForgetDeviceButton" Margin="{StaticResource Space.Left.2}"
-                                    Style="{StaticResource Button.Secondary}" IsEnabled="False"
-                                    Content="{DynamicResource Devices.Forget}" Click="OnForgetDevice" />
-                        </StackPanel>
-                        <TextBlock x:Name="DevicesMessage" Margin="{StaticResource Space.Top.4}" Style="{StaticResource Text.Dim}" />
+                        <TextBlock x:Name="DevicesEmptyText" Style="{StaticResource Text.Body}" Text="{DynamicResource Devices.Empty}" />
+                        <StackPanel x:Name="DevicesList" />
                     </StackPanel>
                 </Border>
+                <TextBlock x:Name="DevicesMessage" Margin="{StaticResource Space.Top.2}" Style="{StaticResource Text.Dim}" />
             </StackPanel>
 
             <!-- Controller: the two combos side by side, what the overlay does to the game, and below
