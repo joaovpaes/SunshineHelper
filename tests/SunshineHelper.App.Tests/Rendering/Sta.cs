@@ -45,6 +45,25 @@ internal static class Sta
             Source = new Uri($"pack://application:,,,/SunshineHelper;component/Themes/Colors.{theme}.xaml"),
         };
 
+    /// <summary>The English texts, or the same texts 40% longer (a stand-in for the longest language: the screens must not cut it).</summary>
+    public static void UseTexts(bool longer)
+    {
+        var app = EnsureApplication();
+        var texts = new ResourceDictionary { Source = new Uri("pack://application:,,,/SunshineHelper;component/Localization/Strings.en.xaml") };
+        if (longer)
+        {
+            var stretched = new ResourceDictionary();
+            foreach (System.Collections.DictionaryEntry entry in texts)
+            {
+                stretched[entry.Key] = entry.Value is string { Length: > 0 } text ? text + " " + text[..(int)Math.Ceiling(text.Length * 0.4)] : entry.Value;
+            }
+
+            texts = stretched;
+        }
+
+        app.Resources.MergedDictionaries[2] = texts;
+    }
+
     public static T Run<T>(Func<T> work)
     {
         T result = default!;

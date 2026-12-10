@@ -1,12 +1,8 @@
 using System.Security.Cryptography;
-using System.Windows;
-using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using Shouldly;
 using SunshineHelper.App.Services;
-using SunshineHelper.Application.CloseGame;
-using SunshineHelper.Application.Playnite;
 using SunshineHelper.Domain.Settings;
 using Xunit;
 
@@ -25,7 +21,7 @@ public sealed class MainWindowRenderingTests : IDisposable
 
     public void Dispose() => Directory.Delete(_folder, recursive: true);
 
-    private static readonly string[] _pageNames = ["Panel", "Profiles", "Devices", "Controller", "Shortcuts", "Log", "General"];
+    private static readonly string[] _pageNames = PageLayout.PageNames;
 
     public static TheoryData<string> Pages() => [.. _pageNames];
 
@@ -34,7 +30,7 @@ public sealed class MainWindowRenderingTests : IDisposable
     public async Task Every_page_draws_the_same_picture_twice_and_touches_nothing_of_the_pc(string page)
     {
         var host = await AppHost.StartOfflineAsync(AppSettings.CreateDefault(), _folder);
-        var environment = new FakeEnvironment();
+        var environment = new FakeMainWindowEnvironment();
         try
         {
             var (first, second) = Sta.Run(() => (Hash(Draw(host, environment, page)), Hash(Draw(host, environment, page))));
@@ -73,9 +69,9 @@ public sealed class MainWindowRenderingTests : IDisposable
         try
         {
             string name = $"{page.ToLowerInvariant()}-{theme.ToLowerInvariant()}-{dpi * 100 / 96}";
-            string? problem = Sta.Run(() => ReferencePictures.Compare(name, Draw(host, new FakeEnvironment(), page, theme, dpi)));
+            string? problem = Sta.Run(() => ReferencePictures.Compare(name, Draw(host, new FakeMainWindowEnvironment(), page, theme, dpi)));
 
-            problem.ShouldBeNull();
+            (problem ?? string.Empty).ShouldBeEmpty();
         }
         finally
         {
@@ -92,7 +88,7 @@ public sealed class MainWindowRenderingTests : IDisposable
         {
             var (changed, missing) = Sta.Run(() =>
             {
-                var picture = Draw(host, new FakeEnvironment(), "Panel", "Dark", 96);
+                var picture = Draw(host, new FakeMainWindowEnvironment(), "Panel", "Dark", 96);
                 byte[] pixels = ReferencePictures.Pixels(picture);
                 for (int y = 100; y < 200; y++)
                 {
@@ -125,7 +121,7 @@ public sealed class MainWindowRenderingTests : IDisposable
         var host = await AppHost.StartOfflineAsync(AppSettings.CreateDefault(), _folder);
         try
         {
-            var hashes = Sta.Run(() => _pageNames.Select(p => Hash(Draw(host, new FakeEnvironment(), p))).ToList());
+            var hashes = Sta.Run(() => _pageNames.Select(p => Hash(Draw(host, new FakeMainWindowEnvironment(), p))).ToList());
 
             hashes.Distinct().Count().ShouldBe(hashes.Count, "each page shows its own title and card");
         }
@@ -137,18 +133,9 @@ public sealed class MainWindowRenderingTests : IDisposable
 
     private static RenderTargetBitmap Draw(AppHost host, IMainWindowEnvironment environment, string page, string theme = "Dark", int dpi = 96)
     {
-        Sta.UseTheme(theme);
-        var window = new MainWindow(host, environment);
-        var content = (FrameworkElement)window.Content;
-        var nav = (ListBox)content.FindName("NavList");
-        nav.SelectedItem = nav.Items.Cast<ListBoxItem>().Single(i => (string)i.Tag == page);
-
-        var size = new Size(960, 600);
-        content.Measure(size);
-        content.Arrange(new Rect(size));
-        content.UpdateLayout();
+        var content = PageLayout.Open(host, environment, page, theme);
         double scale = dpi / 96.0;
-        var bitmap = new RenderTargetBitmap((int)(960 * scale), (int)(600 * scale), dpi, dpi, PixelFormats.Pbgra32);
+        var bitmap = new RenderTargetBitmap((int)(PageLayout.WindowSize.Width * scale), (int)(PageLayout.WindowSize.Height * scale), dpi, dpi, PixelFormats.Pbgra32);
         bitmap.Render(content);
         bitmap.Freeze();
         return bitmap;
@@ -160,57 +147,5 @@ public sealed class MainWindowRenderingTests : IDisposable
         var bytes = new byte[stride * bitmap.PixelHeight];
         bitmap.CopyPixels(bytes, stride, 0);
         return Convert.ToHexString(SHA256.HashData(bytes));
-    }
-
-    /// <summary>Fixed answers, and a list of every question asked (so a test can tell the window stayed on the fake).</summary>
-    private sealed class FakeEnvironment : IMainWindowEnvironment
-    {
-        public List<string> Calls { get; } = [];
-
-        public PlayniteExtensionService Playnite { get; } = new(new NothingOnDisk(), @"X:\playnite-extension");
-
-        public string AppDataFolder => @"X:\AppData";
-
-        public bool IsStartupEnabled() => false;
-
-        public void EnableStartup(string exePath) => Calls.Add("EnableStartup");
-
-        public void DisableStartup() => Calls.Add("DisableStartup");
-
-        public Task<ElevatedCloseSetupState> GetElevatedCloseStateAsync(CancellationToken cancellationToken) =>
-            Task.FromResult(ElevatedCloseSetupState.NotAllowed);
-
-        public Task<ElevatedCloseSetupResult> InstallElevatedCloseAsync(CancellationToken cancellationToken)
-        {
-            Calls.Add("InstallElevatedClose");
-            return Task.FromResult(new ElevatedCloseSetupResult(ElevatedCloseSetupOutcome.Done));
-        }
-
-        public Task<ElevatedCloseSetupResult> UninstallElevatedCloseAsync(CancellationToken cancellationToken)
-        {
-            Calls.Add("UninstallElevatedClose");
-            return Task.FromResult(new ElevatedCloseSetupResult(ElevatedCloseSetupOutcome.Done));
-        }
-
-        public bool IsRtssRunning() => false;
-
-        public IReadOnlyList<string>? ReadLogLines(int maxLines)
-        {
-            // A question, not a change: it does not go in Calls.
-            return ["2026-12-10 10:00:00 INFO  Session started", "2026-12-10 10:00:01 WARN  Profile applied with one warning"];
-        }
-    }
-
-    private sealed class NothingOnDisk : IPlayniteFiles
-    {
-        public bool DirectoryExists(string path) => false;
-
-        public bool FileExists(string path) => false;
-
-        public string? ReadText(string path) => null;
-
-        public void ReplaceDirectory(string source, string destination) => throw new InvalidOperationException("the fake disk is read only");
-
-        public void DeleteDirectory(string path) => throw new InvalidOperationException("the fake disk is read only");
     }
 }

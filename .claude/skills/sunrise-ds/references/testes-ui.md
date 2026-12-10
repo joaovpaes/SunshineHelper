@@ -21,6 +21,11 @@ resumo do job (até 20 linhas). Regras que dependem de gosto (beleza, clareza) s
 - Estabilidade: runner fixo (`windows-2025`), DPI fixo, janela de tamanho fixo, animações desligadas no modo de teste
   (`--ui-test`), áreas dinâmicas (relógio, versão) mascaradas, tolerância pequena de pixels.
 
+## Regras da árvore visual e linha de base (E37c)
+- `tests/ui/regras-baseline.json` guarda quantas violações cada tela tem hoje, por regra (`Tela|targets`, `names`, `clipped`,
+  `clipped-long` = com todo texto 40% maior, `focus`; no overlay também `font` e `targets` de 48 px). Contagem acima da
+  linha de base reprova; a E18 e a E19 só podem baixá-la. `tools/aceitar_visual.ps1` grava o menor valor.
+
 ## Modo de teste do app
 `SunshineHelper.exe --ui-test` abre com dados falsos e determinísticos (aparelhos, perfis, jogo, log), sem tocar no PC
 (nenhum módulo de ambiente aplica nada), relógio fixo e animações desligadas. É a base de L2, L3 e L4.
