@@ -7,7 +7,7 @@
 - S2 feito (2026-12-10, nota no ADR 0034): só a música é gravável pelo SDK; "não minimizar", "restaurar" e "fechar launchers" existem em classes públicas do Playnite 10.67 (alcançáveis por conversão de tipo); falta provar ao vivo no PC (1º teste do E12)
 - S1 feito (2026-12-09, `docs/plano/s1-resultado.md`): rodou sozinho no AP4 (`tools/spike_s1_jogos.ps1`); sem tela cheia exclusiva nos 4 JR, cortina nunca tomou o foco; o João confirmou no AP4 (2026-12-10) que a cortina **chega ao Moonlight**
 - E37a feito (#384). E37b feito (#385): 28 referências das telas em `tests/ui/referencias`, `tools/aceitar_visual.ps1`, artefato `ui-diff`. E37c (PR de rascunho): regras lidas da árvore visual (alvo mínimo, nome acessível, texto cortado, também com texto 40% maior, fonte mínima do overlay, foco) com linha de base `tests/ui/regras-baseline.json` (o que a E18 e a E19 devem zerar) e 8 referências do overlay; o overlay agora usa pincéis congelados
-- Próximo: **E18** (E37 pronto com o merge do E37c). Pedido pendente ao João antes do E18: rever o protótipo e a ADR 0060 (ícone, editor de perfil) — vai em cartão próprio
+- Próximo: **E18** (E37 pronto com o merge do E37c). ADR 0060 aprovada pelo João (2026-12-10): E18 liberado
 - E37: a TA5 (`--ui-test`) e a TA6 (FlaUI) já cobrem parte; a `MainWindow` exige o `AppHost`, então o modo de dados falsos é o trabalho do E37
 - Decisões que valem: ciclo fecha por objetivo (ADR 0055); nenhuma versão espera uso, só o teste livre de 15 min do João no AP4 (ADR 0040)
 - Na estável, 6 interruptores vêm ligados (`OnByDefault` no `FeatureCatalog`); `diagnostics.markProblem` fica desligado
@@ -22,7 +22,7 @@
 
 ## Aguardando o João (máx. 5 linhas: ID · o quê · tipo · bloqueia?)
 - SS0/SS1 · a SignPath Foundation recusou (2026-12-07: falta visibilidade pública); decidir o caminho de assinatura (reaplicar depois ou plano pago) · DECISÃO · não bloqueia; avisar se o WDSI `3845da77` sair de "In progress"; não restaurar a quarentena da `preview.22`
-- A6 · revisar as propostas ADR 0050 e 0060 · DECISÃO · não bloqueia
+- A6 · revisar a proposta ADR 0050 (a 0060 foi aprovada) · DECISÃO · não bloqueia
 - CQ1 · enviar `cota-semana.txt`, `cota-blocos.txt` e `relatorio-progresso.log` ao Copilot · AÇÃO · não bloqueia
 - D-MUSICA-TELA · licença para abrir a issue do defeito no repositório do Playnite · DECISÃO · não bloqueia
 

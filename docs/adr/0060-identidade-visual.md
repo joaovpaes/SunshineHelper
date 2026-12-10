@@ -1,6 +1,6 @@
 # 0060. Identidade visual: ícone do app (desenho óptico por tamanho e 4 estados de bandeja) e cartões da cortina (4 fontes de capa, sem baixar imagens; cartão do aparelho no perfil)
 
-- Status: proposta (o autor revisa)
+- Status: aceita (o autor aprovou o protótipo e a ADR em 2026-12-10)
 - Data: — (proposta escrita no PR A6, 2026-12-05)
 - Marco: 0.2 (E12, E18, E23)
 - Relacionados: 0033 (Sunrise DS), 0034 (cortina), 0035 (extensão do Playnite)
