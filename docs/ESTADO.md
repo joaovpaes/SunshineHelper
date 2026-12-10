@@ -7,7 +7,7 @@
 - S2 feito (2026-12-10, nota no ADR 0034): só a música é gravável pelo SDK; "não minimizar", "restaurar" e "fechar launchers" existem em classes públicas do Playnite 10.67 (alcançáveis por conversão de tipo); falta provar ao vivo no PC (1º teste do E12)
 - S1 feito (2026-12-09, `docs/plano/s1-resultado.md`): rodou sozinho no AP4 (`tools/spike_s1_jogos.ps1`); sem tela cheia exclusiva nos 4 JR, cortina nunca tomou o foco; o João confirmou no AP4 (2026-12-10) que a cortina **chega ao Moonlight**
 - E37a feito (#384). E37b feito (#385): 28 referências das telas em `tests/ui/referencias`, `tools/aceitar_visual.ps1`, artefato `ui-diff`. E37c (PR de rascunho): regras lidas da árvore visual (alvo mínimo, nome acessível, texto cortado, também com texto 40% maior, fonte mínima do overlay, foco) com linha de base `tests/ui/regras-baseline.json` (o que a E18 e a E19 devem zerar) e 8 referências do overlay; o overlay agora usa pincéis congelados
-- Próximo: **E18** (E37 pronto com o merge do E37c). ADR 0060 aprovada pelo João (2026-12-10): E18 liberado
+- E18a (PR aberto, rótulo `visual`): tokens e controles base do Sunrise DS, tela Geral em cartões (piloto), ComboBox/toggle/campo; as outras telas só herdaram tokens e controles. Próximo: E18b (Dashboard, Perfis…, uma tela por PR) · ADR 0060 aprovada (2026-12-10)
 - E37: a TA5 (`--ui-test`) e a TA6 (FlaUI) já cobrem parte; a `MainWindow` exige o `AppHost`, então o modo de dados falsos é o trabalho do E37
 - Decisões que valem: ciclo fecha por objetivo (ADR 0055); nenhuma versão espera uso, só o teste livre de 15 min do João no AP4 (ADR 0040)
 - Na estável, 6 interruptores vêm ligados (`OnByDefault` no `FeatureCatalog`); `diagnostics.markProblem` fica desligado
