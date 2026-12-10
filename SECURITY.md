@@ -4,8 +4,7 @@
 
 ## Supported versions
 
-SunshineHelper is in development and has test versions (pre-releases) only. Until the first stable release, only the
-latest pre-release and the latest commit on `main` are supported. After that, only the latest release will be.
+Only the latest stable release is supported (currently `v0.1.0`).
 
 ## Reporting a vulnerability
 
@@ -74,8 +73,7 @@ the app's diagnostic report, which does it for you. Still read the file before s
 
 ### Versões com suporte
 
-O SunshineHelper está em desenvolvimento e só tem versões de testes (pré-lançamentos). Até a primeira versão estável,
-só o pré-lançamento mais recente e o último commit do `main` têm suporte. Depois, só a versão mais recente.
+Só a versão estável mais recente tem suporte (hoje, a `v0.1.0`).
 
 ### Como relatar uma vulnerabilidade
 
