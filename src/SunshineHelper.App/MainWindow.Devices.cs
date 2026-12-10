@@ -57,7 +57,7 @@ public partial class MainWindow
         var shown = own ?? settings.Profiles.FirstOrDefault(
             profile => string.Equals(profile.Name, device.LastProfileName, StringComparison.OrdinalIgnoreCase));
         string badge = shown?.Name ?? Text("Devices.FollowClient");
-        string details = LastSeenText(device.LastSeen);
+        string details = device.Details(LastSeenText(device.LastSeen));
 
         var icon = new Path { Data = (Geometry)FindResource("Icon.Monitor") };
         icon.SetResourceReference(Shape.FillProperty, "Brush.Info");

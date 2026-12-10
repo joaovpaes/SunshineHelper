@@ -73,7 +73,7 @@ public sealed class DeviceRegistry : IDisposable
 
     /// <summary>Notes one connection. A blank name (older Sunshine, or a client that sends
     /// none) is ignored.</summary>
-    public async Task RecordConnectionAsync(string? name, string? profileName, CancellationToken cancellationToken)
+    public async Task RecordConnectionAsync(string? name, string? profileName, DeviceDisplay display, CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(name))
         {
@@ -83,7 +83,7 @@ public sealed class DeviceRegistry : IDisposable
         await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
-            await SaveAsync(KnownDevices.Record(_devices, name, profileName, _timeProvider.GetUtcNow()), cancellationToken)
+            await SaveAsync(KnownDevices.Record(_devices, name, profileName, _timeProvider.GetUtcNow(), display), cancellationToken)
                 .ConfigureAwait(false);
         }
         finally

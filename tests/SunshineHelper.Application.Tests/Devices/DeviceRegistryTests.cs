@@ -29,8 +29,8 @@ public class DeviceRegistryTests
         var cancellationToken = TestContext.Current.CancellationToken;
         using (var first = Create())
         {
-            await first.RecordConnectionAsync("Sala TV", "Perfil TV", cancellationToken);
-            await first.RecordConnectionAsync("Sala TV", "Perfil TV", cancellationToken);
+            await first.RecordConnectionAsync("Sala TV", "Perfil TV", default, cancellationToken);
+            await first.RecordConnectionAsync("Sala TV", "Perfil TV", default, cancellationToken);
         }
 
         using var second = Create();
@@ -47,8 +47,8 @@ public class DeviceRegistryTests
     {
         using var registry = Create();
 
-        await registry.RecordConnectionAsync(null, "Perfil", TestContext.Current.CancellationToken);
-        await registry.RecordConnectionAsync("  ", "Perfil", TestContext.Current.CancellationToken);
+        await registry.RecordConnectionAsync(null, "Perfil", default, TestContext.Current.CancellationToken);
+        await registry.RecordConnectionAsync("  ", "Perfil", default, TestContext.Current.CancellationToken);
 
         registry.Devices.ShouldBeEmpty();
         _store.WriteCount.ShouldBe(0);
@@ -59,7 +59,7 @@ public class DeviceRegistryTests
     {
         using var registry = Create();
 
-        await registry.RecordConnectionAsync("Sala TV", null, TestContext.Current.CancellationToken);
+        await registry.RecordConnectionAsync("Sala TV", null, default, TestContext.Current.CancellationToken);
 
         string text = _store.Get(FilePath)!;
         text.ShouldContain("\"schemaVersion\": 1");
@@ -72,8 +72,8 @@ public class DeviceRegistryTests
     {
         var cancellationToken = TestContext.Current.CancellationToken;
         using var registry = Create();
-        await registry.RecordConnectionAsync("Celular", null, cancellationToken);
-        await registry.RecordConnectionAsync("TV", null, cancellationToken);
+        await registry.RecordConnectionAsync("Celular", null, default, cancellationToken);
+        await registry.RecordConnectionAsync("TV", null, default, cancellationToken);
 
         await registry.ForgetAsync("Celular", cancellationToken);
 
@@ -93,7 +93,7 @@ public class DeviceRegistryTests
         await registry.LoadAsync(cancellationToken);
         registry.Devices.ShouldBeEmpty();
 
-        await registry.RecordConnectionAsync("TV", null, cancellationToken);
+        await registry.RecordConnectionAsync("TV", null, default, cancellationToken);
 
         using var reloaded = Create();
         await reloaded.LoadAsync(cancellationToken);

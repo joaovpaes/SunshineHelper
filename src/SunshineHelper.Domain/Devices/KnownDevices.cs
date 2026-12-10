@@ -15,7 +15,8 @@ public static class KnownDevices
         IReadOnlyList<KnownDevice> current,
         string? name,
         string? profileName,
-        DateTimeOffset now)
+        DateTimeOffset now,
+        DeviceDisplay display = default)
     {
         ArgumentNullException.ThrowIfNull(current);
 
@@ -37,6 +38,9 @@ public static class KnownDevices
                     LastSeen = now,
                     ConnectionCount = device.ConnectionCount + 1,
                     LastProfileName = profileName,
+                    LastWidth = display.Width,
+                    LastHeight = display.Height,
+                    LastHdr = display.Hdr,
                 });
             }
             else
@@ -54,6 +58,9 @@ public static class KnownDevices
                 LastSeen = now,
                 ConnectionCount = 1,
                 LastProfileName = profileName,
+                LastWidth = display.Width,
+                LastHeight = display.Height,
+                LastHdr = display.Hdr,
             });
         }
 

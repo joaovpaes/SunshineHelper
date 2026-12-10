@@ -9,6 +9,30 @@ public class KnownDevicesTests
     private static readonly DateTimeOffset _t0 = new(2026, 11, 23, 20, 0, 0, TimeSpan.Zero);
 
     [Fact]
+    public void The_stream_of_the_last_connection_replaces_the_one_before()
+    {
+        var list = KnownDevices.Record([], "TV", null, _t0, new DeviceDisplay(1920, 1080, false));
+        list = KnownDevices.Record(list, "TV", null, _t0.AddHours(1), new DeviceDisplay(3840, 2160, true));
+
+        list[0].LastWidth.ShouldBe(3840);
+        list[0].LastHeight.ShouldBe(2160);
+        list[0].LastHdr.ShouldBe(true);
+    }
+
+    [Theory]
+    [InlineData(3840, 2160, true, "Hoje · 3840×2160 · HDR")]
+    [InlineData(2400, 1080, false, "Hoje · 2400×1080 · SDR")]
+    [InlineData(null, null, null, "Hoje")]
+    [InlineData(1280, null, true, "Hoje · HDR")]
+    [InlineData(0, 800, null, "Hoje")]
+    public void The_details_line_shows_only_what_the_device_sent(int? width, int? height, bool? hdr, string expected)
+    {
+        var device = new KnownDevice { Name = "TV", FirstSeen = _t0, LastSeen = _t0, LastWidth = width, LastHeight = height, LastHdr = hdr };
+
+        device.Details("Hoje").ShouldBe(expected);
+    }
+
+    [Fact]
     public void Primeira_conexao_cria_o_aparelho()
     {
         var list = KnownDevices.Record([], "Sala TV", "Perfil TV", _t0);
