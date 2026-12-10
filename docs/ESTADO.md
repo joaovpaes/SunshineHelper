@@ -27,7 +27,7 @@
 - D-MUSICA-TELA · licença para abrir a issue do defeito no repositório do Playnite · DECISÃO · não bloqueia
 
 ## Ajustes de processo pendentes (máx. 5 linhas; levar no próximo PR de trabalho)
-- (nenhum)
+- Levar no próximo PR: ramo local `docs/registros-e37` (ROADMAP E37 feito, diário); sem PR próprio
 
 ## Versões
 - Estável: **`v0.1.0`** (2026-12-09, commit 8b08e67) · Candidata: (nenhuma) · Preview: (nenhuma)
