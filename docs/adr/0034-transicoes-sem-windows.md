@@ -47,6 +47,12 @@ janela de fundo preta do próprio app atrás de tudo (não troca o papel de pare
 
 A registrar no marco 0.2, depois dos spikes S1, S2 e S3.
 
+### Nota do spike S1 (2026-12-09)
+Cortina × JR1 a JR4 feito pelo teste automatizado no AP4 (`docs/plano/s1-resultado.md`): nenhum dos 4 usa tela cheia
+exclusiva (só sem borda); a cortina sem ativação e sem clique nunca tomou o foco (755 amostras) e o jogo chegou à frente;
+JR3 e JR4 mostram janelas de launcher à frente por vários segundos, que a cortina deve cobrir minimizando-as. Pendente:
+se a cortina aparece no vídeo do Moonlight (E23).
+
 ### Nota do spike S2 (2026-12-10): opções do Playnite 10.67 (lido do SDK e do `Playnite.dll` instalado)
 
 | Ajuste do plano | Onde existe no Playnite | Pelo SDK público? |

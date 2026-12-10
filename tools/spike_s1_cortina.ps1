@@ -5,10 +5,11 @@ Mostra uma janela preta (sem ativação, sem clique, sempre à frente) e, a cada
  - o estado de tela cheia segundo o Windows (SHQueryUserNotificationState: 3 = Direct3D exclusivo, 2 = tela cheia/ocupado);
  - a janela do jogo cobre o monitor inteiro (sem borda) ou não;
  - as APIs gráficas carregadas pelo processo em primeiro plano (d3d9/d3d11/d3d12/vulkan-1/opengl32).
-Uso: powershell -File tools\spike_s1_cortina.ps1 -Rotulo JR1 -Segundos 90 [-SemCortina]
+Uso: powershell -File tools\spike_s1_cortina.ps1 -Rotulo JR1 -Segundos 90 [-SemCortina] [-CortinaSegundos 45]
+  -CortinaSegundos N: a cortina some depois de N segundos (simula "o destino está à frente"); 0 = fica até o fim.
 Saída: spike-s1-<Rotulo>.log na pasta atual (só leitura do sistema; não altera nada).
 #>
-param([string]$Rotulo = 'JR?', [int]$Segundos = 90, [switch]$SemCortina)
+param([string]$Rotulo = 'JR?', [int]$Segundos = 90, [switch]$SemCortina, [int]$CortinaSegundos = 0)
 Add-Type -ReferencedAssemblies System.Windows.Forms, System.Drawing -TypeDefinition @'
 using System; using System.Runtime.InteropServices; using System.Windows.Forms; using System.Drawing;
 public class Cortina : Form {
@@ -31,9 +32,10 @@ $log = "spike-s1-$Rotulo.log"
 $c = $null
 if (-not $SemCortina) { $c = New-Object Cortina; $c.Show() }
 $meuPid = $PID; $fim = (Get-Date).AddSeconds($Segundos); $tela = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
-$apis = 'd3d9', 'd3d11', 'd3d12', 'vulkan-1', 'opengl32'; $vistos = @{}; $cortinaFoco = 0
+$cortinaFechada = $false; $apis = 'd3d9', 'd3d11', 'd3d12', 'vulkan-1', 'opengl32'; $vistos = @{}; $cortinaFoco = 0
 while ((Get-Date) -lt $fim) {
   [System.Windows.Forms.Application]::DoEvents()
+  if ($c -and -not $cortinaFechada -and $CortinaSegundos -gt 0 -and ((Get-Date) -gt $fim.AddSeconds($CortinaSegundos - $Segundos))) { $c.Close(); $cortinaFechada = $true; 'cortina fechada' | Add-Content $log -Encoding utf8 }
   $h = [W]::GetForegroundWindow(); $fpid = [uint32]0; [void][W]::GetWindowThreadProcessId($h, [ref]$fpid)
   $proc = Get-Process -Id $fpid -ErrorAction SilentlyContinue
   $r = New-Object W+RECT; [void][W]::GetWindowRect($h, [ref]$r)
@@ -48,7 +50,7 @@ while ((Get-Date) -lt $fim) {
   "{0:HH:mm:ss.fff} fg={1} cortinaNoFoco={2} cobreMonitor={3} QUNS={4} apis={5}" -f (Get-Date), $proc.ProcessName, $ehCortina, $cobre, $q, $mods | Add-Content $log -Encoding utf8
   Start-Sleep -Milliseconds 500
 }
-if ($c) { $c.Close() }
+if ($c -and -not $cortinaFechada) { $c.Close() }
 "--- resumo ---" | Add-Content $log -Encoding utf8
 "vezes em que a cortina ficou com o foco: $cortinaFoco (esperado 0)" | Add-Content $log -Encoding utf8
 $vistos.GetEnumerator() | ForEach-Object { "{0}: {1}" -f $_.Key, $_.Value } | Add-Content $log -Encoding utf8
