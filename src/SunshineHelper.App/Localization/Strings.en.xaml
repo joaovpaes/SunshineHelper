@@ -143,10 +143,16 @@
     <sys:String x:Key="Crash.Startup.Title">SunshineHelper did not start</sys:String>
     <sys:String x:Key="Crash.Startup.Text">The app closes now. Open it again; if this repeats, make a diagnostic package. The details are in app.log.</sys:String>
 
-    <sys:String x:Key="General.Card.App">App</sys:String>
 
     <sys:String x:Key="General.Language">Language</sys:String>
-    <sys:String x:Key="General.Language.System">Follow Windows</sys:String>
+    <sys:String x:Key="General.Language.Hint">Português (Brasil) · English</sys:String>
+    <sys:String x:Key="General.Language.System">Windows</sys:String>
+    <sys:String x:Key="General.Tuning.Title">Fine tuning is up to you</sys:String>
+    <sys:String x:Key="General.Tuning.Body">SunshineHelper applies the device profile and undoes it at the end. Every game, device and PC needs its own setup and testing.</sys:String>
+    <sys:String x:Key="General.Tuning.Open">Open the guide</sys:String>
+    <sys:String x:Key="General.Tuning.OpenFailed">Could not open the browser. The guide is at {0}</sys:String>
+    <sys:String x:Key="General.Updates">Updates</sys:String>
+    <sys:String x:Key="General.More">More options</sys:String>
     <sys:String x:Key="General.Features">Features in testing</sys:String>
     <sys:String x:Key="General.Features.Hint">New features that come switched off. Turn one on to try it; turn it off to go back to how the app worked before. It takes effect right away, without restarting the app.</sys:String>
     <sys:String x:Key="Feature.FreezeFirst.Name">Freeze the game before the overlay and find it through Playnite</sys:String>
@@ -155,8 +161,8 @@
     <sys:String x:Key="Feature.RestartOpenPlaynite.Hint">Only with the launch-wait gate set in Sunshine. If Playnite (fullscreen) was already open and no game is running, the gate asks it to quit and opens it again, so the close combo can close an administrator game. The screen shows the desktop for a few seconds. Turn it off to go back to how it worked before.</sys:String>
     <sys:String x:Key="Feature.MutePlayniteDuringGame.Name">Mute Playnite while a game runs in the stream</sys:String>
     <sys:String x:Key="Feature.MutePlayniteDuringGame.Hint">While a game is open from Playnite during a stream, the app mutes Playnite (only Playnite, in the Windows mixer) so its menu music does not play under the game, and unmutes it when the game closes or the stream ends. If you had already muted Playnite yourself, nothing changes. Turn it off to go back to how it worked before.</sys:String>
-    <sys:String x:Key="General.Startup">Start with Windows, minimized to the tray</sys:String>
-    <sys:String x:Key="General.Startup.Hint">The app opens by itself when you sign in to Windows and stays in the tray, ready before you start a stream. You can also turn it off in Windows Settings, Apps, Startup. Opening it by hand still shows the window.</sys:String>
+    <sys:String x:Key="General.Startup">Start with Windows</sys:String>
+    <sys:String x:Key="General.Startup.Hint">Needed for the profiles to work</sys:String>
     <sys:String x:Key="General.Startup.On">The app will now start with Windows.</sys:String>
     <sys:String x:Key="General.Startup.Off">The app will no longer start with Windows.</sys:String>
     <sys:String x:Key="General.Startup.NoPath">Could not find where the app is installed.</sys:String>
@@ -230,7 +236,6 @@
     <sys:String x:Key="General.Report.Generate">Generate diagnostic report</sys:String>
     <sys:String x:Key="General.Report.Saved">Report saved to {0}</sys:String>
     <sys:String x:Key="General.Report.Failed">Could not save the report: {0}</sys:String>
-    <sys:String x:Key="General.About">About</sys:String>
     <sys:String x:Key="General.About.Version">Version {0}</sys:String>
     <sys:String x:Key="Profiles.Card.List">Your profiles</sys:String>
     <sys:String x:Key="Profiles.Card.Identity">Identification</sys:String>

@@ -165,7 +165,7 @@ public partial class MainWindow : Window
         RefreshElevatedClose();
         FillPlaynite(current);
         FillFeatures();
-        AppVersionText.Text = string.Format(CultureInfo.CurrentCulture, Text("General.About.Version"), AppHost.AppVersion);
+        AppVersionText.Text = string.Format(CultureInfo.CurrentCulture, Text("General.About.Version"), _environment.AppVersion);
         GeneralMessage.Text = string.Empty;
         _loadingGeneral = false;
     }
@@ -220,7 +220,7 @@ public partial class MainWindow : Window
 
     private async Task OnLanguageChangedAsync(object sender, SelectionChangedEventArgs e)
     {
-        if (_loadingGeneral || LanguageBox.SelectedItem is not ComboBoxItem { Tag: string tag })
+        if (_loadingGeneral || LanguageBox.SelectedItem is not ListBoxItem { Tag: string tag })
         {
             return;
         }
@@ -230,6 +230,21 @@ public partial class MainWindow : Window
         {
             ((App)System.Windows.Application.Current).ApplyLanguage(language);
             GeneralMessage.Text = string.Empty;
+        }
+    }
+
+    /// <summary>The tuning guide (ADR 0052): the app does not set up games, the guide says what is up to the user.</summary>
+    internal static readonly Uri TuningGuide = new("https://github.com/joaovpaes/SunshineHelper/blob/main/docs/ajuste-por-jogo.md");
+
+    private void OnOpenGuide(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            _environment.OpenLink(TuningGuide);
+        }
+        catch (Exception ex) when (ex is Win32Exception or InvalidOperationException)
+        {
+            GeneralMessage.Text = string.Format(CultureInfo.CurrentCulture, Text("General.Tuning.OpenFailed"), TuningGuide);
         }
     }
 

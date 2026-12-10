@@ -143,10 +143,16 @@
     <sys:String x:Key="Crash.Startup.Title">O SunshineHelper não abriu</sys:String>
     <sys:String x:Key="Crash.Startup.Text">O app vai fechar agora. Abra de novo; se repetir, gere o pacote de diagnóstico. Os detalhes estão no app.log.</sys:String>
 
-    <sys:String x:Key="General.Card.App">Aplicativo</sys:String>
 
     <sys:String x:Key="General.Language">Idioma</sys:String>
-    <sys:String x:Key="General.Language.System">Seguir o Windows</sys:String>
+    <sys:String x:Key="General.Language.Hint">Português (Brasil) · English</sys:String>
+    <sys:String x:Key="General.Language.System">Windows</sys:String>
+    <sys:String x:Key="General.Tuning.Title">Ajuste fino é com você</sys:String>
+    <sys:String x:Key="General.Tuning.Body">O SunshineHelper aplica o perfil do aparelho e desfaz no fim. Cada jogo, aparelho e PC pede configuração e teste.</sys:String>
+    <sys:String x:Key="General.Tuning.Open">Abrir o guia</sys:String>
+    <sys:String x:Key="General.Tuning.OpenFailed">Não foi possível abrir o navegador. O guia está em {0}</sys:String>
+    <sys:String x:Key="General.Updates">Atualizações</sys:String>
+    <sys:String x:Key="General.More">Mais opções</sys:String>
     <sys:String x:Key="General.Features">Recursos em teste</sys:String>
     <sys:String x:Key="General.Features.Hint">Recursos novos que vêm desligados. Ligue um para testá-lo; desligue para voltar ao jeito anterior do app. Vale na hora, sem reiniciar o app.</sys:String>
     <sys:String x:Key="Feature.FreezeFirst.Name">Congelar o jogo antes do overlay e achá-lo pelo Playnite</sys:String>
@@ -155,8 +161,8 @@
     <sys:String x:Key="Feature.RestartOpenPlaynite.Hint">Só com o porteiro configurado no Sunshine. Se o Playnite (tela cheia) já estava aberto e nenhum jogo roda, o porteiro pede que ele saia e o abre de novo, para o combo de fechar conseguir fechar um jogo de administrador. A tela mostra a área de trabalho por alguns segundos. Desligue para voltar ao jeito anterior.</sys:String>
     <sys:String x:Key="Feature.MutePlayniteDuringGame.Name">Silenciar o Playnite enquanto um jogo roda na transmissão</sys:String>
     <sys:String x:Key="Feature.MutePlayniteDuringGame.Hint">Enquanto um jogo aberto pelo Playnite roda na transmissão, o app silencia o Playnite (só ele, no mixer do Windows) para a música do menu não tocar por baixo do jogo, e tira o mudo quando o jogo fecha ou a transmissão acaba. Se você já tinha silenciado o Playnite, nada muda. Desligue para voltar ao jeito anterior.</sys:String>
-    <sys:String x:Key="General.Startup">Iniciar com o Windows, minimizado na bandeja</sys:String>
-    <sys:String x:Key="General.Startup.Hint">O app abre sozinho quando você entra no Windows e fica na bandeja, pronto antes de você iniciar uma transmissão. Também dá para desligar em Configurações do Windows, Aplicativos, Inicializar. Abrir à mão continua mostrando a janela.</sys:String>
+    <sys:String x:Key="General.Startup">Iniciar com o Windows</sys:String>
+    <sys:String x:Key="General.Startup.Hint">Necessário para os perfis funcionarem</sys:String>
     <sys:String x:Key="General.Startup.On">O app agora vai iniciar com o Windows.</sys:String>
     <sys:String x:Key="General.Startup.Off">O app não vai mais iniciar com o Windows.</sys:String>
     <sys:String x:Key="General.Startup.NoPath">Não foi possível descobrir onde o app está instalado.</sys:String>
@@ -230,7 +236,6 @@
     <sys:String x:Key="General.Report.Generate">Gerar relatório de diagnóstico</sys:String>
     <sys:String x:Key="General.Report.Saved">Relatório salvo em {0}</sys:String>
     <sys:String x:Key="General.Report.Failed">Não foi possível salvar o relatório: {0}</sys:String>
-    <sys:String x:Key="General.About">Sobre</sys:String>
     <sys:String x:Key="General.About.Version">Versão {0}</sys:String>
     <sys:String x:Key="Profiles.Card.List">Seus perfis</sys:String>
     <sys:String x:Key="Profiles.Card.Identity">Identificação</sys:String>

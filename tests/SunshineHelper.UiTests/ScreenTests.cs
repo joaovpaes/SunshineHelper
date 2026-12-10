@@ -100,7 +100,7 @@ public class ScreenTests(AppFixture app)
 
         // Language last: switching it reloads the screen, which would overwrite a path typed meanwhile.
         // Choosing English is saved, and the screen text follows without a restart.
-        app.Find("LanguageBox").AsComboBox().Select("English");
+        app.Find("LanguageEnglish").Patterns.SelectionItem.Pattern.Select();
         AppFixture.WaitForSettings(t => t.Contains("\"language\": \"en\"", StringComparison.Ordinal))
             .ShouldContain("\"language\": \"en\"");
         app.TextOf("PageTitle").ShouldBe("General");

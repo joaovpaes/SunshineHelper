@@ -39,6 +39,8 @@ internal sealed class FakeMainWindowEnvironment : IMainWindowEnvironment
 
     public bool IsRtssRunning() => false;
 
+    public void OpenLink(Uri link) => Calls.Add("OpenLink " + link.AbsoluteUri);
+
     public IReadOnlyList<string>? ReadLogLines(int maxLines)
     {
         // A question, not a change: it does not go in Calls.
