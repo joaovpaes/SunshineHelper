@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using SunshineHelper.Domain.Devices;
 using SunshineHelper.Domain.Settings;
@@ -31,11 +32,8 @@ public partial class MainWindow
         {
             string profile = device.LastProfileName ?? Text("Devices.NoProfile");
             string last = device.LastSeen.ToLocalTime().ToString("g", CultureInfo.CurrentCulture);
-            var item = new ListBoxItem
-            {
-                Tag = device.Name,
-                Content = string.Format(CultureInfo.CurrentCulture, Text("Devices.Item"), device.Name, device.ConnectionCount, last, profile),
-            };
+            string details = string.Format(CultureInfo.CurrentCulture, Text("Devices.Details"), device.ConnectionCount, last, profile);
+            var item = DeviceRow(device.Name, details);
             DevicesList.Items.Add(item);
             if (string.Equals(device.Name, selected, StringComparison.Ordinal))
             {
@@ -57,6 +55,19 @@ public partial class MainWindow
         {
             LoadDevices(force: false);
         }
+    }
+
+    /// <summary>The name on top and the details below; a screen reader hears both.</summary>
+    private static ListBoxItem DeviceRow(string name, string details)
+    {
+        var title = new TextBlock { Text = name };
+        title.SetResourceReference(StyleProperty, "Text.Strong");
+        var line = new TextBlock { Text = details };
+        line.SetResourceReference(StyleProperty, "Text.Dim");
+
+        var item = new ListBoxItem { Tag = name, Content = new StackPanel { Children = { title, line } } };
+        AutomationProperties.SetName(item, name + ", " + details);
+        return item;
     }
 
     private void OnDeviceSelected(object sender, SelectionChangedEventArgs e) => UpdateDeviceButtons();
