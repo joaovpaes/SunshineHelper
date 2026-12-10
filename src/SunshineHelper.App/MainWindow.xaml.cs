@@ -1,5 +1,4 @@
 using System.ComponentModel;
-using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Text;
@@ -12,24 +11,22 @@ using SunshineHelper.Application.Session;
 using SunshineHelper.Domain.Localization;
 using SunshineHelper.Domain.Monitoring;
 using SunshineHelper.Domain.Settings;
-using SunshineHelper.Infrastructure.CloseGame;
-using SunshineHelper.Infrastructure.Startup;
 
 namespace SunshineHelper.App;
 
 public partial class MainWindow : Window
 {
     private readonly AppHost _host;
-    private readonly WindowsStartupRegistration _startup = new();
-    private readonly WindowsElevatedCloseSetup _elevatedClose = new();
+    private readonly IMainWindowEnvironment _environment;
     private int _elevatedCloseCheck;
     private readonly DispatcherTimer _statusTimer = new() { Interval = TimeSpan.FromSeconds(1) };
     private bool _refreshing;
     private bool _loadingGeneral;
 
-    internal MainWindow(AppHost host)
+    internal MainWindow(AppHost host, IMainWindowEnvironment? environment = null)
     {
         _host = host;
+        _environment = environment ?? new WindowsMainWindowEnvironment();
         InitializeComponent();
 
         _statusTimer.Tick += async (_, _) => await RefreshPanelAsync();
@@ -169,7 +166,7 @@ public partial class MainWindow : Window
     {
         try
         {
-            return _startup.IsEnabled();
+            return _environment.IsStartupEnabled();
         }
         catch (Exception ex) when (ex is UnauthorizedAccessException or System.Security.SecurityException or IOException)
         {
@@ -191,11 +188,11 @@ public partial class MainWindow : Window
             {
                 string exePath = Environment.ProcessPath
                     ?? throw new InvalidOperationException(Text("General.Startup.NoPath"));
-                _startup.Enable(exePath);
+                _environment.EnableStartup(exePath);
             }
             else
             {
-                _startup.Disable();
+                _environment.DisableStartup();
             }
 
             GeneralMessage.Text = Text(wanted ? "General.Startup.On" : "General.Startup.Off");
@@ -335,7 +332,7 @@ public partial class MainWindow : Window
         ElevatedCloseStatus.Text = Text("General.CloseGame.Admin.Checking");
         try
         {
-            ElevatedCloseSetupState state = await _elevatedClose.GetStateAsync(CancellationToken.None);
+            ElevatedCloseSetupState state = await _environment.GetElevatedCloseStateAsync(CancellationToken.None);
             if (check != _elevatedCloseCheck)
             {
                 return;
@@ -373,8 +370,8 @@ public partial class MainWindow : Window
         try
         {
             ElevatedCloseSetupResult result = install
-                ? await _elevatedClose.InstallAsync(CancellationToken.None)
-                : await _elevatedClose.UninstallAsync(CancellationToken.None);
+                ? await _environment.InstallElevatedCloseAsync(CancellationToken.None)
+                : await _environment.UninstallElevatedCloseAsync(CancellationToken.None);
             string code = result.ExitCode is { } exitCode
                 ? ((int)exitCode).ToString(CultureInfo.InvariantCulture)
                 : "-";
@@ -495,7 +492,7 @@ public partial class MainWindow : Window
                     string.Join(", ", status.NotAppliedModules.Select(id => Text("Module." + id))));
             RtssClosedText.Text = status.Kind == SessionStatusKind.Active
                 && ProfileUsesFps(shownProfile)
-                && !IsRtssRunning()
+                && !_environment.IsRtssRunning()
                     ? Text("Panel.RtssClosed")
                     : string.Empty;
             LogText.Text = Text(_host.LogMonitorRunning ? "Panel.Log.On" : "Panel.Log.Off");
@@ -535,22 +532,6 @@ public partial class MainWindow : Window
     {
         var profile = FindProfile(_host.Settings.Current, profileId);
         return profile is not null && profile.Display.FpsLimit.Mode != ProfileValueMode.Leave;
-    }
-
-    private static bool IsRtssRunning()
-    {
-        var processes = Process.GetProcessesByName("RTSS");
-        try
-        {
-            return processes.Length > 0;
-        }
-        finally
-        {
-            foreach (var process in processes)
-            {
-                process.Dispose();
-            }
-        }
     }
 
     private string Text(string key) => TryFindResource(key) as string ?? key;

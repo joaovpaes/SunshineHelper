@@ -10,6 +10,10 @@ namespace SunshineHelper.App.Tests.Rendering;
 /// </summary>
 internal static class Sta
 {
+    /// <summary>Name of the xunit collection every drawing test joins: they share one <see cref="WpfApplication"/> (and its
+    /// theme, which some of them swap), so they must not run at the same time.</summary>
+    public const string Collection = "wpf-drawing";
+
     private static readonly Lock _gate = new();
     private static WpfApplication? _app;
 
@@ -27,11 +31,19 @@ internal static class Sta
             string root = "pack://application:,,,/SunshineHelper;component/Themes/";
             app.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri(root + "Metrics.xaml") });
             app.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri(root + "Controls.xaml") });
+            app.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri("pack://application:,,,/SunshineHelper;component/Localization/Strings.en.xaml") });
             app.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri(root + "Colors.Dark.xaml") });
             _app = app;
             return app;
         }
     }
+
+    /// <summary>Puts the dark or the light colors in place (the last dictionary of the application).</summary>
+    public static void UseTheme(string theme) =>
+        EnsureApplication().Resources.MergedDictionaries[^1] = new ResourceDictionary
+        {
+            Source = new Uri($"pack://application:,,,/SunshineHelper;component/Themes/Colors.{theme}.xaml"),
+        };
 
     public static T Run<T>(Func<T> work)
     {

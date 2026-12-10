@@ -47,6 +47,30 @@ janela de fundo preta do próprio app atrás de tudo (não troca o papel de pare
 
 A registrar no marco 0.2, depois dos spikes S1, S2 e S3.
 
+### Nota do spike S1 (2026-12-09)
+Cortina × JR1 a JR4 feito pelo teste automatizado no AP4 (`docs/plano/s1-resultado.md`): nenhum dos 4 usa tela cheia
+exclusiva (só sem borda); a cortina sem ativação e sem clique nunca tomou o foco (755 amostras) e o jogo chegou à frente;
+JR3 e JR4 mostram janelas de launcher à frente por vários segundos, que a cortina deve cobrir minimizando-as. Pendente:
+se a cortina aparece no vídeo do Moonlight (E23).
+
+### Nota do spike S2 (2026-12-10): opções do Playnite 10.67 (lido do SDK e do `Playnite.dll` instalado)
+
+| Ajuste do plano | Onde existe no Playnite | Pelo SDK público? |
+|---|---|---|
+| Música de fundo | `IFullscreenSettingsAPI.IsMusicMuted` (leitura e escrita) | **Sim** |
+| Não minimizar ao iniciar o jogo | `FullscreenSettings.MinimizeAfterGameStartup` (`fullscreenConfig.json`) | **Não**: só na classe pública `Playnite.FullscreenSettings`, com escrita |
+| Restaurar a janela ao fechar o jogo | `PlayniteSettings.AfterGameClose` (`config.json`): `None`=0, `Restore`=1, `RestoreOnlyFromUI`=2, `Exit`=3 | **Não**: só em `Playnite.PlayniteSettings` |
+| Fechar os launchers ao fim do jogo | `PlayniteSettings.ClientAutoShutdown` (`ShutdownClients`, `GraceTimeout`, `MinimalSessionTime`, `ShutdownPlugins`) | **Não** |
+
+- `IPlayniteSettingsAPI` (o que a extensão recebe) só tem **leitura** dessas opções; as classes concretas são públicas,
+  então a extensão em C# alcança o objeto vivo por conversão de tipo (`PlayniteApi.ApplicationSettings as PlayniteSettings`,
+  `.Fullscreen`). Sem o SDK, não há caminho oficial além do arquivo com o Playnite fechado.
+- **Ainda sem prova no PC:** se mudar a propriedade com o Playnite aberto vale já no próximo jogo (esperado: o Playnite
+  lê a opção no evento de início e de fim do jogo) e se o Playnite regrava o valor original ao sair. Isso é o primeiro
+  teste do E12; se falhar, vale a alternativa do plano (ajuste com o Playnite fechado, com backup).
+- Risco aceito (P5): conversão para tipo interno amarra a extensão à versão do Playnite; E12 confere a versão em
+  tempo de execução e, se o tipo mudar, não mexe em nada e registra no log.
+
 ## Alternativas consideradas
 
 A registrar no marco 0.2.

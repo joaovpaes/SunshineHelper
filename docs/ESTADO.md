@@ -3,8 +3,11 @@
 
 ## Agora
 - Marco: 0.2 · Transições (ROADMAP); o 0.1 fechou com a `v0.1.0`
-- Ciclo: a definir com o João. Proposta (opção A, recomendada): **Ciclo 0 enxuto** = UX-S1, S2 e S1, nesta ordem; S3 e S8 ficam para antes do Bloco B (só travam E24 e E38). Opção B: os cinco spikes. Opção C: pular para o E12
-- Para o UX-S1 e o E37: a TA5 (`--ui-test`) e a TA6 (FlaUI, `tests/SunshineHelper.UiTests`) já entregaram parte; conferir antes de planejar
+- Ciclo (decisão do João, 2026-12-10, opção D): **design primeiro**. Ordem: UX-S1 (feito, #383: o runner desenha as telas fora da tela, igual toda vez, 6 testes) → S2 e S1 → E37 (referências das telas de hoje) → E18 (revisão do protótipo e da ADR 0060 pelo João antes; tela-piloto Geral, depois as outras, uma por PR; editor de perfil com abas em PR próprio). Overlay (E19) e cortina ficam para o ciclo seguinte; S3 e S8 antes do Bloco B
+- S2 feito (2026-12-10, nota no ADR 0034): só a música é gravável pelo SDK; "não minimizar", "restaurar" e "fechar launchers" existem em classes públicas do Playnite 10.67 (alcançáveis por conversão de tipo); falta provar ao vivo no PC (1º teste do E12)
+- S1 feito (2026-12-09, `docs/plano/s1-resultado.md`): rodou sozinho no AP4 (`tools/spike_s1_jogos.ps1`); sem tela cheia exclusiva nos 4 JR, cortina nunca tomou o foco; o João confirmou no AP4 (2026-12-10) que a cortina **chega ao Moonlight**
+- Próximo: **E37** (modo de dados falsos e referências das telas de hoje). Pedido pendente ao João antes do E18: rever o protótipo e a ADR 0060 (ícone, editor de perfil) — vai em cartão próprio
+- E37: a TA5 (`--ui-test`) e a TA6 (FlaUI) já cobrem parte; a `MainWindow` exige o `AppHost`, então o modo de dados falsos é o trabalho do E37
 - Decisões que valem: ciclo fecha por objetivo (ADR 0055); nenhuma versão espera uso, só o teste livre de 15 min do João no AP4 (ADR 0040)
 - Na estável, 6 interruptores vêm ligados (`OnByDefault` no `FeatureCatalog`); `diagnostics.markProblem` fica desligado
 - Bloqueios: nenhum. Visão e objetivos: ADR 0065

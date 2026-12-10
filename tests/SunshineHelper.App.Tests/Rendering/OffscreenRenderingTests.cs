@@ -14,6 +14,7 @@ namespace SunshineHelper.App.Tests.Rendering;
 /// themes and the two scales (100% and 150%) really differ, and a real window of the app draws something.
 /// The result and what it means for E37 are in docs/plano/ux-s1-resultado.md.
 /// </summary>
+[Collection(Sta.Collection)]
 public sealed class OffscreenRenderingTests
 {
     private const string ThemeFolder = "pack://application:,,,/SunshineHelper;component/Themes/";
