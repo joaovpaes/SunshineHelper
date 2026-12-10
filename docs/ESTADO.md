@@ -8,6 +8,7 @@
 - Decisões que valem: ciclo fecha por objetivo (ADR 0055); nenhuma versão espera uso, só o teste livre de 15 min do João no AP4 (ADR 0040)
 - Na estável, 6 interruptores vêm ligados (`OnByDefault` no `FeatureCatalog`); `diagnostics.markProblem` fica desligado
 - Bloqueios: nenhum. Visão e objetivos: ADR 0065
+- Ideia I16 (João, 2026-12-10): configurar a frequência (Hz) do monitor no perfil; só depois de todo o marco 0.2, pode vir antes do instalador (E4). Pede adendo aos ADRs 0050 e 0024 antes do código
 - Este registro está no ramo `docs/registros-pos-0.1.0` (sem PR; levar no próximo PR de trabalho)
 - Pendências: `baseline.json` do PF4 (artefato `microbenchmarks` do `semanal.yml`) · D-CI-START-SEM-RESPOSTA e D-DIAG-SETTINGS-BOM (`problemas.log`)
 
