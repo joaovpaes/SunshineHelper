@@ -64,7 +64,7 @@ Formato e modelo: `0000-template.md`. Um ADR por arquivo; quando um deles for tr
 | 0057 | Cobertura de teste: launchers testados (Steam, app Xbox) e previstos por modelo; anticheat e multiplayer online adiados | aceita | 2026-12-03 |
 | 0058 | Monitor virtual por driver existente no método do Vibepollo; exceção ao 0041 só para este item, com condições C1 a C8; sem adaptador HDMI | aceita (direção; o driver sai do S9) | 2026-12-04 |
 | 0059 | Cartão de pedido: um por mensagem, no fim, quatro tipos com resposta fixa; palavras exatas para mesclar, publicar e apagar; "Aguardando o João" | aceita | 2026-12-04 |
-| 0060 | Identidade visual: ícone do app (desenho óptico por tamanho e 4 estados de bandeja) e cartões da cortina (4 fontes de capa, sem baixar imagens; cartão do aparelho no perfil) | proposta (o autor revisa) | — |
+| 0060 | Identidade visual: ícone do app (desenho óptico por tamanho e 4 estados de bandeja) e cartões da cortina (4 fontes de capa, sem baixar imagens; cartão do aparelho no perfil) | aceita | — |
 | 0061 | Auxiliar elevado separado do Trigger (`SunshineHelper.Elevated.exe`): a quarentena do recurso de administrador não derruba a transmissão; sem burlar o antivírus | aceita | 2026-12-05 |
 | 0062 | Porteiro da transmissão (`SunshineHelper.LaunchWait.exe`): abre o Playnite e espera ele fechar, mesmo se já estava aberto; fechar o Playnite encerra a transmissão; adendo 8: reabre o Playnite em tela cheia já aberto, sem jogo rodando, pelo `--shutdown` (F-7) | aceita | 2026-12-05 |
 | 0063 | Silenciar o Playnite pelo mixer do Windows só enquanto um jogo roda na transmissão (Q4, M9): nota antes do mudo, desfaz só o próprio mudo, módulo do snapshot, interruptor desligado | aceita | 2026-12-06 |

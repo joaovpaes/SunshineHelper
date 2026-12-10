@@ -133,6 +133,8 @@
     <sys:String x:Key="Crash.Startup.Title">O SunshineHelper não abriu</sys:String>
     <sys:String x:Key="Crash.Startup.Text">O app vai fechar agora. Abra de novo; se repetir, gere o pacote de diagnóstico. Os detalhes estão no app.log.</sys:String>
 
+    <sys:String x:Key="General.Card.App">Aplicativo</sys:String>
+
     <sys:String x:Key="General.Language">Idioma</sys:String>
     <sys:String x:Key="General.Language.System">Seguir o Windows</sys:String>
     <sys:String x:Key="General.Features">Recursos em teste</sys:String>

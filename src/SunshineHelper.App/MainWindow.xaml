@@ -315,13 +315,10 @@
             </Border>
 
             <!-- General: language and the Sunshine log path. -->
-            <Border x:Name="GeneralCard" Margin="0,32,0,0" Padding="16" Visibility="Collapsed"
-                    Background="{DynamicResource Brush.Panel}"
-                    BorderBrush="{DynamicResource Brush.Line}"
-                    BorderThickness="1"
-                    CornerRadius="{StaticResource Radius.Medium}">
-                <StackPanel>
-                    <TextBlock Style="{StaticResource Text.Label}" Text="{DynamicResource General.Language}" />
+            <StackPanel x:Name="GeneralCard" Visibility="Collapsed">
+<Border Margin="0,32,0,0" Style="{StaticResource Card}"><StackPanel>
+                    <TextBlock Style="{StaticResource Text.CardTitle}" Text="{DynamicResource General.Card.App}" />
+                    <TextBlock Margin="{StaticResource Space.Top.4}" Style="{StaticResource Text.Label}" Text="{DynamicResource General.Language}" />
                     <ComboBox x:Name="LanguageBox" Margin="0,8,0,0" Width="260" HorizontalAlignment="Left"
                               SelectionChanged="OnLanguageChanged">
                         <ComboBoxItem Tag="" Content="{DynamicResource General.Language.System}" />
@@ -335,35 +332,37 @@
                     <TextBlock Margin="0,8,0,0" Style="{StaticResource Text.Dim}" TextWrapping="Wrap"
                                Text="{DynamicResource General.Startup.Hint}" />
 
-                    <TextBlock Margin="0,24,0,0" Style="{StaticResource Text.Label}" Text="{DynamicResource General.LogPath}" />
+</StackPanel></Border>
+<Border Margin="0,24,0,0" Style="{StaticResource Card}"><StackPanel>
+                    <TextBlock Style="{StaticResource Text.CardTitle}" Text="{DynamicResource General.LogPath}" />
                     <DockPanel Margin="0,8,0,0">
-                        <Button DockPanel.Dock="Right" Margin="8,0,0,0" Padding="12,6"
+                        <Button DockPanel.Dock="Right" Margin="8,0,0,0"
                                 Style="{StaticResource Button.Secondary}"
                                 Content="{DynamicResource General.Browse}" Click="OnBrowseLog" />
-                        <TextBox x:Name="LogPathBox" VerticalContentAlignment="Center" Padding="6,4" />
+                        <TextBox x:Name="LogPathBox" />
                     </DockPanel>
                     <TextBlock Margin="0,8,0,0" Style="{StaticResource Text.Dim}" TextWrapping="Wrap"
                                Text="{DynamicResource General.LogPath.Hint}" />
-                    <Button x:Name="SaveLogPathButton" Margin="0,16,0,0" Padding="16,8" HorizontalAlignment="Left"
+                    <Button x:Name="SaveLogPathButton" Margin="0,16,0,0" HorizontalAlignment="Left"
                             Style="{StaticResource Button.Primary}"
                             Content="{DynamicResource General.Save}" Click="OnSaveLogPath" />
-
-                    <Border Margin="0,24,0,0" BorderBrush="{DynamicResource Brush.Line}" BorderThickness="0,1,0,0" />
-                    <TextBlock Margin="0,24,0,0" Style="{StaticResource Text.Label}" Text="{DynamicResource General.Launcher}" />
+</StackPanel></Border>
+<Border Margin="0,24,0,0" Style="{StaticResource Card}"><StackPanel>
+                    <TextBlock Style="{StaticResource Text.CardTitle}" Text="{DynamicResource General.Launcher}" />
                     <TextBlock Margin="0,8,0,0" Style="{StaticResource Text.Dim}" TextWrapping="Wrap"
                                Text="{DynamicResource General.Launcher.Hint}" />
-                    <TextBox x:Name="LauncherNamesBox" Margin="0,8,0,0" Padding="6,4" Height="72"
+                    <TextBox x:Name="LauncherNamesBox" Margin="0,8,0,0" Height="72"
                              AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" />
                     <TextBlock Margin="0,16,0,0" Style="{StaticResource Text.Label}" Text="{DynamicResource General.Launcher.Delay}" />
-                    <TextBox x:Name="LauncherDelayBox" Margin="0,8,0,0" Padding="6,4" Width="120" HorizontalAlignment="Left" />
+                    <TextBox x:Name="LauncherDelayBox" Margin="0,8,0,0" Width="120" HorizontalAlignment="Left" />
                     <TextBlock Margin="0,8,0,0" Style="{StaticResource Text.Dim}" TextWrapping="Wrap"
                                Text="{DynamicResource General.Launcher.Delay.Hint}" />
-                    <Button x:Name="SaveLauncherButton" Margin="0,16,0,0" Padding="16,8" HorizontalAlignment="Left"
+                    <Button x:Name="SaveLauncherButton" Margin="0,16,0,0" HorizontalAlignment="Left"
                             Style="{StaticResource Button.Primary}"
                             Content="{DynamicResource General.Save}" Click="OnSaveLauncher" />
-
-                    <Border Margin="0,24,0,0" BorderBrush="{DynamicResource Brush.Line}" BorderThickness="0,1,0,0" />
-                    <TextBlock Margin="0,24,0,0" Style="{StaticResource Text.Label}" Text="{DynamicResource General.CloseGame}" />
+</StackPanel></Border>
+<Border Margin="0,24,0,0" Style="{StaticResource Card}"><StackPanel>
+                    <TextBlock Style="{StaticResource Text.CardTitle}" Text="{DynamicResource General.CloseGame}" />
                     <CheckBox x:Name="CloseGameBox" Margin="0,8,0,0"
                               Content="{DynamicResource General.CloseGame.Enable}"
                               Checked="OnCloseGameChanged" Unchecked="OnCloseGameChanged" />
@@ -383,16 +382,16 @@
                                Text="{DynamicResource General.CloseGame.Admin.Hint}" />
                     <TextBlock x:Name="ElevatedCloseStatus" Margin="0,8,0,0" TextWrapping="Wrap" />
                     <StackPanel Margin="0,8,0,0" Orientation="Horizontal">
-                        <Button x:Name="ElevatedCloseAllowButton" Padding="12,6" IsEnabled="False"
+                        <Button x:Name="ElevatedCloseAllowButton" IsEnabled="False"
                                 Style="{StaticResource Button.Secondary}"
                                 Content="{DynamicResource General.CloseGame.Admin.Allow}" Click="OnAllowElevatedClose" />
-                        <Button x:Name="ElevatedCloseRemoveButton" Margin="8,0,0,0" Padding="12,6" IsEnabled="False"
+                        <Button x:Name="ElevatedCloseRemoveButton" Margin="8,0,0,0" IsEnabled="False"
                                 Style="{StaticResource Button.Secondary}"
                                 Content="{DynamicResource General.CloseGame.Admin.Remove}" Click="OnRemoveElevatedClose" />
                     </StackPanel>
-
-                    <Border Margin="0,24,0,0" BorderBrush="{DynamicResource Brush.Line}" BorderThickness="0,1,0,0" />
-                    <TextBlock Margin="0,24,0,0" Style="{StaticResource Text.Label}" Text="{DynamicResource General.Playnite}" />
+</StackPanel></Border>
+<Border Margin="0,24,0,0" Style="{StaticResource Card}"><StackPanel>
+                    <TextBlock Style="{StaticResource Text.CardTitle}" Text="{DynamicResource General.Playnite}" />
                     <TextBlock Margin="0,8,0,0" Style="{StaticResource Text.Dim}" TextWrapping="Wrap"
                                Text="{DynamicResource General.Playnite.Hint}" />
                     <Grid Margin="0,8,0,0">
@@ -400,45 +399,45 @@
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
-                        <TextBox x:Name="PlayniteFolderBox" Padding="6,4" TextChanged="OnPlayniteFolderChanged" />
-                        <Button Grid.Column="1" Margin="8,0,0,0" Padding="12,6"
+                        <TextBox x:Name="PlayniteFolderBox" TextChanged="OnPlayniteFolderChanged" />
+                        <Button Grid.Column="1" Margin="8,0,0,0"
                                 Style="{StaticResource Button.Secondary}"
                                 Content="{DynamicResource General.Playnite.Browse}" Click="OnPlayniteBrowse" />
                     </Grid>
                     <TextBlock x:Name="PlayniteStatus" Margin="0,8,0,0" TextWrapping="Wrap" />
                     <StackPanel Margin="0,8,0,0" Orientation="Horizontal">
-                        <Button x:Name="PlayniteInstallButton" Padding="12,6" IsEnabled="False"
+                        <Button x:Name="PlayniteInstallButton" IsEnabled="False"
                                 Style="{StaticResource Button.Secondary}"
                                 Content="{DynamicResource General.Playnite.Install}" Click="OnPlayniteInstall" />
-                        <Button x:Name="PlayniteRemoveButton" Margin="8,0,0,0" Padding="12,6" IsEnabled="False"
+                        <Button x:Name="PlayniteRemoveButton" Margin="8,0,0,0" IsEnabled="False"
                                 Style="{StaticResource Button.Secondary}"
                                 Content="{DynamicResource General.Playnite.Remove}" Click="OnPlayniteRemove" />
                     </StackPanel>
-
-                    <Border Margin="0,24,0,0" BorderBrush="{DynamicResource Brush.Line}" BorderThickness="0,1,0,0" />
-                    <TextBlock Margin="0,24,0,0" Style="{StaticResource Text.Label}" Text="{DynamicResource General.Report}" />
+</StackPanel></Border>
+<Border Margin="0,24,0,0" Style="{StaticResource Card}"><StackPanel>
+                    <TextBlock Style="{StaticResource Text.CardTitle}" Text="{DynamicResource General.Report}" />
                     <TextBlock Margin="0,8,0,0" Style="{StaticResource Text.Dim}" TextWrapping="Wrap"
                                Text="{DynamicResource General.Report.Hint}" />
-                    <TextBox x:Name="ReportDescriptionBox" Margin="0,8,0,0" Padding="6,4" Height="96"
+                    <TextBox x:Name="ReportDescriptionBox" Margin="0,8,0,0" Height="96"
                              AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" />
-                    <Button Margin="0,16,0,0" Padding="16,8" HorizontalAlignment="Left"
+                    <Button Margin="0,16,0,0" HorizontalAlignment="Left"
                             Style="{StaticResource Button.Secondary}"
                             Content="{DynamicResource General.Report.Generate}" Click="OnGenerateReport" />
 
-                    <StackPanel x:Name="FeaturesPanel" Visibility="Collapsed">
-                        <TextBlock Margin="{StaticResource Space.Top.8}" Style="{StaticResource Text.Label}" Text="{DynamicResource General.Features}" />
+                    </StackPanel></Border>
+<Border x:Name="FeaturesPanel" Margin="0,24,0,0" Style="{StaticResource Card}" Visibility="Collapsed"><StackPanel>
+                        <TextBlock Style="{StaticResource Text.CardTitle}" Text="{DynamicResource General.Features}" />
                         <TextBlock Margin="{StaticResource Space.Top.2}" Style="{StaticResource Text.Dim}" TextWrapping="Wrap"
                                    Text="{DynamicResource General.Features.Hint}" />
                         <StackPanel x:Name="FeaturesList" />
-                    </StackPanel>
-
-                    <Border Margin="0,24,0,0" BorderBrush="{DynamicResource Brush.Line}" BorderThickness="0,1,0,0" />
-                    <TextBlock Margin="0,24,0,0" Style="{StaticResource Text.Label}" Text="{DynamicResource General.About}" />
+</StackPanel></Border>
+<Border Margin="0,24,0,0" Style="{StaticResource Card}"><StackPanel>
+                    <TextBlock Style="{StaticResource Text.CardTitle}" Text="{DynamicResource General.About}" />
                     <TextBlock x:Name="AppVersionText" Margin="0,8,0,0" Style="{StaticResource Text.Dim}" />
 
                     <TextBlock x:Name="GeneralMessage" Margin="0,16,0,0" Style="{StaticResource Text.Dim}" TextWrapping="Wrap" />
-                </StackPanel>
-            </Border>
+                </StackPanel></Border>
+            </StackPanel>
         </StackPanel>
         </ScrollViewer>
     </Grid>

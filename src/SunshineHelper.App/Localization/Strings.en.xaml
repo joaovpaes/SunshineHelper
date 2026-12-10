@@ -133,6 +133,8 @@
     <sys:String x:Key="Crash.Startup.Title">SunshineHelper did not start</sys:String>
     <sys:String x:Key="Crash.Startup.Text">The app closes now. Open it again; if this repeats, make a diagnostic package. The details are in app.log.</sys:String>
 
+    <sys:String x:Key="General.Card.App">App</sys:String>
+
     <sys:String x:Key="General.Language">Language</sys:String>
     <sys:String x:Key="General.Language.System">Follow Windows</sys:String>
     <sys:String x:Key="General.Features">Features in testing</sys:String>
