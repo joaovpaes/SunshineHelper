@@ -73,8 +73,11 @@ public class ScreenTests(AppFixture app)
         saved.ShouldContain("ta6-tablet-client");
         app.TextOf("ProfilesMessage").ShouldNotBe(refused);
 
-        // The profile is in the list and goes away when deleted (the confirmation is a real message box).
+        // The profile is a card in the overview; "Edit profile" brings its form back, and it goes away when
+        // deleted (the confirmation is a real message box).
+        app.Find("ProfileBackButton").AsButton().Invoke();
         app.Find("ProfileList").FindFirstDescendant(cf => cf.ByName(name)).ShouldNotBeNull();
+        app.Find("EditProfileButton").AsButton().Invoke();
         app.Find("DeleteProfileButton").AsButton().Invoke();
         app.WaitForModalWindow().FindFirstDescendant(cf => cf.ByAutomationId("6"))!.AsButton().Invoke(); // IDYES (the id is fixed by Windows)
         AppFixture.WaitForSettings(t => !t.Contains(name, StringComparison.Ordinal)).ShouldNotContain(name);

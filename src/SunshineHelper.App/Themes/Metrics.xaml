@@ -117,6 +117,11 @@
     <GridLength x:Key="Size.GridGap">24</GridLength>
     <Thickness x:Key="Pad.Tile">20</Thickness>
     <Thickness x:Key="Pad.HeroText">24,0</Thickness>
+    <!-- Profile cards: half the 24 px gap on each side; the list bleeds out by the same, so the edges line up. -->
+    <Thickness x:Key="Space.Card.Gap">12</Thickness>
+    <Thickness x:Key="Space.Card.List">-12,20,-12,0</Thickness>
+    <Thickness x:Key="Space.Chip.Wrap">0,0,8,8</Thickness>
+    <GridLength x:Key="Size.SummaryLabel">180</GridLength>
     <!-- Segmented choice. -->
     <Thickness x:Key="Pad.Segmented">3</Thickness>
     <Thickness x:Key="Pad.Segment">14,0</Thickness>
