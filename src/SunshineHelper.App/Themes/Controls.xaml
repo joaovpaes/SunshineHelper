@@ -86,6 +86,82 @@
         <Setter Property="Foreground" Value="{DynamicResource Brush.AccentText}" />
     </Style>
 
+    <!-- Information callout: tinted block with the sliders icon, the text beside it. -->
+    <Style x:Key="Callout.Info" TargetType="ContentControl">
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ContentControl">
+                    <Border Background="{DynamicResource Brush.InfoTint}" Padding="{StaticResource Pad.Callout}"
+                            CornerRadius="{StaticResource Radius.Medium}">
+                        <DockPanel>
+                            <Viewbox DockPanel.Dock="Left" VerticalAlignment="Top"
+                                     Width="{StaticResource Size.NavIcon}" Height="{StaticResource Size.NavIcon}">
+                                <Canvas Width="{StaticResource Size.Icon}" Height="{StaticResource Size.Icon}">
+                                    <Path Data="{DynamicResource Icon.Options}" Fill="{DynamicResource Brush.Info}" />
+                                </Canvas>
+                            </Viewbox>
+                            <ContentPresenter Margin="{StaticResource Space.Left.3}" VerticalAlignment="Center" />
+                        </DockPanel>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Segmented choice: a ListBox of a few options side by side. The chosen one is raised and outlined,
+         so it never depends on color alone; the arrows move the choice. -->
+    <Style x:Key="Segment" TargetType="ListBoxItem">
+        <Setter Property="FontFamily" Value="{StaticResource Font.Text}" />
+        <Setter Property="FontSize" Value="{StaticResource FontSize.Body}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{DynamicResource Brush.TextDim}" />
+        <Setter Property="MinHeight" Value="{StaticResource Size.Control}" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ListBoxItem">
+                    <Grid>
+                        <Border x:Name="Face" Background="Transparent" BorderBrush="Transparent"
+                                BorderThickness="{StaticResource Line.Thickness}" CornerRadius="{StaticResource Radius.XSmall}" />
+                        <ContentPresenter Margin="{StaticResource Pad.Segment}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        <Border x:Name="Ring" IsHitTestVisible="False" BorderBrush="Transparent"
+                                BorderThickness="{StaticResource Focus.Thickness}" CornerRadius="{StaticResource Radius.XSmall}" />
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter Property="Foreground" Value="{DynamicResource Brush.Text}" />
+                        </Trigger>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter TargetName="Face" Property="Background" Value="{DynamicResource Brush.Surface}" />
+                            <Setter TargetName="Face" Property="BorderBrush" Value="{DynamicResource Brush.LineStrong}" />
+                            <Setter Property="Foreground" Value="{DynamicResource Brush.Text}" />
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="Ring" Property="BorderBrush" Value="{DynamicResource Brush.Focus}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="Segmented" TargetType="ListBox">
+        <Setter Property="ItemContainerStyle" Value="{StaticResource Segment}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ListBox">
+                    <Border Background="{DynamicResource Brush.SurfaceRaised}" BorderBrush="{DynamicResource Brush.Line}"
+                            BorderThickness="{StaticResource Line.Thickness}" CornerRadius="{StaticResource Radius.Medium}"
+                            Padding="{StaticResource Pad.Segmented}">
+                        <StackPanel Orientation="Horizontal" IsItemsHost="True" />
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <!-- Warning callout: tinted block, "!" on the first line, the text beside it. -->
     <Style x:Key="Callout.Warn" TargetType="ContentControl">
         <Setter Property="IsTabStop" Value="False" />

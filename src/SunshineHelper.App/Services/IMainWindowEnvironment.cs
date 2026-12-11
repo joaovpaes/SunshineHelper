@@ -31,6 +31,9 @@ internal interface IMainWindowEnvironment
 
     bool IsRtssRunning();
 
+    /// <summary>Opens a web page in the user's browser.</summary>
+    void OpenLink(Uri link);
+
     /// <summary>The version shown at the foot of the menu (fixed in the tests, so the pictures do not change per release).</summary>
     string AppVersion { get; }
 
@@ -75,6 +78,9 @@ internal sealed class WindowsMainWindowEnvironment : IMainWindowEnvironment
 
     public IReadOnlyList<string>? ReadLogLines(int maxLines) =>
         DiagnosticFiles.ReadLastLines(FileDiagnosticLog.DefaultPath, maxLines);
+
+    public void OpenLink(Uri link) =>
+        Process.Start(new ProcessStartInfo(link.AbsoluteUri) { UseShellExecute = true })?.Dispose();
 
     public bool IsRtssRunning()
     {
