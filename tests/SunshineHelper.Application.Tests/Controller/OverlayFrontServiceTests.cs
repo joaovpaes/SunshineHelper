@@ -14,7 +14,7 @@ public sealed class OverlayFrontServiceTests
 {
     private static readonly DateTimeOffset _started = new(2026, 11, 30, 1, 0, 0, TimeSpan.Zero);
     private static readonly ProcessIdentity _app = new(4242, "SunshineHelper", _started);
-    private static readonly ProcessIdentity _game = new(300, "wonder", _started.AddMinutes(5));
+    private static readonly ProcessIdentity _game = new(300, "bravo", _started.AddMinutes(5));
 
     private readonly FakeFocusTask _task = new();
     private readonly ListDiagnosticLog _log = new();
@@ -29,7 +29,7 @@ public sealed class OverlayFrontServiceTests
         var call = _task.Calls.ShouldHaveSingleItem();
         call.Operation.ShouldBe(ElevatedCloseOperation.Focus);
         call.Process.ShouldBe(_app);
-        _log.Contains(DiagnosticLevel.Info, "took the front over 'wonder' through the administrator task (when it opened)").ShouldBeTrue();
+        _log.Contains(DiagnosticLevel.Info, "took the front over 'bravo' through the administrator task (when it opened)").ShouldBeTrue();
     }
 
     [Fact]
@@ -74,7 +74,7 @@ public sealed class OverlayFrontServiceTests
         OverlayFrontResult result = await Service().BringForwardAsync(Elevated(), "after the change", TestContext.Current.CancellationToken);
 
         result.ShouldBe(OverlayFrontResult.Refused);
-        _log.Contains(DiagnosticLevel.Warning, "did not bring the overlay over 'wonder' (after the change): the process has no visible window").ShouldBeTrue();
+        _log.Contains(DiagnosticLevel.Warning, "did not bring the overlay over 'bravo' (after the change): the process has no visible window").ShouldBeTrue();
     }
 
     [Fact]

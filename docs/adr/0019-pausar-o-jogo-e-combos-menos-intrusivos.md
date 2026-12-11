@@ -9,7 +9,7 @@
 Teste da `v0.1.0-preview.7` no PC do autor (2026-11-29, `app.log` da sessão das 10:21):
 
 - **O jogo continua recebendo o controle com o overlay aberto.** Em 4 das 6 aberturas o overlay pegou o foco e, mesmo
-  assim, o Super Mario Odyssey Recomp reagiu aos botões em todas. Há jogos que leem o controle (XInput) em segundo
+  assim, o JR2 reagiu aos botões em todas. Há jogos que leem o controle (XInput) em segundo
   plano; o foco só ajuda nos que param de ler sem foco (padrão do Unreal e do SDL, por exemplo). O foco ficou mais
   firme no PR #104, mas isso não resolve esses jogos.
 - **O próprio combo chega ao jogo e ao launcher.** Segurar L3 + R3 no Playnite abria a aba de filtros toda vez, porque

@@ -21,7 +21,7 @@ namespace SunshineHelper.Application.Tests.Pause;
 /// window in front; with it off, the path of before.</summary>
 public sealed class GamePauseServiceTargetTests : IDisposable
 {
-    private const string Folder = @"D:\Games\Odyssey";
+    private const string Folder = @"D:\Games\Alpha";
     private static readonly DateTimeOffset _sessionStart = new(2026, 11, 29, 10, 0, 0, TimeSpan.Zero);
 
     private readonly FakeGameEnvironment _env = new();
@@ -56,12 +56,12 @@ public sealed class GamePauseServiceTargetTests : IDisposable
         _playnite = _env.Start(100, "Playnite.FullscreenApp", _sessionStart.AddSeconds(2));
         _front = _env.Start(300, "Discord", _sessionStart.AddHours(-2));
         // The game was open before the stream began: Playnite still points at it.
-        _game = _env.Start(200, "SuperOdysseyRecomp", _sessionStart.AddHours(-1));
+        _game = _env.Start(200, "AlphaRecomp", _sessionStart.AddHours(-1));
         _env.Focus(_front);
 
-        _source.Text = "{ \"schemaVersion\": 1, \"name\": \"Odyssey\", \"processId\": 200, \"installDirectory\": \""
+        _source.Text = "{ \"schemaVersion\": 1, \"name\": \"Alpha\", \"processId\": 200, \"installDirectory\": \""
             + Folder.Replace("\\", "\\\\", StringComparison.Ordinal) + "\", \"startedAt\": \"2026-11-29T09:00:00Z\" }";
-        _lookup.Running[200] = "SuperOdysseyRecomp";
+        _lookup.Running[200] = "AlphaRecomp";
         _search.ById[200] = new FoundProcess(_game, 2000, Elevated: false);
     }
 
@@ -90,7 +90,7 @@ public sealed class GamePauseServiceTargetTests : IDisposable
         outcome.ShouldBe(new PauseOutcome(PauseResult.Paused, Source: PauseTargetSources.Extension));
         _pauser.Calls.ShouldBe(["suspend:200"]);
         PausedGameSerializer.TryDeserialize(_paused.Content!)!.ToIdentity().ShouldBe(_game);
-        _log.Entries.ShouldContain(entry => entry.Message == "target: extension ('SuperOdysseyRecomp')");
+        _log.Entries.ShouldContain(entry => entry.Message == "target: extension ('AlphaRecomp')");
         _log.Events.ShouldContain(DiagnosticEvents.PauseTarget);
         _log.Events.ShouldContain(DiagnosticEvents.PauseApplied);
     }
@@ -195,7 +195,7 @@ public sealed class GamePauseServiceTargetTests : IDisposable
         _flags.On = true;
         _settings.Current = _settings.Current with
         {
-            Controller = new ControllerSettings { Overlay = new OverlaySettings { PauseGame = false, PauseExceptions = ["superodysseyrecomp.exe"] } },
+            Controller = new ControllerSettings { Overlay = new OverlaySettings { PauseGame = false, PauseExceptions = ["alpharecomp.exe"] } },
         };
 
         PauseOutcome outcome = await _service.PauseWithDetailAsync(_env.Foreground, Token);
@@ -301,7 +301,7 @@ public sealed class GamePauseServiceTargetTests : IDisposable
         _search.Launchers.Add(new FoundProcess(_playnite, 1000, Elevated: false));
         _settings.Current = _settings.Current with
         {
-            Controller = new ControllerSettings { Overlay = new OverlaySettings { PauseGame = true, PauseExceptions = ["SuperOdysseyRecomp"] } },
+            Controller = new ControllerSettings { Overlay = new OverlaySettings { PauseGame = true, PauseExceptions = ["AlphaRecomp"] } },
         };
 
         PauseOutcome outcome = await _service.PauseWithDetailAsync(_env.Foreground, Token);

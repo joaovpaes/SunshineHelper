@@ -16,7 +16,7 @@ public class CloseGameServiceTests
 {
     private static readonly DateTimeOffset _sessionStart = new(2026, 11, 27, 20, 0, 0, TimeSpan.Zero);
     private static readonly string[] _noNames = [];
-    private static readonly string[] _gameProtected = ["Hades2.exe"];
+    private static readonly string[] _gameProtected = ["Charlie.exe"];
     private static readonly string[] _helperProtected = ["PlayniteHelper"];
 
     private readonly FakeGameEnvironment _env = new();
@@ -36,7 +36,7 @@ public class CloseGameServiceTests
         _service = new CloseGameService(_env, _env, _settings, new SessionStatusReader(_store), _time, _log, _env);
 
         _playnite = _env.Start(100, "Playnite.FullscreenApp", _sessionStart.AddSeconds(2));
-        _game = _env.Start(200, "Hades2", _sessionStart.AddMinutes(1));
+        _game = _env.Start(200, "Charlie", _sessionStart.AddMinutes(1));
         _env.Focus(_game);
     }
 
@@ -117,7 +117,7 @@ public class CloseGameServiceTests
         var outcome = await HoldAsync();
 
         outcome.Result.ShouldBe(CloseGameResult.Closed);
-        outcome.ProcessName.ShouldBe("Hades2");
+        outcome.ProcessName.ShouldBe("Charlie");
         _env.Calls.ShouldContain("closeWindow:200:2000");
         _env.Calls.ShouldContain("wait:200:5000");
         _env.Calls.ShouldContain("front:Playnite.FullscreenApp");
@@ -316,7 +316,7 @@ public class CloseGameServiceTests
         var second = await HoldAsync();
 
         second.Result.ShouldBe(CloseGameResult.Forced);
-        second.ProcessName.ShouldBe("Hades2");
+        second.ProcessName.ShouldBe("Charlie");
         _env.Calls.ShouldContain("killTree:200");
         _env.Running.ShouldNotContain(_game);
         _env.Running.ShouldContain(_playnite);
@@ -359,7 +359,7 @@ public class CloseGameServiceTests
         var outcome = await HoldAsync();
 
         outcome.Result.ShouldBe(CloseGameResult.ForceFailed);
-        _log.Contains(DiagnosticLevel.Warning, "could not end 'Hades2'").ShouldBeTrue();
+        _log.Contains(DiagnosticLevel.Warning, "could not end 'Charlie'").ShouldBeTrue();
         (await HoldAsync()).Result.ShouldBe(CloseGameResult.CoolingDown);
     }
 
@@ -539,7 +539,7 @@ public class CloseGameServiceTests
         var outcome = await HoldAsync();
 
         outcome.Result.ShouldBe(CloseGameResult.AccessDenied);
-        outcome.ProcessName.ShouldBe("Hades2");
+        outcome.ProcessName.ShouldBe("Charlie");
         _log.Contains(DiagnosticLevel.Warning, "Allow closing administrator games").ShouldBeTrue();
         _env.Calls.ShouldNotContain(c => c.StartsWith("closeWindow", StringComparison.Ordinal));
         _env.Calls.ShouldNotContain(c => c.StartsWith("wait", StringComparison.Ordinal));
@@ -698,7 +698,7 @@ public class CloseGameServiceTests
         var outcome = await HoldAsync();
 
         outcome.Result.ShouldBe(CloseGameResult.ForceFailed);
-        _log.Contains(DiagnosticLevel.Warning, "could not end 'Hades2' (runs as administrator)").ShouldBeTrue();
+        _log.Contains(DiagnosticLevel.Warning, "could not end 'Charlie' (runs as administrator)").ShouldBeTrue();
         _env.Calls.ShouldContain("waitElevated:200:3000");
     }
 
@@ -811,8 +811,8 @@ public class CloseGameServiceTests
     [Fact]
     public void O_detalhe_da_tarefa_vai_entre_parenteses_quando_existe()
     {
-        ElevatedCloseReasons.Describe(17, "ancestry: wonder 1 <- 2 (gone)")
-            .ShouldBe("the process was not started by Sunshine (ancestry: wonder 1 <- 2 (gone))");
+        ElevatedCloseReasons.Describe(17, "ancestry: bravo 1 <- 2 (gone)")
+            .ShouldBe("the process was not started by Sunshine (ancestry: bravo 1 <- 2 (gone))");
         ElevatedCloseReasons.Describe(17, null).ShouldBe("the process was not started by Sunshine");
         ElevatedCloseReasons.Describe(17, " ").ShouldBe("the process was not started by Sunshine");
     }

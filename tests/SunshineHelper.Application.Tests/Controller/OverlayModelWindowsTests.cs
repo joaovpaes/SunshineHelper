@@ -11,7 +11,7 @@ namespace SunshineHelper.Application.Tests.Controller;
 public class OverlayModelWindowsTests
 {
     private static readonly DateTimeOffset _start = new(2026, 11, 27, 20, 0, 0, TimeSpan.Zero);
-    private static readonly DesktopWindow _game = new(10, "Jogo", new ProcessIdentity(1, "Hades2", _start.AddMinutes(1)), false, false);
+    private static readonly DesktopWindow _game = new(10, "Jogo", new ProcessIdentity(1, "Charlie", _start.AddMinutes(1)), false, false);
 
     private static OverlayModel WithWindows()
     {

@@ -78,7 +78,7 @@ public sealed class ElevatedCloseFocusRulesTests : IDisposable
     [Fact]
     public void Recusa_o_jogo_elevado_aberto_pelo_Sunshine()
     {
-        var game = new FakeTarget(new ProcessNode(GameId, 100, "SuperOdysseyRecomp", GameStart));
+        var game = new FakeTarget(new ProcessNode(GameId, 100, "AlphaRecomp", GameStart));
         _system.Target = game;
 
         Run(GameId, GameStart).ShouldBe(ElevatedCloseExitCode.NotTheApp);

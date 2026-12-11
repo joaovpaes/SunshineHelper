@@ -77,7 +77,7 @@ public sealed class OverlayHostOpenCloseTests : OverlayHostTest
 
         Clock.Advance(TimeSpan.FromMilliseconds(300));
 
-        Logged("open report: focus=direct; before='Hades2'").ShouldBeTrue();
+        Logged("open report: focus=direct; before='Charlie'").ShouldBeTrue();
         Logged("pause=Paused").ShouldBeTrue();
     }
 

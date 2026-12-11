@@ -11,12 +11,12 @@ public sealed class FrontTraceTests
     {
         var trace = new FrontTrace();
 
-        trace.Add(TimeSpan.Zero, "Hades2");
-        trace.Add(TimeSpan.FromMilliseconds(100), "Hades2");
+        trace.Add(TimeSpan.Zero, "Charlie");
+        trace.Add(TimeSpan.FromMilliseconds(100), "Charlie");
         trace.Add(TimeSpan.FromMilliseconds(200), "Playnite.FullscreenApp");
-        trace.Add(TimeSpan.FromMilliseconds(300), "Hades2");
+        trace.Add(TimeSpan.FromMilliseconds(300), "Charlie");
 
-        trace.Describe().ShouldBe("0 ms 'Hades2'; 200 ms 'Playnite.FullscreenApp'; 300 ms 'Hades2'");
+        trace.Describe().ShouldBe("0 ms 'Charlie'; 200 ms 'Playnite.FullscreenApp'; 300 ms 'Charlie'");
     }
 
     [Fact]

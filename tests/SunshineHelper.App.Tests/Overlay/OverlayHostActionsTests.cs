@@ -150,7 +150,7 @@ public sealed class OverlayHostActionsTests : OverlayHostTest
         Journal.ShouldBe(["app:change:quarto", "focus:overlay"]);
 
         Clock.Advance(TimeSpan.FromSeconds(2));
-        Logged("in front before the change: 'Hades2'; 1 s after: 'chrome'").ShouldBeTrue();
+        Logged("in front before the change: 'Charlie'; 1 s after: 'chrome'").ShouldBeTrue();
     }
 
     [Fact]
@@ -165,7 +165,7 @@ public sealed class OverlayHostActionsTests : OverlayHostTest
         Desktop.ForegroundProcessId = Game.Id;
         Clock.Advance(TimeSpan.FromSeconds(6));
 
-        Logged("front trace after the overlay closed: 0 ms 'Hades2'; ").ShouldBeTrue();
+        Logged("front trace after the overlay closed: 0 ms 'Charlie'; ").ShouldBeTrue();
         Logged("'chrome'; ").ShouldBeTrue();
     }
 
@@ -179,6 +179,6 @@ public sealed class OverlayHostActionsTests : OverlayHostTest
 
         Clock.Advance(TimeSpan.FromSeconds(7));
 
-        Logged("front trace after the change: 0 ms 'Hades2'").ShouldBeTrue();
+        Logged("front trace after the change: 0 ms 'Charlie'").ShouldBeTrue();
     }
 }

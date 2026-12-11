@@ -1,0 +1,4 @@
+# Arquivos fora da checagem de nomes privados (tools/checar_nomes_privados.py), um por linha, com o motivo.
+# Texto de UI: trocar o exemplo muda o que o usuário vê; aguarda decisão do João (limpeza pós-v0.1, item 2.1).
+src/SunshineHelper.App/Localization/Strings.en.xaml
+src/SunshineHelper.App/Localization/Strings.pt-BR.xaml

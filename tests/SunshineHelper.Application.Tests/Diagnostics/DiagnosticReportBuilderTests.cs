@@ -53,17 +53,17 @@ public class DiagnosticReportBuilderTests
         var report = DiagnosticReportBuilder.Build(Input() with
         {
             Description = "Cliente em 192.168.5.146 não conecta",
-            SettingsJson = "{ \"sunshineLogPath\": \"C:\\\\Users\\\\joaop\\\\sunshine.log\" }",
+            SettingsJson = "{ \"sunshineLogPath\": \"C:\\\\Users\\\\someuser\\\\sunshine.log\" }",
             StartupProblems = ["problema com 10.1.2.3"],
             AppLogLines = ["device 00:1A:2B:3C:4D:5E"],
-            SunshineLogPath = "C:\\Users\\joaop\\sunshine.log",
+            SunshineLogPath = "C:\\Users\\someuser\\sunshine.log",
             SunshineLogLines = [$"rikey={_fakeSecret1} uniqueid -- {_fakeSecret2}"],
         });
 
         report.ShouldNotContain("192.168");
         report.ShouldNotContain("10.1.2.3");
         report.ShouldNotContain("00:1A:2B");
-        report.ShouldNotContain("joaop");
+        report.ShouldNotContain("someuser");
         report.ShouldNotContain(_fakeSecret1);
         report.ShouldNotContain(_fakeSecret2);
         report.ShouldContain("<ip>");

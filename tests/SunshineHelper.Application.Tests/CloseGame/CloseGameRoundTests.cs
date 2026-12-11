@@ -50,7 +50,7 @@ public sealed class CloseGameRoundTests : IDisposable
         _close = new CloseGameService(_env, _env, _settings, status, _time, _log, _env);
 
         _env.Start(100, "Playnite.FullscreenApp", _sessionStart.AddSeconds(2));
-        _game = _env.Start(200, "Hades2", _sessionStart.AddMinutes(1));
+        _game = _env.Start(200, "Charlie", _sessionStart.AddMinutes(1));
         _env.Focus(_game);
     }
 

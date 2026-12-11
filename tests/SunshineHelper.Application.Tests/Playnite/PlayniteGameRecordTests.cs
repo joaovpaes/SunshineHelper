@@ -7,8 +7,8 @@ namespace SunshineHelper.Application.Tests.Playnite;
 public sealed class PlayniteGameRecordTests
 {
     private const string Valid = """
-        { "schemaVersion": 1, "name": "Super Mario Odyssey", "processId": 4321,
-          "installDirectory": "D:\\Games\\Odyssey", "startedAt": "2026-11-29T22:00:00.0000000Z" }
+        { "schemaVersion": 1, "name": "Alpha Game", "processId": 4321,
+          "installDirectory": "D:\\Games\\Alpha", "startedAt": "2026-11-29T22:00:00.0000000Z" }
         """;
 
     [Fact]
@@ -17,9 +17,9 @@ public sealed class PlayniteGameRecordTests
         var record = PlayniteGameRecord.TryParse(Valid);
 
         record.ShouldNotBeNull();
-        record.Name.ShouldBe("Super Mario Odyssey");
+        record.Name.ShouldBe("Alpha Game");
         record.ProcessId.ShouldBe(4321);
-        record.InstallDirectory.ShouldBe("D:\\Games\\Odyssey");
+        record.InstallDirectory.ShouldBe("D:\\Games\\Alpha");
         record.StartedAt.ShouldBe(new DateTimeOffset(2026, 11, 29, 22, 0, 0, TimeSpan.Zero));
     }
 

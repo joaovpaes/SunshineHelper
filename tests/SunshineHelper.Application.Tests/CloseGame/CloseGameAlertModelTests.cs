@@ -85,7 +85,7 @@ public class CloseGameAlertModelTests
     [Fact]
     public void Aparece_depois_de_meio_segundo_com_o_nome_e_o_progresso()
     {
-        _model.HoldStarted("SuperOdysseyRecomp", _hold);
+        _model.HoldStarted("AlphaRecomp", _hold);
 
         Wait(499);
         _model.Snapshot().Kind.ShouldBe(CloseGameAlertKind.Hidden);
@@ -93,7 +93,7 @@ public class CloseGameAlertModelTests
         Wait(1);
         var view = _model.Snapshot();
         view.Kind.ShouldBe(CloseGameAlertKind.Holding);
-        view.GameName.ShouldBe("SuperOdysseyRecomp");
+        view.GameName.ShouldBe("AlphaRecomp");
         view.Progress.ShouldBe(0.1, 0.0001);
 
         Wait(2000);
@@ -188,12 +188,12 @@ public class CloseGameAlertModelTests
     {
         HoldUntilDone();
 
-        _model.Completed(new CloseGameOutcome(result, "wonder.exe"));
+        _model.Completed(new CloseGameOutcome(result, "bravo.exe"));
 
         var view = _model.Snapshot();
         view.Kind.ShouldBe(CloseGameAlertKind.Result);
         view.Result.ShouldBe(result);
-        view.GameName.ShouldBe("wonder.exe");
+        view.GameName.ShouldBe("bravo.exe");
 
         Wait(3999);
         _model.Snapshot().Kind.ShouldBe(CloseGameAlertKind.Result);

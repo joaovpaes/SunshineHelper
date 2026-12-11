@@ -23,7 +23,7 @@ public class CloseGameProtectionTests
     [InlineData("csrss", CloseGameProtectionReason.Fixed)]
     [InlineData("applicationframehost.exe", CloseGameProtectionReason.Fixed)]
     [InlineData("", CloseGameProtectionReason.Fixed)]
-    [InlineData("Hades2", CloseGameProtectionReason.None)]
+    [InlineData("Charlie", CloseGameProtectionReason.None)]
     public void CheckName_compara_sem_exe_e_sem_maiusculas(string name, CloseGameProtectionReason expected)
     {
         CloseGameProtection.CheckName(name, _settings).ShouldBe(expected);
@@ -32,8 +32,8 @@ public class CloseGameProtectionTests
     [Fact]
     public void Inicio_um_segundo_antes_da_sessao_ainda_vale()
     {
-        var almost = new ProcessIdentity(1, "Hades2", _start.AddMilliseconds(-900));
-        var before = new ProcessIdentity(2, "Hades2", _start.AddSeconds(-2));
+        var almost = new ProcessIdentity(1, "Charlie", _start.AddMilliseconds(-900));
+        var before = new ProcessIdentity(2, "Charlie", _start.AddSeconds(-2));
 
         CloseGameProtection.Check(almost, _start, _settings).ShouldBe(CloseGameProtectionReason.None);
         CloseGameProtection.Check(before, _start, _settings).ShouldBe(CloseGameProtectionReason.StartedBeforeSession);

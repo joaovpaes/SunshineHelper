@@ -51,17 +51,17 @@ public sealed class ProblemMarkerTests
     public void Acrescenta_uma_linha_com_origem_jogo_e_pasta()
     {
         var store = new FakeStore();
-        const string json = """{"schemaVersion":1,"name":"Hades II","processId":10,"startedAt":"2026-12-07T20:00:00Z"}""";
+        const string json = """{"schemaVersion":1,"name":"Charlie II","processId":10,"startedAt":"2026-12-07T20:00:00Z"}""";
 
         ProblemMark result = Marker(store, json).Mark(ProblemOrigin.Overlay);
 
         result.Saved.ShouldBeTrue();
-        result.Game.ShouldBe("Hades II");
+        result.Game.ShouldBe("Charlie II");
         string local = _now.ToLocalTime().DateTime.ToString("yyyy-MM-dd HH:mm:ss", System.Globalization.CultureInfo.InvariantCulture);
         string folder = "problema-" + _now.ToLocalTime().DateTime.ToString("yyyyMMdd-HHmmss", System.Globalization.CultureInfo.InvariantCulture);
         result.FolderName.ShouldBe(folder);
         store.Appended.Count.ShouldBe(1);
-        store.Appended[0].ShouldBe($"{local} | overlay | game: Hades II | log 0 lines | screen yes | {folder}");
+        store.Appended[0].ShouldBe($"{local} | overlay | game: Charlie II | log 0 lines | screen yes | {folder}");
     }
 
     [Fact]

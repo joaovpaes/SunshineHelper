@@ -53,7 +53,7 @@ public class LogRedactorTests
     }
 
     [Theory]
-    [InlineData("C:\\Users\\joaop\\OneDrive\\x.exe", "C:\\Users\\<user>\\OneDrive\\x.exe")]
+    [InlineData("C:\\Users\\someuser\\OneDrive\\x.exe", "C:\\Users\\<user>\\OneDrive\\x.exe")]
     [InlineData("c:/users/maria/file", "c:/users/<user>/file")]
     public void Redact_esconde_o_nome_da_conta_do_windows(string input, string expected)
     {
@@ -90,7 +90,7 @@ public class LogRedactorTests
     [Fact]
     public void RedactNames_esconde_o_nome_do_pc_e_do_usuario_em_qualquer_lugar()
     {
-        string result = LogRedactor.RedactNames("host DESKTOP-JOAO user joaop; desktop-joao again", "DESKTOP-JOAO", "joaop");
+        string result = LogRedactor.RedactNames("host DESKTOP-HOST01 user someuser; desktop-host01 again", "DESKTOP-HOST01", "someuser");
 
         result.ShouldBe("host <pc> user <user>; <pc> again");
     }

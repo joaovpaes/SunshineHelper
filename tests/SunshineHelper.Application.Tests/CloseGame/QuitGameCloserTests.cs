@@ -17,7 +17,7 @@ namespace SunshineHelper.Application.Tests.CloseGame;
 public sealed class QuitGameCloserTests
 {
     internal static readonly DateTimeOffset StreamStart = new(2026, 12, 9, 20, 0, 0, TimeSpan.Zero);
-    private const string Folder = @"D:\Games\Wukong";
+    private const string Folder = @"D:\Games\Delta";
 
     private readonly FakeGameEnvironment _env = new();
     private readonly QuitFakes _fakes = new();
@@ -29,7 +29,7 @@ public sealed class QuitGameCloserTests
     private QuitGameCloser NewCloser() => _fakes.NewCloser(_env, new FakeCurrentSettingsProvider(_settings));
 
     /// <summary>A game in the install folder Playnite reports, with a window.</summary>
-    private ProcessIdentity GameInFolder(int id = 900, string name = "b1-Win64-Shipping", DateTimeOffset? startedAt = null, bool elevated = false)
+    private ProcessIdentity GameInFolder(int id = 900, string name = "delta-shipping", DateTimeOffset? startedAt = null, bool elevated = false)
     {
         ProcessIdentity game = _env.Start(id, name, startedAt ?? StreamStart.AddMinutes(2));
         _fakes.Record(Folder);
@@ -81,7 +81,7 @@ public sealed class QuitGameCloserTests
     {
         _settings = _settings with
         {
-            Controller = new ControllerSettings { CloseGame = new CloseGameSettings { ProtectedNames = ["b1-Win64-Shipping"] } },
+            Controller = new ControllerSettings { CloseGame = new CloseGameSettings { ProtectedNames = ["delta-shipping"] } },
         };
         GameInFolder();
 
@@ -195,7 +195,7 @@ internal sealed class QuitFakes
     public FakeFlags Flags { get; } = new();
 
     public void Record(string folder) =>
-        Source.Text = "{ \"schemaVersion\": 1, \"name\": \"Wukong\", \"processId\": 0, \"installDirectory\": \""
+        Source.Text = "{ \"schemaVersion\": 1, \"name\": \"Delta\", \"processId\": 0, \"installDirectory\": \""
             + folder.Replace("\\", "\\\\", StringComparison.Ordinal) + "\", \"startedAt\": \"2026-12-09T20:01:00Z\" }";
 
     public QuitGameCloser NewCloser(FakeGameEnvironment env, ICurrentSettingsProvider settings) =>

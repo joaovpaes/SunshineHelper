@@ -103,8 +103,8 @@ O teste no PC achou dois problemas, e o autor decidiu como resolver:
    do ADR 0019), quando a transmissão acaba, quando o app fecha ou pelo combo de fechar o jogo. Abrir o overlay de
    novo nesse meio tempo não pausa outra coisa: o jogo já está pausado. O A **no próprio jogo** espera soltar os
    botões, despausa e só então pede o foco.
-2. **A janela não vinha à frente com o Odyssey** (administrador, tela cheia sem bordas). O app pedia o foco depois de
-   fechar o overlay, já em segundo plano, e o Windows recusava; com o Odyssey o overlay nem chegou a pegar o foco.
+2. **A janela não vinha à frente com o JR2** (administrador, tela cheia sem bordas). O app pedia o foco depois de
+   fechar o overlay, já em segundo plano, e o Windows recusava; com o JR2 o overlay nem chegou a pegar o foco.
    **Decisão:** o foco é pedido **com o overlay ainda aberto** (o programa da frente pode passar o foco adiante). Se o
    Windows recusar, o overlay fica aberto e avisa "use Alt+Tab no PC". Usar o auxiliar elevado para trocar a janela
    foi descartado (mexeria nas regras do ADR 0017). A leitura de "quem está na frente" também espera até 300 ms antes
