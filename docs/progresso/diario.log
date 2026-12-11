@@ -214,3 +214,4 @@
 2026-12-10 | - | E18 | em andamento | #396 | - | E18j: tela Geral como no prototipo | 207 | 0 | nao
 2026-12-11 | - | LIMP | em andamento | - | - | limpeza pos-v0.1: nomes de jogos so como JR (checagem na CI), restos do estudo de cota, ROADMAP/ESTADO alinhados, docs de fase para o historico, 2 textos de UI sem uso, baseline do PF4 | 421 | 0 | nao
 2026-12-11 | - | E18 | em andamento | - | - | E18k: Tema (Sistema, Claro, Escuro) na Geral, salvo em settings.json | 90 | 0 | nao
+2026-12-11 | - | E19 | em andamento | #405 | - | E19c-1 Voltar ao Playnite mesclado; interruptor overlay.backToPlaynite desligado; proximo E19c-2 | 167 | 0 | nao
