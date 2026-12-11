@@ -525,8 +525,8 @@
     <sys:String x:Key="Overlay.Adjust.Save.NoLimitSkipped">"Sem limite" de FPS fica de fora: o perfil não guarda esse valor.</sys:String>
     <sys:String x:Key="Overlay.Item.Control">Controle</sys:String>
     <sys:String x:Key="Overlay.Item.Control.Description">Combos de abrir o overlay e de fechar o jogo</sys:String>
-    <sys:String x:Key="Overlay.Item.Package">Pacote de diagnóstico</sys:String>
-    <sys:String x:Key="Overlay.Item.Package.Description">Junta os registros da última sessão num arquivo no PC</sys:String>
+    <sys:String x:Key="Overlay.Item.Package">Gerar relatório</sys:String>
+    <sys:String x:Key="Overlay.Item.Package.Description">Para diagnóstico</sys:String>
     <sys:String x:Key="Overlay.Package.Working">Gerando o pacote… pode fechar o menu.</sys:String>
     <sys:String x:Key="Overlay.Package.Saved">Pacote salvo no PC. Veja o que foi ocultado na tela Log.</sys:String>
     <sys:String x:Key="Overlay.Package.Failed">Não foi possível gerar o pacote: {0}</sys:String>
@@ -590,4 +590,12 @@
     <sys:String x:Key="Controller.Overlay.TakeFocus">Tirar o foco do jogo quando o overlay abre e devolvê-lo quando fecha</sys:String>
     <sys:String x:Key="Controller.Overlay.TakeFocus.Hint">Se o Windows recusar a troca de foco, o overlay funciona assim mesmo, mas o jogo também pode receber os botões. Desligue para manter o jogo na frente.</sys:String>
     <sys:String x:Key="Controller.Overlay.PauseGame">Pausar o jogo enquanto o overlay está aberto</sys:String>
+    <sys:String x:Key="Overlay.Item.BackToPlaynite">Voltar ao Playnite</sys:String>
+    <sys:String x:Key="Overlay.Item.BackToPlaynite.Description">Traz o Playnite para a frente</sys:String>
+    <sys:String x:Key="Overlay.Item.CloseGame">Fechar o jogo</sys:String>
+    <sys:String x:Key="Overlay.Item.CloseGame.Description">Encerra o jogo em execução</sys:String>
+    <sys:String x:Key="Overlay.Chip.GameFrozen">Jogo congelado</sys:String>
+    <sys:String x:Key="Overlay.Chip.PlayniteMuted">Playnite silenciado</sys:String>
+    <sys:String x:Key="Overlay.Hint.Tabs">Abas</sys:String>
+    <sys:String x:Key="Overlay.Problem.Title">Problema</sys:String>
 </ResourceDictionary>

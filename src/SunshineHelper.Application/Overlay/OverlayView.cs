@@ -10,7 +10,8 @@ public enum OverlayNoteKind
 }
 
 /// <summary>What the overlay shows besides the menu: the status line, the note, and the name of
-/// the profile in use (with whether it was adjusted by hand) for the Adjust screen.</summary>
+/// the profile in use (with whether it was adjusted by hand) for the Adjust screen, and the two chips
+/// of the home screen: the game is frozen, and Playnite was muted by this app.</summary>
 public sealed record OverlayView(
     string StatusText,
     bool StatusIdle,
@@ -18,7 +19,9 @@ public sealed record OverlayView(
     OverlayNoteKind NoteKind,
     bool Busy,
     string? ActiveProfileName = null,
-    bool Adjusted = false);
+    bool Adjusted = false,
+    bool GameFrozen = false,
+    bool PlayniteMuted = false);
 
 /// <summary>A read-only look at the overlay for the <c>--ui-test</c> mode: the screen on show, the
 /// selected row of the home screen, whether the "Restore now?" question is up, and the note.</summary>

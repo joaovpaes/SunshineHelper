@@ -27,7 +27,7 @@ public sealed class OverlayHostActionsTests : OverlayHostTest
     {
         OpenReady();
         Show(Game, GameWindow);
-        Choose(OverlayItem.Windows);
+        GoTo(OverlayScreen.Windows);
         Journal.Clear();
 
         Press(GamepadButtons.A);
@@ -41,7 +41,7 @@ public sealed class OverlayHostActionsTests : OverlayHostTest
     {
         OpenReady();
         Show(Other, OtherWindow);
-        Choose(OverlayItem.Windows);
+        GoTo(OverlayScreen.Windows);
         Journal.Clear();
 
         Press(GamepadButtons.A);
@@ -66,7 +66,7 @@ public sealed class OverlayHostActionsTests : OverlayHostTest
         OpenReady();
         Show(Other, OtherWindow);
         Desktop.Refused.Add(OtherWindow);
-        Choose(OverlayItem.Windows);
+        GoTo(OverlayScreen.Windows);
         Journal.Clear();
 
         Press(GamepadButtons.A);
@@ -84,7 +84,7 @@ public sealed class OverlayHostActionsTests : OverlayHostTest
     {
         OpenReady();
         Show(Game, GameWindow, elevated: true);
-        Choose(OverlayItem.Windows);
+        GoTo(OverlayScreen.Windows);
         Journal.Clear();
 
         Press(button);
@@ -100,7 +100,7 @@ public sealed class OverlayHostActionsTests : OverlayHostTest
         OpenReady();
         var tool = Env.Start(400, "tool", Game.StartedAt);
         Show(tool, OtherWindow, elevated: true);
-        Choose(OverlayItem.Windows);
+        GoTo(OverlayScreen.Windows);
         Journal.Clear();
 
         Press(GamepadButtons.X);
@@ -113,7 +113,7 @@ public sealed class OverlayHostActionsTests : OverlayHostTest
     public void Atalho_fecha_o_overlay_espera_250_ms_e_so_entao_manda_as_teclas()
     {
         OpenReady();
-        Choose(OverlayItem.Shortcuts);
+        GoTo(OverlayScreen.Shortcuts);
         // The second one: "close window", the first, has a path of its own for administrator games.
         Press(GamepadButtons.DPadDown);
         Journal.Clear();
@@ -136,7 +136,7 @@ public sealed class OverlayHostActionsTests : OverlayHostTest
     public void Troca_de_perfil_que_perde_a_frente_pede_a_frente_de_volta_1_s_depois()
     {
         OpenReady();
-        Choose(OverlayItem.Profiles);
+        GoTo(OverlayScreen.Profiles);
         Press(GamepadButtons.DPadDown);
         Journal.Clear();
         Press(GamepadButtons.A);
@@ -173,7 +173,7 @@ public sealed class OverlayHostActionsTests : OverlayHostTest
     public void Depois_de_uma_troca_registra_quem_passou_pela_frente()
     {
         OpenReady();
-        Choose(OverlayItem.Profiles);
+        GoTo(OverlayScreen.Profiles);
         Press(GamepadButtons.DPadDown);
         Press(GamepadButtons.A);
 

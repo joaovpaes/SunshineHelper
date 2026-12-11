@@ -23,9 +23,7 @@ public class OverlayModelControlTests
 
     private static void OpenControl(OverlayModel model)
     {
-        model.Selected.ShouldBe(OverlayItem.Control);
-        model.Handle(NavInput.Confirm).ShouldBe(OverlayRequest.None);
-        model.Screen.ShouldBe(OverlayScreen.Control);
+        OverlayTabs.Go(model, OverlayScreen.Control);
     }
 
     [Fact]
@@ -33,22 +31,22 @@ public class OverlayModelControlTests
     {
         var model = new OverlayModel();
 
-        model.IsAvailable(OverlayItem.Control).ShouldBeFalse();
+        model.IsAvailable(OverlayScreen.Control).ShouldBeFalse();
         model.Control.ShouldBeNull();
         model.ControlSuspendsCombos.ShouldBeFalse();
     }
 
     [Fact]
-    public void Com_dados_o_item_Controle_fica_disponivel_e_e_o_primeiro_da_lista_que_funciona()
+    public void Com_dados_a_aba_Controle_fica_disponivel_e_o_RB_chega_nela()
     {
         var model = WithControl();
 
-        model.IsAvailable(OverlayItem.Control).ShouldBeTrue();
-        model.Selected.ShouldBe(OverlayItem.Control);
+        model.IsAvailable(OverlayScreen.Control).ShouldBeTrue();
+        OverlayTabs.Go(model, OverlayScreen.Control);
     }
 
     [Fact]
-    public void A_abre_a_tela_e_B_volta_para_o_inicio()
+    public void O_RB_abre_a_tela_e_B_volta_para_o_inicio()
     {
         var model = WithControl();
         OpenControl(model);
@@ -110,7 +108,7 @@ public class OverlayModelControlTests
 
         model.MarkRestored();
 
-        model.IsAvailable(OverlayItem.Control).ShouldBeFalse();
+        model.IsAvailable(OverlayScreen.Control).ShouldBeFalse();
         model.Screen.ShouldBe(OverlayScreen.Home);
     }
 }

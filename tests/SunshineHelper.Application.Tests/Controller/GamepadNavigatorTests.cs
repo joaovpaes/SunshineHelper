@@ -32,6 +32,8 @@ public class GamepadNavigatorTests
     [Theory]
     [InlineData(GamepadButtons.X, NavInput.X)]
     [InlineData(GamepadButtons.Y, NavInput.Y)]
+    [InlineData(GamepadButtons.LeftShoulder, NavInput.PrevTab)]
+    [InlineData(GamepadButtons.RightShoulder, NavInput.NextTab)]
     [InlineData(GamepadButtons.DPadLeft, NavInput.Left)]
     [InlineData(GamepadButtons.DPadRight, NavInput.Right)]
     public void Each_button_maps_to_its_press(GamepadButtons button, NavInput expected)
@@ -76,7 +78,7 @@ public class GamepadNavigatorTests
     [Fact]
     public void Buttons_that_do_not_navigate_are_ignored()
     {
-        new GamepadNavigator().Update(GamepadButtons.Start | GamepadButtons.LeftShoulder | GamepadButtons.RightThumb, At(0))
+        new GamepadNavigator().Update(GamepadButtons.Start | GamepadButtons.RightThumb, At(0))
             .ShouldBeEmpty();
     }
 

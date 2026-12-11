@@ -22,6 +22,12 @@ public enum NavInput
 
     /// <summary>The Y button, a secondary action of the screen.</summary>
     Y,
+
+    /// <summary>The LB button: the tab on the left.</summary>
+    PrevTab,
+
+    /// <summary>The RB button: the tab on the right.</summary>
+    NextTab,
 }
 
 /// <summary>
@@ -51,6 +57,8 @@ public sealed class GamepadNavigator
         (GamepadButtons.B, NavInput.Back),
         (GamepadButtons.X, NavInput.X),
         (GamepadButtons.Y, NavInput.Y),
+        (GamepadButtons.LeftShoulder, NavInput.PrevTab),
+        (GamepadButtons.RightShoulder, NavInput.NextTab),
     ];
 
     private readonly TimeSpan[] _nextRepeat = new TimeSpan[_directions.Length];
@@ -61,7 +69,7 @@ public sealed class GamepadNavigator
     public void Reset(GamepadButtons held) => _latch.Reset(held);
 
     /// <summary>The presses since the last call, in the order they happened to be checked
-    /// (directions first, then A, B, X, Y).</summary>
+    /// (directions first, then A, B, X, Y, LB, RB).</summary>
     public IReadOnlyList<NavInput> Update(GamepadButtons held, TimeSpan now)
     {
         GamepadButtons pressed = _latch.Feed(held);

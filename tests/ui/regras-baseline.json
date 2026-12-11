@@ -1,8 +1,6 @@
 {
   "General|names": 5,
   "Log|names": 1,
-  "Overlay-Adjust|font": 14,
-  "Overlay-Home|font": 19,
-  "Overlay-Profiles|font": 13,
-  "Overlay-Shortcuts|font": 9
+  "Overlay-Home|font": 4,
+  "Overlay-Profiles|font": 2
 }

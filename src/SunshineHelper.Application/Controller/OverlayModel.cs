@@ -4,25 +4,21 @@ using SunshineHelper.Domain.Settings;
 
 namespace SunshineHelper.Application.Controller;
 
-/// <summary>The entries of the overlay's home screen, in the order of the approved prototype.</summary>
+/// <summary>The quick actions of the overlay's home screen, in the order of the approved prototype
+/// (E19b). The other screens are tabs (<see cref="OverlayScreen"/>), reached with LB and RB.</summary>
 public enum OverlayItem
 {
-    Profiles,
-    Adjust,
-    Windows,
-    Shortcuts,
+    /// <summary>Bring Playnite to the front. Not available yet (E19c).</summary>
+    BackToPlaynite,
 
-    /// <summary>The Controle screen: the combos in effect and how to record them.</summary>
-    Control,
-
-    /// <summary>Make a diagnostic package, without leaving the stream (ADR 0038).</summary>
-    Package,
-
-    /// <summary>Keep the evidence of a problem (log, picture, game), without leaving the stream (T3, ADR 0037).</summary>
-    MarkProblem,
+    /// <summary>Close the game from the overlay. Not available yet (E19c).</summary>
+    CloseGame,
 
     /// <summary>Put the screen back to how it was before the stream, now, with the stream going on.</summary>
     Restore,
+
+    /// <summary>Make a diagnostic package, without leaving the stream (ADR 0038).</summary>
+    Package,
 }
 
 /// <summary>What the overlay's window must do after a press.</summary>
@@ -78,6 +74,9 @@ public enum OverlayScreen
     Shortcuts,
     Control,
     Windows,
+
+    /// <summary>The Problem tab: keep the evidence of a problem (T3, ADR 0037); behind a release switch.</summary>
+    Problem,
 }
 
 /// <summary>
@@ -92,14 +91,22 @@ public sealed class OverlayModel
 {
     private static readonly OverlayItem[] _all =
     [
-        OverlayItem.Profiles,
-        OverlayItem.Adjust,
-        OverlayItem.Windows,
-        OverlayItem.Shortcuts,
-        OverlayItem.Control,
-        OverlayItem.Package,
-        OverlayItem.MarkProblem,
+        OverlayItem.BackToPlaynite,
+        OverlayItem.CloseGame,
         OverlayItem.Restore,
+        OverlayItem.Package,
+    ];
+
+    /// <summary>The tabs, in the order of the prototype; LB and RB walk them.</summary>
+    private static readonly OverlayScreen[] _tabs =
+    [
+        OverlayScreen.Home,
+        OverlayScreen.Profiles,
+        OverlayScreen.Adjust,
+        OverlayScreen.Windows,
+        OverlayScreen.Shortcuts,
+        OverlayScreen.Control,
+        OverlayScreen.Problem,
     ];
 
     public OverlayModel()
@@ -107,8 +114,11 @@ public sealed class OverlayModel
         Selected = FirstAvailable();
     }
 
-    /// <summary>Every entry, in screen order.</summary>
+    /// <summary>Every quick action, in screen order.</summary>
     public static IReadOnlyList<OverlayItem> Items => _all;
+
+    /// <summary>Every tab, in screen order.</summary>
+    public static IReadOnlyList<OverlayScreen> Tabs => _tabs;
 
     /// <summary>The selected entry, or null when nothing can be selected.</summary>
     public OverlayItem? Selected { get; private set; }
@@ -162,24 +172,31 @@ public sealed class OverlayModel
     /// restore, and the stream goes on without the profile.</summary>
     public bool Restored { get; private set; }
 
-    /// <summary>Whether an entry works in this version. Restore only works while there is
+    /// <summary>Whether a quick action works in this version. Restore only works while there is
     /// something to restore.</summary>
     public bool IsAvailable(OverlayItem item) => item switch
     {
-        OverlayItem.Shortcuts => Shortcuts is not null,
-        OverlayItem.Control => !Restored && Control is not null,
-        OverlayItem.Windows => Windows is not null,
         OverlayItem.Package => _canPackage,
-        OverlayItem.MarkProblem => _canMarkProblem,
         OverlayItem.Restore => !Restored,
-        OverlayItem.Profiles => !Restored && Profiles is not null,
-        OverlayItem.Adjust => !Restored && Adjust is not null,
+        _ => false, // BackToPlaynite and CloseGame: E19c
+    };
+
+    /// <summary>Whether a tab works now. Profiles, Adjust and Control need the session still on.</summary>
+    public bool IsAvailable(OverlayScreen tab) => tab switch
+    {
+        OverlayScreen.Home => true,
+        OverlayScreen.Shortcuts => Shortcuts is not null,
+        OverlayScreen.Control => !Restored && Control is not null,
+        OverlayScreen.Windows => Windows is not null,
+        OverlayScreen.Problem => _canMarkProblem,
+        OverlayScreen.Profiles => !Restored && Profiles is not null,
+        OverlayScreen.Adjust => !Restored && Adjust is not null,
         _ => false,
     };
 
-    /// <summary>Whether the window draws the entry. "Mark problem" is behind a release switch, so with
-    /// the switch off it is not drawn at all; every other entry is always drawn (dimmed if unavailable).</summary>
-    public bool IsVisible(OverlayItem item) => item != OverlayItem.MarkProblem || _canMarkProblem;
+    /// <summary>Whether the window draws the tab. "Problem" is behind a release switch, so with the
+    /// switch off it is not drawn at all; every other tab is always drawn (dimmed if unavailable).</summary>
+    public bool IsVisible(OverlayScreen tab) => tab != OverlayScreen.Problem || _canMarkProblem;
 
     /// <summary>Gives the Profiles and Adjust screens their data, which makes them available.
     /// Called when the overlay opens, with the session on disk.</summary>
@@ -274,6 +291,26 @@ public sealed class OverlayModel
             return OverlayRequest.None;
         }
 
+        if (input is NavInput.PrevTab or NavInput.NextTab)
+        {
+            if (!HasQuestionOpen)
+            {
+                SwitchTab(input == NavInput.NextTab ? 1 : -1);
+            }
+
+            return OverlayRequest.None;
+        }
+
+        if (Screen == OverlayScreen.Problem)
+        {
+            return input switch
+            {
+                NavInput.Confirm when _canMarkProblem => OverlayRequest.MarkProblem,
+                NavInput.Back => GoHome(),
+                _ => OverlayRequest.None,
+            };
+        }
+
         if (Screen == OverlayScreen.Shortcuts && Shortcuts is { } shortcuts)
         {
             switch (shortcuts.Handle(input))
@@ -359,25 +396,8 @@ public sealed class OverlayModel
             case NavInput.Confirm when Selected == OverlayItem.Restore:
                 Confirming = true;
                 return OverlayRequest.None;
-            case NavInput.Confirm when Selected == OverlayItem.Profiles && Profiles is not null:
-                Screen = OverlayScreen.Profiles;
-                return OverlayRequest.None;
-            case NavInput.Confirm when Selected == OverlayItem.Adjust && Adjust is not null:
-                Screen = OverlayScreen.Adjust;
-                return OverlayRequest.None;
-            case NavInput.Confirm when Selected == OverlayItem.Shortcuts && Shortcuts is not null:
-                Screen = OverlayScreen.Shortcuts;
-                return OverlayRequest.None;
-            case NavInput.Confirm when Selected == OverlayItem.Windows && Windows is not null:
-                Screen = OverlayScreen.Windows;
-                return OverlayRequest.None;
-            case NavInput.Confirm when Selected == OverlayItem.Control && Control is not null:
-                Screen = OverlayScreen.Control;
-                return OverlayRequest.None;
             case NavInput.Confirm when Selected == OverlayItem.Package && _canPackage:
                 return OverlayRequest.CreatePackage;
-            case NavInput.Confirm when Selected == OverlayItem.MarkProblem && _canMarkProblem:
-                return OverlayRequest.MarkProblem;
             default:
                 return OverlayRequest.None;
         }
@@ -388,12 +408,33 @@ public sealed class OverlayModel
     {
         Restored = true;
         Confirming = false;
-        if (Screen is not (OverlayScreen.Shortcuts or OverlayScreen.Windows))
+        if (Screen is not (OverlayScreen.Shortcuts or OverlayScreen.Windows or OverlayScreen.Problem))
         {
             Screen = OverlayScreen.Home;
         }
 
         Selected = FirstAvailable();
+    }
+
+    /// <summary>True while a question (restore, end a program, save to the profile) is on screen:
+    /// the tabs wait until it is answered.</summary>
+    private bool HasQuestionOpen =>
+        Confirming
+        || Windows?.Confirming is not null
+        || Adjust?.SavePlan is not null;
+
+    /// <summary>Moves to the next (or previous) tab that works now, without wrapping around.</summary>
+    private void SwitchTab(int step)
+    {
+        int index = Array.IndexOf(_tabs, Screen);
+        for (int next = index + step; next >= 0 && next < _tabs.Length; next += step)
+        {
+            if (IsVisible(_tabs[next]) && IsAvailable(_tabs[next]))
+            {
+                Screen = _tabs[next];
+                return;
+            }
+        }
     }
 
     private OverlayRequest GoHome()

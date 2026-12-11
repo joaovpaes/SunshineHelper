@@ -175,6 +175,22 @@ Como ficou:
 - **Riscos:** nenhum novo para o jogo: a janela continua sem foco obrigatório e o orçamento de abrir (< 150 ms) vale;
   a animação de entrada (200 ms) respeita "reduzir animações" do Windows.
 
+### Adendo (2026-12-11, aceito pelo autor): abas por LB/RB, ações rápidas e chips no Início (E19b)
+
+- **Problema:** o Início listava as telas como linhas; o protótipo (telas 26 a 34) as põe como **abas** (LB/RB) e deixa
+  o Início para ações rápidas. Controle e Marcar problema não aparecem no PDF; o autor decidiu: Controle continua no
+  overlay e Marcar problema vira uma aba própria, as duas no mesmo desenho.
+- **Decisão:** sete abas na ordem Início, Perfis, Ajustes, Janelas, Atalhos, Controle e Problema (a última só com o
+  interruptor `diagnostics.markProblem` ligado). LB volta e RB avança, **sem dar a volta**, pulando a aba que não
+  funciona agora; ficam paradas enquanto há uma pergunta aberta (restaurar, finalizar, salvar no perfil), uma troca
+  em andamento ou uma gravação de combo. B numa aba volta ao Início; no Início, fecha. O Início traz as ações
+  Voltar ao Playnite, Fechar o jogo, Restaurar agora e Gerar relatório (o pacote de diagnóstico), e os chips
+  "Jogo congelado" e "Playnite silenciado" (este lê só a nota do ADR 0063, sem tocar no mixer).
+- **Fica para o E19c:** "Voltar ao Playnite" e "Fechar o jogo" aparecem com a etiqueta EM BREVE. Fechar com o jogo
+  congelado mexe em congelamento e encerramento de processo (retomar, escolher o alvo sem a janela da frente) e pede
+  plano próprio antes do código.
+- **Riscos:** nenhum novo para o jogo; as teclas LB/RB só valem com o overlay aberto.
+
 ## Alternativas consideradas
 
 - **Windows.Gaming.Input** em vez de XInput: enxerga também controles no estilo PlayStation, mas o

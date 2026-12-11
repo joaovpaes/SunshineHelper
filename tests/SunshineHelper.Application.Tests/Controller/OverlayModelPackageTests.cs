@@ -15,22 +15,23 @@ public class OverlayModelPackageTests
     }
 
     [Fact]
-    public void The_entry_works_only_once_configured_and_sits_above_restore()
+    public void The_entry_works_only_once_configured_and_sits_under_restore()
     {
         new OverlayModel().IsAvailable(OverlayItem.Package).ShouldBeFalse();
 
         var model = Configured();
 
         model.IsAvailable(OverlayItem.Package).ShouldBeTrue();
-        model.Selected.ShouldBe(OverlayItem.Package);
-        model.Handle(NavInput.Down);
         model.Selected.ShouldBe(OverlayItem.Restore);
+        model.Handle(NavInput.Down);
+        model.Selected.ShouldBe(OverlayItem.Package);
     }
 
     [Fact]
     public void A_asks_for_the_package_and_the_overlay_keeps_answering()
     {
         var model = Configured();
+        model.Handle(NavInput.Down);
 
         model.Handle(NavInput.Confirm).ShouldBe(OverlayRequest.CreatePackage);
 

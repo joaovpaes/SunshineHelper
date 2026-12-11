@@ -14,7 +14,7 @@ namespace SunshineHelper.App.Tests.Rendering;
 /// (a panel 768 wide on a 1080 high screen, scale 1 whatever the screen of the machine), never shown.</summary>
 internal static class OverlayLayout
 {
-    public static readonly string[] ScreenNames = ["Home", "Profiles", "Adjust", "Shortcuts"];
+    public static readonly string[] ScreenNames = ["Home", "Profiles", "Adjust", "Shortcuts", "Problem"];
 
     private static readonly Size _screen = new(1920, 1080);
 
@@ -30,7 +30,7 @@ internal static class OverlayLayout
         window.ConfirmLayer.LayoutTransform = Transform.Identity;
         window.PanelBorder.Width = 768;
 
-        var view = new OverlayView("Streaming to Tablet", false, "Profile applied", OverlayNoteKind.Ok, false, "TV 4K");
+        var view = new OverlayView("Streaming to Tablet", false, "Profile applied", OverlayNoteKind.Ok, false, "TV 4K", false, true, true);
         window.Render(Model(screenName), view);
 
         var content = (FrameworkElement)window.Content;
@@ -74,9 +74,10 @@ internal static class OverlayLayout
         (NavInput[] Presses, OverlayScreen Screen) path = screenName switch
         {
             "Home" => ([], OverlayScreen.Home),
-            "Profiles" => ([NavInput.Confirm], OverlayScreen.Profiles),
-            "Adjust" => ([NavInput.Down, NavInput.Confirm], OverlayScreen.Adjust),
-            "Shortcuts" => ([NavInput.Down, NavInput.Down, NavInput.Confirm], OverlayScreen.Shortcuts),
+            "Profiles" => ([NavInput.NextTab], OverlayScreen.Profiles),
+            "Adjust" => ([NavInput.NextTab, NavInput.NextTab], OverlayScreen.Adjust),
+            "Shortcuts" => ([NavInput.NextTab, NavInput.NextTab, NavInput.NextTab], OverlayScreen.Shortcuts),
+            "Problem" => ([NavInput.NextTab, NavInput.NextTab, NavInput.NextTab, NavInput.NextTab], OverlayScreen.Problem),
             _ => throw new ArgumentOutOfRangeException(nameof(screenName), screenName, null),
         };
         foreach (var press in path.Presses)
