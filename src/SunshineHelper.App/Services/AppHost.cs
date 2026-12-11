@@ -149,6 +149,9 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
     /// stream. The window opens on the UI thread, in <see cref="OverlayHost"/>.</summary>
     public event Action? OverlayRequested;
 
+    /// <summary>The same request, from the "Open overlay" button of the Dashboard.</summary>
+    public void RequestOverlay() => OverlayRequested?.Invoke();
+
     /// <summary>Writes a line to the app log, for the parts of the UI that have something to
     /// say about a stream (the overlay's focus, for one).</summary>
     /// <summary>Starts work no one waits for (a button handler) and logs a failure (M13c).</summary>

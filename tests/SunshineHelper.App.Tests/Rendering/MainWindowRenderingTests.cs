@@ -7,6 +7,7 @@ using Shouldly;
 using SunshineHelper.App.Services;
 using SunshineHelper.Application.Session;
 using SunshineHelper.Domain.Devices;
+using SunshineHelper.Domain.Session;
 using SunshineHelper.Domain.Settings;
 using Xunit;
 
@@ -92,7 +93,15 @@ public sealed class MainWindowRenderingTests : IDisposable
     public async Task The_dashboard_matches_its_reference_picture_in_each_state(string state, string theme, int dpi)
     {
         var status = state == "active"
-            ? new SessionStatus(SessionStatusKind.Active, "Tablet", "tablet") { NotAppliedModules = ["hdr"] }
+            ? new SessionStatus(SessionStatusKind.Active, "Tablet", "tablet")
+            {
+                NotAppliedModules = ["hdr"],
+                Active = new ActiveEnvironment
+                {
+                    ProfileId = "tablet",
+                    Environment = new DesiredEnvironment { Resolution = new Resolution(2560, 1600), FpsLimit = 60 },
+                },
+            }
             : new SessionStatus(SessionStatusKind.NeedsAttention, "Tablet", "tablet");
         var host = await AppHost.StartOfflineAsync(AppSettings.CreateDefault(), _folder);
         try
