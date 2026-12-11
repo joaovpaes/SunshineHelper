@@ -1,4 +1,3 @@
-using System.Windows;
 using System.Windows.Controls;
 using SunshineHelper.Application.Controller;
 using SunshineHelper.Application.DesktopWindows;
@@ -27,7 +26,7 @@ public partial class OverlayWindow
 
     private void RenderWindows(WindowsModel windows, OverlayView view)
     {
-        AddHeader(Text("Overlay.Windows.Title"), Text("Overlay.Windows.Subtitle"));
+        AddHeader(Text("Overlay.Windows.Title"));
 
         var list = windows.Windows;
         if (list.Count == 0)
@@ -39,7 +38,7 @@ public partial class OverlayWindow
         int last = Math.Min(list.Count, first + WindowRowsShown);
         if (first > 0)
         {
-            PanelHost.Children.Add(Block("▲", 16, _dim, margin: new Thickness(32, 0, 32, 4)));
+            PanelHost.Children.Add(Block("▲", FS.Body, _dim, margin: Mar(24, 0, 24, 4)));
         }
 
         for (int i = first; i < last; i++)
@@ -49,7 +48,7 @@ public partial class OverlayWindow
 
         if (last < list.Count)
         {
-            PanelHost.Children.Add(Block("▼", 16, _dim, margin: new Thickness(32, 0, 32, 4)));
+            PanelHost.Children.Add(Block("▼", FS.Body, _dim, margin: Mar(24, 0, 24, 4)));
         }
 
         if (windows.Refused != WindowActionBlock.None)
@@ -61,14 +60,14 @@ public partial class OverlayWindow
             AddNote(view);
         }
 
-        var hints = new WrapPanel { Margin = new Thickness(32, 24, 32, 20) };
+        var hints = Hints();
         if (!view.Busy)
         {
             hints.Children.Add(Hint("↕", _dim, Text("Overlay.Hint.Move")));
             if (windows.Selected is { } selected)
             {
                 hints.Children.Add(Hint("A", _ok, Text("Overlay.Hint.BringToFront")));
-                var close = Hint("X", _accent, Text("Overlay.Hint.CloseWindow"));
+                var close = Hint("X", _info, Text("Overlay.Hint.CloseWindow"));
                 close.Opacity = windows.CanDo(WindowAction.Close, selected) ? 1 : 0.35;
                 hints.Children.Add(close);
                 var end = Hint("Y", _warn, Text("Overlay.Hint.EndProgram"));
@@ -79,23 +78,23 @@ public partial class OverlayWindow
             hints.Children.Add(Hint("B", _danger, Text("Overlay.Hint.Back")));
         }
 
-        PanelHost.Children.Add(FooterBar(hints));
+        SetFooter(hints);
     }
 
     private Border BuildWindowRow(WindowsModel windows, DesktopWindow window, bool selected)
     {
         string title = window.Title.Length > MaxTitleShown ? window.Title[..(MaxTitleShown - 1)] + "…" : window.Title;
         var texts = new StackPanel();
-        texts.Children.Add(Block(title, 21, _text));
-        texts.Children.Add(Block(window.Process?.Name ?? Text("Overlay.Windows.UnknownProgram"), 15, _dim));
+        texts.Children.Add(Block(title, FS.Item, _text));
+        texts.Children.Add(Block(window.Process?.Name ?? Text("Overlay.Windows.UnknownProgram"), FS.Body, _dim));
 
-        var badges = new WrapPanel { Margin = new Thickness(0, 4, 0, 0) };
+        var badges = new WrapPanel { Margin = Mar(0, 4, 0, 0) };
         WindowTags tags = windows.TagsOf(window);
         foreach (WindowTags tag in _tagOrder)
         {
             if ((tags & tag) != 0)
             {
-                badges.Children.Add(Badge(Text("Overlay.Windows.Tag." + tag), tag == WindowTags.Protected || tag == WindowTags.Launcher ? _warn : _dim, new Thickness(0, 0, 8, 0)));
+                badges.Children.Add(Badge(Text("Overlay.Windows.Tag." + tag), tag == WindowTags.Protected || tag == WindowTags.Launcher ? _warn : _dim, Mar(0, 0, 8, 0)));
             }
         }
 
@@ -104,7 +103,7 @@ public partial class OverlayWindow
             texts.Children.Add(badges);
         }
 
-        return RowCard(texts, selected, available: true);
+        return RowCard(texts, selected, available: true, (windows.TagsOf(window) & WindowTags.Elevated) != 0 ? "Icon.Shield" : "Icon.Windows");
     }
 
     /// <summary>The question before X and Y: only A Confirm and B Cancel (docs/adr/0015).</summary>
@@ -117,16 +116,15 @@ public partial class OverlayWindow
 
         string program = target.Process is { } identity ? DisplayName(identity.Name) : Text("Overlay.Windows.UnknownProgram");
         bool close = action == WindowAction.Close;
-        var hints = new WrapPanel { Margin = new Thickness(0, 12, 0, 0) };
-        hints.Children.Add(Hint("A", _ok, Text("Overlay.Confirm.Confirm")));
-        hints.Children.Add(Hint("B", _danger, Text("Overlay.Confirm.Cancel")));
-
-        var card = new StackPanel();
-        card.Children.Add(Block(Fill(close ? "Overlay.Windows.Confirm.Close" : "Overlay.Windows.Confirm.End", program), 28, _text, bold: true));
-        card.Children.Add(Block(Text(close ? "Overlay.Windows.Confirm.CloseText" : "Overlay.Windows.Confirm.EndText"), 19, _dim, margin: new Thickness(0, 8, 0, 0)));
-        card.Children.Add(hints);
-        ConfirmCard.Child = card;
-        ConfirmLayer.Visibility = Visibility.Visible;
+        ShowConfirm(
+            "Icon.Power",
+            Br("Brush.DangerTint"),
+            _danger,
+            Fill(close ? "Overlay.Windows.Confirm.Close" : "Overlay.Windows.Confirm.End", program),
+            Text(close ? "Overlay.Windows.Confirm.CloseText" : "Overlay.Windows.Confirm.EndText"),
+            null,
+            Text("Overlay.Confirm.Confirm"),
+            Text("Overlay.Confirm.Cancel"));
         return true;
     }
 }

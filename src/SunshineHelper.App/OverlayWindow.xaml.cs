@@ -2,41 +2,85 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Interop;
+using System.Windows.Shapes;
 using SunshineHelper.Application.Controller;
 using SunshineHelper.Application.Overlay;
+using Brush = System.Windows.Media.Brush;
 
 namespace SunshineHelper.App;
 
 /// <summary>
-/// The overlay window (docs/adr/0015-overlay-pelo-controle.md, PR F): a dark panel on the right
-/// third of the main screen, always on top, over a dimmed screen. It has no buttons of its own:
-/// the controller moves through it (see <see cref="OverlaySession"/>), so it never needs the focus
-/// to work. Everything is drawn from an <see cref="OverlayModel"/> on each change.
+/// The overlay window (docs/adr/0015-overlay-pelo-controle.md, E19a): a panel on the left of the main
+/// screen in the style of the Xbox Guide, always on top, over a dimmed screen. It has no buttons of its
+/// own: the controller moves through it (see <see cref="OverlaySession"/>), so it never needs the focus
+/// to work. Everything is drawn from an <see cref="OverlayModel"/> on each change, with Sunrise DS keys only.
 /// </summary>
 public partial class OverlayWindow : Window, IOverlaySurface
 {
     private const double BaseHeight = 1080;
-    private const double PanelBaseWidth = 640;
+    private const double PanelWidthShare = 0.4;
+    private const double ScrimOpacity = 0.55;
+
+    /// <summary>Marks a row card the controller moves over (the tests find the rows by it).</summary>
+    internal const string RowTag = "overlay-row";
+
+    /// <summary>The text sizes of the overlay (TV scale of the design system).</summary>
+    private enum FS
+    {
+        Caption,
+        Body,
+        Item,
+        Title,
+    }
+
+    private readonly Brush _surface;
+    private readonly Brush _raised;
+    private readonly Brush _line;
+    private readonly Brush _text;
+    private readonly Brush _dim;
+    private readonly Brush _info;
+    private readonly Brush _accent;
+    private readonly Brush _ok;
+    private readonly Brush _warn;
+    private readonly Brush _danger;
+    private readonly Brush _ground;
 
     /// <summary>The name shown for a program in the questions (the game's name in Playnite when
     /// the extension tells it, else the process name).</summary>
     internal Func<string?, string> DisplayName { get; set; } = name => name ?? string.Empty;
 
-    private static readonly System.Windows.Media.SolidColorBrush _surface = Rgb("#10151F");
-    private static readonly System.Windows.Media.SolidColorBrush _surfaceRaised = Rgb("#161C28");
-    private static readonly System.Windows.Media.SolidColorBrush _line = Rgb("#232B3A");
-    private static readonly System.Windows.Media.SolidColorBrush _text = Rgb("#E8ECF4");
-    private static readonly System.Windows.Media.SolidColorBrush _dim = Rgb("#98A2B5");
-    private static readonly System.Windows.Media.SolidColorBrush _accent = Rgb("#5A97FF");
-    private static readonly System.Windows.Media.SolidColorBrush _accentTint = Rgb("#082554");
-    private static readonly System.Windows.Media.SolidColorBrush _ok = Rgb("#3DDC97");
-    private static readonly System.Windows.Media.SolidColorBrush _warn = Rgb("#FFB020");
-    private static readonly System.Windows.Media.SolidColorBrush _danger = Rgb("#FF5C6C");
-    private static readonly System.Windows.Media.SolidColorBrush _ground = Rgb("#05070B");
-
     public OverlayWindow()
     {
         InitializeComponent();
+
+        // Always dark: this window carries its own copy of the dark colors, over whatever theme the app has.
+        const string Theme = "Dark";
+        Resources.MergedDictionaries.Add(new ResourceDictionary
+        {
+            Source = new Uri($"pack://application:,,,/SunshineHelper;component/Themes/Colors.{Theme}.xaml"),
+        });
+        _surface = Br("Brush.Surface");
+        _raised = Br("Brush.SurfaceRaised");
+        _line = Br("Brush.Line");
+        _text = Br("Brush.Text");
+        _dim = Br("Brush.TextDim");
+        _info = Br("Brush.Info");
+        _accent = Br("Brush.AccentText");
+        _ok = Br("Brush.Ok");
+        _warn = Br("Brush.Warn");
+        _danger = Br("Brush.Danger");
+        _ground = Br("Brush.Bg");
+
+        FontFamily = (System.Windows.Media.FontFamily)FindResource("Font.Text");
+        Scrim.Background = Br("Brush.Bg");
+        Scrim.Opacity = ScrimOpacity;
+        PanelBorder.Background = Br("Brush.SurfaceOverlay");
+        PanelBorder.BorderBrush = _line;
+        PanelBorder.BorderThickness = (Thickness)FindResource("Line.Right");
+        FooterHost.Background = Br("Brush.Surface");
+        FooterHost.BorderBrush = _line;
+        FooterHost.BorderThickness = (Thickness)FindResource("Line.Top");
+        ConfirmLayer.Background = Br("Brush.SurfaceOverlay");
 
         // The main screen, in device-independent units.
         Left = 0;
@@ -46,9 +90,11 @@ public partial class OverlayWindow : Window, IOverlaySurface
 
         // Designed for a 1080p-high screen; a smaller or bigger screen scales it.
         double scale = Math.Clamp(Height / BaseHeight, 0.6, 2.5);
-        PanelBorder.Width = Math.Min(Width, PanelBaseWidth * scale);
-        PanelHost.LayoutTransform = new System.Windows.Media.ScaleTransform(scale, scale);
-        ConfirmLayer.LayoutTransform = new System.Windows.Media.ScaleTransform(scale, scale);
+        PanelBorder.Width = Math.Min(Width, Width * PanelWidthShare);
+        var transform = new System.Windows.Media.ScaleTransform(scale, scale);
+        PanelHost.LayoutTransform = transform;
+        FooterHost.LayoutTransform = transform;
+        ConfirmLayer.LayoutTransform = transform;
     }
 
     /// <summary>The window's handle, to give it the focus. Created on first use.</summary>
@@ -68,12 +114,39 @@ public partial class OverlayWindow : Window, IOverlaySurface
     {
         ShowActivated = takeFocus;
         Show();
+        SlideIn();
+    }
+
+    /// <summary>The panel slides in from the left (Motion.Panel), unless Windows is set to reduce animations.</summary>
+    private void SlideIn()
+    {
+        if (!SystemParameters.ClientAreaAnimation)
+        {
+            return;
+        }
+
+        var slide = new System.Windows.Media.TranslateTransform();
+        PanelBorder.RenderTransform = slide;
+        var curve = (System.Windows.Media.Animation.KeySpline)FindResource("Motion.Curve");
+        slide.BeginAnimation(
+            System.Windows.Media.TranslateTransform.XProperty,
+            new System.Windows.Media.Animation.DoubleAnimationUsingKeyFrames
+            {
+                KeyFrames =
+                {
+                    new System.Windows.Media.Animation.SplineDoubleKeyFrame(-PanelBorder.Width, System.Windows.Media.Animation.KeyTime.FromPercent(0)),
+                    new System.Windows.Media.Animation.SplineDoubleKeyFrame(0, System.Windows.Media.Animation.KeyTime.FromPercent(1), curve),
+                },
+                Duration = (Duration)FindResource("Motion.Panel"),
+            });
     }
 
     /// <summary>Draws the screen on show and the question from the model.</summary>
     internal void Render(OverlayModel model, OverlayView view)
     {
         PanelHost.Children.Clear();
+        FooterHost.Child = null;
+        PanelHost.Children.Add(BuildTabs(model.Screen));
         PanelHost.Children.Add(BuildStatus(view));
 
         switch (model.Screen)
@@ -103,7 +176,7 @@ public partial class OverlayWindow : Window, IOverlaySurface
 
     private void RenderHome(OverlayModel model, OverlayView view)
     {
-        AddHeader(Text("Overlay.Title"), Text("Overlay.Subtitle"));
+        AddHeader(Text("Overlay.Title"));
 
         foreach (var item in OverlayModel.Items)
         {
@@ -116,12 +189,12 @@ public partial class OverlayWindow : Window, IOverlaySurface
         }
 
         AddNote(view);
-        PanelHost.Children.Add(BuildFooter(model, view));
+        SetFooter(BuildFooter(model, view));
     }
 
     private void RenderProfiles(ProfilesModel profiles, OverlayView view)
     {
-        AddHeader(Text("Overlay.Profiles.Title"), Text("Overlay.Profiles.Subtitle"));
+        AddHeader(Text("Overlay.Profiles.Title"));
 
         var entries = profiles.Entries;
         if (entries.Count == 0)
@@ -136,7 +209,7 @@ public partial class OverlayWindow : Window, IOverlaySurface
 
         AddNote(view);
 
-        var hints = new WrapPanel { Margin = new Thickness(32, 24, 32, 20) };
+        var hints = Hints();
         if (!view.Busy)
         {
             hints.Children.Add(Hint("↕", _dim, Text("Overlay.Hint.Move")));
@@ -148,12 +221,12 @@ public partial class OverlayWindow : Window, IOverlaySurface
             hints.Children.Add(Hint("B", _danger, Text("Overlay.Hint.Back")));
         }
 
-        PanelHost.Children.Add(FooterBar(hints));
+        SetFooter(hints);
     }
 
     private void RenderShortcuts(ShortcutsModel shortcuts, OverlayView view)
     {
-        AddHeader(Text("Overlay.Shortcuts.Title"), Text("Overlay.Shortcuts.Subtitle"));
+        AddHeader(Text("Overlay.Shortcuts.Title"));
 
         if (shortcuts.Shortcuts.Count == 0)
         {
@@ -167,7 +240,7 @@ public partial class OverlayWindow : Window, IOverlaySurface
 
         AddNote(view);
 
-        var hints = new WrapPanel { Margin = new Thickness(32, 24, 32, 20) };
+        var hints = Hints();
         hints.Children.Add(Hint("↕", _dim, Text("Overlay.Hint.Move")));
         if (shortcuts.Shortcuts.Count > 0)
         {
@@ -175,20 +248,20 @@ public partial class OverlayWindow : Window, IOverlaySurface
         }
 
         hints.Children.Add(Hint("B", _danger, Text("Overlay.Hint.Back")));
-        PanelHost.Children.Add(FooterBar(hints));
+        SetFooter(hints);
     }
 
     private Border BuildShortcutRow(Domain.Settings.KeyShortcut shortcut, bool selected)
     {
-        var keys = Block(shortcut.KeysText(), 22, _accent, bold: true);
+        var keys = Block(shortcut.KeysText(), FS.Item, _accent, bold: true);
         keys.VerticalAlignment = System.Windows.VerticalAlignment.Center;
 
         var content = new DockPanel();
         DockPanel.SetDock(keys, Dock.Right);
         content.Children.Add(keys);
-        content.Children.Add(Block(ShortcutNames.Of(shortcut, Text), 24, _text));
+        content.Children.Add(Block(ShortcutNames.Of(shortcut, Text), FS.Item, _text));
 
-        return RowCard(content, selected, available: true);
+        return RowCard(content, selected, available: true, "Icon.Keyboard");
     }
 
     private void RenderAdjust(AdjustModel adjust, OverlayView view)
@@ -196,8 +269,8 @@ public partial class OverlayWindow : Window, IOverlaySurface
         string inUse = view.ActiveProfileName is { } name
             ? Fill(view.Adjusted ? "Overlay.Adjust.InUseAdjusted" : "Overlay.Adjust.InUse", name)
             : Text("Overlay.Adjust.InUseNone");
-        AddHeader(Text("Overlay.Adjust.Title"), Text("Overlay.Adjust.Subtitle"));
-        PanelHost.Children.Add(Block(inUse, 17, _dim, margin: new Thickness(32, 0, 32, 12)));
+        AddHeader(Text("Overlay.Adjust.Title"));
+        PanelHost.Children.Add(Block(inUse, FS.Body, _dim, margin: Mar(24, 0, 24, 12)));
 
         AddAdjustRow(adjust, AdjustField.Resolution, "Overlay.Adjust.Resolution", ResolutionText(adjust.PendingResolution));
         AddAdjustRow(adjust, AdjustField.Hdr, "Overlay.Adjust.Hdr", HdrText(adjust.PendingHdr));
@@ -205,7 +278,7 @@ public partial class OverlayWindow : Window, IOverlaySurface
 
         AddNote(view);
 
-        var hints = new WrapPanel { Margin = new Thickness(32, 24, 32, 20) };
+        var hints = Hints();
         if (!view.Busy)
         {
             hints.Children.Add(Hint("↕", _dim, Text("Overlay.Hint.Move")));
@@ -218,7 +291,7 @@ public partial class OverlayWindow : Window, IOverlaySurface
             hints.Children.Add(Hint("Y", _warn, Text("Overlay.Hint.BackToProfile")));
 
             // X is dimmed while it cannot work; pressing it says why.
-            var save = Hint("X", _accent, Text("Overlay.Hint.SaveProfile"));
+            var save = Hint("X", _info, Text("Overlay.Hint.SaveProfile"));
             if (adjust.SaveBlock != AdjustSaveBlock.None)
             {
                 save.Opacity = 0.35;
@@ -228,21 +301,7 @@ public partial class OverlayWindow : Window, IOverlaySurface
             hints.Children.Add(Hint("B", _danger, Text("Overlay.Hint.Back")));
         }
 
-        PanelHost.Children.Add(FooterBar(hints));
-    }
-
-    private void AddHeader(string title, string subtitle)
-    {
-        PanelHost.Children.Add(Block(title, 34, _text, bold: true, margin: new Thickness(32, 22, 32, 0)));
-        PanelHost.Children.Add(Block(subtitle, 17, _dim, margin: new Thickness(32, 4, 32, 14)));
-    }
-
-    private void AddNote(OverlayView view)
-    {
-        if (view.Note is { Length: > 0 } note)
-        {
-            PanelHost.Children.Add(BuildNote(note, view.NoteKind));
-        }
+        SetFooter(hints);
     }
 
     private void AddAdjustRow(AdjustModel adjust, AdjustField field, string labelKey, string valueText)
@@ -251,17 +310,18 @@ public partial class OverlayWindow : Window, IOverlaySurface
         bool pending = adjust.IsPending(field);
 
         var label = new StackPanel { Orientation = System.Windows.Controls.Orientation.Horizontal, VerticalAlignment = System.Windows.VerticalAlignment.Center };
-        label.Children.Add(Block(Text(labelKey), 24, _text));
+        label.Children.Add(Block(Text(labelKey), FS.Item, _text));
         if (pending)
         {
-            label.Children.Add(Badge(Text("Overlay.Adjust.Pending"), _warn, new Thickness(12, 0, 0, 0)));
+            label.Children.Add(Badge(Text("Overlay.Adjust.Pending"), _warn, Mar(12, 0, 0, 0)));
         }
 
         var value = new StackPanel { Orientation = System.Windows.Controls.Orientation.Horizontal, VerticalAlignment = System.Windows.VerticalAlignment.Center };
         value.Children.Add(Arrow("‹", adjust.CanStep(field, -1)));
-        var valueBlock = Block(valueText, 22, pending ? _warn : _text, bold: true, margin: new Thickness(10, 0, 10, 0));
-        valueBlock.MinWidth = 170;
+        var valueBlock = Block(valueText, FS.Item, pending ? _warn : _text, bold: true, margin: Mar(10, 0, 10, 0));
+        valueBlock.SetResourceReference(MinWidthProperty, "Size.FieldValue");
         valueBlock.TextAlignment = TextAlignment.Center;
+        valueBlock.VerticalAlignment = System.Windows.VerticalAlignment.Center;
         value.Children.Add(valueBlock);
         value.Children.Add(Arrow("›", adjust.CanStep(field, 1)));
 
@@ -270,24 +330,29 @@ public partial class OverlayWindow : Window, IOverlaySurface
         content.Children.Add(value);
         content.Children.Add(label);
 
-        PanelHost.Children.Add(RowCard(content, selected, available: true));
+        PanelHost.Children.Add(RowCard(content, selected, available: true, field switch
+        {
+            AdjustField.Resolution => "Icon.Monitor",
+            AdjustField.Hdr => "Icon.Brightness",
+            _ => "Icon.Gauge",
+        }));
     }
 
     private Border BuildProfileRow(ProfileEntry entry, bool selected)
     {
         var texts = new StackPanel();
-        texts.Children.Add(Block(entry.Profile.Name, 24, _text));
-        texts.Children.Add(Block(Summary(entry.Profile), 16, _dim));
+        texts.Children.Add(Block(entry.Profile.Name, FS.Item, _text));
+        texts.Children.Add(Block(Summary(entry.Profile), FS.Body, _dim));
 
         var tags = new StackPanel { Orientation = System.Windows.Controls.Orientation.Horizontal, VerticalAlignment = System.Windows.VerticalAlignment.Center };
         if (entry.IsActive)
         {
-            tags.Children.Add(Badge(Text("Overlay.Profiles.Active"), _ok, new Thickness(8, 0, 0, 0)));
+            tags.Children.Add(Badge(Text("Overlay.Profiles.Active"), _ok, Mar(8, 0, 0, 0)));
         }
 
         if (entry.IsForThisDevice)
         {
-            tags.Children.Add(Badge(Text("Overlay.Profiles.ForDevice"), _accent, new Thickness(8, 0, 0, 0)));
+            tags.Children.Add(Badge(Text("Overlay.Profiles.ForDevice"), _accent, Mar(8, 0, 0, 0)));
         }
 
         var content = new DockPanel();
@@ -295,7 +360,7 @@ public partial class OverlayWindow : Window, IOverlaySurface
         content.Children.Add(tags);
         content.Children.Add(texts);
 
-        return RowCard(content, selected, available: true);
+        return RowCard(content, selected, available: true, "Icon.Devices");
     }
 
     /// <summary>The values a profile asks for, in one line.</summary>
@@ -349,73 +414,82 @@ public partial class OverlayWindow : Window, IOverlaySurface
     private string Fill(string key, string value) =>
         Text(key).Replace("{0}", value, StringComparison.Ordinal);
 
-    private static Border Badge(string text, System.Windows.Media.Brush color, Thickness margin) => new()
-    {
-        Margin = margin,
-        Padding = new Thickness(10, 3, 10, 3),
-        CornerRadius = new CornerRadius(99),
-        BorderBrush = color,
-        BorderThickness = new Thickness(1),
-        VerticalAlignment = System.Windows.VerticalAlignment.Center,
-        Child = Block(text, 13, color, bold: true),
-    };
-
-    private static TextBlock Arrow(string glyph, bool enabled)
-    {
-        var arrow = Block(glyph, 30, _dim);
-        arrow.Opacity = enabled ? 1 : 0.2;
-        arrow.VerticalAlignment = System.Windows.VerticalAlignment.Center;
-        return arrow;
-    }
-
-    /// <summary>A fixed color as a frozen brush: cheap to draw and usable from any thread (the L2 tests draw on several).</summary>
-    private static System.Windows.Media.SolidColorBrush Rgb(string hex)
-    {
-        var brush = new System.Windows.Media.SolidColorBrush((System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(hex));
-        brush.Freeze();
-        return brush;
-    }
-
-    private string Text(string key) => TryFindResource(key) as string ?? key;
-
-    private static TextBlock Block(string text, double size, System.Windows.Media.Brush color, bool bold = false, Thickness? margin = null) => new()
-    {
-        Text = text,
-        FontSize = size,
-        Foreground = color,
-        FontWeight = bold ? FontWeights.SemiBold : FontWeights.Normal,
-        TextWrapping = TextWrapping.Wrap,
-        Margin = margin ?? new Thickness(0),
-    };
-
-    private static Border BuildStatus(OverlayView view)
+    private Border BuildStatus(OverlayView view)
     {
         var dot = new Border
         {
-            Width = 12,
-            Height = 12,
-            CornerRadius = new CornerRadius(6),
             Background = view.StatusIdle ? _dim : _ok,
+            CornerRadius = Rad("Radius.Pill"),
             VerticalAlignment = System.Windows.VerticalAlignment.Center,
-            Margin = new Thickness(0, 0, 12, 0),
+            Margin = (Thickness)FindResource("Space.Chip"),
         };
-        var text = Block(view.StatusText, 17, _dim);
+        dot.SetResourceReference(WidthProperty, "Size.Dot");
+        dot.SetResourceReference(HeightProperty, "Size.Dot");
 
         var row = new DockPanel();
         DockPanel.SetDock(dot, Dock.Left);
         row.Children.Add(dot);
-        row.Children.Add(text);
+        row.Children.Add(Block(view.StatusText, FS.Body, _dim));
 
-        return new Border
+        return new Border { Margin = Mar(24, 16, 24, 0), Child = row };
+    }
+
+    /// <summary>The tabs of the Guide: Início, Perfis, Ajustes, Janelas, Atalhos; the one on show is lit.</summary>
+    private Border BuildTabs(OverlayScreen screen)
+    {
+        (OverlayScreen Screen, string Icon)[] tabs =
+        [
+            (OverlayScreen.Home, "Icon.Home"),
+            (OverlayScreen.Profiles, "Icon.Options"),
+            (OverlayScreen.Adjust, "Icon.Monitor"),
+            (OverlayScreen.Windows, "Icon.Windows"),
+            (OverlayScreen.Shortcuts, "Icon.Keyboard"),
+        ];
+
+        var grid = new Grid();
+        for (int i = 0; i < tabs.Length; i++)
         {
-            Margin = new Thickness(32, 28, 32, 0),
-            Padding = new Thickness(16, 12, 16, 12),
-            Background = _surface,
-            BorderBrush = _line,
-            BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(10),
-            Child = row,
-        };
+            grid.ColumnDefinitions.Add(new ColumnDefinition());
+            bool on = tabs[i].Screen == screen;
+
+            var bar = new Border
+            {
+                Background = on ? Br("Brush.Accent") : null,
+                VerticalAlignment = System.Windows.VerticalAlignment.Bottom,
+                CornerRadius = Rad("Radius.XSmall"),
+            };
+            bar.SetResourceReference(HeightProperty, "Size.NavBar");
+
+            var tab = new Grid { Background = on ? _raised : null };
+            tab.SetResourceReference(HeightProperty, "Size.Control");
+            tab.Children.Add(Glyph(tabs[i].Icon, on ? _text : _dim, "Size.NavIcon"));
+            tab.Children.Add(bar);
+            Grid.SetColumn(tab, i);
+            grid.Children.Add(tab);
+        }
+
+        return new Border { Margin = Mar(24, 24, 24, 0), Child = grid };
+    }
+
+    private void AddHeader(string title, string? subtitle = null)
+    {
+        var heading = Block(title, FS.Title, _text, bold: true, margin: Mar(24, 16, 24, 0));
+        heading.FontFamily = (System.Windows.Media.FontFamily)FindResource("Font.Display");
+        PanelHost.Children.Add(heading);
+        if (subtitle is { Length: > 0 })
+        {
+            PanelHost.Children.Add(Block(subtitle, FS.Body, _dim, margin: Mar(24, 4, 24, 0)));
+        }
+
+        PanelHost.Children.Add(new Border { Height = Sp(16) });
+    }
+
+    private void AddNote(OverlayView view)
+    {
+        if (view.Note is { Length: > 0 } note)
+        {
+            PanelHost.Children.Add(BuildNote(note, view.NoteKind));
+        }
     }
 
     private Border BuildRow(OverlayItem item, OverlayModel model)
@@ -423,45 +497,79 @@ public partial class OverlayWindow : Window, IOverlaySurface
         bool available = model.IsAvailable(item);
         bool selected = model.Selected == item;
 
-        var name = Block(Text("Overlay.Item." + item), 24, _text);
-        var description = Block(Text("Overlay.Item." + item + ".Description"), 16, _dim);
         var texts = new StackPanel();
-        texts.Children.Add(name);
-        texts.Children.Add(description);
+        texts.Children.Add(Block(Text("Overlay.Item." + item), FS.Item, _text, bold: true));
+        texts.Children.Add(Block(Text("Overlay.Item." + item + ".Description"), FS.Body, _dim));
 
         var content = new DockPanel();
         if (!available)
         {
-            var badge = new Border
-            {
-                Background = _accentTint,
-                CornerRadius = new CornerRadius(99),
-                Padding = new Thickness(10, 3, 10, 3),
-                VerticalAlignment = System.Windows.VerticalAlignment.Center,
-                Child = Block(Text("Overlay.Soon"), 13, _accent, bold: true),
-            };
+            var badge = Badge(Text("Overlay.Soon"), _info, new Thickness(0));
             DockPanel.SetDock(badge, Dock.Right);
             content.Children.Add(badge);
         }
 
         content.Children.Add(texts);
 
-        return RowCard(content, selected, available);
+        return RowCard(content, selected, available, ItemIcon(item));
     }
 
-    private static Border RowCard(UIElement content, bool selected, bool available) => new()
+    private static string ItemIcon(OverlayItem item) => item switch
     {
-        Margin = new Thickness(32, 0, 32, 8),
-        Padding = new Thickness(20, 12, 20, 12),
-        Background = selected ? _surfaceRaised : _surface,
-        BorderBrush = selected ? _accent : System.Windows.Media.Brushes.Transparent,
-        BorderThickness = selected ? new Thickness(6, 1, 1, 1) : new Thickness(1),
-        CornerRadius = new CornerRadius(10),
-        Opacity = available ? 1 : 0.45,
-        Child = content,
+        OverlayItem.Profiles => "Icon.Options",
+        OverlayItem.Adjust => "Icon.Monitor",
+        OverlayItem.Windows => "Icon.Windows",
+        OverlayItem.Shortcuts => "Icon.Keyboard",
+        OverlayItem.Control => "Icon.Controller",
+        OverlayItem.Package => "Icon.Log",
+        OverlayItem.MarkProblem => "Icon.Shield",
+        _ => "Icon.Home", // Restore: the icon of "back to how it was" is not in the table yet
     };
 
-    private static Border BuildNote(string note, OverlayNoteKind kind)
+    /// <summary>A row the controller moves over: an icon tile and the content; the one selected has the focus outline.</summary>
+    private Border RowCard(UIElement content, bool selected, bool available, string? icon = null)
+    {
+        var grid = new Grid();
+        if (icon is not null)
+        {
+            var tile = new Border
+            {
+                Background = selected ? Br("Brush.Accent") : _raised,
+                CornerRadius = Rad("Radius.Small"),
+                Margin = (Thickness)FindResource("Space.Right.3"),
+                VerticalAlignment = System.Windows.VerticalAlignment.Center,
+                Child = Glyph(icon, selected ? Br("Brush.OnAccent") : _dim, "Size.Icon"),
+            };
+            tile.SetResourceReference(WidthProperty, "Size.Tile");
+            tile.SetResourceReference(HeightProperty, "Size.Tile");
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            grid.Children.Add(tile);
+        }
+
+        grid.ColumnDefinitions.Add(new ColumnDefinition());
+        if (content is FrameworkElement element)
+        {
+            element.VerticalAlignment = System.Windows.VerticalAlignment.Center;
+        }
+
+        Grid.SetColumn(content, icon is null ? 0 : 1);
+        grid.Children.Add(content);
+
+        return new Border
+        {
+            Tag = RowTag,
+            Margin = Mar(24, 0, 24, 8),
+            Padding = Mar(16, 12, 16, 12),
+            Background = selected ? _raised : _surface,
+            BorderBrush = selected ? Br("Brush.Focus") : _surface,
+            BorderThickness = (Thickness)FindResource("Focus.Thickness"),
+            CornerRadius = Rad("Radius.Large"),
+            Opacity = available ? 1 : 0.45,
+            Child = grid,
+        };
+    }
+
+    private Border BuildNote(string note, OverlayNoteKind kind)
     {
         var accent = kind switch
         {
@@ -472,23 +580,23 @@ public partial class OverlayWindow : Window, IOverlaySurface
 
         return new Border
         {
-            Margin = new Thickness(32, 8, 32, 0),
-            Padding = new Thickness(16, 12, 16, 12),
-            Background = _ground,
+            Margin = Mar(24, 8, 24, 0),
+            Padding = Mar(16, 12, 16, 12),
+            Background = _surface,
             BorderBrush = accent,
-            BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(10),
-            Child = Block(note, 17, _dim),
+            BorderThickness = (Thickness)FindResource("Line.Thickness"),
+            CornerRadius = Rad("Radius.Large"),
+            Child = Block(note, FS.Body, _dim),
         };
     }
 
-    private Border BuildFooter(OverlayModel model, OverlayView view)
+    /// <summary>The home screen's hints, in the footer: nothing while a question is up or an action runs.</summary>
+    private WrapPanel BuildFooter(OverlayModel model, OverlayView view)
     {
-        var hints = new WrapPanel { Margin = new Thickness(32, 24, 32, 20) };
+        var hints = Hints();
         if (model.Confirming || view.Busy)
         {
-            // The question has its own hints; while it works, nothing is offered.
-            return new Border { Child = hints };
+            return hints;
         }
 
         hints.Children.Add(Hint("↕", _dim, Text("Overlay.Hint.Move")));
@@ -498,18 +606,13 @@ public partial class OverlayWindow : Window, IOverlaySurface
         }
 
         hints.Children.Add(Hint("B", _danger, Text("Overlay.Hint.Close")));
-
-        return FooterBar(hints);
+        return hints;
     }
 
-    private static Border FooterBar(WrapPanel hints) => new()
-    {
-        Margin = new Thickness(0, 16, 0, 0),
-        Background = Rgb("#0A0E15"),
-        BorderBrush = _line,
-        BorderThickness = new Thickness(0, 1, 0, 0),
-        Child = hints,
-    };
+    private WrapPanel Hints() => new() { Margin = Mar(24, 16, 24, 8) };
+
+    /// <summary>Puts the hints in the bar pinned to the bottom of the panel.</summary>
+    private void SetFooter(WrapPanel hints) => FooterHost.Child = hints;
 
     private void RenderConfirm(OverlayModel model)
     {
@@ -524,41 +627,202 @@ public partial class OverlayWindow : Window, IOverlaySurface
             return;
         }
 
-        var hints = new WrapPanel { Margin = new Thickness(0, 12, 0, 0) };
-        hints.Children.Add(Hint("A", _ok, Text("Overlay.Confirm.Ok")));
-        hints.Children.Add(Hint("B", _danger, Text("Overlay.Confirm.Cancel")));
-
-        var card = new StackPanel();
-        card.Children.Add(Block(Text("Overlay.Confirm.Title"), 28, _text, bold: true));
-        card.Children.Add(Block(Text("Overlay.Confirm.Text"), 19, _dim, margin: new Thickness(0, 8, 0, 0)));
-        card.Children.Add(hints);
-        ConfirmCard.Child = card;
+        ShowConfirm("Icon.Home", Br("Brush.WarnTint"), _warn, Text("Overlay.Confirm.Title"), Text("Overlay.Confirm.Text"), null, Text("Overlay.Confirm.Ok"), Text("Overlay.Confirm.Cancel"));
     }
 
-    /// <summary>A button cap (the color of the real button) and what it does.</summary>
-    private static StackPanel Hint(string cap, System.Windows.Media.Brush color, string label)
+    /// <summary>The question in the middle of the screen: an icon tile, the title and the text, then A (focused) and B.</summary>
+    private void ShowConfirm(string icon, Brush tint, Brush tone, string title, string? text, UIElement? body, string confirm, string cancel)
     {
-        var circle = new Border
+        var tile = new Border
         {
-            MinWidth = 32,
-            Height = 32,
-            CornerRadius = new CornerRadius(16),
-            Background = color,
-            Margin = new Thickness(0, 0, 8, 0),
+            Background = tint,
+            CornerRadius = Rad("Radius.Small"),
+            HorizontalAlignment = System.Windows.HorizontalAlignment.Left,
+            Child = Glyph(icon, tone, "Size.Icon"),
+        };
+        tile.SetResourceReference(WidthProperty, "Size.Tile");
+        tile.SetResourceReference(HeightProperty, "Size.Tile");
+
+        var heading = Block(title, FS.Title, _text, bold: true, margin: Mar(0, 16, 0, 0));
+        heading.FontFamily = (System.Windows.Media.FontFamily)FindResource("Font.Display");
+
+        var card = new StackPanel();
+        card.Children.Add(tile);
+        card.Children.Add(heading);
+        if (body is not null)
+        {
+            card.Children.Add(body);
+        }
+
+        if (text is { Length: > 0 })
+        {
+            card.Children.Add(Block(text, FS.Body, _dim, margin: Mar(0, 8, 0, 0)));
+        }
+
+        var buttons = new Grid { Margin = Mar(0, 24, 0, 0) };
+        buttons.ColumnDefinitions.Add(new ColumnDefinition());
+        buttons.ColumnDefinitions.Add(new ColumnDefinition());
+        var first = ConfirmButton("A", confirm, focused: true);
+        var second = ConfirmButton("B", cancel, focused: false);
+        Grid.SetColumn(second, 1);
+        buttons.Children.Add(first);
+        buttons.Children.Add(second);
+        card.Children.Add(buttons);
+
+        ConfirmCard.Background = _surface;
+        ConfirmCard.BorderBrush = Br("Brush.LineStrong");
+        ConfirmCard.BorderThickness = (Thickness)FindResource("Line.Thickness");
+        ConfirmCard.CornerRadius = Rad("Radius.XLarge");
+        ConfirmCard.Padding = Mar(32, 32, 32, 32);
+        ConfirmCard.Effect = (System.Windows.Media.Effects.Effect)FindResource("Shadow.3");
+        ConfirmCard.Child = card;
+        ConfirmLayer.Visibility = Visibility.Visible;
+    }
+
+    private Border ConfirmButton(string cap, string label, bool focused)
+    {
+        var row = new StackPanel { Orientation = System.Windows.Controls.Orientation.Horizontal, HorizontalAlignment = System.Windows.HorizontalAlignment.Center };
+        row.Children.Add(PadCap(cap, _dim, Mar(0, 0, 8, 0)));
+        row.Children.Add(Block(label, FS.Item, _text, bold: true));
+
+        var button = new Border
+        {
+            Margin = Mar(0, 0, 8, 0),
+            Padding = Mar(16, 12, 16, 12),
+            Background = focused ? _raised : _surface,
+            BorderBrush = focused ? Br("Brush.Focus") : _surface,
+            BorderThickness = (Thickness)FindResource("Focus.Thickness"),
+            CornerRadius = Rad("Radius.Large"),
+            Child = row,
+        };
+        return button;
+    }
+
+    /// <summary>A button cap (a dark round face with the letter in the color of the real button) and what it does.</summary>
+    private StackPanel Hint(string cap, Brush color, string label)
+    {
+        var row = new StackPanel { Orientation = System.Windows.Controls.Orientation.Horizontal, Margin = Mar(0, 0, 16, 8) };
+        row.Children.Add(PadCap(cap, color, Mar(0, 0, 8, 0)));
+        row.Children.Add(Block(label, FS.Body, _dim));
+        row.Children[1].SetValue(VerticalAlignmentProperty, System.Windows.VerticalAlignment.Center);
+        return row;
+    }
+
+    private Border PadCap(string cap, Brush color, Thickness margin)
+    {
+        Brush letter = cap switch
+        {
+            "A" => Br("Brush.Pad.A"),
+            "B" => Br("Brush.Pad.B"),
+            "X" => Br("Brush.Pad.X"),
+            "Y" => Br("Brush.Pad.Y"),
+            _ => color,
+        };
+
+        var face = new Border
+        {
+            Background = Br("Brush.Pad.Face"),
+            BorderBrush = Br("Brush.LineStrong"),
+            BorderThickness = (Thickness)FindResource("Line.Thickness"),
+            CornerRadius = Rad("Radius.Pill"),
+            Margin = margin,
+            VerticalAlignment = System.Windows.VerticalAlignment.Center,
             Child = new TextBlock
             {
                 Text = cap,
-                FontSize = 17,
+                Foreground = letter,
                 FontWeight = FontWeights.Bold,
-                Foreground = _ground,
+                FontSize = Size(FS.Body),
                 HorizontalAlignment = System.Windows.HorizontalAlignment.Center,
                 VerticalAlignment = System.Windows.VerticalAlignment.Center,
             },
         };
-
-        var row = new StackPanel { Orientation = System.Windows.Controls.Orientation.Horizontal, Margin = new Thickness(0, 0, 22, 0) };
-        row.Children.Add(circle);
-        row.Children.Add(new TextBlock { Text = label, FontSize = 17, Foreground = _dim, VerticalAlignment = System.Windows.VerticalAlignment.Center });
-        return row;
+        face.SetResourceReference(MinWidthProperty, "Size.PadGlyph");
+        face.SetResourceReference(HeightProperty, "Size.PadGlyph");
+        return face;
     }
+
+    private Border Badge(string text, Brush color, Thickness margin) => new()
+    {
+        Margin = margin,
+        Padding = (Thickness)FindResource("Pad.Chip"),
+        Height = (double)FindResource("Size.Chip"),
+        CornerRadius = Rad("Radius.Small"),
+        Background = TintOf(color),
+        VerticalAlignment = System.Windows.VerticalAlignment.Center,
+        Child = Center(Block(text, FS.Caption, color, bold: true)),
+    };
+
+    private Brush TintOf(Brush color) =>
+        color == _ok ? Br("Brush.OkTint")
+        : color == _warn ? Br("Brush.WarnTint")
+        : color == _danger ? Br("Brush.DangerTint")
+        : color == _info ? Br("Brush.InfoTint")
+        : color == _accent ? Br("Brush.AccentTint")
+        : _raised;
+
+    private static TextBlock Center(TextBlock block)
+    {
+        block.VerticalAlignment = System.Windows.VerticalAlignment.Center;
+        return block;
+    }
+
+    private TextBlock Arrow(string glyph, bool enabled)
+    {
+        var arrow = Block(glyph, FS.Title, _dim);
+        arrow.Opacity = enabled ? 1 : 0.2;
+        arrow.VerticalAlignment = System.Windows.VerticalAlignment.Center;
+        return arrow;
+    }
+
+    /// <summary>A Fluent icon from the table of the design system, in the size of <paramref name="sizeKey"/>.</summary>
+    private Path Glyph(string key, Brush fill, string sizeKey)
+    {
+        var path = new Path
+        {
+            Data = (System.Windows.Media.Geometry)FindResource(key),
+            Fill = fill,
+            Stretch = System.Windows.Media.Stretch.Uniform,
+            HorizontalAlignment = System.Windows.HorizontalAlignment.Center,
+            VerticalAlignment = System.Windows.VerticalAlignment.Center,
+        };
+        path.SetResourceReference(WidthProperty, sizeKey);
+        path.SetResourceReference(HeightProperty, sizeKey);
+        return path;
+    }
+
+    /// <summary>A brush of the dark colors of this window.</summary>
+    private Brush Br(string key) => (Brush)FindResource(key);
+
+    private CornerRadius Rad(string key) => (CornerRadius)FindResource(key);
+
+    private double Size(FS size) => (double)FindResource(size switch
+    {
+        FS.Caption => "FontSize.Caption",
+        FS.Body => "FontSize.TV.Body",
+        FS.Item => "FontSize.TV.Item",
+        _ => "FontSize.TV.Title",
+    });
+
+    /// <summary>The step of the 4 px grid nearest to <paramref name="px"/>, taken from the Space keys.</summary>
+    private double Sp(double px)
+    {
+        int[] steps = [1, 2, 3, 4, 5, 6, 8, 10, 12, 16];
+        int nearest = steps.OrderBy(step => Math.Abs(step * 4 - px)).First();
+        return px <= 0 ? 0 : (double)FindResource("Space." + nearest.ToString(CultureInfo.InvariantCulture));
+    }
+
+    private Thickness Mar(double left, double top, double right, double bottom) => new(Sp(left), Sp(top), Sp(right), Sp(bottom));
+
+    private string Text(string key) => TryFindResource(key) as string ?? key;
+
+    private TextBlock Block(string text, FS size, Brush color, bool bold = false, Thickness? margin = null) => new()
+    {
+        Text = text,
+        FontSize = Size(size),
+        Foreground = color,
+        FontWeight = bold ? FontWeights.SemiBold : FontWeights.Normal,
+        TextWrapping = TextWrapping.Wrap,
+        Margin = margin ?? new Thickness(0),
+    };
 }

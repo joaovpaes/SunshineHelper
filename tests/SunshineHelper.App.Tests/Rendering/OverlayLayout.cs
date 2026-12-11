@@ -11,7 +11,7 @@ using SunshineHelper.Domain.Settings;
 namespace SunshineHelper.App.Tests.Rendering;
 
 /// <summary>Opens a screen of the real overlay window with fixed data, laid out at the design size
-/// (a panel 640 wide on a 1080 high screen, scale 1 whatever the screen of the machine), never shown.</summary>
+/// (a panel 768 wide on a 1080 high screen, scale 1 whatever the screen of the machine), never shown.</summary>
 internal static class OverlayLayout
 {
     public static readonly string[] ScreenNames = ["Home", "Profiles", "Adjust", "Shortcuts"];
@@ -26,8 +26,9 @@ internal static class OverlayLayout
         Sta.UseTexts(longer: false);
         var window = new OverlayWindow();
         window.PanelHost.LayoutTransform = Transform.Identity;
+        window.FooterHost.LayoutTransform = Transform.Identity;
         window.ConfirmLayer.LayoutTransform = Transform.Identity;
-        window.PanelBorder.Width = 640;
+        window.PanelBorder.Width = 768;
 
         var view = new OverlayView("Streaming to Tablet", false, "Profile applied", OverlayNoteKind.Ok, false, "TV 4K");
         window.Render(Model(screenName), view);
@@ -55,9 +56,9 @@ internal static class OverlayLayout
         return bitmap;
     }
 
-    /// <summary>The rows the controller moves over: the cards after the status bar (every row card holds a dock panel).</summary>
+    /// <summary>The rows the controller moves over: the cards marked as rows.</summary>
     public static IReadOnlyList<Border> Rows(OverlayWindow window) =>
-        [.. window.PanelHost.Children.Cast<UIElement>().Skip(1).OfType<Border>().Where(b => b.Child is DockPanel)];
+        [.. window.PanelHost.Children.OfType<Border>().Where(b => b.Tag as string == OverlayWindow.RowTag)];
 
     private static OverlayModel Model(string screenName)
     {

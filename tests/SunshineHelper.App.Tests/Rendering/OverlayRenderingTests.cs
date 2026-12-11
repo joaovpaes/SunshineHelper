@@ -55,7 +55,7 @@ public sealed class OverlayRenderingTests
             return $"{screen}: {first.Length} and {second.Length} bytes";
         }
 
-        const int Width = 640;
+        const int Width = 768;
         int[] pixels = [.. Enumerable.Range(0, first.Length / 4).Where(i => !first.AsSpan(i * 4, 4).SequenceEqual(second.AsSpan(i * 4, 4)))];
         if (pixels.Length == 0)
         {
