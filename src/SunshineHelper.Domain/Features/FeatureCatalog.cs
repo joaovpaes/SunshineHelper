@@ -38,6 +38,11 @@ public static class FeatureCatalog
     /// event by its code (M19, addendum of 2026-12-09 to docs/adr/0044-persistencia-de-dados-e-logs.md).</summary>
     public const string EventIdsKey = "diagnostics.eventIds";
 
+    /// <summary>"Back to Playnite" on the overlay's home screen: Playnite runs again and comes to the
+    /// front, the game stays frozen until it is back in front (E19c-1, addendum of
+    /// docs/adr/0021-tela-janelas-do-overlay.md).</summary>
+    public const string BackToPlayniteKey = "overlay.backToPlaynite";
+
     public static IReadOnlyList<FeatureDefinition> All { get; } =
     [
         new FeatureDefinition(FreezeFirstKey, "Feature.FreezeFirst", OnByDefault: true),
@@ -47,6 +52,7 @@ public static class FeatureCatalog
         new FeatureDefinition(CloseGameOnQuitKey, "Feature.CloseGameOnQuit", OnByDefault: true),
         new FeatureDefinition(InputThreadKey, "Feature.InputThread", OnByDefault: true),
         new FeatureDefinition(EventIdsKey, "Feature.EventIds", OnByDefault: true),
+        new FeatureDefinition(BackToPlayniteKey, "Feature.BackToPlaynite"),
     ];
 
     /// <summary>The state of a key the file does not mention: the catalog default; unknown keys are off.</summary>

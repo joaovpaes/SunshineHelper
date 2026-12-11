@@ -285,6 +285,41 @@ public sealed class GamePauseService : IDisposable
         }
     }
 
+    /// <summary>
+    /// "Back to Playnite" in the overlay (E19c, addendum of docs/adr/0021-tela-janelas-do-overlay.md):
+    /// lets the launcher frozen with the game (Q3b) run again, so it can come to the front, and keeps
+    /// the game frozen. The record loses the launcher only after it runs again; a launcher that does
+    /// not unfreeze stays in it, so the next resume tries again (unfreezing a running process changes
+    /// nothing).
+    /// </summary>
+    public async Task<ResumeResult> ResumeLauncherAsync(string why, CancellationToken cancellationToken)
+    {
+        await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            PausedGame? paused = await ReadAsync(cancellationToken).ConfigureAwait(false);
+            if (paused?.Launcher is not { } launcher)
+            {
+                return ResumeResult.NothingPaused;
+            }
+
+            ProcessPauseResult result = _pauser.Unfreeze(launcher.ToIdentity());
+            if (result is not (ProcessPauseResult.Done or ProcessPauseResult.Gone))
+            {
+                _log.Write(DiagnosticLevel.Warning, Area, DiagnosticEvents.ResumeFailed, "could not resume the launcher '" + launcher.Name + "' (" + why + "); the game stays paused");
+                return ResumeResult.Failed;
+            }
+
+            await TryWriteAsync(paused with { Launcher = null }, cancellationToken).ConfigureAwait(false);
+            _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.Resumed, "resumed the launcher '" + launcher.Name + "' (" + why + "); the game stays paused");
+            return result == ProcessPauseResult.Done ? ResumeResult.Resumed : ResumeResult.Gone;
+        }
+        finally
+        {
+            _gate.Release();
+        }
+    }
+
     public void Dispose() => _gate.Dispose();
 
     /// <summary>With <c>overlay.freezeFirst</c> on: what Playnite says first, the window in front otherwise.

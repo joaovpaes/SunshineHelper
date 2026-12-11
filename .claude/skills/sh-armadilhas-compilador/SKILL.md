@@ -24,6 +24,7 @@ O ambiente do Claude não compila, então cada erro aqui custa um ciclo de CI. A
 - **WPF e WinForms:** nomes ambíguos (`ComboBox`, `MessageBox`) pedem o nome completo (`System.Windows.Controls.ComboBox`). Os usings implícitos do projeto WPF não incluem `System.IO`.
 - **Cobertura:** o CI exige 80% em Domain e Application (`scripts/check-coverage.ps1`). Código novo nessas camadas sem teste derruba o CI.
 - **gitleaks lê todos os commits do PR**, não só o último. Texto falso de teste que pareça segredo (`rikey=ABC...`) precisa ser plano e de pouca variedade (`qqqqqqqqqqqqqqqq`). Se um valor ruim já entrou num commit, recriar o branch a partir de um commit limpo e abrir outro PR. Nunca force-push nem arquivo de ignorar.
+- **Hook de formatação apaga membro privado sem uso (IDE0051/IDE0052):** o `dotnet format` roda depois de cada edição e remove campo, propriedade ou método privado que ainda não tem quem chame. Escreva primeiro quem chama (ou tudo no mesmo arquivo de uma vez) e confira o arquivo se a compilação disser que o nome não existe (E19c-1).
 - **Actions e permissões:** ação nova fixada por SHA e `permissions:` mínimo por job.
 - **CI só roda em PR com base `main`:** não empilhar PRs (a fila por bloco, ADR 0064, respeita a regra: um PR por vez, a partir da `main` atualizada). Depois de outro merge, atualizar o branch (`update-branch`) antes de mesclar.
 

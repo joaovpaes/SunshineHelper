@@ -155,6 +155,8 @@
     <sys:String x:Key="Feature.InputThread.Name">Ler o controle do overlay em thread própria</sys:String>
     <sys:String x:Key="Feature.EventIds.Name">Numerar as linhas do log do app</sys:String>
     <sys:String x:Key="Feature.EventIds.Hint">Cada linha do log do app ganha um código de evento (como overlay#2001), para que o relatório e o diagnóstico achem um evento pelo código, e não pela frase. Desligue para gravar as linhas como antes.</sys:String>
+    <sys:String x:Key="Feature.BackToPlaynite.Name">"Voltar ao Playnite" no overlay</sys:String>
+    <sys:String x:Key="Feature.BackToPlaynite.Hint">Liga o "Voltar ao Playnite" na aba Início do overlay: o Playnite vem para a frente e o jogo fica congelado até você voltar para ele (ou passarem 10 minutos, ou a transmissão acabar). Desligue para o item voltar a aparecer como "em breve".</sys:String>
     <sys:String x:Key="Feature.InputThread.Hint">O overlay lê o controle numa thread própria, e não a cada quadro da tela, para que um quadro lento não atrase nem perca um toque de botão. Desligue para voltar ao funcionamento de antes.</sys:String>
     <sys:String x:Key="Crash.Ui.Title">Algo deu errado</sys:String>
     <sys:String x:Key="Crash.Ui.Text">Uma tela do SunshineHelper teve um erro. A transmissão continua. Os detalhes estão no app.log.</sys:String>
@@ -592,6 +594,7 @@
     <sys:String x:Key="Controller.Overlay.PauseGame">Pausar o jogo enquanto o overlay está aberto</sys:String>
     <sys:String x:Key="Overlay.Item.BackToPlaynite">Voltar ao Playnite</sys:String>
     <sys:String x:Key="Overlay.Item.BackToPlaynite.Description">Traz o Playnite para a frente</sys:String>
+    <sys:String x:Key="Overlay.BackToPlaynite.NotFound">O Playnite não está aberto. Abra no PC ou escolha outra janela na aba Janelas.</sys:String>
     <sys:String x:Key="Overlay.Item.CloseGame">Fechar o jogo</sys:String>
     <sys:String x:Key="Overlay.Item.CloseGame.Description">Encerra o jogo em execução</sys:String>
     <sys:String x:Key="Overlay.Chip.GameFrozen">Jogo congelado</sys:String>

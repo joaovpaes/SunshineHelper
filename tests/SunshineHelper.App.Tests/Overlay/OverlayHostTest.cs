@@ -76,7 +76,7 @@ public abstract class OverlayHostTest : IDisposable
     internal FakeTicker HoldTimer => Clock.Tickers[1];
 
     /// <summary>Makes the host, not open yet.</summary>
-    internal void Start(bool pauseGame = true, bool takeFocus = true, bool freezeFirst = false, bool markProblem = false, bool inputThread = false)
+    internal void Start(bool pauseGame = true, bool takeFocus = true, bool freezeFirst = false, bool markProblem = false, bool inputThread = false, bool backToPlaynite = false)
     {
         var other = TestProfiles.FollowClient() with { Id = "quarto", Name = "Quarto" };
         var settings = AppSettings.CreateDefault() with
@@ -85,7 +85,8 @@ public abstract class OverlayHostTest : IDisposable
             // With a name of their own: the factory names are read from the app's resources,
             // which ShortcutNames still asks WPF for directly.
             Shortcuts = new ShortcutsSettings { Items = [.. new ShortcutsSettings().Effective().Select(shortcut => shortcut with { Name = shortcut.Id })] },
-            Features = new FeatureSettings().With(FeatureCatalog.FreezeFirstKey, freezeFirst).With(FeatureCatalog.MarkProblemKey, markProblem).With(FeatureCatalog.InputThreadKey, inputThread),
+            Features = new FeatureSettings().With(FeatureCatalog.FreezeFirstKey, freezeFirst).With(FeatureCatalog.MarkProblemKey, markProblem).With(FeatureCatalog.InputThreadKey, inputThread).With(FeatureCatalog.BackToPlayniteKey, backToPlaynite),
+            Launcher = backToPlaynite ? new LauncherSettings { ProcessNames = ["Playnite.FullscreenApp"] } : new LauncherSettings(),
             Controller = new ControllerSettings { Overlay = new OverlaySettings { PauseGame = pauseGame, TakeFocus = takeFocus } },
         };
         _services = new FakeOverlayServices(Journal, Env, SessionStore, _time, settings);
