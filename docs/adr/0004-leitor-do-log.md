@@ -8,7 +8,7 @@
 O auxiliar de gatilho e o canal (ADR 0003) cobrem tudo que o Sunshine executa um comando
 para: `/launch` (Do Cmd) e `/cancel` (Undo Cmd). Dois eventos do ciclo de vida de uma
 sessão não executam comando nenhum, confirmado nos logs da Fase 0
-(`docs/fase0-analise-de-logs.md`):
+(`docs/historico/fase0-analise-de-logs.md`):
 
 - **Desconexão simples** (`CLIENT DISCONNECTED` + `Session ended`, sem `/cancel`): o
   cliente pode estar só pausando — indo para o menu do Moonlight, a tela apagou, a rede
@@ -17,7 +17,7 @@ sessão não executam comando nenhum, confirmado nos logs da Fase 0
   nenhum Prep Command aqui.
 
 Sem alguém olhando o log, o app nunca saberia de nenhum dos dois. Esta ADR cobre o PR 8
-do plano (`docs/fase1-plano.md`): o leitor do log e o coordenador que reage a ele.
+do plano (`docs/historico/fase1-plano.md`): o leitor do log e o coordenador que reage a ele.
 
 ## Decisão
 

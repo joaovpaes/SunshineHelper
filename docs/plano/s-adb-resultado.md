@@ -57,7 +57,7 @@ Achados do João no primeiro teste com ela, todos corrigidos em `tools/tablet_ad
 
 ## S-ADB3 · o teste imita o uso real (2026-12-08)
 Pedido do João depois do Q4: o teste no AP4 tem de fazer o que ele faz, não atalhos no PC. Feito em
-`tools/tablet_adb.ps1` e provado no AP4 com o Black Myth: Wukong:
+`tools/tablet_adb.ps1` e provado no AP4 com o JR4:
 | Uso real | Comando | Resultado |
 |---|---|---|
 | Abrir: Moonlight › o PC › o app | `stream` | ok; a capa do app não tem texto: o script acha a capa pela ordem alfabética do `apps.json` (a do Moonlight). Não usa mais o atalho nem o `uniqueid` |

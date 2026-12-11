@@ -1,6 +1,6 @@
 # Portão da Fase 1 — situação
 
-Critério (`docs/fase1-plano.md`): **o ambiente é restaurado mesmo com falha simulada em qualquer
+Critério (`docs/historico/fase1-plano.md`): **o ambiente é restaurado mesmo com falha simulada em qualquer
 módulo**. Cada item abaixo diz onde está a prova automática (CI) e o que só a máquina do autor
 confirma.
 

@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Phase 1 gate, item 5 (docs/fase1-portao.md): line coverage of SunshineHelper.Domain and
+    Phase 1 gate, item 5 (docs/historico/fase1-portao.md): line coverage of SunshineHelper.Domain and
     SunshineHelper.Application must be at least the minimum.
 
 .DESCRIPTION

@@ -19,7 +19,7 @@ public sealed class GameNameResolverTests
         _resolver = new GameNameResolver(_source, _processes, _log);
     }
 
-    private static string Record(string name = "Super Mario Odyssey", int processId = 4321, string folder = "") =>
+    private static string Record(string name = "Alpha Game", int processId = 4321, string folder = "") =>
         "{ \"schemaVersion\": 1, \"name\": \"" + name + "\", \"processId\": " + processId.ToString(System.Globalization.CultureInfo.InvariantCulture)
         + ", \"installDirectory\": \"" + folder.Replace("\\", "\\\\", StringComparison.Ordinal) + "\", \"startedAt\": \"2026-11-29T22:00:00Z\" }";
 
@@ -30,7 +30,7 @@ public sealed class GameNameResolverTests
 
         _resolver.ConfirmedProcessId().ShouldBeNull();
 
-        _processes.Running[4321] = "SuperOdysseyRecomp";
+        _processes.Running[4321] = "AlphaRecomp";
 
         _resolver.ConfirmedProcessId().ShouldBe(4321);
     }
@@ -49,37 +49,37 @@ public sealed class GameNameResolverTests
     [Fact]
     public void Sem_a_extensao_nao_se_sabe_o_nome()
     {
-        _resolver.Resolve("SuperOdysseyRecomp").ShouldBeNull();
-        _resolver.Display("SuperOdysseyRecomp").ShouldBe("SuperOdysseyRecomp");
+        _resolver.Resolve("AlphaRecomp").ShouldBeNull();
+        _resolver.Display("AlphaRecomp").ShouldBe("AlphaRecomp");
     }
 
     [Fact]
     public void Processo_do_registro_ganha_o_nome_do_playnite()
     {
         _source.Text = Record();
-        _processes.Running[4321] = "SuperOdysseyRecomp";
+        _processes.Running[4321] = "AlphaRecomp";
 
-        _resolver.Resolve("SuperOdysseyRecomp").ShouldBe("Super Mario Odyssey");
-        _resolver.Display("SuperOdysseyRecomp").ShouldBe("Super Mario Odyssey");
+        _resolver.Resolve("AlphaRecomp").ShouldBe("Alpha Game");
+        _resolver.Display("AlphaRecomp").ShouldBe("Alpha Game");
     }
 
     [Theory]
-    [InlineData("superodysseyrecomp")]
-    [InlineData("SuperOdysseyRecomp.exe")]
-    [InlineData("  SuperOdysseyRecomp ")]
+    [InlineData("alpharecomp")]
+    [InlineData("AlphaRecomp.exe")]
+    [InlineData("  AlphaRecomp ")]
     public void Compara_sem_ligar_para_maiusculas_nem_para_o_exe(string asked)
     {
         _source.Text = Record();
-        _processes.Running[4321] = "SuperOdysseyRecomp";
+        _processes.Running[4321] = "AlphaRecomp";
 
-        _resolver.Resolve(asked).ShouldBe("Super Mario Odyssey");
+        _resolver.Resolve(asked).ShouldBe("Alpha Game");
     }
 
     [Fact]
     public void Outro_programa_nao_ganha_o_nome()
     {
         _source.Text = Record();
-        _processes.Running[4321] = "SuperOdysseyRecomp";
+        _processes.Running[4321] = "AlphaRecomp";
 
         _resolver.Resolve("Playnite.FullscreenApp").ShouldBeNull();
         _resolver.Display("Playnite.FullscreenApp").ShouldBe("Playnite.FullscreenApp");
@@ -89,9 +89,9 @@ public sealed class GameNameResolverTests
     public void Pergunta_pelo_processo_com_o_limite_de_inicio_do_registro()
     {
         _source.Text = Record();
-        _processes.Running[4321] = "SuperOdysseyRecomp";
+        _processes.Running[4321] = "AlphaRecomp";
 
-        _resolver.Resolve("SuperOdysseyRecomp").ShouldNotBeNull();
+        _resolver.Resolve("AlphaRecomp").ShouldNotBeNull();
 
         _processes.AskedNoLaterThan.ShouldBe(_startedAt.AddMinutes(1));
     }
@@ -99,54 +99,54 @@ public sealed class GameNameResolverTests
     [Fact]
     public void Intermediario_no_processo_acha_o_jogo_pela_pasta_de_instalacao()
     {
-        _source.Text = Record(name: "Super Mario Bros. Wonder", processId: 777, folder: "D:\\Games\\Wonder");
+        _source.Text = Record(name: "Bravo Game", processId: 777, folder: "D:\\Games\\Bravo");
         _processes.Running[777] = "launcher-stub";
-        _processes.Paths["wonder"] = ["D:\\Games\\Wonder\\bin\\wonder.exe"];
+        _processes.Paths["bravo"] = ["D:\\Games\\Bravo\\bin\\bravo.exe"];
 
-        _resolver.Resolve("wonder").ShouldBe("Super Mario Bros. Wonder");
+        _resolver.Resolve("bravo").ShouldBe("Bravo Game");
     }
 
     [Theory]
-    [InlineData("D:\\Games\\Wonder2\\wonder.exe")]
-    [InlineData("D:\\Games\\wonder.exe")]
-    [InlineData("E:\\Games\\Wonder\\wonder.exe")]
+    [InlineData("D:\\Games\\Bravo2\\bravo.exe")]
+    [InlineData("D:\\Games\\bravo.exe")]
+    [InlineData("E:\\Games\\Bravo\\bravo.exe")]
     public void Pasta_parecida_ou_diferente_nao_conta(string path)
     {
-        _source.Text = Record(name: "Super Mario Bros. Wonder", folder: "D:\\Games\\Wonder");
-        _processes.Paths["wonder"] = [path];
+        _source.Text = Record(name: "Bravo Game", folder: "D:\\Games\\Bravo");
+        _processes.Paths["bravo"] = [path];
 
-        _resolver.Resolve("wonder").ShouldBeNull();
+        _resolver.Resolve("bravo").ShouldBeNull();
     }
 
     [Fact]
     public void Pasta_de_instalacao_ignora_maiusculas_e_barra_no_fim()
     {
-        _source.Text = Record(name: "Wonder", folder: "d:\\games\\wonder\\");
-        _processes.Paths["wonder"] = ["D:\\Games\\Wonder\\wonder.exe"];
+        _source.Text = Record(name: "Bravo", folder: "d:\\games\\bravo\\");
+        _processes.Paths["bravo"] = ["D:\\Games\\Bravo\\bravo.exe"];
 
-        _resolver.Resolve("wonder").ShouldBe("Wonder");
+        _resolver.Resolve("bravo").ShouldBe("Bravo");
     }
 
     [Fact]
     public void Sem_pasta_nem_processo_conhecido_nao_adivinha()
     {
         _source.Text = Record(processId: 0, folder: string.Empty);
-        _processes.Paths["wonder"] = ["D:\\Games\\Wonder\\wonder.exe"];
+        _processes.Paths["bravo"] = ["D:\\Games\\Bravo\\bravo.exe"];
 
-        _resolver.Resolve("wonder").ShouldBeNull();
+        _resolver.Resolve("bravo").ShouldBeNull();
     }
 
     [Fact]
     public void Lembra_o_nome_depois_que_o_jogo_fecha_e_o_arquivo_some()
     {
         _source.Text = Record();
-        _processes.Running[4321] = "SuperOdysseyRecomp";
-        _resolver.Resolve("SuperOdysseyRecomp").ShouldBe("Super Mario Odyssey");
+        _processes.Running[4321] = "AlphaRecomp";
+        _resolver.Resolve("AlphaRecomp").ShouldBe("Alpha Game");
 
         _source.Text = null;
         _processes.Running.Clear();
 
-        _resolver.Resolve("SuperOdysseyRecomp").ShouldBe("Super Mario Odyssey");
+        _resolver.Resolve("AlphaRecomp").ShouldBe("Alpha Game");
     }
 
     [Fact]
@@ -166,12 +166,12 @@ public sealed class GameNameResolverTests
     public void Diz_no_log_uma_vez_quando_acha_o_nome()
     {
         _source.Text = Record();
-        _processes.Running[4321] = "SuperOdysseyRecomp";
+        _processes.Running[4321] = "AlphaRecomp";
 
-        _resolver.Resolve("SuperOdysseyRecomp");
-        _resolver.Resolve("SuperOdysseyRecomp");
+        _resolver.Resolve("AlphaRecomp");
+        _resolver.Resolve("AlphaRecomp");
 
-        _log.Entries.Count(e => e.Message.Contains("is the game 'Super Mario Odyssey'", StringComparison.Ordinal)).ShouldBe(1);
+        _log.Entries.Count(e => e.Message.Contains("is the game 'Alpha Game'", StringComparison.Ordinal)).ShouldBe(1);
     }
 
     [Theory]
@@ -191,7 +191,7 @@ public sealed class GameNameResolverTests
     {
         _source.Throw = new IOException("em uso");
 
-        _resolver.Display("wonder").ShouldBe("wonder");
+        _resolver.Display("bravo").ShouldBe("bravo");
     }
 
     [Fact]
@@ -199,7 +199,7 @@ public sealed class GameNameResolverTests
     {
         _source.Text = "{ quebrado";
 
-        _resolver.Display("wonder").ShouldBe("wonder");
+        _resolver.Display("bravo").ShouldBe("bravo");
     }
 
     private sealed class FakeSource : IPlayniteGameSource

@@ -2,7 +2,7 @@
 
 - Status: aceita (2026-11-23; em uso desde a Fase 1); quanto à elevação do app, substituída por 0012
 - Data: 2026-11-22
-- Depende de: `0001-stack-e-gatilho.md`, `docs/fase0-resultados.md`
+- Depende de: `0001-stack-e-gatilho.md`, `docs/historico/fase0-resultados.md`
 
 ## Contexto
 
@@ -153,7 +153,7 @@ O Sunshine encerra o app **antes** de rodar os Undo Commands, então o auxiliar 
 
 - **Problema:** "Recuperação após queda" dizia que o HDR voltava sozinho no reinício. Não volta: o Windows grava o HDR
   de cada monitor. Numa queda de energia no meio de uma sessão, a recuperação desfez só o FPS (`app.log`:
-  `restore start: 1 module(s) to revert, reboot detected: True`; estudo em `docs/r1a-estudo-queda-de-energia.md`).
+  `restore start: 1 module(s) to revert, reboot detected: True`; estudo em `docs/historico/r1a-estudo-queda-de-energia.md`).
 - **Decisão:** o módulo de HDR declara `SurvivesReboot` verdadeiro e é revertido também depois de um reinício. A
   resolução continua temporária e não é revertida.
 - **Riscos:** se o usuário mudar o HDR à mão depois do reinício e antes de o app abrir, volta o valor capturado antes da

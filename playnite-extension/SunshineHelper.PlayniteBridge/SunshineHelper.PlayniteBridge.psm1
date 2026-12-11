@@ -3,7 +3,7 @@
 # What it does:
 # - When Playnite starts a game, it writes the game's name, the process id and the install folder
 #   to %LOCALAPPDATA%\SunshineHelper\playnite-game.json, so SunshineHelper can show
-#   "Super Mario Odyssey" instead of "SuperOdysseyRecomp" in its alerts. When the game stops, it
+#   "JR2" instead of "jr2-process" in its alerts. When the game stops, it
 #   deletes that file.
 # - When Playnite starts, it deletes the note playnite-music-muted.json that version 0.2.0 could
 #   leave behind. Version 0.3.0 no longer touches the music (ADR 0022, section 6): Playnite already

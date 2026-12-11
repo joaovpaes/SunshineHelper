@@ -1,7 +1,7 @@
 namespace SunshineHelper.Domain.Settings;
 
 /// <summary>
-/// The time budget measured in Phase 0 (docs/fase0-resultados.md) and fixed in
+/// The time budget measured in Phase 0 (docs/historico/fase0-resultados.md) and fixed in
 /// docs/adr/0002-arquitetura-do-nucleo.md, "Orçamento de tempo". Defaults match the ADR.
 /// </summary>
 public sealed record TimingSettings

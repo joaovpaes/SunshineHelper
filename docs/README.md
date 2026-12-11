@@ -17,5 +17,5 @@
 | `preview-como-usar.md` | Como instalar e testar uma versão (vai no zip como `LEIA-ME.md`) |
 | `diagnostico.md` | Relatório de diagnóstico e a ferramenta de diagnóstico externo |
 
-`testes-manuais.md` é só um ponteiro para `testes/`. Os arquivos `fase0-*.md` e `fase1-*.md` são registros das primeiras
-fases.
+`testes-manuais.md` é só um ponteiro para `testes/`. `assinatura-signpath.md` guarda o texto da inscrição na SignPath
+(recusada; fica até a decisão SS0/SS1). Os registros das fases 0 e 1 e o estudo R1a estão em `historico/`.

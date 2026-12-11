@@ -27,7 +27,7 @@ public enum SunshineSessionEvent
     SessionEnded,
 
     /// <summary><c>DESTINATION :: /resume</c> — the client reconnected to a session that
-    /// was never torn down. Sunshine runs no Prep Command for this (docs/fase0-analise-de-logs.md),
+    /// was never torn down. Sunshine runs no Prep Command for this (docs/historico/fase0-analise-de-logs.md),
     /// so this is the only signal available for reapplying a profile that was reverted
     /// while the client was away.</summary>
     Resumed,

@@ -11,7 +11,7 @@ public sealed class ProcessAncestryTests
         [4] = (0, "System"),
         [77] = (4, "sunshine"),
         [900] = (77, "Playnite.FullscreenApp"),
-        [1234] = (900, "wonder"),
+        [1234] = (900, "bravo"),
     };
 
     private static long? Start(int id) => id switch
@@ -28,24 +28,24 @@ public sealed class ProcessAncestryTests
     public void Walks_up_to_sunshine()
     {
         ProcessAncestry.Describe(1234, _healthy, Start)
-            .ShouldBe("ancestry: wonder 1234 <- Playnite.FullscreenApp 900 <- sunshine 77");
+            .ShouldBe("ancestry: bravo 1234 <- Playnite.FullscreenApp 900 <- sunshine 77");
     }
 
     [Fact]
     public void Says_where_a_parent_is_gone()
     {
-        var all = new Dictionary<int, (int ParentId, string Name)>(_healthy) { [1234] = (5678, "wonder") };
+        var all = new Dictionary<int, (int ParentId, string Name)>(_healthy) { [1234] = (5678, "bravo") };
 
-        ProcessAncestry.Describe(1234, all, Start).ShouldBe("ancestry: wonder 1234 <- 5678 (gone)");
+        ProcessAncestry.Describe(1234, all, Start).ShouldBe("ancestry: bravo 1234 <- 5678 (gone)");
     }
 
     [Fact]
     public void A_parent_newer_than_its_child_is_not_the_real_one()
     {
-        var all = new Dictionary<int, (int ParentId, string Name)>(_healthy) { [1234] = (5000, "wonder"), [5000] = (4, "notepad") };
+        var all = new Dictionary<int, (int ParentId, string Name)>(_healthy) { [1234] = (5000, "bravo"), [5000] = (4, "notepad") };
 
         ProcessAncestry.Describe(1234, all, Start)
-            .ShouldBe("ancestry: wonder 1234 <- notepad 5000 (started after its child: not the real parent)");
+            .ShouldBe("ancestry: bravo 1234 <- notepad 5000 (started after its child: not the real parent)");
     }
 
     [Fact]
@@ -54,7 +54,7 @@ public sealed class ProcessAncestryTests
         var all = new Dictionary<int, (int ParentId, string Name)>(_healthy) { [900] = (300, "Playnite.FullscreenApp"), [300] = (4, "explorer") };
 
         ProcessAncestry.Describe(1234, all, _ => null)
-            .ShouldBe("ancestry: wonder 1234 <- Playnite.FullscreenApp 900 <- explorer 300 <- System 4 <- no parent");
+            .ShouldBe("ancestry: bravo 1234 <- Playnite.FullscreenApp 900 <- explorer 300 <- System 4 <- no parent");
     }
 
     [Fact]

@@ -43,7 +43,7 @@ public abstract class OverlayHostTest : IDisposable
                 .WithState(SessionState.Applied)
                 .WithActive(ActiveEnvironment.FromProfile(TestProfiles.FollowClient(), request)));
 
-        Game = Env.Start(200, "Hades2", _sessionStart.AddMinutes(1));
+        Game = Env.Start(200, "Charlie", _sessionStart.AddMinutes(1));
         Other = Env.Start(300, "chrome", _sessionStart.AddHours(-1));
         Env.Focus(Game);
 

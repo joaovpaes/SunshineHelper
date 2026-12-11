@@ -178,7 +178,7 @@ Ele não é programador nem opera o GitHub; quer aprender. Frases curtas, um ter
 > **📌 PEDIDO · AÇÃO | DECISÃO | DADO | TESTE** · Bloqueia: sim/não
 > **Preciso:** uma frase. **Onde:** PC · GitHub · VS Code · aparelho (AP1…)
 > **Faça:** 1) … 2) … 3) … (máx. 3 passos; cada um com "deu certo se …")
-> **Responda:** AÇÃO `feito` ou `erro: <texto que apareceu>` · DECISÃO `A`, `B` ou `pode seguir` (= minha recomendação, sempre marcada) · DADO no formato dado, ex.: `semana 62%, janela 40%` · TESTE `AP3 ok; AP5 falhou no passo 2` · sem saber: `não sei`
+> **Responda:** AÇÃO `feito` ou `erro: <texto que apareceu>` · DECISÃO `A`, `B` ou `pode seguir` (= minha recomendação, sempre marcada) · DADO no formato dado, ex.: `AP4, 120 fps, HDR ligado` · TESTE `AP3 ok; AP5 falhou no passo 2` · sem saber: `não sei`
 - "ok" e "pode seguir" aprovam só o que está no cartão. Mesclar, publicar e apagar exigem **pode mesclar**, **pode publicar**, **pode apagar**.
 - Todo PR traz no topo "Resumo para o João" (até 5 linhas, sem jargão). Check vermelho: explique em português antes de corrigir.
 

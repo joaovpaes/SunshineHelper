@@ -40,7 +40,7 @@ public class WindowActionServiceTests
             SessionSnapshot.Create("sessao-1", BootIdentity.Unknown, _sessionStart, [], "tv-4k", "Sala").WithState(SessionState.Applied));
         _service = new WindowActionService(_desktop, _env, _env, _settings, new SessionStatusReader(_store), _env, _log);
 
-        _game = _env.Start(200, "Hades2", _sessionStart.AddMinutes(1));
+        _game = _env.Start(200, "Charlie", _sessionStart.AddMinutes(1));
         _chrome = _env.Start(300, "chrome", _sessionStart.AddHours(-1));
         _playnite = _env.Start(100, "Playnite.FullscreenApp", _sessionStart.AddSeconds(2));
     }
@@ -62,7 +62,7 @@ public class WindowActionServiceTests
         var outcome = await _service.CloseAsync(window, Token);
 
         outcome.Status.ShouldBe(WindowActionStatus.Requested);
-        outcome.ProcessName.ShouldBe("Hades2");
+        outcome.ProcessName.ShouldBe("Charlie");
         _env.Calls.ShouldContain("closeWindow:200:2000");
     }
 
@@ -200,7 +200,7 @@ public class WindowActionServiceTests
         _env.Unkillable.Add(_game.Id);
 
         (await _service.EndAsync(Show(_game), Token)).Status.ShouldBe(WindowActionStatus.Failed);
-        _log.Contains(DiagnosticLevel.Warning, "could not end 'Hades2'").ShouldBeTrue();
+        _log.Contains(DiagnosticLevel.Warning, "could not end 'Charlie'").ShouldBeTrue();
     }
 
     [Fact]
@@ -222,7 +222,7 @@ public class WindowActionServiceTests
         var window = Show(_game);
         _settings.Current = _settings.Current with
         {
-            Controller = new ControllerSettings { CloseGame = new CloseGameSettings { ProtectedNames = ["Hades2"] } },
+            Controller = new ControllerSettings { CloseGame = new CloseGameSettings { ProtectedNames = ["Charlie"] } },
         };
 
         var outcome = await _service.EndAsync(window, Token);

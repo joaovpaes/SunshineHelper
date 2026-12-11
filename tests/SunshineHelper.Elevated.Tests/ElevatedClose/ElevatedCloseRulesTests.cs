@@ -25,7 +25,7 @@ public sealed class ElevatedCloseRulesTests : IDisposable
         _system.Add(new ProcessNode(50, 4, "services", 500));
         _system.Add(new ProcessNode(100, 50, "sunshine", 1_000, RunsAsSystemOrElevated: true));
         _system.Add(new ProcessNode(200, 100, "Playnite.FullscreenApp", 2_000));
-        _game = new FakeTarget(new ProcessNode(GameId, 200, "SuperOdysseyRecomp", GameStart));
+        _game = new FakeTarget(new ProcessNode(GameId, 200, "AlphaRecomp", GameStart));
         _system.Target = _game;
     }
 

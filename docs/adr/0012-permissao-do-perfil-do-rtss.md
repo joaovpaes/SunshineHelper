@@ -9,7 +9,7 @@
 O limite de FPS é aplicado gravando a propriedade `FramerateLimit` do perfil global do RTSS
 (`SaveProfile`), que fica em `<pasta do RTSS>\Profiles\Global`, dentro de Program Files. Sem
 administrador o Windows nega essa gravação. O ADR 0002 previa o app inteiro elevado por tarefa
-agendada, mas desde a decisão D1 (`docs/fase1-plano.md`) o app roda **sem** administrador, e hoje o
+agendada, mas desde a decisão D1 (`docs/historico/fase1-plano.md`) o app roda **sem** administrador, e hoje o
 módulo de FPS falha e vira aviso (ADR 0011).
 
 O teste do 15a, na máquina do autor (2026-11-23), mostrou que mudar o limite só em memória

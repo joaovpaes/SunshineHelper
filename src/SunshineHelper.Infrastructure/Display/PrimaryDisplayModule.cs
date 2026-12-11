@@ -15,7 +15,7 @@ namespace SunshineHelper.Infrastructure.Display;
 /// Changes the resolution of the primary display, keeping its current refresh rate — the
 /// app never touches that (see the project's README). Scoped to the primary display for
 /// v1, matching the single-monitor setup Phase 0 was tested on
-/// (docs/fase0-resultados.md, "Teste 4"); picking the display by the <c>device_id</c>
+/// (docs/historico/fase0-resultados.md, "Teste 4"); picking the display by the <c>device_id</c>
 /// Sunshine reports is future work for a multi-monitor setup.
 /// </summary>
 /// <remarks>
@@ -30,7 +30,7 @@ namespace SunshineHelper.Infrastructure.Display;
 /// <c>EnumDisplaySettingsEx</c>, right after changing it — never from an external process.
 /// Phase 0 found that an external tool's own readback (<c>QRes /S</c>) can report the
 /// previous mode even though the change actually took effect
-/// (docs/fase0-resultados.md, "Teste rápido do 4K").
+/// (docs/historico/fase0-resultados.md, "Teste rápido do 4K").
 /// </para>
 /// </remarks>
 public sealed class PrimaryDisplayModule : IEnvironmentModule

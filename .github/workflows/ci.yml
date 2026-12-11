@@ -139,6 +139,13 @@ jobs:
           python3 tools/gerar_indices.py --check 2>&1 | tee -a ci.log
           python3 tools/gerar_matriz.py --check 2>&1 | tee -a ci.log
 
+      # Reference games only as JR1 to JR4; the forbidden names live as hashes (escopo-e-aparelhos.md).
+      - name: Private names
+        if: ${{ !cancelled() }}
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python3 tools/checar_nomes_privados.py 2>&1 | tee -a ci.log
+
       # Q7a: the tools' own tests (they only ran on the PC before).
       - name: Tools tests
         if: ${{ !cancelled() }}

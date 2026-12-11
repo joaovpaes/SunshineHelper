@@ -8,8 +8,8 @@
 
 O PR 74 (ADR 0016) foi testado no PC do autor em 2026-11-27:
 
-- com um jogo comum (Mortal Shell 2, "Elevado = Não"), o combo fechou o jogo em 1,6 s e o Playnite voltou;
-- com `SuperOdysseyRecomp.exe` ("Elevado = Sim", mesmo aberto por um Playnite comum), o Windows recusou o pedido de
+- com um jogo comum ("Elevado = Não"), o combo fechou o jogo em 1,6 s e o Playnite voltou;
+- com `jr2-process.exe` ("Elevado = Sim", mesmo aberto por um Playnite comum), o Windows recusou o pedido de
   fechar (`PostMessage` com acesso negado). Alguns desses jogos *recomp* exigem administrador de verdade.
 
 O Windows não deixa um programa comum mandar mensagens para a janela de um programa elevado nem encerrá-lo (UIPI e a
@@ -149,7 +149,7 @@ processo elevado também aumentaria o que pode dar errado lá dentro.
 deixa o app (sem administrador) pegar a frente. As formas que o app usa para pedir o foco (uma tecla sem uso enviada
 com `SendInput`, ligar a fila de entrada com `AttachThreadInput`) são barradas pela proteção do Windows entre níveis de
 integridade (UIPI): um programa comum não manda tecla nem se liga a um programa elevado. O log mostra o overlay abrindo
-"sem o foco" várias vezes seguidas com o `wonder` elevado na frente, e o Windows recusando trazer outras janelas para a
+"sem o foco" várias vezes seguidas com o `bravo` elevado na frente, e o Windows recusando trazer outras janelas para a
 frente pela tela Janelas. Com jogos comuns isso não acontece. O mesmo vale depois de uma troca de HDR com o overlay
 aberto sem foco: o app não consegue devolver a frente.
 
@@ -237,7 +237,7 @@ o Playnite por um atalho ou URL, o pai pode ser outro (por exemplo o `explorer`)
 jogo elevado abertos, rodar no PowerShell (comum, sem administrador):
 
 ```powershell
-$p = Get-CimInstance Win32_Process -Filter "Name='SuperOdysseyRecomp.exe'"
+$p = Get-CimInstance Win32_Process -Filter "Name='jr2-process.exe'"
 for ($i = 0; $p -and $i -lt 10; $i++) { "{0} ({1})" -f $p.Name, $p.ProcessId; $p = Get-CimInstance Win32_Process -Filter "ProcessId=$($p.ParentProcessId)" }
 ```
 

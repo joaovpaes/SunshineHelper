@@ -18,7 +18,7 @@ Evidência (PC do autor, 2026-12-05, `sunshine.log` e `app.log`):
 - 22:41, 23:02 e 23:15: o Playnite estava fechado antes; nas três, `App exited with code [0]` logo depois de fechá-lo
   e a sessão acabou na hora.
 
-O mesmo sintoma aparece desde as primeiras previews (`docs/fase0-resultados.md`, "O fechamento do Playnite", sessão
+O mesmo sintoma aparece desde as primeiras previews (`docs/historico/fase0-resultados.md`, "O fechamento do Playnite", sessão
 das 10:55). É comum o Playnite estar aberto antes: o usuário o usa no PC, ou uma sessão anterior acabou por
 desconexão e o módulo do launcher não fecha o que já existia (ADR 0008).
 
@@ -56,7 +56,7 @@ desconexão e o módulo do launcher não fecha o que já existia (ADR 0008).
 
 **Problema (D-FECHAR-ADMIN-PLAYNITE-ABERTO):** com o Playnite já aberto antes da transmissão, o combo de fechar não
 fecha um jogo de administrador. O `app.log` de 2026-12-06 registra às 14:59:32 e às 14:59:39 a linhagem
-`wonder <- Playnite.FullscreenApp <- (gone)`: ela não chega ao `sunshine.exe`, e a regra 5 do ADR 0017 recusa. Às
+`bravo <- Playnite.FullscreenApp <- (gone)`: ela não chega ao `sunshine.exe`, e a regra 5 do ADR 0017 recusa. Às
 15:04:18, com o Playnite aberto pela transmissão, o mesmo jogo fechou. A pessoa fica presa no jogo (P1).
 
 **Decisão (reabre a alternativa B só no porteiro e com limites):**

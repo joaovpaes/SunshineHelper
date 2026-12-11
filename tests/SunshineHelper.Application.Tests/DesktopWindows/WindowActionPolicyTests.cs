@@ -73,7 +73,7 @@ public class WindowActionPolicyTests
     [Fact]
     public void Jogo_aberto_na_transmissao_fecha_e_finaliza()
     {
-        var game = Window("Hades2");
+        var game = Window("Charlie");
 
         WindowActionPolicy.Check(WindowAction.Close, game, _stream).ShouldBe(WindowActionBlock.None);
         WindowActionPolicy.Check(WindowAction.End, game, _stream).ShouldBe(WindowActionBlock.None);
@@ -82,8 +82,8 @@ public class WindowActionPolicyTests
     [Fact]
     public void Sem_transmissao_nada_e_finalizado()
     {
-        WindowActionPolicy.Check(WindowAction.End, Window("Hades2"), _noStream).ShouldBe(WindowActionBlock.NoSession);
-        WindowActionPolicy.Check(WindowAction.Close, Window("Hades2"), _noStream).ShouldBe(WindowActionBlock.None);
+        WindowActionPolicy.Check(WindowAction.End, Window("Charlie"), _noStream).ShouldBe(WindowActionBlock.NoSession);
+        WindowActionPolicy.Check(WindowAction.Close, Window("Charlie"), _noStream).ShouldBe(WindowActionBlock.None);
     }
 
     [Fact]
@@ -98,7 +98,7 @@ public class WindowActionPolicyTests
     [Fact]
     public void Etiquetas_de_cada_linha()
     {
-        WindowActionPolicy.Tags(Window("Hades2"), _stream).ShouldBe(WindowTags.None);
+        WindowActionPolicy.Tags(Window("Charlie"), _stream).ShouldBe(WindowTags.None);
         WindowActionPolicy.Tags(Window("game", elevated: true, minimized: true), _stream).ShouldBe(WindowTags.Elevated | WindowTags.Minimized);
         WindowActionPolicy.Tags(Window("Playnite.FullscreenApp", -30), _stream).ShouldBe(WindowTags.Launcher | WindowTags.StartedBeforeSession);
         WindowActionPolicy.Tags(Window("Discord"), _stream).ShouldBe(WindowTags.Protected);

@@ -5,8 +5,8 @@ namespace SunshineHelper.Infrastructure.CloseGame;
 
 /// <summary>
 /// The family of a process as one line for the log, from the process up to <c>sunshine</c> or to where
-/// it breaks: <c>wonder 1234 &lt;- Playnite.FullscreenApp 900 &lt;- sunshine 77</c>, or
-/// <c>wonder 1234 &lt;- 5678 (gone)</c>. It is what the scheduled task checks before it pauses or
+/// it breaks: <c>bravo 1234 &lt;- Playnite.FullscreenApp 900 &lt;- sunshine 77</c>, or
+/// <c>bravo 1234 &lt;- 5678 (gone)</c>. It is what the scheduled task checks before it pauses or
 /// closes a game that runs as administrator (docs/adr/0017-fechar-jogo-de-administrador.md); when the
 /// task says "not started by Sunshine", this line shows why. Only names and ids, never window titles.
 /// </summary>

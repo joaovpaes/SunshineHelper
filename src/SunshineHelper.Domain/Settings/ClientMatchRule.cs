@@ -9,7 +9,7 @@ namespace SunshineHelper.Domain.Settings;
 public sealed record ClientMatchRule
 {
     /// <summary>Client names Sunshine's <c>SUNSHINE_CLIENT_NAME</c> reports, matched
-    /// case-insensitively (docs/fase0-resultados.md).</summary>
+    /// case-insensitively (docs/historico/fase0-resultados.md).</summary>
     public IReadOnlyList<string> ClientNames { get; init; } = [];
 
     /// <summary>CIDR ranges (e.g. <c>"192.168.1.0/24"</c>) used as a fallback when the

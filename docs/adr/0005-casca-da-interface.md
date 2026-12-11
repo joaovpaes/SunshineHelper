@@ -5,7 +5,7 @@
 
 ## Contexto
 
-O PR 9 do plano (`docs/fase1-plano.md`) pede bandeja, janela principal, tokens do design
+O PR 9 do plano (`docs/historico/fase1-plano.md`) pede bandeja, janela principal, tokens do design
 system "Sinal" e idiomas pt-BR e en. É grande demais para um PR só, então foi dividido:
 
 - **9a (esta ADR):** tokens do Sinal, idiomas e a janela principal com a navegação.

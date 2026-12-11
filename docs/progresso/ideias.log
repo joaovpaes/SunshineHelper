@@ -32,3 +32,7 @@
 2026-12-09 | I16 | nova | usuario | 0.3 | Configurar também a frequência (Hz) do monitor no perfil, como opção (o João concordou que o FreeSync/VRR pesa; liga com o E55). Só depois de terminar todo o marco 0.2 (layout novo 100% funcional); pode vir antes do instalador (E4, 0.3 · Bloco A). Hoje a regra do ADR 0050 diz que a taxa de atualização nunca muda: exige adendo ao 0050 e ao 0024 antes de qualquer código, com snapshot e Desfazer (P2, P8) | -
 2026-12-10 | I17 | nova | claude | - | Dispositivos: mostrar o som (estéreo/5.1) da última conexão, como no protótipo; muda o Trigger e o devices.json (adendo ao ADR 0014) | -
 2026-12-10 | I18 | nova | claude | - | Dispositivos: listar aparelhos pareados no Sunshine que ainda não conectaram, como no protótipo; exige ler dados do Sunshine (decisão nova) | -
+2026-12-11 | I19 | nova | usuario | 0.2 | Cortina de transicao poder ser desativada pelo usuario (so depois da interface completa do E18) | -
+2026-12-11 | I20 | nova | usuario | 0.2 | Padrao do Playnite 'minimizar apos iniciar o jogo' desmarcado, pois muitas vezes esconde tambem o Windows (so depois da interface completa do E18) | -
+2026-12-11 | I-A8-1 | descartada | claude | adaptação | substituída: regravada como I9 | I9
+2026-12-11 | I-A8-2 | descartada | claude | 0.1 | substituída: regravada como I10 | I10

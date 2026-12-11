@@ -10,7 +10,7 @@ namespace SunshineHelper.Application.Tests.Pause;
 public sealed class PauseTargetResolverTests
 {
     private static readonly DateTimeOffset _startedAt = new(2026, 12, 6, 20, 0, 0, TimeSpan.Zero);
-    private const string Folder = @"D:\Games\Odyssey";
+    private const string Folder = @"D:\Games\Alpha";
 
     private readonly FakeSource _source = new();
     private readonly FakeLookup _lookup = new();
@@ -27,10 +27,10 @@ public sealed class PauseTargetResolverTests
     }
 
     private static string Record(int processId = 4321, string folder = Folder) =>
-        "{ \"schemaVersion\": 1, \"name\": \"Odyssey\", \"processId\": " + processId.ToString(System.Globalization.CultureInfo.InvariantCulture)
+        "{ \"schemaVersion\": 1, \"name\": \"Alpha\", \"processId\": " + processId.ToString(System.Globalization.CultureInfo.InvariantCulture)
         + ", \"installDirectory\": \"" + folder.Replace("\\", "\\\\", StringComparison.Ordinal) + "\", \"startedAt\": \"2026-12-06T20:00:00Z\" }";
 
-    private static FoundProcess Game(int id, string name = "Odyssey", bool elevated = false) =>
+    private static FoundProcess Game(int id, string name = "Alpha", bool elevated = false) =>
         new(new ProcessIdentity(id, name, _startedAt.AddMinutes(-30)), id * 10, elevated);
 
     [Fact]
@@ -43,7 +43,7 @@ public sealed class PauseTargetResolverTests
     public void O_pid_da_extensao_vence_a_arvore()
     {
         _source.Text = Record();
-        _lookup.Running[4321] = "Odyssey";
+        _lookup.Running[4321] = "Alpha";
         _search.ById[4321] = Game(4321);
         _search.InFolder.Add(Game(555, "Outro"));
 
@@ -55,18 +55,18 @@ public sealed class PauseTargetResolverTests
         result.Refused.ShouldBeNull();
     }
 
-    private static FoundProcess Windowless(int id, string name = "b1") =>
+    private static FoundProcess Windowless(int id, string name = "delta-launcher") =>
         new(new ProcessIdentity(id, name, _startedAt.AddMinutes(-30)), 0, Elevated: false);
 
     [Fact]
     public void Pid_da_extensao_sem_janela_usa_o_filho_com_janela()
     {
-        // The Black Myth: Wukong case (D-M35-QUIT-JANELA): Playnite records the windowless starter
-        // 'b1'; the window belongs to its child 'b1-Win64-Shipping'.
+        // The Delta case (D-M35-QUIT-JANELA): Playnite records the windowless starter
+        // 'delta-launcher'; the window belongs to its child 'delta-shipping'.
         _source.Text = Record();
-        _lookup.Running[4321] = "b1";
+        _lookup.Running[4321] = "delta-launcher";
         _search.ById[4321] = Windowless(4321);
-        _search.Descendants[4321] = [Game(999, "b1-Win64-Shipping")];
+        _search.Descendants[4321] = [Game(999, "delta-shipping")];
 
         PauseTargetResult? result = _resolver.Resolve(_settings);
 
@@ -79,9 +79,9 @@ public sealed class PauseTargetResolverTests
     public void Pid_da_extensao_sem_janela_usa_o_programa_com_janela_na_pasta()
     {
         _source.Text = Record();
-        _lookup.Running[4321] = "b1";
+        _lookup.Running[4321] = "delta-launcher";
         _search.ById[4321] = Windowless(4321);
-        _search.InFolder.Add(Game(999, "b1-Win64-Shipping"));
+        _search.InFolder.Add(Game(999, "delta-shipping"));
 
         _resolver.Resolve(_settings)!.Game!.Process.Id.ShouldBe(999);
     }
@@ -90,9 +90,9 @@ public sealed class PauseTargetResolverTests
     public void Pid_da_extensao_sem_janela_e_dois_com_janela_e_ambiguo()
     {
         _source.Text = Record();
-        _lookup.Running[4321] = "b1";
+        _lookup.Running[4321] = "delta-launcher";
         _search.ById[4321] = Windowless(4321);
-        _search.InFolder.Add(Game(999, "b1-Win64-Shipping"));
+        _search.InFolder.Add(Game(999, "delta-shipping"));
         _search.Descendants[4321] = [Game(998, "CrashReporter")];
 
         PauseTargetResult? result = _resolver.Resolve(_settings);
@@ -105,7 +105,7 @@ public sealed class PauseTargetResolverTests
     public void Pid_da_extensao_sem_janela_e_ninguem_com_janela_fica_como_antes()
     {
         _source.Text = Record();
-        _lookup.Running[4321] = "b1";
+        _lookup.Running[4321] = "delta-launcher";
         _search.ById[4321] = Windowless(4321);
 
         PauseTargetResult? result = _resolver.Resolve(_settings);
@@ -118,8 +118,8 @@ public sealed class PauseTargetResolverTests
     public void Pid_da_extensao_de_administrador_sem_janela_vence_a_arvore()
     {
         _source.Text = Record();
-        _lookup.Running[4321] = "Odyssey";
-        _search.ById[4321] = new FoundProcess(new ProcessIdentity(4321, "Odyssey", _startedAt), 0, Elevated: true);
+        _lookup.Running[4321] = "Alpha";
+        _search.ById[4321] = new FoundProcess(new ProcessIdentity(4321, "Alpha", _startedAt), 0, Elevated: true);
         _search.Descendants[4321] = [Game(999, "Child")];
 
         PauseTargetResult? result = _resolver.Resolve(_settings);
@@ -132,7 +132,7 @@ public sealed class PauseTargetResolverTests
     public void Jogo_aberto_antes_da_sessao_vale_quando_vem_do_playnite()
     {
         _source.Text = Record();
-        _lookup.Running[4321] = "Odyssey";
+        _lookup.Running[4321] = "Alpha";
         _search.ById[4321] = Game(4321); // started 30 minutes before "now"; the check of the session start is not used here
 
         _resolver.Resolve(_settings)!.Game.ShouldNotBeNull();
@@ -230,10 +230,10 @@ public sealed class PauseTargetResolverTests
     {
         _settings = _settings with
         {
-            Controller = new ControllerSettings { CloseGame = new CloseGameSettings { ProtectedNames = ["Odyssey"] } },
+            Controller = new ControllerSettings { CloseGame = new CloseGameSettings { ProtectedNames = ["Alpha"] } },
         };
         _source.Text = Record();
-        _lookup.Running[4321] = "Odyssey";
+        _lookup.Running[4321] = "Alpha";
         _search.ById[4321] = Game(4321);
 
         PauseTargetResult? result = _resolver.Resolve(_settings);
@@ -256,7 +256,7 @@ public sealed class PauseTargetResolverTests
     public void Jogo_de_administrador_chega_marcado_como_elevado()
     {
         _source.Text = Record();
-        _lookup.Running[4321] = "Odyssey";
+        _lookup.Running[4321] = "Alpha";
         _search.ById[4321] = Game(4321, elevated: true);
 
         _resolver.Resolve(_settings)!.Game!.Elevated.ShouldBeTrue();

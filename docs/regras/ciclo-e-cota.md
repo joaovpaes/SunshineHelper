@@ -18,8 +18,8 @@ Abra este arquivo ao fechar um PR, ao falar de cota ou de sessão, e no fechamen
   - **Não usar o recurso Projetos (beta) da aba Code**, threads ou sessões em paralelo, nem agentes em nuvem para o
     trabalho do plano: gastam a cota mais rápido por desenho, rodam na nuvem por padrão e abrem PRs em paralelo, contra a
     ordem fixa do plano. Uma sessão local por vez. Subagente para tarefa muito verbosa (contexto próprio, só o resultado
-    volta) continua permitido. Se o usuário pedir Projetos, explique em 2 linhas e proponha medir com `/usage` numa
-    semana separada antes de decidir.
+    volta) continua permitido. Se o usuário pedir Projetos, explique em 2 linhas e proponha testar numa semana separada
+    antes de decidir (a cota só conta se o João informar).
 
 ## Gatilhos do aviso de sessão (complemento da seção "AVISO DE SESSÃO" do `CLAUDE.md`)
 - O usuário diz que vai pausar ou parar: 🗜️ se o PR está no meio; 🆕 se concluído.

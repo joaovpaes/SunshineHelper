@@ -26,9 +26,9 @@ public sealed class TriggerChannelHandlerQuitTests
     public TriggerChannelHandlerQuitTests()
     {
         _fakes.Flags.On = true;
-        ProcessIdentity game = _env.Start(900, "b1-Win64-Shipping", QuitGameCloserTests.StreamStart.AddMinutes(2));
+        ProcessIdentity game = _env.Start(900, "delta-shipping", QuitGameCloserTests.StreamStart.AddMinutes(2));
         _env.ClosesPolitely.Add(game.Id);
-        _fakes.Record(@"D:\Games\Wukong");
+        _fakes.Record(@"D:\Games\Delta");
         _fakes.Search.InFolder.Add(new FoundProcess(game, 9000, Elevated: false));
     }
 

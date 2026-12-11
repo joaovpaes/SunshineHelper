@@ -4,7 +4,7 @@ using SunshineHelper.Domain.Settings;
 namespace SunshineHelper.Application.Settings;
 
 /// <summary>Loads, validates, migrates and saves settings.json. See
-/// docs/adr/0002-arquitetura-do-nucleo.md and docs/fase1-plano.md ("Configuração e
+/// docs/adr/0002-arquitetura-do-nucleo.md and docs/historico/fase1-plano.md ("Configuração e
 /// perfis"). File access and the clock are both injected so this class has no I/O of
 /// its own and is unit-testable without touching disk.</summary>
 public sealed class SettingsService

@@ -16,7 +16,7 @@ public class WindowsModelTests
         AppSettings.CreateDefault() with { Launcher = new LauncherSettings { ProcessNames = ["Playnite.FullscreenApp"] } },
         _start);
 
-    private static readonly DesktopWindow _game = Window(1, "Hades2", 5);
+    private static readonly DesktopWindow _game = Window(1, "Charlie", 5);
     private static readonly DesktopWindow _playnite = Window(2, "Playnite.FullscreenApp", 0);
     private static readonly DesktopWindow _chrome = Window(3, "chrome", -60);
 

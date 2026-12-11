@@ -8,7 +8,7 @@
 
 0002 já define o protocolo do canal (named pipe, JSON por linha, campo `v`, ACL restrita)
 e o orçamento de tempo. Esta ADR registra as decisões de implementação que ficaram de
-fora dela, tomadas ao construir o PR 7 (`docs/fase1-plano.md`).
+fora dela, tomadas ao construir o PR 7 (`docs/historico/fase1-plano.md`).
 
 ## Decisão
 
@@ -36,7 +36,7 @@ descobrir a incompatibilidade só quando alguém publicar de verdade.
 **Convenção de argumento do auxiliar: `start` / `end`.** `SunshineHelper.Trigger` recebe
 `args[0]` igual a `"start"` (Do Command) ou `"end"` (Undo Command) e lê o resto do que
 precisa das variáveis `SUNSHINE_CLIENT_*` que o Sunshine já exporta
-(`docs/fase0-resultados.md`). Simples de configurar nos comandos do Sunshine e fácil de
+(`docs/historico/fase0-resultados.md`). Simples de configurar nos comandos do Sunshine e fácil de
 testar manualmente na linha de comando.
 
 **O auxiliar sempre volta `0`, mesmo com exceção não tratada.** Todo o `Main` fica

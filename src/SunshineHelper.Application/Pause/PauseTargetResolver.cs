@@ -65,8 +65,8 @@ public sealed class PauseTargetResolver
             return Judge(reported, settings, PauseTargetSources.Extension);
         }
 
-        // No window on the reported program: it may be only the starter of the game (Black Myth:
-        // Wukong's 'b1' starts 'b1-Win64-Shipping', which owns the window; F-12). Look for the one
+        // No window on the reported program: it may be only the starter of the game
+        // (a windowless 'game-launcher' starts 'game-shipping', which owns the window; F-12). Look for the one
         // with the window; when there is none, keep the reported program, as before.
         PauseTargetResult? fromTree = FromTree(hint, settings);
         return fromTree is null && reported is not null

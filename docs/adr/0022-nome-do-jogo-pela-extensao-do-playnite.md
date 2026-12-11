@@ -6,8 +6,8 @@
 
 ## Contexto
 
-O aviso de fechar o jogo, a tela Janelas e o log mostram o **nome do processo** (`SuperOdysseyRecomp`, `wonder`).
-O autor pediu o nome que o Playnite mostra ("Super Mario Odyssey").
+O aviso de fechar o jogo, a tela Janelas e o log mostram o **nome do processo** (`jr2-process`, `bravo`).
+O autor pediu o nome que o Playnite mostra ("JR2").
 
 A primeira ideia, registrada no roadmap, era **ler a biblioteca do Playnite** (`library\games.db`) e achar o jogo
 pelo caminho do processo. A conferência no código aberto do Playnite 10 derrubou a ideia:
@@ -53,7 +53,7 @@ Respostas do autor (2026-11-29):
   caracteres de controle. O nome **só aparece**: nunca decide o que é fechado, pausado ou protegido (essas regras
   continuam pelo processo, ADR 0016).
 - Onde o nome aparece: o aviso de fechar o jogo (ADR 0016), as confirmações da tela Janelas (ADR 0021, "Finalizar
-  'Super Mario Odyssey'?") e o log, junto do processo (`'Super Mario Odyssey' (SuperOdysseyRecomp)`). Nome de jogo
+  'JR2'?") e o log, junto do processo (`'JR2' (jr2-process)`). Nome de jogo
   não é dado pessoal como título de janela, então pode ir para o log.
 - Sem a extensão, tudo funciona como hoje.
 

@@ -103,7 +103,7 @@ Você vai diagnosticar um problema do SunshineHelper (app WPF, C# 14, .NET 10, W
 Você tem: o código-fonte desta versão (pasta anexada) e o pacote de diagnóstico (arquivo anexado) e a descrição do problema.
 Você NÃO tem o histórico do git e NÃO pode executar o app.
 
-Leia primeiro: CLAUDE.md, docs/fase1-plano.md e docs/adr/.
+Leia primeiro: CLAUDE.md, docs/historico/fase1-plano.md e docs/adr/.
 
 Tarefa:
 1. Resuma o problema em uma frase, com base na descrição.

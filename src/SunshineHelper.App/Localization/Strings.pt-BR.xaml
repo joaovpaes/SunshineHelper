@@ -59,7 +59,6 @@
     <sys:String x:Key="Page.General.Description">Preferências do app.</sys:String>
 
     <sys:String x:Key="Page.NotReady">Esta tela chega em um próximo PR.</sys:String>
-    <sys:String x:Key="Devices.Card.List">Aparelhos conhecidos</sys:String>
     <sys:String x:Key="App.Culture">pt-BR</sys:String>
     <sys:String x:Key="Devices.Empty">Nenhum aparelho conectou ainda. Eles aparecem aqui na primeira transmissão.</sys:String>
     <sys:String x:Key="Devices.FollowClient">Seguir o cliente</sys:String>
@@ -546,5 +545,4 @@
     <sys:String x:Key="Controller.Overlay.TakeFocus">Tirar o foco do jogo quando o overlay abre e devolvê-lo quando fecha</sys:String>
     <sys:String x:Key="Controller.Overlay.TakeFocus.Hint">Se o Windows recusar a troca de foco, o overlay funciona assim mesmo, mas o jogo também pode receber os botões. Desligue para manter o jogo na frente.</sys:String>
     <sys:String x:Key="Controller.Overlay.PauseGame">Pausar o jogo enquanto o overlay está aberto</sys:String>
-    <sys:String x:Key="Controller.Overlay.PauseGame.Hint">A imagem e o som do jogo param até o overlay fechar, então um jogo que lê o controle em segundo plano para de reagir. Jogos online podem cair e alguns jogos com anticheat não deixam; jogos abertos como administrador pausam com a permissão da tela Geral ("Permitir fechar jogos de administrador"). O jogo sempre volta quando o overlay fecha, quando o app fecha ou depois de 10 minutos.</sys:String>
 </ResourceDictionary>

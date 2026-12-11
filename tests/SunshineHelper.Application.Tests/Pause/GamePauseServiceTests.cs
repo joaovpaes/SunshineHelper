@@ -40,7 +40,7 @@ public sealed class GamePauseServiceTests : IDisposable
         _service = new GamePauseService(_env, _pauser, _paused, _settings, new SessionStatusReader(_session), _time, _log, _env);
 
         _playnite = _env.Start(100, "Playnite.FullscreenApp", _sessionStart.AddSeconds(2));
-        _game = _env.Start(200, "SuperOdysseyRecomp", _sessionStart.AddMinutes(1));
+        _game = _env.Start(200, "AlphaRecomp", _sessionStart.AddMinutes(1));
         _env.Focus(_game);
     }
 
@@ -141,7 +141,7 @@ public sealed class GamePauseServiceTests : IDisposable
     [Fact]
     public async Task Launcher_na_frente_congela_o_jogo_que_ele_abriu()
     {
-        var game = _env.StartWindowedChild(_playnite, 400, "MortalShell2-Win64-Shipping", _sessionStart.AddMinutes(3));
+        var game = _env.StartWindowedChild(_playnite, 400, "echo-shipping", _sessionStart.AddMinutes(3));
         _env.Focus(_playnite);
 
         (await PauseAsync()).ShouldBe(PauseResult.Paused);
@@ -516,7 +516,7 @@ public sealed class GamePauseServiceTests : IDisposable
         await PauseAsync();
 
         _service.IsPausedGame(_game).ShouldBeTrue();
-        _service.IsPausedGame(_game with { Name = "superodysseyrecomp" }).ShouldBeTrue();
+        _service.IsPausedGame(_game with { Name = "alpharecomp" }).ShouldBeTrue();
         _service.IsPausedGame(_playnite).ShouldBeFalse();
         _service.IsPausedGame(_game with { Name = "outro" }).ShouldBeFalse();
         _service.IsPausedGame(null).ShouldBeFalse();

@@ -72,14 +72,14 @@ public sealed class FileDiagnosticLogTests : IDisposable
         string path = Path.Combine(_directory, "app.log");
         using var log = new FileDiagnosticLog(path);
 
-        log.Write(DiagnosticLevel.Info, "channel", "from 192.168.5.146 using C:\\Users\\joaop\\x");
+        log.Write(DiagnosticLevel.Info, "channel", "from 192.168.5.146 using C:\\Users\\someuser\\x");
         log.Flush();
 
         string text = File.ReadAllText(path);
         text.ShouldContain("<ip>");
         text.ShouldContain("<user>");
         text.ShouldNotContain("192.168");
-        text.ShouldNotContain("joaop");
+        text.ShouldNotContain("someuser");
     }
 
     [Fact]
