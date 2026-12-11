@@ -214,13 +214,10 @@ TINTED = (
 )
 SOLID = (("OnAccent", "Accent"), ("OnAccent", "AccentHover"), ("OnWarn", "Warn"))
 GRAPHIC = ("ControlStroke", "Focus")
-# Defects of the design system itself that the author accepted until E18 (decision of 2026-12-05, PR #180;
-# docs/progresso/problemas.log). The value is the measured ratio: getting worse fails, and so does an
+# Defects of the design system itself that the author accepts (none since E18o fixed Info and Danger on the
+# dark theme; was PR #180, docs/progresso/problemas.log). The value is the measured ratio: getting worse fails, and so does an
 # entry that is no longer needed. Never add one without the author's decision.
-KNOWN_CONTRAST = {
-    ("dark", "Info", "InfoTint em SurfaceRaised"): 4.47,
-    ("dark", "Danger", "DangerTint em SurfaceRaised"): 4.27,
-}
+KNOWN_CONTRAST = {}
 
 
 def over(top, bottom):
@@ -305,7 +302,7 @@ def main(argv):
         "grade": check_grid(tokens),
     }
     for name, errors in checks.items():
-        accepted = f" ({len(KNOWN_CONTRAST)} exceções conhecidas até o E18)" if name == "contraste" else ""
+        accepted = f" ({len(KNOWN_CONTRAST)} exceções conhecidas)" if name == "contraste" and KNOWN_CONTRAST else ""
         print(f"L1 tokens · {name}: {'OK' if not errors else f'{len(errors)} problema(s)'}{accepted}")
         for error in errors:
             print(f"::error::{error}")

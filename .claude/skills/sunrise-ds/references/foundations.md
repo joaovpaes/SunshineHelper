@@ -15,11 +15,11 @@
 | AccentText | #6CCB5F | #0E6B0E | Verde como texto ou ícone (≥ 4,5:1 sobre todas as superfícies) |
 | AccentTint | verde 24% | #E3F1E3 | Fundo de item atual |
 | Focus | #FFFFFF | #000000 | Contorno de foco (3 px) |
-| Info | #4FA8F0 | #0B5FA8 | Transmissão, informação |
+| Info | #56ABF1 | #0B5FA8 | Transmissão, informação |
 | Ok | #6CCB5F | #0E6B0E | Sucesso, restaurado |
 | Warn | #FFD600 | #7A5E00 | Atenção (amarelo Xbox) |
 | OnWarn | #1A1206 | #FFFFFF | Texto sobre Warn (badge) |
-| Danger | #FF6B6B | #C50F1F | Destrutivo |
+| Danger | #FF7D7D | #C50F1F | Destrutivo |
 | Frozen | #8FD3FF | #0E6AA0 | Jogo congelado |
 | Pad (glifos) | botão #1E1E20; A #6CCB5F · B #FF5E5E · X #4FA8F0 · Y #FFD600 | iguais | Glifos do controle (o controle é físico: não muda com o tema) |
 

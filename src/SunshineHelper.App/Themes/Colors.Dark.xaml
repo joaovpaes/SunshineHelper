@@ -17,13 +17,13 @@
     <Color x:Key="Color.AccentText">#6CCB5F</Color>
     <Color x:Key="Color.AccentTint">#3D107C10</Color>
     <Color x:Key="Color.Focus">#FFFFFF</Color>
-    <Color x:Key="Color.Info">#4FA8F0</Color>
+    <Color x:Key="Color.Info">#56ABF1</Color>
     <Color x:Key="Color.InfoTint">#294FA8F0</Color>
     <Color x:Key="Color.Ok">#6CCB5F</Color>
     <Color x:Key="Color.OkTint">#296CCB5F</Color>
     <Color x:Key="Color.Warn">#FFD600</Color>
     <Color x:Key="Color.WarnTint">#24FFD600</Color>
-    <Color x:Key="Color.Danger">#FF6B6B</Color>
+    <Color x:Key="Color.Danger">#FF7D7D</Color>
     <Color x:Key="Color.DangerTint">#29FF6B6B</Color>
     <Color x:Key="Color.Frozen">#8FD3FF</Color>
     <Color x:Key="Color.FrozenTint">#248FD3FF</Color>
