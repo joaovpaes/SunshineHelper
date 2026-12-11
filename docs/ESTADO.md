@@ -3,9 +3,9 @@
 
 ## Agora
 - Marco: 0.2 · Transições (ROADMAP); o 0.1 fechou com a `v0.1.0`. Visão e objetivos: ADR 0065. Bloqueios: nenhum
-- Ciclo (decisão do João, 2026-12-10, opção D): **design primeiro**. UX-S1, S1, S2, E37 e E18a a E18m feitos (#383 a #400; detalhe no `diario.log` e em `docs/historico/ESTADO-ate-2026-12-11.md`). Overlay (E19) e cortina no ciclo seguinte; S3 e S8 antes do Bloco B
+- Ciclo (decisão do João, 2026-12-10, opção D): **design primeiro**. UX-S1, S1, S2, E37 e E18a a E18n feitos (#383 a #401; detalhe no `diario.log` e em `docs/historico/ESTADO-ate-2026-12-11.md`). Overlay (E19) e cortina no ciclo seguinte; S3 e S8 antes do Bloco B
 - **Regra do João (2026-12-10):** o PDF do protótipo é o objetivo, sem inferir design (CLAUDE.md, Interface). Comparação: `docs/plano/briefings/comparacao/` (local)
-- **Em andamento:** limpeza e revisão pós-v0.1 (ramo `chore/limpeza-pos-v0.1`, pedido do João). **Próximo:** Perfis (E18n); Painel (E18m) em PR. Saúde (0.3) e Últimas sessões (histórico) ficaram fora do Painel (decisão A do João). Pendente no E18: 2 exceções de contraste do L1; textos dizem Select/Start (nomes Xbox: View/Menu)
+- **Em andamento:** limpeza e revisão pós-v0.1 (ramo `chore/limpeza-pos-v0.1`, pedido do João). **Próximo:** Dispositivos/Controle/Atalhos conforme o protótipo (conferir `comparacao/`); Perfis (E18n) em PR, sem cortina, monitor virtual e as 5 abas do editor (funções ainda inexistentes). Saúde (0.3) e Últimas sessões (histórico) ficaram fora do Painel (decisão A do João). Pendente no E18: 2 exceções de contraste do L1; textos dizem Select/Start (nomes Xbox: View/Menu)
 - **Só depois da interface completa (João, 2026-12-11):** I19, I20 e D-OVERLAY-PLAYNITE-ENTRADA (primeiro um teste automatizado que reproduza). I16 (Hz no perfil) só depois do 0.2, com adendo aos ADRs 0050 e 0024
 - CI instável: `OverlayRenderingTests...draws_the_same_picture_twice` (E18a, ler `pixels differ`), D-CI-START-SEM-RESPOSTA e D-CI-SMOKE-FATAL-20S (`problemas.log`)
 - Decisões que valem: ciclo fecha por objetivo (ADR 0055); nenhuma versão espera uso, só o teste livre de 15 min do João no AP4 (ADR 0040); na estável, 6 interruptores ligados (`OnByDefault`), `diagnostics.markProblem` desligado
