@@ -93,7 +93,7 @@ public partial class MainWindow : Window
         NotReadyCard.Visibility = isPanel || isGeneral || isProfiles || isDevices || isLog || isController || isShortcuts ? Visibility.Collapsed : Visibility.Visible;
 
         // The controller is read only while this screen is on (and a combo is being recorded or tried).
-        NewProfileButton.Visibility = isProfiles ? Visibility.Visible : Visibility.Collapsed;
+        NewProfileButton.Visibility = isProfiles && !IsEditingProfile ? Visibility.Visible : Visibility.Collapsed;
         PackageButton.Visibility = isLog ? Visibility.Visible : Visibility.Collapsed;
         AddShortcutButton.Visibility = isShortcuts ? Visibility.Visible : Visibility.Collapsed;
 
@@ -135,6 +135,7 @@ public partial class MainWindow : Window
         if (isProfiles)
         {
             LoadProfiles(selectId: null);
+            ShowProfilesView(editing: false);
         }
 
         if (isGeneral)

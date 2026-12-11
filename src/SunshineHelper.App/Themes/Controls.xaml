@@ -233,6 +233,62 @@
         </Setter>
     </Style>
 
+    <!-- Profile cards (Profiles screen): a ListBox of cards three to a row. The chosen one gets a stronger
+         outline, so it never depends on color alone; the focus ring is the same 3 px as everywhere. -->
+    <Style x:Key="ProfileCard" TargetType="ListBoxItem">
+        <Setter Property="Margin" Value="{StaticResource Space.Card.Gap}" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ListBoxItem">
+                    <Grid>
+                        <Border x:Name="Face" Background="{DynamicResource Brush.Surface}" BorderBrush="{DynamicResource Brush.Line}"
+                                BorderThickness="{StaticResource Line.Thickness}" CornerRadius="{StaticResource Radius.Large}"
+                                Padding="{StaticResource Pad.Tile}">
+                            <ContentPresenter />
+                        </Border>
+                        <Border x:Name="Ring" IsHitTestVisible="False" BorderBrush="Transparent"
+                                BorderThickness="{StaticResource Focus.Thickness}" CornerRadius="{StaticResource Radius.Large}" />
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Face" Property="BorderBrush" Value="{DynamicResource Brush.LineStrong}" />
+                        </Trigger>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter TargetName="Face" Property="BorderBrush" Value="{DynamicResource Brush.Accent}" />
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="Ring" Property="BorderBrush" Value="{DynamicResource Brush.Focus}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="List.Cards" TargetType="ListBox">
+        <Setter Property="ItemContainerStyle" Value="{StaticResource ProfileCard}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+        <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Disabled" />
+        <Setter Property="ItemsPanel">
+            <Setter.Value>
+                <ItemsPanelTemplate>
+                    <UniformGrid Columns="3" />
+                </ItemsPanelTemplate>
+            </Setter.Value>
+        </Setter>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ListBox">
+                    <ItemsPresenter />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <!-- Warning callout: tinted block, "!" on the first line, the text beside it. -->
     <Style x:Key="Callout.Warn" TargetType="ContentControl">
         <Setter Property="IsTabStop" Value="False" />

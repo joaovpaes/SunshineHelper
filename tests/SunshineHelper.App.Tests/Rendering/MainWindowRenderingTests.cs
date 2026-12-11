@@ -117,6 +117,50 @@ public sealed class MainWindowRenderingTests : IDisposable
         }
     }
 
+    /// <summary>Profiles with cards and summary: the references of the page itself only draw the empty state.</summary>
+    [Theory]
+    [InlineData("Dark", 96)]
+    [InlineData("Light", 96)]
+    public async Task The_profiles_page_with_profiles_matches_its_reference_picture(string theme, int dpi)
+    {
+        ClientProfile Make(string id, string name, string client, Resolution? size, bool? hdr, int? fps, bool revert) => new()
+        {
+            Id = id,
+            Name = name,
+            Match = new ClientMatchRule { ClientNames = [client] },
+            RevertOnDisconnect = revert,
+            Display = new DisplayProfileSettings
+            {
+                Resolution = size is null ? new ProfileValue<Resolution> { Mode = ProfileValueMode.Leave } : new ProfileValue<Resolution> { Mode = ProfileValueMode.Fixed, FixedValue = size },
+                Hdr = hdr is null ? new ProfileValue<bool> { Mode = ProfileValueMode.FollowClient } : new ProfileValue<bool> { Mode = ProfileValueMode.Fixed, FixedValue = hdr.Value },
+                FpsLimit = fps is null ? new ProfileValue<int> { Mode = ProfileValueMode.Leave } : new ProfileValue<int> { Mode = ProfileValueMode.Fixed, FixedValue = fps.Value },
+            },
+        };
+
+        var settings = AppSettings.CreateDefault() with
+        {
+            Profiles =
+            [
+                Make("sala", "Sala 4K HDR", "XBOX", new Resolution(3840, 2160), true, 60, false),
+                Make("portatil", "Portátil 1080p", "Celular", new Resolution(1920, 1080), false, 60, true),
+                Make("deck", "Deck 800p", "Steam Deck", new Resolution(1280, 800), null, 40, false),
+            ],
+            DefaultProfileId = "sala",
+        };
+        var host = await AppHost.StartOfflineAsync(settings, _folder);
+        try
+        {
+            string name = $"profiles-three-{theme.ToLowerInvariant()}-{dpi * 100 / 96}";
+            string? problem = Sta.Run(() => ReferencePictures.Compare(name, Draw(host, new FakeMainWindowEnvironment(), "Profiles", theme, dpi)));
+
+            (problem ?? string.Empty).ShouldBeEmpty();
+        }
+        finally
+        {
+            await host.DisposeAsync();
+        }
+    }
+
     [Fact]
     public async Task A_changed_picture_or_a_missing_reference_fails()
     {

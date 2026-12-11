@@ -163,16 +163,14 @@ public partial class MainWindow
         if (profileId is not null)
         {
             LoadProfiles(profileId);
+            ShowProfilesView(editing: true);
             ProfilesMessage.Text = string.Empty;
             return;
         }
 
         // The blank "(new profile)" entry, filled with the device's name.
         LoadProfiles(selectId: null);
-        _loadingProfiles = true;
-        ProfileList.SelectedIndex = 0;
-        _loadingProfiles = false;
-        FillProfileForm(null, ProfileForm.NewForDevice(name));
+        StartNewProfile(ProfileForm.NewForDevice(name));
         ProfilesMessage.Text = string.Format(CultureInfo.CurrentCulture, Text("Devices.ProfileDraft"), name);
     }
 

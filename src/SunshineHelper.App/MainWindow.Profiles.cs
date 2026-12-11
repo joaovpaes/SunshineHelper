@@ -26,16 +26,11 @@ public partial class MainWindow
         _loadingProfiles = true;
         var settings = _host.Settings.Current;
 
-        ProfileList.Items.Clear();
-        ProfileList.Items.Add(new ListBoxItem { Tag = null, Content = Text("Profiles.NewItem") });
-        foreach (var profile in settings.Profiles)
-        {
-            ProfileList.Items.Add(new ListBoxItem { Tag = profile.Id, Content = profile.Name });
-        }
+        FillProfileCards(settings.Profiles);
 
-        // Opens on the first real profile; with none yet, on the blank "new" entry.
+        // Opens on the first real profile; with none yet, on the blank form for a new one.
         string? target = selectId ?? (settings.Profiles.Count > 0 ? settings.Profiles[0].Id : null);
-        ProfileList.SelectedIndex = 0;
+        ProfileList.SelectedItem = null;
         foreach (ListBoxItem item in ProfileList.Items)
         {
             if (item.Tag is string id && string.Equals(id, target, StringComparison.Ordinal))
@@ -45,7 +40,9 @@ public partial class MainWindow
         }
 
         _loadingProfiles = false;
-        FillProfileForm(FindProfile(settings, (ProfileList.SelectedItem as ListBoxItem)?.Tag as string));
+        var shown = FindProfile(settings, (ProfileList.SelectedItem as ListBoxItem)?.Tag as string);
+        FillProfileForm(shown);
+        FillProfileSummary(shown);
     }
 
     private static ClientProfile? FindProfile(AppSettings settings, string? id) =>
@@ -125,10 +122,12 @@ public partial class MainWindow
             return;
         }
 
-        FillProfileForm(FindProfile(_host.Settings.Current, item.Tag as string));
+        var profile = FindProfile(_host.Settings.Current, item.Tag as string);
+        FillProfileForm(profile);
+        FillProfileSummary(profile);
     }
 
-    private void OnNewProfile(object sender, RoutedEventArgs e) => ProfileList.SelectedIndex = 0;
+    private void OnNewProfile(object sender, RoutedEventArgs e) => StartNewProfile(preset: null);
 
     private void OnProfileModeChanged(object sender, SelectionChangedEventArgs e)
     {
@@ -259,6 +258,7 @@ public partial class MainWindow
         }))
         {
             LoadProfiles(selectId: null);
+            ShowProfilesView(editing: false);
             ProfilesMessage.Text = Text("Profiles.Deleted");
         }
     }
