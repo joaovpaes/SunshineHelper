@@ -155,6 +155,8 @@
     <sys:String x:Key="Feature.InputThread.Name">Read the overlay controller on its own thread</sys:String>
     <sys:String x:Key="Feature.EventIds.Name">Number the lines of the app log</sys:String>
     <sys:String x:Key="Feature.EventIds.Hint">Each line of the app log gets an event code (such as overlay#2001), so a report or a diagnostic finds an event by its code and not by its wording. Turn it off to write the lines as before.</sys:String>
+    <sys:String x:Key="Feature.BackToPlaynite.Name">"Back to Playnite" in the overlay</sys:String>
+    <sys:String x:Key="Feature.BackToPlaynite.Hint">Turns on "Back to Playnite" on the overlay's Home tab: Playnite comes to the front and the game stays frozen until you go back to it (or 10 minutes pass, or the stream ends). Turn it off to show the entry as "soon" again.</sys:String>
     <sys:String x:Key="Feature.InputThread.Hint">The overlay reads the controller on a thread of its own instead of on each screen frame, so a slow frame no longer delays or loses a button press. Turn it off to go back to how it worked before.</sys:String>
     <sys:String x:Key="Crash.Ui.Title">Something went wrong</sys:String>
     <sys:String x:Key="Crash.Ui.Text">A SunshineHelper screen had an error. Your stream goes on. The details are in app.log.</sys:String>
@@ -592,6 +594,7 @@
     <sys:String x:Key="Controller.Overlay.PauseGame">Pause the game while the overlay is open</sys:String>
     <sys:String x:Key="Overlay.Item.BackToPlaynite">Back to Playnite</sys:String>
     <sys:String x:Key="Overlay.Item.BackToPlaynite.Description">Brings Playnite to the front</sys:String>
+    <sys:String x:Key="Overlay.BackToPlaynite.NotFound">Playnite is not open. Open it on the PC or pick another window in the Windows tab.</sys:String>
     <sys:String x:Key="Overlay.Item.CloseGame">Close the game</sys:String>
     <sys:String x:Key="Overlay.Item.CloseGame.Description">Ends the running game</sys:String>
     <sys:String x:Key="Overlay.Chip.GameFrozen">Game frozen</sys:String>

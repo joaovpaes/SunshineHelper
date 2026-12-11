@@ -8,7 +8,7 @@ namespace SunshineHelper.Application.Controller;
 /// (E19b). The other screens are tabs (<see cref="OverlayScreen"/>), reached with LB and RB.</summary>
 public enum OverlayItem
 {
-    /// <summary>Bring Playnite to the front. Not available yet (E19c).</summary>
+    /// <summary>Bring Playnite to the front, the game kept frozen (E19c-1); behind a release switch.</summary>
     BackToPlaynite,
 
     /// <summary>Close the game from the overlay. Not available yet (E19c).</summary>
@@ -63,6 +63,9 @@ public enum OverlayRequest
 
     /// <summary>Keep the evidence of a problem in the background: the overlay keeps answering.</summary>
     MarkProblem,
+
+    /// <summary>Close the overlay and put Playnite in front; the game stays frozen (E19c-1).</summary>
+    BackToPlaynite,
 }
 
 /// <summary>The screens of the overlay that work with the controller.</summary>
@@ -168,6 +171,9 @@ public sealed class OverlayModel
     /// <summary>True once <see cref="ConfigureMarkProblem"/> was called (the switch is on).</summary>
     private bool _canMarkProblem;
 
+    /// <summary>True once <see cref="ConfigureBackToPlaynite"/> was called (the switch is on).</summary>
+    private bool _canBackToPlaynite;
+
     /// <summary>True once the environment was restored from here: there is nothing left to
     /// restore, and the stream goes on without the profile.</summary>
     public bool Restored { get; private set; }
@@ -178,7 +184,8 @@ public sealed class OverlayModel
     {
         OverlayItem.Package => _canPackage,
         OverlayItem.Restore => !Restored,
-        _ => false, // BackToPlaynite and CloseGame: E19c
+        OverlayItem.BackToPlaynite => _canBackToPlaynite,
+        _ => false, // CloseGame: E19c-2
     };
 
     /// <summary>Whether a tab works now. Profiles, Adjust and Control need the session still on.</summary>
@@ -243,6 +250,14 @@ public sealed class OverlayModel
     public void ConfigureMarkProblem()
     {
         _canMarkProblem = true;
+        Selected = FirstAvailable();
+    }
+
+    /// <summary>Makes "Back to Playnite" available. Called only with the switch on; it does not
+    /// depend on the session.</summary>
+    public void ConfigureBackToPlaynite()
+    {
+        _canBackToPlaynite = true;
         Selected = FirstAvailable();
     }
 
@@ -398,6 +413,8 @@ public sealed class OverlayModel
                 return OverlayRequest.None;
             case NavInput.Confirm when Selected == OverlayItem.Package && _canPackage:
                 return OverlayRequest.CreatePackage;
+            case NavInput.Confirm when Selected == OverlayItem.BackToPlaynite && _canBackToPlaynite:
+                return OverlayRequest.BackToPlaynite;
             default:
                 return OverlayRequest.None;
         }

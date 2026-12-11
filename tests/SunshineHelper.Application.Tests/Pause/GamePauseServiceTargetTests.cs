@@ -271,6 +271,55 @@ public sealed class GamePauseServiceTargetTests : IDisposable
     }
 
     [Fact]
+    public async Task E19c_voltar_ao_playnite_descongela_so_o_playnite_e_o_jogo_segue_congelado()
+    {
+        _flags.On = true;
+        _search.Launchers.Add(new FoundProcess(_playnite, 1000, Elevated: false));
+        await _service.PauseWithDetailAsync(_env.Foreground, Token);
+
+        ResumeResult result = await _service.ResumeLauncherAsync("Playnite is brought to the front", Token);
+
+        result.ShouldBe(ResumeResult.Resumed);
+        _pauser.Calls.ShouldBe(["suspend:200", "suspend:100", "resume:100"]);
+        _service.IsPaused.ShouldBeTrue();
+        PausedGame record = PausedGameSerializer.TryDeserialize(_paused.Content!)!;
+        record.ToIdentity().ShouldBe(_game);
+        record.Launcher.ShouldBeNull();
+
+        await _service.ResumeAsync("the game is in front again", Token);
+        _pauser.Calls.ShouldBe(["suspend:200", "suspend:100", "resume:100", "resume:200"]);
+        _paused.Content.ShouldBeNull();
+    }
+
+    [Fact]
+    public async Task E19c_sem_playnite_congelado_nao_descongela_nada()
+    {
+        _flags.On = true;
+        await _service.PauseWithDetailAsync(_env.Foreground, Token);
+
+        ResumeResult result = await _service.ResumeLauncherAsync("Playnite is brought to the front", Token);
+
+        result.ShouldBe(ResumeResult.NothingPaused);
+        _pauser.Calls.ShouldBe(["suspend:200"]);
+        _service.IsPaused.ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task E19c_playnite_que_nao_descongela_fica_no_registro_para_tentar_de_novo()
+    {
+        _flags.On = true;
+        _search.Launchers.Add(new FoundProcess(_playnite, 1000, Elevated: false));
+        await _service.PauseWithDetailAsync(_env.Foreground, Token);
+        _pauser.ResumeAnswers[100] = ProcessPauseResult.Failed;
+
+        ResumeResult result = await _service.ResumeLauncherAsync("Playnite is brought to the front", Token);
+
+        result.ShouldBe(ResumeResult.Failed);
+        PausedGameSerializer.TryDeserialize(_paused.Content!)!.Launcher!.ToIdentity().ShouldBe(_playnite);
+        _log.Entries.ShouldContain(entry => entry.Level == DiagnosticLevel.Warning && entry.Message.Contains("launcher", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public async Task Q3b_sem_playnite_ativo_so_o_jogo_e_congelado()
     {
         _flags.On = true;

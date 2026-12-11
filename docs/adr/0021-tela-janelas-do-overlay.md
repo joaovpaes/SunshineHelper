@@ -113,6 +113,18 @@ O teste no PC achou dois problemas, e o autor decidiu como resolver:
 Também muda a seção 4: antes de X ou Y, só o **próprio jogo pausado** volta a rodar. Fechar ou finalizar outra janela
 mantém o jogo pausado.
 
+### 8. Adendo (2026-12-11, E19c, decisão A do autor)
+
+A aba Início do overlay (E19b) ganha **"Voltar ao Playnite"**, que segue a regra do adendo 7 para "outra janela":
+- Sem pergunta (não fecha nada). Espera soltar o A, **descongela só o Playnite** (congelado junto com o jogo pelo
+  ADR 0030; o `paused.json` perde o Playnite só depois que ele volta a rodar) e traz a janela dele à frente com o
+  overlay ainda aberto. O **jogo continua congelado** até voltar à frente, 10 min, o fim da transmissão ou o app fechar.
+- O Playnite é achado pelos nomes da lista do launcher (Ajustes). Sem janela dele aberta, o overlay fica aberto e avisa.
+- Se o Windows recusar o foco, vale o caminho do adendo 7 (overlay aberto e aviso); o Playnite fica descongelado.
+- Atrás do interruptor `overlay.backToPlaynite` (desligado na primeira preview).
+- "Fechar o jogo" pelo overlay é o E19c-2 e terá adendo próprio no ADR 0016. A decisão A também vale para ele: funciona
+  mesmo com o combo de fechar desligado em Geral, com confirmação no overlay e as mesmas proteções.
+
 ## Alternativas consideradas
 
 - **Listar só os programas da transmissão:** lista menor, mas não dá para trazer à frente um navegador ou um aviso

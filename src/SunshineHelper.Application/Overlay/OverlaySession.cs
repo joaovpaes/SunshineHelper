@@ -109,6 +109,11 @@ public sealed partial class OverlaySession
             _model.ConfigureMarkProblem();
         }
 
+        if (BackToPlayniteOn)
+        {
+            _model.ConfigureBackToPlaynite();
+        }
+
         _lastScreen = OverlayScreen.Home;
         _nextWindowsRefresh = TimeSpan.Zero;
 
@@ -450,6 +455,9 @@ public sealed partial class OverlaySession
                             BringWindowToFrontAsync(chosen).Observe(_fireLog, "overlay", "bring window to front");
                         }
 
+                        return;
+                    case OverlayRequest.BackToPlaynite:
+                        BackToPlayniteAsync().Observe(_fireLog, "overlay", "back to Playnite");
                         return;
                     case OverlayRequest.CloseWindow:
                     case OverlayRequest.EndWindow:
