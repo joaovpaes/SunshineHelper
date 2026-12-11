@@ -291,7 +291,7 @@ public static class SettingsValidator
         GamepadButtons startAndBack = GamepadButtons.Start | GamepadButtons.Back;
         if ((combo.ToMask() & startAndBack) == startAndBack)
         {
-            errors.Add($"{field} não pode ter Start e Select (Back) juntos: é o atalho do Moonlight e de muitos jogos.");
+            errors.Add($"{field} não pode ter Menu (Start) e View (Back) juntos: é o atalho do Moonlight e de muitos jogos.");
         }
 
         if (combo.HoldMs is < ComboSettings.MinHoldMs or > ComboSettings.MaxHoldMs)

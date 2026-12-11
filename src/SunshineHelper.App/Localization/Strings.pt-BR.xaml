@@ -210,7 +210,7 @@
     <sys:String x:Key="General.Launcher.DelayInvalid">Atraso inválido: use um número inteiro de 0 a 30000.</sys:String>
 
     <sys:String x:Key="General.CloseGame">Fechar o jogo com o controle</sys:String>
-    <sys:String x:Key="General.CloseGame.Enable">Fechar o jogo que está na frente segurando o combo no controle (veja a tela Controle; de fábrica, Select + Y por 5 segundos)</sys:String>
+    <sys:String x:Key="General.CloseGame.Enable">Fechar o jogo que está na frente segurando o combo no controle (veja a tela Controle; de fábrica, View + Y por 5 segundos)</sys:String>
     <sys:String x:Key="General.CloseGame.Hint">Só durante a transmissão. O app primeiro pede para o jogo fechar, como se você clicasse no X. Se o jogo não fechar, segure o combo de novo em até 15 segundos para encerrá-lo. Ele nunca fecha o Windows, o Sunshine, este app, o launcher nem nada que você já tinha aberto antes da transmissão. Precisa da opção gamepad do Sunshine em x360. Jogos que rodam como administrador também precisam da permissão abaixo.</sys:String>
     <sys:String x:Key="General.CloseGame.NoLauncher">A lista de programas a fechar acima está vazia: sem o nome do launcher, o combo pode fechá-lo se ele for o programa que está na frente.</sys:String>
     <sys:String x:Key="General.CloseGame.Return">Trazer o launcher de volta para a frente depois de fechar o jogo</sys:String>
@@ -285,7 +285,7 @@
     <sys:String x:Key="Profiles.Delay.Hint">Vazio usa o atraso da tela Geral. 0 a 30000.</sys:String>
     <sys:String x:Key="Profiles.Saved">Perfil salvo. Vale a partir da próxima transmissão.</sys:String>
     <sys:String x:Key="Profiles.Combos.Title">Combos do controle neste perfil</sys:String>
-    <sys:String x:Key="Profiles.Combos.Hint">Cada combo usa o global, a menos que este perfil tenha o seu. Serve quando o controle do aparelho já usa os mesmos botões (por exemplo, Select + Y no celular). Vale na hora, sem mexer nos outros perfis.</sys:String>
+    <sys:String x:Key="Profiles.Combos.Hint">Cada combo usa o global, a menos que este perfil tenha o seu. Serve quando o controle do aparelho já usa os mesmos botões (por exemplo, View + Y no celular). Vale na hora, sem mexer nos outros perfis.</sys:String>
     <sys:String x:Key="Profiles.Combos.SaveFirst">Salve o perfil antes de gravar combos para ele.</sys:String>
     <sys:String x:Key="Profiles.Combos.UsesGlobal">Usa o global: {0} · segurar {1} s</sys:String>
     <sys:String x:Key="Profiles.Combos.Own">Combo deste perfil: {0} · segurar {1} s</sys:String>
@@ -364,14 +364,14 @@
     <sys:String x:Key="Controller.NotSaved">Não salvei:</sys:String>
     <sys:String x:Key="Controller.Issue.TooFewButtons">um combo precisa de pelo menos 2 botões.</sys:String>
     <sys:String x:Key="Controller.Issue.TooManyButtons">um combo aceita no máximo 4 botões.</sys:String>
-    <sys:String x:Key="Controller.Issue.StartAndBack">Start e Select juntos não são aceitos (é também o atalho de encerrar do Moonlight).</sys:String>
+    <sys:String x:Key="Controller.Issue.StartAndBack">Menu e View juntos não são aceitos (é também o atalho de encerrar do Moonlight).</sys:String>
     <sys:String x:Key="Controller.Issue.SameAsOther">o outro combo já usa estes botões.</sys:String>
     <sys:String x:Key="Controller.Issue.SameAsOtherInProfile">um perfil com combo próprio já usa estes botões no outro combo.</sys:String>
     <sys:String x:Key="Controller.Issue.NotAccepted">as configurações não aceitaram este combo.</sys:String>
     <sys:String x:Key="Controller.Issue.HoldTooShort">o tempo de segurar precisa ser de pelo menos 0,5 s.</sys:String>
     <sys:String x:Key="Controller.Issue.HoldTooLong">o tempo de segurar precisa ser de no máximo 10 s.</sys:String>
-    <sys:String x:Key="Button.Back">Select</sys:String>
-    <sys:String x:Key="Button.Start">Start</sys:String>
+    <sys:String x:Key="Button.Back">View</sys:String>
+    <sys:String x:Key="Button.Start">Menu</sys:String>
     <sys:String x:Key="Button.A">A</sys:String>
     <sys:String x:Key="Button.B">B</sys:String>
     <sys:String x:Key="Button.X">X</sys:String>
@@ -585,7 +585,7 @@
     <sys:String x:Key="Overlay.Applied">Pronto: os valores novos estão valendo.</sys:String>
     <sys:String x:Key="Overlay.AppliedWithWarnings">Aplicado, com avisos: {0}</sys:String>
     <sys:String x:Key="Overlay.ChangeFailed">Não foi possível mudar: {0}</sys:String>
-    <sys:String x:Key="Controller.ComboTip">Dica: os botões do combo também chegam ao jogo e ao launcher no instante em que você aperta (no Playnite, por exemplo, R3 abre os filtros). Prefira botões que eles não usam: LT e RT quase nunca fazem algo em menus, como em LT + RT + Select.</sys:String>
+    <sys:String x:Key="Controller.ComboTip">Dica: os botões do combo também chegam ao jogo e ao launcher no instante em que você aperta (no Playnite, por exemplo, R3 abre os filtros). Prefira botões que eles não usam: LT e RT quase nunca fazem algo em menus, como em LT + RT + View.</sys:String>
     <sys:String x:Key="Controller.Overlay.Enable">Abrir o overlay segurando este combo durante a transmissão</sys:String>
     <sys:String x:Key="Controller.Overlay.TakeFocus">Tirar o foco do jogo quando o overlay abre e devolvê-lo quando fecha</sys:String>
     <sys:String x:Key="Controller.Overlay.TakeFocus.Hint">Se o Windows recusar a troca de foco, o overlay funciona assim mesmo, mas o jogo também pode receber os botões. Desligue para manter o jogo na frente.</sys:String>
