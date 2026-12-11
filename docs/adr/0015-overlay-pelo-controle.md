@@ -162,6 +162,19 @@ Como ficou:
 - **Limite conhecido (UIPI):** um jogo aberto como administrador ignora teclas enviadas por um programa sem
   administrador. O app avisa no log quando o Windows aceita menos eventos do que o enviado; não há contorno na v1.
 
+### Adendo (2026-12-11, aceito pelo autor): painel à esquerda, no estilo do Guia do Xbox (E19a)
+
+- **Problema:** o protótipo de telas (PDF do autor, telas 26 a 34) põe o painel à **esquerda**, com abas no topo e
+  rodapé fixo; o texto acima dizia direita, um terço da largura.
+- **Decisão:** a janela passa a ancorar à esquerda com 40% da largura (o resto da tela escurecido), com a faixa de
+  abas (Início, Perfis, Ajustes, Janelas, Atalhos) mostrando onde o usuário está, linhas com ícone, foco com
+  contorno branco, rodapé fixo com os botões do controle e confirmação em cartão no centro. Continua **sempre
+  escura**, agora com as cores, tamanhos e raios do Sunrise DS (nada solto no código). A navegação **não mudou**
+  (direcional, A, B, X, Y); as abas por LB/RB e as ações rápidas do Início vêm no E19b, e os chips "Jogo congelado"
+  e "Playnite silenciado" junto com elas.
+- **Riscos:** nenhum novo para o jogo: a janela continua sem foco obrigatório e o orçamento de abrir (< 150 ms) vale;
+  a animação de entrada (200 ms) respeita "reduzir animações" do Windows.
+
 ## Alternativas consideradas
 
 - **Windows.Gaming.Input** em vez de XInput: enxerga também controles no estilo PlayStation, mas o

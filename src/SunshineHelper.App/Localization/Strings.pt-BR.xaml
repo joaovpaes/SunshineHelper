@@ -386,7 +386,7 @@
     <sys:String x:Key="Button.DPadDown">Direcional ↓</sys:String>
     <sys:String x:Key="Button.DPadLeft">Direcional ←</sys:String>
     <sys:String x:Key="Button.DPadRight">Direcional →</sys:String>
-    <sys:String x:Key="Overlay.Title">Overlay</sys:String>
+    <sys:String x:Key="Overlay.Title">Início</sys:String>
     <sys:String x:Key="Overlay.Subtitle">Controlado pelo controle.</sys:String>
     <sys:String x:Key="Overlay.Status.Streaming">Transmitindo agora</sys:String>
     <sys:String x:Key="Overlay.Status.ClientAndProfile">Transmitindo para {0} · perfil {1}</sys:String>

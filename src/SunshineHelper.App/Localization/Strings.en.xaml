@@ -386,7 +386,7 @@
     <sys:String x:Key="Button.DPadDown">D-pad down</sys:String>
     <sys:String x:Key="Button.DPadLeft">D-pad left</sys:String>
     <sys:String x:Key="Button.DPadRight">D-pad right</sys:String>
-    <sys:String x:Key="Overlay.Title">Overlay</sys:String>
+    <sys:String x:Key="Overlay.Title">Home</sys:String>
     <sys:String x:Key="Overlay.Subtitle">Controlled from the controller.</sys:String>
     <sys:String x:Key="Overlay.Status.Streaming">Streaming now</sys:String>
     <sys:String x:Key="Overlay.Status.ClientAndProfile">Streaming to {0} · profile {1}</sys:String>
