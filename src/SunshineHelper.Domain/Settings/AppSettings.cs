@@ -32,6 +32,10 @@ public sealed record AppSettings
     /// Optional, so older files load unchanged — no schema bump.</summary>
     public string? Language { get; init; }
 
+    /// <summary>Theme of the app windows: <c>light</c> or <c>dark</c>; null follows Windows
+    /// (<see cref="ThemeResolver"/>). Optional, so older files load unchanged — no schema bump.</summary>
+    public string? Theme { get; init; }
+
     /// <summary>What the controller does during a stream: the close-game combo and the
     /// overlay combo (docs/adr/0015 and 0016). Optional, so older files load unchanged.</summary>
     public ControllerSettings Controller { get; init; } = new();
@@ -57,6 +61,7 @@ public sealed record AppSettings
         Profiles = [],
         SunshineLogPath = null,
         Language = null,
+        Theme = null,
         Launcher = new LauncherSettings(),
         Controller = new ControllerSettings(),
         Shortcuts = new ShortcutsSettings(),

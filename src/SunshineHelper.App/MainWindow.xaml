@@ -638,6 +638,21 @@
                                 </StackPanel>
                             </DockPanel>
                         </Border>
+                        <Border Style="{StaticResource Row}">
+                            <DockPanel>
+                                <ListBox x:Name="ThemeBox" DockPanel.Dock="Right" VerticalAlignment="Center"
+                                         Style="{StaticResource Segmented}" SelectionChanged="OnThemeChanged"
+                                         AutomationProperties.Name="{DynamicResource General.Theme}">
+                                    <ListBoxItem x:Name="ThemeSystem" Tag="" Content="{DynamicResource General.Theme.System}" />
+                                    <ListBoxItem x:Name="ThemeLight" Tag="light" Content="{DynamicResource General.Theme.Light}" />
+                                    <ListBoxItem x:Name="ThemeDark" Tag="dark" Content="{DynamicResource General.Theme.Dark}" />
+                                </ListBox>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Style="{StaticResource Text.Strong}" Text="{DynamicResource General.Theme}" />
+                                    <TextBlock Style="{StaticResource Text.Caption}" Text="{DynamicResource General.Theme.Hint}" />
+                                </StackPanel>
+                            </DockPanel>
+                        </Border>
                         <Border Style="{StaticResource Row}" Padding="{StaticResource Pad.RowLast}">
                             <StackPanel>
                                 <TextBlock Style="{StaticResource Text.Strong}" Text="{DynamicResource General.Updates}" />

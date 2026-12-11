@@ -24,6 +24,19 @@ public class SettingsGeneralFieldsTests
     }
 
     [Fact]
+    public void Tema_sobrevive_a_gravar_e_ler_e_arquivo_antigo_segue_o_windows()
+    {
+        var chosen = AppSettings.CreateDefault() with { Theme = "light" };
+        var roundTripped = SettingsSerializer.Deserialize(SettingsMigrator.Default.Migrate(
+            SettingsSerializer.ParseRaw(SettingsSerializer.Serialize(chosen))).Document);
+        roundTripped.Theme.ShouldBe("light");
+
+        var old = SettingsSerializer.Deserialize(SettingsMigrator.Default.Migrate(
+            SettingsSerializer.ParseRaw(SettingsSerializer.Serialize(AppSettings.CreateDefault()))).Document);
+        old.Theme.ShouldBeNull();
+    }
+
+    [Fact]
     public void Arquivo_antigo_sem_idioma_continua_valido_e_segue_o_windows()
     {
         var json = SettingsSerializer.Serialize(AppSettings.CreateDefault());

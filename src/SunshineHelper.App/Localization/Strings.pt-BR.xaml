@@ -146,6 +146,11 @@
     <sys:String x:Key="General.Language">Idioma</sys:String>
     <sys:String x:Key="General.Language.Hint">Português (Brasil) · English</sys:String>
     <sys:String x:Key="General.Language.System">Windows</sys:String>
+    <sys:String x:Key="General.Theme">Tema</sys:String>
+    <sys:String x:Key="General.Theme.Hint">Segue o Windows por padrão</sys:String>
+    <sys:String x:Key="General.Theme.System">Sistema</sys:String>
+    <sys:String x:Key="General.Theme.Light">Claro</sys:String>
+    <sys:String x:Key="General.Theme.Dark">Escuro</sys:String>
     <sys:String x:Key="General.Tuning.Title">Ajuste fino é com você</sys:String>
     <sys:String x:Key="General.Tuning.Body">O SunshineHelper aplica o perfil do aparelho e desfaz no fim. Cada jogo, aparelho e PC pede configuração e teste.</sys:String>
     <sys:String x:Key="General.Tuning.Open">Abrir o guia</sys:String>

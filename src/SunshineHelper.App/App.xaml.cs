@@ -108,6 +108,7 @@ public partial class App : System.Windows.Application
         _crashGuard.SetRecoveryTarget(_host);
         // Settings are loaded by now: the saved language wins over Windows' own.
         ApplyLanguage(_host.Settings.Current.Language);
+        ApplyTheme(_host.Settings.Current.Theme);
         _tray = new TrayIcon(ShowMainWindow, CreatePackageFromTray, MarkProblemFromTray, () => _host?.MarkProblemEnabled == true, ExitApp);
         _host.MissingTrigger.Disappeared += () => Dispatcher.InvokeAsync(
             () => _tray?.ShowWarning("Trigger.Missing.Title", "Trigger.Missing.Text"));
@@ -227,6 +228,8 @@ public partial class App : System.Windows.Application
 
     /// <summary>Switches the UI language live; null follows Windows.</summary>
     internal void ApplyLanguage(string? preference) => _localization?.Apply(preference);
+
+    internal void ApplyTheme(string? preference) => _theme?.Apply(preference);
 
     /// <summary>If "start with Windows" is on and the app was moved, points the entry at this copy.
     /// A failure here must never keep the app from opening.</summary>

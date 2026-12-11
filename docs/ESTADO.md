@@ -3,9 +3,9 @@
 
 ## Agora
 - Marco: 0.2 · Transições (ROADMAP); o 0.1 fechou com a `v0.1.0`. Visão e objetivos: ADR 0065. Bloqueios: nenhum
-- Ciclo (decisão do João, 2026-12-10, opção D): **design primeiro**. UX-S1, S1, S2, E37 e E18a a E18j feitos (#383 a #396; detalhe no `diario.log` e em `docs/historico/ESTADO-ate-2026-12-11.md`). Overlay (E19) e cortina no ciclo seguinte; S3 e S8 antes do Bloco B
+- Ciclo (decisão do João, 2026-12-10, opção D): **design primeiro**. UX-S1, S1, S2, E37 e E18a a E18k feitos (#383 a #398; detalhe no `diario.log` e em `docs/historico/ESTADO-ate-2026-12-11.md`). Overlay (E19) e cortina no ciclo seguinte; S3 e S8 antes do Bloco B
 - **Regra do João (2026-12-10):** o PDF do protótipo é o objetivo, sem inferir design (CLAUDE.md, Interface). Comparação: `docs/plano/briefings/comparacao/` (local)
-- **Em andamento:** limpeza e revisão pós-v0.1 (ramo `chore/limpeza-pos-v0.1`, pedido do João). **Próximo:** E18k, Tema (Sistema, Claro, Escuro) na Geral; depois Log, Painel e Perfis, uma por PR. Pendente no E18: 2 exceções de contraste do L1; textos dizem Select/Start (nomes Xbox: View/Menu)
+- **Em andamento:** limpeza e revisão pós-v0.1 (ramo `chore/limpeza-pos-v0.1`, pedido do João). **Próximo:** Log, Painel e Perfis (E18k, Tema na Geral, em PR), uma por PR. Pendente no E18: 2 exceções de contraste do L1; textos dizem Select/Start (nomes Xbox: View/Menu)
 - **Só depois da interface completa (João, 2026-12-11):** I19, I20 e D-OVERLAY-PLAYNITE-ENTRADA (primeiro um teste automatizado que reproduza). I16 (Hz no perfil) só depois do 0.2, com adendo aos ADRs 0050 e 0024
 - CI instável: `OverlayRenderingTests...draws_the_same_picture_twice` (E18a, ler `pixels differ`), D-CI-START-SEM-RESPOSTA e D-CI-SMOKE-FATAL-20S (`problemas.log`)
 - Decisões que valem: ciclo fecha por objetivo (ADR 0055); nenhuma versão espera uso, só o teste livre de 15 min do João no AP4 (ADR 0040); na estável, 6 interruptores ligados (`OnByDefault`), `diagnostics.markProblem` desligado

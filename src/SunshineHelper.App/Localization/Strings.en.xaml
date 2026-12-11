@@ -146,6 +146,11 @@
     <sys:String x:Key="General.Language">Language</sys:String>
     <sys:String x:Key="General.Language.Hint">Português (Brasil) · English</sys:String>
     <sys:String x:Key="General.Language.System">Windows</sys:String>
+    <sys:String x:Key="General.Theme">Theme</sys:String>
+    <sys:String x:Key="General.Theme.Hint">Follows Windows by default</sys:String>
+    <sys:String x:Key="General.Theme.System">System</sys:String>
+    <sys:String x:Key="General.Theme.Light">Light</sys:String>
+    <sys:String x:Key="General.Theme.Dark">Dark</sys:String>
     <sys:String x:Key="General.Tuning.Title">Fine tuning is up to you</sys:String>
     <sys:String x:Key="General.Tuning.Body">SunshineHelper applies the device profile and undoes it at the end. Every game, device and PC needs its own setup and testing.</sys:String>
     <sys:String x:Key="General.Tuning.Open">Open the guide</sys:String>
