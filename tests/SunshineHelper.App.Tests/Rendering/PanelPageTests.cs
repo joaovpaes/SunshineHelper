@@ -19,7 +19,7 @@ public sealed class PanelPageTests : IDisposable
 
     public void Dispose() => Directory.Delete(_folder, recursive: true);
 
-    private static readonly string[] BlockNames = ["ResolutionValue", "HdrValue", "FpsValue", "PlayniteValue"];
+    private static readonly string[] s_blockNames = ["ResolutionValue", "HdrValue", "FpsValue", "PlayniteValue"];
 
     private static string TextOf(FrameworkElement content, string name) => ((TextBlock)content.FindName(name)).Text;
 
@@ -34,7 +34,7 @@ public sealed class PanelPageTests : IDisposable
                 var content = PageLayout.Open(host, new FakeMainWindowEnvironment(), "Panel");
                 return (
                     Title: TextOf(content, "StatusText"),
-                    Values: BlockNames.Select(n => TextOf(content, n)).ToList(),
+                    Values: s_blockNames.Select(n => TextOf(content, n)).ToList(),
                     Actions: ((UIElement)content.FindName("HeroActions")).Visibility);
             });
 
