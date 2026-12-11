@@ -27,6 +27,10 @@ public interface IOverlayServices
 
     GamePauseService Pause { get; }
 
+    /// <summary>True while this app has Playnite muted (the note of ADR 0063 exists); read-only, for the
+    /// "Playnite muted" chip of the home screen.</summary>
+    bool PlayniteMuted { get; }
+
     WindowActionService WindowActions { get; }
 
     OverlayFrontService OverlayFront { get; }

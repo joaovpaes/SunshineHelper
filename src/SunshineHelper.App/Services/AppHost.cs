@@ -114,6 +114,12 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
     /// (docs/adr/0019-pausar-o-jogo-e-combos-menos-intrusivos.md).</summary>
     public GamePauseService Pause { get; }
 
+    /// <summary>The note that proves this app muted Playnite (ADR 0063); the overlay reads it for its chip.</summary>
+    public IPlayniteMuteNote? PlayniteMuteNote { get; init; }
+
+    /// <inheritdoc/>
+    public bool PlayniteMuted => PlayniteMuteNote?.Exists() == true;
+
     /// <summary>The window in front and its process, the way closing the game sees it; the overlay
     /// reads it before it opens, to know which game to pause.</summary>
     public ForegroundWindow GetGameForeground() => _gameWindows.GetForeground();
@@ -349,10 +355,11 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
         }
 
         var store = new FileSessionSnapshotStore(paths.Snapshot);
+        var muteNote = new FilePlayniteMuteNote();
         var playniteAudio = new PlayniteAudioModule(
             new WindowsPlayniteMixer(),
             new FilePlayniteGameSignal(log: diagnosticLog),
-            new FilePlayniteMuteNote(),
+            muteNote,
             new FeatureFlags(settings),
             diagnosticLog);
         var orchestrator = new SessionOrchestrator(
@@ -417,6 +424,7 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
         var host = new AppHost(settings, status, problems, handler, pipeServer, settingsService, store, diagnosticLog, devices, pause, gameWindows, gameNames)
         {
             SettingsFile = paths.Settings,
+            PlayniteMuteNote = muteNote,
         };
 
         if (offline)

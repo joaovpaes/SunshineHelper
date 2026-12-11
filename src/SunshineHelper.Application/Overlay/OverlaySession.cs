@@ -1192,7 +1192,7 @@ public sealed partial class OverlaySession
         var active = _model.Adjust?.Active;
         _window?.Render(
             _model,
-            new OverlayView(_statusText, _statusIdle, _note, _noteKind, _busy, ProfileName(active?.ProfileId), active?.Adjusted ?? false));
+            new OverlayView(_statusText, _statusIdle, _note, _noteKind, _busy, ProfileName(active?.ProfileId), active?.Adjusted ?? false, _host.Pause.IsPaused, _host.PlayniteMuted));
     }
 
     /// <summary>A text with its <c>{0}</c> and <c>{1}</c> filled in.</summary>

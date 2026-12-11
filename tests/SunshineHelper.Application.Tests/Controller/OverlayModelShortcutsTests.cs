@@ -16,27 +16,26 @@ public class OverlayModelShortcutsTests
 
     private static void OpenShortcuts(OverlayModel model)
     {
-        model.Selected.ShouldBe(OverlayItem.Shortcuts);
-        model.Handle(NavInput.Confirm);
+        OverlayTabs.Go(model, OverlayScreen.Shortcuts);
     }
 
     [Fact]
     public void Shortcuts_is_not_available_until_configured()
     {
-        new OverlayModel().IsAvailable(OverlayItem.Shortcuts).ShouldBeFalse();
+        new OverlayModel().IsAvailable(OverlayScreen.Shortcuts).ShouldBeFalse();
     }
 
     [Fact]
-    public void Configuring_makes_it_available_and_selected()
+    public void Configuring_makes_the_tab_available()
     {
         var model = WithShortcuts();
 
-        model.IsAvailable(OverlayItem.Shortcuts).ShouldBeTrue();
-        model.Selected.ShouldBe(OverlayItem.Shortcuts);
+        model.IsAvailable(OverlayScreen.Shortcuts).ShouldBeTrue();
+        model.Selected.ShouldBe(OverlayItem.Restore);
     }
 
     [Fact]
-    public void A_on_the_entry_opens_the_screen_and_B_goes_back_home()
+    public void RB_opens_the_screen_and_B_goes_back_home()
     {
         var model = WithShortcuts();
 
@@ -91,9 +90,9 @@ public class OverlayModelShortcutsTests
 
         model.MarkRestored();
 
-        model.IsAvailable(OverlayItem.Shortcuts).ShouldBeTrue();
+        model.IsAvailable(OverlayScreen.Shortcuts).ShouldBeTrue();
         model.IsAvailable(OverlayItem.Restore).ShouldBeFalse();
-        model.Selected.ShouldBe(OverlayItem.Shortcuts);
+        model.Selected.ShouldBeNull();
     }
 
     [Fact]
@@ -103,7 +102,7 @@ public class OverlayModelShortcutsTests
 
         model.ConfigureShortcuts(null);
 
-        model.IsAvailable(OverlayItem.Shortcuts).ShouldBeFalse();
+        model.IsAvailable(OverlayScreen.Shortcuts).ShouldBeFalse();
         model.Selected.ShouldBe(OverlayItem.Restore);
     }
 

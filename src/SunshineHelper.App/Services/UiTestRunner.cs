@@ -163,15 +163,14 @@ internal static class UiTestRunner
     private static async Task ApplyAndSaveProfileAsync(AppHost host, OverlayHost overlay, ScriptedGamepadReader pad, Process game, UiTestReport report)
     {
         overlay.Open();
-        bool open = await WaitAsync(() => overlay.IsOpen && overlay.Probe is { Screen: OverlayScreen.Home, Selected: OverlayItem.Profiles });
+        bool open = await WaitAsync(() => overlay.IsOpen && overlay.Probe.Screen == OverlayScreen.Home);
         report.Add("overlay-reopen-2", open, "");
         if (!open)
         {
             return;
         }
 
-        await TapAsync(pad, GamepadButtons.A);
-        report.Add("profiles-screen", await WaitAsync(() => overlay.Probe.Screen == OverlayScreen.Profiles), "");
+        report.Add("profiles-screen", await GoToTabAsync(overlay, pad, OverlayScreen.Profiles), "");
         string? previous = overlay.Probe.Note;
         await TapAsync(pad, GamepadButtons.A);
         bool applied = await WaitAsync(() => overlay.Probe is { NoteKind: OverlayNoteKind.Ok or OverlayNoteKind.Warn } p && p.Note != previous);
@@ -192,16 +191,15 @@ internal static class UiTestRunner
         // The session now says it runs with a 60 FPS cap that the profile does not ask for: that is what "save" writes.
         await WriteSnapshotAsync(host, new DesiredEnvironment { FpsLimit = 60 });
         overlay.Open();
-        bool reopened = await WaitAsync(() => overlay.IsOpen && overlay.Probe is { Screen: OverlayScreen.Home, Selected: OverlayItem.Profiles });
+        bool reopened = await WaitAsync(() => overlay.IsOpen && overlay.Probe.Screen == OverlayScreen.Home);
         report.Add("overlay-reopen-3", reopened, "");
-        if (!reopened || !await SelectAsync(overlay, pad, OverlayItem.Adjust))
+        if (!reopened || !await GoToTabAsync(overlay, pad, OverlayScreen.Adjust))
         {
-            report.Add("adjust-screen", false, "row not reachable, on " + overlay.Probe.Selected);
+            report.Add("adjust-screen", false, "tab not reachable, on " + overlay.Probe.Screen);
             return;
         }
 
-        await TapAsync(pad, GamepadButtons.A);
-        report.Add("adjust-screen", await WaitAsync(() => overlay.Probe.Screen == OverlayScreen.Adjust), "");
+        report.Add("adjust-screen", true, "");
         previous = overlay.Probe.Note;
         await TapAsync(pad, GamepadButtons.X);
         await TapAsync(pad, GamepadButtons.A);
@@ -222,32 +220,25 @@ internal static class UiTestRunner
     {
         overlay.Open();
         // Profiles and Adjust come once the session is read, a moment after the window shows.
-        bool open = await WaitAsync(() => overlay.IsOpen && overlay.Probe is { Screen: OverlayScreen.Home, Selected: OverlayItem.Profiles });
+        bool open = await WaitAsync(() => overlay.IsOpen && overlay.Probe.Screen == OverlayScreen.Home);
         report.Add("overlay-reopen", open, "");
         if (!open)
         {
             return;
         }
 
-        (OverlayItem Item, OverlayScreen Screen)[] screens =
+        OverlayScreen[] screens =
         [
-            (OverlayItem.Profiles, OverlayScreen.Profiles),
-            (OverlayItem.Adjust, OverlayScreen.Adjust),
-            (OverlayItem.Windows, OverlayScreen.Windows),
-            (OverlayItem.Shortcuts, OverlayScreen.Shortcuts),
-            (OverlayItem.Control, OverlayScreen.Control),
+            OverlayScreen.Profiles,
+            OverlayScreen.Adjust,
+            OverlayScreen.Windows,
+            OverlayScreen.Shortcuts,
+            OverlayScreen.Control,
         ];
-        foreach (var (item, screen) in screens)
+        foreach (var screen in screens)
         {
-            string name = "screen-" + item.ToString().ToLowerInvariant();
-            if (!await SelectAsync(overlay, pad, item))
-            {
-                report.Add(name, false, "row not reachable, on " + overlay.Probe.Selected);
-                continue;
-            }
-
-            await TapAsync(pad, GamepadButtons.A);
-            bool entered = await WaitAsync(() => overlay.Probe.Screen == screen);
+            string name = "screen-" + screen.ToString().ToLowerInvariant();
+            bool entered = await GoToTabAsync(overlay, pad, screen);
             await TapAsync(pad, GamepadButtons.B);
             bool back = await WaitAsync(() => overlay.Probe.Screen == OverlayScreen.Home);
             report.Add(name, entered && back, entered ? "entered and back" : "stayed on " + overlay.Probe.Screen);
@@ -257,7 +248,7 @@ internal static class UiTestRunner
         await RunActionAsync(overlay, pad, report, OverlayItem.Package, "action-package", TimeSpan.FromSeconds(60));
         string problems = FileProblemStore.DefaultFolder;
         int before = Directory.Exists(problems) ? Directory.GetDirectories(problems).Length : 0;
-        await RunActionAsync(overlay, pad, report, OverlayItem.MarkProblem, "action-mark-problem", _step);
+        await RunProblemTabAsync(overlay, pad, report);
         int after = Directory.Exists(problems) ? Directory.GetDirectories(problems).Length : 0;
         report.Add("mark-problem-folder", after > before || after == FileProblemStore.MaxFolders, $"folders {before} -> {after}");
 
@@ -281,6 +272,51 @@ internal static class UiTestRunner
             limit);
         var result = overlay.Probe;
         report.Add(name, done && result.NoteKind == OverlayNoteKind.Ok, done ? result.NoteKind + ": " + result.Note : "no result in " + (int)limit.TotalSeconds + " s");
+    }
+
+    /// <summary>The Problem tab: goes there with RB and presses A; the note says how it ended.</summary>
+    private static async Task RunProblemTabAsync(OverlayHost overlay, ScriptedGamepadReader pad, UiTestReport report)
+    {
+        if (!await GoToTabAsync(overlay, pad, OverlayScreen.Problem))
+        {
+            report.Add("action-mark-problem", false, "tab not reachable, on " + overlay.Probe.Screen);
+            return;
+        }
+
+        string? previous = overlay.Probe.Note;
+        await TapAsync(pad, GamepadButtons.A);
+        bool done = await WaitAsync(() => overlay.Probe is { NoteKind: OverlayNoteKind.Ok or OverlayNoteKind.Warn } p && p.Note != previous, _step);
+        var result = overlay.Probe;
+        report.Add("action-mark-problem", done && result.NoteKind == OverlayNoteKind.Ok, done ? result.NoteKind + ": " + result.Note : "no result");
+        await TapAsync(pad, GamepadButtons.B);
+        await WaitAsync(() => overlay.Probe.Screen == OverlayScreen.Home);
+    }
+
+    /// <summary>Goes to a tab like a thumb would: LB back to Início, then RB until the tab shows. The tabs
+    /// that need the session come a moment after the window, so it tries a few times.</summary>
+    private static async Task<bool> GoToTabAsync(OverlayHost overlay, ScriptedGamepadReader pad, OverlayScreen target)
+    {
+        for (int attempt = 0; attempt < 4; attempt++)
+        {
+            for (int i = 0; i < OverlayModel.Tabs.Count && overlay.Probe.Screen != OverlayScreen.Home; i++)
+            {
+                await TapAsync(pad, GamepadButtons.LeftShoulder);
+            }
+
+            for (int i = 0; i < OverlayModel.Tabs.Count && overlay.Probe.Screen != target; i++)
+            {
+                await TapAsync(pad, GamepadButtons.RightShoulder);
+            }
+
+            if (overlay.Probe.Screen == target)
+            {
+                return true;
+            }
+
+            await Task.Delay(TimeSpan.FromMilliseconds(300));
+        }
+
+        return false;
     }
 
     /// <summary>Moves along the home list (up or down, by the fixed order) until <paramref name="item"/> is the

@@ -33,6 +33,7 @@ public partial class OverlayWindow : Window, IOverlaySurface
         Title,
     }
 
+    private bool _tabHintsOn;
     private readonly Brush _surface;
     private readonly Brush _raised;
     private readonly Brush _line;
@@ -146,7 +147,11 @@ public partial class OverlayWindow : Window, IOverlaySurface
     {
         PanelHost.Children.Clear();
         FooterHost.Child = null;
-        PanelHost.Children.Add(BuildTabs(model.Screen));
+        _tabHintsOn = !model.Confirming
+            && model.Windows?.Confirming is null
+            && model.Adjust?.SavePlan is null
+            && !(model.Screen == OverlayScreen.Control && model.Control?.Recording is not null);
+        PanelHost.Children.Add(BuildTabs(model));
         PanelHost.Children.Add(BuildStatus(view));
 
         switch (model.Screen)
@@ -166,6 +171,9 @@ public partial class OverlayWindow : Window, IOverlaySurface
             case OverlayScreen.Control when model.Control is { } control:
                 RenderControl(control, view);
                 break;
+            case OverlayScreen.Problem:
+                RenderProblem(model, view);
+                break;
             default:
                 RenderHome(model, view);
                 break;
@@ -177,19 +185,77 @@ public partial class OverlayWindow : Window, IOverlaySurface
     private void RenderHome(OverlayModel model, OverlayView view)
     {
         AddHeader(Text("Overlay.Title"));
+        AddChips(view);
 
         foreach (var item in OverlayModel.Items)
         {
-            if (!model.IsVisible(item))
-            {
-                continue;
-            }
-
             PanelHost.Children.Add(BuildRow(item, model));
         }
 
         AddNote(view);
         SetFooter(BuildFooter(model, view));
+    }
+
+    /// <summary>The Problem tab: one action, keep the evidence of a problem (T3, ADR 0037).</summary>
+    private void RenderProblem(OverlayModel model, OverlayView view)
+    {
+        AddHeader(Text("Overlay.Problem.Title"));
+
+        var texts = new StackPanel();
+        texts.Children.Add(Block(Text("Overlay.Item.MarkProblem"), FS.Item, _text, bold: true));
+        texts.Children.Add(Block(Text("Overlay.Item.MarkProblem.Description"), FS.Body, _dim));
+        PanelHost.Children.Add(RowCard(texts, !view.Busy, model.IsAvailable(OverlayScreen.Problem), "Icon.Shield"));
+
+        AddNote(view);
+
+        var hints = Hints();
+        if (!view.Busy)
+        {
+            hints.Children.Add(Hint("A", _ok, Text("Overlay.Hint.Select")));
+            hints.Children.Add(Hint("B", _danger, Text("Overlay.Hint.Back")));
+        }
+
+        SetFooter(hints);
+    }
+
+    /// <summary>The chips under the title of the home screen: what the overlay did to the PC.</summary>
+    private void AddChips(OverlayView view)
+    {
+        if (!view.GameFrozen && !view.PlayniteMuted)
+        {
+            return;
+        }
+
+        var chips = new WrapPanel { Margin = Mar(24, 0, 24, 16) };
+        if (view.GameFrozen)
+        {
+            chips.Children.Add(Chip("Icon.Snowflake", Text("Overlay.Chip.GameFrozen"), _info));
+        }
+
+        if (view.PlayniteMuted)
+        {
+            chips.Children.Add(Chip("Icon.SpeakerMute", Text("Overlay.Chip.PlayniteMuted"), _dim));
+        }
+
+        PanelHost.Children.Add(chips);
+    }
+
+    private Border Chip(string icon, string text, Brush color)
+    {
+        var row = new StackPanel { Orientation = System.Windows.Controls.Orientation.Horizontal };
+        var glyph = Glyph(icon, color, "Size.NavIcon");
+        glyph.Margin = Mar(0, 0, 8, 0);
+        row.Children.Add(glyph);
+        row.Children.Add(Center(Block(text, FS.Caption, color, bold: true)));
+
+        return new Border
+        {
+            Margin = Mar(0, 0, 8, 0),
+            Padding = (Thickness)FindResource("Pad.Chip"),
+            CornerRadius = Rad("Radius.Small"),
+            Background = TintOf(color),
+            Child = row,
+        };
     }
 
     private void RenderProfiles(ProfilesModel profiles, OverlayView view)
@@ -434,23 +500,24 @@ public partial class OverlayWindow : Window, IOverlaySurface
         return new Border { Margin = Mar(24, 16, 24, 0), Child = row };
     }
 
-    /// <summary>The tabs of the Guide: Início, Perfis, Ajustes, Janelas, Atalhos; the one on show is lit.</summary>
-    private Border BuildTabs(OverlayScreen screen)
+    /// <summary>The tabs of the Guide, between the LB and RB caps; the one on show is lit, the ones that
+    /// do not work now are dimmed.</summary>
+    private Border BuildTabs(OverlayModel model)
     {
-        (OverlayScreen Screen, string Icon)[] tabs =
-        [
-            (OverlayScreen.Home, "Icon.Home"),
-            (OverlayScreen.Profiles, "Icon.Options"),
-            (OverlayScreen.Adjust, "Icon.Monitor"),
-            (OverlayScreen.Windows, "Icon.Windows"),
-            (OverlayScreen.Shortcuts, "Icon.Keyboard"),
-        ];
-
         var grid = new Grid();
-        for (int i = 0; i < tabs.Length; i++)
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        grid.Children.Add(PadCap("LB", _dim, Mar(0, 0, 8, 0)));
+
+        int column = 1;
+        foreach (var screen in OverlayModel.Tabs)
         {
+            if (!model.IsVisible(screen))
+            {
+                continue;
+            }
+
             grid.ColumnDefinitions.Add(new ColumnDefinition());
-            bool on = tabs[i].Screen == screen;
+            bool on = screen == model.Screen;
 
             var bar = new Border
             {
@@ -460,16 +527,32 @@ public partial class OverlayWindow : Window, IOverlaySurface
             };
             bar.SetResourceReference(HeightProperty, "Size.NavBar");
 
-            var tab = new Grid { Background = on ? _raised : null };
+            var tab = new Grid { Background = on ? _raised : null, Opacity = model.IsAvailable(screen) ? 1 : 0.45 };
             tab.SetResourceReference(HeightProperty, "Size.Control");
-            tab.Children.Add(Glyph(tabs[i].Icon, on ? _text : _dim, "Size.NavIcon"));
+            tab.Children.Add(Glyph(TabIcon(screen), on ? _text : _dim, "Size.NavIcon"));
             tab.Children.Add(bar);
-            Grid.SetColumn(tab, i);
+            Grid.SetColumn(tab, column++);
             grid.Children.Add(tab);
         }
 
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        var right = PadCap("RB", _dim, Mar(8, 0, 0, 0));
+        Grid.SetColumn(right, column);
+        grid.Children.Add(right);
+
         return new Border { Margin = Mar(24, 24, 24, 0), Child = grid };
     }
+
+    private static string TabIcon(OverlayScreen screen) => screen switch
+    {
+        OverlayScreen.Profiles => "Icon.Options",
+        OverlayScreen.Adjust => "Icon.Monitor",
+        OverlayScreen.Windows => "Icon.Windows",
+        OverlayScreen.Shortcuts => "Icon.Keyboard",
+        OverlayScreen.Control => "Icon.Controller",
+        OverlayScreen.Problem => "Icon.Shield",
+        _ => "Icon.Home",
+    };
 
     private void AddHeader(string title, string? subtitle = null)
     {
@@ -516,13 +599,9 @@ public partial class OverlayWindow : Window, IOverlaySurface
 
     private static string ItemIcon(OverlayItem item) => item switch
     {
-        OverlayItem.Profiles => "Icon.Options",
-        OverlayItem.Adjust => "Icon.Monitor",
-        OverlayItem.Windows => "Icon.Windows",
-        OverlayItem.Shortcuts => "Icon.Keyboard",
-        OverlayItem.Control => "Icon.Controller",
+        OverlayItem.BackToPlaynite => "Icon.Home", // the Playnite glyph is not in the table yet
+        OverlayItem.CloseGame => "Icon.Power",
         OverlayItem.Package => "Icon.Log",
-        OverlayItem.MarkProblem => "Icon.Shield",
         _ => "Icon.Home", // Restore: the icon of "back to how it was" is not in the table yet
     };
 
@@ -612,7 +691,25 @@ public partial class OverlayWindow : Window, IOverlaySurface
     private WrapPanel Hints() => new() { Margin = Mar(24, 16, 24, 8) };
 
     /// <summary>Puts the hints in the bar pinned to the bottom of the panel.</summary>
-    private void SetFooter(WrapPanel hints) => FooterHost.Child = hints;
+    private void SetFooter(WrapPanel hints)
+    {
+        if (_tabHintsOn && hints.Children.Count > 0)
+        {
+            hints.Children.Insert(0, TabsHint());
+        }
+
+        FooterHost.Child = hints;
+    }
+
+    /// <summary>The LB and RB caps and "Tabs": the first hint of every footer where the tabs answer.</summary>
+    private StackPanel TabsHint()
+    {
+        var row = new StackPanel { Orientation = System.Windows.Controls.Orientation.Horizontal, Margin = Mar(0, 0, 16, 8) };
+        row.Children.Add(PadCap("LB", _dim, Mar(0, 0, 4, 0)));
+        row.Children.Add(PadCap("RB", _dim, Mar(0, 0, 8, 0)));
+        row.Children.Add(Center(Block(Text("Overlay.Hint.Tabs"), FS.Body, _dim)));
+        return row;
+    }
 
     private void RenderConfirm(OverlayModel model)
     {

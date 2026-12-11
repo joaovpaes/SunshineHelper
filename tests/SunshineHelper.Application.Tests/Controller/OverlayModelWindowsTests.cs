@@ -22,9 +22,7 @@ public class OverlayModelWindowsTests
 
     private static void Open(OverlayModel model)
     {
-        model.Selected.ShouldBe(OverlayItem.Windows);
-        model.Handle(NavInput.Confirm).ShouldBe(OverlayRequest.None);
-        model.Screen.ShouldBe(OverlayScreen.Windows);
+        OverlayTabs.Go(model, OverlayScreen.Windows);
     }
 
     [Fact]
@@ -32,7 +30,7 @@ public class OverlayModelWindowsTests
     {
         var model = new OverlayModel();
 
-        model.IsAvailable(OverlayItem.Windows).ShouldBeFalse();
+        model.IsAvailable(OverlayScreen.Windows).ShouldBeFalse();
         model.PendingWindow.ShouldBeNull();
     }
 
@@ -40,7 +38,7 @@ public class OverlayModelWindowsTests
     public void Com_lista_abre_e_B_volta()
     {
         var model = WithWindows();
-        model.IsAvailable(OverlayItem.Windows).ShouldBeTrue();
+        model.IsAvailable(OverlayScreen.Windows).ShouldBeTrue();
         Open(model);
 
         model.Handle(NavInput.Back);
@@ -73,6 +71,6 @@ public class OverlayModelWindowsTests
 
         model.MarkRestored();
 
-        model.IsAvailable(OverlayItem.Windows).ShouldBeTrue();
+        model.IsAvailable(OverlayScreen.Windows).ShouldBeTrue();
     }
 }

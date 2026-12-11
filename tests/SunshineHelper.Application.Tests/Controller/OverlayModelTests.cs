@@ -14,8 +14,10 @@ public class OverlayModelTests
         var model = new OverlayModel();
 
         model.Selected.ShouldBe(OverlayItem.Restore);
-        OverlayModel.Items.Count.ShouldBe(8);
-        model.IsAvailable(OverlayItem.Profiles).ShouldBeFalse();
+        OverlayModel.Items.Count.ShouldBe(4);
+        model.IsAvailable(OverlayScreen.Profiles).ShouldBeFalse();
+        model.IsAvailable(OverlayItem.BackToPlaynite).ShouldBeFalse();
+        model.IsAvailable(OverlayItem.CloseGame).ShouldBeFalse();
         model.IsAvailable(OverlayItem.Restore).ShouldBeTrue();
     }
 
@@ -145,48 +147,75 @@ public class OverlayModelTests
     {
         var model = Configured();
 
-        model.IsAvailable(OverlayItem.Profiles).ShouldBeTrue();
-        model.IsAvailable(OverlayItem.Adjust).ShouldBeTrue();
-        model.IsAvailable(OverlayItem.Windows).ShouldBeFalse();
-        model.IsAvailable(OverlayItem.Shortcuts).ShouldBeFalse();
-        model.Selected.ShouldBe(OverlayItem.Profiles);
-    }
-
-    [Fact]
-    public void Moving_visits_profiles_then_adjust_then_restore()
-    {
-        var model = Configured();
-
-        model.Handle(NavInput.Down);
-        model.Selected.ShouldBe(OverlayItem.Adjust);
-        model.Handle(NavInput.Down);
+        model.IsAvailable(OverlayScreen.Profiles).ShouldBeTrue();
+        model.IsAvailable(OverlayScreen.Adjust).ShouldBeTrue();
+        model.IsAvailable(OverlayScreen.Windows).ShouldBeFalse();
+        model.IsAvailable(OverlayScreen.Shortcuts).ShouldBeFalse();
         model.Selected.ShouldBe(OverlayItem.Restore);
     }
 
     [Fact]
-    public void A_on_profiles_opens_the_screen_and_B_comes_back_to_the_home_screen()
+    public void RB_visits_profiles_then_adjust_and_skips_the_tabs_that_do_not_work()
     {
         var model = Configured();
 
-        model.Handle(NavInput.Confirm).ShouldBe(OverlayRequest.None);
+        model.Handle(NavInput.NextTab).ShouldBe(OverlayRequest.None);
         model.Screen.ShouldBe(OverlayScreen.Profiles);
-
-        model.Handle(NavInput.Back).ShouldBe(OverlayRequest.None);
-        model.Screen.ShouldBe(OverlayScreen.Home);
-        model.Selected.ShouldBe(OverlayItem.Profiles);
+        model.Handle(NavInput.NextTab);
+        model.Screen.ShouldBe(OverlayScreen.Adjust);
+        model.Handle(NavInput.NextTab);
+        model.Screen.ShouldBe(OverlayScreen.Adjust);
     }
 
     [Fact]
-    public void A_on_adjust_opens_the_screen_and_B_comes_back_to_the_home_screen()
+    public void LB_walks_back_and_stops_on_the_home_screen()
     {
         var model = Configured();
-        model.Handle(NavInput.Down);
+        OverlayTabs.Go(model, OverlayScreen.Adjust);
 
-        model.Handle(NavInput.Confirm);
-        model.Screen.ShouldBe(OverlayScreen.Adjust);
+        model.Handle(NavInput.PrevTab);
+        model.Screen.ShouldBe(OverlayScreen.Profiles);
+        model.Handle(NavInput.PrevTab);
+        model.Screen.ShouldBe(OverlayScreen.Home);
+        model.Handle(NavInput.PrevTab);
+        model.Screen.ShouldBe(OverlayScreen.Home);
+    }
+
+    [Fact]
+    public void B_on_a_tab_comes_back_to_the_home_screen()
+    {
+        var model = Configured();
+        OverlayTabs.Go(model, OverlayScreen.Profiles);
 
         model.Handle(NavInput.Back).ShouldBe(OverlayRequest.None);
+
         model.Screen.ShouldBe(OverlayScreen.Home);
+    }
+
+    [Fact]
+    public void The_tabs_wait_while_the_restore_question_is_open()
+    {
+        var model = Configured();
+        model.Handle(NavInput.Confirm);
+        model.Confirming.ShouldBeTrue();
+
+        model.Handle(NavInput.NextTab).ShouldBe(OverlayRequest.None);
+
+        model.Screen.ShouldBe(OverlayScreen.Home);
+        model.Confirming.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void The_tabs_wait_while_a_change_is_being_applied()
+    {
+        var model = Configured();
+        OverlayTabs.Go(model, OverlayScreen.Profiles);
+        model.Handle(NavInput.Down);
+        model.Handle(NavInput.Confirm).ShouldBe(OverlayRequest.ApplyChange);
+
+        model.Handle(NavInput.NextTab).ShouldBe(OverlayRequest.None);
+
+        model.Screen.ShouldBe(OverlayScreen.Profiles);
     }
 
     [Fact]
@@ -204,7 +233,7 @@ public class OverlayModelTests
     public void Picking_a_profile_asks_for_the_change_and_ignores_presses_until_it_finishes()
     {
         var model = Configured();
-        model.Handle(NavInput.Confirm);
+        OverlayTabs.Go(model, OverlayScreen.Profiles);
         model.Handle(NavInput.Down);
 
         model.Handle(NavInput.Confirm).ShouldBe(OverlayRequest.ApplyChange);
@@ -220,7 +249,7 @@ public class OverlayModelTests
     public void A_change_that_went_through_moves_the_mark_on_both_screens()
     {
         var model = Configured();
-        model.Handle(NavInput.Confirm);
+        OverlayTabs.Go(model, OverlayScreen.Profiles);
         model.Handle(NavInput.Down);
         model.Handle(NavInput.Confirm);
 
@@ -239,7 +268,7 @@ public class OverlayModelTests
     public void A_change_that_did_not_go_through_leaves_the_marks_where_they_were()
     {
         var model = Configured();
-        model.Handle(NavInput.Confirm);
+        OverlayTabs.Go(model, OverlayScreen.Profiles);
         model.Handle(NavInput.Down);
         model.Handle(NavInput.Confirm);
 
@@ -254,8 +283,7 @@ public class OverlayModelTests
     public void Adjusting_on_its_screen_asks_for_the_change_and_waits()
     {
         var model = Configured();
-        model.Handle(NavInput.Down);
-        model.Handle(NavInput.Confirm);
+        OverlayTabs.Go(model, OverlayScreen.Adjust);
         model.Handle(NavInput.Down);
         model.Handle(NavInput.Right);
 
@@ -269,8 +297,7 @@ public class OverlayModelTests
     public void Saving_to_the_profile_asks_the_window_and_then_shows_the_saved_profiles()
     {
         var model = Configured();
-        model.Handle(NavInput.Down);
-        model.Handle(NavInput.Confirm);
+        OverlayTabs.Go(model, OverlayScreen.Adjust);
         model.Handle(NavInput.Down);
         model.Handle(NavInput.Right);
         model.Handle(NavInput.Confirm).ShouldBe(OverlayRequest.ApplyChange);
@@ -292,8 +319,7 @@ public class OverlayModelTests
     public void B_on_the_save_question_stays_on_the_adjust_screen()
     {
         var model = Configured();
-        model.Handle(NavInput.Down);
-        model.Handle(NavInput.Confirm);
+        OverlayTabs.Go(model, OverlayScreen.Adjust);
         model.Handle(NavInput.Down);
         model.Handle(NavInput.Right);
         model.Handle(NavInput.Confirm);
@@ -310,13 +336,13 @@ public class OverlayModelTests
     public void Restoring_closes_the_screens_and_makes_them_unavailable()
     {
         var model = Configured();
-        model.Handle(NavInput.Confirm);
+        OverlayTabs.Go(model, OverlayScreen.Profiles);
 
         model.MarkRestored();
 
         model.Screen.ShouldBe(OverlayScreen.Home);
-        model.IsAvailable(OverlayItem.Profiles).ShouldBeFalse();
-        model.IsAvailable(OverlayItem.Adjust).ShouldBeFalse();
+        model.IsAvailable(OverlayScreen.Profiles).ShouldBeFalse();
+        model.IsAvailable(OverlayScreen.Adjust).ShouldBeFalse();
         model.Selected.ShouldBeNull();
     }
 }

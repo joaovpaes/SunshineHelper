@@ -4,7 +4,7 @@ using Xunit;
 
 namespace SunshineHelper.Application.Tests.Controller;
 
-/// <summary>The "Mark problem" entry of the overlay (T3b, ADR 0037): only there when the switch is on.</summary>
+/// <summary>The "Problem" tab of the overlay (T3b, ADR 0037): only there when the switch is on.</summary>
 public class OverlayModelMarkProblemTests
 {
     private static OverlayModel Configured()
@@ -16,48 +16,57 @@ public class OverlayModelMarkProblemTests
     }
 
     [Fact]
-    public void The_entry_is_hidden_and_unavailable_until_configured()
+    public void The_tab_is_hidden_and_unavailable_until_configured()
     {
         var model = new OverlayModel();
         model.ConfigurePackage();
 
-        model.IsAvailable(OverlayItem.MarkProblem).ShouldBeFalse();
-        model.IsVisible(OverlayItem.MarkProblem).ShouldBeFalse();
-        model.IsVisible(OverlayItem.Package).ShouldBeTrue();
+        model.IsAvailable(OverlayScreen.Problem).ShouldBeFalse();
+        model.IsVisible(OverlayScreen.Problem).ShouldBeFalse();
+        model.IsVisible(OverlayScreen.Home).ShouldBeTrue();
     }
 
     [Fact]
-    public void The_entry_sits_between_the_package_and_restore()
+    public void The_tab_is_the_last_one_and_RB_stops_there()
     {
         var model = Configured();
 
-        model.IsVisible(OverlayItem.MarkProblem).ShouldBeTrue();
-        model.Selected.ShouldBe(OverlayItem.Package);
-        model.Handle(NavInput.Down);
-        model.Selected.ShouldBe(OverlayItem.MarkProblem);
-        model.Handle(NavInput.Down);
-        model.Selected.ShouldBe(OverlayItem.Restore);
+        model.IsVisible(OverlayScreen.Problem).ShouldBeTrue();
+        OverlayTabs.Go(model, OverlayScreen.Problem);
+        model.Handle(NavInput.NextTab);
+        model.Screen.ShouldBe(OverlayScreen.Problem);
     }
 
     [Fact]
-    public void A_asks_to_mark_and_the_overlay_keeps_answering()
+    public void A_on_the_tab_asks_to_mark_and_the_overlay_keeps_answering()
     {
         var model = Configured();
-        model.Handle(NavInput.Down);
+        OverlayTabs.Go(model, OverlayScreen.Problem);
 
         model.Handle(NavInput.Confirm).ShouldBe(OverlayRequest.MarkProblem);
 
         model.IsBusy.ShouldBeFalse();
+        model.Screen.ShouldBe(OverlayScreen.Problem);
+    }
+
+    [Fact]
+    public void B_on_the_tab_goes_back_to_the_home_screen()
+    {
+        var model = Configured();
+        OverlayTabs.Go(model, OverlayScreen.Problem);
+
+        model.Handle(NavInput.Back).ShouldBe(OverlayRequest.None);
+
         model.Screen.ShouldBe(OverlayScreen.Home);
     }
 
     [Fact]
-    public void The_entry_keeps_working_after_a_restore()
+    public void The_tab_keeps_working_after_a_restore()
     {
         var model = Configured();
 
         model.MarkRestored();
 
-        model.IsAvailable(OverlayItem.MarkProblem).ShouldBeTrue();
+        model.IsAvailable(OverlayScreen.Problem).ShouldBeTrue();
     }
 }

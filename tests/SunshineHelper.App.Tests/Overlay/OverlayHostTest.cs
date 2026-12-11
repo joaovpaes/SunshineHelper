@@ -132,6 +132,17 @@ public abstract class OverlayHostTest : IDisposable
         Press(GamepadButtons.A);
     }
 
+    /// <summary>Goes to a tab with RB, like a thumb would.</summary>
+    internal void GoTo(OverlayScreen screen)
+    {
+        for (int i = 0; i < OverlayModel.Tabs.Count && Surface.Model!.Screen != screen; i++)
+        {
+            Press(GamepadButtons.RightShoulder);
+        }
+
+        Surface.Model!.Screen.ShouldBe(screen);
+    }
+
     internal bool Logged(string text) =>
         Services.Lines.Entries.Any(entry => entry.Message.Contains(text, StringComparison.Ordinal));
 

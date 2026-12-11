@@ -47,6 +47,8 @@ internal sealed class FakeOverlayServices : IOverlayServices, IDisposable
 
     public FakeGameEnvironment Env { get; }
 
+    public bool PlayniteMuted { get; set; }
+
     public JournalElevatedTask AdminTask { get; }
 
     public JournalPauser Pauser { get; }
