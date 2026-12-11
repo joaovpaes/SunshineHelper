@@ -68,7 +68,7 @@ O parâmetro `--restore` sai desta lista e entra depois do PR 6: o motor de recu
 | 12a | Cenários do portão: queda do app e reinício do PC com o snapshot real | mesclado |
 | 12b | Cobertura mínima de 80% (Domain e Application) exigida no CI | mesclado (Domain 98,6%, Application 93,7%) |
 
-O que o autor ainda precisa testar na própria máquina está no topo de `docs/testes-manuais.md`; a situação de cada item do portão está em `docs/fase1-portao.md`.
+O que o autor ainda precisa testar na própria máquina está no topo de `docs/testes-manuais.md`; a situação de cada item do portão está em `docs/historico/fase1-portao.md`.
 
 ## Melhorias de processo aceitas
 

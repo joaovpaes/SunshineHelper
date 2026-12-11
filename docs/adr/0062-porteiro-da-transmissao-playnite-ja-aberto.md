@@ -18,7 +18,7 @@ Evidência (PC do autor, 2026-12-05, `sunshine.log` e `app.log`):
 - 22:41, 23:02 e 23:15: o Playnite estava fechado antes; nas três, `App exited with code [0]` logo depois de fechá-lo
   e a sessão acabou na hora.
 
-O mesmo sintoma aparece desde as primeiras previews (`docs/fase0-resultados.md`, "O fechamento do Playnite", sessão
+O mesmo sintoma aparece desde as primeiras previews (`docs/historico/fase0-resultados.md`, "O fechamento do Playnite", sessão
 das 10:55). É comum o Playnite estar aberto antes: o usuário o usa no PC, ou uma sessão anterior acabou por
 desconexão e o módulo do launcher não fecha o que já existia (ADR 0008).
 

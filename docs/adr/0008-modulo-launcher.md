@@ -5,7 +5,7 @@
 
 ## Contexto
 
-A ADR 0002 ("Fechamento do launcher") e a Fase 0 (`docs/fase0-resultados.md`, "O fechamento do
+A ADR 0002 ("Fechamento do launcher") e a Fase 0 (`docs/historico/fase0-resultados.md`, "O fechamento do
 Playnite") mostraram que o Sunshine nem sempre fecha o launcher (Playnite) direito no fim da
 sessão: às vezes perde o rastro dele, às vezes mata à força depois de 5 s. O teste A/B mostrou
 que um atraso antes de o launcher abrir ajuda. A decisão foi tirar esse fechamento do

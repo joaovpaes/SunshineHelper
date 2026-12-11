@@ -7,7 +7,7 @@ using Xunit;
 namespace SunshineHelper.Infrastructure.Tests.Display;
 
 /// <summary>What the real display modules ask of recovery after the PC restarted in the
-/// middle of a session (docs/r1a-estudo-queda-de-energia.md): Windows keeps the HDR
+/// middle of a session (docs/historico/r1a-estudo-queda-de-energia.md): Windows keeps the HDR
 /// switch across a reboot, but not the temporary resolution.</summary>
 public class RebootRecoveryTests
 {

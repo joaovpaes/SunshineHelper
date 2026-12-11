@@ -16,7 +16,7 @@ namespace SunshineHelper.Infrastructure.Display;
 /// calls used here (<c>DisplayConfigGetDeviceInfo</c>/<c>DisplayConfigSetDeviceInfo</c>
 /// with <c>DISPLAYCONFIG_..._ADVANCED_COLOR_...</c>); see ADR 0002. Scoped to the primary
 /// display for v1, matching <see cref="PrimaryDisplayModule"/> and the single-monitor
-/// setup Phase 0 was tested on (docs/fase0-resultados.md); picking the display by the
+/// setup Phase 0 was tested on (docs/historico/fase0-resultados.md); picking the display by the
 /// <c>device_id</c> Sunshine reports is future work for a multi-monitor setup.
 /// </summary>
 /// <remarks>
@@ -30,7 +30,7 @@ namespace SunshineHelper.Infrastructure.Display;
 /// <para>
 /// Confirmation is always a fresh read of the state through this module's own
 /// <c>DisplayConfigGetDeviceInfo</c> call, never from an external process (same reasoning
-/// as <see cref="PrimaryDisplayModule"/>: docs/fase0-resultados.md, "Teste rápido do
+/// as <see cref="PrimaryDisplayModule"/>: docs/historico/fase0-resultados.md, "Teste rápido do
 /// 4K"). Unlike a resolution change, though, the read is retried for a moment: switching
 /// HDR makes the display re-train — the screen goes black and comes back — and the state
 /// read the instant the call returns can still be the old one. Reporting a failure there
@@ -72,7 +72,7 @@ public sealed class HdrModule : IEnvironmentModule
     public int Order => 1;
 
     // Windows stores the HDR switch per monitor, so it outlives a reboot or a power
-    // loss and recovery has to put it back (docs/r1a-estudo-queda-de-energia.md).
+    // loss and recovery has to put it back (docs/historico/r1a-estudo-queda-de-energia.md).
     public bool SurvivesReboot => true;
 
     public Task<ModuleSnapshot> CaptureAsync(CancellationToken cancellationToken)

@@ -2,7 +2,7 @@ namespace SunshineHelper.Domain.Session;
 
 /// <summary>
 /// What the connecting client asked for, as Sunshine hands it to the Prep Command in the
-/// <c>SUNSHINE_CLIENT_*</c> variables (docs/fase0-resultados.md). Every field is optional:
+/// <c>SUNSHINE_CLIENT_*</c> variables (docs/historico/fase0-resultados.md). Every field is optional:
 /// older Sunshine versions, or a client that does not send something, simply leave it
 /// unset, and a profile set to follow the client then leaves that setting alone.
 /// </summary>

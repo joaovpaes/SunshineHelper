@@ -3,7 +3,7 @@ using System.Globalization;
 namespace SunshineHelper.Domain.Tests.Ui;
 
 /// <summary>WCAG 2.x contrast ratio between two <c>#RRGGBB</c> colors — the script
-/// docs/fase1-plano.md promised for checking the Sinal palette.</summary>
+/// docs/historico/fase1-plano.md promised for checking the Sinal palette.</summary>
 internal static class ContrastRatio
 {
     public static double Between(string foreground, string background)

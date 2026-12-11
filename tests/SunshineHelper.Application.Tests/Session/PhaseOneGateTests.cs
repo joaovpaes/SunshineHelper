@@ -6,7 +6,7 @@ using Xunit;
 namespace SunshineHelper.Application.Tests.Session;
 
 /// <summary>
-/// The Phase 1 gate (docs/fase1-plano.md, "O que o portão da Fase 1 exige") played out the
+/// The Phase 1 gate (docs/historico/fase1-plano.md, "O que o portão da Fase 1 exige") played out the
 /// way it happens for real: a first copy of the app runs a session and stops dead at some
 /// point — no rollback, no cleanup, only whatever it had already written to the snapshot
 /// file — and a second copy of the app, started afterwards over the same environment,

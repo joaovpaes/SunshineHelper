@@ -17,7 +17,7 @@ public sealed record ModuleSnapshot
     /// <summary>Version of this module's own payload format. The module checks it in
     /// <c>RevertAsync</c> and refuses, with a clear message, a payload written by a
     /// version it cannot read — rather than guessing and restoring the wrong state
-    /// (docs/fase1-plano.md, "Riscos desta fase": RTSS changing its profile format).</summary>
+    /// (docs/historico/fase1-plano.md, "Riscos desta fase": RTSS changing its profile format).</summary>
     public required int PayloadVersion { get; init; }
 
     /// <summary>Null when the module had nothing to capture.</summary>

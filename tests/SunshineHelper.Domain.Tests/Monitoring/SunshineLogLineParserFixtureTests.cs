@@ -8,7 +8,7 @@ namespace SunshineHelper.Domain.Tests.Monitoring;
 /// <summary>
 /// Runs the parser over the real, redacted logs in tests/fixtures/sunshine — the plan's
 /// own requirement for this PR ("testes com as fixtures da Fase 0",
-/// docs/fase1-plano.md) — instead of hand-copied line fragments, so a change to those
+/// docs/historico/fase1-plano.md) — instead of hand-copied line fragments, so a change to those
 /// fixtures is caught here too.
 /// </summary>
 public class SunshineLogLineParserFixtureTests

@@ -9,9 +9,9 @@ using SunshineHelper.Protocol;
 // this process always exits 0. A non-zero exit aborts the Sunshine stream.
 //
 // args[0] is "start" for the Do command, "end" for the Undo command — Sunshine only
-// ever runs Undo on an explicit /cancel (docs/fase0-resultados.md); a plain disconnect
+// ever runs Undo on an explicit /cancel (docs/historico/fase0-resultados.md); a plain disconnect
 // never calls this process at all, and is handled by the log reader instead
-// (docs/fase1-plano.md, PR 8), in-process, with no pipe involved.
+// (docs/historico/fase1-plano.md, PR 8), in-process, with no pipe involved.
 //
 // This file only knows "start" and "end". Anything that runs as administrator lives in another
 // program, SunshineHelper.Elevated (docs/adr/0061-auxiliar-elevado-separado-do-trigger.md), so an
@@ -69,7 +69,7 @@ static async Task RunAsync(string[] args)
     {
         // The app isn't up to answer. The ADR calls for trying to start it once here
         // and waiting again, through the scheduled task the installer PR sets up
-        // (docs/fase1-plano.md) — until that PR lands, a missing app just means the
+        // (docs/historico/fase1-plano.md) — until that PR lands, a missing app just means the
         // stream starts (or ends) with the environment left exactly as it is.
         return;
     }
@@ -110,7 +110,7 @@ static TriggerRequest? BuildRequest(string op) => op switch
     _ => null,
 };
 
-// Sunshine passes these to every Prep Command (docs/fase0-resultados.md).
+// Sunshine passes these to every Prep Command (docs/historico/fase0-resultados.md).
 static ClientInfo ReadClientFromEnvironment() => new()
 {
     Name = Environment.GetEnvironmentVariable("SUNSHINE_CLIENT_NAME"),

@@ -10,7 +10,7 @@ public static class TriggerOp
     public const string SessionStart = "session-start";
 
     /// <summary>Sunshine's Prep Command (Undo): the stream ended. Sunshine only runs this
-    /// on an explicit <c>/cancel</c>, not on a plain disconnect (docs/fase0-resultados.md)
+    /// on an explicit <c>/cancel</c>, not on a plain disconnect (docs/historico/fase0-resultados.md)
     /// — an ordinary disconnect is detected a different way (the Sunshine log reader,
     /// Phase 1 PR 8), in-process, without going through this channel at all.</summary>
     public const string SessionEnd = "session-end";

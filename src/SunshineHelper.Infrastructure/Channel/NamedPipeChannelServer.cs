@@ -47,7 +47,7 @@ namespace SunshineHelper.Infrastructure.Channel;
 /// </remarks>
 public sealed class NamedPipeChannelServer : IAsyncDisposable
 {
-    /// <summary>Generous for a JSON line describing one client (docs/fase0-resultados.md's
+    /// <summary>Generous for a JSON line describing one client (docs/historico/fase0-resultados.md's
     /// <c>SUNSHINE_CLIENT_*</c> variables), tiny next to what a runaway write could
     /// otherwise reach.</summary>
     public const int MaxLineBytes = 64 * 1024;
