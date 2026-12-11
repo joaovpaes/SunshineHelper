@@ -157,6 +157,12 @@ public partial class MainWindow : Window
             LanguageResolver.English => 2,
             _ => 0,
         };
+        ThemeBox.SelectedIndex = current.Theme switch
+        {
+            ThemeResolver.Light => 1,
+            ThemeResolver.Dark => 2,
+            _ => 0,
+        };
         StartWithWindowsBox.IsChecked = SafeStartupEnabled();
         LogPathBox.Text = current.SunshineLogPath ?? string.Empty;
         LauncherNamesBox.Text = string.Join(Environment.NewLine, current.Launcher.ProcessNames);
@@ -229,6 +235,23 @@ public partial class MainWindow : Window
         if (await TrySaveAsync(settings => settings with { Language = language }))
         {
             ((App)System.Windows.Application.Current).ApplyLanguage(language);
+            GeneralMessage.Text = string.Empty;
+        }
+    }
+
+    private void OnThemeChanged(object sender, SelectionChangedEventArgs e) => _host.Fire(OnThemeChangedAsync(), "ui", "OnThemeChanged");
+
+    private async Task OnThemeChangedAsync()
+    {
+        if (_loadingGeneral || ThemeBox.SelectedItem is not ListBoxItem { Tag: string tag })
+        {
+            return;
+        }
+
+        string? theme = tag.Length == 0 ? null : tag;
+        if (await TrySaveAsync(settings => settings with { Theme = theme }))
+        {
+            ((App)System.Windows.Application.Current).ApplyTheme(theme);
             GeneralMessage.Text = string.Empty;
         }
     }

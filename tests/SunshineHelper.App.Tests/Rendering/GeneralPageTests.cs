@@ -44,6 +44,29 @@ public sealed class GeneralPageTests : IDisposable
 
     [Theory]
     [InlineData(null, 0)]
+    [InlineData("light", 1)]
+    [InlineData("dark", 2)]
+    public async Task The_segment_shows_the_chosen_theme(string? theme, int segment)
+    {
+        var settings = AppSettings.CreateDefault() with { Theme = theme };
+        var host = await AppHost.StartOfflineAsync(settings, _folder);
+        try
+        {
+            var environment = new FakeMainWindowEnvironment();
+            int seen = Sta.Run(() =>
+                ((ListBox)PageLayout.Open(host, environment, "General").FindName("ThemeBox")).SelectedIndex);
+
+            seen.ShouldBe(segment);
+            environment.Calls.ShouldBeEmpty("showing the page changes nothing");
+        }
+        finally
+        {
+            await host.DisposeAsync();
+        }
+    }
+
+    [Theory]
+    [InlineData(null, 0)]
     [InlineData("pt-BR", 1)]
     [InlineData("en", 2)]
     public async Task The_segment_shows_the_chosen_language(string? language, int segment)
