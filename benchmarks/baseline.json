@@ -1,0 +1,18 @@
+{
+  "ComboStepHoldAndRelease": {
+    "bytes": 0,
+    "ns": 24.34
+  },
+  "ComboStepIdle": {
+    "bytes": 0,
+    "ns": 3.99
+  },
+  "ParseSunshineLog": {
+    "bytes": 0,
+    "ns": 6137.71
+  },
+  "RedactLogLine": {
+    "bytes": 448,
+    "ns": 1299.16
+  }
+}
