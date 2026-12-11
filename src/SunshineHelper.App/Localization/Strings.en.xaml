@@ -59,7 +59,6 @@
     <sys:String x:Key="Page.General.Description">App preferences.</sys:String>
 
     <sys:String x:Key="Page.NotReady">This screen arrives in an upcoming PR.</sys:String>
-    <sys:String x:Key="Devices.Card.List">Known devices</sys:String>
     <sys:String x:Key="App.Culture">en-US</sys:String>
     <sys:String x:Key="Devices.Empty">No device has connected yet. They show up here on the first stream.</sys:String>
     <sys:String x:Key="Devices.FollowClient">Follow the client</sys:String>
@@ -546,5 +545,4 @@
     <sys:String x:Key="Controller.Overlay.TakeFocus">Take the focus from the game when the overlay opens, and give it back when it closes</sys:String>
     <sys:String x:Key="Controller.Overlay.TakeFocus.Hint">If Windows refuses to switch the focus, the overlay works anyway, but the game may also receive the buttons. Turn this off to keep the game in front.</sys:String>
     <sys:String x:Key="Controller.Overlay.PauseGame">Pause the game while the overlay is open</sys:String>
-    <sys:String x:Key="Controller.Overlay.PauseGame.Hint">The game's picture and sound stop until the overlay closes, so a game that reads the controller in the background stops reacting. Online games may drop the connection and some anti-cheat does not allow it; games that run as administrator are paused with the permission on the General screen ("Allow closing administrator games"). The game always runs again when the overlay closes, when the app closes or after 10 minutes.</sys:String>
 </ResourceDictionary>
