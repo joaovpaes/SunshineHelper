@@ -114,6 +114,11 @@ public sealed partial class OverlaySession
             _model.ConfigureBackToPlaynite();
         }
 
+        if (CloseGameOn)
+        {
+            _model.ConfigureCloseGame();
+        }
+
         _lastScreen = OverlayScreen.Home;
         _nextWindowsRefresh = TimeSpan.Zero;
 
@@ -458,6 +463,9 @@ public sealed partial class OverlaySession
                         return;
                     case OverlayRequest.BackToPlaynite:
                         BackToPlayniteAsync().Observe(_fireLog, "overlay", "back to Playnite");
+                        return;
+                    case OverlayRequest.CloseGame:
+                        CloseGameAsync().Observe(_fireLog, "overlay", "close the game");
                         return;
                     case OverlayRequest.CloseWindow:
                     case OverlayRequest.EndWindow:

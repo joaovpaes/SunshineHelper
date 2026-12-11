@@ -37,6 +37,14 @@ public interface IOverlayServices
 
     CloseGameService? CloseGame { get; }
 
+    /// <summary>Finds the game Playnite points at, for "Close the game" (E19c-2); null when the
+    /// host has none.</summary>
+    PauseTargetResolver? GameTargets => null;
+
+    /// <summary>The alert of the close-game combo, which also says how "Close the game" from the
+    /// overlay went (E19c-2); null when the host shows none.</summary>
+    CloseGameAlertModel? CloseGameAlert => null;
+
     IGamepadReader GamepadReader { get; }
 
     IKeyboardSender KeyboardSender { get; }

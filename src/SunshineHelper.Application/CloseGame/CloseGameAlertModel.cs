@@ -24,11 +24,14 @@ public enum CloseGameAlertKind
 /// <param name="GameName">The program in front when the hold began, when known.</param>
 /// <param name="Progress">0 to 1, how much of the hold time has passed (<see cref="CloseGameAlertKind.Holding"/>).</param>
 /// <param name="Result">How the round ended (<see cref="CloseGameAlertKind.Result"/>).</param>
+/// <param name="FromOverlay">True when the round was asked on the overlay (E19c-2): the hints speak of
+/// the overlay and not of the combo.</param>
 public sealed record CloseGameAlertView(
     CloseGameAlertKind Kind,
     string? GameName = null,
     double Progress = 0,
-    CloseGameResult Result = CloseGameResult.Disabled)
+    CloseGameResult Result = CloseGameResult.Disabled,
+    bool FromOverlay = false)
 {
     public static CloseGameAlertView Hidden { get; } = new(CloseGameAlertKind.Hidden);
 }
@@ -71,6 +74,7 @@ public sealed class CloseGameAlertModel
     private TimeSpan _hold;
     private string? _gameName;
     private CloseGameResult _result;
+    private bool _fromOverlay;
 
     public CloseGameAlertModel(TimeProvider? timeProvider = null)
     {
@@ -92,6 +96,22 @@ public sealed class CloseGameAlertModel
             _since = _time.GetTimestamp();
             _hold = hold;
             _gameName = gameName;
+            _fromOverlay = false;
+        }
+
+        Changed?.Invoke();
+    }
+
+    /// <summary>A round started from the overlay (E19c-2): there is no hold, so it goes straight to
+    /// "working". <paramref name="gameName"/> is null when the game is not known yet.</summary>
+    public void RoundStartedFromOverlay(string? gameName)
+    {
+        lock (_gate)
+        {
+            _phase = Phase.Working;
+            _since = _time.GetTimestamp();
+            _gameName = gameName;
+            _fromOverlay = true;
         }
 
         Changed?.Invoke();
@@ -145,7 +165,7 @@ public sealed class CloseGameAlertModel
                 return;
             }
 
-            if (!IsWorthShowing(outcome.Result))
+            if (!IsWorthShowing(outcome.Result, _fromOverlay))
             {
                 _phase = Phase.Hidden;
             }
@@ -214,10 +234,10 @@ public sealed class CloseGameAlertModel
                     return Expire(elapsed, CancelledFor, new CloseGameAlertView(CloseGameAlertKind.Cancelled, _gameName));
 
                 case Phase.Working:
-                    return Expire(elapsed, WorkingFor, new CloseGameAlertView(CloseGameAlertKind.Working, _gameName, 1));
+                    return Expire(elapsed, WorkingFor, new CloseGameAlertView(CloseGameAlertKind.Working, _gameName, 1, FromOverlay: _fromOverlay));
 
                 case Phase.Result:
-                    return Expire(elapsed, ResultFor, new CloseGameAlertView(CloseGameAlertKind.Result, _gameName, 1, _result));
+                    return Expire(elapsed, ResultFor, new CloseGameAlertView(CloseGameAlertKind.Result, _gameName, 1, _result, _fromOverlay));
 
                 default:
                     return CloseGameAlertView.Hidden;
@@ -225,7 +245,11 @@ public sealed class CloseGameAlertModel
         }
     }
 
-    private static bool IsWorthShowing(CloseGameResult result) => result is
+    /// <summary>From the overlay the person chose it on purpose, so "no game found", "no stream" and
+    /// "still closing the last one" are worth saying too: nothing else is on screen to say it.</summary>
+    private static bool IsWorthShowing(CloseGameResult result, bool fromOverlay) =>
+        (fromOverlay && result is CloseGameResult.NoTarget or CloseGameResult.NoSession or CloseGameResult.Busy)
+        || result is
         CloseGameResult.Closed
         or CloseGameResult.AwaitingConfirmation
         or CloseGameResult.Forced

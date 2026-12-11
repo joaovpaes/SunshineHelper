@@ -72,7 +72,7 @@ public partial class CloseGameAlertWindow : Window
                 Set(Text("CloseAlert.Cancelled"), Format("CloseAlert.Cancelled.Hint", name), _dim, null);
                 break;
             case CloseGameAlertKind.Result:
-                RenderResult(view.Result, name);
+                RenderResult(view.Result, name, view.FromOverlay);
                 break;
         }
     }
@@ -105,7 +105,7 @@ public partial class CloseGameAlertWindow : Window
         }
     }
 
-    private void RenderResult(CloseGameResult result, string name)
+    private void RenderResult(CloseGameResult result, string name, bool fromOverlay)
     {
         switch (result)
         {
@@ -116,13 +116,22 @@ public partial class CloseGameAlertWindow : Window
                 Set(Format("CloseAlert.Forced", name), null, _ok, null);
                 break;
             case CloseGameResult.AwaitingConfirmation:
-                Set(Format("CloseAlert.Awaiting", name), Text("CloseAlert.Awaiting.Hint"), _warn, null);
+                Set(Format("CloseAlert.Awaiting", name), Text(fromOverlay ? "CloseAlert.Awaiting.Overlay.Hint" : "CloseAlert.Awaiting.Hint"), _warn, null);
                 break;
             case CloseGameResult.Protected:
                 Set(Format("CloseAlert.Protected", name), Text("CloseAlert.Protected.Hint"), _warn, null);
                 break;
             case CloseGameResult.AmbiguousTarget:
                 Set(Text("CloseAlert.Ambiguous"), Text("CloseAlert.Ambiguous.Hint"), _warn, null);
+                break;
+            case CloseGameResult.NoTarget:
+                Set(Text("CloseAlert.NoTarget"), Text("CloseAlert.NoTarget.Hint"), _warn, null);
+                break;
+            case CloseGameResult.NoSession:
+                Set(Text("CloseAlert.NoSession"), Text("CloseAlert.NoSession.Hint"), _warn, null);
+                break;
+            case CloseGameResult.Busy:
+                Set(Text("CloseAlert.Busy"), Text("CloseAlert.Busy.Hint"), _warn, null);
                 break;
             case CloseGameResult.ForceFailed:
                 Set(Format("CloseAlert.ForceFailed", name), Text("CloseAlert.ForceFailed.Hint"), _danger, null);

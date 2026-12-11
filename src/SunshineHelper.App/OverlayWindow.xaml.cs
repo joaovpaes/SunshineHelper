@@ -148,6 +148,7 @@ public partial class OverlayWindow : Window, IOverlaySurface
         PanelHost.Children.Clear();
         FooterHost.Child = null;
         _tabHintsOn = !model.Confirming
+            && !model.ConfirmingCloseGame
             && model.Windows?.Confirming is null
             && model.Adjust?.SavePlan is null
             && !(model.Screen == OverlayScreen.Control && model.Control?.Recording is not null);
@@ -673,7 +674,7 @@ public partial class OverlayWindow : Window, IOverlaySurface
     private WrapPanel BuildFooter(OverlayModel model, OverlayView view)
     {
         var hints = Hints();
-        if (model.Confirming || view.Busy)
+        if (model.Confirming || model.ConfirmingCloseGame || view.Busy)
         {
             return hints;
         }
@@ -715,6 +716,12 @@ public partial class OverlayWindow : Window, IOverlaySurface
     {
         if (RenderWindowsConfirm(model) || RenderSaveConfirm(model))
         {
+            return;
+        }
+
+        if (model.ConfirmingCloseGame)
+        {
+            ShowConfirm("Icon.Power", Br("Brush.DangerTint"), _danger, Text("Overlay.CloseGame.Confirm.Title"), Text("Overlay.CloseGame.Confirm.Text"), null, Text("Overlay.CloseGame.Confirm.Ok"), Text("Overlay.Confirm.Cancel"));
             return;
         }
 

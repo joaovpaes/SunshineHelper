@@ -42,6 +42,7 @@ internal sealed class FakeOverlayServices : IOverlayServices, IDisposable
         var self = new ProcessIdentity(777, "SunshineHelper", time.Now);
         OverlayFront = new OverlayFrontService(task, () => self, Lines);
         CloseGame = new CloseGameService(env, env, Settings, Status, time, Lines, task);
+        GameTargets = new PauseTargetResolver(new GameNameResolver(Playnite.Source, new QuitFakes.FakeLookup()), Playnite.Search);
         Keyboard = new JournalKeyboard(journal);
     }
 
@@ -76,6 +77,13 @@ internal sealed class FakeOverlayServices : IOverlayServices, IDisposable
     public OverlayFrontService OverlayFront { get; }
 
     public CloseGameService? CloseGame { get; }
+
+    /// <summary>What Playnite says about the game and the programs it can find (E19c-2).</summary>
+    public QuitFakes Playnite { get; } = new();
+
+    public PauseTargetResolver? GameTargets { get; }
+
+    public CloseGameAlertModel? CloseGameAlert { get; } = new();
 
     public IGamepadReader GamepadReader => Gamepad;
 
