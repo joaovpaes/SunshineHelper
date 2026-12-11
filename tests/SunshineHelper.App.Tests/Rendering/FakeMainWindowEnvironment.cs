@@ -44,7 +44,11 @@ internal sealed class FakeMainWindowEnvironment : IMainWindowEnvironment
     public IReadOnlyList<string>? ReadLogLines(int maxLines)
     {
         // A question, not a change: it does not go in Calls.
-        return ["2026-12-10 10:00:00 INFO  Session started", "2026-12-10 10:00:01 WARN  Profile applied with one warning"];
+        return [
+            "2026-12-10 10:00:00.000 [INFO] session#1: Session started",
+            "2026-12-10 10:00:01.000 [WARNING] overlay#2: Profile applied with one warning",
+            "2026-12-10 10:00:02.000 [INFO] overlay#3: shown",
+        ];
     }
 
     private sealed class NothingOnDisk : IPlayniteFiles

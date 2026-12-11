@@ -56,6 +56,13 @@
     <Thickness x:Key="Space.Button.Wide">24,0</Thickness>
     <Thickness x:Key="Pad.Callout">16</Thickness>
     <Thickness x:Key="Pad.Chip">10,0</Thickness>
+    <Thickness x:Key="Space.Chip">0,0,8,0</Thickness>
+    <!-- Log rows: the fixed columns before the message. -->
+    <GridLength x:Key="Size.LogTime">80</GridLength>
+    <GridLength x:Key="Size.LogLevel">56</GridLength>
+    <GridLength x:Key="Size.LogArea">96</GridLength>
+    <sys:Double x:Key="Size.LogHeight">360</sys:Double>
+    <Thickness x:Key="Space.LogRow">0,2</Thickness>
     <sys:Double x:Key="Size.Chip">28</sys:Double>
     <sys:Double x:Key="Size.Dot">8</sys:Double>
     <sys:Double x:Key="Size.CalloutIcon">24</sys:Double>

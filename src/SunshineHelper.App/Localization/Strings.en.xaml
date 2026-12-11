@@ -69,8 +69,8 @@
     <sys:String x:Key="Devices.CreateProfile">Create profile</sys:String>
     <sys:String x:Key="Devices.CreateProfileNamed">Create profile for {0}</sys:String>
     <sys:String x:Key="Devices.ProfileDraft">New profile for "{0}": choose the resolution, HDR and FPS limit and click Save profile. Nothing is saved until then.</sys:String>
-    <sys:String x:Key="LogView.Hint">The end of the app's own log (app.log): what the app did in each session. It updates by itself. Nothing here is changed or sent anywhere. If you share it, read it first.</sys:String>
-    <sys:String x:Key="LogView.OnlyProblems">Show only warnings and errors</sys:String>
+    <sys:String x:Key="Log.Filter.Label">Filter by area</sys:String>
+    <sys:String x:Key="Log.Filter.All">All</sys:String>
     <sys:String x:Key="LogView.Copy">Copy</sys:String>
     <sys:String x:Key="LogView.OpenFolder">Open log folder</sys:String>
     <sys:String x:Key="LogView.Copied">Copied. Read it before sharing it with anyone.</sys:String>
@@ -83,7 +83,7 @@
     <sys:String x:Key="Package.Window.Hour">Last hour</sys:String>
     <sys:String x:Key="Package.Window.TwoHours">Last 2 hours</sys:String>
     <sys:String x:Key="Package.Window.Day">Last 24 hours</sys:String>
-    <sys:String x:Key="Package.Generate">Generate diagnostic package</sys:String>
+    <sys:String x:Key="Package.Generate">Generate report</sys:String>
     <sys:String x:Key="Package.Working">Generating the package…</sys:String>
     <sys:String x:Key="Package.Saved">Package saved to {0}</sys:String>
     <sys:String x:Key="Package.Failed">Could not do it: {0}</sys:String>
