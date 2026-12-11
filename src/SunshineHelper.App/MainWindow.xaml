@@ -151,6 +151,9 @@
                         <TextBlock Margin="{StaticResource Space.Left.2}" VerticalAlignment="Center" Text="{DynamicResource Shortcuts.Add}" />
                     </StackPanel>
                 </Button>
+                <Button x:Name="PackageButton" DockPanel.Dock="Right" VerticalAlignment="Bottom" Visibility="Collapsed"
+                        Padding="{StaticResource Space.Button}" Style="{StaticResource Button.Secondary}"
+                        Content="{DynamicResource Package.Generate}" Click="OnCreatePackage" />
                 <StackPanel>
                     <TextBlock x:Name="PageTitle" Style="{StaticResource Text.Title}" />
                     <TextBlock x:Name="PageDescription" Margin="{StaticResource Space.Top.2}" Style="{StaticResource Text.Dim}" />
@@ -198,30 +201,61 @@
             </StackPanel>
 
             <!-- Log: the end of app.log, read-only. -->
-            <Border x:Name="LogCard" Margin="0,32,0,0" Padding="16" Visibility="Collapsed"
-                    Background="{DynamicResource Brush.Panel}"
-                    BorderBrush="{DynamicResource Brush.Line}"
-                    BorderThickness="1"
-                    CornerRadius="{StaticResource Radius.Medium}">
+            <StackPanel x:Name="LogCard" Visibility="Collapsed">
+                <ListBox x:Name="LogAreaFilter" Margin="{StaticResource Space.Top.6}" Style="{StaticResource FilterChips}"
+                         SelectionChanged="OnLogFilterChanged"
+                         AutomationProperties.Name="{DynamicResource Log.Filter.Label}" />
+                <Border Margin="{StaticResource Space.Top.2}" Padding="{StaticResource Pad.Callout}" Style="{StaticResource Card}">
+                    <ScrollViewer x:Name="LogViewScroll" MaxHeight="{StaticResource Size.LogHeight}"
+                                  VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                        <ItemsControl x:Name="LogViewBox" Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Margin="{StaticResource Space.LogRow}">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="{StaticResource Size.LogTime}" />
+                                            <ColumnDefinition Width="{StaticResource Size.LogLevel}" />
+                                            <ColumnDefinition Width="{StaticResource Size.LogArea}" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="{Binding Time}" Style="{StaticResource Text.LogRow}"
+                                                   Foreground="{DynamicResource Brush.TextMute}" />
+                                        <TextBlock x:Name="Level" Grid.Column="1" Text="{Binding Level}" Style="{StaticResource Text.LogRow}"
+                                                   FontWeight="SemiBold" />
+                                        <TextBlock Grid.Column="2" Text="{Binding Area}" Style="{StaticResource Text.LogRow}"
+                                                   Foreground="{DynamicResource Brush.AccentText}" />
+                                        <TextBlock Grid.Column="3" Text="{Binding Message}" Style="{StaticResource Text.LogRow}"
+                                                   Foreground="{DynamicResource Brush.Text}" />
+                                    </Grid>
+                                    <DataTemplate.Triggers>
+                                        <DataTrigger Binding="{Binding Kind}" Value="Info">
+                                            <Setter TargetName="Level" Property="Foreground" Value="{DynamicResource Brush.Info}" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding Kind}" Value="Warning">
+                                            <Setter TargetName="Level" Property="Foreground" Value="{DynamicResource Brush.Warn}" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding Kind}" Value="Error">
+                                            <Setter TargetName="Level" Property="Foreground" Value="{DynamicResource Brush.Danger}" />
+                                        </DataTrigger>
+                                    </DataTemplate.Triggers>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </Border>
+                <StackPanel Orientation="Horizontal" Margin="{StaticResource Space.Top.2}">
+                    <Button Padding="{StaticResource Space.Button}" Style="{StaticResource Button.Secondary}"
+                            Content="{DynamicResource LogView.Copy}" Click="OnLogCopy" />
+                    <Button Margin="{StaticResource Space.Left.2}" Padding="{StaticResource Space.Button}" Style="{StaticResource Button.Secondary}"
+                            Content="{DynamicResource LogView.OpenFolder}" Click="OnLogOpenFolder" />
+                </StackPanel>
+                <TextBlock x:Name="LogViewMessage" Margin="{StaticResource Space.Top.4}" Style="{StaticResource Text.Dim}" TextWrapping="Wrap" />
+
+                <Border Margin="{StaticResource Space.Top.6}" Style="{StaticResource Card}">
                 <StackPanel>
-                    <TextBlock Style="{StaticResource Text.Dim}" TextWrapping="Wrap"
-                               Text="{DynamicResource LogView.Hint}" />
-                    <CheckBox x:Name="LogOnlyProblemsBox" Margin="0,16,0,0"
-                              Content="{DynamicResource LogView.OnlyProblems}"
-                              Checked="OnLogFilterChanged" Unchecked="OnLogFilterChanged" />
-                    <TextBox x:Name="LogViewBox" Margin="0,12,0,0" Height="360" IsReadOnly="True" VerticalContentAlignment="Top"
-                             FontFamily="Consolas" FontSize="12" TextWrapping="NoWrap"
-                             HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" />
-                    <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
-                        <Button Padding="12,6" Style="{StaticResource Button.Secondary}"
-                                Content="{DynamicResource LogView.Copy}" Click="OnLogCopy" />
-                        <Button Margin="8,0,0,0" Padding="12,6" Style="{StaticResource Button.Secondary}"
-                                Content="{DynamicResource LogView.OpenFolder}" Click="OnLogOpenFolder" />
-                    </StackPanel>
-                    <TextBlock x:Name="LogViewMessage" Margin="0,16,0,0" Style="{StaticResource Text.Dim}" TextWrapping="Wrap" />
 
                     <!-- Diagnostic package (ADR 0038): made on request, with what was hidden. -->
-                    <TextBlock Margin="{StaticResource Space.Top.8}" Style="{StaticResource Text.Label}"
+                    <TextBlock Style="{StaticResource Text.Label}"
                                Text="{DynamicResource Package.Title}" />
                     <TextBlock Margin="{StaticResource Space.Top.2}" Style="{StaticResource Text.Dim}" TextWrapping="Wrap"
                                Text="{DynamicResource Package.Hint}" />
@@ -232,9 +266,6 @@
                             <ComboBoxItem Tag="2" Content="{DynamicResource Package.Window.TwoHours}" />
                             <ComboBoxItem Tag="24" Content="{DynamicResource Package.Window.Day}" />
                         </ComboBox>
-                        <Button x:Name="PackageButton" Margin="{StaticResource Space.Left.2}" Padding="{StaticResource Space.Button}"
-                                Style="{StaticResource Button.Primary}"
-                                Content="{DynamicResource Package.Generate}" Click="OnCreatePackage" />
                     </StackPanel>
                     <TextBlock x:Name="PackageMessage" Margin="{StaticResource Space.Top.4}" Style="{StaticResource Text.Dim}" TextWrapping="Wrap" />
                     <StackPanel x:Name="PackageResult" Visibility="Collapsed">
@@ -251,7 +282,8 @@
                         </StackPanel>
                     </StackPanel>
                 </StackPanel>
-            </Border>
+                </Border>
+            </StackPanel>
 
             <!-- Profiles: one per device; resolution, HDR and FPS limit. One card per subject. -->
             <StackPanel x:Name="ProfilesCard" Visibility="Collapsed">

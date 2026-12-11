@@ -189,17 +189,14 @@ public class MoreScreenTests(AppFixture app)
     }
 
     [Fact]
-    public void Log_filtra_so_problemas_e_o_pacote_aparece_com_o_que_foi_escondido()
+    public void Log_mostra_as_linhas_e_o_pacote_aparece_com_o_que_foi_escondido()
     {
         RequireDesktop();
         app.Open("NavLog");
         app.Find("LogViewBox").ShouldNotBeNull();
 
-        // The filter only changes what is shown; the box stays there either way.
-        var onlyProblems = app.Find("LogOnlyProblemsBox").AsCheckBox();
-        onlyProblems.IsChecked = true;
-        app.Find("LogViewBox").ShouldNotBeNull();
-        onlyProblems.IsChecked = false;
+        // The area chips only change what is shown; the list stays there either way.
+        app.Find("LogAreaFilter").ShouldNotBeNull();
 
         // The package is made off the window's thread; the result panel shows where it went and what was hidden.
         app.Find("PackageButton").AsButton().Invoke();

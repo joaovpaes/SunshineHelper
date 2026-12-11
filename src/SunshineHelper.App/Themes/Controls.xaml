@@ -109,6 +109,77 @@
         </Setter>
     </Style>
 
+    <!-- Filter chips (Log): a ListBox of short names side by side that wraps. The chosen one is tinted and
+         outlined, so it never depends on color alone; the arrows move the choice. -->
+    <Style x:Key="FilterChip" TargetType="ListBoxItem">
+        <Setter Property="FontFamily" Value="{StaticResource Font.Text}" />
+        <Setter Property="FontSize" Value="{StaticResource FontSize.Caption}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{DynamicResource Brush.TextDim}" />
+        <Setter Property="Margin" Value="{StaticResource Space.Chip}" />
+        <Setter Property="MinHeight" Value="{StaticResource Size.Control}" />
+        <Setter Property="MinWidth" Value="{StaticResource Size.Control}" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ListBoxItem">
+                    <!-- The target is as tall as any control (44); the chip itself is drawn smaller inside it. -->
+                    <Grid Background="Transparent">
+                        <Grid VerticalAlignment="Center" Height="{StaticResource Size.Chip}">
+                            <Border x:Name="Face" Background="{DynamicResource Brush.SurfaceRaised}" BorderBrush="Transparent"
+                                    BorderThickness="{StaticResource Line.Thickness}" CornerRadius="{StaticResource Radius.Small}"
+                                    Padding="{StaticResource Pad.Chip}">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <Border x:Name="Ring" IsHitTestVisible="False" BorderBrush="Transparent"
+                                    BorderThickness="{StaticResource Focus.Thickness}" CornerRadius="{StaticResource Radius.Small}" />
+                        </Grid>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter Property="Foreground" Value="{DynamicResource Brush.Text}" />
+                        </Trigger>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter TargetName="Face" Property="Background" Value="{DynamicResource Brush.AccentTint}" />
+                            <Setter TargetName="Face" Property="BorderBrush" Value="{DynamicResource Brush.AccentText}" />
+                            <Setter Property="Foreground" Value="{DynamicResource Brush.AccentText}" />
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="Ring" Property="BorderBrush" Value="{DynamicResource Brush.Focus}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="FilterChips" TargetType="ListBox">
+        <Setter Property="ItemContainerStyle" Value="{StaticResource FilterChip}" />
+        <Setter Property="ItemsPanel">
+            <Setter.Value>
+                <ItemsPanelTemplate>
+                    <WrapPanel />
+                </ItemsPanelTemplate>
+            </Setter.Value>
+        </Setter>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ListBox">
+                    <ItemsPresenter />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Log rows: monospace, time and area dim, the level colored (and spelled out, so color is never alone). -->
+    <Style x:Key="Text.LogRow" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource Font.Mono}" />
+        <Setter Property="FontSize" Value="{StaticResource FontSize.Caption}" />
+        <Setter Property="Foreground" Value="{DynamicResource Brush.TextDim}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+
     <!-- Segmented choice: a ListBox of a few options side by side. The chosen one is raised and outlined,
          so it never depends on color alone; the arrows move the choice. -->
     <Style x:Key="Segment" TargetType="ListBoxItem">

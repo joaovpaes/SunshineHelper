@@ -93,6 +93,7 @@ public partial class MainWindow : Window
 
         // The controller is read only while this screen is on (and a combo is being recorded or tried).
         NewProfileButton.Visibility = isProfiles ? Visibility.Visible : Visibility.Collapsed;
+        PackageButton.Visibility = isLog ? Visibility.Visible : Visibility.Collapsed;
         AddShortcutButton.Visibility = isShortcuts ? Visibility.Visible : Visibility.Collapsed;
 
         if (isController)
