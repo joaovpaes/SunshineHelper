@@ -8,6 +8,7 @@ using System.Windows.Threading;
 using SunshineHelper.App.Services;
 using SunshineHelper.Application.CloseGame;
 using SunshineHelper.Application.Session;
+using SunshineHelper.Domain.Features;
 using SunshineHelper.Domain.Localization;
 using SunshineHelper.Domain.Monitoring;
 using SunshineHelper.Domain.Settings;
@@ -541,19 +542,39 @@ public partial class MainWindow : Window
         FootStatusText.SetResourceReference(TextBlock.TextProperty, idle ? "Nav.Foot.Ready" : chipText);
         FootDot.SetResourceReference(System.Windows.Shapes.Shape.FillProperty, idle ? "Brush.Ok" : dotBrush);
 
-        StatusChipText.Text = Text(chipText);
+        bool active = status.Kind == SessionStatusKind.Active;
+        StatusChipText.Text = Text(active ? "Panel.Chip.Streaming" : chipText);
         StatusDot.SetResourceReference(System.Windows.Shapes.Shape.FillProperty, dotBrush);
+        HeroCard.SetResourceReference(Border.BackgroundProperty, active ? "Brush.AccentTint" : "Brush.Surface");
 
-        StatusText.Text = Text(status.Kind switch
-        {
-            SessionStatusKind.Active => "Panel.Status.Active",
-            SessionStatusKind.NeedsAttention => "Panel.Status.NeedsAttention",
-            _ => "Panel.Status.Idle",
-        });
-
-        ShowOrHide(ClientText, ClientText, Formatted("Panel.Device", status.ClientName));
         string? shownProfile = status.Active?.ProfileId ?? status.ProfileId;
-        ShowOrHide(ProfileText, ProfileText, Formatted("Panel.Profile", shownProfile));
+        StatusText.Text = status.Kind switch
+        {
+            SessionStatusKind.Active => string.IsNullOrEmpty(status.ClientName) ? Text("Panel.Chip.Streaming") : status.ClientName,
+            SessionStatusKind.NeedsAttention => Text("Panel.Status.NeedsAttention"),
+            _ => Text("Panel.Hero.Idle"),
+        };
+        List<string> detail = [];
+        if (active)
+        {
+            if (Formatted("Panel.Profile", shownProfile) is { Length: > 0 } profileLine)
+            {
+                detail.Add(profileLine);
+            }
+
+            if (status.Since is { } since)
+            {
+                detail.Add(string.Format(CultureInfo.CurrentCulture, Text("Panel.Hero.Since"), since.ToLocalTime()));
+            }
+        }
+        else if (status.Kind == SessionStatusKind.Idle)
+        {
+            detail.Add(Text("Panel.Hero.Idle.Detail"));
+        }
+
+        ShowOrHide(HeroDetail, HeroDetail, string.Join(" · ", detail));
+        HeroActions.Visibility = active ? Visibility.Visible : Visibility.Collapsed;
+        ShowBlocks(status);
         ShowOrHide(NotAppliedCallout, NotAppliedText, status.NotAppliedModules.Count == 0
             ? string.Empty
             : string.Format(
@@ -573,6 +594,40 @@ public partial class MainWindow : Window
 
         ShowOrHide(ProblemsCallout, ProblemsText, PanelProblems());
     }
+
+    /// <summary>The four blocks: what is in effect now. Before a stream they show a dash.</summary>
+    private void ShowBlocks(SessionStatus status)
+    {
+        var effect = status.Kind == SessionStatusKind.Active ? status.Active?.Environment : null;
+        if (effect is null)
+        {
+            string dash = Text("Panel.Value.None");
+            string idle = Text("Panel.Note.Idle");
+            (ResolutionValue.Text, ResolutionNote.Text) = (dash, idle);
+            (HdrValue.Text, HdrNote.Text) = (dash, idle);
+            (FpsValue.Text, FpsNote.Text) = (dash, idle);
+            (PlayniteValue.Text, PlayniteNote.Text) = (dash, idle);
+            return;
+        }
+
+        (ResolutionValue.Text, ResolutionNote.Text) = effect.Resolution is { } size
+            ? ($"{size.Width} × {size.Height}", Text("Panel.Note.Profile"))
+            : (Text("Panel.Value.Unchanged"), Text("Panel.Note.Untouched"));
+        (HdrValue.Text, HdrNote.Text) = effect.Hdr is { } hdr
+            ? (Text(hdr ? "Panel.Value.On" : "Panel.Value.Off"), Text("Panel.Note.Back"))
+            : (Text("Panel.Value.Unchanged"), Text("Panel.Note.Untouched"));
+        (FpsValue.Text, FpsNote.Text) = effect.FpsLimit is { } fps
+            ? (string.Format(CultureInfo.CurrentCulture, Text("Panel.Value.Fps"), fps), Text("Panel.Note.Rtss"))
+            : (Text("Panel.Value.NoLimit"), Text("Panel.Note.Untouched"));
+        (PlayniteValue.Text, PlayniteNote.Text) = _host.Settings.Current.Features.IsEnabled(FeatureCatalog.MutePlayniteDuringGameKey)
+            ? (Text("Panel.Value.Muted"), Text("Panel.Note.Music"))
+            : (Text("Panel.Value.Unchanged"), Text("Panel.Note.Untouched"));
+    }
+
+    private void OnOpenOverlay(object sender, RoutedEventArgs e) => _host.RequestOverlay();
+
+    private void OnRestoreNow(object sender, RoutedEventArgs e) =>
+        _host.Fire(_host.RestoreNowAsync(CancellationToken.None), "ui", "panel restore now");
 
     /// <summary>Sets a text and hides its place on the screen while there is nothing to say.</summary>
     private static void ShowOrHide(UIElement place, TextBlock block, string text)

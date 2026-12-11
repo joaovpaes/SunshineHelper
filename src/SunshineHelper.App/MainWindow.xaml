@@ -167,22 +167,121 @@
                 <TextBlock Style="{StaticResource Text.Dim}" Text="{DynamicResource Page.NotReady}" />
             </Border>
 
-            <!-- Dashboard: what the app is doing right now. -->
+            <!-- Dashboard: what the app is doing right now (protótipo, tela Painel). -->
             <StackPanel x:Name="PanelCard" Visibility="Collapsed">
-                <Border Margin="{StaticResource Space.Top.8}" Style="{StaticResource Card}">
-                    <StackPanel>
-                        <Border x:Name="StatusChip" Style="{StaticResource Chip}">
-                            <StackPanel Orientation="Horizontal">
-                                <Ellipse x:Name="StatusDot" Style="{StaticResource Chip.Dot}" />
-                                <TextBlock x:Name="StatusChipText" Margin="{StaticResource Space.Left.2}"
-                                           Style="{StaticResource Text.Chip}" />
-                            </StackPanel>
-                        </Border>
-                        <TextBlock x:Name="StatusText" Margin="{StaticResource Space.Top.4}" Style="{StaticResource Text.CardTitle}" />
-                        <TextBlock x:Name="ClientText" Margin="{StaticResource Space.Top.2}" Style="{StaticResource Text.Body}" />
-                        <TextBlock x:Name="ProfileText" Margin="{StaticResource Space.Top.2}" Style="{StaticResource Text.Body}" />
-                    </StackPanel>
+                <Border x:Name="HeroCard" Margin="{StaticResource Space.Top.8}" Style="{StaticResource Card}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Viewbox Width="{StaticResource Size.HeroMark}" Height="{StaticResource Size.HeroMark}" VerticalAlignment="Center">
+                            <Grid>
+                                <Path Data="{StaticResource Brand.Block}" Fill="{DynamicResource Brush.Accent}" />
+                                <Path Data="{StaticResource Brand.Sun}" Fill="{DynamicResource Brush.OnAccent}" />
+                                <Path Data="{StaticResource Brand.Rays}" Stroke="{DynamicResource Brush.OnAccent}"
+                                      StrokeThickness="{StaticResource Brand.RayThickness}"
+                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                            </Grid>
+                        </Viewbox>
+                        <StackPanel Grid.Column="1" Margin="{StaticResource Pad.HeroText}" VerticalAlignment="Center">
+                            <Border x:Name="StatusChip" Style="{StaticResource Chip}">
+                                <StackPanel Orientation="Horizontal">
+                                    <Ellipse x:Name="StatusDot" Style="{StaticResource Chip.Dot}" />
+                                    <TextBlock x:Name="StatusChipText" Margin="{StaticResource Space.Left.2}"
+                                               Style="{StaticResource Text.Chip}" />
+                                </StackPanel>
+                            </Border>
+                            <TextBlock x:Name="StatusText" Margin="{StaticResource Space.Top.2}" Style="{StaticResource Text.Title}" TextWrapping="Wrap" />
+                            <TextBlock x:Name="HeroDetail" Margin="{StaticResource Space.Top.2}" Style="{StaticResource Text.Dim}" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <StackPanel x:Name="HeroActions" Grid.Column="2" VerticalAlignment="Center">
+                            <Button x:Name="OpenOverlayButton" Style="{StaticResource Button.Primary}" Click="OnOpenOverlay"
+                                    AutomationProperties.Name="{DynamicResource Panel.OpenOverlay}">
+                                <StackPanel Orientation="Horizontal">
+                                    <Viewbox Width="{StaticResource Size.NavIcon}" Height="{StaticResource Size.NavIcon}">
+                                        <Canvas Width="{StaticResource Size.Icon}" Height="{StaticResource Size.Icon}">
+                                            <Path Data="{StaticResource Icon.Controller}" Fill="{DynamicResource Brush.OnAccent}" />
+                                        </Canvas>
+                                    </Viewbox>
+                                    <TextBlock Margin="{StaticResource Space.Left.2}" VerticalAlignment="Center" Text="{DynamicResource Panel.OpenOverlay}" />
+                                </StackPanel>
+                            </Button>
+                            <Button x:Name="RestoreNowButton" Margin="{StaticResource Space.Top.2}" Style="{StaticResource Button.Secondary}"
+                                    Content="{DynamicResource Panel.RestoreNow}" Click="OnRestoreNow" />
+                        </StackPanel>
+                    </Grid>
                 </Border>
+
+                <!-- Four blocks: what is in effect now. Before a stream they show a dash. -->
+                <Grid Margin="{StaticResource Space.Top.6}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="{StaticResource Size.GridGap}" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="{StaticResource Size.GridGap}" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="{StaticResource Size.GridGap}" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Border Grid.Column="0" Style="{StaticResource Card}" Padding="{StaticResource Pad.Tile}">
+                        <StackPanel>
+                            <Border Style="{StaticResource Tile}" HorizontalAlignment="Left">
+                                <Viewbox Width="{StaticResource Size.NavIcon}" Height="{StaticResource Size.NavIcon}">
+                                    <Canvas Width="{StaticResource Size.Icon}" Height="{StaticResource Size.Icon}">
+                                        <Path Data="{StaticResource Icon.Monitor}" Fill="{DynamicResource Brush.Info}" />
+                                    </Canvas>
+                                </Viewbox>
+                            </Border>
+                            <TextBlock Margin="{StaticResource Space.Top.4}" Style="{StaticResource Text.Caption}" Text="{DynamicResource Panel.Block.Resolution}" />
+                            <TextBlock x:Name="ResolutionValue" Margin="{StaticResource Space.Top.2}" Style="{StaticResource Text.CardTitle}" />
+                            <TextBlock x:Name="ResolutionNote" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+                    <Border Grid.Column="2" Style="{StaticResource Card}" Padding="{StaticResource Pad.Tile}">
+                        <StackPanel>
+                            <Border Style="{StaticResource Tile}" HorizontalAlignment="Left">
+                                <Viewbox Width="{StaticResource Size.NavIcon}" Height="{StaticResource Size.NavIcon}">
+                                    <Canvas Width="{StaticResource Size.Icon}" Height="{StaticResource Size.Icon}">
+                                        <Path Data="{StaticResource Icon.Brightness}" Fill="{DynamicResource Brush.Info}" />
+                                    </Canvas>
+                                </Viewbox>
+                            </Border>
+                            <TextBlock Margin="{StaticResource Space.Top.4}" Style="{StaticResource Text.Caption}" Text="{DynamicResource Panel.Block.Hdr}" />
+                            <TextBlock x:Name="HdrValue" Margin="{StaticResource Space.Top.2}" Style="{StaticResource Text.CardTitle}" />
+                            <TextBlock x:Name="HdrNote" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+                    <Border Grid.Column="4" Style="{StaticResource Card}" Padding="{StaticResource Pad.Tile}">
+                        <StackPanel>
+                            <Border Style="{StaticResource Tile}" HorizontalAlignment="Left">
+                                <Viewbox Width="{StaticResource Size.NavIcon}" Height="{StaticResource Size.NavIcon}">
+                                    <Canvas Width="{StaticResource Size.Icon}" Height="{StaticResource Size.Icon}">
+                                        <Path Data="{StaticResource Icon.Gauge}" Fill="{DynamicResource Brush.Info}" />
+                                    </Canvas>
+                                </Viewbox>
+                            </Border>
+                            <TextBlock Margin="{StaticResource Space.Top.4}" Style="{StaticResource Text.Caption}" Text="{DynamicResource Panel.Block.Fps}" />
+                            <TextBlock x:Name="FpsValue" Margin="{StaticResource Space.Top.2}" Style="{StaticResource Text.CardTitle}" />
+                            <TextBlock x:Name="FpsNote" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+                    <Border Grid.Column="6" Style="{StaticResource Card}" Padding="{StaticResource Pad.Tile}">
+                        <StackPanel>
+                            <Border Style="{StaticResource Tile}" HorizontalAlignment="Left">
+                                <Viewbox Width="{StaticResource Size.NavIcon}" Height="{StaticResource Size.NavIcon}">
+                                    <Canvas Width="{StaticResource Size.Icon}" Height="{StaticResource Size.Icon}">
+                                        <Path Data="{StaticResource Icon.SpeakerMute}" Fill="{DynamicResource Brush.Info}" />
+                                    </Canvas>
+                                </Viewbox>
+                            </Border>
+                            <TextBlock Margin="{StaticResource Space.Top.4}" Style="{StaticResource Text.Caption}" Text="{DynamicResource Panel.Block.Playnite}" />
+                            <TextBlock x:Name="PlayniteValue" Margin="{StaticResource Space.Top.2}" Style="{StaticResource Text.CardTitle}" />
+                            <TextBlock x:Name="PlayniteNote" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+                </Grid>
                 <ContentControl x:Name="ProblemsCallout" Margin="{StaticResource Space.Top.6}" Style="{StaticResource Callout.Warn}">
                     <TextBlock x:Name="ProblemsText" Style="{StaticResource Text.Body}" />
                 </ContentControl>
@@ -192,6 +291,7 @@
                 <ContentControl x:Name="RtssClosedCallout" Margin="{StaticResource Space.Top.6}" Style="{StaticResource Callout.Warn}">
                     <TextBlock x:Name="RtssClosedText" Style="{StaticResource Text.Body}" />
                 </ContentControl>
+                <TextBlock Margin="{StaticResource Space.Top.8}" Style="{StaticResource Text.CardTitle}" Text="{DynamicResource General.More}" />
                 <Border Margin="{StaticResource Space.Top.6}" Style="{StaticResource Card}">
                     <StackPanel>
                         <TextBlock Style="{StaticResource Text.CardTitle}" Text="{DynamicResource Panel.Card.Log}" />

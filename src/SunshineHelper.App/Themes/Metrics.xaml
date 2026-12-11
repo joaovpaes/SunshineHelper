@@ -112,6 +112,11 @@
     <Thickness x:Key="Pad.Bumper">10,0</Thickness>
     <Thickness x:Key="Space.Left.4">16,0,0,0</Thickness>
     <Thickness x:Key="Space.Right.3">0,0,12,0</Thickness>
+    <!-- Panel: the band of the stream and the four blocks. -->
+    <sys:Double x:Key="Size.HeroMark">64</sys:Double>
+    <GridLength x:Key="Size.GridGap">24</GridLength>
+    <Thickness x:Key="Pad.Tile">20</Thickness>
+    <Thickness x:Key="Pad.HeroText">24,0</Thickness>
     <!-- Segmented choice. -->
     <Thickness x:Key="Pad.Segmented">3</Thickness>
     <Thickness x:Key="Pad.Segment">14,0</Thickness>
