@@ -56,8 +56,9 @@ public partial class CurtainWindow : Window
         return _handle = handle;
     }
 
-    /// <summary>Fades the curtain in over the primary screen (a no-op if it is already up).</summary>
-    internal void Open()
+    /// <summary>Fades the curtain in over the primary screen (a no-op if it is already up). <paramref name="atOnce"/>
+    /// skips the fade: a game can be gone before the fade ends.</summary>
+    internal void Open(bool atOnce = false)
     {
         if (_open)
         {
@@ -69,7 +70,7 @@ public partial class CurtainWindow : Window
         Fit();
         Show();
         Animate(true);
-        FadeTo(1, null);
+        FadeTo(1, null, atOnce);
     }
 
     /// <summary>Fades the curtain out and hides it; the window is kept for the next time.</summary>
@@ -197,9 +198,9 @@ public partial class CurtainWindow : Window
         return animation;
     }
 
-    private void FadeTo(double target, Action? done)
+    private void FadeTo(double target, Action? done, bool atOnce = false)
     {
-        var time = SystemParameters.ClientAreaAnimation ? (Duration)FindResource("Motion.Screen") : new Duration(TimeSpan.Zero);
+        var time = SystemParameters.ClientAreaAnimation && !atOnce ? (Duration)FindResource("Motion.Screen") : new Duration(TimeSpan.Zero);
         var animation = new DoubleAnimation(target, time);
         if (done is not null)
         {

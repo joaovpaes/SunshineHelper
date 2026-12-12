@@ -27,6 +27,12 @@ public interface ICurtainSurface
     void NoticeTimeout();
 }
 
+/// <summary>Whether a window fills the screen it is on.</summary>
+public interface IWindowCoverage
+{
+    bool CoversItsMonitor(nint window);
+}
+
 /// <summary>
 /// Connects <see cref="CurtainRule"/> to what happens (E23c, docs/adr/0034-transicoes-sem-windows.md): the start and the
 /// end of the stream, Playnite's notices, closing a game, and what is in front. It only reads windows and brings Playnite
@@ -40,10 +46,15 @@ public sealed class CurtainService
     /// <summary>How often the app reads the window in front while the curtain is up.</summary>
     public static readonly TimeSpan ReadInterval = TimeSpan.FromMilliseconds(250);
 
+    /// <summary>How long a game window that does not fill the screen must stay in front to count: several games open in
+    /// a window for a moment before going full screen, with the desktop around it (seen on the tablet, E23c).</summary>
+    public static readonly TimeSpan WindowedGameGrace = TimeSpan.FromSeconds(5);
+
     private const string Area = "curtain";
     private const string DefaultPlaynite = "Playnite.FullscreenApp";
 
     private readonly ICurtainSurface _surface;
+    private readonly IWindowCoverage _coverage;
     private readonly IGameWindowController _windows;
     private readonly IProcessController _processes;
     private readonly IGameProcessSearch _search;
@@ -65,9 +76,11 @@ public sealed class CurtainService
     private DesiredEnvironment _desired = new();
     private bool _streaming;
     private bool _applied;
+    private (int Process, DateTimeOffset Since)? _windowed;
 
     public CurtainService(
         ICurtainSurface surface,
+        IWindowCoverage coverage,
         IGameWindowController windows,
         IProcessController processes,
         IGameProcessSearch search,
@@ -78,6 +91,7 @@ public sealed class CurtainService
         IDiagnosticLog log)
     {
         _surface = surface;
+        _coverage = coverage;
         _windows = windows;
         _processes = processes;
         _search = search;
@@ -149,6 +163,7 @@ public sealed class CurtainService
                 _game = notice.Name;
                 _source = notice.Source.Length == 0 ? null : notice.Source;
                 _gameFolder = notice.InstallDirectory.Length == 0 ? null : notice.InstallDirectory;
+                _windowed = null;
                 Open(CurtainKind.Launch);
                 break;
             case PlayniteNoticeKind.Cancelled:
@@ -271,18 +286,35 @@ public sealed class CurtainService
 
         if (target == CurtainTarget.Playnite)
         {
-            return PlayniteInFront(front);
+            // Playnite's loading picture is a small window of the same program: the desktop still shows around it
+            // (seen on the tablet, E23c). Full-screen Playnite is ready only when its window fills the screen.
+            return PlayniteInFront(front)
+                && (!process.Name.EndsWith("FullscreenApp", StringComparison.OrdinalIgnoreCase) || _coverage.CoversItsMonitor(front.Window));
         }
 
-        if (PlayniteInFront(front))
+        if (PlayniteInFront(front) || KnownLaunchers.Contains(process.Name) || !IsTheGame(process.Id))
         {
+            _windowed = null;
             return false;
         }
 
-        // The notice's folder first; then what the extension's record says about the running game.
-        return (_gameFolder is { } folder && _search.WindowedInFolder(folder).Any(found => found.Process.Id == process.Id))
-            || _targets.Resolve(_settings.Current)?.Game?.Process.Id == process.Id;
+        if (_coverage.CoversItsMonitor(front.Window))
+        {
+            return true;
+        }
+
+        if (_windowed?.Process != process.Id)
+        {
+            _windowed = (process.Id, _time.GetUtcNow());
+        }
+
+        return _time.GetUtcNow() - _windowed.Value.Since >= WindowedGameGrace;
     }
+
+    /// <summary>The notice's folder first; then what the extension's record says about the running game.</summary>
+    private bool IsTheGame(int process) =>
+        (_gameFolder is { } folder && _search.WindowedInFolder(folder).Any(found => found.Process.Id == process))
+        || _targets.Resolve(_settings.Current)?.Game?.Process.Id == process;
 
     private IReadOnlyList<string> PlayniteNames()
     {

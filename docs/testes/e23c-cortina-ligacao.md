@@ -4,6 +4,7 @@
 - Versão: —
 - Situação: a automatizar
 - Destino: S-ADB (tablet)
+- Último resultado: 2026-12-12, AP4, aprovado (conexão; JR1 a JR4 ao abrir e fechar; JR4 saindo pelo menu do jogo)
 
 **Antes:** extensão 1.3.0 do Playnite instalada e Playnite reaberto. Na tela **Geral**, grupo **Recursos em teste**, ligar
 "Cortina de transição" (`transitions.curtain`) e "Avisos do Playnite" (`playnite.notices`).

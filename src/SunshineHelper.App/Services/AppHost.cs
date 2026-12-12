@@ -35,6 +35,7 @@ using SunshineHelper.Infrastructure.Pause;
 using SunshineHelper.Infrastructure.Playnite;
 using SunshineHelper.Infrastructure.Session;
 using SunshineHelper.Infrastructure.Settings;
+using SunshineHelper.Infrastructure.Transitions;
 using SunshineHelper.Protocol;
 
 namespace SunshineHelper.App.Services;
@@ -192,6 +193,7 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
         notices = new FilePlayniteNoticeSource();
         return new CurtainService(
             surface,
+            new WindowsWindowCoverage(),
             _gameWindows,
             new WindowsProcessController(),
             new WindowsGameProcessSearch(),

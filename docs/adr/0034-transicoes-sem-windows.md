@@ -70,11 +70,19 @@ A parte do Playnite por sessão foi feita no E12 (adendos do ADR 0035). Launcher
 ### Adendo E23c (ligação, 2026-12-12)
 - `Application/Transitions/CurtainService.cs` usa só peças que já existiam (leitor de janelas, busca de processos,
   `PauseTargetResolver`, serviço de fechar jogo). Nada é fechado, minimizado ou pausado por ele; só traz o Playnite à frente.
-- **Jogo à frente:** processo da pasta de instalação do aviso, ou o jogo que o registro da extensão aponta.
+- **Jogo à frente:** processo da pasta de instalação do aviso, ou o jogo que o registro da extensão aponta. **Programa de
+  loja nunca é o jogo** (`KnownLaunchers`): o registro pode apontar para ele.
+- **Jogo em janela** que não cobre a tela só conta depois de 5 s à frente: há jogo que abre em janela por uns 2 s antes da
+  tela cheia.
+- **Playnite em tela cheia** só conta quando a janela cobre a tela (a imagem de abertura dele é uma janela pequena).
+- **Fechar jogo:** a cortina entra de uma vez, sem o escurecimento gradual, e o pedido de fechar espera por isso (o jogo
+  some em menos tempo que o escurecimento).
 - **Jogo que não fechou** (pede confirmação, por exemplo salvar): a cortina sai na hora, para a pessoa ver a pergunta.
 - **"Jogo parou" com o Playnite já à frente:** não entra cortina (não há o que cobrir).
 - **Fim da sessão:** a cortina sai quando o `session-end` é respondido. "Restaurar agora" também a tira.
 - Aviso do Playnite com mais de 10 s é ignorado. Sem nome de launcher nas configurações, vale `Playnite.FullscreenApp`.
+- **Teste no AP4 (2026-12-12):** conexão e JR1 a JR4 (abrir, fechar e sair pelo menu do jogo) sem área de trabalho
+  visível, depois das quatro regras acima (achadas no próprio teste).
 - **Limite conhecido:** transmissão de um app do Sunshine sem Playnite (área de trabalho) deixa a cortina até o limite de
   60 s, com aviso. O pedido do Trigger não diz qual app é; rever antes de o interruptor vir ligado.
 

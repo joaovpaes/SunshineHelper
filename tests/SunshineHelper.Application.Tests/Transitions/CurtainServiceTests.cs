@@ -15,7 +15,7 @@ using Xunit;
 
 namespace SunshineHelper.Application.Tests.Transitions;
 
-public class CurtainServiceTests : ICurtainSurface, IPlayniteNoticeSource
+public class CurtainServiceTests : ICurtainSurface, IPlayniteNoticeSource, IWindowCoverage
 {
     private static readonly DateTimeOffset _start = new(2026, 12, 12, 20, 0, 0, TimeSpan.Zero);
 
@@ -29,10 +29,12 @@ public class CurtainServiceTests : ICurtainSurface, IPlayniteNoticeSource
     private readonly ProcessIdentity _game;
     private CurtainView? _view;
     private string? _notice;
+    private bool _covers = true;
 
     public CurtainServiceTests()
     {
         _service = new CurtainService(
+            this,
             this,
             _env,
             _env,
@@ -66,6 +68,24 @@ public class CurtainServiceTests : ICurtainSurface, IPlayniteNoticeSource
 
         _screen.ShouldBe(["show", "update", "hide"]);
         _service.IsActive.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void The_loading_picture_of_Playnite_does_not_count_as_ready()
+    {
+        Connect();
+        _env.Focus(_playnite);
+        _covers = false;
+
+        _service.Tick();
+        _service.Tick();
+        _service.IsActive.ShouldBeTrue("the desktop still shows around the loading picture");
+
+        _covers = true;
+        _service.Tick();
+        _service.Tick();
+
+        _screen.ShouldBe(["show", "hide"]);
     }
 
     [Fact]
@@ -115,6 +135,42 @@ public class CurtainServiceTests : ICurtainSurface, IPlayniteNoticeSource
         _service.IsActive.ShouldBeTrue("Playnite is still in front");
 
         _env.Focus(_game);
+        _service.Tick();
+        _service.Tick();
+
+        _screen[^1].ShouldBe("hide");
+    }
+
+    [Fact]
+    public void A_launcher_window_never_counts_as_the_game()
+    {
+        StreamingWithoutCurtain();
+        ProcessIdentity launcher = _env.Start(300, "gamingservicesui", _start);
+        _fakes.Search.InFolder.Add(new FoundProcess(launcher, 1, Elevated: false));
+        Notice("starting");
+
+        _env.Focus(launcher);
+        _service.Tick();
+        _service.Tick();
+
+        _service.IsActive.ShouldBeTrue("a launcher is not the game");
+    }
+
+    [Fact]
+    public void A_game_in_a_window_counts_only_after_staying_in_front()
+    {
+        StreamingWithoutCurtain();
+        _fakes.Search.InFolder.Add(new FoundProcess(_game, 1, Elevated: false));
+        Notice("starting");
+        _env.Focus(_game);
+        _covers = false;
+
+        _service.Tick();
+        _time.Now += TimeSpan.FromSeconds(4);
+        _service.Tick();
+        _service.IsActive.ShouldBeTrue("many games open in a window just before going full screen");
+
+        _time.Now += TimeSpan.FromSeconds(1);
         _service.Tick();
         _service.Tick();
 
@@ -223,6 +279,8 @@ public class CurtainServiceTests : ICurtainSurface, IPlayniteNoticeSource
     void ICurtainSurface.NoticeTimeout() => _screen.Add("timeout");
 
     string? IPlayniteNoticeSource.Read() => _notice;
+
+    bool IWindowCoverage.CoversItsMonitor(nint window) => _covers;
 
     IDisposable IPlayniteNoticeSource.Watch(Action changed) => throw new NotSupportedException();
 
