@@ -152,6 +152,21 @@ A parte do Playnite por sessão foi feita no E12 (adendos do ADR 0035). Launcher
 - **Divisão:** E24a catálogo e regras; E24b detecção, módulo de sessão, fechamento adiado e interruptor
   `transitions.silentLaunchers` (desligado); E24c linha `launcher:`; E24d tela, depois do protótipo.
 
+### Adendo E25 (ambiente de sessão, 2026-12-12)
+- **Barra de tarefas (E25a):** módulo `session-taskbar` do snapshot (ordem 8), pelo pedido documentado da barra
+  (`ABM_GETSTATE`/`ABM_SETSTATE`), sem administrador. Capture lê o "ocultar automaticamente"; Apply liga só se estava
+  desligado; Revert desliga só se o snapshot diz que estava desligado **e** ainda está ligado (quem mudou durante a
+  sessão é respeitado). O Windows guarda a opção depois de reiniciar (`SurvivesReboot`): depois de uma queda, o snapshot
+  devolve no próximo login (R3, ADR 0045). Sem Explorer, nada muda. Interruptor `transitions.hideTaskbar` (desligado).
+  Log `taskbar#6501` (ligou/desligou) e `#6502` (o Windows recusou devolver).
+- **Fundo preto (E25b):** janela preta do app logo acima da área de trabalho (não no fundo de tudo, onde a área de
+  trabalho a cobriria), sem foco, fora da barra e do Alt+Tab, cobrindo a tela principal e acompanhando a resolução; some
+  com o app. Interruptor próprio. A posição na pilha de janelas só se prova no AP4.
+- **Não perturbe (decisão do autor, 2026-12-12, opção A):** sem meio oficial para um app ligar, o app não mexe. No
+  E25c ele só lê a regra automática do Windows "ao jogar um jogo" e escreve no log se está ligada (P8: detectar nunca
+  altera).
+- **Divisão:** E25a barra; E25b fundo preto; E25c leitura do Não perturbe.
+
 ### Nota do spike S1 (2026-12-09)
 Cortina × JR1 a JR4 feito pelo teste automatizado no AP4 (`docs/plano/s1-resultado.md`): nenhum dos 4 usa tela cheia
 exclusiva (só sem borda); a cortina sem ativação e sem clique nunca tomou o foco (755 amostras) e o jogo chegou à frente;

@@ -75,6 +75,10 @@ public static class FeatureCatalog
     /// 5 minutes after it ends (E24, addendum E24 of docs/adr/0034-transicoes-sem-windows.md).</summary>
     public const string SilentLaunchersKey = "transitions.silentLaunchers";
 
+    /// <summary>The taskbar hides by itself during the stream session and comes back as it was at the end (E25a, addendum
+    /// E25 of docs/adr/0034-transicoes-sem-windows.md).</summary>
+    public const string HideTaskbarKey = "transitions.hideTaskbar";
+
     public static IReadOnlyList<FeatureDefinition> All { get; } =
     [
         new FeatureDefinition(FreezeFirstKey, "Feature.FreezeFirst", OnByDefault: true),
@@ -92,6 +96,7 @@ public static class FeatureCatalog
         new FeatureDefinition(CurtainKey, "Feature.Curtain"),
         new FeatureDefinition(ClearPlayniteSafeStartKey, "Feature.ClearPlayniteSafeStart"),
         new FeatureDefinition(SilentLaunchersKey, "Feature.SilentLaunchers"),
+        new FeatureDefinition(HideTaskbarKey, "Feature.HideTaskbar"),
     ];
 
     /// <summary>The state of a key the file does not mention: the catalog default; unknown keys are off.</summary>

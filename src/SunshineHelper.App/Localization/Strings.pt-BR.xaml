@@ -622,6 +622,8 @@
     <sys:String x:Key="Feature.Curtain.Hint">Cobre a tela enquanto a transmissão conecta e enquanto um jogo abre ou fecha, para o Windows não aparecer. A abertura do jogo precisa também dos avisos do Playnite ligados.</sys:String>
     <sys:String x:Key="Feature.SilentLaunchers.Name">Abrir as lojas em silêncio na transmissão</sys:String>
     <sys:String x:Key="Feature.SilentLaunchers.Hint">Abre o Steam sem janela quando a transmissão começa e, 5 minutos depois do fim, pede para ele fechar. Só fecha o que o app abriu, e espera se houver um jogo da Steam rodando.</sys:String>
+    <sys:String x:Key="Feature.HideTaskbar.Name">Ocultar a barra de tarefas na transmissão</sys:String>
+    <sys:String x:Key="Feature.HideTaskbar.Hint">Liga o "ocultar automaticamente a barra de tarefas" do Windows enquanto a transmissão dura e devolve a sua escolha no fim. Se ela já se ocultava, nada muda.</sys:String>
     <sys:String x:Key="PlayniteRescue.Title">SunshineHelper · Restaurar o PC</sys:String>
     <sys:String x:Key="PlayniteRescue.Restored">O PC voltou ao que era antes da transmissão.</sys:String>
     <sys:String x:Key="PlayniteRescue.Failed">Não deu para restaurar tudo. Abra o SunshineHelper para ver o que sobrou.</sys:String>

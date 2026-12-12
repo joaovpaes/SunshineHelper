@@ -438,6 +438,7 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
                     playniteAudio,
                     new PlayniteSessionModule(new FilePlayniteSessionRequest(), new FeatureFlags(settings)),
                     silentLaunchers,
+                    new HideTaskbarModule(new WindowsTaskbar(), new FeatureFlags(settings), diagnosticLog),
                 ],
             store,
             new UptimeBootIdentityProvider(),
