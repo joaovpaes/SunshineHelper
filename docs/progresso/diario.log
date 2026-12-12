@@ -216,3 +216,4 @@
 2026-12-11 | - | E18 | em andamento | - | - | E18k: Tema (Sistema, Claro, Escuro) na Geral, salvo em settings.json | 90 | 0 | nao
 2026-12-11 | - | E19 | em andamento | #405 | - | E19c-1 Voltar ao Playnite mesclado; interruptor overlay.backToPlaynite desligado; proximo E19c-2 | 167 | 0 | nao
 2026-12-11 | - | E12 | em andamento | #410 | - | E12a: extensão em C# com paridade ao script (Playnite 10, SDK 6.20); ADR 0035 aceito; próximos E12b, E12c, E12d | 530 | 0 | nao
+2026-12-11 | - | E12b | feito | #411 | - | Avisos iniciando/cancelado/parou e capa; extensao 1.1.0; interruptor playnite.notices desligado | 310 | 0 | nao
