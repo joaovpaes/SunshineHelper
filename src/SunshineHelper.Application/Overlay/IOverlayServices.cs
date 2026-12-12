@@ -31,6 +31,9 @@ public interface IOverlayServices
     /// "Playnite muted" chip of the home screen.</summary>
     bool PlayniteMuted { get; }
 
+    /// <summary>The open game, for the card of the home screen (E27a); null when there is none.</summary>
+    Task<OverlayGame?> CurrentGameAsync() => Task.FromResult<OverlayGame?>(null);
+
     WindowActionService WindowActions { get; }
 
     OverlayFrontService OverlayFront { get; }

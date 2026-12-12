@@ -187,6 +187,7 @@ public partial class OverlayWindow : Window, IOverlaySurface
     {
         AddHeader(Text("Overlay.Title"));
         AddChips(view);
+        AddNowPlaying(view.NowPlaying);
 
         foreach (var item in OverlayModel.Items)
         {

@@ -223,3 +223,14 @@ Como ficou:
   juntar por um instante a entrada da janela da frente) e registra no log qual passo funcionou. Pausar o jogo enquanto
   o overlay está aberto fica para um ADR próprio.
 - A troca de perfil no meio da sessão mexe no núcleo; está no [ADR 0018](0018-trocar-perfil-no-meio-da-sessao.md).
+
+## Adendo E27 (2026-12-12): cartão do jogo e aviso do RTSS no Início
+
+O protótipo de telas não mostrava o que o E27 pede. O João aprovou uma proposta (imagem local
+`docs/plano/briefings/comparacao/e27-proposta.png`), que passa a valer como referência:
+
+- **Cartão do jogo** (E27a, interruptor `overlay.nowPlaying`): capa, nome, loja e há quanto tempo a transmissão está
+  ligada; sem jogo aberto, uma linha com o tempo. O foco não entra no cartão. Os dados são os do arquivo da extensão do
+  Playnite (ADR 0022), só para mostrar.
+- **Aviso "RTSS fechado · A para abrir"** (E27b): primeira linha da lista, o foco continua abrindo em "Voltar ao
+  Playnite". Como abrir o RTSS sem a janela de administrador se decide no E27b (envolve privilégio).

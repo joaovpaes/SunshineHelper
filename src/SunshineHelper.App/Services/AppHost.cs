@@ -129,6 +129,14 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
     /// <inheritdoc/>
     public bool PlayniteMuted => PlayniteMuteNote?.Exists() == true;
 
+    /// <summary>The open game for the card of the overlay's home screen (E27a).</summary>
+    public NowPlayingReader? NowPlaying { get; init; }
+
+    public Task<OverlayGame?> CurrentGameAsync() => NowPlaying?.ReadAsync() ?? Task.FromResult<OverlayGame?>(null);
+
+    private static string CoverFolder(string settingsFile) =>
+        Path.Combine(Path.GetDirectoryName(settingsFile) ?? string.Empty, "cache", "capas");
+
     /// <summary>The window in front and its process, the way closing the game sees it; the overlay
     /// reads it before it opens, to know which game to pause.</summary>
     public ForegroundWindow GetGameForeground() => _gameWindows.GetForeground();
@@ -192,7 +200,7 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
     internal CurtainService CreateCurtain(ICurtainSurface surface, out IPlayniteNoticeSource notices)
     {
         var covers = new CurtainCoverStore(
-            Path.Combine(Path.GetDirectoryName(SettingsFile) ?? string.Empty, "cache", "capas"),
+            CoverFolder(SettingsFile),
             _diagnosticLog);
         notices = new FilePlayniteNoticeSource();
         return new CurtainService(
@@ -500,6 +508,11 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
         {
             SettingsFile = paths.Settings,
             PlayniteMuteNote = muteNote,
+            NowPlaying = new NowPlayingReader(
+                new FilePlayniteGameSource(),
+                new FilePlayniteGameSignal(log: diagnosticLog),
+                new CurtainCoverStore(CoverFolder(paths.Settings), diagnosticLog),
+                gameNames.ConfirmedProcessId),
         };
 
         if (offline)

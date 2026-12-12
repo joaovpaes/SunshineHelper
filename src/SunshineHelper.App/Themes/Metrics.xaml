@@ -141,6 +141,9 @@
     <sys:Double x:Key="Size.CoverWidth">168</sys:Double>
     <sys:Double x:Key="Size.CoverHeight">224</sys:Double>
     <sys:Double x:Key="Size.CoverTitle">48</sys:Double>
+    <!-- The card of the open game on the overlay's home screen (E27a). -->
+    <sys:Double x:Key="Size.NowCoverWidth">72</sys:Double>
+    <sys:Double x:Key="Size.NowCoverHeight">96</sys:Double>
     <!-- The curtain's question about a store (screen 38) and its retracted label (screen 39). -->
     <Thickness x:Key="Pad.CurtainAttention">64,0,64,48</Thickness>
     <Thickness x:Key="Line.Callout">4,1,1,1</Thickness>
