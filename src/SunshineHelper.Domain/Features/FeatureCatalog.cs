@@ -43,6 +43,10 @@ public static class FeatureCatalog
     /// docs/adr/0021-tela-janelas-do-overlay.md).</summary>
     public const string BackToPlayniteKey = "overlay.backToPlaynite";
 
+    /// <summary>"Close the game" on the overlay's home screen: asks the game to close (as the X does),
+    /// a second choice ends it (E19c-2, addendum 10 of docs/adr/0016-fechar-jogo-pelo-controle.md).</summary>
+    public const string CloseGameFromOverlayKey = "overlay.closeGame";
+
     public static IReadOnlyList<FeatureDefinition> All { get; } =
     [
         new FeatureDefinition(FreezeFirstKey, "Feature.FreezeFirst", OnByDefault: true),
@@ -53,6 +57,7 @@ public static class FeatureCatalog
         new FeatureDefinition(InputThreadKey, "Feature.InputThread", OnByDefault: true),
         new FeatureDefinition(EventIdsKey, "Feature.EventIds", OnByDefault: true),
         new FeatureDefinition(BackToPlayniteKey, "Feature.BackToPlaynite"),
+        new FeatureDefinition(CloseGameFromOverlayKey, "Feature.CloseGameFromOverlay"),
     ];
 
     /// <summary>The state of a key the file does not mention: the catalog default; unknown keys are off.</summary>

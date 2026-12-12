@@ -217,6 +217,37 @@ abertos fora do Playnite.
 
 **PRs:** M35 (este adendo e o código com testes, atrás do interruptor desligado; roteiro no AP4 com o fluxo S-ADB).
 
+### 10. Adendo (2026-12-11, E19c-2, decisão A do autor): "Fechar o jogo" pelo overlay
+
+O item **Fechar o jogo** da aba Início do overlay (E19b) passa a funcionar, atrás do interruptor `overlay.closeGame`
+(desligado na primeira preview). Segue o adendo 7 do ADR 0021 e as regras deste ADR:
+
+1. **Pergunta antes**, no overlay, como na aba Janelas: "Fechar o jogo?" com **A** (Fechar o jogo) e **B** (Cancelar).
+   Nada acontece antes do A.
+2. **Alvo:** o jogo que o Playnite aponta (o mesmo caminho do congelar, `PauseTargetResolver`), não a janela que está
+   na frente. Com mais de um candidato, o app não adivinha e avisa.
+3. **Ao confirmar:** espera soltar o A, deixa o jogo congelado voltar a rodar (programa congelado não responde ao
+   pedido), fecha o overlay e **pede para o jogo fechar, como o X**. O pedido e a espera (teto `PoliteTimeoutMs`) rodam
+   fora do overlay.
+4. **Resultado:** o aviso do combo (tela 33) diz como foi: fechado, não fechou, protegido, não achei o jogo, sem
+   transmissão ou ainda fechando o pedido anterior. Quando o jogo não fecha, o aviso manda **abrir o overlay e escolher
+   Fechar o jogo de novo em até 15 s**; essa segunda escolha **encerra à força aquele mesmo processo** (nunca procura
+   outro). `encerrar sem confirmar` (Geral) continua valendo, como no combo.
+5. **Mesmas proteções do combo:** Windows, Sunshine, este app, o launcher, a lista do usuário e o que já estava aberto
+   antes da transmissão nunca são fechados. Jogo de administrador só pela tarefa elevada e só se o usuário permitiu
+   (ADR 0017); sem UAC novo.
+6. **Funciona com o combo desligado** em Geral: a pergunta no overlay é a confirmação. A pausa de 5 s depois de uma
+   rodada não vale aqui (o alvo não é a janela da frente, nada pode ser atingido por engano); depois da rodada, o combo
+   fica em pausa normalmente.
+7. **Programas congelados:** o app usa a mesma retomada do "fechar outra janela" (o jogo e o Playnite voltam a rodar);
+   o Playnite fica livre para receber o jogo fechado.
+
+**Onde fica:** `A/CloseGame/CloseGameService.Overlay.cs` (a rodada), `A/Overlay/OverlaySession.CloseGame.cs` (pergunta,
+retomada, fechar o overlay e avisar), `A/CloseGame/CloseGameAlertModel.cs` (`RoundStartedFromOverlay`; resultados "não
+achei", "sem transmissão" e "ocupado" só aparecem para rodadas do overlay).
+
+**PRs:** E19c-2 (este adendo e o código com testes, atrás do interruptor desligado; teste no AP4 pelo fluxo S-ADB).
+
 ## Alternativas consideradas
 
 - **Encerrar direto, como o AutoHotkey:** mais simples, mas perde o progresso dos jogos que salvam ao fechar e

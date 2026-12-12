@@ -279,4 +279,52 @@ public class CloseGameAlertModelTests
     {
         Should.Throw<ArgumentNullException>(() => _model.Completed(null!));
     }
+
+    [Fact]
+    public void Uma_rodada_do_overlay_vai_direto_para_trabalhando_e_marca_a_origem()
+    {
+        _model.RoundStartedFromOverlay(null);
+
+        CloseGameAlertView view = _model.Snapshot();
+        view.Kind.ShouldBe(CloseGameAlertKind.Working);
+        view.FromOverlay.ShouldBeTrue();
+    }
+
+    [Theory]
+    [InlineData(CloseGameResult.NoTarget)]
+    [InlineData(CloseGameResult.NoSession)]
+    [InlineData(CloseGameResult.Busy)]
+    public void Do_overlay_o_que_nao_achou_ou_nao_fez_tambem_aparece(CloseGameResult result)
+    {
+        _model.RoundStartedFromOverlay(null);
+
+        _model.Completed(new CloseGameOutcome(result));
+
+        CloseGameAlertView view = _model.Snapshot();
+        view.Kind.ShouldBe(CloseGameAlertKind.Result);
+        view.Result.ShouldBe(result);
+        view.FromOverlay.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void Do_combo_sem_alvo_continua_sem_aparecer()
+    {
+        HoldUntilDone();
+
+        _model.Completed(new CloseGameOutcome(CloseGameResult.NoTarget));
+
+        _model.Snapshot().Kind.ShouldBe(CloseGameAlertKind.Hidden);
+    }
+
+    [Fact]
+    public void Um_aperto_do_combo_depois_de_uma_rodada_do_overlay_volta_a_falar_do_combo()
+    {
+        _model.RoundStartedFromOverlay(null);
+        _model.Completed(new CloseGameOutcome(CloseGameResult.AwaitingConfirmation, "Game"));
+
+        _model.HoldStarted("Game", _hold);
+        Wait(600);
+
+        _model.Snapshot().FromOverlay.ShouldBeFalse();
+    }
 }

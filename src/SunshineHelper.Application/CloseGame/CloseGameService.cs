@@ -34,7 +34,7 @@ namespace SunshineHelper.Application.CloseGame;
 /// first, and the task checks its own rules again before acting. Ending such a game ends the game
 /// alone, not the programs it started.</para>
 /// </remarks>
-public sealed class CloseGameService
+public sealed partial class CloseGameService
 {
     /// <summary>How long a second hold still confirms ending the game that did not close.</summary>
     public static readonly TimeSpan ConfirmWindow = TimeSpan.FromSeconds(15);
@@ -291,6 +291,13 @@ public sealed class CloseGameService
             return new CloseGameOutcome(CloseGameResult.Protected, process.Name, reason);
         }
 
+        return await CloseTargetAsync(target, window, settings, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>Asks the chosen game to close, through the task when it runs as administrator,
+    /// then waits for it (the steps after the target is known, shared with the overlay).</summary>
+    private async Task<CloseGameOutcome> CloseTargetAsync(Target target, nint window, AppSettings settings, CancellationToken cancellationToken)
+    {
         if (target.Elevated)
         {
             return await CloseElevatedAsync(target, settings, cancellationToken).ConfigureAwait(false);

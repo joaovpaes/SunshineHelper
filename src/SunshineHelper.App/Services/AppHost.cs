@@ -78,7 +78,8 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
         DeviceRegistry devices,
         GamePauseService pause,
         IGameWindowController gameWindows,
-        GameNameResolver gameNames)
+        GameNameResolver gameNames,
+        PauseTargetResolver gameTargets)
     {
         Settings = settings;
         Status = status;
@@ -93,6 +94,7 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
         _gameWindows = gameWindows;
         MissingTrigger = new MissingTriggerWatch(new TriggerFiles(), settings, TimeProvider.System, diagnosticLog);
         GameNames = gameNames;
+        GameTargets = gameTargets;
     }
 
     public CurrentSettingsHolder Settings { get; }
@@ -100,6 +102,9 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
     /// <summary>The name Playnite shows for a game, from the extension's file, for alerts and
     /// questions (docs/adr/0022-nome-do-jogo-pela-extensao-do-playnite.md). Display only.</summary>
     public GameNameResolver GameNames { get; }
+
+    /// <summary>Finds the game Playnite points at, for "Close the game" in the overlay (E19c-2).</summary>
+    public PauseTargetResolver GameTargets { get; }
 
     /// <summary>The devices that have connected, for the Devices screen.</summary>
     public DeviceRegistry Devices { get; }
@@ -421,7 +426,7 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
         handler.SessionStartApplied += costSampler.Start;
         handler.SessionEndAnswered += costSampler.Stop;
         handler.SessionEndAnswered += () => _ = Task.Run(() => SessionReportFile.TryWrite(FileDiagnosticLog.DefaultPath));
-        var host = new AppHost(settings, status, problems, handler, pipeServer, settingsService, store, diagnosticLog, devices, pause, gameWindows, gameNames)
+        var host = new AppHost(settings, status, problems, handler, pipeServer, settingsService, store, diagnosticLog, devices, pause, gameWindows, gameNames, gameTargets)
         {
             SettingsFile = paths.Settings,
             PlayniteMuteNote = muteNote,

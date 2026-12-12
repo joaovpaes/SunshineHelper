@@ -11,7 +11,7 @@ public enum OverlayItem
     /// <summary>Bring Playnite to the front, the game kept frozen (E19c-1); behind a release switch.</summary>
     BackToPlaynite,
 
-    /// <summary>Close the game from the overlay. Not available yet (E19c).</summary>
+    /// <summary>Close the game from the overlay, after a question (E19c-2); behind a release switch.</summary>
     CloseGame,
 
     /// <summary>Put the screen back to how it was before the stream, now, with the stream going on.</summary>
@@ -66,6 +66,9 @@ public enum OverlayRequest
 
     /// <summary>Close the overlay and put Playnite in front; the game stays frozen (E19c-1).</summary>
     BackToPlaynite,
+
+    /// <summary>The question "Close the game?" was answered with A: let the game run, close the overlay and ask the game to close (E19c-2).</summary>
+    CloseGame,
 }
 
 /// <summary>The screens of the overlay that work with the controller.</summary>
@@ -174,6 +177,12 @@ public sealed class OverlayModel
     /// <summary>True once <see cref="ConfigureBackToPlaynite"/> was called (the switch is on).</summary>
     private bool _canBackToPlaynite;
 
+    /// <summary>True once <see cref="ConfigureCloseGame"/> was called (the switch is on).</summary>
+    private bool _canCloseGame;
+
+    /// <summary>True while the "Close the game?" question is on screen (E19c-2).</summary>
+    public bool ConfirmingCloseGame { get; private set; }
+
     /// <summary>True once the environment was restored from here: there is nothing left to
     /// restore, and the stream goes on without the profile.</summary>
     public bool Restored { get; private set; }
@@ -185,7 +194,8 @@ public sealed class OverlayModel
         OverlayItem.Package => _canPackage,
         OverlayItem.Restore => !Restored,
         OverlayItem.BackToPlaynite => _canBackToPlaynite,
-        _ => false, // CloseGame: E19c-2
+        OverlayItem.CloseGame => _canCloseGame,
+        _ => false,
     };
 
     /// <summary>Whether a tab works now. Profiles, Adjust and Control need the session still on.</summary>
@@ -258,6 +268,14 @@ public sealed class OverlayModel
     public void ConfigureBackToPlaynite()
     {
         _canBackToPlaynite = true;
+        Selected = FirstAvailable();
+    }
+
+    /// <summary>Makes "Close the game" available. Called only with the switch on; it does not
+    /// depend on the session (the round itself says when there is no stream or no game).</summary>
+    public void ConfigureCloseGame()
+    {
+        _canCloseGame = true;
         Selected = FirstAvailable();
     }
 
@@ -383,6 +401,21 @@ public sealed class OverlayModel
             };
         }
 
+        if (ConfirmingCloseGame)
+        {
+            switch (input)
+            {
+                case NavInput.Confirm:
+                    ConfirmingCloseGame = false;
+                    return OverlayRequest.CloseGame;
+                case NavInput.Back:
+                    ConfirmingCloseGame = false;
+                    return OverlayRequest.None;
+                default:
+                    return OverlayRequest.None;
+            }
+        }
+
         if (Confirming)
         {
             switch (input)
@@ -415,6 +448,9 @@ public sealed class OverlayModel
                 return OverlayRequest.CreatePackage;
             case NavInput.Confirm when Selected == OverlayItem.BackToPlaynite && _canBackToPlaynite:
                 return OverlayRequest.BackToPlaynite;
+            case NavInput.Confirm when Selected == OverlayItem.CloseGame && _canCloseGame:
+                ConfirmingCloseGame = true;
+                return OverlayRequest.None;
             default:
                 return OverlayRequest.None;
         }
@@ -437,6 +473,7 @@ public sealed class OverlayModel
     /// the tabs wait until it is answered.</summary>
     private bool HasQuestionOpen =>
         Confirming
+        || ConfirmingCloseGame
         || Windows?.Confirming is not null
         || Adjust?.SavePlan is not null;
 

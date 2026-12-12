@@ -29,6 +29,7 @@
   <!-- The fakes of Windows already written for the Application tests. -->
   <ItemGroup>
     <Compile Include="..\SunshineHelper.Application.Tests\CloseGame\FakeGameEnvironment.cs" Link="Shared\FakeGameEnvironment.cs" />
+    <Compile Include="..\SunshineHelper.Application.Tests\CloseGame\QuitFakes.cs" Link="Shared\QuitFakes.cs" />
     <Compile Include="..\SunshineHelper.Application.Tests\DesktopWindows\FakeDesktopWindowList.cs" Link="Shared\FakeDesktopWindowList.cs" />
     <Compile Include="..\SunshineHelper.Application.Tests\Session\FakeSessionSnapshotStore.cs" Link="Shared\FakeSessionSnapshotStore.cs" />
     <Compile Include="..\SunshineHelper.Application.Tests\Session\ListDiagnosticLog.cs" Link="Shared\ListDiagnosticLog.cs" />
