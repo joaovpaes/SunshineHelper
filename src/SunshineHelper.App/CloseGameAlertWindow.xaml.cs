@@ -1,24 +1,29 @@
 using System.Globalization;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Interop;
+using System.Windows.Media;
 using SunshineHelper.Application.CloseGame;
+using SunshineHelper.Application.Controller;
+using SunshineHelper.Domain.Gamepad;
+using Brush = System.Windows.Media.Brush;
+using Orientation = System.Windows.Controls.Orientation;
+using Path = System.Windows.Shapes.Path;
 
 namespace SunshineHelper.App;
 
 /// <summary>
-/// The alert shown at the top right while the close-game combo is held
-/// (docs/adr/0016-fechar-jogo-pelo-controle.md): the game's name, a bar up to the hold time and,
-/// afterwards, how the round ended. Same dark look as the overlay. It must not disturb the game,
-/// so it is never activated (<c>ShowActivated="False"</c>) and the mouse does nothing to it: a
-/// click neither gives it the focus (<c>WM_MOUSEACTIVATE</c> answers "do not activate") nor is
-/// taken as a click on it (<c>WM_NCHITTEST</c> answers "transparent"). Drawn from a
-/// <see cref="CloseGameAlertView"/>; the rules of what to show are in
-/// <see cref="CloseGameAlertModel"/>.
+/// The alert shown at the top right while the close-game combo is held (screen 33 of the prototype,
+/// docs/adr/0016-fechar-jogo-pelo-controle.md): an icon tile and the game's name, a bar up to the hold
+/// time, a hint with the glyphs of the combo and, afterwards, how the round ended. Always dark, like the
+/// overlay. It must not disturb the game, so it is never activated (<c>ShowActivated="False"</c>) and the
+/// mouse does nothing to it: a click neither gives it the focus (<c>WM_MOUSEACTIVATE</c> answers "do not
+/// activate") nor is taken as a click on it (<c>WM_NCHITTEST</c> answers "transparent"). Drawn from a
+/// <see cref="CloseGameAlertView"/>; the rules of what to show are in <see cref="CloseGameAlertModel"/>.
 /// </summary>
 public partial class CloseGameAlertWindow : Window
 {
     private const double BaseHeight = 1080;
-    private const double BarWidth = 306;
     private const double EdgeMargin = 24;
 
     private const int WmNcHitTest = 0x0084;
@@ -26,22 +31,43 @@ public partial class CloseGameAlertWindow : Window
     private const int MaNoActivate = 3;
     private const int HtTransparent = -1;
 
-    private static readonly System.Windows.Media.SolidColorBrush _text = Rgb("#E8ECF4");
-    private static readonly System.Windows.Media.SolidColorBrush _dim = Rgb("#98A2B5");
-    private static readonly System.Windows.Media.SolidColorBrush _accent = Rgb("#5A97FF");
-    private static readonly System.Windows.Media.SolidColorBrush _ok = Rgb("#3DDC97");
-    private static readonly System.Windows.Media.SolidColorBrush _warn = Rgb("#FFB020");
-    private static readonly System.Windows.Media.SolidColorBrush _danger = Rgb("#FF5C6C");
-
     private readonly double _scale;
+    private readonly Brush _text;
+    private readonly Brush _dim;
+    private readonly Brush _accent;
+    private readonly Brush _ok;
+    private readonly Brush _warn;
+    private readonly Brush _danger;
 
     public CloseGameAlertWindow()
     {
         InitializeComponent();
 
+        // Always dark: this window carries its own copy of the dark colors, over whatever theme the app has.
+        const string Theme = "Dark";
+        Resources.MergedDictionaries.Add(new ResourceDictionary
+        {
+            Source = new Uri($"pack://application:,,,/SunshineHelper;component/Themes/Colors.{Theme}.xaml"),
+        });
+        _text = Br("Brush.Text");
+        _dim = Br("Brush.TextDim");
+        _accent = Br("Brush.Accent");
+        _ok = Br("Brush.Ok");
+        _warn = Br("Brush.Warn");
+        _danger = Br("Brush.Danger");
+
+        FontFamily = (System.Windows.Media.FontFamily)FindResource("Font.Text");
+        Card.Background = Br("Brush.SurfaceOverlay");
+        Card.BorderBrush = Br("Brush.Line");
+        Card.BorderThickness = (Thickness)FindResource("Line.Thickness");
+        Card.CornerRadius = (CornerRadius)FindResource("Radius.XLarge");
+        Card.Padding = (Thickness)FindResource("Pad.Callout");
+        Card.Effect = (System.Windows.Media.Effects.Effect)FindResource("Shadow.2");
+        Card.SetResourceReference(WidthProperty, "Size.Alert");
+
         // Designed for a 1080p-high screen; a smaller or bigger screen scales it.
         _scale = Math.Clamp(SystemParameters.PrimaryScreenHeight / BaseHeight, 0.6, 2.5);
-        Card.LayoutTransform = new System.Windows.Media.ScaleTransform(_scale, _scale);
+        Card.LayoutTransform = new ScaleTransform(_scale, _scale);
         Top = EdgeMargin * _scale;
         SizeChanged += (_, _) => Left = SystemParameters.PrimaryScreenWidth - ActualWidth - (EdgeMargin * _scale);
     }
@@ -63,13 +89,13 @@ public partial class CloseGameAlertWindow : Window
         switch (view.Kind)
         {
             case CloseGameAlertKind.Holding:
-                Set(Format("CloseAlert.Title.Holding", name), Text("CloseAlert.Hint.Holding"), _danger, view.Progress);
+                Draw(Format("CloseAlert.Title.Holding", name), _text, "Brush.DangerTint", _danger, view.Progress, HoldingHint(view.Combo));
                 break;
             case CloseGameAlertKind.Working:
-                Set(Format("CloseAlert.Title.Working", name), Text("CloseAlert.Hint.Working"), _accent, 1);
+                Draw(Format("CloseAlert.Title.Working", name), _text, "Brush.DangerTint", _danger, 1, TextHint(Text("CloseAlert.Hint.Working")));
                 break;
             case CloseGameAlertKind.Cancelled:
-                Set(Text("CloseAlert.Cancelled"), Format("CloseAlert.Cancelled.Hint", name), _dim, null);
+                Draw(Text("CloseAlert.Cancelled"), _dim, "Brush.SurfaceRaised", _dim, null, TextHint(Format("CloseAlert.Cancelled.Hint", name)));
                 break;
             case CloseGameAlertKind.Result:
                 RenderResult(view.Result, name, view.FromOverlay);
@@ -81,13 +107,6 @@ public partial class CloseGameAlertWindow : Window
     {
         base.OnSourceInitialized(e);
         (PresentationSource.FromVisual(this) as HwndSource)?.AddHook(WndProc);
-    }
-
-    private static System.Windows.Media.SolidColorBrush Rgb(string hex)
-    {
-        var brush = (System.Windows.Media.SolidColorBrush)new System.Windows.Media.BrushConverter().ConvertFromString(hex)!;
-        brush.Freeze();
-        return brush;
     }
 
     private static nint WndProc(nint hwnd, int message, nint wParam, nint lParam, ref bool handled)
@@ -110,51 +129,157 @@ public partial class CloseGameAlertWindow : Window
         switch (result)
         {
             case CloseGameResult.Closed:
-                Set(Format("CloseAlert.Closed", name), null, _ok, null);
+                Result(Format("CloseAlert.Closed", name), null, _ok, "Brush.OkTint");
                 break;
             case CloseGameResult.Forced:
-                Set(Format("CloseAlert.Forced", name), null, _ok, null);
+                Result(Format("CloseAlert.Forced", name), null, _ok, "Brush.OkTint");
                 break;
             case CloseGameResult.AwaitingConfirmation:
-                Set(Format("CloseAlert.Awaiting", name), Text(fromOverlay ? "CloseAlert.Awaiting.Overlay.Hint" : "CloseAlert.Awaiting.Hint"), _warn, null);
+                Result(Format("CloseAlert.Awaiting", name), Text(fromOverlay ? "CloseAlert.Awaiting.Overlay.Hint" : "CloseAlert.Awaiting.Hint"), _warn, "Brush.WarnTint");
                 break;
             case CloseGameResult.Protected:
-                Set(Format("CloseAlert.Protected", name), Text("CloseAlert.Protected.Hint"), _warn, null);
+                Result(Format("CloseAlert.Protected", name), Text("CloseAlert.Protected.Hint"), _warn, "Brush.WarnTint");
                 break;
             case CloseGameResult.AmbiguousTarget:
-                Set(Text("CloseAlert.Ambiguous"), Text("CloseAlert.Ambiguous.Hint"), _warn, null);
+                Result(Text("CloseAlert.Ambiguous"), Text("CloseAlert.Ambiguous.Hint"), _warn, "Brush.WarnTint");
                 break;
             case CloseGameResult.NoTarget:
-                Set(Text("CloseAlert.NoTarget"), Text("CloseAlert.NoTarget.Hint"), _warn, null);
+                Result(Text("CloseAlert.NoTarget"), Text("CloseAlert.NoTarget.Hint"), _warn, "Brush.WarnTint");
                 break;
             case CloseGameResult.NoSession:
-                Set(Text("CloseAlert.NoSession"), Text("CloseAlert.NoSession.Hint"), _warn, null);
+                Result(Text("CloseAlert.NoSession"), Text("CloseAlert.NoSession.Hint"), _warn, "Brush.WarnTint");
                 break;
             case CloseGameResult.Busy:
-                Set(Text("CloseAlert.Busy"), Text("CloseAlert.Busy.Hint"), _warn, null);
+                Result(Text("CloseAlert.Busy"), Text("CloseAlert.Busy.Hint"), _warn, "Brush.WarnTint");
                 break;
             case CloseGameResult.ForceFailed:
-                Set(Format("CloseAlert.ForceFailed", name), Text("CloseAlert.ForceFailed.Hint"), _danger, null);
+                Result(Format("CloseAlert.ForceFailed", name), Text("CloseAlert.ForceFailed.Hint"), _danger, "Brush.DangerTint");
                 break;
             default:
                 // Not inspectable or access denied: both mean "runs as administrator".
-                Set(Format("CloseAlert.NoPermission", name), Text("CloseAlert.NoPermission.Hint"), _danger, null);
+                Result(Format("CloseAlert.NoPermission", name), Text("CloseAlert.NoPermission.Hint"), _danger, "Brush.DangerTint");
                 break;
         }
     }
 
-    /// <summary>Sets the three lines. A null <paramref name="progress"/> hides the bar.</summary>
-    private void Set(string title, string? hint, System.Windows.Media.Brush color, double? progress)
-    {
-        TitleText.Text = title;
-        TitleText.Foreground = progress is null ? color : _text;
-        HintText.Text = hint ?? string.Empty;
-        HintText.Visibility = hint is null ? Visibility.Collapsed : Visibility.Visible;
+    private void Result(string title, string? hint, Brush tone, string tintKey) =>
+        Draw(title, tone, tintKey, tone, null, hint is null ? null : TextHint(hint));
 
-        BarTrack.Visibility = progress is null ? Visibility.Collapsed : Visibility.Visible;
-        BarFill.Background = color;
-        BarFill.Width = BarWidth * Math.Clamp(progress ?? 0, 0, 1);
+    /// <summary>
+    /// Builds the card: the icon tile and the title on one line, the bar (when <paramref name="progress"/>
+    /// is not null) and the hint. Cheap enough to redo 20 times a second, and only while it is on screen.
+    /// </summary>
+    private void Draw(string title, Brush titleColor, string tintKey, Brush iconColor, double? progress, UIElement? hint)
+    {
+        var heading = new TextBlock
+        {
+            Text = title,
+            Foreground = titleColor,
+            FontWeight = FontWeights.SemiBold,
+            TextWrapping = TextWrapping.Wrap,
+            VerticalAlignment = VerticalAlignment.Center,
+        };
+        heading.SetResourceReference(TextBlock.FontFamilyProperty, "Font.Display");
+        heading.SetResourceReference(TextBlock.FontSizeProperty, "FontSize.Body");
+        heading.SetResourceReference(MarginProperty, "Space.Left.3");
+
+        var tile = new Border
+        {
+            Background = Br(tintKey),
+            CornerRadius = (CornerRadius)FindResource("Radius.Small"),
+            Padding = new Thickness((double)FindResource("Space.1")),
+            VerticalAlignment = VerticalAlignment.Center,
+            Child = Icon("Icon.Power", iconColor),
+        };
+
+        var head = new StackPanel { Orientation = Orientation.Horizontal };
+        head.Children.Add(tile);
+        head.Children.Add(heading);
+
+        var card = new StackPanel();
+        card.Children.Add(head);
+
+        if (progress is double p)
+        {
+            card.Children.Add(Bar(Math.Clamp(p, 0, 1)));
+        }
+
+        if (hint is not null)
+        {
+            card.Children.Add(hint);
+        }
+
+        Card.Child = card;
     }
+
+    /// <summary>The bar: a track and a green fill, split by star weights so no pixel width is needed.</summary>
+    private Grid Bar(double progress)
+    {
+        var bar = new Grid();
+        bar.SetResourceReference(MarginProperty, "Space.Top.2");
+        bar.SetResourceReference(HeightProperty, "Size.Progress");
+        bar.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(progress, GridUnitType.Star) });
+        bar.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1 - progress, GridUnitType.Star) });
+
+        var track = new Border { Background = Br("Brush.SurfaceRaised"), CornerRadius = (CornerRadius)FindResource("Radius.Small") };
+        Grid.SetColumnSpan(track, 2);
+        var fill = new Border { Background = _accent, CornerRadius = (CornerRadius)FindResource("Radius.Small") };
+        bar.Children.Add(track);
+        bar.Children.Add(fill);
+        return bar;
+    }
+
+    /// <summary>"Keep holding [View] + [Y] · let go to cancel", as on screen 33.</summary>
+    private UIElement HoldingHint(GamepadButtons combo)
+    {
+        if (combo == GamepadButtons.None)
+        {
+            return TextHint(Text("CloseAlert.Hint.HoldingPlain"));
+        }
+
+        var glyphs = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+        glyphs.SetResourceReference(MarginProperty, "Space.Inline");
+        ControllerGlyphs.Show(glyphs, ComboCheck.Split(combo), button => Text("Button." + button), compact: true);
+
+        var row = new StackPanel { Orientation = Orientation.Horizontal };
+        row.SetResourceReference(MarginProperty, "Space.Top.4");
+        row.Children.Add(Caption(Text("CloseAlert.Hint.Holding")));
+        row.Children.Add(glyphs);
+        row.Children.Add(Caption(Text("CloseAlert.Hint.HoldingEnd")));
+        return row;
+    }
+
+    private TextBlock TextHint(string text)
+    {
+        var block = Caption(text);
+        block.TextWrapping = TextWrapping.Wrap;
+        block.SetResourceReference(MarginProperty, "Space.Top.4");
+        return block;
+    }
+
+    private TextBlock Caption(string text)
+    {
+        var block = new TextBlock { Text = text, Foreground = _dim, VerticalAlignment = VerticalAlignment.Center };
+        block.SetResourceReference(TextBlock.FontSizeProperty, "FontSize.Caption");
+        return block;
+    }
+
+    private new Path Icon(string key, Brush fill)
+    {
+        var path = new Path
+        {
+            Data = (Geometry)FindResource(key),
+            Fill = fill,
+            Stretch = Stretch.Uniform,
+            HorizontalAlignment = System.Windows.HorizontalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Center,
+        };
+        path.SetResourceReference(WidthProperty, "Size.NavIcon");
+        path.SetResourceReference(HeightProperty, "Size.NavIcon");
+        return path;
+    }
+
+    private Brush Br(string key) => (Brush)FindResource(key);
 
     private string Text(string key) => TryFindResource(key) as string ?? key;
 

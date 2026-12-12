@@ -1,6 +1,7 @@
 using Shouldly;
 using SunshineHelper.Application.CloseGame;
 using SunshineHelper.Application.Tests.Controller;
+using SunshineHelper.Domain.Gamepad;
 using Xunit;
 
 namespace SunshineHelper.Application.Tests.CloseGame;
@@ -26,6 +27,19 @@ public class CloseGameAlertModelTests
         _model.HoldStarted("Game", _hold);
         Wait(5000);
         _model.HoldCompleted();
+    }
+
+    [Fact]
+    public void O_aviso_segurando_traz_os_botoes_do_combo_para_desenhar_os_glifos()
+    {
+        var combo = GamepadButtons.Back | GamepadButtons.Y;
+
+        _model.HoldStarted("Game", _hold, combo);
+        Wait(600);
+
+        var view = _model.Snapshot();
+        view.Kind.ShouldBe(CloseGameAlertKind.Holding);
+        view.Combo.ShouldBe(combo);
     }
 
     [Fact]

@@ -57,6 +57,9 @@
     <Thickness x:Key="Pad.Callout">16</Thickness>
     <Thickness x:Key="Pad.Chip">10,0</Thickness>
     <Thickness x:Key="Space.Chip">0,0,8,0</Thickness>
+    <Thickness x:Key="Space.Inline">8,0</Thickness>
+    <sys:Double x:Key="Size.Alert">340</sys:Double>
+    <sys:Double x:Key="Size.Progress">4</sys:Double>
     <!-- Log rows: the fixed columns before the message. -->
     <GridLength x:Key="Size.LogTime">80</GridLength>
     <GridLength x:Key="Size.LogLevel">56</GridLength>
