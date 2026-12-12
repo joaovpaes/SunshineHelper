@@ -4,7 +4,7 @@
 - Versão: —
 - Situação: a automatizar
 - Destino: S-ADB (tablet)
-- Último resultado: 2026-12-12, AP4, aprovado nos passos 1 a 3; passo 4 (E23-LOJA-QUIETA) ainda não rodou (JR3 e JR4 com a loja minimizada; A e B com uma loja de teste; conexão com loja insistindo)
+- Último resultado: 2026-12-12, AP4, aprovado nos passos 1 a 4 (JR3 e JR4 com a loja minimizada; A e B com uma loja de teste; conexão com loja insistindo)
 
 **Antes:** extensão 1.3.0 do Playnite e os interruptores "Cortina de transição" (`transitions.curtain`) e "Avisos do
 Playnite" (`playnite.notices`) ligados.
