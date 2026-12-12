@@ -46,6 +46,7 @@ public sealed class TriggerChannelHandler : IDisposable
     private readonly IDiagnosticLog _log;
     private readonly DeviceRegistry? _devices;
     private readonly QuitGameCloser? _quitCloser;
+    private readonly SilentLaunchersModule? _silentLaunchers;
 
     /// <summary>The stream a plain disconnect just reverted, for a <c>/resume</c> of the same
     /// client (addendum 8 of docs/adr/0016-fechar-jogo-pelo-controle.md). Only touched under
@@ -57,13 +58,15 @@ public sealed class TriggerChannelHandler : IDisposable
         ICurrentSettingsProvider settingsProvider,
         IDiagnosticLog? log = null,
         DeviceRegistry? devices = null,
-        QuitGameCloser? quitCloser = null)
+        QuitGameCloser? quitCloser = null,
+        SilentLaunchersModule? silentLaunchers = null)
     {
         _orchestrator = orchestrator;
         _settingsProvider = settingsProvider;
         _log = log ?? NullDiagnosticLog.Instance;
         _devices = devices;
         _quitCloser = quitCloser;
+        _silentLaunchers = silentLaunchers;
     }
 
     /// <summary>Raised after a <c>session-end</c> was answered and logged (ROADMAP T1: the session report).
@@ -392,6 +395,12 @@ public sealed class TriggerChannelHandler : IDisposable
         if (quitGame is not null && _quitCloser is not null)
         {
             _quitCloser.StartClosing(quitGame, cancellationToken);
+        }
+
+        // "Quit" after a disconnect has nothing left to revert, but the stream only ends for good here (E24).
+        if (!disconnect && _silentLaunchers is not null)
+        {
+            await _silentLaunchers.ScheduleCloseAsync(cancellationToken).ConfigureAwait(false);
         }
 
         return result.Status switch

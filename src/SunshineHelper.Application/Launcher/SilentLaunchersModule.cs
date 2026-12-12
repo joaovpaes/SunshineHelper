@@ -125,6 +125,15 @@ public sealed class SilentLaunchersModule : IEnvironmentModule, IDisposable
     {
         ArgumentNullException.ThrowIfNull(snapshot);
 
+        await ScheduleCloseAsync(cancellationToken).ConfigureAwait(false);
+        return RevertOutcome.Success();
+    }
+
+    /// <summary>The stream is over for good: what the app opened is to be closed after the delay. Run by Revert and
+    /// by a "Quit" that finds nothing to revert, because a disconnect came first. Safe to run twice. A file that
+    /// cannot be written is logged, never a failed restore: the worst case is a launcher left open.</summary>
+    public async Task ScheduleCloseAsync(CancellationToken cancellationToken)
+    {
         await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
@@ -152,7 +161,10 @@ public sealed class SilentLaunchersModule : IEnvironmentModule, IDisposable
             }
 
             await WriteAsync(next, cancellationToken).ConfigureAwait(false);
-            return RevertOutcome.Success();
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            Log(DiagnosticLevel.Warning, DiagnosticEvents.SilentLauncherFileProblem, "silent launchers: the pending file could not be used - " + ex.Message);
         }
         finally
         {

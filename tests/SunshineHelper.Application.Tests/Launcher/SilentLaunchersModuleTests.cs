@@ -1,4 +1,5 @@
 using Shouldly;
+using SunshineHelper.Application.Channel;
 using SunshineHelper.Application.Diagnostics;
 using SunshineHelper.Application.Features;
 using SunshineHelper.Application.Launcher;
@@ -9,6 +10,7 @@ using SunshineHelper.Application.Tests.Settings;
 using SunshineHelper.Domain.Session;
 using SunshineHelper.Domain.Settings;
 using SunshineHelper.Domain.Transitions;
+using SunshineHelper.Protocol;
 using Xunit;
 
 namespace SunshineHelper.Application.Tests.Launcher;
@@ -102,6 +104,27 @@ public sealed class SilentLaunchersModuleTests : IDisposable
         _programs.Started.ShouldBe(["steam.exe -silent", "steam.exe -shutdown"]);
         _file.Exists().ShouldBeFalse();
         _processes.Calls.ShouldNotContain(call => call.StartsWith("kill:", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task Sair_do_Jogo_depois_de_desconectar_ainda_fecha_o_launcher()
+    {
+        var profile = TestProfiles.FollowClient();
+        _settings = _settings with { DefaultProfileId = profile.Id, Profiles = [profile] };
+        var session = new FakeSessionSnapshotStore();
+        var orchestrator = new SessionOrchestrator([Module], session, new FakeBootIdentityProvider(), _time);
+        using var handler = new TriggerChannelHandler(
+            orchestrator, new FakeCurrentSettingsProvider(_settings), silentLaunchers: Module);
+
+        await handler.HandleAsync(new TriggerRequest { Op = TriggerOp.SessionStart, Client = new ClientInfo { Name = "Tablet" } }, Token);
+        await handler.HandleAsync(new TriggerRequest { Op = TriggerOp.SessionEnd, Reason = SessionEndReason.Disconnect }, Token);
+        await AfterAsync(TimeSpan.FromMinutes(10));
+        _programs.Started.Count.ShouldBe(1); // Disconnected only: the game may still be there for a /resume.
+
+        await handler.HandleAsync(new TriggerRequest { Op = TriggerOp.SessionEnd }, Token);
+        await AfterAsync(TimeSpan.FromMinutes(5));
+
+        _programs.Started[^1].ShouldBe("steam.exe -shutdown");
     }
 
     [Fact]
