@@ -47,4 +47,21 @@ public class SettingsGeneralFieldsTests
         loaded.Language.ShouldBeNull();
         SettingsValidator.Validate(loaded).IsValid.ShouldBeTrue();
     }
+
+    [Fact]
+    public void Escolha_dos_launchers_silenciosos_sobrevive_a_gravar_e_ler_e_arquivo_antigo_usa_o_padrao()
+    {
+        var chosen = AppSettings.CreateDefault() with
+        {
+            Launcher = new LauncherSettings { SilentOpen = new Dictionary<string, bool> { ["steam"] = false, ["ea"] = true } },
+        };
+        var roundTripped = SettingsSerializer.Deserialize(SettingsMigrator.Default.Migrate(
+            SettingsSerializer.ParseRaw(SettingsSerializer.Serialize(chosen))).Document);
+        roundTripped.Launcher.SilentOpen.ShouldBe(chosen.Launcher.SilentOpen, ignoreOrder: true);
+
+        var old = SettingsSerializer.Deserialize(SettingsMigrator.Default.Migrate(
+            SettingsSerializer.ParseRaw("""{ "schemaVersion": 2, "launcher": { "processNames": [] } }""")).Document);
+        old.Launcher.SilentOpen.ShouldBeEmpty();
+        SettingsValidator.Validate(old).IsValid.ShouldBeTrue();
+    }
 }

@@ -125,6 +125,26 @@ A parte do Playnite por sessão foi feita no E12 (adendos do ADR 0035). Launcher
 - **Custo aceito:** jogo que demora mais de 20 s para abrir depois de uma loja minimizada também vê a pergunta.
 - Log `curtain#6304`: `asking about <loja> (hidden, no game yet)` e `restored <loja>` ou `could not restore <loja>`.
 
+### Adendo E24 (launchers silenciosos, 2026-12-12)
+- **Catálogo** (`D/Launcher/LauncherCatalog`, da matriz do S3): por launcher, estado (testado ou previsto), classe,
+  parâmetro silencioso e saída graciosa. Só o Steam tem os dois (`-silent` e `-shutdown`) e só ele liga por padrão.
+  EA (`--silent`) e Battle.net (`--autostarted`) guardam o parâmetro relatado para quem quiser ligar; app Xbox, GOG (o
+  parâmetro relatado abre um jogo, não o launcher), Ubisoft e Epic não têm parâmetro e **nunca** são abertos pelo app.
+- **Escolha:** `launcher.silentOpen` (mapa id → ligado). Sem a chave, vale o padrão do catálogo; chave desconhecida é
+  ignorada. Seção opcional, sem mudar `schemaVersion`. Não se confunde com `launcher.processNames` (ADR 0008), que
+  encerra processos: os launchers do E24 nunca são encerrados.
+- **Abrir:** no início da sessão, só os ligados, instalados (caminho no registro, só leitura) e fechados; sem esperar o
+  launcher (P3). Launcher que a pessoa já tinha aberto nunca é tocado. A biblioteca do Playnite não entra na detecção:
+  a origem do jogo já chega no aviso da extensão e vai para a linha `launcher:` do log.
+- **Fechar:** só os que o app abriu, **5 min** depois do fim da sessão (saves na nuvem), **só pela saída graciosa** do
+  próprio launcher (Steam `-shutdown`). Sem saída graciosa conhecida, fica aberto e o log diz. Sessão nova antes do
+  prazo assume o launcher e o fecha no fim dela; launcher que a pessoa fechou sai da lista. Se o app cair, a pendência
+  gravada em disco é cumprida no próximo início, sem sessão ativa.
+- **Tela:** o protótipo não tem a seção "Geral › Launchers"; decisão do autor (2026-12-12, opção A): o E24 sai sem tela,
+  com o padrão do catálogo; a tela espera a página no protótipo.
+- **Divisão:** E24a catálogo e regras; E24b detecção, módulo de sessão, fechamento adiado e interruptor
+  `transitions.silentLaunchers` (desligado); E24c linha `launcher:`; E24d tela, depois do protótipo.
+
 ### Nota do spike S1 (2026-12-09)
 Cortina × JR1 a JR4 feito pelo teste automatizado no AP4 (`docs/plano/s1-resultado.md`): nenhum dos 4 usa tela cheia
 exclusiva (só sem borda); a cortina sem ativação e sem clique nunca tomou o foco (755 amostras) e o jogo chegou à frente;
