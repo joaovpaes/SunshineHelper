@@ -57,7 +57,7 @@ public class PerfSmokeTests
     {
         string json = PerfSmokeResult.Evaluate(0.05, 0.3, 80.04, samples: 9).ToJson();
 
-        json.ShouldBe("{\"passed\":true,\"avgCpuPercent\":0.050,\"peakCpuPercent\":0.300,\"peakMemoryMb\":80.0,\"samples\":9,\"budget\":{\"cpuPercent\":0.2,\"memoryMb\":120},\"failures\":[]}");
+        json.ShouldBe("{\"passed\":true,\"avgCpuPercent\":0.050,\"peakCpuPercent\":0.300,\"peakMemoryMb\":80.0,\"samples\":9,\"windowCpuPercent\":[],\"budget\":{\"cpuPercent\":0.2,\"memoryMb\":120},\"failures\":[]}");
     }
 
     [Fact]
@@ -104,6 +104,37 @@ public class PerfSmokeTests
         result.PeakCpuPercent.ShouldBe(1.0, 0.001);
         result.PeakMemoryMb.ShouldBe(90, 0.001);
         result.Passed.ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task Runner_guarda_o_cpu_de_cada_janela_em_ordem()
+    {
+        var time = new FakeTimeProvider(new DateTimeOffset(2026, 12, 7, 12, 0, 0, TimeSpan.Zero));
+        double cpuSeconds = 0;
+        int waits = 0;
+
+        Task Wait(TimeSpan span, CancellationToken token)
+        {
+            time.Now = time.Now.Add(span);
+            waits++;
+            if (waits == 2)
+            {
+                cpuSeconds += 0.2; // only the first measured window works: 1% of 4 cores for 5 s
+            }
+
+            return Task.CompletedTask;
+        }
+
+        PerfSmokeResult result = await PerfSmokeRunner.RunAsync(
+            () => new ProcessReading(TimeSpan.FromSeconds(cpuSeconds), 70L * 1024 * 1024),
+            Wait,
+            time,
+            cores: 4,
+            duration: TimeSpan.FromSeconds(30),
+            CancellationToken.None);
+
+        result.WindowCpuPercents.ShouldBe([1.0, 0.0, 0.0]);
+        result.ToJson().ShouldContain("\"windowCpuPercent\":[1.000,0.000,0.000]");
     }
 
     [Fact]
