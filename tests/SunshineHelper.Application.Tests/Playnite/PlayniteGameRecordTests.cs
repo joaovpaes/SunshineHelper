@@ -71,7 +71,7 @@ public sealed class PlayniteGameRecordTests
     [InlineData("não é json")]
     [InlineData("[]")]
     [InlineData("""{ "name": "Sem versão" }""")]
-    [InlineData("""{ "schemaVersion": 2, "name": "Versão que não conheço" }""")]
+    [InlineData("""{ "schemaVersion": 3, "name": "Versão que não conheço" }""")]
     [InlineData("""{ "schemaVersion": "1", "name": "Versão em texto" }""")]
     [InlineData("""{ "schemaVersion": 1 }""")]
     [InlineData("""{ "schemaVersion": 1, "name": "   " }""")]
@@ -107,5 +107,27 @@ public sealed class PlayniteGameRecordTests
         string cut = PlayniteGameRecord.CleanName(new string('x', 200));
 
         cut.Length.ShouldBe(PlayniteGameRecord.MaxNameLength);
+    }
+
+    [Fact]
+    public void Le_o_schema_2_com_o_caminho_da_capa_e_o_schema_1_sem_capa()
+    {
+        var v2 = PlayniteGameRecord.TryParse("""{ "schemaVersion": 2, "name": "Jogo", "coverPath": "  D:\\Capas\\jogo.png " }""");
+        var v1 = PlayniteGameRecord.TryParse("""{ "schemaVersion": 1, "name": "Jogo", "coverPath": "D:\\x.png" }""");
+
+        v2.ShouldNotBeNull();
+        v2.CoverPath.ShouldBe("D:\\Capas\\jogo.png");
+        v1.ShouldNotBeNull();
+        v1.CoverPath.ShouldBe("D:\\x.png");
+        PlayniteGameRecord.TryParse("""{ "schemaVersion": 2, "name": "Jogo" }""")!.CoverPath.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void Caminho_de_capa_longo_demais_vira_sem_capa()
+    {
+        string path = "D:\\" + new string('a', PlayniteGameRecord.MaxPathLength);
+
+        PlayniteGameRecord.CleanPath(path).ShouldBeEmpty();
+        PlayniteGameRecord.CleanPath("D:\\a\tb\n.png").ShouldBe("D:\\ab.png");
     }
 }

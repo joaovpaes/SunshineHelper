@@ -54,3 +54,18 @@
   dele, por isso o pacote fica no SDK do Playnite 10 mais antigo suportado.
 - Prova no PC (2026-12-11, Playnite 10.67): o log do Playnite mostra "Loaded plugin: SunshineHelper bridge, version
   1.0.0" e a extensão apagou a nota antiga na abertura.
+
+## Adendo de 2026-12-11 · E12b: avisos e capa (extensão 1.1.0)
+
+- **Dois arquivos, um por assunto.** `playnite-game.json` continua existindo **só enquanto um jogo roda** (o mudo do
+  Playnite e o porteiro dependem disso, ADR 0063): sobe para `schemaVersion` 2 e ganha `coverPath` (caminho da capa que o
+  Playnite já guarda; vazio = sem capa). Os avisos vão para um arquivo novo, `playnite-event.json` (`schemaVersion` 1):
+  `event` = `starting` (clique em Jogar, antes de o Playnite sair da tela), `cancelled` ou `stopped`, mais nome, pasta,
+  origem, `coverPath` e `at`. O app lê os schemas 1 e 2 do registro; o aviso é do tipo `PlayniteNotice`. Gravar o "parou"
+  no próprio registro foi descartado: o app trata "o arquivo existe" como "jogo aberto".
+- **Interruptor `playnite.notices`** (desligado na primeira preview). A extensão lê a chave do `settings.json` do app a
+  cada evento (sem biblioteca JSON no .NET Framework 4.6.2): desligado, grava só o registro do E12a (schema 1, mesmos
+  bytes); ligado, vale a partir do próximo jogo, com o Playnite aberto.
+- **Capa:** só o caminho de um arquivo que o Playnite já tem (`Database.GetFullFilePath`, conferido que existe); a extensão
+  não lê, copia nem baixa imagem, e o caminho não vai ao log (ADR 0060, seção 38.3). Quem usa a capa é a cortina (E23).
+- Nada no app consome os avisos ainda: E23 (cortina) e E27 (overlay Início). A extensão passa a 1.1.0.

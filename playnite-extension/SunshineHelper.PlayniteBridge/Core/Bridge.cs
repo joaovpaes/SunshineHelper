@@ -11,18 +11,31 @@ internal sealed class Bridge
 {
     private readonly BridgeFiles _files;
     private readonly Func<DateTime> _utcNow;
+    private readonly Func<bool> _noticesOn;
 
-    public Bridge(BridgeFiles files, Func<DateTime> utcNow)
+    /// <param name="noticesOn">The app's <c>playnite.notices</c> switch, asked at each event so a change applies to the
+    /// next game with Playnite open. Null = off (the behavior of E12a).</param>
+    public Bridge(BridgeFiles files, Func<DateTime> utcNow, Func<bool>? noticesOn = null)
     {
         _files = files ?? throw new ArgumentNullException(nameof(files));
         _utcNow = utcNow ?? throw new ArgumentNullException(nameof(utcNow));
+        _noticesOn = noticesOn ?? (() => false);
     }
+
+    /// <summary>Play was clicked (E12b): tells the app a game is starting, with the cover, before Playnite leaves the
+    /// screen. Nothing with the switch off or without a name.</summary>
+    public void GameStarting(string? name, string? installDirectory, string? source, string? coverPath) =>
+        Notice(NoticeJson.Starting, name, installDirectory, source, coverPath);
+
+    /// <summary>The start did not happen (E12b).</summary>
+    public void GameStartupCancelled(string? name, string? installDirectory, string? source, string? coverPath) =>
+        Notice(NoticeJson.Cancelled, name, installDirectory, source, coverPath);
 
     /// <summary>Playnite opened: clears the note an old script version could leave.</summary>
     public void ApplicationStarted() => _files.Delete(BridgeFiles.OldMusicNoteName);
 
     /// <summary>A game started: writes its record. A game without a name writes nothing.</summary>
-    public void GameStarted(string? name, int processId, string? installDirectory, string? source)
+    public void GameStarted(string? name, int processId, string? installDirectory, string? source, string? coverPath = null)
     {
         if (name is null || name.Trim().Length == 0)
         {
@@ -31,9 +44,26 @@ internal sealed class Bridge
 
         _files.Write(
             BridgeFiles.GameFileName,
-            GameRecordJson.Write(name, processId, installDirectory ?? string.Empty, source ?? string.Empty, _utcNow()));
+            GameRecordJson.Write(name, processId, installDirectory ?? string.Empty, source ?? string.Empty, _utcNow(),
+                _noticesOn() ? coverPath ?? string.Empty : null));
     }
 
-    /// <summary>The game stopped: the record goes away.</summary>
-    public void GameStopped() => _files.Delete(BridgeFiles.GameFileName);
+    /// <summary>The game stopped: the record goes away and, with the switch on, the app is told (E12b).</summary>
+    public void GameStopped(string? name = null, string? installDirectory = null, string? source = null)
+    {
+        _files.Delete(BridgeFiles.GameFileName);
+        Notice(NoticeJson.Stopped, name, installDirectory, source, coverPath: null);
+    }
+
+    private void Notice(string kind, string? name, string? installDirectory, string? source, string? coverPath)
+    {
+        if (name is null || name.Trim().Length == 0 || !_noticesOn())
+        {
+            return;
+        }
+
+        _files.Write(
+            BridgeFiles.NoticeFileName,
+            NoticeJson.Write(kind, name, installDirectory ?? string.Empty, source ?? string.Empty, coverPath ?? string.Empty, _utcNow()));
+    }
 }

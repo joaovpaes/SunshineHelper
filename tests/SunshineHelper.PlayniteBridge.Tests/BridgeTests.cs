@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using Shouldly;
 using SunshineHelper.Application.Playnite;
+using SunshineHelper.Domain.Features;
 using Xunit;
 
 namespace SunshineHelper.PlayniteBridge.Tests;
@@ -24,7 +25,9 @@ public sealed class BridgeTests : IDisposable
 
     private string GameFile => Path.Combine(_folder, BridgeFiles.GameFileName);
 
-    private Bridge NewBridge() => new(new BridgeFiles(_folder), () => _now);
+    private string NoticeFile => Path.Combine(_folder, BridgeFiles.NoticeFileName);
+
+    private Bridge NewBridge(bool notices = false) => new(new BridgeFiles(_folder), () => _now, () => notices);
 
     [Fact]
     public void Game_started_writes_a_record_the_app_reads()
@@ -121,6 +124,116 @@ public sealed class BridgeTests : IDisposable
 
         Should.NotThrow(() => NewBridge().GameStarted("JR1", 1, null, null));
         new BridgeFiles(_folder).Write(BridgeFiles.GameFileName, "{}").ShouldBeFalse();
+    }
+
+    [Fact]
+    public void With_the_switch_off_nothing_new_is_written()
+    {
+        Bridge bridge = NewBridge(notices: false);
+        bridge.GameStarting("JR1", @"C:\Games\JR1", "Steam", @"C:\covers\JR1.png");
+        bridge.GameStartupCancelled("JR1", null, null, null);
+        bridge.GameStarted("JR1", 7, null, null, @"C:\covers\JR1.png");
+        bridge.GameStopped("JR1", null, null);
+
+        File.Exists(NoticeFile).ShouldBeFalse();
+        bridge.GameStarted("JR1", 7, null, null, @"C:\covers\JR1.png");
+        File.ReadAllText(GameFile).ShouldStartWith("{\"schemaVersion\":1,");
+        File.ReadAllText(GameFile).ShouldNotContain("coverPath");
+    }
+
+    [Theory]
+    [InlineData("starting", PlayniteNoticeKind.Starting)]
+    [InlineData("cancelled", PlayniteNoticeKind.Cancelled)]
+    [InlineData("stopped", PlayniteNoticeKind.Stopped)]
+    public void With_the_switch_on_each_notice_is_written_and_the_app_reads_it(string wire, PlayniteNoticeKind kind)
+    {
+        Bridge bridge = NewBridge(notices: true);
+        switch (kind)
+        {
+            case PlayniteNoticeKind.Starting:
+                bridge.GameStarting("JR1", @"C:\Games\JR1", "Steam", @"C:\covers\JR1.png");
+                break;
+            case PlayniteNoticeKind.Cancelled:
+                bridge.GameStartupCancelled("JR1", @"C:\Games\JR1", "Steam", @"C:\covers\JR1.png");
+                break;
+            default:
+                bridge.GameStopped("JR1", @"C:\Games\JR1", "Steam");
+                break;
+        }
+
+        string text = File.ReadAllText(NoticeFile);
+        text.ShouldContain("\"event\":\"" + wire + "\"");
+        PlayniteNotice? notice = PlayniteNotice.TryParse(text);
+        notice.ShouldNotBeNull();
+        notice.Kind.ShouldBe(kind);
+        notice.Name.ShouldBe("JR1");
+        notice.Source.ShouldBe("Steam");
+        notice.InstallDirectory.ShouldBe(@"C:\Games\JR1");
+        notice.At.ShouldBe(new DateTimeOffset(_now));
+        notice.CoverPath.ShouldBe(kind == PlayniteNoticeKind.Stopped ? string.Empty : @"C:\covers\JR1.png");
+    }
+
+    [Fact]
+    public void With_the_switch_on_the_game_record_carries_the_cover_in_schema_2()
+    {
+        NewBridge(notices: true).GameStarted("JR1", 7, @"C:\Games\JR1", "Steam", @"C:\covers\JR1.png");
+
+        string text = File.ReadAllText(GameFile);
+        text.ShouldStartWith("{\"schemaVersion\":2,");
+        PlayniteGameRecord? record = PlayniteGameRecord.TryParse(text);
+        record.ShouldNotBeNull();
+        record.ProcessId.ShouldBe(7);
+        record.CoverPath.ShouldBe(@"C:\covers\JR1.png");
+    }
+
+    [Fact]
+    public void A_game_without_a_cover_writes_an_empty_path_and_stopped_still_deletes_the_record()
+    {
+        Bridge bridge = NewBridge(notices: true);
+        bridge.GameStarted("JR1", 7, null, null, null);
+        PlayniteGameRecord.TryParse(File.ReadAllText(GameFile))!.CoverPath.ShouldBe(string.Empty);
+
+        bridge.GameStopped("JR1", null, null);
+
+        File.Exists(GameFile).ShouldBeFalse();
+        File.Exists(NoticeFile).ShouldBeTrue();
+    }
+
+    [Fact]
+    public void A_notice_without_a_name_writes_nothing()
+    {
+        Bridge bridge = NewBridge(notices: true);
+        bridge.GameStarting(" ", null, null, null);
+        bridge.GameStopped(null, null, null);
+
+        File.Exists(NoticeFile).ShouldBeFalse();
+    }
+
+    [Theory]
+    [InlineData("{\"features\":{\"flags\":{\"playnite.notices\":true}}}", true)]
+    [InlineData("{ \"playnite.notices\" : true }", true)]
+    [InlineData("{\"features\":{\"flags\":{\"playnite.notices\":false}}}", false)]
+    [InlineData("{\"features\":{\"flags\":{\"overlay.closeGame\":true}}}", false)]
+    [InlineData("", false)]
+    public void The_extension_reads_the_switch_from_the_apps_settings(string settings, bool expected)
+    {
+        Directory.CreateDirectory(_folder);
+        File.WriteAllText(Path.Combine(_folder, NoticesSwitch.SettingsFileName), settings);
+
+        NoticesSwitch.IsOn(_folder).ShouldBe(expected);
+    }
+
+    [Fact]
+    public void Without_a_settings_file_the_switch_is_off()
+    {
+        NoticesSwitch.IsOn(_folder).ShouldBeFalse();
+    }
+
+    [Fact]
+    public void The_switch_key_matches_the_apps_catalog()
+    {
+        FeatureCatalog.PlayniteNoticesKey.ShouldBe("playnite.notices");
+        FeatureCatalog.IsOnByDefault(FeatureCatalog.PlayniteNoticesKey).ShouldBeFalse();
     }
 
     [Fact]
