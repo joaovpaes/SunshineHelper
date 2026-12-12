@@ -74,6 +74,13 @@ public sealed class TriggerChannelHandler : IDisposable
     /// Handlers run on the caller's thread, so they must be quick.</summary>
     public event Action? SessionStartApplied;
 
+    /// <summary>Raised right before a <c>session-start</c> changes anything (E23: the curtain goes up): the device,
+    /// the profile and what will be applied. Handlers must be quick and hand the work off.</summary>
+    public event Action<string, string, DesiredEnvironment>? SessionApplying;
+
+    /// <summary>Raised when the apply announced by <see cref="SessionApplying"/> is over; false when it failed.</summary>
+    public event Action<bool>? SessionApplyFinished;
+
     public void Dispose() => _gate.Dispose();
 
     /// <param name="serverLifetime">Cancelled only when the app itself is shutting down —
@@ -312,7 +319,18 @@ public sealed class TriggerChannelHandler : IDisposable
             };
         }
 
+        // A /resume with the session still on disk changes nothing and is refused below: no curtain for it.
+        bool announce = !_orchestrator.HasSessionOnDisk;
+        if (announce)
+        {
+            SessionApplying?.Invoke(clientRequest.Name ?? profile.Name, profile.Name, DesiredEnvironmentResolver.Resolve(profile, clientRequest));
+        }
+
         var result = await _orchestrator.ApplyAsync(profile, clientRequest, streamStartedAt, cancellationToken).ConfigureAwait(false);
+        if (announce)
+        {
+            SessionApplyFinished?.Invoke(result.Status == SessionApplyStatus.Applied);
+        }
 
         return result.Status switch
         {

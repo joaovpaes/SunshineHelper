@@ -62,6 +62,10 @@ public static class FeatureCatalog
     /// with it on), so the name must not change (addendum E12d of docs/adr/0035-extensao-do-playnite-em-csharp.md).</summary>
     public const string PlayniteRescueMenuKey = "playnite.rescueMenu";
 
+    /// <summary>The transition curtain covers the screen while the stream connects and while a game starts or closes
+    /// (E23, docs/adr/0034-transicoes-sem-windows.md). Game start needs <see cref="PlayniteNoticesKey"/> too.</summary>
+    public const string CurtainKey = "transitions.curtain";
+
     public static IReadOnlyList<FeatureDefinition> All { get; } =
     [
         new FeatureDefinition(FreezeFirstKey, "Feature.FreezeFirst", OnByDefault: true),
@@ -76,6 +80,7 @@ public static class FeatureCatalog
         new FeatureDefinition(PlayniteNoticesKey, "Feature.PlayniteNotices"),
         new FeatureDefinition(PlayniteSessionSettingsKey, "Feature.PlayniteSessionSettings"),
         new FeatureDefinition(PlayniteRescueMenuKey, "Feature.PlayniteRescueMenu"),
+        new FeatureDefinition(CurtainKey, "Feature.Curtain"),
     ];
 
     /// <summary>The state of a key the file does not mention: the catalog default; unknown keys are off.</summary>

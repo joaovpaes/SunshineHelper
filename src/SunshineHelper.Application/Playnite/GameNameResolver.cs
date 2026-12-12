@@ -132,6 +132,13 @@ public sealed class GameNameResolver
             return null;
         }
 
+        // "ALPHAResonant" for "ALPHA Resonant": the record may point at a store's program, and the
+        // folder of a store game does not always match.
+        if (string.Equals(LettersAndDigits(key), LettersAndDigits(record.Name), StringComparison.OrdinalIgnoreCase))
+        {
+            return record.Name;
+        }
+
         if (record.ProcessId > 0
             && _processes.NameOfProcess(record.ProcessId, record.StartedAt.AddMinutes(1)) is { } running
             && string.Equals(Normalize(running), key, StringComparison.OrdinalIgnoreCase))
@@ -155,6 +162,8 @@ public sealed class GameNameResolver
 
         return null;
     }
+
+    private static string LettersAndDigits(string text) => string.Concat(text.Where(char.IsLetterOrDigit));
 
     private static string Normalize(string? processName)
     {

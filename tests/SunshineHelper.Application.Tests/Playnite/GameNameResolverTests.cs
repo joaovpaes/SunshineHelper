@@ -64,6 +64,27 @@ public sealed class GameNameResolverTests
     }
 
     [Theory]
+    [InlineData("ALPHAResonant", "ALPHA Resonant")]
+    [InlineData("alpha-resonant", "ALPHA: Resonant")]
+    public void Processo_com_o_nome_do_jogo_sem_espacos_ganha_o_nome_do_playnite(string process, string game)
+    {
+        // A store's own program recorded instead of the game, and a game folder that cannot be matched.
+        _source.Text = Record(name: game);
+
+        _resolver.Resolve(process).ShouldBe(game);
+    }
+
+    [Theory]
+    [InlineData("Alpha")]
+    [InlineData("AlphaGameLauncher")]
+    public void Nome_so_parecido_nao_e_o_jogo(string process)
+    {
+        _source.Text = Record();
+
+        _resolver.Resolve(process).ShouldBeNull();
+    }
+
+    [Theory]
     [InlineData("alpharecomp")]
     [InlineData("AlphaRecomp.exe")]
     [InlineData("  AlphaRecomp ")]

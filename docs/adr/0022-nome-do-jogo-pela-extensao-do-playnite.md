@@ -155,3 +155,8 @@ Playnite pode corrigir o defeito; o contorno então deixa de ser necessário.
   da seção 5, também liga e desliga o "silenciar a música" do modo tela cheia, e só a música que ele mesmo silenciou.
 - No Playnite 11 a API de extensões pode mudar; se a extensão parar, o app volta ao nome do processo sem erro, e o
   ADR é revisto.
+
+## Adendo (2026-12-12, E23c)
+Processo cujo nome é o nome do jogo do registro sem espaços e sinais (`ALPHAResonant` = "ALPHA Resonant") também é o jogo:
+em jogo de loja o registro pode apontar para o programa da loja e a pasta pode não bater. Só letras e números, nome
+inteiro igual; vale só para o texto mostrado.

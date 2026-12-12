@@ -16,6 +16,16 @@ public enum PlayniteNoticeKind
     Stopped,
 }
 
+/// <summary>The extension's notice file, watched by a file system event, never by a loop (P13).</summary>
+public interface IPlayniteNoticeSource
+{
+    /// <summary>The file's text, or null when there is none, it is too big or it cannot be read. Never throws.</summary>
+    string? Read();
+
+    /// <summary>Calls <paramref name="changed"/> (on a background thread) when the file is written.</summary>
+    IDisposable Watch(Action changed);
+}
+
 /// <summary>
 /// The last notice in <c>playnite-event.json</c>. Data from another program: only shown (the curtain, the overlay),
 /// never used to decide what is closed, paused or protected. Written only with the <c>playnite.notices</c> switch on.

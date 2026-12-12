@@ -56,6 +56,8 @@ foreach ($verb in 'start', 'end') {
 }
 
 # --- 2. The app is open --------------------------------------------------------------------------
+# The log may already hold lines of earlier scenarios: only what this run writes counts (D-CI-START-SEM-RESPOSTA).
+$logStart = "$(Get-AppLog)".Length
 $app = Start-Process $AppExe -ArgumentList '--minimized' -PassThru
 $null = $app.Handle
 try {
@@ -78,8 +80,9 @@ try {
     # The log is written in batches: give it a moment.
     $log = ''
     for ($i = 0; $i -lt 20; $i++) {
-        $log = Get-AppLog
-        if ($log.Contains("request answered: op 'session-end'")) { break }
+        $log = "$(Get-AppLog)"
+        $log = $log.Substring([Math]::Min($logStart, $log.Length))
+        if ($log.Contains("request answered: op 'session-start'") -and $log.Contains("request answered: op 'session-end'")) { break }
         Start-Sleep -Milliseconds 500
     }
     if (-not $log.Contains("request answered: op 'session-start'")) { Show-ChannelLog }

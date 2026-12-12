@@ -92,6 +92,28 @@ public sealed partial class CloseGameService
         _elevated = elevated ?? NoElevatedGameCloser.Instance;
     }
 
+    /// <summary>A game is about to be asked to close, or ended (the process name): the curtain goes up (E23).</summary>
+    public event Action<string>? Closing;
+
+    /// <summary>The round that raised <see cref="Closing"/> ended; true when the game is gone.</summary>
+    public event Action<bool>? Closed;
+
+    private async Task<CloseGameOutcome> AnnounceAsync(Target target, Func<Task<CloseGameOutcome>> close)
+    {
+        Closing?.Invoke(target.Process.Name);
+        bool gone = false;
+        try
+        {
+            CloseGameOutcome outcome = await close().ConfigureAwait(false);
+            gone = outcome.Result is CloseGameResult.Closed or CloseGameResult.Forced;
+            return outcome;
+        }
+        finally
+        {
+            Closed?.Invoke(gone);
+        }
+    }
+
     /// <summary>The game waiting for a second hold, if any (for the overlay to show
     /// "hold again to end it" later).</summary>
     public ProcessIdentity? PendingConfirmation
@@ -241,7 +263,7 @@ public sealed partial class CloseGameService
 
         if (pending is not null)
         {
-            return await ForceAsync(pending, settings, cancellationToken).ConfigureAwait(false);
+            return await AnnounceAsync(pending, () => ForceAsync(pending, settings, cancellationToken)).ConfigureAwait(false);
         }
 
         SessionStatus status = await _session.ReadAsync(cancellationToken).ConfigureAwait(false);
@@ -291,7 +313,7 @@ public sealed partial class CloseGameService
             return new CloseGameOutcome(CloseGameResult.Protected, process.Name, reason);
         }
 
-        return await CloseTargetAsync(target, window, settings, cancellationToken).ConfigureAwait(false);
+        return await AnnounceAsync(target, () => CloseTargetAsync(target, window, settings, cancellationToken)).ConfigureAwait(false);
     }
 
     /// <summary>Asks the chosen game to close, through the task when it runs as administrator,

@@ -46,6 +46,7 @@ public partial class App : System.Windows.Application
     private MainWindow? _window;
     private OverlayHost? _overlay;
     private CloseGameAlertHost? _closeAlert;
+    private CurtainHost? _curtain;
 
     /// <summary>True once the user chose Exit; until then closing the window only hides it.</summary>
     internal bool IsExiting { get; private set; }
@@ -127,6 +128,10 @@ public partial class App : System.Windows.Application
         _host.OverlayRequested += () => Dispatcher.InvokeAsync(overlay.Open);
         WireCrashTest(CrashTestModes.Parse(e.Args), _host);
         _closeAlert = new CloseGameAlertHost(_host.CloseGameAlert, Dispatcher);
+        if (uiTestGame is null)
+        {
+            _curtain = new CurtainHost(_host, Dispatcher, () => _tray?.ShowWarning("Curtain.Timeout.Title", "Curtain.Timeout.Text"));
+        }
 
         KeepStartupEntryCurrent();
 
@@ -214,6 +219,7 @@ public partial class App : System.Windows.Application
 
         _overlay?.Close();
         _closeAlert?.Close();
+        _curtain?.Dispose();
         _trayStateTimer.Stop();
         _tray?.Dispose();
 

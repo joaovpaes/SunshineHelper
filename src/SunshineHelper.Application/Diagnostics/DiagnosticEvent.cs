@@ -151,6 +151,12 @@ public static class DiagnosticEvents
 
     public static DiagnosticEvent PlayniteRescueIgnored { get; } = new(6202, "playnite-rescue-ignored");
 
+    public static DiagnosticEvent CurtainShown { get; } = new(6301, "curtain-shown");
+
+    public static DiagnosticEvent CurtainLeft { get; } = new(6302, "curtain-left");
+
+    public static DiagnosticEvent CurtainTimedOut { get; } = new(6303, "curtain-timed-out");
+
     public static DiagnosticEvent WatchdogCheckFailed { get; } = new(7001, "watchdog-check-failed");
 
     public static DiagnosticEvent WatchdogSunshineGone { get; } = new(7002, "watchdog-sunshine-gone");
@@ -281,6 +287,9 @@ public static class DiagnosticEvents
         GameNameResolved,
         PlayniteRescueRequested,
         PlayniteRescueIgnored,
+        CurtainShown,
+        CurtainLeft,
+        CurtainTimedOut,
         WatchdogCheckFailed,
         WatchdogSunshineGone,
         WatchdogNoProcess,
