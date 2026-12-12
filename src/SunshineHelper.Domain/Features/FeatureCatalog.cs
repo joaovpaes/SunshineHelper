@@ -47,6 +47,11 @@ public static class FeatureCatalog
     /// a second choice ends it (E19c-2, addendum 10 of docs/adr/0016-fechar-jogo-pelo-controle.md).</summary>
     public const string CloseGameFromOverlayKey = "overlay.closeGame";
 
+    /// <summary>The Playnite extension also tells the app "game starting", "start cancelled" and "game stopped", and
+    /// sends the cover's path (E12b, docs/adr/0035-extensao-do-playnite-em-csharp.md). The extension reads this key from
+    /// <c>settings.json</c> itself, so the name must not change.</summary>
+    public const string PlayniteNoticesKey = "playnite.notices";
+
     public static IReadOnlyList<FeatureDefinition> All { get; } =
     [
         new FeatureDefinition(FreezeFirstKey, "Feature.FreezeFirst", OnByDefault: true),
@@ -58,6 +63,7 @@ public static class FeatureCatalog
         new FeatureDefinition(EventIdsKey, "Feature.EventIds", OnByDefault: true),
         new FeatureDefinition(BackToPlayniteKey, "Feature.BackToPlaynite"),
         new FeatureDefinition(CloseGameFromOverlayKey, "Feature.CloseGameFromOverlay"),
+        new FeatureDefinition(PlayniteNoticesKey, "Feature.PlayniteNotices"),
     ];
 
     /// <summary>The state of a key the file does not mention: the catalog default; unknown keys are off.</summary>

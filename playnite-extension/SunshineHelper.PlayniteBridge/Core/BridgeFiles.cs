@@ -13,6 +13,9 @@ internal sealed class BridgeFiles
     /// <summary>The record of the running game (<c>PlayniteGameRecord.FileName</c> in the app).</summary>
     public const string GameFileName = "playnite-game.json";
 
+    /// <summary>The last notice (starting, cancelled, stopped), written only with the notices switch on (E12b).</summary>
+    public const string NoticeFileName = "playnite-event.json";
+
     /// <summary>Leftover note of version 0.2.0 of the script: deleted, the music setting itself is never touched.</summary>
     public const string OldMusicNoteName = "playnite-music-muted.json";
 

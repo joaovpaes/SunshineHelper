@@ -8,7 +8,7 @@ namespace SunshineHelper.Application.Playnite;
 /// (docs/adr/0022-nome-do-jogo-pela-extensao-do-playnite.md). It is data from another
 /// program: it is only ever shown, never used to decide what is closed, paused or protected.
 /// </summary>
-public sealed record PlayniteGameRecord(string Name, int ProcessId, string InstallDirectory, DateTimeOffset StartedAt, string Source = "")
+public sealed record PlayniteGameRecord(string Name, int ProcessId, string InstallDirectory, DateTimeOffset StartedAt, string Source = "", string CoverPath = "")
 {
     /// <summary>The file the extension writes, in the app's data folder.</summary>
     public const string FileName = "playnite-game.json";
@@ -20,7 +20,7 @@ public sealed record PlayniteGameRecord(string Name, int ProcessId, string Insta
     public const int MaxNameLength = 80;
 
     /// <summary>Parses the file's text. Null when it is not a record this app understands
-    /// (any other <c>schemaVersion</c>, no name, broken JSON, too big).</summary>
+    /// (a <c>schemaVersion</c> other than 1 or 2, no name, broken JSON, too big).</summary>
     public static PlayniteGameRecord? TryParse(string? json)
     {
         if (string.IsNullOrWhiteSpace(json) || Encoding.UTF8.GetByteCount(json) > MaxBytes)
@@ -36,7 +36,7 @@ public sealed record PlayniteGameRecord(string Name, int ProcessId, string Insta
                 || !root.TryGetProperty("schemaVersion", out JsonElement version)
                 || version.ValueKind != JsonValueKind.Number
                 || !version.TryGetInt32(out int schema)
-                || schema != 1)
+                || schema is not (1 or 2))
             {
                 return null;
             }
@@ -55,12 +55,26 @@ public sealed record PlayniteGameRecord(string Name, int ProcessId, string Insta
                 && DateTimeOffset.TryParse(at.GetString(), System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.AssumeUniversal, out DateTimeOffset parsedAt)
                     ? parsedAt
                     : DateTimeOffset.MinValue;
-            return new PlayniteGameRecord(name, Math.Max(processId, 0), Text(root, "installDirectory").Trim(), startedAt, CleanName(Text(root, "source")));
+            return new PlayniteGameRecord(name, Math.Max(processId, 0), Text(root, "installDirectory").Trim(), startedAt, CleanName(Text(root, "source")), CleanPath(Text(root, "coverPath")));
         }
         catch (JsonException)
         {
             return null;
         }
+    }
+
+    /// <summary>Longest cover path kept; a longer one is not a path the extension wrote: no cover.</summary>
+    public const int MaxPathLength = 520;
+
+    /// <summary>A file path from the other program: no control characters, trimmed; empty when too long. Only
+    /// shown, never used to decide what is closed (the cover is read by the curtain, E23).</summary>
+    public static string CleanPath(string value)
+    {
+        ArgumentNullException.ThrowIfNull(value);
+
+        string text = new([.. value.Where(c => !char.IsControl(c))]);
+        text = text.Trim();
+        return text.Length > MaxPathLength ? string.Empty : text;
     }
 
     /// <summary>No control characters, trimmed, cut at <see cref="MaxNameLength"/>.</summary>

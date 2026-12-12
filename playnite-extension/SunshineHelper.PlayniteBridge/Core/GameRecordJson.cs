@@ -12,13 +12,18 @@ namespace SunshineHelper.PlayniteBridge;
 /// </summary>
 internal static class GameRecordJson
 {
-    /// <summary>The schema the app understands (<c>PlayniteGameRecord.TryParse</c>).</summary>
+    /// <summary>The first schema (E12a): what the script wrote.</summary>
     public const int SchemaVersion = 1;
 
-    public static string Write(string name, int processId, string installDirectory, string source, DateTime startedAtUtc)
+    /// <summary>E12b: the same record plus <c>coverPath</c>. The app reads both (<c>PlayniteGameRecord.TryParse</c>).</summary>
+    public const int SchemaVersionWithCover = 2;
+
+    /// <summary>Schema 1 when <paramref name="coverPath"/> is null (the notices switch is off, same bytes as E12a);
+    /// schema 2, with the cover's path (empty = no cover), otherwise.</summary>
+    public static string Write(string name, int processId, string installDirectory, string source, DateTime startedAtUtc, string? coverPath = null)
     {
         var json = new StringBuilder(256);
-        json.Append("{\"schemaVersion\":").Append(SchemaVersion.ToString(CultureInfo.InvariantCulture));
+        json.Append("{\"schemaVersion\":").Append((coverPath is null ? SchemaVersion : SchemaVersionWithCover).ToString(CultureInfo.InvariantCulture));
         json.Append(",\"name\":");
         AppendString(json, name);
         json.Append(",\"processId\":").Append(Math.Max(processId, 0).ToString(CultureInfo.InvariantCulture));
@@ -28,11 +33,17 @@ internal static class GameRecordJson
         AppendString(json, source);
         json.Append(",\"startedAt\":");
         AppendString(json, startedAtUtc.ToUniversalTime().ToString("o", CultureInfo.InvariantCulture));
+        if (coverPath is not null)
+        {
+            json.Append(",\"coverPath\":");
+            AppendString(json, coverPath);
+        }
+
         json.Append('}');
         return json.ToString();
     }
 
-    private static void AppendString(StringBuilder json, string value)
+    internal static void AppendString(StringBuilder json, string value)
     {
         json.Append('"');
         foreach (char c in value)

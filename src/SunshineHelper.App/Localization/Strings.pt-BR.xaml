@@ -610,6 +610,8 @@
     <sys:String x:Key="CloseAlert.Busy.Hint">Espere o pedido anterior terminar.</sys:String>
     <sys:String x:Key="Feature.CloseGameFromOverlay.Name">"Fechar o jogo" no overlay</sys:String>
     <sys:String x:Key="Feature.CloseGameFromOverlay.Hint">Liga o "Fechar o jogo" na aba Início do overlay: depois da pergunta, o jogo recebe o pedido para fechar (como o X) e, se não fechar, escolher de novo o encerra. Funciona mesmo com o combo de fechar desligado. Desligue para o item voltar a aparecer como "em breve".</sys:String>
+    <sys:String x:Key="Feature.PlayniteNotices.Name">Avisos do Playnite (iniciando, cancelado, parou)</sys:String>
+    <sys:String x:Key="Feature.PlayniteNotices.Hint">A extensão do Playnite também avisa o app quando um jogo está iniciando, quando o início é cancelado e quando o jogo para, e qual é a capa do jogo (só o caminho de uma imagem que o Playnite já guarda). Nada muda na tela ainda: a cortina e o overlay vão usar. Vale a partir do próximo jogo iniciado no Playnite.</sys:String>
     <sys:String x:Key="Overlay.Item.CloseGame">Fechar o jogo</sys:String>
     <sys:String x:Key="Overlay.Item.CloseGame.Description">Encerra o jogo em execução</sys:String>
     <sys:String x:Key="Overlay.Chip.GameFrozen">Jogo congelado</sys:String>

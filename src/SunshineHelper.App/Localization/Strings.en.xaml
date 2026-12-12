@@ -610,6 +610,8 @@
     <sys:String x:Key="CloseAlert.Busy.Hint">Wait for the previous request to finish.</sys:String>
     <sys:String x:Key="Feature.CloseGameFromOverlay.Name">"Close the game" in the overlay</sys:String>
     <sys:String x:Key="Feature.CloseGameFromOverlay.Hint">Turns on "Close the game" on the overlay's Home tab: after the question, the game is asked to close (like its X) and, if it does not, choosing it again ends it. Works even with the close-game combo off. Turn it off to show the entry as "soon" again.</sys:String>
+    <sys:String x:Key="Feature.PlayniteNotices.Name">Playnite notices (starting, cancelled, stopped)</sys:String>
+    <sys:String x:Key="Feature.PlayniteNotices.Hint">The Playnite extension also tells the app when a game is starting, when the start is cancelled and when it stops, and which cover the game has (only the path of an image Playnite already keeps). Nothing changes on screen yet: the curtain and the overlay will use it. Takes effect on the next game started in Playnite.</sys:String>
     <sys:String x:Key="Overlay.Item.CloseGame">Close the game</sys:String>
     <sys:String x:Key="Overlay.Item.CloseGame.Description">Ends the running game</sys:String>
     <sys:String x:Key="Overlay.Chip.GameFrozen">Game frozen</sys:String>
