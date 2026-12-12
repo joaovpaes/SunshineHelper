@@ -214,6 +214,70 @@ public class CurtainRuleTests
     }
 
     [Fact]
+    public void Novo_aviso_durante_a_atencao_tira_o_aviso_e_troca_o_conteudo()
+    {
+        var state = LauncherFor(_timings.LauncherAttention);
+
+        var step = CurtainRule.Open(state, CurtainKind.GameEnded, _t0.AddSeconds(20), _timings);
+
+        step.Actions.ShouldBe(CurtainActions.UpdateContent | CurtainActions.HideAttention);
+        step.State.Phase.ShouldBe(CurtainPhase.Covering);
+    }
+
+    [Fact]
+    public void Novo_aviso_com_a_cortina_recolhida_mostra_de_novo()
+    {
+        var step = CurtainRule.Open(Retracted(), CurtainKind.GameEnded, _t0.AddSeconds(30), _timings);
+
+        step.Actions.ShouldBe(CurtainActions.UpdateContent | CurtainActions.Show);
+        step.State.Phase.ShouldBe(CurtainPhase.Covering);
+    }
+
+    [Fact]
+    public void Cancelado_durante_a_atencao_tira_o_aviso()
+    {
+        var step = CurtainRule.Cancelled(LauncherFor(_timings.LauncherAttention), _t0.AddSeconds(20), _timings);
+
+        step.Actions.ShouldBe(CurtainActions.FocusPlaynite | CurtainActions.UpdateContent | CurtainActions.HideAttention);
+        step.State.Kind.ShouldBe(CurtainKind.BackToPlaynite);
+    }
+
+    [Fact]
+    public void Cancelado_com_a_cortina_recolhida_mostra_de_novo()
+    {
+        var step = CurtainRule.Cancelled(Retracted(), _t0.AddSeconds(30), _timings);
+
+        step.Actions.ShouldBe(CurtainActions.FocusPlaynite | CurtainActions.UpdateContent | CurtainActions.Show);
+        step.State.Phase.ShouldBe(CurtainPhase.Covering);
+    }
+
+    [Fact]
+    public void Limite_estourado_durante_a_atencao_tira_o_aviso_e_volta_ao_Playnite()
+    {
+        var state = LauncherFor(_timings.LauncherAttention);
+
+        var step = CurtainRule.Tick(state, CurtainFront.KnownLauncher, state.Deadline, _timings);
+
+        step.Actions.ShouldBe(CurtainActions.HideAttention | CurtainActions.FocusPlaynite | CurtainActions.NoticeTimeout | CurtainActions.UpdateContent);
+        step.State.Kind.ShouldBe(CurtainKind.BackToPlaynite);
+    }
+
+    [Fact]
+    public void Fim_da_transmissao_com_a_cortina_recolhida_so_esquece_o_estado()
+    {
+        var step = CurtainRule.End(Retracted());
+
+        step.Actions.ShouldBe(CurtainActions.None);
+        step.State.ShouldBe(CurtainState.Hidden);
+    }
+
+    [Fact]
+    public void Fim_da_transmissao_cobrindo_tira_a_cortina()
+    {
+        CurtainRule.End(Open(CurtainKind.Connect)).Actions.ShouldBe(CurtainActions.Hide);
+    }
+
+    [Fact]
     public void A_e_B_fora_da_atencao_nao_fazem_nada()
     {
         var state = Open(CurtainKind.Launch);
