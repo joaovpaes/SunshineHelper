@@ -103,6 +103,8 @@ public sealed class OverlayNowPlayingTests : OverlayHostTest
             return Picture is null ? CurtainCover.Generated : new(CurtainCoverSource.Playnite, Picture);
         }
 
+        public string? CardImage(string fileName) => null;
+
         public void KeepIcon(string game, int processId)
         {
         }

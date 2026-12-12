@@ -3,6 +3,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using Shouldly;
 using SunshineHelper.Application.Transitions;
+using SunshineHelper.Domain.Settings;
 using SunshineHelper.Domain.Transitions;
 using SunshineHelper.Infrastructure.Transitions;
 using Xunit;
@@ -23,7 +24,7 @@ public sealed class CurtainRenderingTests
     public static TheoryData<string, string> Matrix()
     {
         var data = new TheoryData<string, string>();
-        foreach (string scene in new[] { "Connect", "Launch", "Close", "Attention", "Cover", "Icon" })
+        foreach (string scene in new[] { "Connect", "Launch", "Close", "Attention", "Cover", "Icon", "DeviceIcon", "DeviceImage" })
         {
             data.Add(scene, "Dark");
             data.Add(scene, "Light");
@@ -56,6 +57,22 @@ public sealed class CurtainRenderingTests
     }
 
     [Fact]
+    public void Every_card_icon_of_a_profile_has_its_own_drawing()
+    {
+        int drawings = Sta.Run(() =>
+        {
+            Sta.UseTheme("Dark");
+            return ProfileCurtainSettings.IconIds
+                .Select(id => System.Windows.Application.Current.FindResource(CurtainWindow.IconKey(id)))
+                .OfType<Geometry>()
+                .Distinct()
+                .Count();
+        });
+
+        drawings.ShouldBe(ProfileCurtainSettings.IconIds.Count);
+    }
+
+    [Fact]
     public void The_window_never_takes_the_focus_and_lets_the_mouse_through()
     {
         bool applied = Sta.Run(() =>
@@ -81,6 +98,8 @@ public sealed class CurtainRenderingTests
         {
             "Cover" => View("Launch") with { Cover = new(CurtainCoverSource.Playnite, SamplePicture(480, 640)) },
             "Icon" => View("Launch") with { Cover = new(CurtainCoverSource.Icon, SamplePicture(256, 256)) },
+            "DeviceIcon" => View("Connect") with { Card = new("laptop", 3, null) },
+            "DeviceImage" => View("Connect") with { Card = new("tv", 1, SamplePicture(480, 640)) },
             _ => View(scene),
         });
 
@@ -141,7 +160,7 @@ public sealed class CurtainRenderingTests
     {
         "Connect" => new(CurtainKind.Connect, "Tablet", "Living room 4K HDR", null, null,
         [
-            new(Resolution, Done, "3840 × 2160"),
+            new(CurtainStepText.Resolution, Done, "3840 × 2160"),
             new(HdrOn, Done),
             new(FpsLimit, Done, "60"),
             new(PlayniteFullScreen, Running),

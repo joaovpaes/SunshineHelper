@@ -43,3 +43,6 @@ Decisão do autor (opção A):
 - "Monitor virtual" (aba Tela do PC do protótipo) fica fora do editor até o 0.4.
 - **Consequência:** uma versão anterior do app (`v0.1.0`) não lê o `settings.json` na versão 3 e abre sem os perfis; a
   cópia de antes da migração fica em `backups\settings-v2-antes-da-migracao.json`.
+- **Ligação na cortina (E18r):** `show` desligado vale para a sessão inteira do perfil que conectou (conexão, abrir e
+  fechar jogo); trocar de perfil pelo overlay não muda isso. A imagem do cartão fica em `cartoes\` na pasta de dados (não é
+  cache: o limite das capas não a apaga); se o arquivo sumir, a cortina mostra o ícone sobre a cor.

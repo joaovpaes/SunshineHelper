@@ -9,6 +9,7 @@ using SunshineHelper.Application.Playnite;
 using SunshineHelper.Domain.Features;
 using SunshineHelper.Domain.Gamepad;
 using SunshineHelper.Domain.Session;
+using SunshineHelper.Domain.Settings;
 using SunshineHelper.Domain.Transitions;
 
 namespace SunshineHelper.Application.Transitions;
@@ -105,6 +106,8 @@ public sealed class CurtainService
     private DesiredEnvironment _desired = new();
     private bool _streaming;
     private bool _applied;
+    private bool _show = true;
+    private CurtainCard? _card;
     private (int Process, DateTimeOffset Since)? _windowed;
     private bool _playniteRunsGame;
     private DateTimeOffset _stopped;
@@ -172,19 +175,34 @@ public sealed class CurtainService
         }
     }
 
-    private bool On => _flags.IsEnabled(FeatureCatalog.CurtainKey);
+    /// <summary>The switch, and the choice of the profile the stream connected with.</summary>
+    private bool On => _show && _flags.IsEnabled(FeatureCatalog.CurtainKey);
 
-    public void StreamStarting(string device, string profile, DesiredEnvironment desired)
+    public void StreamStarting(string device, ClientProfile profile, DesiredEnvironment desired)
     {
         _streaming = true;
         _applied = false;
         _device = device;
-        _profile = profile;
+        _profile = profile.Name;
         _desired = desired;
         _game = null;
         _source = null;
+        _show = profile.Curtain.Show;
+        _card = CardOf(profile.Curtain);
+        if (!_show)
+        {
+            _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.CurtainShown, "not shown: off for this profile");
+            Do(CurtainRule.End(_state), "this profile has no curtain");
+            return;
+        }
+
         Open(CurtainKind.Connect);
     }
+
+    private CurtainCard CardOf(ProfileCurtainSettings curtain) => new(
+        curtain.IconId,
+        curtain.ColorId,
+        On && curtain is { Kind: CurtainCardKind.Image, ImageFile: { } file } ? _covers.CardImage(file) : null);
 
     public void StreamApplied(bool ok)
     {
@@ -551,7 +569,7 @@ public sealed class CurtainService
         }
     }
 
-    private CurtainView View() => new(_state.Kind, _device, _profile, _game, _source, Steps(), _asking, _state.Kind == CurtainKind.Connect ? null : _cover);
+    private CurtainView View() => new(_state.Kind, _device, _profile, _game, _source, Steps(), _asking, _state.Kind == CurtainKind.Connect ? null : _cover, _state.Kind == CurtainKind.Connect ? _card : null);
 
     private List<CurtainStepView> Steps()
     {
