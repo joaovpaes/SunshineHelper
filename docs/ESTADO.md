@@ -6,9 +6,9 @@
 - Ciclo (decisão do João, 2026-12-10, opção D): **design primeiro**. UX-S1, S1, S2, E37 e E18a a E18o feitos (#383 a #402; detalhe no `diario.log` e em `docs/historico/ESTADO-ate-2026-12-11.md`). Overlay (E19) e cortina no ciclo seguinte; S3 antes do E24 e S8 antes do E38
 - **Regra do João (2026-12-10):** o PDF do protótipo é o objetivo, sem inferir design (CLAUDE.md, Interface). Comparação: `docs/plano/briefings/comparacao/` (local)
 - **Feito:** E19c-1, E19c-2, E19d, E18p (#405 a #409) e o E12 inteiro (E12a a E12d, #410 a #413; ADR 0035 aceito). Falta do E18: dependentes de função nova, cortina, monitor virtual e as 5 abas do editor; ícones de "Restaurar" e do Playnite provisórios (Home). Modo resgate completo: E13 (0.3)
-- **E23 (cortina) em andamento (João, 2026-12-11: começar antes do S3; só a capa do launcher espera o S3).** Divisão no ADR 0034 (decisão 8): E23a regra pura (`CurtainRule`, #414) mesclado; **E23b** janela no PR #415 (visual aprovado, opção A; aguarda "pode mesclar"); **próximo: E23c** ligação, E23d launchers, E23e capas. ADR 0034 da cortina aceito (2026-12-12)
+- **E23 (cortina) em andamento (João, 2026-12-11: começar antes do S3; só a capa do launcher espera o S3).** Divisão no ADR 0034 (decisão 8): E23a regra pura (`CurtainRule`, #414) mesclado; E23b janela (#415) mesclado (visual aprovado, opção A); E23c ligação feita (interruptor `transitions.curtain`, desligado; **falta o teste no tablet**, `docs/testes/e23c-cortina-ligacao.md`); **próximo: E23d** launchers, depois E23e capas. ADR 0034 da cortina aceito (2026-12-12)
 - **Só depois da interface completa (João, 2026-12-11):** I19, I20 e D-OVERLAY-PLAYNITE-ENTRADA (primeiro um teste automatizado que reproduza). I16 (Hz no perfil) só depois do 0.2, com adendo aos ADRs 0050 e 0024
-- CI instável: `OverlayRenderingTests...draws_the_same_picture_twice` (E18a, ler `pixels differ`), D-CI-START-SEM-RESPOSTA e D-CI-SMOKE-FATAL-20S (`problemas.log`)
+- CI instável: `OverlayRenderingTests...draws_the_same_picture_twice` (E18a, ler `pixels differ`) e D-CI-SMOKE-FATAL-20S (`problemas.log`)
 - Decisões que valem: ciclo fecha por objetivo (ADR 0055); nenhuma versão espera uso, só o teste livre de 15 min do João no AP4 (ADR 0040); na estável, 6 interruptores ligados (`OnByDefault`), `diagnostics.markProblem` desligado
 - Pendências: `baseline.json` do PF4 · D-DIAG-SETTINGS-BOM
 ## Último teste no PC
@@ -22,6 +22,7 @@
 - LIMP · decisões da limpeza pós-v0.1 (tabela no corpo do PR): exemplo de jogo no texto de UI, teste instável A/B, E48 A/B, interruptores ligados, spikes do S1 · DECISÃO · não bloqueia
 
 ## Ajustes de processo pendentes (máx. 5 linhas; levar no próximo PR de trabalho)
+- ADR 0034 adendo E23c: cortina em app sem Playnite espera 60 s; rever antes de ligar por padrão
 - `sunrise-ds/references/patterns.md` (Cartões da cortina): trocar "168 × 224 px na tela de 1080p" pelo tamanho do protótipo (João, 2026-12-12, opção A do PR #415)
 
 ## Versões

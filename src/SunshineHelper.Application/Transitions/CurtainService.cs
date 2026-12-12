@@ -1,0 +1,357 @@
+using System.Globalization;
+using SunshineHelper.Application.Channel;
+using SunshineHelper.Application.CloseGame;
+using SunshineHelper.Application.Diagnostics;
+using SunshineHelper.Application.Features;
+using SunshineHelper.Application.Launcher;
+using SunshineHelper.Application.Pause;
+using SunshineHelper.Application.Playnite;
+using SunshineHelper.Domain.Features;
+using SunshineHelper.Domain.Session;
+using SunshineHelper.Domain.Transitions;
+
+namespace SunshineHelper.Application.Transitions;
+
+/// <summary>The curtain on screen, as <see cref="CurtainService"/> uses it.</summary>
+public interface ICurtainSurface
+{
+    /// <summary>Draws <paramref name="view"/> and, when it is not up yet, fades it in.</summary>
+    void Show(CurtainView view);
+
+    /// <summary>Draws <paramref name="view"/> on the curtain that is up.</summary>
+    void Update(CurtainView view);
+
+    void Hide();
+
+    /// <summary>Tells the person the curtain gave up waiting.</summary>
+    void NoticeTimeout();
+}
+
+/// <summary>
+/// Connects <see cref="CurtainRule"/> to what happens (E23c, docs/adr/0034-transicoes-sem-windows.md): the start and the
+/// end of the stream, Playnite's notices, closing a game, and what is in front. It only reads windows and brings Playnite
+/// to the front; nothing is closed, minimized or paused from here. Not thread-safe: the app calls it on the UI thread.
+/// </summary>
+public sealed class CurtainService
+{
+    /// <summary>A notice older than this is from another moment (the app just started, or the file was touched).</summary>
+    public static readonly TimeSpan NoticeMaxAge = TimeSpan.FromSeconds(10);
+
+    /// <summary>How often the app reads the window in front while the curtain is up.</summary>
+    public static readonly TimeSpan ReadInterval = TimeSpan.FromMilliseconds(250);
+
+    private const string Area = "curtain";
+    private const string DefaultPlaynite = "Playnite.FullscreenApp";
+
+    private readonly ICurtainSurface _surface;
+    private readonly IGameWindowController _windows;
+    private readonly IProcessController _processes;
+    private readonly IGameProcessSearch _search;
+    private readonly PauseTargetResolver _targets;
+    private readonly ICurrentSettingsProvider _settings;
+    private readonly IPlayniteNoticeSource _notices;
+    private readonly TimeProvider _time;
+    private readonly IDiagnosticLog _log;
+    private readonly FeatureFlags _flags;
+    private readonly CurtainTimings _timings = CurtainTimings.Default;
+
+    private CurtainState _state = CurtainState.Hidden;
+    private PlayniteNotice? _lastNotice;
+    private string? _gameFolder;
+    private string? _game;
+    private string? _source;
+    private string _device = string.Empty;
+    private string? _profile;
+    private DesiredEnvironment _desired = new();
+    private bool _streaming;
+    private bool _applied;
+
+    public CurtainService(
+        ICurtainSurface surface,
+        IGameWindowController windows,
+        IProcessController processes,
+        IGameProcessSearch search,
+        PauseTargetResolver targets,
+        ICurrentSettingsProvider settings,
+        IPlayniteNoticeSource notices,
+        TimeProvider time,
+        IDiagnosticLog log)
+    {
+        _surface = surface;
+        _windows = windows;
+        _processes = processes;
+        _search = search;
+        _targets = targets;
+        _settings = settings;
+        _notices = notices;
+        _time = time;
+        _log = log;
+        _flags = new FeatureFlags(settings);
+    }
+
+    /// <summary>True while the app must call <see cref="Tick"/>.</summary>
+    public bool IsActive => _state.Phase != CurtainPhase.Hidden;
+
+    private bool On => _flags.IsEnabled(FeatureCatalog.CurtainKey);
+
+    public void StreamStarting(string device, string profile, DesiredEnvironment desired)
+    {
+        _streaming = true;
+        _applied = false;
+        _device = device;
+        _profile = profile;
+        _desired = desired;
+        _game = null;
+        _source = null;
+        Open(CurtainKind.Connect);
+    }
+
+    public void StreamApplied(bool ok)
+    {
+        if (!ok)
+        {
+            StreamEnded();
+            return;
+        }
+
+        _applied = true;
+        if (IsActive && _state.Kind == CurtainKind.Connect)
+        {
+            _surface.Update(View());
+        }
+    }
+
+    public void StreamEnded()
+    {
+        _streaming = false;
+        Do(CurtainRule.End(_state), "the stream ended");
+    }
+
+    /// <summary>The extension wrote its notice file.</summary>
+    public void NoticeChanged()
+    {
+        if (PlayniteNotice.TryParse(_notices.Read()) is not { } notice
+            || notice == _lastNotice
+            || _time.GetUtcNow() - notice.At > NoticeMaxAge)
+        {
+            return;
+        }
+
+        _lastNotice = notice;
+        if (!_streaming)
+        {
+            return;
+        }
+
+        switch (notice.Kind)
+        {
+            case PlayniteNoticeKind.Starting:
+                _game = notice.Name;
+                _source = notice.Source.Length == 0 ? null : notice.Source;
+                _gameFolder = notice.InstallDirectory.Length == 0 ? null : notice.InstallDirectory;
+                Open(CurtainKind.Launch);
+                break;
+            case PlayniteNoticeKind.Cancelled:
+                Do(CurtainRule.Cancelled(_state, _time.GetUtcNow(), _timings), "the start was cancelled");
+                break;
+            default:
+                // With Playnite already in front there is nothing to cover.
+                if (IsActive || !PlayniteInFront(_windows.GetForeground()))
+                {
+                    _game = notice.Name;
+                    Open(CurtainKind.GameEnded);
+                }
+
+                break;
+        }
+    }
+
+    /// <summary>A game is about to be asked to close (overlay or View + Y).</summary>
+    public void CloseStarted(string? game)
+    {
+        if (!_streaming)
+        {
+            return;
+        }
+
+        _game = game;
+        Open(CurtainKind.Close);
+    }
+
+    /// <summary>The close round is over. A game that stayed open may be asking something ("save?"), so the curtain
+    /// gets out of the way at once.</summary>
+    public void CloseSettled(bool gone)
+    {
+        if (!IsActive || _state.Kind != CurtainKind.Close)
+        {
+            return;
+        }
+
+        if (gone)
+        {
+            FocusPlaynite();
+        }
+        else
+        {
+            Do(CurtainRule.End(_state), "the game did not close");
+        }
+    }
+
+    public void Tick()
+    {
+        if (!IsActive)
+        {
+            return;
+        }
+
+        if (!On)
+        {
+            Do(CurtainRule.End(_state), "the switch was turned off");
+            return;
+        }
+
+        CurtainFront front = TargetInFront(CurtainRule.TargetOf(_state.Kind)) ? CurtainFront.Target : CurtainFront.Other;
+        Do(CurtainRule.Tick(_state, front, _time.GetUtcNow(), _timings), "the target is in front");
+    }
+
+    private void Open(CurtainKind kind)
+    {
+        if (On)
+        {
+            Do(CurtainRule.Open(_state, kind, _time.GetUtcNow(), _timings), "a new transition");
+        }
+    }
+
+    private void Do(CurtainStep step, string why)
+    {
+        CurtainState before = _state;
+        _state = step.State;
+        CurtainActions actions = step.Actions;
+
+        if (actions.HasFlag(CurtainActions.NoticeTimeout))
+        {
+            _log.Write(DiagnosticLevel.Warning, Area, DiagnosticEvents.CurtainTimedOut, "gave up waiting (" + before.Kind + ")");
+            _surface.NoticeTimeout();
+        }
+
+        if (actions.HasFlag(CurtainActions.FocusPlaynite))
+        {
+            FocusPlaynite();
+        }
+
+        if (actions.HasFlag(CurtainActions.Show))
+        {
+            _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.CurtainShown, "shown (" + _state.Kind + ")");
+            _surface.Show(View());
+        }
+        else if (actions.HasFlag(CurtainActions.UpdateContent))
+        {
+            _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.CurtainShown, "now " + _state.Kind);
+            _surface.Update(View());
+        }
+
+        if (actions.HasFlag(CurtainActions.Hide))
+        {
+            _log.Write(
+                DiagnosticLevel.Info,
+                Area,
+                DiagnosticEvents.CurtainLeft,
+                actions.HasFlag(CurtainActions.NoticeTimeout) ? "left after the limit" : "left: " + why);
+            _surface.Hide();
+        }
+    }
+
+    private bool TargetInFront(CurtainTarget target)
+    {
+        ForegroundWindow front = _windows.GetForeground();
+        if (front.Process is not { } process)
+        {
+            return false;
+        }
+
+        if (target == CurtainTarget.Playnite)
+        {
+            return PlayniteInFront(front);
+        }
+
+        if (PlayniteInFront(front))
+        {
+            return false;
+        }
+
+        // The notice's folder first; then what the extension's record says about the running game.
+        return (_gameFolder is { } folder && _search.WindowedInFolder(folder).Any(found => found.Process.Id == process.Id))
+            || _targets.Resolve(_settings.Current)?.Game?.Process.Id == process.Id;
+    }
+
+    private IReadOnlyList<string> PlayniteNames()
+    {
+        IReadOnlyList<string> named = _settings.Current.Launcher.ProcessNames;
+        return named.Count == 0 ? [DefaultPlaynite] : named;
+    }
+
+    private bool PlayniteInFront(ForegroundWindow front) =>
+        front.Process is { } process && PlayniteNames().Contains(process.Name, StringComparer.OrdinalIgnoreCase);
+
+    private void FocusPlaynite()
+    {
+        IReadOnlyList<ProcessIdentity> playnite = _processes.FindByNames(PlayniteNames());
+        if (playnite.Count > 0)
+        {
+            _ = _windows.BringToFront(playnite[0]);
+        }
+    }
+
+    private CurtainView View() => new(_state.Kind, _device, _profile, _game, _source, Steps());
+
+    private List<CurtainStepView> Steps()
+    {
+        CurtainStepView Step(CurtainStepText text, CurtainStepState state, string? argument = null) => new(text, state, argument);
+
+        switch (_state.Kind)
+        {
+            case CurtainKind.Connect:
+                CurtainStepState applied = _applied ? CurtainStepState.Done : CurtainStepState.Running;
+                List<CurtainStepView> steps = [];
+                if (_desired.Resolution is { } size)
+                {
+                    steps.Add(Step(CurtainStepText.Resolution, applied, string.Create(CultureInfo.InvariantCulture, $"{size.Width} × {size.Height}")));
+                }
+
+                if (_desired.Hdr is { } hdr)
+                {
+                    steps.Add(Step(hdr ? CurtainStepText.HdrOn : CurtainStepText.HdrOff, applied));
+                }
+
+                if (_desired.FpsLimit is { } fps)
+                {
+                    steps.Add(Step(CurtainStepText.FpsLimit, applied, fps.ToString(CultureInfo.InvariantCulture)));
+                }
+
+                steps.Add(Step(CurtainStepText.PlayniteFullScreen, _applied ? CurtainStepState.Running : CurtainStepState.Pending));
+                return steps;
+            case CurtainKind.Launch:
+                return
+                [
+                    Step(CurtainStepText.PlayniteBehind, CurtainStepState.Done),
+                    Step(CurtainStepText.WaitingGameWindow, CurtainStepState.Running),
+                    Step(CurtainStepText.GameInFront, CurtainStepState.Pending),
+                ];
+            case CurtainKind.Close:
+                return
+                [
+                    Step(CurtainStepText.CloseRequested, CurtainStepState.Done),
+                    Step(CurtainStepText.GameClosed, CurtainStepState.Running),
+                    Step(CurtainStepText.PlayniteInFront, CurtainStepState.Pending),
+                ];
+            case CurtainKind.GameEnded:
+                return
+                [
+                    Step(CurtainStepText.GameClosed, CurtainStepState.Done),
+                    Step(CurtainStepText.PlayniteInFront, CurtainStepState.Running),
+                ];
+            default:
+                return [Step(CurtainStepText.PlayniteInFront, CurtainStepState.Running)];
+        }
+    }
+}

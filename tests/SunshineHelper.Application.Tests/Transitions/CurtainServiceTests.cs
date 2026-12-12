@@ -1,0 +1,262 @@
+using Shouldly;
+using SunshineHelper.Application.Launcher;
+using SunshineHelper.Application.Pause;
+using SunshineHelper.Application.Playnite;
+using SunshineHelper.Application.Tests.Channel;
+using SunshineHelper.Application.Tests.CloseGame;
+using SunshineHelper.Application.Tests.Session;
+using SunshineHelper.Application.Tests.Settings;
+using SunshineHelper.Application.Transitions;
+using SunshineHelper.Domain.Features;
+using SunshineHelper.Domain.Session;
+using SunshineHelper.Domain.Settings;
+using SunshineHelper.Domain.Transitions;
+using Xunit;
+
+namespace SunshineHelper.Application.Tests.Transitions;
+
+public class CurtainServiceTests : ICurtainSurface, IPlayniteNoticeSource
+{
+    private static readonly DateTimeOffset _start = new(2026, 12, 12, 20, 0, 0, TimeSpan.Zero);
+
+    private readonly FakeGameEnvironment _env = new();
+    private readonly QuitFakes _fakes = new();
+    private readonly FakeTimeProvider _time = new(_start);
+    private readonly FakeCurrentSettingsProvider _settings = new(Settings(on: true));
+    private readonly List<string> _screen = [];
+    private readonly CurtainService _service;
+    private readonly ProcessIdentity _playnite;
+    private readonly ProcessIdentity _game;
+    private CurtainView? _view;
+    private string? _notice;
+
+    public CurtainServiceTests()
+    {
+        _service = new CurtainService(
+            this,
+            _env,
+            _env,
+            _fakes.Search,
+            new PauseTargetResolver(new GameNameResolver(_fakes.Source, new QuitFakes.FakeLookup()), _fakes.Search),
+            _settings,
+            this,
+            _time,
+            new ListDiagnosticLog());
+        _playnite = _env.Start(100, "Playnite.FullscreenApp", _start);
+        _game = _env.Start(200, "Charlie", _start);
+    }
+
+    [Fact]
+    public void Connection_covers_until_Playnite_is_in_front_twice()
+    {
+        Connect();
+
+        _screen.ShouldBe(["show"]);
+        _view!.Kind.ShouldBe(CurtainKind.Connect);
+        _view.Steps.Select(step => step.Text).ShouldBe([CurtainStepText.Resolution, CurtainStepText.HdrOn, CurtainStepText.FpsLimit, CurtainStepText.PlayniteFullScreen]);
+        _view.Steps[0].Argument.ShouldBe("1920 × 1080");
+
+        _service.StreamApplied(true);
+        _view.Steps[0].State.ShouldBe(CurtainStepState.Done);
+
+        _env.Focus(_playnite);
+        _service.Tick();
+        _service.IsActive.ShouldBeTrue();
+        _service.Tick();
+
+        _screen.ShouldBe(["show", "update", "hide"]);
+        _service.IsActive.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void A_failed_apply_takes_the_curtain_away()
+    {
+        Connect();
+
+        _service.StreamApplied(false);
+
+        _screen.ShouldBe(["show", "hide"]);
+    }
+
+    [Fact]
+    public void The_limit_leaves_with_a_notice()
+    {
+        Connect();
+
+        _time.Now += TimeSpan.FromSeconds(61);
+        _service.Tick();
+
+        _screen.ShouldBe(["show", "timeout", "hide"]);
+    }
+
+    [Fact]
+    public void With_the_switch_off_nothing_shows()
+    {
+        _settings.Current = Settings(on: false);
+
+        Connect();
+
+        _screen.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void A_game_start_waits_for_the_window_of_the_install_folder()
+    {
+        StreamingWithoutCurtain();
+        _fakes.Search.InFolder.Add(new FoundProcess(_game, 1, Elevated: false));
+
+        Notice("starting");
+
+        _view!.Kind.ShouldBe(CurtainKind.Launch);
+        _view.Game.ShouldBe("Delta");
+        _view.Source.ShouldBe("Steam");
+
+        _service.Tick();
+        _service.IsActive.ShouldBeTrue("Playnite is still in front");
+
+        _env.Focus(_game);
+        _service.Tick();
+        _service.Tick();
+
+        _screen[^1].ShouldBe("hide");
+    }
+
+    [Fact]
+    public void A_cancelled_start_goes_back_to_Playnite()
+    {
+        StreamingWithoutCurtain();
+        Notice("starting");
+
+        Notice("cancelled");
+
+        _view!.Kind.ShouldBe(CurtainKind.BackToPlaynite);
+        _env.Calls.ShouldContain("front:Playnite.FullscreenApp");
+    }
+
+    [Theory]
+    [InlineData(-11)]
+    [InlineData(-60)]
+    public void An_old_notice_is_ignored(int seconds)
+    {
+        StreamingWithoutCurtain();
+
+        Notice("starting", _start.AddSeconds(seconds));
+
+        _screen.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void Without_a_stream_a_notice_or_a_close_shows_nothing()
+    {
+        Notice("starting");
+        _service.CloseStarted("Delta");
+
+        _screen.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void A_game_that_ends_with_Playnite_already_in_front_needs_no_curtain()
+    {
+        StreamingWithoutCurtain();
+        _env.Focus(_playnite);
+
+        Notice("stopped");
+
+        _screen.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void A_game_that_ends_by_itself_is_covered()
+    {
+        StreamingWithoutCurtain();
+        _env.Focus(_game);
+
+        Notice("stopped");
+
+        _view!.Kind.ShouldBe(CurtainKind.GameEnded);
+    }
+
+    [Fact]
+    public void Closing_a_game_brings_Playnite_and_leaves_when_it_is_in_front()
+    {
+        StreamingWithoutCurtain();
+        _env.Focus(_game);
+
+        _service.CloseStarted("Delta");
+        _view!.Kind.ShouldBe(CurtainKind.Close);
+        _service.CloseSettled(true);
+
+        _env.Calls.ShouldContain("front:Playnite.FullscreenApp");
+        _env.Focus(_playnite);
+        _service.Tick();
+        _service.Tick();
+        _screen[^1].ShouldBe("hide");
+    }
+
+    [Fact]
+    public void A_game_that_stays_open_is_not_left_covered()
+    {
+        StreamingWithoutCurtain();
+        _service.CloseStarted("Delta");
+
+        _service.CloseSettled(false);
+
+        _screen.ShouldBe(["show", "hide"]);
+    }
+
+    [Fact]
+    public void The_end_of_the_stream_takes_it_away_at_once()
+    {
+        Connect();
+
+        _service.StreamEnded();
+
+        _screen.ShouldBe(["show", "hide"]);
+    }
+
+    void ICurtainSurface.Show(CurtainView view) => Draw("show", view);
+
+    void ICurtainSurface.Update(CurtainView view) => Draw("update", view);
+
+    void ICurtainSurface.Hide() => _screen.Add("hide");
+
+    void ICurtainSurface.NoticeTimeout() => _screen.Add("timeout");
+
+    string? IPlayniteNoticeSource.Read() => _notice;
+
+    IDisposable IPlayniteNoticeSource.Watch(Action changed) => throw new NotSupportedException();
+
+    private static AppSettings Settings(bool on) => AppSettings.CreateDefault() with
+    {
+        Launcher = new LauncherSettings { ProcessNames = ["Playnite.FullscreenApp"] },
+        Features = new FeatureSettings { Flags = new Dictionary<string, bool> { [FeatureCatalog.CurtainKey] = on } },
+    };
+
+    private void Draw(string what, CurtainView view)
+    {
+        _screen.Add(what);
+        _view = view;
+    }
+
+    private void Connect() => _service.StreamStarting(
+        "Tablet",
+        "Sofá",
+        new DesiredEnvironment { Resolution = new Resolution(1920, 1080), Hdr = true, FpsLimit = 60 });
+
+    /// <summary>A stream whose connection curtain already left.</summary>
+    private void StreamingWithoutCurtain()
+    {
+        Connect();
+        _env.Focus(_playnite);
+        _service.Tick();
+        _service.Tick();
+        _screen.Clear();
+    }
+
+    private void Notice(string kind, DateTimeOffset? at = null)
+    {
+        _notice = "{ \"schemaVersion\": 1, \"event\": \"" + kind + "\", \"name\": \"Delta\", \"source\": \"Steam\", \"installDirectory\": \"C:\\\\Games\\\\Delta\", \"at\": \""
+            + (at ?? _time.Now).ToString("O") + "\" }";
+        _service.NoticeChanged();
+    }
+}

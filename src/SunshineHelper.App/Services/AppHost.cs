@@ -15,6 +15,7 @@ using SunshineHelper.Application.Pause;
 using SunshineHelper.Application.Playnite;
 using SunshineHelper.Application.Session;
 using SunshineHelper.Application.Settings;
+using SunshineHelper.Application.Transitions;
 using SunshineHelper.Domain.Features;
 using SunshineHelper.Domain.Monitoring;
 using SunshineHelper.Domain.Session;
@@ -164,6 +165,42 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
     /// <summary>Raised (on a background thread) when "Restore the PC" in Playnite's menu was answered (E12d); the tray
     /// tells the person.</summary>
     public event Action<PlayniteRescueResult>? PlayniteRescued;
+
+    /// <summary>The channel's events for the curtain (E23c), raised on a background thread.</summary>
+    public event Action<string, string, DesiredEnvironment>? StreamStarting
+    {
+        add => _handler.SessionApplying += value;
+        remove => _handler.SessionApplying -= value;
+    }
+
+    public event Action<bool>? StreamApplied
+    {
+        add => _handler.SessionApplyFinished += value;
+        remove => _handler.SessionApplyFinished -= value;
+    }
+
+    public event Action? StreamEnded
+    {
+        add => _handler.SessionEndAnswered += value;
+        remove => _handler.SessionEndAnswered -= value;
+    }
+
+    /// <summary>The curtain service over the real windows and processes; <paramref name="notices"/> is Playnite's
+    /// notice file, for the caller to watch.</summary>
+    internal CurtainService CreateCurtain(ICurtainSurface surface, out IPlayniteNoticeSource notices)
+    {
+        notices = new FilePlayniteNoticeSource();
+        return new CurtainService(
+            surface,
+            _gameWindows,
+            new WindowsProcessController(),
+            new WindowsGameProcessSearch(),
+            GameTargets,
+            Settings,
+            notices,
+            TimeProvider.System,
+            _diagnosticLog);
+    }
 
     /// <summary>The same request, from the "Open overlay" button of the Dashboard.</summary>
     public void RequestOverlay() => OverlayRequested?.Invoke();

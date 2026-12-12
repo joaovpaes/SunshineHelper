@@ -62,6 +62,30 @@ public class CloseGameServiceTests
     private void Advance(TimeSpan by) => _time.Now += by;
 
     [Fact]
+    public async Task Avisa_quando_vai_fechar_e_como_terminou()
+    {
+        List<string> events = [];
+        _service.Closing += name => events.Add("closing:" + name);
+        _service.Closed += gone => events.Add("closed:" + gone);
+        _env.ClosesPolitely.Add(_game.Id);
+
+        await HoldAsync();
+
+        events.ShouldBe(["closing:Charlie", "closed:True"]);
+    }
+
+    [Fact]
+    public async Task Avisa_que_o_jogo_continuou_aberto()
+    {
+        List<bool> gone = [];
+        _service.Closed += gone.Add;
+
+        await HoldAsync();
+
+        gone.ShouldBe([false]);
+    }
+
+    [Fact]
     public async Task Desligado_nao_olha_nada()
     {
         _settings.Current = Settings(enabled: false);

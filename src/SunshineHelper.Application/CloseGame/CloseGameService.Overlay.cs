@@ -61,7 +61,7 @@ public sealed partial class CloseGameService
 
         if (pending is not null)
         {
-            return await ForceAsync(pending, settings, cancellationToken).ConfigureAwait(false);
+            return await AnnounceAsync(pending, () => ForceAsync(pending, settings, cancellationToken)).ConfigureAwait(false);
         }
 
         SessionStatus status = await _session.ReadAsync(cancellationToken).ConfigureAwait(false);
@@ -105,6 +105,7 @@ public sealed partial class CloseGameService
         }
 
         _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.CloseAsked, "overlay: will ask '" + game.Process.Name + "' to close (source " + found.Source + ")");
-        return await CloseTargetAsync(new Target(game.Process, game.Elevated), game.Window, settings, cancellationToken).ConfigureAwait(false);
+        var target = new Target(game.Process, game.Elevated);
+        return await AnnounceAsync(target, () => CloseTargetAsync(target, game.Window, settings, cancellationToken)).ConfigureAwait(false);
     }
 }

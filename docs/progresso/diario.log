@@ -222,3 +222,4 @@
 2026-12-11 | - | E12 | feito | #413 | - | E12a a E12d completos | 360 | 0 | nao
 2026-12-12 | - | E23 | em andamento | #414 | - | E23a: regra pura da cortina (CurtainRule) e ADR 0034 da cortina aceito; proximo E23b (janela, aprovacao visual) | 320 | 1 | nao
 2026-12-12 | - | E23 | em andamento | #415 | - | E23b: janela da cortina e cartao gerado (sem ligacao), aguardando aprovacao visual; proximo E23c (ligacao) | 715 | 0 | nao
+2026-12-12 | - | E23 | em andamento | #416 | - | E23c ligacao; falta teste no tablet | 648 | 0 | nao
