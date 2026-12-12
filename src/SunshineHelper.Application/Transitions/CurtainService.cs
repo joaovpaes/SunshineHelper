@@ -113,6 +113,7 @@ public sealed class CurtainService
     private CurtainLauncher? _asking;
     private (nint Window, CurtainLauncher? Launcher)? _minimized;
     private GamepadButtons? _heldBefore;
+    private LauncherGameReport? _report;
 
     public CurtainService(
         ICurtainSurface surface,
@@ -204,6 +205,7 @@ public sealed class CurtainService
     {
         _streaming = false;
         _playniteRunsGame = false;
+        LogLauncherReport();
         Do(CurtainRule.End(_state), "the stream ended");
     }
 
@@ -232,6 +234,9 @@ public sealed class CurtainService
         switch (notice.Kind)
         {
             case PlayniteNoticeKind.Starting:
+                LogLauncherReport();
+                _report = new LauncherGameReport(notice.Source, watched: On);
+                _frontLauncher = null;
                 _game = notice.Name;
                 _source = notice.Source.Length == 0 ? null : notice.Source;
                 _gameFolder = notice.InstallDirectory.Length == 0 ? null : notice.InstallDirectory;
@@ -241,9 +246,14 @@ public sealed class CurtainService
                 Open(CurtainKind.Launch);
                 break;
             case PlayniteNoticeKind.Cancelled:
+                LogLauncherReport();
                 Do(CurtainRule.Cancelled(_state, _time.GetUtcNow(), _timings), "the start was cancelled");
                 break;
             default:
+                // No start seen (the stream began with the game running): nothing was watched.
+                _report ??= new LauncherGameReport(notice.Source, watched: false);
+                LogLauncherReport();
+
                 // With Playnite already in front there is nothing to cover.
                 if (IsActive || !PlayniteInFront(_windows.GetForeground()))
                 {
@@ -304,7 +314,13 @@ public sealed class CurtainService
 
         ForegroundWindow seen = _windows.GetForeground();
         _front = seen;
+        CurtainLauncher? previous = _frontLauncher;
         _frontLauncher = seen.Process is { } process ? KnownLaunchers.Of(process.Name) : null;
+        if (_frontLauncher is { } launcher && launcher != previous)
+        {
+            _report?.Seen(launcher);
+        }
+
         CurtainFront front = TargetInFront(CurtainRule.TargetOf(_state.Kind), seen)
             ? CurtainFront.Target
             : _frontLauncher is null ? CurtainFront.Other : CurtainFront.KnownLauncher;
@@ -460,6 +476,15 @@ public sealed class CurtainService
                 Area,
                 DiagnosticEvents.CurtainLauncher,
                 (done ? "minimized " : "could not minimize ") + _frontLauncher);
+        }
+    }
+
+    private void LogLauncherReport()
+    {
+        if (_report is { } report)
+        {
+            _report = null;
+            _log.Write(DiagnosticLevel.Info, "launcher", DiagnosticEvents.LauncherGameReport, report.Line());
         }
     }
 

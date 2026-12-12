@@ -63,5 +63,5 @@ iniciado. Por isso a cortina continua cobrindo todos.
 - **Janela, login, processo:** a confirmar.
 
 ## Como a previsão vira medida
-Por um dado real: linha de log `launcher:` de uma sessão (entra no E24), issue "Problema / Bug" ou teste de quem tiver o
+Por um dado real: linha de log `launcher#6407` de um jogo (com a cortina ligada), issue "Problema / Bug" ou teste de quem tiver o
 launcher. Refutou: muda a classe, anota a data aqui e abre adendo no ADR 0057.
