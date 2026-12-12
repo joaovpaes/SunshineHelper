@@ -112,10 +112,10 @@ internal sealed class CurtainCoverStore : ICurtainCovers
         picture.EndInit();
 
         return new CroppedBitmap(picture, new Int32Rect(
-            (picture.PixelWidth - CurtainCoverRule.Width) / 2,
-            (picture.PixelHeight - CurtainCoverRule.Height) / 2,
-            CurtainCoverRule.Width,
-            CurtainCoverRule.Height));
+            (picture.PixelWidth - CurtainCoverRule.CopyWidth) / 2,
+            (picture.PixelHeight - CurtainCoverRule.CopyHeight) / 2,
+            CurtainCoverRule.CopyWidth,
+            CurtainCoverRule.CopyHeight));
     }
 
     private void Save(BitmapEncoder encoder, BitmapSource picture, string copy)

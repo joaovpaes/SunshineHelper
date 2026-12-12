@@ -20,9 +20,9 @@ public sealed record CurtainCacheFile(string Name, long Length, DateTime Written
 public static class CurtainCoverRule
 {
     /// <summary>The 3:4 copy kept in the cache.</summary>
-    public const int Width = 480;
+    public const int CopyWidth = 480;
 
-    public const int Height = 640;
+    public const int CopyHeight = 640;
 
     public const long CacheLimit = 50L * 1024 * 1024;
 
@@ -43,8 +43,8 @@ public static class CurtainCoverRule
     /// <summary>The size a picture is scaled to so that it fills the card; what is left over is cut evenly.</summary>
     public static (int Width, int Height) Fill(int width, int height)
     {
-        double scale = Math.Max((double)Width / width, (double)Height / height);
-        return (Math.Max(Width, (int)Math.Round(width * scale)), Math.Max(Height, (int)Math.Round(height * scale)));
+        double scale = Math.Max((double)CopyWidth / width, (double)CopyHeight / height);
+        return (Math.Max(CopyWidth, (int)Math.Round(width * scale)), Math.Max(CopyHeight, (int)Math.Round(height * scale)));
     }
 
     /// <summary>The oldest files to delete so that the rest fits <paramref name="limit"/>.</summary>
