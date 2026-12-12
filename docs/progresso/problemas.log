@@ -62,3 +62,4 @@
 2026-12-12 | E23-LOJA-QUIETA | aberto | 1 | Loja minimizada que nao volta a frente nunca gera o aviso A/B (login parado fica escondido ate o limite) | regra do ADR 0034 decisao 5; visto no AP4 com a Steam voltando a cada 4 s
 2026-12-12 | E23-LOJA-QUIETA | resolvido | 1 | Pergunta A/B apos 20 s sem o jogo com loja escondida; A restaura a janela | adendo ao ADR 0034; passo 4 do roteiro e23d aprovado no AP4
 2026-12-12 | D-CI-CONSUMO-LIMITE | aberto | 1 | Teste de consumo ocioso falhou por 0,008 ponto na main (#418) | run 48987346783: avgCpuPercent 0.208, limite 0.2; memoria 89 MB
+2026-12-12 | D-CI-CONSUMO-LIMITE | aberto | 2 | Falhou de novo no #420, num envio so de documentacao; repetir passou | run 48995099059: avgCpuPercent 0.226, limite 0.2
