@@ -134,6 +134,11 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
 
     public Task<OverlayGame?> CurrentGameAsync() => NowPlaying?.ReadAsync() ?? Task.FromResult<OverlayGame?>(null);
 
+    public Task<RtssWarning> ReadRtssAsync() => Task.Run(() => RtssStartTask.IsRunning() ? RtssWarning.None
+        : RtssStartTask.CanStart() ? RtssWarning.CanOpen : RtssWarning.CannotOpen);
+
+    public Task<bool> OpenRtssAsync() => Task.Run(RtssStartTask.Start);
+
     private static string CoverFolder(string settingsFile) =>
         Path.Combine(Path.GetDirectoryName(settingsFile) ?? string.Empty, "cache", "capas");
 

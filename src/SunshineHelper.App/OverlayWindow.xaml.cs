@@ -189,7 +189,7 @@ public partial class OverlayWindow : Window, IOverlaySurface
         AddChips(view);
         AddNowPlaying(view.NowPlaying);
 
-        foreach (var item in OverlayModel.Items)
+        foreach (var item in OverlayModel.Items.Where(model.IsVisible))
         {
             PanelHost.Children.Add(BuildRow(item, model));
         }
@@ -579,6 +579,11 @@ public partial class OverlayWindow : Window, IOverlaySurface
 
     private Border BuildRow(OverlayItem item, OverlayModel model)
     {
+        if (item == OverlayItem.OpenRtss)
+        {
+            return BuildRtssRow(model);
+        }
+
         bool available = model.IsAvailable(item);
         bool selected = model.Selected == item;
 
@@ -683,7 +688,7 @@ public partial class OverlayWindow : Window, IOverlaySurface
         hints.Children.Add(Hint("↕", _dim, Text("Overlay.Hint.Move")));
         if (model.Selected is not null)
         {
-            hints.Children.Add(Hint("A", _ok, Text("Overlay.Hint.Select")));
+            hints.Children.Add(Hint("A", _ok, Text(model.Selected == OverlayItem.OpenRtss ? "Overlay.Hint.OpenRtss" : "Overlay.Hint.Select")));
         }
 
         hints.Children.Add(Hint("B", _danger, Text("Overlay.Hint.Close")));

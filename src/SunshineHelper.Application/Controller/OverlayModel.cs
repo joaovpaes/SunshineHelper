@@ -8,6 +8,10 @@ namespace SunshineHelper.Application.Controller;
 /// (E19b). The other screens are tabs (<see cref="OverlayScreen"/>), reached with LB and RB.</summary>
 public enum OverlayItem
 {
+    /// <summary>RTSS is closed and the profile caps the frame rate (E27b): the warning, first in the list and
+    /// only drawn while there is something to say.</summary>
+    OpenRtss,
+
     /// <summary>Bring Playnite to the front, the game kept frozen (E19c-1); behind a release switch.</summary>
     BackToPlaynite,
 
@@ -69,6 +73,22 @@ public enum OverlayRequest
 
     /// <summary>The question "Close the game?" was answered with A: let the game run, close the overlay and ask the game to close (E19c-2).</summary>
     CloseGame,
+
+    /// <summary>A on the "RTSS is closed" row: start RTSS (E27b).</summary>
+    OpenRtss,
+}
+
+/// <summary>What the home screen says about RTSS (E27b).</summary>
+public enum RtssWarning
+{
+    /// <summary>Nothing to say: RTSS is open, or the profile does not cap the frame rate.</summary>
+    None,
+
+    /// <summary>RTSS is closed and the overlay can start it.</summary>
+    CanOpen,
+
+    /// <summary>RTSS is closed and there is no way to start it without administrator.</summary>
+    CannotOpen,
 }
 
 /// <summary>The screens of the overlay that work with the controller.</summary>
@@ -97,6 +117,7 @@ public sealed class OverlayModel
 {
     private static readonly OverlayItem[] _all =
     [
+        OverlayItem.OpenRtss,
         OverlayItem.BackToPlaynite,
         OverlayItem.CloseGame,
         OverlayItem.Restore,
@@ -187,10 +208,27 @@ public sealed class OverlayModel
     /// restore, and the stream goes on without the profile.</summary>
     public bool Restored { get; private set; }
 
+    /// <summary>What the home screen says about RTSS (E27b).</summary>
+    public RtssWarning Rtss { get; private set; }
+
+    /// <summary>Puts up or takes down the RTSS row. It never takes the focus by itself.</summary>
+    public void ShowRtss(RtssWarning warning)
+    {
+        Rtss = warning;
+        if (Selected is not { } current || !IsAvailable(current))
+        {
+            Selected = FirstAvailable();
+        }
+    }
+
+    /// <summary>Whether the window draws the row: the RTSS one only while there is a warning.</summary>
+    public bool IsVisible(OverlayItem item) => item != OverlayItem.OpenRtss || (Rtss != RtssWarning.None && !Restored);
+
     /// <summary>Whether a quick action works in this version. Restore only works while there is
     /// something to restore.</summary>
     public bool IsAvailable(OverlayItem item) => item switch
     {
+        OverlayItem.OpenRtss => Rtss == RtssWarning.CanOpen && !Restored,
         OverlayItem.Package => _canPackage,
         OverlayItem.Restore => !Restored,
         OverlayItem.BackToPlaynite => _canBackToPlaynite,
@@ -441,6 +479,8 @@ public sealed class OverlayModel
                 return OverlayRequest.None;
             case NavInput.Back:
                 return OverlayRequest.Close;
+            case NavInput.Confirm when Selected == OverlayItem.OpenRtss && IsAvailable(OverlayItem.OpenRtss):
+                return OverlayRequest.OpenRtss;
             case NavInput.Confirm when Selected == OverlayItem.Restore:
                 Confirming = true;
                 return OverlayRequest.None;
@@ -511,15 +551,16 @@ public sealed class OverlayModel
 
     private OverlayItem? FirstAvailable()
     {
+        // The RTSS warning is first in the list, but the focus opens on the action under it.
         foreach (var item in _all)
         {
-            if (IsAvailable(item))
+            if (item != OverlayItem.OpenRtss && IsAvailable(item))
             {
                 return item;
             }
         }
 
-        return null;
+        return IsAvailable(OverlayItem.OpenRtss) ? OverlayItem.OpenRtss : null;
     }
 
     private void Move(int step)

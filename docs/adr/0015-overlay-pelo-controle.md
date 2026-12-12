@@ -233,4 +233,9 @@ O protótipo de telas não mostrava o que o E27 pede. O João aprovou uma propos
   ligada; sem jogo aberto, uma linha com o tempo. O foco não entra no cartão. Os dados são os do arquivo da extensão do
   Playnite (ADR 0022), só para mostrar.
 - **Aviso "RTSS fechado · A para abrir"** (E27b): primeira linha da lista, o foco continua abrindo em "Voltar ao
-  Playnite". Como abrir o RTSS sem a janela de administrador se decide no E27b (envolve privilégio).
+  Playnite". Interruptor `overlay.rtssWarning`; só aparece quando o perfil em uso limita o FPS.
+
+**Como o RTSS abre (decisão do João, 2026-12-12):** o app executa, sem argumentos, a tarefa agendada `RTSS` que o
+próprio RTSS cria com "Start with Windows", e só quando o programa dela é o `RTSS.exe` instalado. Não cria nem muda
+tarefa, o app continua sem administrador (P4) e o RTSS não é tocado (P5). Sem essa tarefa, o aviso aparece sem a ação
+e diz como ligar a opção. Descartado: um modo novo no auxiliar elevado, que ampliaria o privilégio.

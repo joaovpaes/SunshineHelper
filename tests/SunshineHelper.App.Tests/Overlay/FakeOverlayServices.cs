@@ -54,6 +54,16 @@ internal sealed class FakeOverlayServices : IOverlayServices, IDisposable
 
     public Task<OverlayGame?> CurrentGameAsync() => Task.FromResult(Now);
 
+    public RtssWarning Rtss { get; set; }
+
+    public Task<RtssWarning> ReadRtssAsync() => Task.FromResult(Rtss);
+
+    public Task<bool> OpenRtssAsync()
+    {
+        _journal.Add("app:open-rtss");
+        return Task.FromResult(true);
+    }
+
     public JournalElevatedTask AdminTask { get; }
 
     public JournalPauser Pauser { get; }

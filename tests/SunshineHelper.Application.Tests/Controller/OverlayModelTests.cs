@@ -14,7 +14,7 @@ public class OverlayModelTests
         var model = new OverlayModel();
 
         model.Selected.ShouldBe(OverlayItem.Restore);
-        OverlayModel.Items.Count.ShouldBe(4);
+        OverlayModel.Items.Count.ShouldBe(5);
         model.IsAvailable(OverlayScreen.Profiles).ShouldBeFalse();
         model.IsAvailable(OverlayItem.BackToPlaynite).ShouldBeFalse();
         model.IsAvailable(OverlayItem.CloseGame).ShouldBeFalse();

@@ -638,6 +638,15 @@
     <sys:String x:Key="Overlay.Now.NoGameStreaming">No game open · streaming for {0}</sys:String>
     <sys:String x:Key="Overlay.Now.Minutes">{0} min</sys:String>
     <sys:String x:Key="Overlay.Now.Hours">{0} h {1} min</sys:String>
+    <sys:String x:Key="Overlay.Item.OpenRtss">RTSS is closed</sys:String>
+    <sys:String x:Key="Overlay.Item.OpenRtss.Description">The FPS cap has no effect · A to open</sys:String>
+    <sys:String x:Key="Overlay.Rtss.NoTask">Open RTSS on the PC. To open it from here, turn on &quot;Start with Windows&quot; in RTSS.</sys:String>
+    <sys:String x:Key="Overlay.Hint.OpenRtss">Open RTSS</sys:String>
+    <sys:String x:Key="Overlay.Rtss.Opening">Opening RTSS…</sys:String>
+    <sys:String x:Key="Overlay.Rtss.Opened">RTSS is open. The FPS cap applies again.</sys:String>
+    <sys:String x:Key="Overlay.Rtss.Failed">RTSS did not open. Open it on the PC.</sys:String>
+    <sys:String x:Key="Feature.RtssWarning.Name">Closed RTSS warning on the overlay</sys:String>
+    <sys:String x:Key="Feature.RtssWarning.Hint">When the profile caps the frame rate and RTSS is closed, the overlay's Home tab says so and lets you open RTSS with A. To open it without asking for administrator, RTSS needs its &quot;Start with Windows&quot; option on.</sys:String>
     <sys:String x:Key="Overlay.Chip.GameFrozen">Game frozen</sys:String>
     <sys:String x:Key="Overlay.Chip.PlayniteMuted">Playnite muted</sys:String>
     <sys:String x:Key="Overlay.Hint.Tabs">Tabs</sys:String>
