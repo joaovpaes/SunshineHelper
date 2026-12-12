@@ -221,3 +221,4 @@
 2026-12-11 | - | E12d | feito | #413 | - | Restaurar o PC no menu do Playnite; extensao 1.3.0; interruptor playnite.rescueMenu desligado; passos 1-3 do teste automatizaveis | 359 | 0 | nao
 2026-12-11 | - | E12 | feito | #413 | - | E12a a E12d completos | 360 | 0 | nao
 2026-12-12 | - | E23 | em andamento | #414 | - | E23a: regra pura da cortina (CurtainRule) e ADR 0034 da cortina aceito; proximo E23b (janela, aprovacao visual) | 320 | 1 | nao
+2026-12-12 | - | E23 | em andamento | #415 | - | E23b: janela da cortina e cartao gerado (sem ligacao), aguardando aprovacao visual; proximo E23c (ligacao) | 715 | 0 | nao
