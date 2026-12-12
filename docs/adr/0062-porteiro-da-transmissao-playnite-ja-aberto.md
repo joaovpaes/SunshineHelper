@@ -89,6 +89,40 @@ segurança. Mudar o pai de um processo depois de aberto não é possível no Win
 achado nas opções de linha de comando do Playnite 10 e se comprova no PC antes de ligar o interruptor (P10). Sem o
 porteiro configurado no Sunshine, este adendo não tem efeito.
 
+### 9. Adendo (2026-12-12, aceito pelo autor): o porteiro apaga a marca de "safe mode" do Playnite (D-PLAYNITE-SAFEMODE)
+
+**Problema:** às vezes a transmissão começa e o Playnite mostra a pergunta "Playnite closed unexpectedly while
+starting… start in safe mode?". Ela só aceita mouse e a transmissão fica parada até alguém responder (P1). No PC, o
+`playnite.log` e o Windows não registram nenhuma queda. A causa está no código do Playnite (MIT, `master`): ao abrir, ele
+cria `safestart.flag` e só apaga a marca depois que a tela principal abre **e** a atualização da biblioteca termina. Se a
+transmissão acaba antes disso, a marca fica, e a próxima abertura faz a pergunta. A opção `--safestartup` não pula a
+pergunta, e não existe outra opção oficial que pule.
+
+**Decisão (exceção estreita ao P5, escolhida pelo João, opção A):**
+1. **Quem e onde:** só o porteiro, ao abrir o `Playnite.FullscreenApp.exe` pela transmissão. Abrindo o Playnite direto
+   no PC, a proteção dele continua igual: se uma extensão quebrar a abertura, a pergunta aparece.
+2. **Quando:** só se **nenhum** Playnite roda na sessão (nem tela cheia, depois do adendo 8, nem modo comum). Assim a
+   marca só pode ser a sobra de uma abertura interrompida, nunca a de um Playnite que ainda está abrindo.
+3. **O quê:** apaga só o arquivo `safestart.flag`, em `%AppData%\Playnite` (instalado) e ao lado do programa
+   (portátil). Nada mais do Playnite é lido ou mudado.
+4. **Estado anterior (P2):** não há o que desfazer. A marca é temporária e o próprio Playnite a apaga em toda abertura
+   que termina bem.
+5. **Interruptor:** `launcher.clearPlayniteSafeStart`, **desligado** na primeira preview. Arquivo ausente ou ilegível
+   conta como desligado.
+6. **Registro:** `launchWait#6009` quando apaga, `launchWait#6010` (aviso) quando não consegue. O motivo vai só como o
+   tipo do erro, porque a mensagem traria o caminho com o nome do usuário (P11). Sem marca, nenhuma linha.
+7. **Testes:** a decisão tem testes na Application (com interfaces falsas). O apagar tem testes na Infrastructure com
+   uma pasta temporária.
+
+**Descartadas:** B, abrir o Playnite com `--nolibupdate` (opção oficial): a marca fica menos tempo, mas a pergunta
+ainda pode aparecer e a biblioteca deixa de atualizar na transmissão. C, só explicar no README como responder: a pessoa
+continua precisando de mouse no meio da transmissão.
+
+**Riscos:** se uma extensão quebrar a abertura do Playnite **durante** a transmissão, a pergunta não aparece mais nela;
+o Playnite volta a quebrar e a transmissão termina pelo porteiro (seção 2). A saída é abrir o Playnite no PC, onde a
+pergunta continua. Se uma versão nova do Playnite mudar o nome ou a pasta da marca, o porteiro só deixa de achá-la e o
+comportamento volta ao de antes.
+
 ## Alternativas consideradas
 
 - **B. O Trigger fecha o Playnite já aberto antes da transmissão.** Descartada: fecha algo que o usuário tinha aberto,

@@ -11,6 +11,7 @@
 - CI instável: `OverlayRenderingTests...draws_the_same_picture_twice` (E18a, ler `pixels differ`) e D-CI-SMOKE-FATAL-20S (`problemas.log`)
 - Decisões que valem: ciclo fecha por objetivo (ADR 0055); nenhuma versão espera uso, só o teste livre de 15 min do João no AP4 (ADR 0040); na estável, 6 interruptores ligados (`OnByDefault`), `diagnostics.markProblem` desligado
 - Pendências: `baseline.json` do PF4 · D-DIAG-SETTINGS-BOM
+- D-PLAYNITE-SAFEMODE: João escolheu a opção A (2026-12-12); o porteiro apaga o `safestart.flag` que sobrou (ADR 0062, adendo 9; interruptor `launcher.clearPlayniteSafeStart`, desligado); PR da correção aberto
 ## Último teste no PC
 - 2026-12-09: `v0.1.0-rc.1` no AP4 (JR1 a JR4), tudo ok, 0 ERROR; issue #379 fechada por decisão do João. A `v0.1.0` é o mesmo commit (8b08e67)
 - Teste só no tablet (AP4, adendo 2 do ADR 0053). Índice: `docs/testes/INDICE.md`
@@ -20,7 +21,6 @@
 - A6 · revisar a proposta ADR 0050 (a 0060 foi aprovada) · DECISÃO · não bloqueia
 - D-MUSICA-TELA · licença para abrir a issue do defeito no repositório do Playnite · DECISÃO · não bloqueia
 - LIMP · decisões da limpeza pós-v0.1 (tabela no corpo do PR): exemplo de jogo no texto de UI, teste instável A/B, E48 A/B, interruptores ligados, spikes do S1 · DECISÃO · não bloqueia
-- D-PLAYNITE-SAFEMODE · pergunta de "safe mode" trava a transmissão; proposta: o app apagar a marca `safestart.flag` antes de abrir o Playnite pelo Moonlight (PR próprio, ADR) · DECISÃO · não bloqueia
 
 ## Ajustes de processo pendentes (máx. 5 linhas; levar no próximo PR de trabalho)
 - ADR 0034 adendo E23c: cortina em app sem Playnite espera 60 s; rever antes de ligar por padrão

@@ -66,6 +66,11 @@ public static class FeatureCatalog
     /// (E23, docs/adr/0034-transicoes-sem-windows.md). Game start needs <see cref="PlayniteNoticesKey"/> too.</summary>
     public const string CurtainKey = "transitions.curtain";
 
+    /// <summary>The gate deletes Playnite's leftover safe-start marker before opening a closed Playnite, so the safe-mode
+    /// question never blocks the stream (D-PLAYNITE-SAFEMODE, addendum 9 of
+    /// docs/adr/0062-porteiro-da-transmissao-playnite-ja-aberto.md).</summary>
+    public const string ClearPlayniteSafeStartKey = "launcher.clearPlayniteSafeStart";
+
     public static IReadOnlyList<FeatureDefinition> All { get; } =
     [
         new FeatureDefinition(FreezeFirstKey, "Feature.FreezeFirst", OnByDefault: true),
@@ -81,6 +86,7 @@ public static class FeatureCatalog
         new FeatureDefinition(PlayniteSessionSettingsKey, "Feature.PlayniteSessionSettings"),
         new FeatureDefinition(PlayniteRescueMenuKey, "Feature.PlayniteRescueMenu"),
         new FeatureDefinition(CurtainKey, "Feature.Curtain"),
+        new FeatureDefinition(ClearPlayniteSafeStartKey, "Feature.ClearPlayniteSafeStart"),
     ];
 
     /// <summary>The state of a key the file does not mention: the catalog default; unknown keys are off.</summary>
