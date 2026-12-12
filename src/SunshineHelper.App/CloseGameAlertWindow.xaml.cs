@@ -44,9 +44,10 @@ public partial class CloseGameAlertWindow : Window
         InitializeComponent();
 
         // Always dark: this window carries its own copy of the dark colors, over whatever theme the app has.
+        const string Theme = "Dark";
         Resources.MergedDictionaries.Add(new ResourceDictionary
         {
-            Source = new Uri("pack://application:,,,/SunshineHelper;component/Themes/Colors.Dark.xaml"),
+            Source = new Uri($"pack://application:,,,/SunshineHelper;component/Themes/Colors.{Theme}.xaml"),
         });
         _text = Br("Brush.Text");
         _dim = Br("Brush.TextDim");
