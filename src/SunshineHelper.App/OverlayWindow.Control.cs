@@ -36,10 +36,9 @@ public partial class OverlayWindow
         var hints = Hints();
         if (!view.Busy)
         {
-            hints.Children.Add(Hint("↕", _dim, Text("Overlay.Hint.Move")));
             if (control.SelectedRow.Kind == ControlRowKind.HoldTime)
             {
-                hints.Children.Add(Hint("↔", _dim, Text("Overlay.Hint.Change")));
+                hints.Children.Add(Hint("✚", _dim, Text("Overlay.Hint.Change")));
             }
             else
             {

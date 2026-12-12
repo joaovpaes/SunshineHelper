@@ -405,9 +405,8 @@
     <sys:String x:Key="Overlay.Item.Restore">Restaurar agora</sys:String>
     <sys:String x:Key="Overlay.Item.Restore.Description">Voltar ao estado de antes da transmissão</sys:String>
     <sys:String x:Key="Overlay.Soon">EM BREVE</sys:String>
-    <sys:String x:Key="Overlay.Hint.Move">Mover</sys:String>
     <sys:String x:Key="Overlay.Hint.Select">Selecionar</sys:String>
-    <sys:String x:Key="Overlay.Hint.Close">Fechar overlay</sys:String>
+    <sys:String x:Key="Overlay.Hint.Close">Fechar</sys:String>
     <sys:String x:Key="Overlay.Confirm.Title">Restaurar tudo agora?</sys:String>
     <sys:String x:Key="Overlay.Confirm.Text">Resolução, HDR e limite de FPS voltam ao que eram antes da transmissão. A transmissão continua e o launcher fica aberto. Os combos param até a próxima transmissão.</sys:String>
     <sys:String x:Key="Overlay.Confirm.Ok">Restaurar</sys:String>
@@ -475,8 +474,9 @@
     <sys:String x:Key="Overlay.Profiles.Title">Perfis</sys:String>
     <sys:String x:Key="Overlay.Profiles.Subtitle">Escolha um para aplicar agora.</sys:String>
     <sys:String x:Key="Overlay.Profiles.None">Ainda não há perfis. Crie um na tela Perfis do app.</sys:String>
-    <sys:String x:Key="Overlay.Profiles.Active">EM USO</sys:String>
-    <sys:String x:Key="Overlay.Profiles.ForDevice">DESTE APARELHO</sys:String>
+    <sys:String x:Key="Overlay.Profiles.Active">Atual</sys:String>
+    <sys:String x:Key="Overlay.Profiles.InUse">Em uso</sys:String>
+    <sys:String x:Key="Overlay.Profiles.ForDevice">Deste aparelho</sys:String>
     <sys:String x:Key="Overlay.Summary.Res.Follow">resolução do aparelho</sys:String>
     <sys:String x:Key="Overlay.Summary.Res.Keep">resolução sem mudança</sys:String>
     <sys:String x:Key="Overlay.Summary.Hdr.On">HDR ligado</sys:String>
@@ -488,9 +488,6 @@
     <sys:String x:Key="Overlay.Summary.Fps.Keep">FPS sem mudança</sys:String>
     <sys:String x:Key="Overlay.Adjust.Title">Ajustes</sys:String>
     <sys:String x:Key="Overlay.Adjust.Subtitle">Mude os valores e aperte A para aplicar tudo junto.</sys:String>
-    <sys:String x:Key="Overlay.Adjust.InUse">Em uso: perfil {0}</sys:String>
-    <sys:String x:Key="Overlay.Adjust.InUseAdjusted">Em uso: perfil {0}, ajustado à mão</sys:String>
-    <sys:String x:Key="Overlay.Adjust.InUseNone">Em uso: valores definidos à mão</sys:String>
     <sys:String x:Key="Overlay.Adjust.Resolution">Resolução</sys:String>
     <sys:String x:Key="Overlay.Adjust.Hdr">HDR</sys:String>
     <sys:String x:Key="Overlay.Adjust.Fps">Limite de FPS</sys:String>

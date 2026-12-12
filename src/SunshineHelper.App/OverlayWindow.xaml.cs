@@ -278,7 +278,6 @@ public partial class OverlayWindow : Window, IOverlaySurface
         var hints = Hints();
         if (!view.Busy)
         {
-            hints.Children.Add(Hint("↕", _dim, Text("Overlay.Hint.Move")));
             if (entries.Count > 0)
             {
                 hints.Children.Add(Hint("A", _ok, Text("Overlay.Hint.Apply")));
@@ -307,7 +306,6 @@ public partial class OverlayWindow : Window, IOverlaySurface
         AddNote(view);
 
         var hints = Hints();
-        hints.Children.Add(Hint("↕", _dim, Text("Overlay.Hint.Move")));
         if (shortcuts.Shortcuts.Count > 0)
         {
             hints.Children.Add(Hint("A", _ok, Text("Overlay.Hint.Send")));
@@ -337,11 +335,7 @@ public partial class OverlayWindow : Window, IOverlaySurface
 
     private void RenderAdjust(AdjustModel adjust, OverlayView view)
     {
-        string inUse = view.ActiveProfileName is { } name
-            ? Fill(view.Adjusted ? "Overlay.Adjust.InUseAdjusted" : "Overlay.Adjust.InUse", name)
-            : Text("Overlay.Adjust.InUseNone");
         AddHeader(Text("Overlay.Adjust.Title"), view);
-        PanelHost.Children.Add(Block(inUse, FS.Body, _dim, margin: Mar(24, 0, 24, 12)));
 
         AddAdjustRow(adjust, AdjustField.Resolution, "Overlay.Adjust.Resolution", ResolutionText(adjust.PendingResolution));
         AddAdjustRow(adjust, AdjustField.Hdr, "Overlay.Adjust.Hdr", HdrText(adjust.PendingHdr));
@@ -352,8 +346,7 @@ public partial class OverlayWindow : Window, IOverlaySurface
         var hints = Hints();
         if (!view.Busy)
         {
-            hints.Children.Add(Hint("↕", _dim, Text("Overlay.Hint.Move")));
-            hints.Children.Add(Hint("↔", _dim, Text("Overlay.Hint.Change")));
+            hints.Children.Add(Hint("✚", _dim, Text("Overlay.Hint.Change")));
             if (adjust.HasPending)
             {
                 hints.Children.Add(Hint("A", _ok, Text("Overlay.Hint.Apply")));
@@ -404,7 +397,7 @@ public partial class OverlayWindow : Window, IOverlaySurface
         PanelHost.Children.Add(RowCard(content, selected, available: true, field switch
         {
             AdjustField.Resolution => "Icon.Monitor",
-            AdjustField.Hdr => "Icon.Brightness",
+            AdjustField.Hdr => "Icon.HalfCircle",
             _ => "Icon.Gauge",
         }));
     }
@@ -413,7 +406,7 @@ public partial class OverlayWindow : Window, IOverlaySurface
     {
         var texts = new StackPanel();
         texts.Children.Add(Block(entry.Profile.Name, FS.Item, _text));
-        texts.Children.Add(Block(Summary(entry.Profile), FS.Body, _dim));
+        texts.Children.Add(Block(entry.IsActive ? Text("Overlay.Profiles.InUse") : Summary(entry.Profile), FS.Body, _dim));
 
         var tags = new StackPanel { Orientation = System.Windows.Controls.Orientation.Horizontal, VerticalAlignment = System.Windows.VerticalAlignment.Center };
         if (entry.IsActive)
@@ -695,7 +688,6 @@ public partial class OverlayWindow : Window, IOverlaySurface
             return hints;
         }
 
-        hints.Children.Add(Hint("↕", _dim, Text("Overlay.Hint.Move")));
         if (model.Selected is not null)
         {
             hints.Children.Add(Hint("A", _ok, Text(model.Selected == OverlayItem.OpenRtss ? "Overlay.Hint.OpenRtss" : "Overlay.Hint.Select")));

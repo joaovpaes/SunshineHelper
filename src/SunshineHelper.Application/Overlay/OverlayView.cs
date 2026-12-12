@@ -22,8 +22,6 @@ public sealed record OverlayView(
     string? Note,
     OverlayNoteKind NoteKind,
     bool Busy,
-    string? ActiveProfileName = null,
-    bool Adjusted = false,
     bool GameFrozen = false,
     bool PlayniteMuted = false,
     OverlayNowPlaying? NowPlaying = null,

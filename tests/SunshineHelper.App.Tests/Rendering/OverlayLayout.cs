@@ -37,7 +37,7 @@ internal static class OverlayLayout
         window.ConfirmLayer.LayoutTransform = Transform.Identity;
         window.PanelBorder.Width = 768;
 
-        var view = new OverlayView("Streaming to Tablet", false, "Profile applied", OverlayNoteKind.Ok, false, "TV 4K", false, true, true, nowPlaying, Game);
+        var view = new OverlayView("Streaming to Tablet", false, "Profile applied", OverlayNoteKind.Ok, false, true, true, nowPlaying, Game);
         window.Render(Model(screenName), view);
 
         var content = (FrameworkElement)window.Content;
