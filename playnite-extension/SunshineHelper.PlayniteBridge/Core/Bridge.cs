@@ -32,6 +32,13 @@ internal sealed class Bridge
         Notice(NoticeJson.Cancelled, name, installDirectory, source, coverPath);
 
     /// <summary>Playnite opened: clears the note an old script version could leave.</summary>
+    /// <summary>"Restore the PC" was picked in Playnite's menu (E12d): drops the request the app answers with its own
+    /// "Restore now". Only a time stamp; the app drops a request that is not fresh. False when it could not be written.</summary>
+    public bool RescueRequested() =>
+        _files.Write(
+            BridgeFiles.RescueFileName,
+            "{\"schemaVersion\":1,\"at\":\"" + _utcNow().ToString("yyyy-MM-dd'T'HH:mm:ss.fffffff'Z'", System.Globalization.CultureInfo.InvariantCulture) + "\"}");
+
     public void ApplicationStarted() => _files.Delete(BridgeFiles.OldMusicNoteName);
 
     /// <summary>A game started: writes its record. A game without a name writes nothing.</summary>

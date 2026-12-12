@@ -57,6 +57,11 @@ public static class FeatureCatalog
     /// values back (E12c, ADR 0034 table; addendum E12c of docs/adr/0035-extensao-do-playnite-em-csharp.md).</summary>
     public const string PlayniteSessionSettingsKey = "playnite.sessionSettings";
 
+    /// <summary>"Restore the PC" in Playnite's main menu (E12d): the extension drops <c>playnite-rescue.json</c> and the app
+    /// runs "Restore now". The extension reads this key from <c>settings.json</c> itself (it shows the menu item only
+    /// with it on), so the name must not change (addendum E12d of docs/adr/0035-extensao-do-playnite-em-csharp.md).</summary>
+    public const string PlayniteRescueMenuKey = "playnite.rescueMenu";
+
     public static IReadOnlyList<FeatureDefinition> All { get; } =
     [
         new FeatureDefinition(FreezeFirstKey, "Feature.FreezeFirst", OnByDefault: true),
@@ -70,6 +75,7 @@ public static class FeatureCatalog
         new FeatureDefinition(CloseGameFromOverlayKey, "Feature.CloseGameFromOverlay"),
         new FeatureDefinition(PlayniteNoticesKey, "Feature.PlayniteNotices"),
         new FeatureDefinition(PlayniteSessionSettingsKey, "Feature.PlayniteSessionSettings"),
+        new FeatureDefinition(PlayniteRescueMenuKey, "Feature.PlayniteRescueMenu"),
     ];
 
     /// <summary>The state of a key the file does not mention: the catalog default; unknown keys are off.</summary>

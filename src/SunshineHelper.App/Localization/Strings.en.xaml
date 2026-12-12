@@ -614,6 +614,11 @@
     <sys:String x:Key="Feature.PlayniteNotices.Hint">The Playnite extension also tells the app when a game is starting, when the start is cancelled and when it stops, and which cover the game has (only the path of an image Playnite already keeps). Nothing changes on screen yet: the curtain and the overlay will use it. Takes effect on the next game started in Playnite.</sys:String>
     <sys:String x:Key="Feature.PlayniteSessionSettings.Name">Playnite during the stream (stays on screen, comes back, music off)</sys:String>
     <sys:String x:Key="Feature.PlayniteSessionSettings.Hint">During the stream the Playnite extension keeps Playnite on screen when a game starts, brings it back when the game closes, leaves the launchers open and mutes the menu music. At the end of the stream your own Playnite options come back; a change you make in Playnite during the stream is kept. Needs the extension 1.2.0.</sys:String>
+    <sys:String x:Key="Feature.PlayniteRescueMenu.Name">Restore the PC from the Playnite menu</sys:String>
+    <sys:String x:Key="Feature.PlayniteRescueMenu.Hint">Adds "SunshineHelper: Restore the PC" to Playnite's main menu. Picking it does the same as "Restore now" in the overlay: the screen, HDR, FPS cap and Playnite options go back to what they were before the stream. Needs the extension 1.3.0 and the app open.</sys:String>
+    <sys:String x:Key="PlayniteRescue.Title">SunshineHelper · Restore the PC</sys:String>
+    <sys:String x:Key="PlayniteRescue.Restored">The PC is back to how it was before the stream.</sys:String>
+    <sys:String x:Key="PlayniteRescue.Failed">Could not restore everything. Open SunshineHelper to see what is left.</sys:String>
     <sys:String x:Key="Overlay.Item.CloseGame">Close the game</sys:String>
     <sys:String x:Key="Overlay.Item.CloseGame.Description">Ends the running game</sys:String>
     <sys:String x:Key="Overlay.Chip.GameFrozen">Game frozen</sys:String>

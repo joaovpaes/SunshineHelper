@@ -6,6 +6,7 @@ using Microsoft.Win32;
 using SunshineHelper.App.Services;
 using SunshineHelper.Application.Controller;
 using SunshineHelper.Application.Diagnostics;
+using SunshineHelper.Application.Playnite;
 using SunshineHelper.Application.Session;
 using SunshineHelper.Infrastructure.Diagnostics;
 using SunshineHelper.Infrastructure.Startup;
@@ -115,6 +116,7 @@ public partial class App : System.Windows.Application
         _tray = new TrayIcon(ShowMainWindow, CreatePackageFromTray, MarkProblemFromTray, () => _host?.MarkProblemEnabled == true, ExitApp);
         _host.MissingTrigger.Disappeared += () => Dispatcher.InvokeAsync(
             () => _tray?.ShowWarning("Trigger.Missing.Title", "Trigger.Missing.Text"));
+        _host.PlayniteRescued += result => Dispatcher.InvokeAsync(() => ShowPlayniteRescue(result));
         _host.StartTriggerWatch();
         StartTrayStateTimer();
 
@@ -266,6 +268,19 @@ public partial class App : System.Windows.Application
         _window.Show();
         _window.WindowState = WindowState.Normal;
         _window.Activate();
+    }
+
+    /// <summary>E12d: the answer to "Restore the PC" in Playnite's menu, as a tray notice.</summary>
+    private void ShowPlayniteRescue(PlayniteRescueResult result)
+    {
+        if (result == PlayniteRescueResult.Restored)
+        {
+            _tray?.ShowInfo("PlayniteRescue.Title", "PlayniteRescue.Restored");
+        }
+        else if (result == PlayniteRescueResult.Failed)
+        {
+            _tray?.ShowWarning("PlayniteRescue.Title", "PlayniteRescue.Failed");
+        }
     }
 
     private void CreatePackageFromTray()

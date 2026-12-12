@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Threading;
 using Playnite.SDK;
@@ -15,6 +17,8 @@ namespace SunshineHelper.PlayniteBridge;
 public sealed class PlayniteBridgePlugin : GenericPlugin
 {
     private static readonly ILogger _log = LogManager.GetLogger();
+
+    private const string RescueSwitchKey = "playnite.rescueMenu";
 
     private readonly Bridge _bridge = new(
         new BridgeFiles(BridgeFiles.DefaultFolder()),
@@ -45,6 +49,28 @@ public sealed class PlayniteBridgePlugin : GenericPlugin
         _ui = SynchronizationContext.Current;
         Run(WatchSession);
         Run(SyncSession);
+    }
+
+    /// <summary>E12d: "SunshineHelper: Restore the PC" in Playnite's main menu, only with the app's
+    /// <c>playnite.rescueMenu</c> switch on. Picking it drops a file; the app does the restoring.</summary>
+    public override IEnumerable<MainMenuItem> GetMainMenuItems(GetMainMenuItemsArgs args)
+    {
+        if (!NoticesSwitch.IsOn(BridgeFiles.DefaultFolder(), RescueSwitchKey))
+        {
+            yield break;
+        }
+
+        bool portuguese = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "pt";
+        yield return new MainMenuItem
+        {
+            MenuSection = "@SunshineHelper",
+            Description = portuguese ? "Restaurar o PC" : "Restore the PC",
+            Action = _ => Run(() =>
+            {
+                bool written = _bridge.RescueRequested();
+                _log.Info(written ? "SunshineHelper bridge: restore requested." : "SunshineHelper bridge: restore request could not be written.");
+            }),
+        };
     }
 
     public override void OnApplicationStopped(OnApplicationStoppedEventArgs args) => Run(() => _sessionWatch?.Dispose());

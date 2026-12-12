@@ -64,6 +64,7 @@ Situação: **pendente** e **a confirmar** são do João; **a automatizar** vira
 | [Porteiro: fechar o Playnite encerra a transmissão](d-stream-nao-para.md) | D-STREAM-NAO-PARA | v0.1.0-preview.24 | testado no PC | — |
 | [Diagnóstico do jogo de administrador e do foco](diagnostico-admin-foco.md) | diagnóstico de 2026-11-30 | — | arquivado | evidência já colhida (diagnóstico de 2026-11-30) |
 | [Ajustes do Playnite durante a transmissão](e12c-ajustes-playnite-sessao.md) | E12c | — | a automatizar | Playnite (uso-do-dia-a-dia.md) |
+| [Restaurar o PC pelo menu do Playnite](e12d-restaurar-pelo-menu-playnite.md) | E12d | — | a automatizar | Playnite (uso-do-dia-a-dia.md) |
 | [HDR devolvido depois de uma queda de energia](f2-hdr-apos-reinicio.md) | F-2 | v0.1.0-preview.21 | automatizado | E48e: passos 2 e 3 por `RebootRecoveryTests` (depois do reinício o HDR é desfeito e a resolução não) e `SessionOrchestratorRestoreTests` (`RestoreAsync_apos_reinicio_desfaz_so_o_que_sobrevive_ao_reinicio`); passos 1 e 4 (HDR visto na TV) seguem no `uso-do-dia-a-dia.md` (Imagem e HDR) |
 | [HDR e resolução trocados juntos ficam na resolução da transmissão](f3-hdr-e-resolucao.md) | F-3 | v0.1.0-preview.21 | dia a dia | HDR visto na tela (uso-do-dia-a-dia.md) |
 | [Pacote de diagnóstico não mostra o número da conta Steam](f4-steam-id.md) | F-4 | v0.1.0-preview.22 | testado no PC | — |
