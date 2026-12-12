@@ -22,7 +22,7 @@ public sealed class AddProfileCurtainMigration : ISettingsMigration
                     ["show"] = true,
                     ["kind"] = "icon",
                     ["iconId"] = ProfileCurtainSettings.DefaultIconId,
-                    ["colorHex"] = ProfileCurtainSettings.DefaultColorHex,
+                    ["colorId"] = ProfileCurtainSettings.DefaultColorId,
                 };
             }
         }

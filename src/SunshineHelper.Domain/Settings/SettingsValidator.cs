@@ -386,9 +386,9 @@ public static class SettingsValidator
             errors.Add($"{field}.iconId '{curtain.IconId}' não é um dos ícones aceitos.");
         }
 
-        if (curtain.ColorHex is not ['#', .. var hex] || hex.Length != 6 || !hex.All(char.IsAsciiHexDigit))
+        if (curtain.ColorId is < 1 or > Transitions.CurtainCardStyle.ColorCount)
         {
-            errors.Add($"{field}.colorHex precisa ser uma cor no formato #RRGGBB.");
+            errors.Add($"{field}.colorId deve ficar entre 1 e {Transitions.CurtainCardStyle.ColorCount}.");
         }
 
         // Only a bare file name: the app never keeps where the picture came from.

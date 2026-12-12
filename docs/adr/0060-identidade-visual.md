@@ -36,9 +36,10 @@ perfil.
 
 Decisão do autor (opção A):
 
-- `curtain` do perfil = `{ show, kind: icon | image, iconId, colorHex, imageFile }`. `show` (padrão ligado) é a opção
+- `curtain` do perfil = `{ show, kind: icon | image, iconId, colorId, imageFile }`; `colorId` é uma das 6 cores de cartão
+  do tema (1 a 6), não um código de cor, para os valores ficarem só no tema. `show` (padrão ligado) é a opção
   "mostrar a cortina" do protótipo, por perfil. `imageFile` é só o nome do arquivo, nunca o caminho.
-- `schemaVersion` 3, migração aditiva: cada perfil ganha o cartão padrão (ícone de TV, `#107C10`, cortina ligada).
+- `schemaVersion` 3, migração aditiva: cada perfil ganha o cartão padrão (ícone de TV, cor 1, verde, cortina ligada).
 - "Monitor virtual" (aba Tela do PC do protótipo) fica fora do editor até o 0.4.
 - **Consequência:** uma versão anterior do app (`v0.1.0`) não lê o `settings.json` na versão 3 e abre sem os perfis; a
   cópia de antes da migração fica em `backups\settings-v2-antes-da-migracao.json`.

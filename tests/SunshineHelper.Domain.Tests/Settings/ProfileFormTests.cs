@@ -220,7 +220,7 @@ public class ProfileFormTests
     [Fact]
     public void Build_keeps_the_curtain_card_of_the_profile_being_edited()
     {
-        var curtain = new ProfileCurtainSettings { IconId = "phone", ColorHex = "#5C2D91", Show = false };
+        var curtain = new ProfileCurtainSettings { IconId = "phone", ColorId = 3, Show = false };
         var existing = ProfileForm.Build(Valid(), null, NoIds()).Profile! with { Curtain = curtain };
 
         var result = ProfileForm.Build(Valid(), existing, NoIds());

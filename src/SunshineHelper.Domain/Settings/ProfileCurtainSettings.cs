@@ -15,7 +15,8 @@ public sealed record ProfileCurtainSettings
 {
     public const string DefaultIconId = "tv";
 
-    public const string DefaultColorHex = "#107C10";
+    /// <summary>The theme's green card (<c>Brush.Card1</c>).</summary>
+    public const int DefaultColorId = 1;
 
     /// <summary>The six icons of the card.</summary>
     public static IReadOnlyList<string> IconIds { get; } = [DefaultIconId, "phone", "laptop", "pc", "controller", "monitor"];
@@ -27,8 +28,9 @@ public sealed record ProfileCurtainSettings
 
     public string IconId { get; init; } = DefaultIconId;
 
-    /// <summary><c>#RRGGBB</c>.</summary>
-    public string ColorHex { get; init; } = DefaultColorHex;
+    /// <summary>One of the theme's card colours, 1 to <see cref="Transitions.CurtainCardStyle.ColorCount"/>
+    /// (<c>Brush.Card1</c> to <c>Brush.Card6</c>).</summary>
+    public int ColorId { get; init; } = DefaultColorId;
 
     /// <summary>File name (never a path) of the reduced copy in the app's data folder; required when
     /// <see cref="Kind"/> is <see cref="CurtainCardKind.Image"/>.</summary>

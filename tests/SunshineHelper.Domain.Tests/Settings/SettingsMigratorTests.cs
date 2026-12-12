@@ -135,7 +135,7 @@ public class SettingsMigratorTests
             curtain["show"]!.GetValue<bool>().ShouldBeTrue();
             curtain["kind"]!.GetValue<string>().ShouldBe("icon");
             curtain["iconId"]!.GetValue<string>().ShouldBe("tv");
-            curtain["colorHex"]!.GetValue<string>().ShouldBe("#107C10");
+            curtain["colorId"]!.GetValue<int>().ShouldBe(1);
         }
 
         result.Document["profiles"]![1]!["name"]!.GetValue<string>().ShouldBe("Tablet");
