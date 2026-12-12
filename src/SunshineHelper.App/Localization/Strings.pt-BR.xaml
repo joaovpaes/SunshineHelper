@@ -614,6 +614,11 @@
     <sys:String x:Key="Feature.PlayniteNotices.Hint">A extensão do Playnite também avisa o app quando um jogo está iniciando, quando o início é cancelado e quando o jogo para, e qual é a capa do jogo (só o caminho de uma imagem que o Playnite já guarda). Nada muda na tela ainda: a cortina e o overlay vão usar. Vale a partir do próximo jogo iniciado no Playnite.</sys:String>
     <sys:String x:Key="Feature.PlayniteSessionSettings.Name">Playnite durante a transmissão (fica na tela, volta, sem música)</sys:String>
     <sys:String x:Key="Feature.PlayniteSessionSettings.Hint">Durante a transmissão, a extensão do Playnite deixa o Playnite na tela quando o jogo inicia, traz o Playnite de volta quando o jogo fecha, não fecha os launchers e silencia a música do menu. No fim da transmissão, as suas opções do Playnite voltam; o que você mudar no Playnite durante a transmissão fica valendo. Precisa da extensão 1.2.0.</sys:String>
+    <sys:String x:Key="Feature.PlayniteRescueMenu.Name">Restaurar o PC pelo menu do Playnite</sys:String>
+    <sys:String x:Key="Feature.PlayniteRescueMenu.Hint">Põe "SunshineHelper: Restaurar o PC" no menu principal do Playnite. Escolher o item faz o mesmo que "Restaurar agora" do overlay: a tela, o HDR, o limite de FPS e as opções do Playnite voltam ao que eram antes da transmissão. Precisa da extensão 1.3.0 e do app aberto.</sys:String>
+    <sys:String x:Key="PlayniteRescue.Title">SunshineHelper · Restaurar o PC</sys:String>
+    <sys:String x:Key="PlayniteRescue.Restored">O PC voltou ao que era antes da transmissão.</sys:String>
+    <sys:String x:Key="PlayniteRescue.Failed">Não deu para restaurar tudo. Abra o SunshineHelper para ver o que sobrou.</sys:String>
     <sys:String x:Key="Overlay.Item.CloseGame">Fechar o jogo</sys:String>
     <sys:String x:Key="Overlay.Item.CloseGame.Description">Encerra o jogo em execução</sys:String>
     <sys:String x:Key="Overlay.Chip.GameFrozen">Jogo congelado</sys:String>

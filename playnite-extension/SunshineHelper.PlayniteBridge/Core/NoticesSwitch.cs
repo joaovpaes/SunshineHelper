@@ -13,15 +13,18 @@ internal static class NoticesSwitch
 {
     public const string SettingsFileName = "settings.json";
 
-    private static readonly Regex _on = new("\"playnite\\.notices\"\\s*:\\s*true", RegexOptions.CultureInvariant);
+    public static bool IsOn(string folder) => IsOn(folder, "playnite.notices");
 
-    public static bool IsOn(string folder)
+    /// <summary>The same look for any switch of the app (E12d: <c>playnite.rescueMenu</c>).</summary>
+    public static bool IsOn(string folder, string key)
     {
         try
         {
             string path = Path.Combine(folder, SettingsFileName);
             FileInfo info = new(path);
-            return info.Exists && info.Length <= 1_000_000 && _on.IsMatch(File.ReadAllText(path));
+            return info.Exists
+                && info.Length <= 1_000_000
+                && Regex.IsMatch(File.ReadAllText(path), "\"" + Regex.Escape(key) + "\"\\s*:\\s*true", RegexOptions.CultureInvariant);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {

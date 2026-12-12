@@ -88,3 +88,19 @@
   apaga o backup. Se o Playnite estiver fechado no fim, a devolução acontece quando ele abrir.
 - Música: a extensão silencia durante a sessão (de novo depois de cada jogo, porque o Playnite tira o mudo ao fechar o
   jogo) e só tira o mudo que ela mesma pôs, com nenhum jogo aberto.
+
+## Adendo de 2026-12-11 · E12d: "Restaurar o PC" no menu do Playnite (extensão 1.3.0)
+
+- **O que é o resgate hoje (decisão do autor, opção A):** o modo resgate completo (`--rescue`) é do E13 (0.3) e ainda não
+  existe. O item do menu faz o que o app já tem, o "Restaurar agora" do overlay (fim de sessão como desconexão: tela, HDR,
+  limite de FPS e opções do Playnite voltam pelo snapshot, P2; o launcher continua aberto). Quando o E13 chegar, o mesmo
+  pedido passa a abrir o modo resgate.
+- **Canal:** a extensão grava `playnite-rescue.json` (`{"schemaVersion":1,"at":"…"}`, arquivo temporário e renomeação) só
+  com o interruptor `playnite.rescueMenu` ligado (ela lê a chave do `settings.json`, como em E12b; o item de menu
+  "SunshineHelper: Restaurar o PC" só aparece com a chave ligada). Nenhuma entrada nova no app (P4, P11): o app só vigia o
+  arquivo por evento do sistema de arquivos.
+- **Só com o app aberto:** o app lê o arquivo, **apaga** e age só se o horário for de até 2 min atrás (até 1 min à frente,
+  por diferença de relógio). Pedido velho (feito com o app fechado), de versão desconhecida, quebrado ou maior que 1 KB é
+  descartado sem restaurar. O conteúdo diz só "quando", nunca "o quê": a extensão não ganha poder.
+- **Aviso:** a bandeja diz "O PC voltou ao que era antes da transmissão" ou, se não terminou, "Não deu para restaurar tudo".
+- Extensão 1.3.0; log do app com os eventos 6201 e 6202.

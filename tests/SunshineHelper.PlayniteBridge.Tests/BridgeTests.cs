@@ -224,6 +224,30 @@ public sealed class BridgeTests : IDisposable
     }
 
     [Fact]
+    public void Restore_menu_item_drops_a_request_with_the_time_the_app_checks()
+    {
+        NewBridge().RescueRequested().ShouldBeTrue();
+
+        using System.Text.Json.JsonDocument doc = System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(_folder, BridgeFiles.RescueFileName)));
+        doc.RootElement.GetProperty("schemaVersion").GetInt32().ShouldBe(1);
+        DateTimeOffset.Parse(doc.RootElement.GetProperty("at").GetString()!, System.Globalization.CultureInfo.InvariantCulture,
+            System.Globalization.DateTimeStyles.AssumeUniversal).ShouldBe(new DateTimeOffset(_now));
+        File.Exists(Path.Combine(_folder, BridgeFiles.RescueFileName + ".tmp")).ShouldBeFalse();
+    }
+
+    [Theory]
+    [InlineData("{\"features\":{\"flags\":{\"playnite.rescueMenu\":true}}}", true)]
+    [InlineData("{\"features\":{\"flags\":{\"playnite.rescueMenu\":false}}}", false)]
+    [InlineData("{\"features\":{\"flags\":{\"playnite.notices\":true}}}", false)]
+    public void The_restore_menu_reads_its_own_switch(string settings, bool expected)
+    {
+        Directory.CreateDirectory(_folder);
+        File.WriteAllText(Path.Combine(_folder, NoticesSwitch.SettingsFileName), settings);
+
+        NoticesSwitch.IsOn(_folder, FeatureCatalog.PlayniteRescueMenuKey).ShouldBe(expected);
+    }
+
+    [Fact]
     public void Without_a_settings_file_the_switch_is_off()
     {
         NoticesSwitch.IsOn(_folder).ShouldBeFalse();

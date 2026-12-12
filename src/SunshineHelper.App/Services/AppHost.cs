@@ -65,6 +65,7 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
     private Task? _triggerWatchTask;
     private Task? _controllerTask;
     private PlayniteAudioSessionWatcher? _audioWatcher;
+    private IDisposable? _rescueWatch;
 
     private AppHost(
         CurrentSettingsHolder settings,
@@ -159,6 +160,10 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
     /// <summary>Raised (on a background thread) when the user holds the overlay combo during a
     /// stream. The window opens on the UI thread, in <see cref="OverlayHost"/>.</summary>
     public event Action? OverlayRequested;
+
+    /// <summary>Raised (on a background thread) when "Restore the PC" in Playnite's menu was answered (E12d); the tray
+    /// tells the person.</summary>
+    public event Action<PlayniteRescueResult>? PlayniteRescued;
 
     /// <summary>The same request, from the "Open overlay" button of the Dashboard.</summary>
     public void RequestOverlay() => OverlayRequested?.Invoke();
@@ -473,6 +478,7 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
         }
 
         pipeServer.Start();
+        host.StartPlayniteRescue();
         host.StartLogMonitor();
         host.StartWatchdog();
         host.StartControllerWatcher();
@@ -578,6 +584,7 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
         _updateGate.Dispose();
         Pause.Dispose();
         _audioWatcher?.Dispose();
+        _rescueWatch?.Dispose();
         _stopping.Dispose();
     }
 
@@ -618,6 +625,23 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
     /// game in the foreground (docs/adr/0016-fechar-jogo-pelo-controle.md); the overlay joins
     /// later. Outside a session, or with no combo turned on, it does nothing but look once a
     /// second.</summary>
+    /// <summary>E12d: the request file of Playnite's menu item. Watched by a file system event; one look now drops a
+    /// request left from before the app opened (too old to run).</summary>
+    private void StartPlayniteRescue()
+    {
+        var request = new FilePlayniteRescueRequest();
+        var service = new PlayniteRescueService(
+            request,
+            new FeatureFlags(Settings),
+            TimeProvider.System,
+            _diagnosticLog,
+            async ct => (await RestoreNowAsync(ct).ConfigureAwait(false)).Ok,
+            result => PlayniteRescued?.Invoke(result));
+        void Run() => Fire(service.HandleAsync(CancellationToken.None), "playnite", "menu restore");
+        _rescueWatch = request.Watch(Run);
+        Run();
+    }
+
     private void StartControllerWatcher()
     {
         var watcher = new ControllerWatcher(GamepadReader, _store, Settings, TimeProvider.System, _diagnosticLog, new SnapshotActiveProfileSource(_store));

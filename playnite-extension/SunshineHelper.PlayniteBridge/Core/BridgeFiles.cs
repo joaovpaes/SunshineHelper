@@ -26,6 +26,9 @@ internal sealed class BridgeFiles
     /// <summary>The person's Playnite options from before the session (E12c), kept until they are back.</summary>
     public const string SessionBackupFileName = "playnite-session-backup.json";
 
+    /// <summary>The request of the menu item "Restore the PC" (E12d): the app, if it is open, does its "Restore now".</summary>
+    public const string RescueFileName = "playnite-rescue.json";
+
     private readonly string _folder;
 
     public BridgeFiles(string folder)
