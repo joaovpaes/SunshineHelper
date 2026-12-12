@@ -12,47 +12,49 @@ namespace SunshineHelper.App;
 /// ring; bumpers and triggers as wider keys.</summary>
 internal static class ControllerGlyphs
 {
-    public static void Show(Panel host, IEnumerable<GamepadButtons> buttons, Func<GamepadButtons, string> name)
+    /// <summary>With <paramref name="compact"/> the glyphs are the small size, for inside a line of text.</summary>
+    public static void Show(Panel host, IEnumerable<GamepadButtons> buttons, Func<GamepadButtons, string> name, bool compact = false)
     {
         host.Children.Clear();
         foreach (var button in buttons)
         {
             if (host.Children.Count > 0)
             {
-                var plus = Label("+", "Brush.TextMute");
-                plus.SetResourceReference(FrameworkElement.MarginProperty, "Space.Button");
+                var plus = Label("+", "Brush.TextMute", compact);
+                plus.SetResourceReference(FrameworkElement.MarginProperty, compact ? "Space.Inline" : "Space.Button");
                 host.Children.Add(plus);
             }
 
-            host.Children.Add(Glyph(button, name(button)));
+            host.Children.Add(Glyph(button, name(button), compact));
         }
     }
 
-    private static FrameworkElement Glyph(GamepadButtons button, string name)
+    private static FrameworkElement Glyph(GamepadButtons button, string name, bool compact)
     {
         FrameworkElement glyph = button switch
         {
-            GamepadButtons.A => Round(Label("A", "Brush.Pad.A")),
-            GamepadButtons.B => Round(Label("B", "Brush.Pad.B")),
-            GamepadButtons.X => Round(Label("X", "Brush.Pad.X")),
-            GamepadButtons.Y => Round(Label("Y", "Brush.Pad.Y")),
-            GamepadButtons.Back => Round(Symbol("Pad.View")),
-            GamepadButtons.Start => Round(Symbol("Pad.Menu")),
-            GamepadButtons.LeftThumb => Stick("LS"),
-            GamepadButtons.RightThumb => Stick("RS"),
+            GamepadButtons.A => Round(compact, Label("A", "Brush.Pad.A", compact)),
+            GamepadButtons.B => Round(compact, Label("B", "Brush.Pad.B", compact)),
+            GamepadButtons.X => Round(compact, Label("X", "Brush.Pad.X", compact)),
+            GamepadButtons.Y => Round(compact, Label("Y", "Brush.Pad.Y", compact)),
+            GamepadButtons.Back => Round(compact, Symbol("Pad.View")),
+            GamepadButtons.Start => Round(compact, Symbol("Pad.Menu")),
+            GamepadButtons.LeftThumb => Stick("LS", compact),
+            GamepadButtons.RightThumb => Stick("RS", compact),
             GamepadButtons.LeftShoulder or GamepadButtons.RightShoulder
-                or GamepadButtons.LeftTrigger or GamepadButtons.RightTrigger => Bumper(name),
-            _ => Round(Label(name[^1..], "Brush.OnAccent")), // the arrow of a direction
+                or GamepadButtons.LeftTrigger or GamepadButtons.RightTrigger => Bumper(name, compact),
+            _ => Round(compact, Label(name[^1..], "Brush.OnAccent", compact)), // the arrow of a direction
         };
         glyph.ToolTip = name;
         return glyph;
     }
 
-    private static Grid Round(UIElement content)
+    private static Grid Round(bool compact, UIElement content)
     {
+        string size = compact ? "Size.PadGlyph" : "Size.PadLarge";
         var grid = new Grid();
-        grid.SetResourceReference(FrameworkElement.WidthProperty, "Size.PadLarge");
-        grid.SetResourceReference(FrameworkElement.HeightProperty, "Size.PadLarge");
+        grid.SetResourceReference(FrameworkElement.WidthProperty, size);
+        grid.SetResourceReference(FrameworkElement.HeightProperty, size);
         var face = new Ellipse();
         face.SetResourceReference(Shape.FillProperty, "Brush.Pad.Face");
         face.SetResourceReference(Shape.StrokeProperty, "Brush.LineStrong");
@@ -61,9 +63,14 @@ internal static class ControllerGlyphs
         return grid;
     }
 
-    private static Grid Stick(string text)
+    private static Grid Stick(string text, bool compact)
     {
-        var grid = Round(Label(text, "Brush.OnAccent"));
+        var grid = Round(compact, Label(text, "Brush.OnAccent", compact));
+        if (compact)
+        {
+            return grid; // the ring does not fit in the small size
+        }
+
         var ring = new Ellipse();
         ring.SetResourceReference(FrameworkElement.WidthProperty, "Size.PadRing");
         ring.SetResourceReference(FrameworkElement.HeightProperty, "Size.PadRing");
@@ -73,18 +80,18 @@ internal static class ControllerGlyphs
         return grid;
     }
 
-    private static Border Bumper(string text)
+    private static Border Bumper(string text, bool compact)
     {
-        var key = new Border { Child = Label(text, "Brush.OnAccent"), VerticalAlignment = VerticalAlignment.Center };
-        key.SetResourceReference(FrameworkElement.MinWidthProperty, "Size.PadLarge");
-        key.SetResourceReference(FrameworkElement.HeightProperty, "Size.BumperHeight");
+        var key = new Border { Child = Label(text, "Brush.OnAccent", compact), VerticalAlignment = VerticalAlignment.Center };
+        key.SetResourceReference(FrameworkElement.MinWidthProperty, compact ? "Size.PadGlyph" : "Size.PadLarge");
+        key.SetResourceReference(FrameworkElement.HeightProperty, compact ? "Size.PadGlyph" : "Size.BumperHeight");
         key.SetResourceReference(Border.PaddingProperty, "Pad.Bumper");
         key.SetResourceReference(Border.CornerRadiusProperty, "Radius.XLarge");
         key.SetResourceReference(Border.BackgroundProperty, "Brush.Pad.Face");
         return key;
     }
 
-    private static TextBlock Label(string text, string brushKey)
+    private static TextBlock Label(string text, string brushKey, bool compact)
     {
         var label = new TextBlock
         {
@@ -93,7 +100,7 @@ internal static class ControllerGlyphs
             VerticalAlignment = VerticalAlignment.Center,
         };
         label.SetResourceReference(TextBlock.FontFamilyProperty, "Font.Display");
-        label.SetResourceReference(TextBlock.FontSizeProperty, "FontSize.Body");
+        label.SetResourceReference(TextBlock.FontSizeProperty, compact ? "FontSize.Caption" : "FontSize.Body");
         label.SetResourceReference(TextBlock.ForegroundProperty, brushKey);
         return label;
     }

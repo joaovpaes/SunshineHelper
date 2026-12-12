@@ -447,9 +447,11 @@
     <sys:String x:Key="Overlay.Windows.Result.Refused">The administrator permission refused '{0}' (was it not opened by Sunshine?).</sys:String>
     <sys:String x:Key="Overlay.Windows.Result.Failed">It did not work with '{0}'. See the log.</sys:String>
     <sys:String x:Key="Overlay.Windows.Error">Error: {0}</sys:String>
-    <sys:String x:Key="CloseAlert.Title.Holding">Closing {0}…</sys:String>
+    <sys:String x:Key="CloseAlert.Title.Holding">Close {0}</sys:String>
     <sys:String x:Key="CloseAlert.Title.Working">Closing {0}…</sys:String>
-    <sys:String x:Key="CloseAlert.Hint.Holding">Keep holding to close. Let go to cancel.</sys:String>
+    <sys:String x:Key="CloseAlert.Hint.Holding">Keep holding</sys:String>
+    <sys:String x:Key="CloseAlert.Hint.HoldingEnd">· let go to cancel</sys:String>
+    <sys:String x:Key="CloseAlert.Hint.HoldingPlain">Keep holding to close. Let go to cancel.</sys:String>
     <sys:String x:Key="CloseAlert.Hint.Working">Asking the game to close</sys:String>
     <sys:String x:Key="CloseAlert.Cancelled">Cancelled</sys:String>
     <sys:String x:Key="CloseAlert.Cancelled.Hint">{0} was not closed.</sys:String>

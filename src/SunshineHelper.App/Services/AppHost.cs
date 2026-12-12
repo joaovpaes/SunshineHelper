@@ -641,7 +641,7 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
             {
                 // The program in front now is the one the round will be about.
                 string? inFront = GetGameForeground().Process?.Name;
-                CloseGameAlert.HoldStarted(inFront is null ? null : GameNames.Display(inFront), combo.Hold);
+                CloseGameAlert.HoldStarted(inFront is null ? null : GameNames.Display(inFront), combo.Hold, combo.Buttons);
             }
         };
         watcher.ComboHoldCancelled += (combo, slot) =>

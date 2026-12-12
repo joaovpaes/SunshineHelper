@@ -1,3 +1,5 @@
+using SunshineHelper.Domain.Gamepad;
+
 namespace SunshineHelper.Application.CloseGame;
 
 /// <summary>What the on-screen alert of the close-game combo is doing.</summary>
@@ -26,12 +28,14 @@ public enum CloseGameAlertKind
 /// <param name="Result">How the round ended (<see cref="CloseGameAlertKind.Result"/>).</param>
 /// <param name="FromOverlay">True when the round was asked on the overlay (E19c-2): the hints speak of
 /// the overlay and not of the combo.</param>
+/// <param name="Combo">The buttons of the combo being held, to draw their glyphs in the hint.</param>
 public sealed record CloseGameAlertView(
     CloseGameAlertKind Kind,
     string? GameName = null,
     double Progress = 0,
     CloseGameResult Result = CloseGameResult.Disabled,
-    bool FromOverlay = false)
+    bool FromOverlay = false,
+    GamepadButtons Combo = GamepadButtons.None)
 {
     public static CloseGameAlertView Hidden { get; } = new(CloseGameAlertKind.Hidden);
 }
@@ -75,6 +79,7 @@ public sealed class CloseGameAlertModel
     private string? _gameName;
     private CloseGameResult _result;
     private bool _fromOverlay;
+    private GamepadButtons _combo;
 
     public CloseGameAlertModel(TimeProvider? timeProvider = null)
     {
@@ -87,8 +92,8 @@ public sealed class CloseGameAlertModel
     public event Action? Changed;
 
     /// <summary>The combo started being held. <paramref name="gameName"/> is the program in
-    /// front, or null when it is not known.</summary>
-    public void HoldStarted(string? gameName, TimeSpan hold)
+    /// front, or null when it is not known. <paramref name="combo"/> is what is being held.</summary>
+    public void HoldStarted(string? gameName, TimeSpan hold, GamepadButtons combo = GamepadButtons.None)
     {
         lock (_gate)
         {
@@ -97,6 +102,7 @@ public sealed class CloseGameAlertModel
             _hold = hold;
             _gameName = gameName;
             _fromOverlay = false;
+            _combo = combo;
         }
 
         Changed?.Invoke();
@@ -228,7 +234,7 @@ public sealed class CloseGameAlertModel
                     }
 
                     double progress = _hold <= TimeSpan.Zero ? 1 : Math.Clamp(elapsed / _hold, 0, 1);
-                    return new CloseGameAlertView(CloseGameAlertKind.Holding, _gameName, progress);
+                    return new CloseGameAlertView(CloseGameAlertKind.Holding, _gameName, progress, Combo: _combo);
 
                 case Phase.Cancelled:
                     return Expire(elapsed, CancelledFor, new CloseGameAlertView(CloseGameAlertKind.Cancelled, _gameName));
