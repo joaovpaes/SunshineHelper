@@ -13,7 +13,7 @@ namespace SunshineHelper.App.Tests.Rendering;
 
 /// <summary>
 /// E23b (ADR 0048, L2): the real curtain window draws the connection, start and close scenes of the prototype (screens 35, 37
-/// and 40) off screen, in both themes, and matches <c>tests/ui/referencias/curtain-&lt;scene&gt;-&lt;theme&gt;-100.png</c>.
+/// and 40, and the question about a store, 38) off screen, in both themes, and matches <c>tests/ui/referencias/curtain-&lt;scene&gt;-&lt;theme&gt;-100.png</c>.
 /// </summary>
 [Collection(Sta.Collection)]
 public sealed class CurtainRenderingTests
@@ -23,7 +23,7 @@ public sealed class CurtainRenderingTests
     public static TheoryData<string, string> Matrix()
     {
         var data = new TheoryData<string, string>();
-        foreach (string scene in new[] { "Connect", "Launch", "Close" })
+        foreach (string scene in new[] { "Connect", "Launch", "Close", "Attention" })
         {
             data.Add(scene, "Dark");
             data.Add(scene, "Light");
@@ -39,6 +39,18 @@ public sealed class CurtainRenderingTests
         string name = $"curtain-{scene.ToLowerInvariant()}-{theme.ToLowerInvariant()}-100";
 
         string? problem = Sta.Run(() => ReferencePictures.Compare(name, Draw(scene, theme)));
+
+        (problem ?? string.Empty).ShouldBeEmpty();
+    }
+
+    [Theory]
+    [InlineData("Dark")]
+    [InlineData("Light")]
+    public void The_retracted_label_matches_its_reference_picture(string theme)
+    {
+        string name = $"curtain-retracted-{theme.ToLowerInvariant()}-100";
+
+        string? problem = Sta.Run(() => ReferencePictures.Compare(name, DrawLabel(theme)));
 
         (problem ?? string.Empty).ShouldBeEmpty();
     }
@@ -78,6 +90,26 @@ public sealed class CurtainRenderingTests
         return bitmap;
     }
 
+    private static RenderTargetBitmap DrawLabel(string theme)
+    {
+        Sta.UseTheme(theme);
+        Sta.UseTexts(longer: false);
+        var window = new CurtainRetractedWindow();
+        window.ScaleTo(_screen.Height);
+
+        var content = (FrameworkElement)window.Content;
+        content.Measure(_screen);
+        content.Arrange(new Rect(content.DesiredSize));
+        content.UpdateLayout();
+
+        var bitmap = new RenderTargetBitmap(
+            (int)Math.Ceiling(content.DesiredSize.Width), (int)Math.Ceiling(content.DesiredSize.Height), 96, 96, PixelFormats.Pbgra32);
+        bitmap.Render(content);
+        bitmap.Freeze();
+        window.Close();
+        return bitmap;
+    }
+
     private static CurtainView View(string scene) => scene switch
     {
         "Connect" => new(CurtainKind.Connect, "Tablet", "Living room 4K HDR", null, null,
@@ -87,6 +119,7 @@ public sealed class CurtainRenderingTests
             new(FpsLimit, Done, "60"),
             new(PlayniteFullScreen, Running),
         ]),
+        "Attention" => View("Launch") with { Attention = CurtainLauncher.Steam },
         "Launch" => new(CurtainKind.Launch, "Tablet", null, "Ashen Keep", "Steam",
         [
             new(PlayniteBehind, Done),

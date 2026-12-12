@@ -8,6 +8,7 @@ using SunshineHelper.Application.Tests.Session;
 using SunshineHelper.Application.Tests.Settings;
 using SunshineHelper.Application.Transitions;
 using SunshineHelper.Domain.Features;
+using SunshineHelper.Domain.Gamepad;
 using SunshineHelper.Domain.Session;
 using SunshineHelper.Domain.Settings;
 using SunshineHelper.Domain.Transitions;
@@ -15,7 +16,7 @@ using Xunit;
 
 namespace SunshineHelper.Application.Tests.Transitions;
 
-public class CurtainServiceTests : ICurtainSurface, IPlayniteNoticeSource, IWindowCoverage
+public class CurtainServiceTests : ICurtainSurface, IPlayniteNoticeSource, IWindowCoverage, IWindowMinimizer
 {
     private static readonly DateTimeOffset _start = new(2026, 12, 12, 20, 0, 0, TimeSpan.Zero);
 
@@ -30,10 +31,12 @@ public class CurtainServiceTests : ICurtainSurface, IPlayniteNoticeSource, IWind
     private CurtainView? _view;
     private string? _notice;
     private bool _covers = true;
+    private int _minimized;
 
     public CurtainServiceTests()
     {
         _service = new CurtainService(
+            this,
             this,
             this,
             _env,
@@ -296,6 +299,96 @@ public class CurtainServiceTests : ICurtainSurface, IPlayniteNoticeSource, IWind
         _screen.ShouldBe(["show", "hide"]);
     }
 
+    [Fact]
+    public void A_launcher_in_the_way_is_minimized_and_never_closed()
+    {
+        StreamingWithoutCurtain();
+        Notice("starting");
+        _env.Focus(_env.Start(300, "steamwebhelper", _start));
+
+        _service.Tick();
+
+        _minimized.ShouldBe(1);
+        _env.Calls.ShouldNotContain(call => call.StartsWith("close:", StringComparison.Ordinal));
+        _service.IsActive.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void A_launcher_that_keeps_coming_back_is_asked_about()
+    {
+        AskAboutSteam();
+
+        _view!.Attention.ShouldBe(CurtainLauncher.Steam);
+        _service.NeedsController.ShouldBeTrue();
+        _screen[^1].ShouldBe("update");
+    }
+
+    [Fact]
+    public void A_button_already_held_does_not_answer_the_question()
+    {
+        AskAboutSteam();
+
+        _service.Buttons(GamepadButtons.A);
+        _service.Buttons(GamepadButtons.A);
+
+        _service.NeedsController.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void B_keeps_waiting_and_drops_the_question()
+    {
+        AskAboutSteam();
+
+        _service.Buttons(GamepadButtons.None);
+        _service.Buttons(GamepadButtons.B);
+
+        _view!.Attention.ShouldBeNull();
+        _service.NeedsController.ShouldBeFalse();
+        _screen[^1].ShouldBe("update");
+    }
+
+    [Fact]
+    public void A_shows_the_launcher_and_the_curtain_comes_back_by_itself()
+    {
+        AskAboutSteam();
+        _service.Buttons(GamepadButtons.None);
+        _service.Buttons(GamepadButtons.A);
+        _screen.TakeLast(2).ShouldBe(["hide", "retracted"]);
+        int minimized = _minimized;
+
+        _service.Tick();
+        _minimized.ShouldBe(minimized, "the person is using it");
+
+        _env.Focus(_playnite);
+        _time.Now += TimeSpan.FromSeconds(3);
+        _service.Tick();
+
+        _screen.TakeLast(2).ShouldBe(["show", "no-retracted"]);
+        _view!.Attention.ShouldBeNull();
+    }
+
+    [Fact]
+    public void The_end_of_the_stream_takes_the_retracted_label_away()
+    {
+        AskAboutSteam();
+        _service.Buttons(GamepadButtons.None);
+        _service.Buttons(GamepadButtons.A);
+
+        _service.StreamEnded();
+
+        _screen[^1].ShouldBe("no-retracted");
+    }
+
+    void ICurtainSurface.ShowRetracted() => _screen.Add("retracted");
+
+    void ICurtainSurface.HideRetracted() => _screen.Add("no-retracted");
+
+    bool IWindowMinimizer.Minimize(nint window)
+    {
+        _minimized++;
+        return true;
+    }
+
     void ICurtainSurface.Show(CurtainView view) => Draw("show", view);
 
     void ICurtainSurface.Update(CurtainView view) => Draw("update", view);
@@ -335,6 +428,19 @@ public class CurtainServiceTests : ICurtainSurface, IPlayniteNoticeSource, IWind
         _service.Tick();
         _service.Tick();
         _screen.Clear();
+    }
+
+    /// <summary>A game start with Steam in front long enough for the curtain to ask.</summary>
+    private void AskAboutSteam()
+    {
+        StreamingWithoutCurtain();
+        Notice("starting");
+        _env.Focus(_env.Start(300, "steam", _start));
+        for (int i = 0; i <= 8; i++)
+        {
+            _service.Tick();
+            _time.Now += TimeSpan.FromSeconds(1);
+        }
     }
 
     private void Notice(string kind, DateTimeOffset? at = null)

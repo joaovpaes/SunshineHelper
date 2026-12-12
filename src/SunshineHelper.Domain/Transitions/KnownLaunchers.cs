@@ -1,25 +1,42 @@
 namespace SunshineHelper.Domain.Transitions;
 
+/// <summary>A store's program the curtain knows.</summary>
+public enum CurtainLauncher
+{
+    Steam,
+    Xbox,
+    Gog,
+    Ea,
+    Ubisoft,
+    Epic,
+    BattleNet,
+}
+
 /// <summary>
 /// The processes of the stores' programs (E23, docs/adr/0034-transicoes-sem-windows.md). Their windows come to the front on the
-/// way to a game, and Playnite's record can point at one of them: they are never the game.
+/// way to a game, and Playnite's record can point at one of them: they are never the game. The curtain minimizes them, never
+/// closes them.
 /// </summary>
 public static class KnownLaunchers
 {
-    private static readonly HashSet<string> _processes = new(StringComparer.OrdinalIgnoreCase)
+    private static readonly Dictionary<string, CurtainLauncher> _processes = new(StringComparer.OrdinalIgnoreCase)
     {
-        "steam",
-        "steamwebhelper",
-        "gamingservicesui",
-        "XboxPcApp",
-        "GalaxyClient",
-        "EADesktop",
-        "EALauncher",
-        "upc",
-        "UbisoftConnect",
-        "EpicGamesLauncher",
-        "Battle.net",
+        ["steam"] = CurtainLauncher.Steam,
+        ["steamwebhelper"] = CurtainLauncher.Steam,
+        ["gamingservicesui"] = CurtainLauncher.Xbox,
+        ["XboxPcApp"] = CurtainLauncher.Xbox,
+        ["GalaxyClient"] = CurtainLauncher.Gog,
+        ["EADesktop"] = CurtainLauncher.Ea,
+        ["EALauncher"] = CurtainLauncher.Ea,
+        ["upc"] = CurtainLauncher.Ubisoft,
+        ["UbisoftConnect"] = CurtainLauncher.Ubisoft,
+        ["EpicGamesLauncher"] = CurtainLauncher.Epic,
+        ["Battle.net"] = CurtainLauncher.BattleNet,
     };
 
-    public static bool Contains(string processName) => _processes.Contains(processName);
+    public static bool Contains(string processName) => _processes.ContainsKey(processName);
+
+    /// <summary>The store a process belongs to; null when it is not one.</summary>
+    public static CurtainLauncher? Of(string processName) =>
+        _processes.TryGetValue(processName, out CurtainLauncher launcher) ? launcher : null;
 }

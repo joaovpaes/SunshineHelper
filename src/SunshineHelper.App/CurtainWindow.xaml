@@ -86,5 +86,36 @@
                 <StackPanel x:Name="Steps" Margin="{StaticResource Space.Top.6}" />
             </StackPanel>
         </Grid>
+
+        <!-- Screen 38: a store keeps coming to the front; A shows it, B keeps waiting (read from the controller). -->
+        <Border x:Name="Attention" Visibility="Collapsed" VerticalAlignment="Bottom" Margin="{StaticResource Pad.CurtainAttention}"
+                Background="{DynamicResource Brush.Surface}" BorderBrush="{DynamicResource Brush.Warn}"
+                BorderThickness="{StaticResource Line.Callout}" CornerRadius="{StaticResource Radius.Medium}"
+                Padding="{StaticResource Pad.Callout}">
+            <DockPanel>
+                <Border DockPanel.Dock="Left" VerticalAlignment="Center" Background="{DynamicResource Brush.WarnTint}"
+                        CornerRadius="{StaticResource Radius.Small}" Width="{StaticResource Size.Tile}" Height="{StaticResource Size.Tile}">
+                    <Path Data="{StaticResource Icon.Warning}" Fill="{DynamicResource Brush.Warn}" Stretch="Uniform"
+                          Width="{StaticResource Size.NavIcon}" Height="{StaticResource Size.NavIcon}" />
+                </Border>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <StackPanel x:Name="ShowKey" VerticalAlignment="Center" />
+                    <TextBlock x:Name="ShowText" VerticalAlignment="Center" Margin="{StaticResource Space.Left.2}"
+                               FontFamily="{StaticResource Font.Text}" FontWeight="SemiBold" FontSize="{StaticResource FontSize.Body}"
+                               Foreground="{DynamicResource Brush.Text}" />
+                    <StackPanel x:Name="WaitKey" VerticalAlignment="Center" Margin="{StaticResource Space.Left.4}" />
+                    <TextBlock x:Name="WaitText" VerticalAlignment="Center" Margin="{StaticResource Space.Left.2}"
+                               FontFamily="{StaticResource Font.Text}" FontWeight="SemiBold" FontSize="{StaticResource FontSize.Body}"
+                               Foreground="{DynamicResource Brush.Text}" />
+                </StackPanel>
+                <StackPanel VerticalAlignment="Center" Margin="{StaticResource Space.Left.4}">
+                    <TextBlock x:Name="AttentionTitle" FontFamily="{StaticResource Font.Text}" FontWeight="SemiBold"
+                               FontSize="{StaticResource FontSize.Subtitle}" Foreground="{DynamicResource Brush.Text}"
+                               TextTrimming="CharacterEllipsis" />
+                    <TextBlock x:Name="AttentionLead" FontFamily="{StaticResource Font.Text}" FontSize="{StaticResource FontSize.Body}"
+                               Foreground="{DynamicResource Brush.TextDim}" TextWrapping="Wrap" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
     </Grid>
 </Window>

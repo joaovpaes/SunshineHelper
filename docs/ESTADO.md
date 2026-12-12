@@ -6,12 +6,12 @@
 - Ciclo (decisão do João, 2026-12-10, opção D): **design primeiro**. UX-S1, S1, S2, E37 e E18a a E18o feitos (#383 a #402; detalhe no `diario.log` e em `docs/historico/ESTADO-ate-2026-12-11.md`). Overlay (E19) e cortina no ciclo seguinte; S3 antes do E24 e S8 antes do E38
 - **Regra do João (2026-12-10):** o PDF do protótipo é o objetivo, sem inferir design (CLAUDE.md, Interface). Comparação: `docs/plano/briefings/comparacao/` (local)
 - **Feito:** E19c-1, E19c-2, E19d, E18p (#405 a #409) e o E12 inteiro (E12a a E12d, #410 a #413; ADR 0035 aceito). Falta do E18: dependentes de função nova, cortina, monitor virtual e as 5 abas do editor; ícones de "Restaurar" e do Playnite provisórios (Home). Modo resgate completo: E13 (0.3)
-- **E23 (cortina) em andamento (João, 2026-12-11: começar antes do S3; só a capa do launcher espera o S3).** Divisão no ADR 0034 (decisão 8): E23a regra pura (`CurtainRule`, #414) mesclado; E23b janela (#415) mesclado (visual aprovado, opção A); E23c ligação feita (interruptor `transitions.curtain`, desligado; testada no AP4 em 2026-12-12; aprovada com a fluidez e a saída ao fechar; falta mesclar o #416); **próximo: E23d** launchers, depois E23e capas. ADR 0034 da cortina aceito (2026-12-12)
+- **E23 (cortina) em andamento** (ADR 0034, decisão 8; só a capa do launcher espera o S3): E23a a E23c mesclados (#414 a #416); E23d (launchers e aviso A/B) em PR, **espera a aprovação visual**; depois do sim, teste no AP4 (JR3 e JR4) e **próximo: E23e** capas. Interruptor `transitions.curtain` desligado
 - **Só depois da interface completa (João, 2026-12-11):** I19, I20 e D-OVERLAY-PLAYNITE-ENTRADA (primeiro um teste automatizado que reproduza). I16 (Hz no perfil) só depois do 0.2, com adendo aos ADRs 0050 e 0024
 - CI instável: `OverlayRenderingTests...draws_the_same_picture_twice` (E18a, ler `pixels differ`) e D-CI-SMOKE-FATAL-20S (`problemas.log`)
 - Decisões que valem: ciclo fecha por objetivo (ADR 0055); nenhuma versão espera uso, só o teste livre de 15 min do João no AP4 (ADR 0040); na estável, 6 interruptores ligados (`OnByDefault`), `diagnostics.markProblem` desligado
 - Pendências: `baseline.json` do PF4 · D-DIAG-SETTINGS-BOM
-- D-PLAYNITE-SAFEMODE: João escolheu a opção A (2026-12-12); o porteiro apaga o `safestart.flag` que sobrou (ADR 0062, adendo 9; interruptor `launcher.clearPlayniteSafeStart`, desligado); PR da correção aberto
+- D-PLAYNITE-SAFEMODE resolvido (#417, ADR 0062 adendo 9); o João liga `launcher.clearPlayniteSafeStart` no dia a dia
 ## Último teste no PC
 - 2026-12-09: `v0.1.0-rc.1` no AP4 (JR1 a JR4), tudo ok, 0 ERROR; issue #379 fechada por decisão do João. A `v0.1.0` é o mesmo commit (8b08e67)
 - Teste só no tablet (AP4, adendo 2 do ADR 0053). Índice: `docs/testes/INDICE.md`
@@ -21,10 +21,10 @@
 - A6 · revisar a proposta ADR 0050 (a 0060 foi aprovada) · DECISÃO · não bloqueia
 - D-MUSICA-TELA · licença para abrir a issue do defeito no repositório do Playnite · DECISÃO · não bloqueia
 - LIMP · decisões da limpeza pós-v0.1 (tabela no corpo do PR): exemplo de jogo no texto de UI, teste instável A/B, E48 A/B, interruptores ligados, spikes do S1 · DECISÃO · não bloqueia
+- E23d · aprovar o visual do aviso do launcher (comparação em `docs/plano/briefings/comparacao/`) · DECISÃO · bloqueia o PR do E23d
 
 ## Ajustes de processo pendentes (máx. 5 linhas; levar no próximo PR de trabalho)
 - ADR 0034 adendo E23c: cortina em app sem Playnite espera 60 s; rever antes de ligar por padrão
-- `sunrise-ds/references/patterns.md` (Cartões da cortina): trocar "168 × 224 px na tela de 1080p" pelo tamanho do protótipo (João, 2026-12-12, opção A do PR #415)
 
 ## Versões
 - Estável: **`v0.1.0`** (2026-12-09, commit 8b08e67) · Candidata: (nenhuma) · Preview: (nenhuma)

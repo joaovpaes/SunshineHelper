@@ -7,6 +7,7 @@ using SunshineHelper.Application.Launcher;
 using SunshineHelper.Application.Pause;
 using SunshineHelper.Application.Playnite;
 using SunshineHelper.Domain.Features;
+using SunshineHelper.Domain.Gamepad;
 using SunshineHelper.Domain.Session;
 using SunshineHelper.Domain.Transitions;
 
@@ -23,6 +24,11 @@ public interface ICurtainSurface
 
     void Hide();
 
+    /// <summary>The small label that says the curtain is pulled back (screen 39 of the prototype).</summary>
+    void ShowRetracted();
+
+    void HideRetracted();
+
     /// <summary>Tells the person the curtain gave up waiting.</summary>
     void NoticeTimeout();
 }
@@ -33,10 +39,18 @@ public interface IWindowCoverage
     bool CoversItsMonitor(nint window);
 }
 
+/// <summary>Minimizes another program's window. Never closes it.</summary>
+public interface IWindowMinimizer
+{
+    /// <summary>Asks without waiting for the program; false when Windows refuses (a program run as administrator).</summary>
+    bool Minimize(nint window);
+}
+
 /// <summary>
 /// Connects <see cref="CurtainRule"/> to what happens (E23c, docs/adr/0034-transicoes-sem-windows.md): the start and the
-/// end of the stream, Playnite's notices, closing a game, and what is in front. It only reads windows and brings Playnite
-/// to the front; nothing is closed, minimized or paused from here. Not thread-safe: the app calls it on the UI thread.
+/// end of the stream, Playnite's notices, closing a game, and what is in front. It reads windows, brings Playnite to the
+/// front and minimizes a known store window in the way; nothing is closed or paused from here. Not thread-safe: the app calls
+/// it on the UI thread.
 /// </summary>
 public sealed class CurtainService
 {
@@ -58,6 +72,7 @@ public sealed class CurtainService
 
     private readonly ICurtainSurface _surface;
     private readonly IWindowCoverage _coverage;
+    private readonly IWindowMinimizer _minimizer;
     private readonly IGameWindowController _windows;
     private readonly IProcessController _processes;
     private readonly IGameProcessSearch _search;
@@ -82,10 +97,15 @@ public sealed class CurtainService
     private (int Process, DateTimeOffset Since)? _windowed;
     private bool _playniteRunsGame;
     private DateTimeOffset _stopped;
+    private ForegroundWindow? _front;
+    private CurtainLauncher? _frontLauncher;
+    private CurtainLauncher? _asking;
+    private GamepadButtons? _heldBefore;
 
     public CurtainService(
         ICurtainSurface surface,
         IWindowCoverage coverage,
+        IWindowMinimizer minimizer,
         IGameWindowController windows,
         IProcessController processes,
         IGameProcessSearch search,
@@ -97,6 +117,7 @@ public sealed class CurtainService
     {
         _surface = surface;
         _coverage = coverage;
+        _minimizer = minimizer;
         _windows = windows;
         _processes = processes;
         _search = search;
@@ -110,6 +131,31 @@ public sealed class CurtainService
 
     /// <summary>True while the app must call <see cref="Tick"/>.</summary>
     public bool IsActive => _state.Phase != CurtainPhase.Hidden;
+
+    /// <summary>True while the app must read the controller and call <see cref="Buttons"/>.</summary>
+    public bool NeedsController => _state.Phase == CurtainPhase.Attention;
+
+    /// <summary>What is held on the controllers while the curtain asks about a store. A button already held when the
+    /// question appeared does not answer it.</summary>
+    public void Buttons(GamepadButtons held)
+    {
+        if (!NeedsController)
+        {
+            return;
+        }
+
+        GamepadButtons pressed = _heldBefore is { } before ? held & ~before : GamepadButtons.None;
+        _heldBefore = held;
+        if (pressed.HasFlag(GamepadButtons.A))
+        {
+            Do(CurtainRule.PressA(_state), "the person asked to see the launcher");
+        }
+        else if (pressed.HasFlag(GamepadButtons.B))
+        {
+            _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.CurtainLauncher, "keeps waiting (B)");
+            Do(CurtainRule.PressB(_state), "the person keeps waiting");
+        }
+    }
 
     private bool On => _flags.IsEnabled(FeatureCatalog.CurtainKey);
 
@@ -237,7 +283,12 @@ public sealed class CurtainService
             return;
         }
 
-        CurtainFront front = TargetInFront(CurtainRule.TargetOf(_state.Kind)) ? CurtainFront.Target : CurtainFront.Other;
+        ForegroundWindow seen = _windows.GetForeground();
+        _front = seen;
+        _frontLauncher = seen.Process is { } process ? KnownLaunchers.Of(process.Name) : null;
+        CurtainFront front = TargetInFront(CurtainRule.TargetOf(_state.Kind), seen)
+            ? CurtainFront.Target
+            : _frontLauncher is null ? CurtainFront.Other : CurtainFront.KnownLauncher;
         Do(CurtainRule.Tick(_state, front, _time.GetUtcNow(), _timings), "the target is in front");
     }
 
@@ -266,6 +317,23 @@ public sealed class CurtainService
             FocusPlaynite();
         }
 
+        if (actions.HasFlag(CurtainActions.MinimizeFront))
+        {
+            MinimizeFront(newVisit: before.LauncherSince != _state.LauncherSince);
+        }
+
+        // Before any drawing: View() carries the question.
+        if (actions.HasFlag(CurtainActions.ShowAttention))
+        {
+            _asking = _frontLauncher;
+            _heldBefore = null;
+            _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.CurtainLauncher, "asking about " + _asking);
+        }
+        else if (actions.HasFlag(CurtainActions.HideAttention) || _state.Phase != CurtainPhase.Attention)
+        {
+            _asking = null;
+        }
+
         if (actions.HasFlag(CurtainActions.Show))
         {
             _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.CurtainShown, "shown (" + _state.Kind + ")");
@@ -275,6 +343,23 @@ public sealed class CurtainService
         {
             _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.CurtainShown, "now " + _state.Kind);
             _surface.Update(View());
+        }
+        else if (actions.HasFlag(CurtainActions.ShowAttention)
+            || (actions.HasFlag(CurtainActions.HideAttention) && !actions.HasFlag(CurtainActions.Hide) && !actions.HasFlag(CurtainActions.Retract)))
+        {
+            _surface.Update(View());
+        }
+
+        if (before.Phase == CurtainPhase.Retracted && _state.Phase != CurtainPhase.Retracted)
+        {
+            _surface.HideRetracted();
+        }
+
+        if (actions.HasFlag(CurtainActions.Retract))
+        {
+            _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.CurtainLauncher, "pulled back to show the launcher (A)");
+            _surface.Hide();
+            _surface.ShowRetracted();
         }
 
         if (actions.HasFlag(CurtainActions.Hide))
@@ -288,9 +373,28 @@ public sealed class CurtainService
         }
     }
 
-    private bool TargetInFront(CurtainTarget target)
+    private void MinimizeFront(bool newVisit)
     {
-        ForegroundWindow front = _windows.GetForeground();
+        if (_front is not { } front)
+        {
+            return;
+        }
+
+        bool done = _minimizer.Minimize(front.Window);
+
+        // One line per visit: the window is asked again at every reading while it stays.
+        if (newVisit)
+        {
+            _log.Write(
+                DiagnosticLevel.Info,
+                Area,
+                DiagnosticEvents.CurtainLauncher,
+                (done ? "minimized " : "could not minimize ") + _frontLauncher);
+        }
+    }
+
+    private bool TargetInFront(CurtainTarget target, ForegroundWindow front)
+    {
         if (front.Process is not { } process)
         {
             return false;
@@ -352,7 +456,7 @@ public sealed class CurtainService
         }
     }
 
-    private CurtainView View() => new(_state.Kind, _device, _profile, _game, _source, Steps());
+    private CurtainView View() => new(_state.Kind, _device, _profile, _game, _source, Steps(), _asking);
 
     private List<CurtainStepView> Steps()
     {
