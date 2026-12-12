@@ -149,6 +149,14 @@ se a cortina aparece no vídeo do Moonlight (E23).
 - Risco aceito (P5): conversão para tipo interno amarra a extensão à versão do Playnite; E12 confere a versão em
   tempo de execução e, se o tipo mudar, não mexe em nada e registra no log.
 
+### Nota do spike S3 (launchers, 2026-12-12)
+Fichas em [`docs/matriz-launchers.md`](../matriz-launchers.md). Os cinco previstos ficam na classe **I** (tratados como o
+app Xbox: só a cortina). Os dois itens da cortina que esperavam o S3 ficam **adiados até haver um caso real**:
+- **Arte do launcher (fonte 2):** a arte existe no PC (Steam: capa vertical em 12 de 13 jogos instalados; jogos da loja
+  da Microsoft: logo de 480 em 5 de 10 pacotes), mas só serviria quando o Playnite não tem capa.
+- **Jogo que não pega o foco:** nenhum caso visto (S1 e E23c: os 4 jogos de referência pegaram o foco). Caso novo entra
+  no `problemas.log` e reabre o item.
+
 ## Alternativas consideradas
 
 - **Limite único para todos os tipos:** descartado; a conexão precisa cobrir o aplicar do perfil (até 55 s) e fechar
