@@ -1,4 +1,5 @@
 using Shouldly;
+using SunshineHelper.Application.CloseGame;
 using SunshineHelper.Application.Launcher;
 using SunshineHelper.Application.Pause;
 using SunshineHelper.Application.Playnite;
@@ -16,7 +17,7 @@ using Xunit;
 
 namespace SunshineHelper.Application.Tests.Transitions;
 
-public class CurtainServiceTests : ICurtainSurface, IPlayniteNoticeSource, IWindowCoverage, IWindowMinimizer
+public class CurtainServiceTests : ICurtainSurface, IPlayniteNoticeSource, IWindowCoverage, ICurtainWindows
 {
     private static readonly DateTimeOffset _start = new(2026, 12, 12, 20, 0, 0, TimeSpan.Zero);
 
@@ -314,6 +315,17 @@ public class CurtainServiceTests : ICurtainSurface, IPlayniteNoticeSource, IWind
     }
 
     [Fact]
+    public void Minimizing_a_launcher_while_connecting_brings_Playnite_back()
+    {
+        Connect();
+        _env.Focus(_env.Start(300, "steam", _start));
+
+        _service.Tick();
+
+        _env.Calls.ShouldContain("front:Playnite.FullscreenApp");
+    }
+
+    [Fact]
     public void A_launcher_that_keeps_coming_back_is_asked_about()
     {
         AskAboutSteam();
@@ -383,7 +395,9 @@ public class CurtainServiceTests : ICurtainSurface, IPlayniteNoticeSource, IWind
 
     void ICurtainSurface.HideRetracted() => _screen.Add("no-retracted");
 
-    bool IWindowMinimizer.Minimize(nint window)
+    bool ICurtainWindows.Focus(ProcessIdentity process) => ((IGameWindowController)_env).BringToFront(process);
+
+    bool ICurtainWindows.Minimize(nint window)
     {
         _minimized++;
         return true;

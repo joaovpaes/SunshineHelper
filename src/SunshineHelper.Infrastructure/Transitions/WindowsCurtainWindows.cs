@@ -1,0 +1,39 @@
+using System.Diagnostics;
+using SunshineHelper.Application.Launcher;
+using SunshineHelper.Application.Overlay;
+using SunshineHelper.Application.Transitions;
+using SunshineHelper.Infrastructure.CloseGame;
+using SunshineHelper.Infrastructure.Launcher;
+using SunshineHelper.Infrastructure.Overlay;
+using Windows.Win32;
+using Windows.Win32.Foundation;
+using Windows.Win32.UI.WindowsAndMessaging;
+
+namespace SunshineHelper.Infrastructure.Transitions;
+
+/// <summary>The curtain's two actions on other programs' windows: minimize (without waiting for the program, so a hung store
+/// cannot stall the curtain) and bring to the front.</summary>
+public sealed class WindowsCurtainWindows : ICurtainWindows
+{
+    public bool Minimize(nint window) => window != 0 && PInvoke.ShowWindowAsync((HWND)window, SHOW_WINDOW_CMD.SW_MINIMIZE);
+
+    public bool Focus(ProcessIdentity process)
+    {
+        ArgumentNullException.ThrowIfNull(process);
+
+        using Process? live = WindowsProcessController.FindLive(process);
+        if (live is null)
+        {
+            return false;
+        }
+
+        nint window = WindowLayout.PickShownWindow(live.Id);
+        if (window == 0)
+        {
+            window = WindowLayout.FindMinimizedWindow(live.Id);
+            _ = window != 0 && PInvoke.ShowWindowAsync((HWND)window, SHOW_WINDOW_CMD.SW_RESTORE);
+        }
+
+        return window != 0 && WindowsForegroundFocus.Focus(window) != FocusOutcome.Refused;
+    }
+}

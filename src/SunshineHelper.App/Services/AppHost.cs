@@ -194,7 +194,7 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
         return new CurtainService(
             surface,
             new WindowsWindowCoverage(),
-            new WindowsWindowMinimizer(),
+            new WindowsCurtainWindows(),
             _gameWindows,
             new WindowsProcessController(),
             new WindowsGameProcessSearch(),

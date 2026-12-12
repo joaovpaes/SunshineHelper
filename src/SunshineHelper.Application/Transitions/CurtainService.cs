@@ -39,11 +39,15 @@ public interface IWindowCoverage
     bool CoversItsMonitor(nint window);
 }
 
-/// <summary>Minimizes another program's window. Never closes it.</summary>
-public interface IWindowMinimizer
+/// <summary>What the curtain does to other programs' windows. It never closes one.</summary>
+public interface ICurtainWindows
 {
     /// <summary>Asks without waiting for the program; false when Windows refuses (a program run as administrator).</summary>
     bool Minimize(nint window);
+
+    /// <summary>Puts the main window of <paramref name="process"/> in front, with the overlay's ways of getting past
+    /// Windows refusing a background app (ADR 0034: the simple request is not enough).</summary>
+    bool Focus(ProcessIdentity process);
 }
 
 /// <summary>
@@ -72,7 +76,7 @@ public sealed class CurtainService
 
     private readonly ICurtainSurface _surface;
     private readonly IWindowCoverage _coverage;
-    private readonly IWindowMinimizer _minimizer;
+    private readonly ICurtainWindows _curtainWindows;
     private readonly IGameWindowController _windows;
     private readonly IProcessController _processes;
     private readonly IGameProcessSearch _search;
@@ -105,7 +109,7 @@ public sealed class CurtainService
     public CurtainService(
         ICurtainSurface surface,
         IWindowCoverage coverage,
-        IWindowMinimizer minimizer,
+        ICurtainWindows actions,
         IGameWindowController windows,
         IProcessController processes,
         IGameProcessSearch search,
@@ -117,7 +121,7 @@ public sealed class CurtainService
     {
         _surface = surface;
         _coverage = coverage;
-        _minimizer = minimizer;
+        _curtainWindows = actions;
         _windows = windows;
         _processes = processes;
         _search = search;
@@ -380,7 +384,13 @@ public sealed class CurtainService
             return;
         }
 
-        bool done = _minimizer.Minimize(front.Window);
+        bool done = _curtainWindows.Minimize(front.Window);
+
+        // Windows hands the focus to whatever is next, not to Playnite (seen on the tablet, E23d).
+        if (CurtainRule.TargetOf(_state.Kind) == CurtainTarget.Playnite)
+        {
+            FocusPlaynite();
+        }
 
         // One line per visit: the window is asked again at every reading while it stays.
         if (newVisit)
@@ -452,7 +462,7 @@ public sealed class CurtainService
         IReadOnlyList<ProcessIdentity> playnite = _processes.FindByNames(PlayniteNames());
         if (playnite.Count > 0)
         {
-            _ = _windows.BringToFront(playnite[0]);
+            _ = _curtainWindows.Focus(playnite[0]);
         }
     }
 

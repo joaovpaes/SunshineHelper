@@ -61,7 +61,7 @@ GetWindowText
 GetWindowTextLength
 DwmGetWindowAttribute
 
-// Transitions/WindowsWindowMinimizer.cs (the curtain minimizes a store window in its way)
+// Transitions/WindowsCurtainWindows.cs (the curtain minimizes a store window in its way)
 ShowWindowAsync
 
 // Transitions/ClickThroughWindow.cs (the curtain: no focus, mouse goes through, faded by Windows)
