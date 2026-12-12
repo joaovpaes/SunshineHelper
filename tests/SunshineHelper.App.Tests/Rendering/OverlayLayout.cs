@@ -19,7 +19,7 @@ internal static class OverlayLayout
     private static readonly Size _screen = new(1920, 1080);
 
     /// <summary>The overlay window on <paramref name="screenName"/>; its <c>PanelBorder</c> is the panel.</summary>
-    public static OverlayWindow Open(string screenName)
+    public static OverlayWindow Open(string screenName, OverlayNowPlaying? nowPlaying = null)
     {
         // The overlay is always dark and always asks the app for its texts: put both in place, whatever ran before.
         Sta.UseTheme("Dark");
@@ -30,7 +30,7 @@ internal static class OverlayLayout
         window.ConfirmLayer.LayoutTransform = Transform.Identity;
         window.PanelBorder.Width = 768;
 
-        var view = new OverlayView("Streaming to Tablet", false, "Profile applied", OverlayNoteKind.Ok, false, "TV 4K", false, true, true);
+        var view = new OverlayView("Streaming to Tablet", false, "Profile applied", OverlayNoteKind.Ok, false, "TV 4K", false, true, true, nowPlaying);
         window.Render(Model(screenName), view);
 
         var content = (FrameworkElement)window.Content;

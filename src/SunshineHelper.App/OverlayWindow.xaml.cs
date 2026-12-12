@@ -27,7 +27,6 @@ public partial class OverlayWindow : Window, IOverlaySurface
     /// <summary>The text sizes of the overlay (TV scale of the design system).</summary>
     private enum FS
     {
-        Caption,
         Body,
         Item,
         Title,
@@ -185,13 +184,12 @@ public partial class OverlayWindow : Window, IOverlaySurface
 
     private void RenderHome(OverlayModel model, OverlayView view)
     {
-        AddHeader(Text("Overlay.Title"));
-        AddChips(view);
+        AddHeader(Text("Overlay.Title"), view);
         AddNowPlaying(view.NowPlaying);
 
         foreach (var item in OverlayModel.Items.Where(model.IsVisible))
         {
-            PanelHost.Children.Add(BuildRow(item, model));
+            PanelHost.Children.Add(BuildRow(item, model, view));
         }
 
         AddNote(view);
@@ -201,7 +199,7 @@ public partial class OverlayWindow : Window, IOverlaySurface
     /// <summary>The Problem tab: one action, keep the evidence of a problem (T3, ADR 0037).</summary>
     private void RenderProblem(OverlayModel model, OverlayView view)
     {
-        AddHeader(Text("Overlay.Problem.Title"));
+        AddHeader(Text("Overlay.Problem.Title"), view);
 
         var texts = new StackPanel();
         texts.Children.Add(Block(Text("Overlay.Item.MarkProblem"), FS.Item, _text, bold: true));
@@ -220,7 +218,7 @@ public partial class OverlayWindow : Window, IOverlaySurface
         SetFooter(hints);
     }
 
-    /// <summary>The chips under the title of the home screen: what the overlay did to the PC.</summary>
+    /// <summary>The chips under the title of every tab: what the overlay did to the PC.</summary>
     private void AddChips(OverlayView view)
     {
         if (!view.GameFrozen && !view.PlayniteMuted)
@@ -248,7 +246,7 @@ public partial class OverlayWindow : Window, IOverlaySurface
         var glyph = Glyph(icon, color, "Size.NavIcon");
         glyph.Margin = Mar(0, 0, 8, 0);
         row.Children.Add(glyph);
-        row.Children.Add(Center(Block(text, FS.Caption, color, bold: true)));
+        row.Children.Add(Center(Block(text, FS.Body, color, bold: true)));
 
         return new Border
         {
@@ -262,7 +260,7 @@ public partial class OverlayWindow : Window, IOverlaySurface
 
     private void RenderProfiles(ProfilesModel profiles, OverlayView view)
     {
-        AddHeader(Text("Overlay.Profiles.Title"));
+        AddHeader(Text("Overlay.Profiles.Title"), view);
 
         var entries = profiles.Entries;
         if (entries.Count == 0)
@@ -294,7 +292,7 @@ public partial class OverlayWindow : Window, IOverlaySurface
 
     private void RenderShortcuts(ShortcutsModel shortcuts, OverlayView view)
     {
-        AddHeader(Text("Overlay.Shortcuts.Title"));
+        AddHeader(Text("Overlay.Shortcuts.Title"), view);
 
         if (shortcuts.Shortcuts.Count == 0)
         {
@@ -321,8 +319,13 @@ public partial class OverlayWindow : Window, IOverlaySurface
 
     private Border BuildShortcutRow(Domain.Settings.KeyShortcut shortcut, bool selected)
     {
-        var keys = Block(shortcut.KeysText(), FS.Item, _accent, bold: true);
-        keys.VerticalAlignment = System.Windows.VerticalAlignment.Center;
+        var keys = new StackPanel { Orientation = System.Windows.Controls.Orientation.Horizontal, VerticalAlignment = System.Windows.VerticalAlignment.Center };
+        foreach (string key in shortcut.Keys)
+        {
+            var label = Center(Block(key, FS.Body, _text, bold: true));
+            label.FontFamily = (System.Windows.Media.FontFamily)FindResource("Font.Mono");
+            keys.Children.Add(new Border { Style = (Style)FindResource("Keycap"), Child = label });
+        }
 
         var content = new DockPanel();
         DockPanel.SetDock(keys, Dock.Right);
@@ -337,7 +340,7 @@ public partial class OverlayWindow : Window, IOverlaySurface
         string inUse = view.ActiveProfileName is { } name
             ? Fill(view.Adjusted ? "Overlay.Adjust.InUseAdjusted" : "Overlay.Adjust.InUse", name)
             : Text("Overlay.Adjust.InUseNone");
-        AddHeader(Text("Overlay.Adjust.Title"));
+        AddHeader(Text("Overlay.Adjust.Title"), view);
         PanelHost.Children.Add(Block(inUse, FS.Body, _dim, margin: Mar(24, 0, 24, 12)));
 
         AddAdjustRow(adjust, AdjustField.Resolution, "Overlay.Adjust.Resolution", ResolutionText(adjust.PendingResolution));
@@ -556,7 +559,7 @@ public partial class OverlayWindow : Window, IOverlaySurface
         _ => "Icon.Home",
     };
 
-    private void AddHeader(string title, string? subtitle = null)
+    private void AddHeader(string title, OverlayView view, string? subtitle = null)
     {
         var heading = Block(title, FS.Title, _text, bold: true, margin: Mar(24, 16, 24, 0));
         heading.FontFamily = (System.Windows.Media.FontFamily)FindResource("Font.Display");
@@ -567,6 +570,7 @@ public partial class OverlayWindow : Window, IOverlaySurface
         }
 
         PanelHost.Children.Add(new Border { Height = Sp(16) });
+        AddChips(view);
     }
 
     private void AddNote(OverlayView view)
@@ -577,7 +581,7 @@ public partial class OverlayWindow : Window, IOverlaySurface
         }
     }
 
-    private Border BuildRow(OverlayItem item, OverlayModel model)
+    private Border BuildRow(OverlayItem item, OverlayModel model, OverlayView view)
     {
         if (item == OverlayItem.OpenRtss)
         {
@@ -589,7 +593,7 @@ public partial class OverlayWindow : Window, IOverlaySurface
 
         var texts = new StackPanel();
         texts.Children.Add(Block(Text("Overlay.Item." + item), FS.Item, _text, bold: true));
-        texts.Children.Add(Block(Text("Overlay.Item." + item + ".Description"), FS.Body, _dim));
+        texts.Children.Add(Block(Description(item, view), FS.Body, _dim));
 
         var content = new DockPanel();
         if (!available)
@@ -601,30 +605,36 @@ public partial class OverlayWindow : Window, IOverlaySurface
 
         content.Children.Add(texts);
 
-        return RowCard(content, selected, available, ItemIcon(item));
+        return RowCard(content, selected, available, ItemIcon(item), danger: item is OverlayItem.CloseGame or OverlayItem.Restore);
     }
+
+    /// <summary>"Close the game" says which game when the overlay knows it.</summary>
+    private string Description(OverlayItem item, OverlayView view) =>
+        item == OverlayItem.CloseGame && view.NowPlaying?.Game is { Name: var game }
+            ? game
+            : Text("Overlay.Item." + item + ".Description");
 
     private static string ItemIcon(OverlayItem item) => item switch
     {
-        OverlayItem.BackToPlaynite => "Icon.Home", // the Playnite glyph is not in the table yet
+        OverlayItem.BackToPlaynite => "Icon.Library",
         OverlayItem.CloseGame => "Icon.Power",
         OverlayItem.Package => "Icon.Log",
-        _ => "Icon.Home", // Restore: the icon of "back to how it was" is not in the table yet
+        _ => "Icon.History",
     };
 
     /// <summary>A row the controller moves over: an icon tile and the content; the one selected has the focus outline.</summary>
-    private Border RowCard(UIElement content, bool selected, bool available, string? icon = null)
+    private Border RowCard(UIElement content, bool selected, bool available, string? icon = null, bool danger = false)
     {
         var grid = new Grid();
         if (icon is not null)
         {
             var tile = new Border
             {
-                Background = selected ? Br("Brush.Accent") : _raised,
+                Background = selected ? (danger ? _danger : Br("Brush.Accent")) : _raised,
                 CornerRadius = Rad("Radius.Small"),
                 Margin = (Thickness)FindResource("Space.Right.3"),
                 VerticalAlignment = System.Windows.VerticalAlignment.Center,
-                Child = Glyph(icon, selected ? Br("Brush.OnAccent") : _dim, "Size.Icon"),
+                Child = Glyph(icon, selected ? Br("Brush.OnAccent") : danger ? _danger : _dim, "Size.Icon"),
             };
             tile.SetResourceReference(WidthProperty, "Size.Tile");
             tile.SetResourceReference(HeightProperty, "Size.Tile");
@@ -737,7 +747,7 @@ public partial class OverlayWindow : Window, IOverlaySurface
             return;
         }
 
-        ShowConfirm("Icon.Home", Br("Brush.WarnTint"), _warn, Text("Overlay.Confirm.Title"), Text("Overlay.Confirm.Text"), null, Text("Overlay.Confirm.Ok"), Text("Overlay.Confirm.Cancel"));
+        ShowConfirm("Icon.History", Br("Brush.WarnTint"), _warn, Text("Overlay.Confirm.Title"), Text("Overlay.Confirm.Text"), null, Text("Overlay.Confirm.Ok"), Text("Overlay.Confirm.Cancel"));
     }
 
     /// <summary>The question in the middle of the screen: an icon tile, the title and the text, then A (focused) and B.</summary>
@@ -860,7 +870,7 @@ public partial class OverlayWindow : Window, IOverlaySurface
         CornerRadius = Rad("Radius.Small"),
         Background = TintOf(color),
         VerticalAlignment = System.Windows.VerticalAlignment.Center,
-        Child = Center(Block(text, FS.Caption, color, bold: true)),
+        Child = Center(Block(text, FS.Body, color, bold: true)),
     };
 
     private Brush TintOf(Brush color) =>
@@ -908,7 +918,6 @@ public partial class OverlayWindow : Window, IOverlaySurface
 
     private double Size(FS size) => (double)FindResource(size switch
     {
-        FS.Caption => "FontSize.Caption",
         FS.Body => "FontSize.TV.Body",
         FS.Item => "FontSize.TV.Item",
         _ => "FontSize.TV.Title",

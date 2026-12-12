@@ -26,7 +26,7 @@ public partial class OverlayWindow
 
     private void RenderWindows(WindowsModel windows, OverlayView view)
     {
-        AddHeader(Text("Overlay.Windows.Title"));
+        AddHeader(Text("Overlay.Windows.Title"), view);
 
         var list = windows.Windows;
         if (list.Count == 0)
