@@ -22,6 +22,10 @@ public sealed record PerfSmokeResult(
 {
     public bool Passed => Failures.Count == 0;
 
+    /// <summary>CPU of each measured window, in order: tells a start-up tail from steady idle work
+    /// (D-CI-CONSUMO-LIMITE). Diagnostic only; the verdict uses the average.</summary>
+    public IReadOnlyList<double> WindowCpuPercents { get; init; } = [];
+
     /// <summary>Budget check. No sample at all fails: a test that measured nothing proves nothing.</summary>
     public static PerfSmokeResult Evaluate(double averageCpu, double peakCpu, double peakMemoryMb, int samples)
     {
@@ -48,9 +52,10 @@ public sealed record PerfSmokeResult(
     public string ToJson()
     {
         string failures = string.Join(",", Failures.Select(f => "\"" + f.Replace("\\", "\\\\", StringComparison.Ordinal).Replace("\"", "\\\"", StringComparison.Ordinal) + "\""));
+        string windows = string.Join(",", WindowCpuPercents.Select(w => w.ToString("F3", CultureInfo.InvariantCulture)));
         return string.Create(
             CultureInfo.InvariantCulture,
-            $"{{\"passed\":{(Passed ? "true" : "false")},\"avgCpuPercent\":{AverageCpuPercent:F3},\"peakCpuPercent\":{PeakCpuPercent:F3},\"peakMemoryMb\":{PeakMemoryMb:F1},\"samples\":{Samples},\"budget\":{{\"cpuPercent\":{PerfBudget.IdleCpuPercent:F1},\"memoryMb\":{PerfBudget.IdleMemoryMb:F0}}},\"failures\":[{failures}]}}");
+            $"{{\"passed\":{(Passed ? "true" : "false")},\"avgCpuPercent\":{AverageCpuPercent:F3},\"peakCpuPercent\":{PeakCpuPercent:F3},\"peakMemoryMb\":{PeakMemoryMb:F1},\"samples\":{Samples},\"windowCpuPercent\":[{windows}],\"budget\":{{\"cpuPercent\":{PerfBudget.IdleCpuPercent:F1},\"memoryMb\":{PerfBudget.IdleMemoryMb:F0}}},\"failures\":[{failures}]}}");
     }
 }
 
@@ -123,9 +128,8 @@ public static class PerfSmokeRunner
         ProcessReading previous = first;
         long firstAt = clock.GetTimestamp();
         long previousAt = firstAt;
-        double peakCpu = 0;
+        var windows = new List<double>();
         double peakMemory = first.WorkingSetBytes / 1048576.0;
-        int samples = 0;
         TimeSpan measured = duration - PerfSmokeRequest.WarmUp;
 
         for (TimeSpan done = TimeSpan.Zero; done < measured; done += PerfSmokeRequest.SampleInterval)
@@ -133,14 +137,14 @@ public static class PerfSmokeRunner
             await wait(PerfSmokeRequest.SampleInterval, cancellationToken).ConfigureAwait(false);
             ProcessReading now = read();
             long at = clock.GetTimestamp();
-            peakCpu = Math.Max(peakCpu, CostSampler.CpuPercent(now.CpuTime - previous.CpuTime, clock.GetElapsedTime(previousAt, at), cores));
+            windows.Add(CostSampler.CpuPercent(now.CpuTime - previous.CpuTime, clock.GetElapsedTime(previousAt, at), cores));
             peakMemory = Math.Max(peakMemory, now.WorkingSetBytes / 1048576.0);
             previous = now;
             previousAt = at;
-            samples++;
         }
 
         double average = CostSampler.CpuPercent(previous.CpuTime - first.CpuTime, clock.GetElapsedTime(firstAt, previousAt), cores);
-        return PerfSmokeResult.Evaluate(average, peakCpu, peakMemory, samples);
+        double peakCpu = windows.Count > 0 ? windows.Max() : 0;
+        return PerfSmokeResult.Evaluate(average, peakCpu, peakMemory, windows.Count) with { WindowCpuPercents = windows };
     }
 }
