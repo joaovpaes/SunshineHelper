@@ -102,13 +102,82 @@ public sealed class LaunchWaitServiceTests
         _log.Lines[0].ShouldBe("launchWait: not reopening 'Playnite.FullscreenApp.exe': shutdown request failed (boom)");
     }
 
-    private Task RunAsync(FakeTarget target, IPlayniteRestartProbe? probe = null)
+    [Fact]
+    public async Task ClearsPlaynitesSafeStartMarkerBeforeOpeningAClosedPlaynite()
     {
+        var safeStart = new FakeSafeStart { On = true, Result = new SafeStartClearResult(1, null) };
+        var target = new FakeTarget(openBefore: false, true, false);
+
+        await RunAsync(target, safeStart: safeStart);
+
+        safeStart.Clears.ShouldBe(1);
+        safeStart.ClearedBeforeStart.ShouldBeTrue();
+        _log.Lines[0].ShouldBe("launchWait: removed Playnite's safe-start marker before opening 'Playnite.FullscreenApp.exe'");
+        _log.Lines[1].ShouldEndWith("an instance was already open: no");
+    }
+
+    [Fact]
+    public async Task WritesNothingWhenThereWasNoMarker()
+    {
+        var safeStart = new FakeSafeStart { On = true };
+        var target = new FakeTarget(openBefore: false, true, false);
+
+        await RunAsync(target, safeStart: safeStart);
+
+        safeStart.Clears.ShouldBe(1);
+        _log.Lines[0].ShouldStartWith("launchWait: started ");
+    }
+
+    [Theory]
+    [InlineData(false, false, false)]
+    [InlineData(true, true, false)]
+    [InlineData(true, false, true)]
+    public async Task LeavesTheMarkerAloneUnlessTheSwitchIsOnAndNoPlayniteRuns(bool on, bool desktop, bool fullscreen)
+    {
+        var safeStart = new FakeSafeStart { On = on, Desktop = desktop };
+        var target = new FakeTarget(openBefore: fullscreen, true, false);
+
+        await RunAsync(target, safeStart: safeStart);
+
+        safeStart.Clears.ShouldBe(0);
+    }
+
+    [Fact]
+    public async Task ClearsTheMarkerAfterReopeningPlaynite()
+    {
+        var probe = new FakeProbe { On = true };
+        var safeStart = new FakeSafeStart { On = true };
+        var target = new FakeTarget(openBefore: true, true, false) { ClosesAfterShutdown = probe };
+
+        await RunAsync(target, probe, safeStart);
+
+        safeStart.Clears.ShouldBe(1);
+    }
+
+    [Fact]
+    public async Task StillOpensPlayniteWhenTheMarkerCannotBeRemoved()
+    {
+        var safeStart = new FakeSafeStart { On = true, Result = new SafeStartClearResult(0, "UnauthorizedAccessException") };
+        var target = new FakeTarget(openBefore: false, true, false);
+
+        await RunAsync(target, safeStart: safeStart);
+
+        _log.Lines[0].ShouldBe("launchWait: could not remove Playnite's safe-start marker (UnauthorizedAccessException)");
+        _log.Lines[1].ShouldStartWith("launchWait: started ");
+    }
+
+    private Task RunAsync(FakeTarget target, IPlayniteRestartProbe? probe = null, FakeSafeStart? safeStart = null)
+    {
+        if (safeStart is not null)
+        {
+            safeStart.Target = target;
+        }
+
         var service = new LaunchWaitService(target, _log, _time, (delay, _) =>
         {
             _time.Now += delay;
             return Task.CompletedTask;
-        }, probe);
+        }, probe, safeStart);
 
         return service.RunAsync(TestContext.Current.CancellationToken);
     }
@@ -126,6 +195,8 @@ public sealed class LaunchWaitServiceTests
         public FakeProbe? ClosesAfterShutdown { get; init; }
 
         public int Readings { get; private set; }
+
+        public bool Started => _started;
 
         public string? Start()
         {
@@ -179,6 +250,32 @@ public sealed class LaunchWaitServiceTests
         {
             ShutdownRequests++;
             return ShutdownFailure;
+        }
+    }
+
+    private sealed class FakeSafeStart : IPlayniteSafeStart
+    {
+        public bool On { get; init; }
+
+        public bool Desktop { get; init; }
+
+        public SafeStartClearResult Result { get; init; } = new(0, null);
+
+        public FakeTarget? Target { get; set; }
+
+        public int Clears { get; private set; }
+
+        public bool ClearedBeforeStart { get; private set; }
+
+        public bool SwitchOn() => On;
+
+        public bool DesktopOpen() => Desktop;
+
+        public SafeStartClearResult Clear()
+        {
+            Clears++;
+            ClearedBeforeStart = Target is { Started: false };
+            return Result;
         }
     }
 }

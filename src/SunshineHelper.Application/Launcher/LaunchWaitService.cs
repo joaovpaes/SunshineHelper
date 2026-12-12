@@ -33,6 +33,25 @@ public interface IPlayniteRestartProbe
     string? RequestShutdown();
 }
 
+/// <summary>What became of Playnite's safe-start marker: how many copies were removed, or why not
+/// (an exception's type name only: its message would carry the path, which holds the user's name).</summary>
+public readonly record struct SafeStartClearResult(int Removed, string? Failure);
+
+/// <summary>Playnite's safe-start marker (<c>safestart.flag</c>), which Playnite leaves behind when an
+/// opening is cut short and then turns into a question only a mouse can answer
+/// (addendum 9 of docs/adr/0062-porteiro-da-transmissao-playnite-ja-aberto.md).</summary>
+public interface IPlayniteSafeStart
+{
+    /// <summary>The switch <c>launcher.clearPlayniteSafeStart</c>. A missing or unreadable file is off.</summary>
+    bool SwitchOn();
+
+    /// <summary>Whether desktop Playnite runs in this Windows session.</summary>
+    bool DesktopOpen();
+
+    /// <summary>Deletes the marker where Playnite keeps it, if it is there.</summary>
+    SafeStartClearResult Clear();
+}
+
 /// <summary>
 /// The launch-wait gate (docs/adr/0062-porteiro-da-transmissao-playnite-ja-aberto.md): Sunshine runs
 /// it as the app's command, so the stream lasts exactly as long as the program does, even when a
@@ -43,7 +62,8 @@ public sealed class LaunchWaitService(
     IDiagnosticLog log,
     TimeProvider time,
     Func<TimeSpan, CancellationToken, Task> delay,
-    IPlayniteRestartProbe? restart = null)
+    IPlayniteRestartProbe? restart = null,
+    IPlayniteSafeStart? safeStart = null)
 {
     private const string Area = "launchWait";
 
@@ -58,6 +78,11 @@ public sealed class LaunchWaitService(
         if (restart is not null && openBefore)
         {
             openBefore = await TryRestartAsync(restart, cancellationToken).ConfigureAwait(false);
+        }
+
+        if (safeStart is not null && !openBefore)
+        {
+            ClearSafeStart(safeStart);
         }
 
         if (target.Start() is { } failure)
@@ -122,6 +147,26 @@ public sealed class LaunchWaitService(
             }
 
             await delay(_shutdownReading, cancellationToken).ConfigureAwait(false);
+        }
+    }
+
+    /// <summary>Only with no Playnite running: then the marker can only be left over from an opening
+    /// that was cut short, never the one of a Playnite still starting.</summary>
+    private void ClearSafeStart(IPlayniteSafeStart marker)
+    {
+        if (!marker.SwitchOn() || marker.DesktopOpen())
+        {
+            return;
+        }
+
+        SafeStartClearResult result = marker.Clear();
+        if (result.Failure is { } failure)
+        {
+            log.Write(DiagnosticLevel.Warning, Area, DiagnosticEvents.LaunchSafeStartNotCleared, $"could not remove Playnite's safe-start marker ({failure})");
+        }
+        else if (result.Removed > 0)
+        {
+            log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.LaunchSafeStartCleared, $"removed Playnite's safe-start marker before opening '{target.Name}'");
         }
     }
 

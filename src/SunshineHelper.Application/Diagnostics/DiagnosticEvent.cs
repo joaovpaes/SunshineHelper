@@ -145,6 +145,10 @@ public static class DiagnosticEvents
 
     public static DiagnosticEvent LaunchUnexpected { get; } = new(6008, "launch-unexpected");
 
+    public static DiagnosticEvent LaunchSafeStartCleared { get; } = new(6009, "launch-safe-start-cleared");
+
+    public static DiagnosticEvent LaunchSafeStartNotCleared { get; } = new(6010, "launch-safe-start-not-cleared");
+
     public static DiagnosticEvent GameNameResolved { get; } = new(6101, "game-name-resolved");
 
     public static DiagnosticEvent PlayniteRescueRequested { get; } = new(6201, "playnite-rescue-requested");
@@ -284,6 +288,8 @@ public static class DiagnosticEvents
         LaunchEnding,
         LaunchNoProgram,
         LaunchUnexpected,
+        LaunchSafeStartCleared,
+        LaunchSafeStartNotCleared,
         GameNameResolved,
         PlayniteRescueRequested,
         PlayniteRescueIgnored,

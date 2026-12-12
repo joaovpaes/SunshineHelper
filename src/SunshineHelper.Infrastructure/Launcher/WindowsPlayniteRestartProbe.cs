@@ -14,7 +14,7 @@ namespace SunshineHelper.Infrastructure.Launcher;
 /// </summary>
 public sealed class WindowsPlayniteRestartProbe(string program, string settingsPath, string gameRecordPath) : IPlayniteRestartProbe
 {
-    private const string DesktopProcessName = "Playnite.DesktopApp";
+    internal const string DesktopProcessName = "Playnite.DesktopApp";
 
     public static string DefaultSettingsPath { get; } = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SunshineHelper", "settings.json");
@@ -22,15 +22,18 @@ public sealed class WindowsPlayniteRestartProbe(string program, string settingsP
     public static string DefaultGameRecordPath { get; } = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SunshineHelper", PlayniteGameRecord.FileName);
 
-    public bool SwitchOn()
+    public bool SwitchOn() => ReadSwitch(settingsPath, FeatureCatalog.RestartOpenPlayniteKey);
+
+    /// <summary>Whether <paramref name="key"/> is on in <c>features.flags</c>. A missing or unreadable file is off.</summary>
+    internal static bool ReadSwitch(string settingsPath, string key)
     {
         try
         {
-            using JsonDocument document = JsonDocument.Parse(File.ReadAllText(settingsPath).TrimStart('﻿'));
+            using JsonDocument document = JsonDocument.Parse(File.ReadAllText(settingsPath).TrimStart('\uFEFF'));
             return document.RootElement.TryGetProperty("features", out JsonElement features)
                 && features.TryGetProperty("flags", out JsonElement flags)
                 && flags.ValueKind == JsonValueKind.Object
-                && flags.TryGetProperty(FeatureCatalog.RestartOpenPlayniteKey, out JsonElement on)
+                && flags.TryGetProperty(key, out JsonElement on)
                 && on.ValueKind == JsonValueKind.True;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException or InvalidOperationException)
@@ -84,7 +87,7 @@ public sealed class WindowsPlayniteRestartProbe(string program, string settingsP
         }
     }
 
-    private static bool IsRunningInThisSession(string name)
+    internal static bool IsRunningInThisSession(string name)
     {
         using Process own = Process.GetCurrentProcess();
         bool running = false;
