@@ -71,6 +71,10 @@ public static class FeatureCatalog
     /// docs/adr/0062-porteiro-da-transmissao-playnite-ja-aberto.md).</summary>
     public const string ClearPlayniteSafeStartKey = "launcher.clearPlayniteSafeStart";
 
+    /// <summary>The stores' programs open silently when the session starts and the ones the app opened are asked to quit
+    /// 5 minutes after it ends (E24, addendum E24 of docs/adr/0034-transicoes-sem-windows.md).</summary>
+    public const string SilentLaunchersKey = "transitions.silentLaunchers";
+
     public static IReadOnlyList<FeatureDefinition> All { get; } =
     [
         new FeatureDefinition(FreezeFirstKey, "Feature.FreezeFirst", OnByDefault: true),
@@ -87,6 +91,7 @@ public static class FeatureCatalog
         new FeatureDefinition(PlayniteRescueMenuKey, "Feature.PlayniteRescueMenu"),
         new FeatureDefinition(CurtainKey, "Feature.Curtain"),
         new FeatureDefinition(ClearPlayniteSafeStartKey, "Feature.ClearPlayniteSafeStart"),
+        new FeatureDefinition(SilentLaunchersKey, "Feature.SilentLaunchers"),
     ];
 
     /// <summary>The state of a key the file does not mention: the catalog default; unknown keys are off.</summary>

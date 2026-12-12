@@ -64,6 +64,7 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
     private CancellationTokenSource? _monitorStopping;
     private Task? _monitorTask;
     private Task? _watchdogTask;
+    private Task? _silentLaunchersTask;
     private Task? _triggerWatchTask;
     private Task? _controllerTask;
     private PlayniteAudioSessionWatcher? _audioWatcher;
@@ -416,6 +417,16 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
             muteNote,
             new FeatureFlags(settings),
             diagnosticLog);
+        // E24: opens the stores' programs for the session and closes, later, the ones it opened.
+        var silentLaunchers = new SilentLaunchersModule(
+            new WindowsLauncherPrograms(),
+            new WindowsProcessController(),
+            new FileSessionSnapshotStore(Path.Combine(Path.GetDirectoryName(paths.Paused)!, "launchers-to-close.json")),
+            settings,
+            new FeatureFlags(settings),
+            store.Exists,
+            diagnosticLog,
+            TimeProvider.System);
         var orchestrator = new SessionOrchestrator(
             offline
                 ? []
@@ -426,6 +437,7 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
                     new LauncherModule(new WindowsProcessController(), settings),
                     playniteAudio,
                     new PlayniteSessionModule(new FilePlayniteSessionRequest(), new FeatureFlags(settings)),
+                    silentLaunchers,
                 ],
             store,
             new UptimeBootIdentityProvider(),
@@ -525,6 +537,7 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
         host.StartPlayniteRescue();
         host.StartLogMonitor();
         host.StartWatchdog();
+        host.StartSilentLaunchers(silentLaunchers);
         host.StartControllerWatcher();
         return host;
     }
@@ -612,6 +625,11 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
             await _watchdogTask.ConfigureAwait(false);
         }
 
+        if (_silentLaunchersTask is not null)
+        {
+            await _silentLaunchersTask.ConfigureAwait(false);
+        }
+
         if (_triggerWatchTask is not null)
         {
             await _triggerWatchTask.ConfigureAwait(false);
@@ -640,6 +658,14 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
         var watchdog = new SunshineProcessWatchdog(new SunshineProcessProbe(), _handler, _store, TimeProvider.System, _diagnosticLog);
         var token = _stopping.Token;
         _watchdogTask = Task.Run(() => watchdog.RunAsync(SunshineProcessWatchdog.DefaultInterval, token), CancellationToken.None);
+    }
+
+    /// <summary>The delayed close of the launchers the app opened (E24), also for a close left over from a run that
+    /// ended before it was due.</summary>
+    private void StartSilentLaunchers(SilentLaunchersModule module)
+    {
+        var token = _stopping.Token;
+        _silentLaunchersTask = Task.Run(() => module.RunAsync(token), CancellationToken.None);
     }
 
     /// <summary>Started by the app once the tray is there to show the warning, not by

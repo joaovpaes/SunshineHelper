@@ -620,6 +620,8 @@
     <sys:String x:Key="Feature.ClearPlayniteSafeStart.Name">Skip Playnite's safe mode question in the stream</sys:String>
     <sys:String x:Key="Feature.ClearPlayniteSafeStart.Hint">Only with the launch-wait gate set in Sunshine. When a stream ended while Playnite was still opening, Playnite asks about safe mode next time and the stream waits for a mouse. The gate removes that leftover mark before opening Playnite. Opening Playnite on the PC keeps the question.</sys:String>
     <sys:String x:Key="Feature.Curtain.Hint">Covers the screen while the stream connects and while a game starts or closes, so Windows does not show. Game start also needs the Playnite notices on.</sys:String>
+    <sys:String x:Key="Feature.SilentLaunchers.Name">Open the stores silently for the stream</sys:String>
+    <sys:String x:Key="Feature.SilentLaunchers.Hint">Opens Steam without a window when the stream starts and, 5 minutes after it ends, asks it to quit. Only what the app opened is closed, and it waits while a Steam game is running.</sys:String>
     <sys:String x:Key="PlayniteRescue.Title">SunshineHelper · Restore the PC</sys:String>
     <sys:String x:Key="PlayniteRescue.Restored">The PC is back to how it was before the stream.</sys:String>
     <sys:String x:Key="PlayniteRescue.Failed">Could not restore everything. Open SunshineHelper to see what is left.</sys:String>

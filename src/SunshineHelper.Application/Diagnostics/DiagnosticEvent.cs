@@ -155,6 +155,18 @@ public static class DiagnosticEvents
 
     public static DiagnosticEvent PlayniteRescueIgnored { get; } = new(6202, "playnite-rescue-ignored");
 
+    public static DiagnosticEvent SilentLauncherOpened { get; } = new(6401, "silent-launcher-opened");
+
+    public static DiagnosticEvent SilentLauncherNotOpened { get; } = new(6402, "silent-launcher-not-opened");
+
+    public static DiagnosticEvent SilentLauncherCloseAsked { get; } = new(6403, "silent-launcher-close-asked");
+
+    public static DiagnosticEvent SilentLauncherLeftOpen { get; } = new(6404, "silent-launcher-left-open");
+
+    public static DiagnosticEvent SilentLauncherClosePostponed { get; } = new(6405, "silent-launcher-close-postponed");
+
+    public static DiagnosticEvent SilentLauncherFileProblem { get; } = new(6406, "silent-launcher-file-problem");
+
     public static DiagnosticEvent CurtainShown { get; } = new(6301, "curtain-shown");
 
     public static DiagnosticEvent CurtainLeft { get; } = new(6302, "curtain-left");

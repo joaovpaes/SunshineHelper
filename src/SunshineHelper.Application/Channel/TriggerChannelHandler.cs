@@ -202,7 +202,7 @@ public sealed class TriggerChannelHandler : IDisposable
         {
             // The launcher has nothing to change mid-session; running it again would only
             // wait its delay for no reason.
-            var modulesToLeave = new HashSet<string>(StringComparer.Ordinal) { LauncherModule.ModuleId };
+            var modulesToLeave = new HashSet<string>(StringComparer.Ordinal) { LauncherModule.ModuleId, SilentLaunchersModule.ModuleId };
             var result = await _orchestrator.ChangeAsync(active, modulesToLeave, sessionId, serverLifetime).ConfigureAwait(false);
 
             string errorText = result.ErrorMessage is { } error ? ", error: " + error : string.Empty;
@@ -376,7 +376,7 @@ public sealed class TriggerChannelHandler : IDisposable
         // Sunshine ends the stream on its own if the app it launched is gone.
         bool disconnect = string.Equals(request.Reason, SessionEndReason.Disconnect, StringComparison.Ordinal);
         HashSet<string> modulesToLeave = disconnect
-            ? new HashSet<string>(StringComparer.Ordinal) { LauncherModule.ModuleId }
+            ? new HashSet<string>(StringComparer.Ordinal) { LauncherModule.ModuleId, SilentLaunchersModule.ModuleId }
             : new HashSet<string>(StringComparer.Ordinal);
 
         // Only a plain disconnect can be resumed.
