@@ -83,6 +83,7 @@ public sealed class CurtainService
     private readonly PauseTargetResolver _targets;
     private readonly ICurrentSettingsProvider _settings;
     private readonly IPlayniteNoticeSource _notices;
+    private readonly ICurtainCovers _covers;
     private readonly TimeProvider _time;
     private readonly IDiagnosticLog _log;
     private readonly FeatureFlags _flags;
@@ -93,6 +94,9 @@ public sealed class CurtainService
     private string? _gameFolder;
     private string? _game;
     private string? _source;
+    private (string Game, string Path)? _coverNoted;
+    private CurtainCover _cover = CurtainCover.Generated;
+    private string? _coverGame;
     private string _device = string.Empty;
     private string? _profile;
     private DesiredEnvironment _desired = new();
@@ -116,6 +120,7 @@ public sealed class CurtainService
         PauseTargetResolver targets,
         ICurrentSettingsProvider settings,
         IPlayniteNoticeSource notices,
+        ICurtainCovers covers,
         TimeProvider time,
         IDiagnosticLog log)
     {
@@ -128,6 +133,7 @@ public sealed class CurtainService
         _targets = targets;
         _settings = settings;
         _notices = notices;
+        _covers = covers;
         _time = time;
         _log = log;
         _flags = new FeatureFlags(settings);
@@ -226,6 +232,8 @@ public sealed class CurtainService
                 _source = notice.Source.Length == 0 ? null : notice.Source;
                 _gameFolder = notice.InstallDirectory.Length == 0 ? null : notice.InstallDirectory;
                 _windowed = null;
+                _coverNoted = (notice.Name, notice.CoverPath);
+                ChooseCover(processId: 0);
                 Open(CurtainKind.Launch);
                 break;
             case PlayniteNoticeKind.Cancelled:
@@ -236,6 +244,7 @@ public sealed class CurtainService
                 if (IsActive || !PlayniteInFront(_windows.GetForeground()))
                 {
                     _game = notice.Name;
+                    ChooseCover(processId: 0);
                     Open(CurtainKind.GameEnded);
                 }
 
@@ -244,7 +253,7 @@ public sealed class CurtainService
     }
 
     /// <summary>A game is about to be asked to close (overlay or View + Y).</summary>
-    public void CloseStarted(string? game)
+    public void CloseStarted(string? game, string? processName = null)
     {
         if (!_streaming)
         {
@@ -252,6 +261,8 @@ public sealed class CurtainService
         }
 
         _game = game;
+        IReadOnlyList<ProcessIdentity> running = processName is null ? [] : _processes.FindByNames([processName]);
+        ChooseCover(running.Count > 0 ? running[0].Id : 0);
         Open(CurtainKind.Close);
     }
 
@@ -293,7 +304,36 @@ public sealed class CurtainService
         CurtainFront front = TargetInFront(CurtainRule.TargetOf(_state.Kind), seen)
             ? CurtainFront.Target
             : _frontLauncher is null ? CurtainFront.Other : CurtainFront.KnownLauncher;
+
+        // The only moment a starting game's icon can be read; a game with a cover never needs it.
+        if (front == CurtainFront.Target && _state.Kind == CurtainKind.Launch && _cover.Source == CurtainCoverSource.Generated
+            && _game is { } game && seen.Process is { } running)
+        {
+            _covers.KeepIcon(game, running.Id);
+        }
+
         Do(CurtainRule.Tick(_state, front, _time.GetUtcNow(), _timings), "the target is in front");
+    }
+
+    /// <summary>One picture per transition: a curtain that is up never swaps the card of the game it shows.</summary>
+    private void ChooseCover(int processId)
+    {
+        if (!On || (IsActive && _state.Kind != CurtainKind.Connect && string.Equals(_coverGame, _game, StringComparison.OrdinalIgnoreCase)))
+        {
+            return;
+        }
+
+        _coverGame = _game;
+        _cover = CurtainCover.Generated;
+        if (_game is not { } game)
+        {
+            return;
+        }
+
+        string path = _coverNoted is { } noted && string.Equals(noted.Game, game, StringComparison.OrdinalIgnoreCase) ? noted.Path : string.Empty;
+        _cover = _covers.Pick(game, path, processId);
+        string source = _cover.Source switch { CurtainCoverSource.Playnite => "playnite", CurtainCoverSource.Icon => "icone", _ => "gerada" };
+        _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.CurtainCover, "capa: " + source);
     }
 
     private void Open(CurtainKind kind)
@@ -466,7 +506,7 @@ public sealed class CurtainService
         }
     }
 
-    private CurtainView View() => new(_state.Kind, _device, _profile, _game, _source, Steps(), _asking);
+    private CurtainView View() => new(_state.Kind, _device, _profile, _game, _source, Steps(), _asking, _state.Kind == CurtainKind.Connect ? null : _cover);
 
     private List<CurtainStepView> Steps()
     {

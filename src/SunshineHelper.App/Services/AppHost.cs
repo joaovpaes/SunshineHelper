@@ -190,6 +190,9 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
     /// notice file, for the caller to watch.</summary>
     internal CurtainService CreateCurtain(ICurtainSurface surface, out IPlayniteNoticeSource notices)
     {
+        var covers = new CurtainCoverStore(
+            Path.Combine(Path.GetDirectoryName(SettingsFile) ?? string.Empty, "cache", "capas"),
+            _diagnosticLog);
         notices = new FilePlayniteNoticeSource();
         return new CurtainService(
             surface,
@@ -201,6 +204,7 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
             GameTargets,
             Settings,
             notices,
+            covers,
             TimeProvider.System,
             _diagnosticLog);
     }

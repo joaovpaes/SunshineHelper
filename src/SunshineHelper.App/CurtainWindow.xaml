@@ -43,6 +43,7 @@
                     Height="{StaticResource Size.CoverHeight}" CornerRadius="{StaticResource Radius.Large}"
                     Effect="{StaticResource Shadow.3}">
                 <Grid>
+                    <Border x:Name="CoverPicture" CornerRadius="{StaticResource Radius.Large}" />
                     <Border CornerRadius="{StaticResource Radius.Large}">
                         <Border.Background>
                             <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
@@ -55,6 +56,8 @@
                     <Viewbox x:Name="CoverIcon" Width="{StaticResource Size.HeroMark}" Height="{StaticResource Size.HeroMark}">
                         <Path x:Name="CoverIconPath" Data="{StaticResource Icon.Tv}" Fill="{DynamicResource Brush.OnCover}" />
                     </Viewbox>
+                    <Image x:Name="CoverProgram" Width="{StaticResource Size.HeroMark}" Height="{StaticResource Size.HeroMark}"
+                           RenderOptions.BitmapScalingMode="HighQuality" />
                     <TextBlock x:Name="CoverInitials" HorizontalAlignment="Center" VerticalAlignment="Center"
                                FontFamily="{StaticResource Font.Display}" FontSize="{StaticResource FontSize.Display}"
                                Foreground="{DynamicResource Brush.OnCover}" />

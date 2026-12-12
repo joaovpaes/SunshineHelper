@@ -1,9 +1,11 @@
 using System.Globalization;
+using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
+using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
 using SunshineHelper.Application.Transitions;
 using SunshineHelper.Domain.Gamepad;
@@ -149,17 +151,46 @@ public partial class CurtainWindow : Window
         ControllerGlyphs.Show(WaitKey, [GamepadButtons.B], _ => Text("Button.B"), compact: true);
     }
 
-    /// <summary>The device's card when connecting (TV icon over the accent colour), the generated card for a game.</summary>
+    /// <summary>The device's card when connecting (TV icon over the accent colour). For a game: Playnite's cover, or the
+    /// program's icon or the initials over a colour of the name.</summary>
     private void RenderCover(CurtainView view, string game)
     {
         bool device = view.Kind == CurtainKind.Connect;
         CoverIcon.Visibility = device ? Visibility.Visible : Visibility.Collapsed;
-        CoverInitials.Visibility = device ? Visibility.Collapsed : Visibility.Visible;
+        BitmapImage? picture = device ? null : Load(view.Cover?.ImagePath);
+        bool icon = view.Cover?.Source == CurtainCoverSource.Icon;
+        CoverPicture.Background = picture is not null && !icon ? new ImageBrush(picture) { Stretch = Stretch.UniformToFill } : null;
+        CoverProgram.Source = icon ? picture : null;
+        CoverInitials.Visibility = device || picture is not null ? Visibility.Collapsed : Visibility.Visible;
         CoverInitials.Text = CurtainCardStyle.Initials(view.Game);
         CoverTitle.Text = device ? view.Device : game;
         Cover.SetResourceReference(
             Border.BackgroundProperty,
             device ? "Brush.Accent" : "Brush.Card" + (CurtainCardStyle.ColorIndex(view.Game) + 1).ToString(CultureInfo.InvariantCulture));
+    }
+
+    /// <summary>A copy of the cache, read whole so the file is not held; null draws the generated card.</summary>
+    private static BitmapImage? Load(string? path)
+    {
+        if (path is null)
+        {
+            return null;
+        }
+
+        try
+        {
+            var picture = new BitmapImage();
+            picture.BeginInit();
+            picture.CacheOption = BitmapCacheOption.OnLoad;
+            picture.UriSource = new Uri(path);
+            picture.EndInit();
+            picture.Freeze();
+            return picture;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or NotSupportedException or FormatException or ArgumentException)
+        {
+            return null;
+        }
     }
 
     private StackPanel Row(CurtainStepView step)
