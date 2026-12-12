@@ -182,6 +182,11 @@ public static class DiagnosticEvents
     /// <summary>Which picture a game's card got (never the path).</summary>
     public static DiagnosticEvent CurtainCover { get; } = new(6305, "curtain-cover");
 
+    /// <summary>The taskbar's "automatically hide" turned on for the session or back off (E25a).</summary>
+    public static DiagnosticEvent TaskbarChanged { get; } = new(6501, "taskbar-changed");
+
+    public static DiagnosticEvent TaskbarNotRestored { get; } = new(6502, "taskbar-not-restored");
+
     public static DiagnosticEvent WatchdogCheckFailed { get; } = new(7001, "watchdog-check-failed");
 
     public static DiagnosticEvent WatchdogSunshineGone { get; } = new(7002, "watchdog-sunshine-gone");
@@ -320,6 +325,8 @@ public static class DiagnosticEvents
         CurtainTimedOut,
         CurtainLauncher,
         CurtainCover,
+        TaskbarChanged,
+        TaskbarNotRestored,
         WatchdogCheckFailed,
         WatchdogSunshineGone,
         WatchdogNoProcess,
