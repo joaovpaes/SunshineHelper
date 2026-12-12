@@ -624,6 +624,8 @@
     <sys:String x:Key="Feature.SilentLaunchers.Hint">Opens Steam without a window when the stream starts and, 5 minutes after it ends, asks it to quit. Only what the app opened is closed, and it waits while a Steam game is running.</sys:String>
     <sys:String x:Key="Feature.HideTaskbar.Name">Hide the taskbar during the stream</sys:String>
     <sys:String x:Key="Feature.HideTaskbar.Hint">Turns on Windows' "automatically hide the taskbar" while the stream lasts and puts your choice back at the end. If it already hid itself, nothing changes.</sys:String>
+    <sys:String x:Key="Feature.SessionBackdrop.Name">Black screen behind everything during the stream</sys:String>
+    <sys:String x:Key="Feature.SessionBackdrop.Hint">A black window of the app stays behind every other window while the stream lasts, so the wallpaper and the desktop icons never show between the game and Playnite. The wallpaper does not change, and the window goes away at the end.</sys:String>
     <sys:String x:Key="PlayniteRescue.Title">SunshineHelper · Restore the PC</sys:String>
     <sys:String x:Key="PlayniteRescue.Restored">The PC is back to how it was before the stream.</sys:String>
     <sys:String x:Key="PlayniteRescue.Failed">Could not restore everything. Open SunshineHelper to see what is left.</sys:String>

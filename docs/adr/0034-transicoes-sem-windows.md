@@ -162,6 +162,14 @@ A parte do Playnite por sessão foi feita no E12 (adendos do ADR 0035). Launcher
 - **Fundo preto (E25b):** janela preta do app logo acima da área de trabalho (não no fundo de tudo, onde a área de
   trabalho a cobriria), sem foco, fora da barra e do Alt+Tab, cobrindo a tela principal e acompanhando a resolução; some
   com o app. Interruptor próprio. A posição na pilha de janelas só se prova no AP4.
+  **Feito (E25b):** módulo `session-backdrop` do snapshot (ordem 9, não sobrevive ao reinício: a janela some com o app),
+  interruptor `transitions.blackBackdrop` (desligado). A janela vai para trás da que está logo acima da área de trabalho
+  (`Progman`) antes de aparecer, e recusa qualquer outra mudança de posição na pilha (`WM_WINDOWPOSCHANGING`), para nunca
+  passar à frente do jogo. O clique não atravessa: assim não chega a um ícone escondido da área de trabalho. Desligar o
+  interruptor no meio da sessão vale na próxima; o fim da sessão sempre tira a janela. Log `backdrop#6503`.
+- **Teste no AP4 (2026-12-12, E25a e E25b juntos):** ao conectar, a barra passou a se ocultar e a janela preta (2560 × 1440)
+  ficou logo acima da área de trabalho, atrás de todas as outras; o Playnite seguiu à frente e com o foco, também depois
+  de minimizado e restaurado. Ao sair do jogo pelo Moonlight, a janela sumiu e a barra voltou como estava.
 - **Não perturbe (decisão do autor, 2026-12-12, opção A):** sem meio oficial para um app ligar, o app não mexe. No
   E25c ele só lê a regra automática do Windows "ao jogar um jogo" e escreve no log se está ligada (P8: detectar nunca
   altera).

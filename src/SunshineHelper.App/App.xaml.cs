@@ -47,6 +47,7 @@ public partial class App : System.Windows.Application
     private OverlayHost? _overlay;
     private CloseGameAlertHost? _closeAlert;
     private CurtainHost? _curtain;
+    private SessionBackdropHost? _backdrop;
 
     /// <summary>True once the user chose Exit; until then closing the window only hides it.</summary>
     internal bool IsExiting { get; private set; }
@@ -109,7 +110,8 @@ public partial class App : System.Windows.Application
         // TA5: with --ui-test <fake game> the controller is a script and the app drives its own overlay.
         string? uiTestGame = UiTestRequest.Parse(e.Args);
         var uiTestPad = uiTestGame is null ? null : new ScriptedGamepadReader();
-        _host = await AppHost.StartAsync(_log, CancellationToken.None, uiTestPad);
+        _backdrop = new SessionBackdropHost(Dispatcher);
+        _host = await AppHost.StartAsync(_log, CancellationToken.None, uiTestPad, _backdrop);
         _crashGuard.SetRecoveryTarget(_host);
         // Settings are loaded by now: the saved language wins over Windows' own.
         ApplyLanguage(_host.Settings.Current.Language);
@@ -220,6 +222,7 @@ public partial class App : System.Windows.Application
         _overlay?.Close();
         _closeAlert?.Close();
         _curtain?.Dispose();
+        _backdrop?.Dispose();
         _trayStateTimer.Stop();
         _tray?.Dispose();
 

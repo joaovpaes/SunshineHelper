@@ -79,6 +79,10 @@ public static class FeatureCatalog
     /// E25 of docs/adr/0034-transicoes-sem-windows.md).</summary>
     public const string HideTaskbarKey = "transitions.hideTaskbar";
 
+    /// <summary>A black window of the app stays just above the desktop during the stream session (E25b, addendum E25 of
+    /// docs/adr/0034-transicoes-sem-windows.md).</summary>
+    public const string SessionBackdropKey = "transitions.blackBackdrop";
+
     public static IReadOnlyList<FeatureDefinition> All { get; } =
     [
         new FeatureDefinition(FreezeFirstKey, "Feature.FreezeFirst", OnByDefault: true),
@@ -97,6 +101,7 @@ public static class FeatureCatalog
         new FeatureDefinition(ClearPlayniteSafeStartKey, "Feature.ClearPlayniteSafeStart"),
         new FeatureDefinition(SilentLaunchersKey, "Feature.SilentLaunchers"),
         new FeatureDefinition(HideTaskbarKey, "Feature.HideTaskbar"),
+        new FeatureDefinition(SessionBackdropKey, "Feature.SessionBackdrop"),
     ];
 
     /// <summary>The state of a key the file does not mention: the catalog default; unknown keys are off.</summary>

@@ -346,17 +346,19 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
 
     /// <param name="diagnosticLog">The app log, created by the app before anything else so the
     /// crash guard can write to it even when this start fails.</param>
-    public static Task<AppHost> StartAsync(IDiagnosticLog diagnosticLog, CancellationToken cancellationToken, IGamepadReader? uiTestGamepad = null) =>
+    /// <param name="backdrop">The black session backdrop's window (E25b); without it the session has no backdrop.</param>
+    public static Task<AppHost> StartAsync(IDiagnosticLog diagnosticLog, CancellationToken cancellationToken, IGamepadReader? uiTestGamepad = null, ISessionBackdrop? backdrop = null) =>
         BuildAsync(
             diagnosticLog,
             uiTestGamepad,
             new AppPaths(SettingsPath, FileSessionSnapshotStore.DefaultPath(), PausedGamePath, DevicesPath),
             offlineSettings: null,
-            cancellationToken);
+            cancellationToken,
+            backdrop);
 
     /// <param name="offlineSettings">Set only by <see cref="StartOfflineAsync"/>: the settings to use instead of the
     /// file, and the sign for "offline".</param>
-    private static async Task<AppHost> BuildAsync(IDiagnosticLog diagnosticLog, IGamepadReader? uiTestGamepad, AppPaths paths, AppSettings? offlineSettings, CancellationToken cancellationToken)
+    private static async Task<AppHost> BuildAsync(IDiagnosticLog diagnosticLog, IGamepadReader? uiTestGamepad, AppPaths paths, AppSettings? offlineSettings, CancellationToken cancellationToken, ISessionBackdrop? backdrop = null)
     {
         bool offline = offlineSettings is not null;
         List<string> problems = [];
@@ -439,6 +441,9 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
                     new PlayniteSessionModule(new FilePlayniteSessionRequest(), new FeatureFlags(settings)),
                     silentLaunchers,
                     new HideTaskbarModule(new WindowsTaskbar(), new FeatureFlags(settings), diagnosticLog),
+                    .. (backdrop is null
+                        ? Array.Empty<IEnvironmentModule>()
+                        : [new SessionBackdropModule(backdrop, new FeatureFlags(settings), diagnosticLog)]),
                 ],
             store,
             new UptimeBootIdentityProvider(),
