@@ -36,6 +36,9 @@ public static class KnownLaunchers
 
     public static bool Contains(string processName) => _processes.ContainsKey(processName);
 
+    public static IReadOnlyList<string> ProcessNamesOf(CurtainLauncher launcher) =>
+        [.. _processes.Where(pair => pair.Value == launcher).Select(pair => pair.Key)];
+
     /// <summary>The store a process belongs to; null when it is not one.</summary>
     public static CurtainLauncher? Of(string processName) =>
         _processes.TryGetValue(processName, out CurtainLauncher launcher) ? launcher : null;

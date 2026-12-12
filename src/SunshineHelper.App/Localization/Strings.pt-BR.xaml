@@ -620,6 +620,8 @@
     <sys:String x:Key="Feature.ClearPlayniteSafeStart.Name">Pular a pergunta de modo seguro do Playnite na transmissão</sys:String>
     <sys:String x:Key="Feature.ClearPlayniteSafeStart.Hint">Só com o porteiro configurado no Sunshine. Quando uma transmissão termina com o Playnite ainda abrindo, na próxima vez ele pergunta sobre o modo seguro e a transmissão espera um mouse. O porteiro apaga essa marca que sobrou antes de abrir o Playnite. Abrindo o Playnite no PC, a pergunta continua.</sys:String>
     <sys:String x:Key="Feature.Curtain.Hint">Cobre a tela enquanto a transmissão conecta e enquanto um jogo abre ou fecha, para o Windows não aparecer. A abertura do jogo precisa também dos avisos do Playnite ligados.</sys:String>
+    <sys:String x:Key="Feature.SilentLaunchers.Name">Abrir as lojas em silêncio na transmissão</sys:String>
+    <sys:String x:Key="Feature.SilentLaunchers.Hint">Abre o Steam sem janela quando a transmissão começa e, 5 minutos depois do fim, pede para ele fechar. Só fecha o que o app abriu, e espera se houver um jogo da Steam rodando.</sys:String>
     <sys:String x:Key="PlayniteRescue.Title">SunshineHelper · Restaurar o PC</sys:String>
     <sys:String x:Key="PlayniteRescue.Restored">O PC voltou ao que era antes da transmissão.</sys:String>
     <sys:String x:Key="PlayniteRescue.Failed">Não deu para restaurar tudo. Abra o SunshineHelper para ver o que sobrou.</sys:String>

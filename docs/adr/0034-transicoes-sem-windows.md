@@ -140,6 +140,10 @@ A parte do Playnite por sessão foi feita no E12 (adendos do ADR 0035). Launcher
   próprio launcher (Steam `-shutdown`). Sem saída graciosa conhecida, fica aberto e o log diz. Sessão nova antes do
   prazo assume o launcher e o fecha no fim dela; launcher que a pessoa fechou sai da lista. Se o app cair, a pendência
   gravada em disco é cumprida no próximo início, sem sessão ativa.
+- **Ajustes do E24b:** desconectar sem sair não agenda o fechamento (o jogo pode continuar aberto para o `/resume`); o
+  launcher segue anotado como do app e é agendado quando vier o "Sair do Jogo", mesmo sem sessão aberta, ou no fim
+  da próxima sessão. Com um jogo da Steam rodando
+  (`RunningAppID`), o fechamento espera mais 5 min. O app só fecha se o processo ainda for o mesmo que ele abriu.
 - **Tela:** o protótipo não tem a seção "Geral › Launchers"; decisão do autor (2026-12-12, opção A): o E24 sai sem tela,
   com o padrão do catálogo; a tela espera a página no protótipo.
 - **Divisão:** E24a catálogo e regras; E24b detecção, módulo de sessão, fechamento adiado e interruptor
