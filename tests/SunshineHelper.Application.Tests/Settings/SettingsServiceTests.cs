@@ -176,7 +176,7 @@ public class SettingsServiceQ6Tests
 
         result.Migrated.ShouldBeTrue();
         store.Get(_oldCopyPath).ShouldBe(old);
-        store.Get(_settingsPath)!.ShouldContain("\"schemaVersion\": 2");
+        store.Get(_settingsPath)!.ShouldContain("\"schemaVersion\": 3");
     }
 
     [Fact]

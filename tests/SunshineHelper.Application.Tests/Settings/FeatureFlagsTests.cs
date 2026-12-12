@@ -12,7 +12,7 @@ public class FeatureFlagsTests
     [Fact]
     public void Arquivo_sem_features_nao_liga_chave_desconhecida()
     {
-        var settings = SettingsSerializer.Deserialize(SettingsSerializer.ParseRaw("""{ "schemaVersion": 2 }"""));
+        var settings = SettingsSerializer.Deserialize(SettingsSerializer.ParseRaw("""{ "schemaVersion": 3 }"""));
 
         settings.Features.IsEnabled("qualquer").ShouldBeFalse();
         SettingsValidator.Validate(settings).IsValid.ShouldBeTrue();

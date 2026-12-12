@@ -23,6 +23,7 @@ public sealed class SettingsMigrator
     [
         new AddSchemaVersionMigration(),
         new AddPauseExceptionsMigration(),
+        new AddProfileCurtainMigration(),
     ]);
 
     public MigrationResult Migrate(JsonObject document)

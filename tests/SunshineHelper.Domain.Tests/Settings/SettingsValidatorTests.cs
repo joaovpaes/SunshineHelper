@@ -206,4 +206,36 @@ public class SettingsValidatorTests
 
         SettingsValidator.ValidateShortcut(shortcut, "x").ShouldBe(["x: faltam as teclas."]);
     }
+
+    [Theory]
+    [InlineData("tv", 1, "icon", null, true)]
+    [InlineData("monitor", 6, "icon", null, true)]
+    [InlineData("tv", 1, "image", "tv-4k.jpg", true)]
+    [InlineData("toaster", 1, "icon", null, false)]
+    [InlineData("tv", 0, "icon", null, false)]
+    [InlineData("tv", 7, "icon", null, false)]
+    [InlineData("tv", 1, "image", null, false)]
+    [InlineData("tv", 1, "image", @"C:\Users\someone\photo.jpg", false)]
+    [InlineData("tv", 1, "icon", "../photo.jpg", false)]
+    public void Validate_cartao_da_cortina_do_perfil(string iconId, int colorId, string kind, string? imageFile, bool valid)
+    {
+        var curtain = new ProfileCurtainSettings
+        {
+            Kind = kind == "image" ? CurtainCardKind.Image : CurtainCardKind.Icon,
+            IconId = iconId,
+            ColorId = colorId,
+            ImageFile = imageFile,
+        };
+        var settings = ValidSettings() with { Profiles = [ValidProfile() with { Curtain = curtain }] };
+
+        SettingsValidator.Validate(settings).IsValid.ShouldBe(valid);
+    }
+
+    [Fact]
+    public void Validate_cartao_da_cortina_nulo_falha_sem_quebrar()
+    {
+        var settings = ValidSettings() with { Profiles = [ValidProfile() with { Curtain = null! }] };
+
+        SettingsValidator.Validate(settings).IsValid.ShouldBeFalse();
+    }
 }
