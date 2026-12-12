@@ -4,6 +4,7 @@
 ## Agora
 - Marco: 0.2 · Transições (ROADMAP); o 0.1 fechou com a `v0.1.0`. Visão e objetivos: ADR 0065. Bloqueios: nenhum
 - Ciclo (decisão do João, 2026-12-10, opção D): **design primeiro**. UX-S1, S1, S2, E37 e E18a a E18o feitos (#383 a #402; detalhe no `diario.log` e em `docs/historico/ESTADO-ate-2026-12-11.md`). Overlay (E19) e cortina no ciclo seguinte; S3 antes do E24; S8 feito (parte com um monitor)
+- **Objetivo do ciclo (João, 2026-12-12):** fechar o 0.2 inteiro antes de gerar a preview; o que precisar de correção se corrige nela
 - **Regra do João (2026-12-10):** o PDF do protótipo é o objetivo, sem inferir design (CLAUDE.md, Interface). Comparação: `docs/plano/briefings/comparacao/` (local)
 - **Feito:** E19c/E19d/E18p (#405 a #409) e o E12 inteiro (#410 a #413; ADR 0035 aceito). Falta do E18: dependentes de função nova, cortina, monitor virtual e as 5 abas do editor; ícones de "Restaurar" e do Playnite provisórios (Home). Modo resgate completo: E13 (0.3)
 - **E23 (cortina) em andamento** (ADR 0034): E23a a E23e e E23-LOJA-QUIETA mesclados (#414 a #416, #418 a #420). S3 feito (`docs/matriz-launchers.md`; arte do launcher e "jogo que não pega o foco" adiados até caso real). Interruptor `transitions.curtain` desligado.
