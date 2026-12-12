@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The Playnite extension (docs/adr/0035-extensao-do-playnite-em-csharp.md). Playnite 10 loads plugins built for
+       .NET Framework 4.6.2 against its SDK; the build output (this DLL and extension.yaml) is what the package ships
+       in playnite-extension\SunshineHelper.PlayniteBridge. -->
+  <PropertyGroup>
+    <TargetFramework>net462</TargetFramework>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Version>1.0.0</Version>
+    <IsPackable>false</IsPackable>
+    <DebugType>none</DebugType>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Playnite brings Playnite.SDK.dll itself: compile against it, never ship a copy. MIT license. -->
+    <PackageReference Include="PlayniteSDK" ExcludeAssets="runtime" />
+    <!-- Lets the .NET SDK build for .NET Framework without Visual Studio. MIT, build time only: nothing ships. -->
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="extension.yaml" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

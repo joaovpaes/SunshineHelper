@@ -138,6 +138,12 @@ jobs:
           --output publish/launchwait
           -p:Version=${{ env.VERSION }}
 
+      - name: Build the Playnite extension (.NET Framework 4.6.2, ADR 0035)
+        run: >
+          dotnet build playnite-extension/SunshineHelper.PlayniteBridge/SunshineHelper.PlayniteBridge.csproj
+          --configuration Release
+          --output publish/playnite
+
       - name: Make the zip and the checksums
         shell: pwsh
         run: |
@@ -150,7 +156,10 @@ jobs:
           Copy-Item 'publish/launchwait/SunshineHelper.LaunchWait.exe' $stage
           Copy-Item 'docs/preview-como-usar.md' (Join-Path $stage 'LEIA-ME.md')
           Copy-Item 'LICENSE' $stage
-          Copy-Item 'playnite-extension' (Join-Path $stage 'playnite-extension') -Recurse
+          # Only the DLL and the manifest: Playnite brings its own Playnite.SDK.dll.
+          $extension = Join-Path $stage 'playnite-extension/SunshineHelper.PlayniteBridge'
+          New-Item -ItemType Directory -Path $extension -Force | Out-Null
+          Copy-Item 'publish/playnite/SunshineHelper.PlayniteBridge.dll', 'publish/playnite/extension.yaml' $extension
           Compress-Archive -Path $stage -DestinationPath "dist/$name.zip"
           Remove-Item $stage -Recurse -Force
           $sums = Get-ChildItem 'dist/*.zip' | ForEach-Object {

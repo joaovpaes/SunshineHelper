@@ -27,6 +27,11 @@
     <!-- Held on purpose (see .github/dependabot.yml): 0.3.371 changes the generated signatures (void* handles,
          Span parameters) and breaks the build in about 10 places. Bump it in a PR of its own. -->
 
+    <!-- Playnite extension (ADR 0035). PlayniteSDK: MIT, compile only (Playnite brings its own copy); match the SDK
+         of the oldest supported Playnite 10, or Playnite refuses the plugin. Reference assemblies: MIT, build only. -->
+    <PackageVersion Include="PlayniteSDK" Version="6.20.0" />
+    <PackageVersion Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" />
+
     <!-- Windows event logs for the diagnostic package (ADR 0038). -->
     <PackageVersion Include="System.Diagnostics.EventLog" Version="11.0.0" />
 

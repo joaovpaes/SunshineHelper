@@ -1,9 +1,10 @@
 # 0035. Extensão do Playnite em C# (Playnite 11 remove PowerShell); canal de eventos com o app
 
-- Status: planejada (só o registro; a decisão é tomada no marco 0.2)
-- Data: —
+- Status: aceita (2026-12-11, "pode seguir" do autor à divisão E12a a E12d e ao canal pelo arquivo)
+- Data: 2026-12-11
 - Marco: 0.2 (E12)
-- Relacionados: 0022 (extensão atual em script), 0025 (escopo Playnite), 0034 (transições), 0029 (alvo pela extensão)
+- Relacionados: 0022 (extensão atual em script; quanto à linguagem, substituída por esta), 0025 (escopo Playnite),
+  0034 (transições; nota do spike S2), 0029 (alvo pela extensão)
 
 ## Contexto
 
@@ -14,16 +15,42 @@
   capa e PID), "início cancelado" e "jogo parou".
 - A extensão também aplica e devolve os ajustes de sessão do Playnite (tabela do ADR 0034) e abre o resgate pelo
   Playnite (M10, M11).
+- O spike S2 (nota no ADR 0034) mostrou que as opções da sessão só existem nas classes concretas do Playnite, sem
+  escrita pelo SDK público.
 
 ## Decisão
 
-A registrar no marco 0.2 (E12), depois do spike S2 (SDK do Playnite e canal de eventos com o app).
+1. **Plugin genérico em C# para o Playnite 10** (`Type: GenericPlugin`), .NET Framework 4.6.2, compilado contra o
+   pacote `PlayniteSDK` 6.20.0 (MIT; o mesmo SDK do Playnite 10.67). O pacote do app leva só a DLL da extensão e o
+   `extension.yaml`; o `Playnite.SDK.dll` é do próprio Playnite e nunca é copiado. Mesmo `Id` do manifesto
+   (`SunshineHelper_PlayniteBridge`) e mesma pasta, para o instalador do app (ADR 0022, seção 3) reconhecer e
+   atualizar a versão em script.
+2. **Lógica separada da casca.** Tudo o que a extensão decide e grava fica em `Core/`, sem tipos do Playnite, testado
+   num projeto .NET 10 que compila esses arquivos como fonte. A casca (`PlayniteBridgePlugin`) só repassa os eventos e
+   engole qualquer erro (roda na thread do Playnite). Quando o Playnite 11 trouxer o SDK novo, troca-se a casca.
+3. **Canal: o arquivo `playnite-game.json`** na pasta de dados do app, gravado em arquivo temporário e renomeado
+   (opção A do autor). O app já vigia esse arquivo; o aviso vale com o app fechado; não abre entrada nova para outros
+   programas (P4, P11). Os avisos novos (E12b) sobem o `schemaVersion` com leitura das duas versões pelo app.
+4. **Atualizar com o Playnite aberto não estraga a instalação.** A DLL fica travada enquanto o Playnite roda; o
+   instalador primeiro renomeia a pasta antiga (falha inteira, sem mudar nada, se um arquivo estiver em uso) e só então
+   copia a nova. O erro aparece na tela como hoje.
+5. **Divisão:** E12a (paridade com o script, este ADR), E12b (avisos e capa, atrás de interruptor), E12c (ajustes do
+   Playnite durante a sessão, pelo snapshot; primeiro prova no PC se a mudança vale com o Playnite aberto; senão, com o
+   Playnite fechado e backup), E12d (abrir o resgate pelo menu do Playnite).
 
 ## Alternativas consideradas
 
-A registrar no marco 0.2.
+- **Canal direto (pipe) até o app:** um pouco mais rápido, mas é mais uma entrada a proteger e o aviso se perde com o
+  app fechado. Descartado.
+- **Esperar o SDK do Playnite 11:** ainda não publicado; o Playnite 10 é o que as pessoas usam hoje. Descartado.
+- **Copiar `Playnite.SDK.dll` do Playnite instalado para compilar:** amarra a compilação ao PC do autor (P9). O pacote
+  NuGet oficial resolve na CI.
 
 ## Consequências
 
-- Aceito, o ADR 0022 recebe "quanto à linguagem da extensão, substituída por 0035".
-- Item E12 no ROADMAP (antecipado no 0.2, bloco A).
+- O ADR 0022 recebe "quanto à linguagem da extensão, substituída por 0035"; o contrato do arquivo continua o dele.
+- A versão da extensão passa a 1.0.0: quem tem a 0.3.0 (script) vê "desatualizada" e atualiza pelo botão de sempre.
+- Risco aceito (P5): o plugin amarra-se à versão do SDK; o Playnite recusa plugin compilado com SDK mais novo que o
+  dele, por isso o pacote fica no SDK do Playnite 10 mais antigo suportado.
+- Prova no PC (2026-12-11, Playnite 10.67): o log do Playnite mostra "Loaded plugin: SunshineHelper bridge, version
+  1.0.0" e a extensão apagou a nota antiga na abertura.

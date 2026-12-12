@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The extension's logic (playnite-extension/SunshineHelper.PlayniteBridge/Core), compiled here as source: the
+       extension itself is .NET Framework 4.6.2 and cannot be referenced from a .NET 10 test. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="coverlet.collector" />
+    <PackageReference Include="Shouldly" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\..\playnite-extension\SunshineHelper.PlayniteBridge\Core\*.cs" Link="Core\%(Filename)%(Extension)" />
+    <None Include="..\..\playnite-extension\SunshineHelper.PlayniteBridge\extension.yaml" Link="extension.yaml" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The reader of the record: the round trip proves the app understands what the extension writes. -->
+    <ProjectReference Include="..\..\src\SunshineHelper.Application\SunshineHelper.Application.csproj" />
+  </ItemGroup>
+
+</Project>
