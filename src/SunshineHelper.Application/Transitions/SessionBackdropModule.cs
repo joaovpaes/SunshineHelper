@@ -1,0 +1,70 @@
+using SunshineHelper.Application.Diagnostics;
+using SunshineHelper.Application.Features;
+using SunshineHelper.Application.Session;
+using SunshineHelper.Domain.Features;
+using SunshineHelper.Domain.Session;
+
+namespace SunshineHelper.Application.Transitions;
+
+/// <summary>
+/// Shows a black window of the app just above the desktop for the session, so the wallpaper and the desktop icons never
+/// show between the game and Playnite, and takes it down at the end (E25b, addendum E25 of
+/// docs/adr/0034-transicoes-sem-windows.md). Nothing of the PC changes: the wallpaper stays, and the window goes away with
+/// the app.
+/// </summary>
+public sealed class SessionBackdropModule : IEnvironmentModule
+{
+    public const string ModuleId = "session-backdrop";
+
+    private const int CurrentPayloadVersion = 1;
+    private const string LogArea = "backdrop";
+
+    private readonly ISessionBackdrop _backdrop;
+    private readonly IFeatureFlags _flags;
+    private readonly IDiagnosticLog _log;
+
+    public SessionBackdropModule(ISessionBackdrop backdrop, IFeatureFlags flags, IDiagnosticLog log)
+    {
+        _backdrop = backdrop;
+        _flags = flags;
+        _log = log;
+    }
+
+    public string Id => ModuleId;
+
+    public int Order => 9; // After the taskbar (8): reverted first.
+
+    /// <summary>The window goes away with the app: after a crash or a restart there is nothing to put back.</summary>
+    public bool SurvivesReboot => false;
+
+    public Task<ModuleSnapshot> CaptureAsync(CancellationToken cancellationToken) =>
+        Task.FromResult(new ModuleSnapshot { PayloadVersion = CurrentPayloadVersion });
+
+    public async Task<ApplyOutcome> ApplyAsync(DesiredEnvironment desired, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(desired);
+
+        if (!_flags.IsEnabled(FeatureCatalog.SessionBackdropKey))
+        {
+            return ApplyOutcome.NothingToDo();
+        }
+
+        await _backdrop.ShowAsync(cancellationToken).ConfigureAwait(false);
+        _log.Write(DiagnosticLevel.Info, LogArea, DiagnosticEvents.BackdropChanged, "backdrop: shown for the session");
+        return ApplyOutcome.Changed();
+    }
+
+    /// <summary>Always takes the window down, whatever the snapshot or the switch says now: the snapshot holds nothing it
+    /// needs.</summary>
+    public async Task<RevertOutcome> RevertAsync(ModuleSnapshot snapshot, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(snapshot);
+
+        if (await _backdrop.HideAsync(cancellationToken).ConfigureAwait(false))
+        {
+            _log.Write(DiagnosticLevel.Info, LogArea, DiagnosticEvents.BackdropChanged, "backdrop: taken down");
+        }
+
+        return RevertOutcome.Success();
+    }
+}

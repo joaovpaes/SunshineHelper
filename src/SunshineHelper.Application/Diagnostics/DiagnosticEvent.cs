@@ -187,6 +187,9 @@ public static class DiagnosticEvents
 
     public static DiagnosticEvent TaskbarNotRestored { get; } = new(6502, "taskbar-not-restored");
 
+    /// <summary>The black session backdrop shown or taken down (E25b).</summary>
+    public static DiagnosticEvent BackdropChanged { get; } = new(6503, "backdrop-changed");
+
     public static DiagnosticEvent WatchdogCheckFailed { get; } = new(7001, "watchdog-check-failed");
 
     public static DiagnosticEvent WatchdogSunshineGone { get; } = new(7002, "watchdog-sunshine-gone");
@@ -327,6 +330,7 @@ public static class DiagnosticEvents
         CurtainCover,
         TaskbarChanged,
         TaskbarNotRestored,
+        BackdropChanged,
         WatchdogCheckFailed,
         WatchdogSunshineGone,
         WatchdogNoProcess,

@@ -41,6 +41,8 @@
     <Color x:Key="Color.OnCover">#FFFFFF</Color>
     <Color x:Key="Color.Veil">#B8000000</Color>
     <Color x:Key="Color.VeilTop">#47000000</Color>
+    <!-- E25b: the session backdrop is black in both themes (it stands for the dark screen behind a game). -->
+    <Color x:Key="Color.Backdrop">#000000</Color>
     <!-- Compatibilidade com as chaves atuais do projeto -->
     <Color x:Key="Color.Window">#0F0F10</Color>
     <Color x:Key="Color.Band">#26262A</Color>
@@ -99,4 +101,5 @@
     <SolidColorBrush x:Key="Brush.Card5" Color="{StaticResource Color.Card5}"/>
     <SolidColorBrush x:Key="Brush.Card6" Color="{StaticResource Color.Card6}"/>
     <SolidColorBrush x:Key="Brush.OnCover" Color="{StaticResource Color.OnCover}"/>
+    <SolidColorBrush x:Key="Brush.Backdrop" Color="{StaticResource Color.Backdrop}"/>
 </ResourceDictionary>
