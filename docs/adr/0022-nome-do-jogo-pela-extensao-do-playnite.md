@@ -1,6 +1,6 @@
 # 0022. Nome do jogo nos avisos, contado por uma extensão do Playnite
 
-- Status: aceita (2026-11-29); seção 5 substituída pela seção 6 (2026-12-05)
+- Status: aceita (2026-11-29); seção 5 substituída pela seção 6 (2026-12-05); quanto à linguagem da extensão, substituída por 0035 (2026-12-11)
 - Data: 2026-11-29
 - Complementa: 0016 (fechar o jogo e o aviso), 0019 (pausar o jogo) e 0021 (tela Janelas)
 

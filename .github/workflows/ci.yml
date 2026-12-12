@@ -529,7 +529,12 @@ jobs:
           Copy-Item 'publish/elevated/SunshineHelper.Elevated.exe' $stage
           Copy-Item 'docs/preview-como-usar.md' (Join-Path $stage 'LEIA-ME.md')
           Copy-Item 'LICENSE' $stage
-          Copy-Item 'playnite-extension' (Join-Path $stage 'playnite-extension') -Recurse
+          dotnet build playnite-extension/SunshineHelper.PlayniteBridge/SunshineHelper.PlayniteBridge.csproj --configuration Release --output publish/playnite -v q
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          # Only the DLL and the manifest: Playnite brings its own Playnite.SDK.dll.
+          $extension = Join-Path $stage 'playnite-extension/SunshineHelper.PlayniteBridge'
+          New-Item -ItemType Directory -Path $extension -Force | Out-Null
+          Copy-Item 'publish/playnite/SunshineHelper.PlayniteBridge.dll', 'publish/playnite/extension.yaml' $extension
 
       - name: Upload the pull request package
         if: contains(github.event.pull_request.labels.*.name, 'testar-pr')
