@@ -1,7 +1,7 @@
 # 0034. Transições sem Windows: cortina do app; Playnite e launchers configurados pelo app só durante a sessão, com reversão
 
-- Status: planejada (só o registro; a decisão é tomada no marco 0.2)
-- Data: —
+- Status: aceita (a parte da cortina, E23; o autor aceitou os tempos em 2026-12-12, PR #414). Playnite por sessão: feito no E12 (ADR 0035)
+- Data: 2026-12-11
 - Marco: 0.2 (E12, E23 a E25)
 - Relacionados: 0035 (extensão em C#), 0057 (launchers), 0050 (vários monitores), 0060 (cartões da cortina), P2, P8
 
@@ -45,7 +45,27 @@ janela de fundo preta do próprio app atrás de tudo (não troca o papel de pare
 
 ## Decisão
 
-A registrar no marco 0.2, depois dos spikes S1, S2 e S3.
+A parte do Playnite por sessão foi feita no E12 (adendos do ADR 0035). Launchers silenciosos (E24) e ambiente de sessão
+(E25) esperam o S3. **Cortina (E23), decidida em 2026-12-11:**
+
+1. **Regra pura** `Domain/Transitions/CurtainRule.cs` (máquina de estados; o instante e o que está à frente entram como
+   parâmetro; o serviço faz as ações). Fases: oculta → cobrindo → (atenção ↔ recolhida) → oculta.
+2. **Tipos e destino:** conexão (início da sessão), fechar (overlay ou View + Y) e jogo parou sem pedido → destino
+   Playnite; iniciar (aviso "jogo iniciando") → destino jogo. O nome, a pasta e a origem do aviso servem só para mostrar
+   e achar a janela do jogo, nunca para fechar, congelar ou proteger (ADR 0035).
+3. **Saída:** o destino à frente, com foco, em 2 leituras seguidas (o serviço lê a cada 250 ms, só com a cortina na
+   tela); fade de 320 ms (`Motion.Slow`).
+4. **Limites:** conexão 60 s (cobre o teto de 55 s de aplicar o perfil), iniciar 60 s (S1: até 9 s de launcher antes do
+   jogo), fechar e jogo parou 15 s, volta ao Playnite 15 s. Estourou: sai com aviso. Iniciar sem janela até o limite, ou
+   "início cancelado", vira **volta ao Playnite** (foco no Playnite; com aviso só no limite).
+5. **Launchers:** janela de launcher conhecido à frente é minimizada (nunca fechada). Se continuar voltando por 8 s
+   (some por mais de 2 s = recomeça a contagem), aparece o aviso de atenção e o app para de minimizar: **A** recolhe a
+   cortina (sem limite enquanto recolhida) e ela volta sozinha quando o launcher sai da frente, ou termina se o jogo
+   pegar a frente; **B** continua esperando e não pergunta de novo nessa transição.
+6. **Fim da transmissão** ou interruptor desligado: a cortina sai na hora, sem aviso.
+7. **Interruptor** `transitions.curtain` (lançamento, desligado) entra com a ligação (E23c), não antes.
+8. **Divisão:** E23a regra; E23b janela e cartões gerados (aprovação visual); E23c ligação; E23d launchers e aviso;
+   E23e capas com cache (ADR 0060). Depois do S3: arte do launcher (fonte 2) e "jogo que não pega o foco".
 
 ### Nota do spike S1 (2026-12-09)
 Cortina × JR1 a JR4 feito pelo teste automatizado no AP4 (`docs/plano/s1-resultado.md`): nenhum dos 4 usa tela cheia
@@ -73,7 +93,12 @@ se a cortina aparece no vídeo do Moonlight (E23).
 
 ## Alternativas consideradas
 
-A registrar no marco 0.2.
+- **Limite único para todos os tipos:** descartado; a conexão precisa cobrir o aplicar do perfil (até 55 s) e fechar
+  não deve prender a pessoa por um minuto.
+- **Sair na primeira leitura do destino:** descartado; no S1 o Playnite voltou à frente por um instante antes do jogo
+  (JR4), e a cortina sairia cedo.
+- **Fechar a janela do launcher:** proibido (P5 e "nada é fechado sem você pedir" do protótipo); só minimizar.
+- **Perguntar de novo depois do B:** descartado; a pessoa já respondeu, e o limite de tempo encerra a espera.
 
 ## Consequências
 
