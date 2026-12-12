@@ -63,7 +63,6 @@ public partial class OverlayWindow
         var hints = Hints();
         if (!view.Busy)
         {
-            hints.Children.Add(Hint("↕", _dim, Text("Overlay.Hint.Move")));
             if (windows.Selected is { } selected)
             {
                 hints.Children.Add(Hint("A", _ok, Text("Overlay.Hint.BringToFront")));
