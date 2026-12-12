@@ -30,12 +30,12 @@
     <Color x:Key="Color.OnWarn">#FFFFFF</Color>
     <Color x:Key="Color.ControlStroke">#85858B</Color>
     <!-- Cartões da cortina (ADR 0060): iguais nos dois temas, sempre sob texto branco. -->
-    <Color x:Key="Color.Card.1">#107C10</Color>
-    <Color x:Key="Color.Card.2">#0063B1</Color>
-    <Color x:Key="Color.Card.3">#5C2D91</Color>
-    <Color x:Key="Color.Card.4">#A4262C</Color>
-    <Color x:Key="Color.Card.5">#8E562E</Color>
-    <Color x:Key="Color.Card.6">#00666D</Color>
+    <Color x:Key="Color.Card1">#107C10</Color>
+    <Color x:Key="Color.Card2">#0063B1</Color>
+    <Color x:Key="Color.Card3">#5C2D91</Color>
+    <Color x:Key="Color.Card4">#A4262C</Color>
+    <Color x:Key="Color.Card5">#8E562E</Color>
+    <Color x:Key="Color.Card6">#00666D</Color>
     <Color x:Key="Color.AccentTintClear">#00E3F1E3</Color>
     <Color x:Key="Color.VeilClear">#00000000</Color>
     <Color x:Key="Color.OnCover">#FFFFFF</Color>
@@ -92,11 +92,11 @@
     <SolidColorBrush x:Key="Brush.Pad.Y" Color="{StaticResource Color.Pad.Y}"/>
     <SolidColorBrush x:Key="Brush.OnWarn" Color="{StaticResource Color.OnWarn}"/>
     <SolidColorBrush x:Key="Brush.ControlStroke" Color="{StaticResource Color.ControlStroke}"/>
-    <SolidColorBrush x:Key="Brush.Card.1" Color="{StaticResource Color.Card.1}"/>
-    <SolidColorBrush x:Key="Brush.Card.2" Color="{StaticResource Color.Card.2}"/>
-    <SolidColorBrush x:Key="Brush.Card.3" Color="{StaticResource Color.Card.3}"/>
-    <SolidColorBrush x:Key="Brush.Card.4" Color="{StaticResource Color.Card.4}"/>
-    <SolidColorBrush x:Key="Brush.Card.5" Color="{StaticResource Color.Card.5}"/>
-    <SolidColorBrush x:Key="Brush.Card.6" Color="{StaticResource Color.Card.6}"/>
+    <SolidColorBrush x:Key="Brush.Card1" Color="{StaticResource Color.Card1}"/>
+    <SolidColorBrush x:Key="Brush.Card2" Color="{StaticResource Color.Card2}"/>
+    <SolidColorBrush x:Key="Brush.Card3" Color="{StaticResource Color.Card3}"/>
+    <SolidColorBrush x:Key="Brush.Card4" Color="{StaticResource Color.Card4}"/>
+    <SolidColorBrush x:Key="Brush.Card5" Color="{StaticResource Color.Card5}"/>
+    <SolidColorBrush x:Key="Brush.Card6" Color="{StaticResource Color.Card6}"/>
     <SolidColorBrush x:Key="Brush.OnCover" Color="{StaticResource Color.OnCover}"/>
 </ResourceDictionary>

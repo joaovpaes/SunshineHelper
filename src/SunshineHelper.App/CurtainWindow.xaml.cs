@@ -133,7 +133,7 @@ public partial class CurtainWindow : Window
         CoverTitle.Text = device ? view.Device : game;
         Cover.SetResourceReference(
             Border.BackgroundProperty,
-            device ? "Brush.Accent" : "Brush.Card." + (CurtainCardStyle.ColorIndex(view.Game) + 1).ToString(CultureInfo.InvariantCulture));
+            device ? "Brush.Accent" : "Brush.Card" + (CurtainCardStyle.ColorIndex(view.Game) + 1).ToString(CultureInfo.InvariantCulture));
     }
 
     private StackPanel Row(CurtainStepView step)

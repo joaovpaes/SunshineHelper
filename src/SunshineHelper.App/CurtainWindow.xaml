@@ -10,7 +10,7 @@
     <Grid x:Name="Root" Background="{DynamicResource Brush.Bg}" IsHitTestVisible="False">
         <Rectangle>
             <Rectangle.Fill>
-                <RadialGradientBrush GradientOrigin="0,1" Center="0,1" RadiusX="1.2" RadiusY="0.9">
+                <RadialGradientBrush GradientOrigin="0,1" Center="0,1" RadiusX="{StaticResource Curtain.GlowRadiusX}" RadiusY="{StaticResource Curtain.GlowRadiusY}">
                     <GradientStop Color="{DynamicResource Color.AccentTint}" Offset="0" />
                     <GradientStop Color="{DynamicResource Color.AccentTintClear}" Offset="0.6" />
                 </RadialGradientBrush>

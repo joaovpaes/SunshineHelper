@@ -5,7 +5,9 @@
   --color-surface-overlay: rgba(22, 22, 24, .94);             --color-line: #2E2E33;
   --color-line-strong: #45454C; --color-text: #FFFFFF;        --color-text-dim: #B4B4BA;
   --color-text-mute: #97979F;  --color-control-stroke: #74747C;
-  --color-card-1: #107C10;  --color-card-2: #0063B1;  --color-card-3: #5C2D91;  --color-card-4: #A4262C;  --color-card-5: #8E562E;  --color-card-6: #00666D;  --color-on-cover: #FFFFFF;  --color-veil: #000000B8;  --color-veil-top: #00000047;
+  --color-card1: #107C10;  --color-card2: #0063B1;  --color-card3: #5C2D91;  --color-card4: #A4262C;  --color-card5: #8E562E;  --color-card6: #00666D;
+  --color-accent-tint-clear: rgba(16,124,16,0);  --color-veil-clear: rgba(0,0,0,0);  --color-on-cover: #FFFFFF;
+  --color-veil: rgba(0,0,0,.72);  --color-veil-top: rgba(0,0,0,.28);
   --color-accent: #107C10;      --color-accent-hover: #0E6B0E; --color-on-accent: #FFFFFF;
   --color-accent-text: #6CCB5F; --color-accent-tint: rgba(16, 124, 16, .24); --color-focus: #FFFFFF;
   --color-info: #56ABF1;        --color-info-tint: rgba(79, 168, 240, .16);
@@ -23,7 +25,9 @@
   --color-surface-overlay: rgba(250, 250, 250, .95);          --color-line: #D6D6D9;
   --color-line-strong: #BDBDC2; --color-text: #111111;        --color-text-dim: #4D4D4D;
   --color-text-mute: #616161;  --color-control-stroke: #85858B;
-  --color-card-1: #107C10;  --color-card-2: #0063B1;  --color-card-3: #5C2D91;  --color-card-4: #A4262C;  --color-card-5: #8E562E;  --color-card-6: #00666D;  --color-on-cover: #FFFFFF;  --color-veil: #000000B8;  --color-veil-top: #00000047;
+  --color-card1: #107C10;  --color-card2: #0063B1;  --color-card3: #5C2D91;  --color-card4: #A4262C;  --color-card5: #8E562E;  --color-card6: #00666D;
+  --color-accent-tint-clear: rgba(227,241,227,0);  --color-veil-clear: rgba(0,0,0,0);  --color-on-cover: #FFFFFF;
+  --color-veil: rgba(0,0,0,.72);  --color-veil-top: rgba(0,0,0,.28);
   --color-accent: #107C10;      --color-accent-hover: #0E6B0E; --color-on-accent: #FFFFFF;
   --color-accent-text: #0E6B0E; --color-accent-tint: #E3F1E3;  --color-focus: #000000;
   --color-info: #0B5FA8;        --color-info-tint: #E1EEFA;

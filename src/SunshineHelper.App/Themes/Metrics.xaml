@@ -133,6 +133,8 @@
     <Thickness x:Key="Pad.CurtainBrand">64,40,0,0</Thickness>
     <Thickness x:Key="Space.Left.10">40,0,0,0</Thickness>
     <Thickness x:Key="Space.Bottom.3">0,0,0,12</Thickness>
+    <sys:Double x:Key="Curtain.GlowRadiusX">1.2</sys:Double>
+    <sys:Double x:Key="Curtain.GlowRadiusY">0.9</sys:Double>
     <sys:Double x:Key="Size.CurtainBody">920</sys:Double>
     <sys:Double x:Key="Size.CurtainSegment">250</sys:Double>
     <sys:Double x:Key="Size.CurtainMark">18</sys:Double>

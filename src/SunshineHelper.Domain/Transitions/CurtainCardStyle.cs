@@ -6,7 +6,7 @@ namespace SunshineHelper.Domain.Transitions;
 /// </summary>
 public static class CurtainCardStyle
 {
-    /// <summary>How many card colours the theme has (<c>Brush.Card.1</c> to <c>Brush.Card.6</c>).</summary>
+    /// <summary>How many card colours the theme has (<c>Brush.Card1</c> to <c>Brush.Card6</c>).</summary>
     public const int ColorCount = 6;
 
     public static string Initials(string? name)
