@@ -19,6 +19,13 @@ internal sealed class BridgeFiles
     /// <summary>Leftover note of version 0.2.0 of the script: deleted, the music setting itself is never touched.</summary>
     public const string OldMusicNoteName = "playnite-music-muted.json";
 
+    /// <summary>Written by the app while a stream session is on and deleted at its end (E12c): the extension then sets
+    /// Playnite's session options and puts them back.</summary>
+    public const string SessionFileName = "playnite-session.json";
+
+    /// <summary>The person's Playnite options from before the session (E12c), kept until they are back.</summary>
+    public const string SessionBackupFileName = "playnite-session-backup.json";
+
     private readonly string _folder;
 
     public BridgeFiles(string folder)
@@ -59,6 +66,22 @@ internal sealed class BridgeFiles
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             return false;
+        }
+    }
+
+    public bool Exists(string name) => File.Exists(Path.Combine(_folder, name));
+
+    /// <summary>The file's text, or null when it is missing, unreadable or larger than any file the bridge writes.</summary>
+    public string? Read(string name)
+    {
+        try
+        {
+            FileInfo info = new(Path.Combine(_folder, name));
+            return info.Exists && info.Length <= 64 * 1024 ? File.ReadAllText(info.FullName) : null;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return null;
         }
     }
 

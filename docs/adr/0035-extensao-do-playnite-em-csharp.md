@@ -69,3 +69,22 @@
 - **Capa:** só o caminho de um arquivo que o Playnite já tem (`Database.GetFullFilePath`, conferido que existe); a extensão
   não lê, copia nem baixa imagem, e o caminho não vai ao log (ADR 0060, seção 38.3). Quem usa a capa é a cortina (E23).
 - Nada no app consome os avisos ainda: E23 (cortina) e E27 (overlay Início). A extensão passa a 1.1.0.
+
+## Adendo de 2026-12-11 · E12c: ajustes do Playnite na sessão (extensão 1.2.0)
+
+- **Prova pelo código do Playnite 10.67** (opção A do autor; o teste no PC confirma): o Playnite lê
+  `MinimizeAfterGameStartup`, `AfterGameClose` e `ClientAutoShutdown` do objeto vivo a cada início e fim de jogo, então a
+  mudança com o Playnite aberto vale no próximo jogo. Mas ele **grava as opções ao sair antes de avisar as extensões**
+  (`Quit` → `SaveSettings` → `NotifiyOnApplicationStopped`): os valores da sessão podem ficar no `config.json`.
+  `AfterGameClose` só vale no modo desktop (o tela cheia sempre volta). A música (`IsMusicMuted`) não é gravada.
+- **Correção da nota do S2 (ADR 0034):** `PlayniteApi.ApplicationSettings` não é o `PlayniteSettings`, e sim um invólucro
+  com campo privado. A extensão usa só nomes públicos: `Playnite.PlayniteApplication.Current.AppSettings` e as
+  propriedades acima, conferindo nome e tipo; formato diferente = não muda nada (risco aceito P5). A música vai pelo SDK.
+- **Pelo snapshot (P2):** o módulo `playnite-session` do app (atrás de `playnite.sessionSettings`) grava
+  `playnite-session.json` no Apply e apaga no Revert (também com a chave desligada e na recuperação depois de queda). A
+  extensão vigia o arquivo (evento, sem consulta periódica) e sincroniza também ao abrir o Playnite e no início e fim de
+  cada jogo: com o pedido, grava antes o backup `playnite-session-backup.json` (formato fixo; sem backup gravado não muda
+  nada) e aplica a tabela do ADR 0034; sem o pedido, devolve o backup, **menos o que a pessoa mudou durante a sessão**, e
+  apaga o backup. Se o Playnite estiver fechado no fim, a devolução acontece quando ele abrir.
+- Música: a extensão silencia durante a sessão (de novo depois de cada jogo, porque o Playnite tira o mudo ao fechar o
+  jogo) e só tira o mudo que ela mesma pôs, com nenhum jogo aberto.
