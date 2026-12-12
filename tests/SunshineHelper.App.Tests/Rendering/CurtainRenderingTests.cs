@@ -1,0 +1,104 @@
+using System.Windows;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using Shouldly;
+using SunshineHelper.Application.Transitions;
+using SunshineHelper.Domain.Transitions;
+using SunshineHelper.Infrastructure.Transitions;
+using Xunit;
+using static SunshineHelper.Application.Transitions.CurtainStepState;
+using static SunshineHelper.Application.Transitions.CurtainStepText;
+
+namespace SunshineHelper.App.Tests.Rendering;
+
+/// <summary>
+/// E23b (ADR 0048, L2): the real curtain window draws the connection, start and close scenes of the prototype (screens 35, 37
+/// and 40) off screen, in both themes, and matches <c>tests/ui/referencias/curtain-&lt;scene&gt;-&lt;theme&gt;-100.png</c>.
+/// </summary>
+[Collection(Sta.Collection)]
+public sealed class CurtainRenderingTests
+{
+    private static readonly Size _screen = new(1920, 1080);
+
+    public static TheoryData<string, string> Matrix()
+    {
+        var data = new TheoryData<string, string>();
+        foreach (string scene in new[] { "Connect", "Launch", "Close" })
+        {
+            data.Add(scene, "Dark");
+            data.Add(scene, "Light");
+        }
+
+        return data;
+    }
+
+    [Theory]
+    [MemberData(nameof(Matrix))]
+    public void Every_curtain_scene_matches_its_reference_picture(string scene, string theme)
+    {
+        string name = $"curtain-{scene.ToLowerInvariant()}-{theme.ToLowerInvariant()}-100";
+
+        string? problem = Sta.Run(() => ReferencePictures.Compare(name, Draw(scene, theme)));
+
+        (problem ?? string.Empty).ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void The_window_never_takes_the_focus_and_lets_the_mouse_through()
+    {
+        bool applied = Sta.Run(() =>
+        {
+            Sta.UseTheme("Dark");
+            var window = new CurtainWindow();
+            nint handle = window.PrepareHandle();
+            bool result = ClickThroughWindow.IsApplied(handle) && !window.ShowActivated && !window.IsVisible;
+            window.Close();
+            return result;
+        });
+
+        applied.ShouldBeTrue();
+    }
+
+    private static RenderTargetBitmap Draw(string scene, string theme)
+    {
+        Sta.UseTheme(theme);
+        Sta.UseTexts(longer: false);
+        var window = new CurtainWindow();
+        window.ScaleTo(_screen.Height);
+        window.Render(View(scene));
+
+        var content = (FrameworkElement)window.Content;
+        content.Measure(_screen);
+        content.Arrange(new Rect(_screen));
+        content.UpdateLayout();
+
+        var bitmap = new RenderTargetBitmap((int)_screen.Width, (int)_screen.Height, 96, 96, PixelFormats.Pbgra32);
+        bitmap.Render(content);
+        bitmap.Freeze();
+        return bitmap;
+    }
+
+    private static CurtainView View(string scene) => scene switch
+    {
+        "Connect" => new(CurtainKind.Connect, "Tablet", "Living room 4K HDR", null, null,
+        [
+            new(Resolution, Done, "3840 × 2160"),
+            new(HdrOn, Done),
+            new(FpsLimit, Done, "60"),
+            new(PlayniteFullScreen, Running),
+        ]),
+        "Launch" => new(CurtainKind.Launch, "Tablet", null, "Ashen Keep", "Steam",
+        [
+            new(PlayniteBehind, Done),
+            new(LauncherInBackground, Done, "Steam"),
+            new(WaitingGameWindow, Running),
+            new(GameInFront, Pending),
+        ]),
+        _ => new(CurtainKind.Close, "Tablet", null, "Ashen Keep", "Steam",
+        [
+            new(CloseRequested, Done),
+            new(GameClosed, Done),
+            new(PlayniteInFront, Done),
+        ]),
+    };
+}

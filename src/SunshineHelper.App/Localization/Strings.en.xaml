@@ -625,4 +625,27 @@
     <sys:String x:Key="Overlay.Chip.PlayniteMuted">Playnite muted</sys:String>
     <sys:String x:Key="Overlay.Hint.Tabs">Tabs</sys:String>
     <sys:String x:Key="Overlay.Problem.Title">Problem</sys:String>
+    <!-- Transition curtain (E23). -->
+    <sys:String x:Key="Curtain.Brand">SunshineHelper · streaming to {0}</sys:String>
+    <sys:String x:Key="Curtain.Connect.Eyebrow">Stream · {0}</sys:String>
+    <sys:String x:Key="Curtain.Connect.Title">Getting {0} ready</sys:String>
+    <sys:String x:Key="Curtain.Connect.Lead">Applying the {0} profile</sys:String>
+    <sys:String x:Key="Curtain.Launch.Title">Starting {0}</sys:String>
+    <sys:String x:Key="Curtain.Launch.Lead">Just a few seconds</sys:String>
+    <sys:String x:Key="Curtain.Close.Title">Closing {0}</sys:String>
+    <sys:String x:Key="Curtain.Close.Lead">Going back to Playnite</sys:String>
+    <sys:String x:Key="Curtain.Back.Title">Going back to Playnite</sys:String>
+    <sys:String x:Key="Curtain.Game.Unknown">the game</sys:String>
+    <sys:String x:Key="Curtain.Step.Resolution">Resolution {0}</sys:String>
+    <sys:String x:Key="Curtain.Step.HdrOn">HDR on</sys:String>
+    <sys:String x:Key="Curtain.Step.HdrOff">HDR off</sys:String>
+    <sys:String x:Key="Curtain.Step.FpsLimit">{0} FPS limit (RTSS)</sys:String>
+    <sys:String x:Key="Curtain.Step.PlayniteFullScreen">Playnite full screen, with focus</sys:String>
+    <sys:String x:Key="Curtain.Step.PlayniteBehind">Playnite stays behind the game</sys:String>
+    <sys:String x:Key="Curtain.Step.LauncherInBackground">{0} already open in the background</sys:String>
+    <sys:String x:Key="Curtain.Step.WaitingGameWindow">Waiting for the game window</sys:String>
+    <sys:String x:Key="Curtain.Step.GameInFront">Game in front, with focus</sys:String>
+    <sys:String x:Key="Curtain.Step.CloseRequested">Close request sent</sys:String>
+    <sys:String x:Key="Curtain.Step.GameClosed">Game closed</sys:String>
+    <sys:String x:Key="Curtain.Step.PlayniteInFront">Playnite in front, with focus</sys:String>
 </ResourceDictionary>

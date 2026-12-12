@@ -1,0 +1,257 @@
+using System.Globalization;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Interop;
+using System.Windows.Media;
+using System.Windows.Media.Animation;
+using System.Windows.Shapes;
+using SunshineHelper.Application.Transitions;
+using SunshineHelper.Domain.Transitions;
+using SunshineHelper.Infrastructure.Transitions;
+using Orientation = System.Windows.Controls.Orientation;
+using Path = System.Windows.Shapes.Path;
+
+namespace SunshineHelper.App;
+
+/// <summary>
+/// The transition curtain (E23, docs/adr/0034-transicoes-sem-windows.md): a full-screen cover while the stream connects and
+/// while a game starts or closes. It never takes the focus and the mouse goes through it; Windows fades it as a whole. It only
+/// draws a <see cref="CurtainView"/>: when to show and hide it is decided by <see cref="CurtainRule"/>.
+/// </summary>
+public partial class CurtainWindow : Window
+{
+    /// <summary>The height of the screen as the prototype draws it (1240 × 697): the design scales from it to the real one.</summary>
+    private const double DesignHeight = 697;
+    private const int FrameRate = 30;
+    private const int WmStyleChanging = 0x007C;
+    private const int WmDisplayChange = 0x007E;
+
+    private static readonly TimeSpan _segmentLoop = TimeSpan.FromSeconds(1.4);
+    private static readonly TimeSpan _spinLoop = TimeSpan.FromSeconds(1);
+
+    private static readonly DependencyProperty _fadeProperty = DependencyProperty.Register(
+        "Fade",
+        typeof(double),
+        typeof(CurtainWindow),
+        new PropertyMetadata(0.0, static (sender, e) => ((CurtainWindow)sender).ApplyFade((double)e.NewValue)));
+
+    private nint _handle;
+    private RotateTransform? _spinner;
+    private bool _open;
+
+    public CurtainWindow() => InitializeComponent();
+
+    /// <summary>Creates the window's handle with its styles, without showing it.</summary>
+    internal nint PrepareHandle()
+    {
+        if (_handle != 0)
+        {
+            return _handle;
+        }
+
+        nint handle = new WindowInteropHelper(this).EnsureHandle();
+        HwndSource.FromHwnd(handle)?.AddHook(WndProc);
+        ClickThroughWindow.Apply(handle);
+        ClickThroughWindow.SetAlpha(handle, 0);
+        return _handle = handle;
+    }
+
+    /// <summary>Fades the curtain in over the primary screen (a no-op if it is already up).</summary>
+    internal void Open()
+    {
+        if (_open)
+        {
+            return;
+        }
+
+        _open = true;
+        PrepareHandle();
+        Fit();
+        Show();
+        Animate(true);
+        FadeTo(1, null);
+    }
+
+    /// <summary>Fades the curtain out and hides it; the window is kept for the next time.</summary>
+    internal void Dismiss()
+    {
+        if (!_open)
+        {
+            return;
+        }
+
+        _open = false;
+        FadeTo(0, () =>
+        {
+            if (!_open)
+            {
+                Animate(false);
+                Hide();
+            }
+        });
+    }
+
+    /// <summary>Draws <paramref name="view"/>.</summary>
+    internal void Render(CurtainView view)
+    {
+        string game = view.Game ?? Text("Curtain.Game.Unknown");
+        BrandText.Text = Format("Curtain.Brand", view.Device);
+
+        (string eyebrow, string heading, string lead) = view.Kind switch
+        {
+            CurtainKind.Connect => (Format("Curtain.Connect.Eyebrow", view.Device), Format("Curtain.Connect.Title", view.Device), Format("Curtain.Connect.Lead", view.Profile ?? string.Empty)),
+            CurtainKind.Launch => (view.Source ?? "Playnite", Format("Curtain.Launch.Title", game), Text("Curtain.Launch.Lead")),
+            CurtainKind.Close or CurtainKind.GameEnded => (game, Format("Curtain.Close.Title", game), Text("Curtain.Close.Lead")),
+            _ => ("Playnite", Text("Curtain.Back.Title"), Text("Curtain.Launch.Lead")),
+        };
+        Eyebrow.Text = eyebrow.ToUpper(CultureInfo.CurrentUICulture);
+        Heading.Text = heading;
+        Lead.Text = lead;
+
+        RenderCover(view, game);
+
+        _spinner = null;
+        Steps.Children.Clear();
+        foreach (CurtainStepView step in view.Steps)
+        {
+            Steps.Children.Add(Row(step));
+        }
+
+        if (_open)
+        {
+            Animate(true);
+        }
+    }
+
+    /// <summary>The device's card when connecting (TV icon over the accent colour), the generated card for a game.</summary>
+    private void RenderCover(CurtainView view, string game)
+    {
+        bool device = view.Kind == CurtainKind.Connect;
+        CoverIcon.Visibility = device ? Visibility.Visible : Visibility.Collapsed;
+        CoverInitials.Visibility = device ? Visibility.Collapsed : Visibility.Visible;
+        CoverInitials.Text = CurtainCardStyle.Initials(view.Game);
+        CoverTitle.Text = device ? view.Device : game;
+        Cover.SetResourceReference(
+            Border.BackgroundProperty,
+            device ? "Brush.Accent" : "Brush.Card." + (CurtainCardStyle.ColorIndex(view.Game) + 1).ToString(CultureInfo.InvariantCulture));
+    }
+
+    private StackPanel Row(CurtainStepView step)
+    {
+        var slot = new Grid();
+        slot.SetResourceReference(WidthProperty, "Size.Icon");
+        slot.SetResourceReference(HeightProperty, "Size.Icon");
+
+        if (step.State == CurtainStepState.Done)
+        {
+            var check = new Path { Stretch = Stretch.Uniform };
+            check.SetResourceReference(Path.DataProperty, "Icon.Check");
+            check.SetResourceReference(Shape.FillProperty, "Brush.Ok");
+            check.SetResourceReference(WidthProperty, "Size.CurtainMark");
+            check.SetResourceReference(HeightProperty, "Size.CurtainMark");
+            slot.Children.Add(check);
+        }
+        else if (step.State == CurtainStepState.Running)
+        {
+            _spinner = new RotateTransform();
+            var ring = new Ellipse { StrokeDashArray = [18, 6], RenderTransform = _spinner, RenderTransformOrigin = new System.Windows.Point(0.5, 0.5) };
+            ring.SetResourceReference(Shape.StrokeProperty, "Brush.Accent");
+            ring.SetResourceReference(Shape.StrokeThicknessProperty, "Line.Width");
+            ring.SetResourceReference(WidthProperty, "Size.CurtainMark");
+            ring.SetResourceReference(HeightProperty, "Size.CurtainMark");
+            slot.Children.Add(ring);
+        }
+
+        var label = new TextBlock
+        {
+            Text = step.Argument is { } argument ? Format("Curtain.Step." + step.Text, argument) : Text("Curtain.Step." + step.Text),
+            VerticalAlignment = VerticalAlignment.Center,
+        };
+        label.SetResourceReference(TextBlock.FontFamilyProperty, "Font.Text");
+        label.SetResourceReference(TextBlock.FontSizeProperty, "FontSize.Subtitle");
+        label.SetResourceReference(MarginProperty, "Space.Left.3");
+        label.SetResourceReference(
+            TextBlock.ForegroundProperty,
+            step.State switch { CurtainStepState.Running => "Brush.Text", CurtainStepState.Done => "Brush.TextDim", _ => "Brush.TextMute" });
+
+        var row = new StackPanel { Orientation = Orientation.Horizontal };
+        row.SetResourceReference(MarginProperty, "Space.Bottom.3");
+        row.Children.Add(slot);
+        row.Children.Add(label);
+        return row;
+    }
+
+    /// <summary>The moving bar and the spinner run only while the curtain is up, and not with "reduce animations" on.</summary>
+    private void Animate(bool on)
+    {
+        bool run = on && SystemParameters.ClientAreaAnimation;
+        double width = (double)FindResource("Size.CurtainSegment");
+        SegmentMove.BeginAnimation(TranslateTransform.XProperty, run ? Loop(-1.1 * width, 3 * width, _segmentLoop) : null);
+        _spinner?.BeginAnimation(RotateTransform.AngleProperty, run ? Loop(0, 360, _spinLoop) : null);
+    }
+
+    private static DoubleAnimation Loop(double from, double to, TimeSpan time)
+    {
+        var animation = new DoubleAnimation(from, to, time) { RepeatBehavior = RepeatBehavior.Forever };
+        Timeline.SetDesiredFrameRate(animation, FrameRate);
+        return animation;
+    }
+
+    private void FadeTo(double target, Action? done)
+    {
+        var time = SystemParameters.ClientAreaAnimation ? (Duration)FindResource("Motion.Screen") : new Duration(TimeSpan.Zero);
+        var animation = new DoubleAnimation(target, time);
+        if (done is not null)
+        {
+            animation.Completed += (_, _) => done();
+        }
+
+        BeginAnimation(_fadeProperty, animation);
+    }
+
+    private void ApplyFade(double value)
+    {
+        if (_handle != 0)
+        {
+            ClickThroughWindow.SetAlpha(_handle, (byte)Math.Round(Math.Clamp(value, 0, 1) * byte.MaxValue));
+        }
+    }
+
+    /// <summary>Covers the primary screen and scales the 1080p design to its height.</summary>
+    private void Fit()
+    {
+        double width = SystemParameters.PrimaryScreenWidth;
+        double height = SystemParameters.PrimaryScreenHeight;
+        Left = 0;
+        Top = 0;
+        Width = width;
+        Height = height;
+        ScaleTo(height);
+    }
+
+    /// <summary>Scales the design to a screen <paramref name="height"/> high.</summary>
+    internal void ScaleTo(double height)
+    {
+        double scale = height / DesignHeight;
+        Root.LayoutTransform = new ScaleTransform(scale, scale);
+    }
+
+    private nint WndProc(nint hwnd, int message, nint wParam, nint lParam, ref bool handled)
+    {
+        if (message == WmStyleChanging)
+        {
+            handled = ClickThroughWindow.KeepLayered(wParam, lParam);
+        }
+        else if (message == WmDisplayChange && _open)
+        {
+            // The profile changes the resolution under the curtain: cover the new size.
+            Dispatcher.BeginInvoke(Fit);
+        }
+
+        return 0;
+    }
+
+    private string Text(string key) => TryFindResource(key) as string ?? key;
+
+    private string Format(string key, string value) => string.Format(CultureInfo.CurrentCulture, Text(key), value);
+}

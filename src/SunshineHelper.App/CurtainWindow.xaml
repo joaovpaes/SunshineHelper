@@ -1,0 +1,90 @@
+<Window x:Class="SunshineHelper.App.CurtainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="SunshineHelper"
+        WindowStyle="None" ResizeMode="NoResize" WindowStartupLocation="Manual"
+        Topmost="True" ShowInTaskbar="False" ShowActivated="False" Focusable="False"
+        Background="{DynamicResource Brush.Bg}">
+    <!-- The transition curtain (screens 35, 37 and 40 of the prototype). Designed on the prototype's 1240 × 697 screen;
+         CurtainWindow.xaml.cs scales it, never gives it the focus and lets the mouse through. -->
+    <Grid x:Name="Root" Background="{DynamicResource Brush.Bg}" IsHitTestVisible="False">
+        <Rectangle>
+            <Rectangle.Fill>
+                <RadialGradientBrush GradientOrigin="0,1" Center="0,1" RadiusX="1.2" RadiusY="0.9">
+                    <GradientStop Color="{DynamicResource Color.AccentTint}" Offset="0" />
+                    <GradientStop Color="{DynamicResource Color.AccentTintClear}" Offset="0.6" />
+                </RadialGradientBrush>
+            </Rectangle.Fill>
+        </Rectangle>
+
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Top" HorizontalAlignment="Left" Margin="{StaticResource Pad.CurtainBrand}">
+            <Viewbox Width="{StaticResource Size.Mark}" Height="{StaticResource Size.Mark}">
+                <Grid>
+                    <Path Data="{StaticResource Brand.Block}" Fill="{DynamicResource Brush.Accent}" />
+                    <Path Data="{StaticResource Brand.Sun}" Fill="{DynamicResource Brush.OnAccent}" />
+                    <Path Data="{StaticResource Brand.Rays}" Stroke="{DynamicResource Brush.OnAccent}"
+                          StrokeThickness="{StaticResource Brand.RayThickness}"
+                          StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                </Grid>
+            </Viewbox>
+            <TextBlock x:Name="BrandText" VerticalAlignment="Center" Margin="{StaticResource Space.Left.3}"
+                       FontFamily="{StaticResource Font.Text}" FontSize="{StaticResource FontSize.Body}"
+                       Foreground="{DynamicResource Brush.TextDim}" />
+        </StackPanel>
+
+        <Grid HorizontalAlignment="Left" VerticalAlignment="Center" Margin="{StaticResource Pad.Curtain}"
+              Width="{StaticResource Size.CurtainBody}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <Border x:Name="Cover" VerticalAlignment="Center" Width="{StaticResource Size.CoverWidth}"
+                    Height="{StaticResource Size.CoverHeight}" CornerRadius="{StaticResource Radius.Large}"
+                    Effect="{StaticResource Shadow.3}">
+                <Grid>
+                    <Border CornerRadius="{StaticResource Radius.Large}">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                <GradientStop Color="{DynamicResource Color.VeilTop}" Offset="0" />
+                                <GradientStop Color="{DynamicResource Color.VeilClear}" Offset="0.45" />
+                                <GradientStop Color="{DynamicResource Color.Veil}" Offset="1" />
+                            </LinearGradientBrush>
+                        </Border.Background>
+                    </Border>
+                    <Viewbox x:Name="CoverIcon" Width="{StaticResource Size.HeroMark}" Height="{StaticResource Size.HeroMark}">
+                        <Path x:Name="CoverIconPath" Data="{StaticResource Icon.Tv}" Fill="{DynamicResource Brush.OnCover}" />
+                    </Viewbox>
+                    <TextBlock x:Name="CoverInitials" HorizontalAlignment="Center" VerticalAlignment="Center"
+                               FontFamily="{StaticResource Font.Display}" FontSize="{StaticResource FontSize.Display}"
+                               Foreground="{DynamicResource Brush.OnCover}" />
+                    <TextBlock x:Name="CoverTitle" VerticalAlignment="Bottom" Margin="{StaticResource Pad.Callout}"
+                               FontFamily="{StaticResource Font.Display}" FontSize="{StaticResource FontSize.TV.Body}"
+                               Foreground="{DynamicResource Brush.OnCover}" TextWrapping="Wrap"
+                               TextTrimming="CharacterEllipsis" MaxHeight="{StaticResource Size.CoverTitle}" />
+                </Grid>
+            </Border>
+
+            <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="{StaticResource Space.Left.10}">
+                <TextBlock x:Name="Eyebrow" FontFamily="{StaticResource Font.Text}" FontWeight="SemiBold"
+                           FontSize="{StaticResource FontSize.Body}" Foreground="{DynamicResource Brush.AccentText}"
+                           TextTrimming="CharacterEllipsis" />
+                <TextBlock x:Name="Heading" Margin="{StaticResource Space.Top.2}" FontFamily="{StaticResource Font.Display}"
+                           FontSize="{StaticResource FontSize.TV.Title}" Foreground="{DynamicResource Brush.Text}"
+                           TextWrapping="Wrap" />
+                <TextBlock x:Name="Lead" FontFamily="{StaticResource Font.Text}" FontSize="{StaticResource FontSize.TV.Body}"
+                           Foreground="{DynamicResource Brush.TextDim}" TextWrapping="Wrap" />
+                <Grid x:Name="Track" Margin="{StaticResource Space.Top.6}" Height="{StaticResource Size.Progress}" ClipToBounds="True">
+                    <Border Background="{DynamicResource Brush.SurfaceRaised}" CornerRadius="{StaticResource Radius.Small}" />
+                    <Border x:Name="Segment" HorizontalAlignment="Left" Width="{StaticResource Size.CurtainSegment}"
+                            Background="{DynamicResource Brush.Accent}" CornerRadius="{StaticResource Radius.Small}">
+                        <Border.RenderTransform>
+                            <TranslateTransform x:Name="SegmentMove" />
+                        </Border.RenderTransform>
+                    </Border>
+                </Grid>
+                <StackPanel x:Name="Steps" Margin="{StaticResource Space.Top.6}" />
+            </StackPanel>
+        </Grid>
+    </Grid>
+</Window>

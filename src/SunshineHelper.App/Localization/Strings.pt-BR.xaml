@@ -625,4 +625,27 @@
     <sys:String x:Key="Overlay.Chip.PlayniteMuted">Playnite silenciado</sys:String>
     <sys:String x:Key="Overlay.Hint.Tabs">Abas</sys:String>
     <sys:String x:Key="Overlay.Problem.Title">Problema</sys:String>
+    <!-- Transition curtain (E23). -->
+    <sys:String x:Key="Curtain.Brand">SunshineHelper · transmitindo para {0}</sys:String>
+    <sys:String x:Key="Curtain.Connect.Eyebrow">Transmissão · {0}</sys:String>
+    <sys:String x:Key="Curtain.Connect.Title">Preparando {0}</sys:String>
+    <sys:String x:Key="Curtain.Connect.Lead">Aplicando o perfil {0}</sys:String>
+    <sys:String x:Key="Curtain.Launch.Title">Iniciando {0}</sys:String>
+    <sys:String x:Key="Curtain.Launch.Lead">Só alguns segundos</sys:String>
+    <sys:String x:Key="Curtain.Close.Title">Fechando {0}</sys:String>
+    <sys:String x:Key="Curtain.Close.Lead">Voltando ao Playnite</sys:String>
+    <sys:String x:Key="Curtain.Back.Title">Voltando ao Playnite</sys:String>
+    <sys:String x:Key="Curtain.Game.Unknown">o jogo</sys:String>
+    <sys:String x:Key="Curtain.Step.Resolution">Resolução {0}</sys:String>
+    <sys:String x:Key="Curtain.Step.HdrOn">HDR ligado</sys:String>
+    <sys:String x:Key="Curtain.Step.HdrOff">HDR desligado</sys:String>
+    <sys:String x:Key="Curtain.Step.FpsLimit">Limite de {0} FPS (RTSS)</sys:String>
+    <sys:String x:Key="Curtain.Step.PlayniteFullScreen">Playnite em tela cheia, com foco</sys:String>
+    <sys:String x:Key="Curtain.Step.PlayniteBehind">Playnite fica atrás do jogo</sys:String>
+    <sys:String x:Key="Curtain.Step.LauncherInBackground">{0} já aberta em segundo plano</sys:String>
+    <sys:String x:Key="Curtain.Step.WaitingGameWindow">Aguardando a janela do jogo</sys:String>
+    <sys:String x:Key="Curtain.Step.GameInFront">Jogo à frente, com foco</sys:String>
+    <sys:String x:Key="Curtain.Step.CloseRequested">Pedido de fechar enviado</sys:String>
+    <sys:String x:Key="Curtain.Step.GameClosed">Jogo encerrado</sys:String>
+    <sys:String x:Key="Curtain.Step.PlayniteInFront">Playnite à frente, com foco</sys:String>
 </ResourceDictionary>

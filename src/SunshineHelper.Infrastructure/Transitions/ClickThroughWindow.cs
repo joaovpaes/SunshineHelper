@@ -1,0 +1,50 @@
+using System.Runtime.InteropServices;
+using Windows.Win32;
+using Windows.Win32.Foundation;
+using Windows.Win32.UI.WindowsAndMessaging;
+
+namespace SunshineHelper.Infrastructure.Transitions;
+
+/// <summary>
+/// Window styles of the transition curtain (E23): never takes the focus, the mouse goes through it, and Windows fades it as a
+/// whole (layered window), so WPF keeps drawing it with the graphics card. WPF removes the layered style from a window that is
+/// not transparent; <see cref="KeepLayered"/> answers <c>WM_STYLECHANGING</c> to keep it.
+/// </summary>
+public static class ClickThroughWindow
+{
+    private const int LayeredStyle = 0x00080000;
+    private const int ClickThroughStyle = 0x00000020;
+    private const int ToolWindowStyle = 0x00000080;
+    private const int NoActivateStyle = 0x08000000;
+    private const int Styles = LayeredStyle | ClickThroughStyle | ToolWindowStyle | NoActivateStyle;
+
+    private const int ExStyleIndex = -20;
+
+    /// <summary>Call after the window has a handle and a hook that calls <see cref="KeepLayered"/>.</summary>
+    public static void Apply(nint window)
+    {
+        var index = (WINDOW_LONG_PTR_INDEX)ExStyleIndex;
+        int style = PInvoke.GetWindowLong((HWND)window, index);
+        _ = PInvoke.SetWindowLong((HWND)window, index, style | Styles);
+    }
+
+    public static bool IsApplied(nint window) =>
+        (PInvoke.GetWindowLong((HWND)window, (WINDOW_LONG_PTR_INDEX)ExStyleIndex) & Styles) == Styles;
+
+    /// <summary>For <c>WM_STYLECHANGING</c>: <paramref name="wParam"/> says which style, <paramref name="lParam"/> points to
+    /// the old and new values. True when the message was about the extended style and the layered bit was put back.</summary>
+    public static bool KeepLayered(nint wParam, nint lParam)
+    {
+        if ((int)wParam != ExStyleIndex)
+        {
+            return false;
+        }
+
+        Marshal.WriteInt32(lParam, sizeof(int), Marshal.ReadInt32(lParam, sizeof(int)) | LayeredStyle);
+        return true;
+    }
+
+    /// <summary>0 is invisible, 255 is solid.</summary>
+    public static void SetAlpha(nint window, byte alpha) =>
+        _ = PInvoke.SetLayeredWindowAttributes((HWND)window, default, alpha, LAYERED_WINDOW_ATTRIBUTES_FLAGS.LWA_ALPHA);
+}

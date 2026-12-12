@@ -128,4 +128,15 @@
     <!-- Segmented choice. -->
     <Thickness x:Key="Pad.Segmented">3</Thickness>
     <Thickness x:Key="Pad.Segment">14,0</Thickness>
+    <!-- The transition curtain (E23): sizes on the prototype's 1240 x 697 screen, scaled to the real one. -->
+    <Thickness x:Key="Pad.Curtain">64,0,0,0</Thickness>
+    <Thickness x:Key="Pad.CurtainBrand">64,40,0,0</Thickness>
+    <Thickness x:Key="Space.Left.10">40,0,0,0</Thickness>
+    <Thickness x:Key="Space.Bottom.3">0,0,0,12</Thickness>
+    <sys:Double x:Key="Size.CurtainBody">920</sys:Double>
+    <sys:Double x:Key="Size.CurtainSegment">250</sys:Double>
+    <sys:Double x:Key="Size.CurtainMark">18</sys:Double>
+    <sys:Double x:Key="Size.CoverWidth">168</sys:Double>
+    <sys:Double x:Key="Size.CoverHeight">224</sys:Double>
+    <sys:Double x:Key="Size.CoverTitle">48</sys:Double>
 </ResourceDictionary>
