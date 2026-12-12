@@ -6,6 +6,7 @@ using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Shapes;
 using SunshineHelper.Application.Transitions;
+using SunshineHelper.Domain.Gamepad;
 using SunshineHelper.Domain.Transitions;
 using SunshineHelper.Infrastructure.Display;
 using SunshineHelper.Infrastructure.Transitions;
@@ -114,6 +115,7 @@ public partial class CurtainWindow : Window
         Lead.Text = lead;
 
         RenderCover(view, game);
+        RenderAttention(view);
 
         _spinner = null;
         Steps.Children.Clear();
@@ -126,6 +128,25 @@ public partial class CurtainWindow : Window
         {
             Animate(true);
         }
+    }
+
+    private void RenderAttention(CurtainView view)
+    {
+        Attention.Visibility = view.Attention is null ? Visibility.Collapsed : Visibility.Visible;
+        if (view.Attention is not { } launcher)
+        {
+            return;
+        }
+
+        // The name comes with its article ("a Steam"), so it opens the title with a capital.
+        string name = Text("Curtain.Launcher." + launcher);
+        string title = Format("Curtain.Attention.Title", name);
+        AttentionTitle.Text = string.Concat(title[..1].ToUpper(CultureInfo.CurrentUICulture), title.AsSpan(1));
+        AttentionLead.Text = Text(view.Kind == CurtainKind.Launch ? "Curtain.Attention.Lead.Launch" : "Curtain.Attention.Lead");
+        ShowText.Text = Format("Curtain.Attention.Show", name);
+        WaitText.Text = Text("Curtain.Attention.Wait");
+        ControllerGlyphs.Show(ShowKey, [GamepadButtons.A], _ => Text("Button.A"), compact: true);
+        ControllerGlyphs.Show(WaitKey, [GamepadButtons.B], _ => Text("Button.B"), compact: true);
     }
 
     /// <summary>The device's card when connecting (TV icon over the accent colour), the generated card for a game.</summary>

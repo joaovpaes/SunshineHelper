@@ -654,4 +654,18 @@
     <sys:String x:Key="Curtain.Step.CloseRequested">Pedido de fechar enviado</sys:String>
     <sys:String x:Key="Curtain.Step.GameClosed">Jogo encerrado</sys:String>
     <sys:String x:Key="Curtain.Step.PlayniteInFront">Playnite à frente, com foco</sys:String>
+    <sys:String x:Key="Curtain.Attention.Title">{0} precisa de atenção</sys:String>
+    <sys:String x:Key="Curtain.Attention.Lead.Launch">Atualização ou login pendente antes de abrir o jogo.</sys:String>
+    <sys:String x:Key="Curtain.Attention.Lead">Atualização ou login pendente.</sys:String>
+    <sys:String x:Key="Curtain.Attention.Show">Mostrar {0}</sys:String>
+    <sys:String x:Key="Curtain.Attention.Wait">Continuar esperando</sys:String>
+    <sys:String x:Key="Curtain.Retracted">Cortina recolhida ·</sys:String>
+    <sys:String x:Key="Curtain.Retracted.Back">volta quando terminar</sys:String>
+    <sys:String x:Key="Curtain.Launcher.Steam">a Steam</sys:String>
+    <sys:String x:Key="Curtain.Launcher.Xbox">o app Xbox</sys:String>
+    <sys:String x:Key="Curtain.Launcher.Gog">o GOG Galaxy</sys:String>
+    <sys:String x:Key="Curtain.Launcher.Ea">o EA app</sys:String>
+    <sys:String x:Key="Curtain.Launcher.Ubisoft">o Ubisoft Connect</sys:String>
+    <sys:String x:Key="Curtain.Launcher.Epic">a Epic Games</sys:String>
+    <sys:String x:Key="Curtain.Launcher.BattleNet">o Battle.net</sys:String>
 </ResourceDictionary>

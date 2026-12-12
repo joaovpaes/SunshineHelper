@@ -37,3 +37,4 @@
 2026-12-11 | I-A8-1 | descartada | claude | adaptação | substituída: regravada como I9 | I9
 2026-12-11 | I-A8-2 | descartada | claude | 0.1 | substituída: regravada como I10 | I10
 2026-12-12 | I21 | nova | claude | - | Overlay e telas do app tambem animando na taxa de atualizacao da tela (hoje 60); medir custo sobre o jogo (P13) | -
+2026-12-12 | I22 | nova | usuario | - | Analisador de concorrencia da transmissao: achar programas que disputam com o Sunshine (ex.: Plex, qBittorrent) e sugerir fecha-los; so sugere, precisa de estudo; marco futuro | -

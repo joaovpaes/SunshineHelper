@@ -209,7 +209,13 @@ public static class CurtainRule
         state = state with { Confirmed = 0 };
         if (state.Phase == CurtainPhase.Retracted)
         {
-            return front == CurtainFront.KnownLauncher
+            if (front == CurtainFront.KnownLauncher)
+            {
+                return new(state with { LauncherLastSeen = now }, CurtainActions.None);
+            }
+
+            // A launcher changes windows while it works: it left only when it was not seen for a while.
+            return state.LauncherLastSeen is { } seen && now - seen <= timings.LauncherGone
                 ? new(state, CurtainActions.None)
                 : new(Covering(state.Kind, now, timings) with { AttentionAsked = true }, CurtainActions.Show);
         }

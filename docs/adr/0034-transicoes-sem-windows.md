@@ -91,6 +91,18 @@ A parte do Playnite por sessão foi feita no E12 (adendos do ADR 0035). Launcher
 - **Limite conhecido:** transmissão de um app do Sunshine sem Playnite (área de trabalho) deixa a cortina até o limite de
   60 s, com aviso. O pedido do Trigger não diz qual app é; rever antes de o interruptor vir ligado.
 
+### Adendo E23d (launchers e aviso, 2026-12-12)
+- **Minimizar:** janela de loja conhecida à frente é minimizada sem esperar o programa (`ShowWindowAsync`); nunca fechada.
+  Loja aberta como administrador recusa: fica no log e o aviso de atenção aparece do mesmo jeito. Log `curtain#6304`,
+  uma linha por visita. Ao conectar, fechar ou voltar, o app traz o Playnite de volta: o Windows dá o foco à próxima
+  janela, não a ele, e recusa o pedido simples de um app em segundo plano; a cortina usa a cascata de foco do overlay
+  (achados no AP4).
+- **Aviso (tela 38 do protótipo):** **A** e **B** lidos do controle só enquanto o aviso está na tela; botão já apertado
+  quando ele aparece não responde. O controle continua chegando aos outros programas, como sempre.
+- **Recolhida (tela 39):** etiqueta pequena embaixo, sem foco e sem clique. A cortina só volta quando a loja não é vista
+  por 2 s (o mesmo tempo da decisão 5): a loja troca de janela enquanto trabalha.
+- Fora da abertura de jogo, o texto do aviso não fala "antes de abrir o jogo".
+
 ### Nota do spike S1 (2026-12-09)
 Cortina × JR1 a JR4 feito pelo teste automatizado no AP4 (`docs/plano/s1-resultado.md`): nenhum dos 4 usa tela cheia
 exclusiva (só sem borda); a cortina sem ativação e sem clique nunca tomou o foco (755 amostras) e o jogo chegou à frente;

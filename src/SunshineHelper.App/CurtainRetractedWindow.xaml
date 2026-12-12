@@ -1,0 +1,21 @@
+<Window x:Class="SunshineHelper.App.CurtainRetractedWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="SunshineHelper"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        ResizeMode="NoResize" SizeToContent="WidthAndHeight" WindowStartupLocation="Manual"
+        Topmost="True" ShowInTaskbar="False" ShowActivated="False" Focusable="False">
+    <!-- Screen 39 of the prototype: the curtain is pulled back so the person can use the store's window. It never takes the
+         focus and lets the mouse through. -->
+    <Border x:Name="Label" IsHitTestVisible="False" Background="{DynamicResource Brush.SurfaceOverlay}"
+            BorderBrush="{DynamicResource Brush.Line}" BorderThickness="{StaticResource Line.Thickness}"
+            CornerRadius="{StaticResource Radius.Medium}" Padding="{StaticResource Pad.CurtainRetracted}">
+        <StackPanel Orientation="Horizontal">
+            <TextBlock x:Name="Before" VerticalAlignment="Center" FontFamily="{StaticResource Font.Text}"
+                       FontSize="{StaticResource FontSize.Body}" Foreground="{DynamicResource Brush.TextDim}" />
+            <StackPanel x:Name="Key" VerticalAlignment="Center" Margin="{StaticResource Space.Inline}" />
+            <TextBlock x:Name="After" VerticalAlignment="Center" FontFamily="{StaticResource Font.Text}"
+                       FontSize="{StaticResource FontSize.Body}" Foreground="{DynamicResource Brush.TextDim}" />
+        </StackPanel>
+    </Border>
+</Window>

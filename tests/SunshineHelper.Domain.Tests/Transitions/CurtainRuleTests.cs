@@ -311,6 +311,20 @@ public class CurtainRuleTests
     }
 
     [Fact]
+    public void Recolhida_tolera_o_launcher_trocando_de_janela()
+    {
+        var seen = _t0.AddMinutes(2);
+        var state = CurtainRule.Tick(Retracted(), CurtainFront.KnownLauncher, seen, _timings).State;
+
+        var gap = CurtainRule.Tick(state, CurtainFront.Other, seen + _timings.LauncherGone, _timings);
+        gap.Actions.ShouldBe(CurtainActions.None);
+        gap.State.Phase.ShouldBe(CurtainPhase.Retracted);
+
+        var gone = CurtainRule.Tick(gap.State, CurtainFront.Other, seen + _timings.LauncherGone + TimeSpan.FromSeconds(0.25), _timings);
+        gone.Actions.ShouldBe(CurtainActions.Show);
+    }
+
+    [Fact]
     public void Recolhida_termina_quando_o_jogo_assume_a_frente()
     {
         var state = Retracted();

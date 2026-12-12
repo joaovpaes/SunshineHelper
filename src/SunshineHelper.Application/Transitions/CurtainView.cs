@@ -37,10 +37,12 @@ public sealed record CurtainStepView(CurtainStepText Text, CurtainStepState Stat
 /// <param name="Profile">The profile being applied (connection only).</param>
 /// <param name="Game">The game's name (null when unknown).</param>
 /// <param name="Source">Where the game comes from (Steam, EA…), as Playnite says it.</param>
+/// <param name="Attention">The store that keeps coming to the front: the curtain asks about it (A or B).</param>
 public sealed record CurtainView(
     CurtainKind Kind,
     string Device,
     string? Profile,
     string? Game,
     string? Source,
-    IReadOnlyList<CurtainStepView> Steps);
+    IReadOnlyList<CurtainStepView> Steps,
+    CurtainLauncher? Attention = null);

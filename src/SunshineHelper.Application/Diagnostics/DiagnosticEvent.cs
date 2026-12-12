@@ -161,6 +161,9 @@ public static class DiagnosticEvents
 
     public static DiagnosticEvent CurtainTimedOut { get; } = new(6303, "curtain-timed-out");
 
+    /// <summary>A store's window in the way of the curtain: minimized, asked about, shown or waited for.</summary>
+    public static DiagnosticEvent CurtainLauncher { get; } = new(6304, "curtain-launcher");
+
     public static DiagnosticEvent WatchdogCheckFailed { get; } = new(7001, "watchdog-check-failed");
 
     public static DiagnosticEvent WatchdogSunshineGone { get; } = new(7002, "watchdog-sunshine-gone");
@@ -296,6 +299,7 @@ public static class DiagnosticEvents
         CurtainShown,
         CurtainLeft,
         CurtainTimedOut,
+        CurtainLauncher,
         WatchdogCheckFailed,
         WatchdogSunshineGone,
         WatchdogNoProcess,

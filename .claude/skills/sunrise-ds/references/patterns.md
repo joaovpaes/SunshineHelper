@@ -26,7 +26,7 @@
   e volta sozinha), **B** continua esperando. Nunca fechar janelas por conta própria.
 
 ## Cartões da cortina (ADR 0060)
-- Formato **3:4** (168 × 224 px na tela de 1080p), cantos `LG`, sombra 3, véu escuro embaixo (de transparente a 72% preto)
+- Formato **3:4** (168 × 224 px no desenho de 1240 × 697 do protótipo, que escala com a altura da tela), cantos `LG`, sombra 3, véu escuro embaixo (de transparente a 72% preto)
   e título branco em 18 px: contraste mínimo 4,5:1 sobre qualquer imagem.
 - **Cortina de jogo:** usa a primeira fonte que existir, nesta ordem: (1) capa do Playnite; (2) arte do launcher já
   baixada no PC; (3) ícone do programa do jogo sobre uma cor estável (sai do nome); (4) cartão gerado: iniciais sobre
