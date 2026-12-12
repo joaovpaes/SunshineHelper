@@ -173,6 +173,10 @@ A parte do Playnite por sessão foi feita no E12 (adendos do ADR 0035). Launcher
 - **Não perturbe (decisão do autor, 2026-12-12, opção A):** sem meio oficial para um app ligar, o app não mexe. No
   E25c ele só lê a regra automática do Windows "ao jogar um jogo" e escreve no log se está ligada (P8: detectar nunca
   altera).
+  **Feito (E25c):** o registro da regra (`CloudStore`, `quietmomentgame`) não é documentado. Prova no PC (2026-12-12,
+  Windows 11 build 26300): desmarcar e marcar a caixa em Configurações muda o campo "ligado" do registro; sem toque, o
+  registro é o padrão (marcada). O app lê no início da sessão e escreve ligada, ligada (padrão), desligada ou
+  desconhecida (`dnd#6504`). Formato que mude vira "desconhecida", nunca um palpite. Sem interruptor: não muda nada.
 - **Divisão:** E25a barra; E25b fundo preto; E25c leitura do Não perturbe.
 
 ### Nota do spike S1 (2026-12-09)
