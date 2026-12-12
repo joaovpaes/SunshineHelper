@@ -54,3 +54,15 @@ outro sem; escalas 100% e 150%; TV desligada ou cabo solto; queda simulada.
 ## Consequências
 
 Itens S8, E38 e E39 no ROADMAP; o perfil passa a guardar a escolha de monitores (migração aditiva).
+
+## Adendo (2026-12-12, decisão do João): S8 em duas partes; vários monitores com o monitor virtual
+
+- O PC do autor tem um monitor só. O **S8** foi feito agora só no que um monitor prova (`docs/plano/s8-resultado.md`):
+  o `output_name` do Sunshine recebe o `device_id`, e o app **calcula esse ID sozinho** (UUID v5 sobre EDID + ID de
+  instância sem o contador, regra da libdisplaydevice), sem ler o log do Sunshine. O ID muda se o cabo for para outra
+  porta: "ID salvo não encontrado" = conjunto de monitores mudou → perguntar de novo, nunca mirar outro monitor.
+- **Os testes com vários monitores ficam para quando o monitor virtual existir (0.4):** o **S8b** (mudança sem gravar
+  no Windows, volta em 20 de 20 após reinício e corte de energia) usa o monitor virtual como segunda tela, e o **E38**
+  sai do 0.2 e vai junto, antes do E9 (que reaproveita o snapshot de topologia). Até lá o app segue tratando só o
+  monitor principal (limite conhecido do README).
+- Se o S9 não aprovar nenhum driver, o S8b precisa de uma segunda tela física; o João decide nessa hora.
