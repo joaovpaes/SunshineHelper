@@ -4,6 +4,8 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using Shouldly;
 using SunshineHelper.Application.Controller;
+using SunshineHelper.Application.DesktopWindows;
+using SunshineHelper.Application.Launcher;
 using SunshineHelper.Application.Overlay;
 using SunshineHelper.Domain.Session;
 using SunshineHelper.Domain.Settings;
@@ -14,9 +16,14 @@ namespace SunshineHelper.App.Tests.Rendering;
 /// (a panel 768 wide on a 1080 high screen, scale 1 whatever the screen of the machine), never shown.</summary>
 internal static class OverlayLayout
 {
-    public static readonly string[] ScreenNames = ["Home", "Profiles", "Adjust", "Shortcuts", "Problem"];
+    public static readonly string[] ScreenNames = ["Home", "Profiles", "Adjust", "Windows", "Shortcuts", "Problem"];
 
     private static readonly Size _screen = new(1920, 1080);
+
+    private static readonly DateTimeOffset _streamStart = new(2026, 1, 1, 20, 0, 0, TimeSpan.Zero);
+
+    /// <summary>The game the fixed data has frozen.</summary>
+    private static ProcessIdentity Game => new(10, "ashen_keep", _streamStart.AddMinutes(1));
 
     /// <summary>The overlay window on <paramref name="screenName"/>; its <c>PanelBorder</c> is the panel.</summary>
     public static OverlayWindow Open(string screenName, OverlayNowPlaying? nowPlaying = null)
@@ -30,7 +37,7 @@ internal static class OverlayLayout
         window.ConfirmLayer.LayoutTransform = Transform.Identity;
         window.PanelBorder.Width = 768;
 
-        var view = new OverlayView("Streaming to Tablet", false, "Profile applied", OverlayNoteKind.Ok, false, "TV 4K", false, true, true, nowPlaying);
+        var view = new OverlayView("Streaming to Tablet", false, "Profile applied", OverlayNoteKind.Ok, false, "TV 4K", false, true, true, nowPlaying, Game);
         window.Render(Model(screenName), view);
 
         var content = (FrameworkElement)window.Content;
@@ -70,14 +77,16 @@ internal static class OverlayLayout
         model.ConfigureShortcuts(new ShortcutsModel(ShortcutsSettings.FactoryDefaults));
         model.ConfigurePackage();
         model.ConfigureMarkProblem();
+        model.ConfigureWindows(Windows());
 
         (NavInput[] Presses, OverlayScreen Screen) path = screenName switch
         {
             "Home" => ([], OverlayScreen.Home),
             "Profiles" => ([NavInput.NextTab], OverlayScreen.Profiles),
             "Adjust" => ([NavInput.NextTab, NavInput.NextTab], OverlayScreen.Adjust),
-            "Shortcuts" => ([NavInput.NextTab, NavInput.NextTab, NavInput.NextTab], OverlayScreen.Shortcuts),
-            "Problem" => ([NavInput.NextTab, NavInput.NextTab, NavInput.NextTab, NavInput.NextTab], OverlayScreen.Problem),
+            "Windows" => ([NavInput.NextTab, NavInput.NextTab, NavInput.NextTab], OverlayScreen.Windows),
+            "Shortcuts" => ([NavInput.NextTab, NavInput.NextTab, NavInput.NextTab, NavInput.NextTab], OverlayScreen.Shortcuts),
+            "Problem" => ([NavInput.NextTab, NavInput.NextTab, NavInput.NextTab, NavInput.NextTab, NavInput.NextTab], OverlayScreen.Problem),
             _ => throw new ArgumentOutOfRangeException(nameof(screenName), screenName, null),
         };
         foreach (var press in path.Presses)
@@ -87,6 +96,20 @@ internal static class OverlayLayout
 
         model.Screen.ShouldBe(path.Screen);
         return model;
+    }
+
+    /// <summary>The four windows of screen 30 of the prototype.</summary>
+    private static WindowsModel Windows()
+    {
+        DesktopWindow[] windows =
+        [
+            new(1, "Ashen Keep", Game, false, false),
+            new(2, "Playnite", new(11, "Playnite.FullscreenApp", _streamStart.AddMinutes(1)), false, false),
+            new(3, "Neon Coast GT", new(12, "neon_coast", _streamStart.AddMinutes(1)), true, false),
+            new(4, "Discord", new(13, "Discord", _streamStart.AddHours(-1)), false, false),
+        ];
+        var settings = AppSettings.CreateDefault() with { Launcher = new LauncherSettings { ProcessNames = ["Playnite.FullscreenApp"] } };
+        return new WindowsModel(windows, new WindowRules(settings, _streamStart));
     }
 
     private static ClientProfile Profile(string id, string name, ProfileValueMode mode) => new()

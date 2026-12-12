@@ -1,6 +1,8 @@
+using System.Windows;
 using System.Windows.Controls;
 using SunshineHelper.Application.Controller;
 using SunshineHelper.Application.DesktopWindows;
+using SunshineHelper.Application.Launcher;
 using SunshineHelper.Application.Overlay;
 
 namespace SunshineHelper.App;
@@ -11,8 +13,6 @@ public partial class OverlayWindow
 {
     /// <summary>How many lines fit on the panel; the list scrolls around the selected one.</summary>
     private const int WindowRowsShown = 8;
-
-    private const int MaxTitleShown = 60;
 
     private static readonly WindowTags[] _tagOrder =
     [
@@ -43,7 +43,7 @@ public partial class OverlayWindow
 
         for (int i = first; i < last; i++)
         {
-            PanelHost.Children.Add(BuildWindowRow(windows, list[i], i == windows.SelectedIndex));
+            PanelHost.Children.Add(BuildWindowRow(windows, list[i], i == windows.SelectedIndex, view.FrozenProcess));
         }
 
         if (last < list.Count)
@@ -81,29 +81,52 @@ public partial class OverlayWindow
         SetFooter(hints);
     }
 
-    private Border BuildWindowRow(WindowsModel windows, DesktopWindow window, bool selected)
+    private Border BuildWindowRow(WindowsModel windows, DesktopWindow window, bool selected, ProcessIdentity? pausedGame)
     {
-        string title = window.Title.Length > MaxTitleShown ? window.Title[..(MaxTitleShown - 1)] + "…" : window.Title;
-        var texts = new StackPanel();
-        texts.Children.Add(Block(title, FS.Item, _text));
-        texts.Children.Add(Block(window.Process?.Name ?? Text("Overlay.Windows.UnknownProgram"), FS.Body, _dim));
-
-        var badges = new WrapPanel { Margin = Mar(0, 4, 0, 0) };
         WindowTags tags = windows.TagsOf(window);
+        var look = WindowRowLook.Of(window, tags, pausedGame);
+
+        var texts = new StackPanel();
+        texts.Children.Add(Trimmed(Block(window.Title, FS.Item, _text, bold: true)));
+        string program = window.Process is { } process ? process.Name + ".exe" : Text("Overlay.Windows.UnknownProgram");
+        texts.Children.Add(Trimmed(Block(program, FS.Body, _dim)));
+
+        var badges = new StackPanel { Orientation = System.Windows.Controls.Orientation.Horizontal, VerticalAlignment = System.Windows.VerticalAlignment.Center };
+        if (look.Frozen)
+        {
+            badges.Children.Add(Badge(Text("Overlay.Windows.Tag.Frozen"), _info, Mar(8, 0, 0, 0)));
+        }
+
         foreach (WindowTags tag in _tagOrder)
         {
             if ((tags & tag) != 0)
             {
-                badges.Children.Add(Badge(Text("Overlay.Windows.Tag." + tag), tag == WindowTags.Protected || tag == WindowTags.Launcher ? _warn : _dim, Mar(0, 0, 8, 0)));
+                var color = tag is WindowTags.Elevated or WindowTags.Protected ? _warn : _dim;
+                badges.Children.Add(Badge(Text("Overlay.Windows.Tag." + tag), color, Mar(8, 0, 0, 0)));
             }
         }
 
-        if (badges.Children.Count > 0)
-        {
-            texts.Children.Add(badges);
-        }
+        // The badges stay whole on the right; a long title is what gives way.
+        var content = new DockPanel();
+        DockPanel.SetDock(badges, Dock.Right);
+        content.Children.Add(badges);
+        content.Children.Add(texts);
 
-        return RowCard(texts, selected, available: true, (windows.TagsOf(window) & WindowTags.Elevated) != 0 ? "Icon.Shield" : "Icon.Windows");
+        string icon = look.Kind switch
+        {
+            WindowKind.Game => "Icon.Play",
+            WindowKind.Launcher => "Icon.Library",
+            WindowKind.Administrator => "Icon.Shield",
+            _ => "Icon.Windows",
+        };
+        return RowCard(content, selected, available: true, icon);
+    }
+
+    private static TextBlock Trimmed(TextBlock block)
+    {
+        block.TextWrapping = TextWrapping.NoWrap;
+        block.TextTrimming = TextTrimming.CharacterEllipsis;
+        return block;
     }
 
     /// <summary>The question before X and Y: only A Confirm and B Cancel (docs/adr/0015).</summary>

@@ -153,6 +153,9 @@ public sealed class GamePauseService : IDisposable
     /// <summary>True while a game frozen by this app is frozen (for the overlay's status line).</summary>
     public bool IsPaused => _paused is not null;
 
+    /// <summary>The game this app froze, or null.</summary>
+    public ProcessIdentity? FrozenProcess => _paused;
+
     /// <summary>True when <paramref name="process"/> is the game this app froze (same process id
     /// and name: a process id is only reused after the process is gone).</summary>
     public bool IsPausedGame(ProcessIdentity? process) =>
