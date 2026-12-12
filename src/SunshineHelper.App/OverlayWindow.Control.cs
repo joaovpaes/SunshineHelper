@@ -16,11 +16,11 @@ public partial class OverlayWindow
     {
         if (control.Recording is { } recording)
         {
-            RenderRecording(recording);
+            RenderRecording(recording, view);
             return;
         }
 
-        AddHeader(Text("Overlay.Control.Title"));
+        AddHeader(Text("Overlay.Control.Title"), view);
         string inUse = control.ProfileName is { } name
             ? Fill("Overlay.Control.InUse", name)
             : Text("Overlay.Control.InUseNone");
@@ -111,10 +111,10 @@ public partial class OverlayWindow
         return RowCard(content, selected, available: true, "Icon.Controller");
     }
 
-    private void RenderRecording(ComboRecording recording)
+    private void RenderRecording(ComboRecording recording, OverlayView view)
     {
         string combo = Text("Overlay.Control.Combo." + recording.ComboId);
-        AddHeader(Fill("Overlay.Control.Record.Title", combo), Text(recording.ProfileId is null ? "Overlay.Control.Record.ForAll" : "Overlay.Control.Record.ForProfile"));
+        AddHeader(Fill("Overlay.Control.Record.Title", combo), view, Text(recording.ProfileId is null ? "Overlay.Control.Record.ForAll" : "Overlay.Control.Record.ForProfile"));
 
         var card = new StackPanel();
         string seconds = recording.TimeLeft is { } left ? SecondsText(left) : string.Empty;
