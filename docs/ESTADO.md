@@ -3,12 +3,13 @@
 
 ## Agora
 - Marco: 0.2 · Transições (ROADMAP); o 0.1 fechou com a `v0.1.0`. Visão e objetivos: ADR 0065. Bloqueios: nenhum
-- Ciclo (decisão do João, 2026-12-10, opção D): **design primeiro**. UX-S1, S1, S2, E37 e E18a a E18o feitos (#383 a #402; detalhe no `diario.log` e em `docs/historico/ESTADO-ate-2026-12-11.md`). Overlay (E19) e cortina no ciclo seguinte; S3 antes do E24 e S8 antes do E38
+- Ciclo (decisão do João, 2026-12-10, opção D): **design primeiro**. UX-S1, S1, S2, E37 e E18a a E18o feitos (#383 a #402; detalhe no `diario.log` e em `docs/historico/ESTADO-ate-2026-12-11.md`). Overlay (E19) e cortina no ciclo seguinte; S3 antes do E24; S8 feito (parte com um monitor)
 - **Regra do João (2026-12-10):** o PDF do protótipo é o objetivo, sem inferir design (CLAUDE.md, Interface). Comparação: `docs/plano/briefings/comparacao/` (local)
 - **Feito:** E19c/E19d/E18p (#405 a #409) e o E12 inteiro (#410 a #413; ADR 0035 aceito). Falta do E18: dependentes de função nova, cortina, monitor virtual e as 5 abas do editor; ícones de "Restaurar" e do Playnite provisórios (Home). Modo resgate completo: E13 (0.3)
 - **E23 (cortina) em andamento** (ADR 0034): E23a a E23e e E23-LOJA-QUIETA mesclados (#414 a #416, #418 a #420). S3 feito (`docs/matriz-launchers.md`; arte do launcher e "jogo que não pega o foco" adiados até caso real). Interruptor `transitions.curtain` desligado.
 - **E24 (launchers silenciosos) em andamento:** plano no adendo E24 do ADR 0034 (briefing local `PR_E24.md`). E24a (catálogo e regras) mesclado (#423); E24b (detecção, módulo, fechar após 5 min, interruptor `transitions.silentLaunchers`) mesclado (#424) e provado no AP4; E24c (linha `launcher#6407` por jogo) feito. E24d (tela) espera a página no protótipo (decisão do João, opção A). Aberto no `problemas.log`: E23-AVISO-INICIO
-- **E25 (ambiente de sessão) feito:** plano no adendo E25 do ADR 0034. E25a (barra de tarefas oculta, módulo `session-taskbar`, interruptor `transitions.hideTaskbar` desligado) mesclado (#426); E25b (fundo preto, módulo `session-backdrop`, interruptor `transitions.blackBackdrop` desligado) mesclado (#427); os dois provados no AP4. E25c (só lê a regra "Não perturbe ao jogar" e escreve `dnd#6504` no log) mesclado (#428). A linha `dnd#6504` numa sessão real se confere no próximo teste no tablet. Próximo sugerido: S8 (destrava o E38)
+- **E25 (ambiente de sessão) feito:** plano no adendo E25 do ADR 0034. E25a (barra de tarefas oculta, módulo `session-taskbar`, interruptor `transitions.hideTaskbar` desligado) mesclado (#426); E25b (fundo preto, módulo `session-backdrop`, interruptor `transitions.blackBackdrop` desligado) mesclado (#427); os dois provados no AP4. E25c (só lê a regra "Não perturbe ao jogar" e escreve `dnd#6504` no log) mesclado (#428). A linha `dnd#6504` numa sessão real se confere no próximo teste no tablet
+- **S8 feito (2026-12-12, parte com um monitor):** o app calcula sozinho o device_id do Sunshine (docs/plano/s8-resultado.md). Decisão do João: os testes com vários monitores ficam para o monitor virtual; S8b, E38 e E39 foram para o 0.4 (adendo do ADR 0050). Próximo sugerido: E27 ou o resto do E19 (Bloco C)
 - **Só depois da interface completa (João, 2026-12-11):** I19, I20 e D-OVERLAY-PLAYNITE-ENTRADA (primeiro um teste automatizado que reproduza). I16 (Hz no perfil) só depois do 0.2, com adendo aos ADRs 0050 e 0024
 - CI instável: D-CI-CONSUMO-LIMITE (normal 0,10 a 0,17%, limite 0,2%): o `perf-smoke.json` agora traz `windowCpuPercent`; na próxima falha, ler antes de repetir (início alto = aquecimento; espalhado = trabalho em repouso) · `OverlayRenderingTests...draws_the_same_picture_twice` (E18a, ler `pixels differ`) e D-CI-SMOKE-FATAL-20S (`problemas.log`)
 - Decisões que valem: ciclo fecha por objetivo (ADR 0055); nenhuma versão espera uso, só o teste livre de 15 min do João no AP4 (ADR 0040); na estável, 6 interruptores ligados (`OnByDefault`), `diagnostics.markProblem` desligado
@@ -20,7 +21,7 @@
 
 ## Aguardando o João (máx. 5 linhas: ID · o quê · tipo · bloqueia?)
 - SS0/SS1 · a SignPath Foundation recusou (2026-12-07: falta visibilidade pública); decidir o caminho de assinatura (reaplicar depois ou plano pago) · DECISÃO · não bloqueia; avisar se o WDSI `3845da77` sair de "In progress"; não restaurar a quarentena da `preview.22`
-- A6 · revisar a proposta ADR 0050 (a 0060 foi aprovada) · DECISÃO · não bloqueia
+- A6 · revisar a proposta ADR 0050 (a 0060 foi aprovada; adendo de 2026-12-12 já leva o E38 para o 0.4) · DECISÃO · não bloqueia
 - D-MUSICA-TELA · licença para abrir a issue do defeito no repositório do Playnite · DECISÃO · não bloqueia
 - LIMP · decisões da limpeza pós-v0.1 (tabela no corpo do PR): exemplo de jogo no texto de UI, teste instável A/B, E48 A/B, interruptores ligados, spikes do S1 · DECISÃO · não bloqueia
 
