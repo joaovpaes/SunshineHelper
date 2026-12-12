@@ -99,6 +99,58 @@ public class CurtainServiceTests : ICurtainSurface, IPlayniteNoticeSource, IWind
     }
 
     [Fact]
+    public void A_profile_without_curtain_gets_none_at_all()
+    {
+        Connect(new() { Show = false });
+        _env.Focus(_playnite);
+        Notice("starting");
+        _service.CloseStarted("Charlie");
+        Notice("stopped");
+
+        _screen.ShouldBeEmpty();
+        _service.IsActive.ShouldBeFalse();
+        _log.Entries.ShouldContain(entry => entry.Message.Contains("not watched"));
+    }
+
+    [Fact]
+    public void A_session_without_curtain_takes_away_one_left_up()
+    {
+        Connect();
+
+        Connect(new() { Show = false });
+
+        _screen.ShouldBe(["show", "hide"]);
+    }
+
+    [Fact]
+    public void The_connection_curtain_carries_the_card_of_the_profile()
+    {
+        Connect(new() { IconId = "laptop", ColorId = 3 });
+
+        _view!.Card.ShouldBe(new CurtainCard("laptop", 3, null));
+    }
+
+    [Theory]
+    [InlineData("mine.jpg", @"C:\cards\mine.jpg")]
+    [InlineData("gone.jpg", null)]
+    public void An_image_card_carries_the_picture_when_it_is_there(string file, string? path)
+    {
+        Connect(new() { Kind = CurtainCardKind.Image, ImageFile = file });
+
+        _view!.Card!.ImagePath.ShouldBe(path);
+    }
+
+    [Fact]
+    public void A_game_curtain_has_no_device_card()
+    {
+        StreamingWithoutCurtain();
+
+        Notice("starting");
+
+        _view!.Card.ShouldBeNull();
+    }
+
+    [Fact]
     public void A_failed_apply_takes_the_curtain_away()
     {
         Connect();
@@ -529,6 +581,8 @@ public class CurtainServiceTests : ICurtainSurface, IPlayniteNoticeSource, IWind
         return _found;
     }
 
+    string? ICurtainCovers.CardImage(string fileName) => fileName == "gone.jpg" ? null : $@"C:\cards\{fileName}";
+
     void ICurtainCovers.KeepIcon(string game, int processId) => _kept.Add($"{game}|{processId}");
 
     void ICurtainSurface.ShowRetracted() => _screen.Add("retracted");
@@ -575,9 +629,9 @@ public class CurtainServiceTests : ICurtainSurface, IPlayniteNoticeSource, IWind
         _view = view;
     }
 
-    private void Connect() => _service.StreamStarting(
+    private void Connect(ProfileCurtainSettings? curtain = null) => _service.StreamStarting(
         "Tablet",
-        "Sofá",
+        new ClientProfile { Id = "sofa", Name = "Sofá", Display = new() { Resolution = new() { Mode = ProfileValueMode.FollowClient }, Hdr = new() { Mode = ProfileValueMode.FollowClient }, FpsLimit = new() { Mode = ProfileValueMode.FollowClient } }, Curtain = curtain ?? new() },
         new DesiredEnvironment { Resolution = new Resolution(1920, 1080), Hdr = true, FpsLimit = 60 });
 
     /// <summary>A stream whose connection curtain already left.</summary>

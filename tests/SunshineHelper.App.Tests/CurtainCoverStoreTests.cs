@@ -23,6 +23,20 @@ public sealed class CurtainCoverStoreTests : IDisposable
 
     public void Dispose() => Directory.Delete(_folder, recursive: true);
 
+    [Theory]
+    [InlineData("mine.jpg", true)]
+    [InlineData("gone.jpg", false)]
+    [InlineData(@"..\mine.jpg", false)]
+    public void A_card_picture_is_found_only_by_its_name_in_the_cards_folder(string name, bool found)
+    {
+        string cards = Directory.CreateDirectory(Path.Combine(_folder, "cartoes")).FullName;
+        File.WriteAllText(Path.Combine(cards, "mine.jpg"), "picture");
+        File.WriteAllText(Path.Combine(_folder, "mine.jpg"), "outside");
+        var store = new CurtainCoverStore(_cache, new NullDiagnosticLog(), cards: cards);
+
+        store.CardImage(name).ShouldBe(found ? Path.Combine(cards, "mine.jpg") : null);
+    }
+
     [Fact]
     public void A_cover_is_copied_reduced_and_reused()
     {

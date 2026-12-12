@@ -79,7 +79,7 @@ public sealed class TriggerChannelHandler : IDisposable
 
     /// <summary>Raised right before a <c>session-start</c> changes anything (E23: the curtain goes up): the device,
     /// the profile and what will be applied. Handlers must be quick and hand the work off.</summary>
-    public event Action<string, string, DesiredEnvironment>? SessionApplying;
+    public event Action<string, ClientProfile, DesiredEnvironment>? SessionApplying;
 
     /// <summary>Raised when the apply announced by <see cref="SessionApplying"/> is over; false when it failed.</summary>
     public event Action<bool>? SessionApplyFinished;
@@ -326,7 +326,7 @@ public sealed class TriggerChannelHandler : IDisposable
         bool announce = !_orchestrator.HasSessionOnDisk;
         if (announce)
         {
-            SessionApplying?.Invoke(clientRequest.Name ?? profile.Name, profile.Name, DesiredEnvironmentResolver.Resolve(profile, clientRequest));
+            SessionApplying?.Invoke(clientRequest.Name ?? profile.Name, profile, DesiredEnvironmentResolver.Resolve(profile, clientRequest));
         }
 
         var result = await _orchestrator.ApplyAsync(profile, clientRequest, streamStartedAt, cancellationToken).ConfigureAwait(false);

@@ -9,6 +9,7 @@ using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
 using SunshineHelper.Application.Transitions;
 using SunshineHelper.Domain.Gamepad;
+using SunshineHelper.Domain.Settings;
 using SunshineHelper.Domain.Transitions;
 using SunshineHelper.Infrastructure.Display;
 using SunshineHelper.Infrastructure.Transitions;
@@ -151,22 +152,35 @@ public partial class CurtainWindow : Window
         ControllerGlyphs.Show(WaitKey, [GamepadButtons.B], _ => Text("Button.B"), compact: true);
     }
 
-    /// <summary>The device's card when connecting (TV icon over the accent colour). For a game: Playnite's cover, or the
+    /// <summary>The theme's drawing for one of the profile's card icons.</summary>
+    internal static string IconKey(string? iconId) => iconId switch
+    {
+        "phone" => "Icon.Phone",
+        "laptop" => "Icon.Laptop",
+        "pc" => "Icon.DesktopTower",
+        "controller" => "Icon.Controller",
+        "monitor" => "Icon.Monitor",
+        _ => "Icon.Tv",
+    };
+
+    /// <summary>The device's card when connecting (the profile's icon over its colour, or its picture). For a game: Playnite's cover, or the
     /// program's icon or the initials over a colour of the name.</summary>
     private void RenderCover(CurtainView view, string game)
     {
         bool device = view.Kind == CurtainKind.Connect;
-        CoverIcon.Visibility = device ? Visibility.Visible : Visibility.Collapsed;
-        BitmapImage? picture = device ? null : Load(view.Cover?.ImagePath);
-        bool icon = view.Cover?.Source == CurtainCoverSource.Icon;
+        BitmapImage? picture = Load(device ? view.Card?.ImagePath : view.Cover?.ImagePath);
+        bool icon = !device && view.Cover?.Source == CurtainCoverSource.Icon;
+        CoverIcon.Visibility = device && picture is null ? Visibility.Visible : Visibility.Collapsed;
+        CoverIconPath.SetResourceReference(Path.DataProperty, IconKey(view.Card?.IconId));
         CoverPicture.Background = picture is not null && !icon ? new ImageBrush(picture) { Stretch = Stretch.UniformToFill } : null;
         CoverProgram.Source = icon ? picture : null;
         CoverInitials.Visibility = device || picture is not null ? Visibility.Collapsed : Visibility.Visible;
         CoverInitials.Text = CurtainCardStyle.Initials(view.Game);
         CoverTitle.Text = device ? view.Device : game;
-        Cover.SetResourceReference(
-            Border.BackgroundProperty,
-            device ? "Brush.Accent" : "Brush.Card" + (CurtainCardStyle.ColorIndex(view.Game) + 1).ToString(CultureInfo.InvariantCulture));
+        int color = device
+            ? view.Card?.ColorId ?? ProfileCurtainSettings.DefaultColorId
+            : CurtainCardStyle.ColorIndex(view.Game) + 1;
+        Cover.SetResourceReference(Border.BackgroundProperty, "Brush.Card" + color.ToString(CultureInfo.InvariantCulture));
     }
 
     /// <summary>A copy of the cache, read whole so the file is not held; null draws the generated card.</summary>

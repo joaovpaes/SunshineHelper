@@ -139,6 +139,10 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
 
     public Task<bool> OpenRtssAsync() => Task.Run(RtssStartTask.Start);
 
+    /// <summary>The user's own pictures for the profiles' cards: not a cache, never deleted by the app's limits.</summary>
+    private static string CardFolder(string settingsFile) =>
+        Path.Combine(Path.GetDirectoryName(settingsFile) ?? string.Empty, "cartoes");
+
     private static string CoverFolder(string settingsFile) =>
         Path.Combine(Path.GetDirectoryName(settingsFile) ?? string.Empty, "cache", "capas");
 
@@ -182,7 +186,7 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
     public event Action<PlayniteRescueResult>? PlayniteRescued;
 
     /// <summary>The channel's events for the curtain (E23c), raised on a background thread.</summary>
-    public event Action<string, string, DesiredEnvironment>? StreamStarting
+    public event Action<string, ClientProfile, DesiredEnvironment>? StreamStarting
     {
         add => _handler.SessionApplying += value;
         remove => _handler.SessionApplying -= value;
@@ -206,7 +210,8 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
     {
         var covers = new CurtainCoverStore(
             CoverFolder(SettingsFile),
-            _diagnosticLog);
+            _diagnosticLog,
+            cards: CardFolder(SettingsFile));
         notices = new FilePlayniteNoticeSource();
         return new CurtainService(
             surface,

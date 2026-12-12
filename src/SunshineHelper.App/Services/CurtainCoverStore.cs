@@ -26,9 +26,11 @@ internal sealed class CurtainCoverStore : ICurtainCovers
     private readonly string _folder;
     private readonly IDiagnosticLog _log;
     private readonly TimeSpan _wait;
+    private readonly string? _cards;
 
-    public CurtainCoverStore(string folder, IDiagnosticLog log, TimeSpan? wait = null)
+    public CurtainCoverStore(string folder, IDiagnosticLog log, TimeSpan? wait = null, string? cards = null)
     {
+        _cards = cards;
         _folder = folder;
         _log = log;
         _wait = wait ?? TimeSpan.FromMilliseconds(150);
@@ -41,6 +43,18 @@ internal sealed class CurtainCoverStore : ICurtainCovers
         // The curtain cannot wait for an await: it has to be drawn now. A bounded wait on a pool thread; what is late
         // still ends up in the cache for the next time.
         return work.Wait(_wait) ? work.GetAwaiter().GetResult() : CurtainCover.Generated;
+    }
+
+    public string? CardImage(string fileName)
+    {
+        // A name, never a path: the settings file can be edited by hand.
+        if (_cards is null || Path.GetFileName(fileName) != fileName)
+        {
+            return null;
+        }
+
+        string path = Path.Combine(_cards, fileName);
+        return File.Exists(path) ? path : null;
     }
 
     public void KeepIcon(string game, int processId) => _ = Task.Run(() => Icon(game, processId));

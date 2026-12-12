@@ -18,5 +18,8 @@ public interface ICurtainCovers
     CurtainCover Pick(string game, string coverPath, int processId);
 
     /// <summary>Keeps the icon of the running game for the next time, without making anyone wait.</summary>
+    /// <summary>The full path of the reduced copy the user chose for a profile's card; null when it is not there.</summary>
+    string? CardImage(string fileName);
+
     void KeepIcon(string game, int processId);
 }
