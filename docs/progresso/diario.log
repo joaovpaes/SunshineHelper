@@ -239,3 +239,4 @@
 2026-12-12 | - | E27 | em andamento | #431 | - | E27b: aviso do RTSS fechado no overlay, A abre pela tarefa do RTSS; falta provar com o RTSS fechado | 305 | 0 | nao
 2026-12-12 | - | E27 | feito | #431 | - | E27b mesclado; tarefa do RTSS provada no PC (RTSS fechado abriu sem administrador) | 309 | 0 | nao
 2026-12-12 | - | E19 | em andamento | #432 | - | E19e: selos em todas as abas, icones do Inicio e teclas dos Atalhos como no prototipo; proximo E19f (aba Janelas) | 74 | 0 | nao
+2026-12-12 | - | E19 | em andamento | #433 | - | E19f: aba Janelas como no prototipo; visual aprovado | 129 | 0 | nao

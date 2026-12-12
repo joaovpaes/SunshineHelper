@@ -30,6 +30,18 @@ public sealed class OverlayFidelityTests
         texts.Count(t => t == "Ashen Keep").ShouldBe(2); // the card of the game and the row that closes it
     }
 
+    [Fact]
+    public void The_Windows_tab_marks_each_line_and_shows_the_program_file()
+    {
+        var texts = Sta.Run(() => Texts(OverlayLayout.Open("Windows")));
+
+        texts.ShouldContain("ashen_keep.exe");
+        texts.ShouldContain("Frozen");
+        texts.ShouldContain("Launcher");
+        texts.ShouldContain("Administrator");
+        texts.ShouldContain("Opened before");
+    }
+
     private static List<string> Texts(OverlayWindow window) => [.. Blocks(window.PanelHost).Select(b => b.Text)];
 
     private static IEnumerable<TextBlock> Blocks(DependencyObject root) =>
