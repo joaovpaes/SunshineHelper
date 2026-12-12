@@ -86,7 +86,8 @@ A parte do Playnite por sessão foi feita no E12 (adendos do ADR 0035). Launcher
 - **Fluidez (requisito do João, 2026-12-12):** as animações seguem a taxa de atualização da tela (mínimo 60), sem teto de
   30 quadros; custo só com a cortina na tela.
 - **Teste no AP4 (2026-12-12):** conexão e JR1 a JR4 (abrir, fechar e sair pelo menu do jogo) sem área de trabalho
-  visível, depois das quatro regras acima (achadas no próprio teste).
+  visível, depois das quatro regras acima (achadas no próprio teste). Reteste no mesmo dia: 180 quadros por segundo num
+  monitor de 180 Hz (quedas curtas enquanto o jogo carrega); ao fechar JR3 e JR4, sem a tela "em execução".
 - **Limite conhecido:** transmissão de um app do Sunshine sem Playnite (área de trabalho) deixa a cortina até o limite de
   60 s, com aviso. O pedido do Trigger não diz qual app é; rever antes de o interruptor vir ligado.
 
