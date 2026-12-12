@@ -25,26 +25,26 @@ public static class GameDoNotDisturbRule
     private const int BoolType = 2;
     private const int EnabledFieldId = 20;
 
-    private static readonly byte[] Magic = [0x43, 0x42, 0x01, 0x00];
+    private static readonly byte[] _magic = [0x43, 0x42, 0x01, 0x00];
 
-    private static readonly byte[] Untouched = [0x43, 0x42, 0x01, 0x00, 0x0A, 0x02, 0x01, 0x00, 0x2A, 0x2A, 0x00, 0x00, 0x00];
+    private static readonly byte[] _untouched = [0x43, 0x42, 0x01, 0x00, 0x0A, 0x02, 0x01, 0x00, 0x2A, 0x2A, 0x00, 0x00, 0x00];
 
     public static GameDoNotDisturbState Read(byte[]? record)
     {
-        if (record is null || !record.AsSpan().StartsWith(Magic))
+        if (record is null || !record.AsSpan().StartsWith(_magic))
         {
             return GameDoNotDisturbState.Unknown;
         }
 
-        if (record.AsSpan().SequenceEqual(Untouched))
+        if (record.AsSpan().SequenceEqual(_untouched))
         {
             return GameDoNotDisturbState.OnByDefault;
         }
 
-        int inner = record.AsSpan(Magic.Length).IndexOf(Magic);
+        int inner = record.AsSpan(_magic.Length).IndexOf(_magic);
         return inner < 0
             ? GameDoNotDisturbState.Unknown
-            : ReadEnabled(record.AsSpan(Magic.Length + inner + Magic.Length));
+            : ReadEnabled(record.AsSpan(_magic.Length + inner + _magic.Length));
     }
 
     /// <summary>Walks the inner record's fields, in id order, up to "enabled". A false value is left out.</summary>
