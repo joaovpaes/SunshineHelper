@@ -492,6 +492,8 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
         // PF2: the cost of the session (CPU and memory of this process), sampled only while a stream is on.
         var costSampler = new CostSampler(ReadOwnProcess, diagnosticLog, TimeProvider.System, Environment.ProcessorCount);
         handler.SessionStartApplied += costSampler.Start;
+        // E25c: only reads Windows' rule and writes it in the log (P8: detecting never changes).
+        handler.SessionStartApplied += new GameDoNotDisturbReport(new WindowsGameDoNotDisturbSource(), diagnosticLog).Write;
         handler.SessionEndAnswered += costSampler.Stop;
         handler.SessionEndAnswered += () => _ = Task.Run(() => SessionReportFile.TryWrite(FileDiagnosticLog.DefaultPath));
         var host = new AppHost(settings, status, problems, handler, pipeServer, settingsService, store, diagnosticLog, devices, pause, gameWindows, gameNames, gameTargets)

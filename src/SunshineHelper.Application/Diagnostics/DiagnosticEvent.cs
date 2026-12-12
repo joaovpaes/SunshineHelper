@@ -190,6 +190,9 @@ public static class DiagnosticEvents
     /// <summary>The black session backdrop shown or taken down (E25b).</summary>
     public static DiagnosticEvent BackdropChanged { get; } = new(6503, "backdrop-changed");
 
+    /// <summary>What Windows' "do not disturb when playing a game" rule says at the session's start (E25c).</summary>
+    public static DiagnosticEvent GameDoNotDisturbRead { get; } = new(6504, "game-do-not-disturb-read");
+
     public static DiagnosticEvent WatchdogCheckFailed { get; } = new(7001, "watchdog-check-failed");
 
     public static DiagnosticEvent WatchdogSunshineGone { get; } = new(7002, "watchdog-sunshine-gone");
@@ -331,6 +334,7 @@ public static class DiagnosticEvents
         TaskbarChanged,
         TaskbarNotRestored,
         BackdropChanged,
+        GameDoNotDisturbRead,
         WatchdogCheckFailed,
         WatchdogSunshineGone,
         WatchdogNoProcess,
