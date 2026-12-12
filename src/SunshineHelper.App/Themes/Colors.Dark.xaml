@@ -29,6 +29,18 @@
     <Color x:Key="Color.FrozenTint">#248FD3FF</Color>
     <Color x:Key="Color.OnWarn">#1A1206</Color>
     <Color x:Key="Color.ControlStroke">#74747C</Color>
+    <!-- Cartões da cortina (ADR 0060): iguais nos dois temas, sempre sob texto branco. -->
+    <Color x:Key="Color.Card1">#107C10</Color>
+    <Color x:Key="Color.Card2">#0063B1</Color>
+    <Color x:Key="Color.Card3">#5C2D91</Color>
+    <Color x:Key="Color.Card4">#A4262C</Color>
+    <Color x:Key="Color.Card5">#8E562E</Color>
+    <Color x:Key="Color.Card6">#00666D</Color>
+    <Color x:Key="Color.AccentTintClear">#00107C10</Color>
+    <Color x:Key="Color.VeilClear">#00000000</Color>
+    <Color x:Key="Color.OnCover">#FFFFFF</Color>
+    <Color x:Key="Color.Veil">#B8000000</Color>
+    <Color x:Key="Color.VeilTop">#47000000</Color>
     <!-- Compatibilidade com as chaves atuais do projeto -->
     <Color x:Key="Color.Window">#0F0F10</Color>
     <Color x:Key="Color.Band">#26262A</Color>
@@ -80,4 +92,11 @@
     <SolidColorBrush x:Key="Brush.Pad.Y" Color="{StaticResource Color.Pad.Y}"/>
     <SolidColorBrush x:Key="Brush.OnWarn" Color="{StaticResource Color.OnWarn}"/>
     <SolidColorBrush x:Key="Brush.ControlStroke" Color="{StaticResource Color.ControlStroke}"/>
+    <SolidColorBrush x:Key="Brush.Card1" Color="{StaticResource Color.Card1}"/>
+    <SolidColorBrush x:Key="Brush.Card2" Color="{StaticResource Color.Card2}"/>
+    <SolidColorBrush x:Key="Brush.Card3" Color="{StaticResource Color.Card3}"/>
+    <SolidColorBrush x:Key="Brush.Card4" Color="{StaticResource Color.Card4}"/>
+    <SolidColorBrush x:Key="Brush.Card5" Color="{StaticResource Color.Card5}"/>
+    <SolidColorBrush x:Key="Brush.Card6" Color="{StaticResource Color.Card6}"/>
+    <SolidColorBrush x:Key="Brush.OnCover" Color="{StaticResource Color.OnCover}"/>
 </ResourceDictionary>

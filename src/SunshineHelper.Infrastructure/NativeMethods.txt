@@ -61,6 +61,10 @@ GetWindowText
 GetWindowTextLength
 DwmGetWindowAttribute
 
+// Transitions/ClickThroughWindow.cs (the curtain: no focus, mouse goes through, faded by Windows)
+SetWindowLong
+SetLayeredWindowAttributes
+
 // Diagnostics/WindowsScreenCapture.cs (the picture of the main monitor kept by "Mark problem", T3)
 GetDC
 ReleaseDC

@@ -39,6 +39,15 @@ function Invoke-Trigger([string]$Verb, [hashtable]$Environment = @{}) {
 
 function Get-AppLog { if (Test-Path $appLog) { Get-Content $appLog -Raw } else { '' } }
 
+# Lists the pipe names without opening one: Test-Path on \\.\pipe\<name> connects to the app's listening
+# instance and closes it, which can make the next trigger miss it (D-CI-START-SEM-RESPOSTA).
+function Test-AppPipe { [System.IO.Directory]::GetFiles('\\.\pipe\') -contains '\\.\pipe\SunshineHelper.v1' }
+
+# On a failure, the channel lines of the app log say whether the request arrived at all.
+function Show-ChannelLog {
+    Get-AppLog -split "`n" | Where-Object { $_ -match 'channel|pipe' } | Select-Object -Last 20 | ForEach-Object { Write-Host "app.log: $_" }
+}
+
 # --- 1. The app is closed: the trigger gives up fast and still exits 0 ---------------------------
 foreach ($verb in 'start', 'end') {
     $run = Invoke-Trigger $verb
@@ -51,7 +60,7 @@ $app = Start-Process $AppExe -ArgumentList '--minimized' -PassThru
 $null = $app.Handle
 try {
     $deadline = (Get-Date).AddSeconds(40)
-    while (-not (Test-Path '\\.\pipe\SunshineHelper.v1')) {
+    while (-not (Test-AppPipe)) {
         if ((Get-Date) -gt $deadline) { throw 'The app never opened its pipe (SunshineHelper.v1).' }
         if ($app.HasExited) { throw "The app exited with code $($app.ExitCode) before opening its pipe." }
         Start-Sleep -Milliseconds 500
@@ -73,6 +82,7 @@ try {
         if ($log.Contains("request answered: op 'session-end'")) { break }
         Start-Sleep -Milliseconds 500
     }
+    if (-not $log.Contains("request answered: op 'session-start'")) { Show-ChannelLog }
     Assert-That ($log.Contains("request answered: op 'session-start'")) "the app answered 'session-start'"
     Assert-That ($log.Contains("request answered: op 'session-end'")) "the app answered 'session-end'"
 
