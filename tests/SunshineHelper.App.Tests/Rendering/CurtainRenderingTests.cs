@@ -23,7 +23,7 @@ public sealed class CurtainRenderingTests
     public static TheoryData<string, string> Matrix()
     {
         var data = new TheoryData<string, string>();
-        foreach (string scene in new[] { "Connect", "Launch", "Close", "Attention" })
+        foreach (string scene in new[] { "Connect", "Launch", "Close", "Attention", "Cover", "Icon" })
         {
             data.Add(scene, "Dark");
             data.Add(scene, "Light");
@@ -77,7 +77,12 @@ public sealed class CurtainRenderingTests
         Sta.UseTexts(longer: false);
         var window = new CurtainWindow();
         window.ScaleTo(_screen.Height);
-        window.Render(View(scene));
+        window.Render(scene switch
+        {
+            "Cover" => View("Launch") with { Cover = new(CurtainCoverSource.Playnite, SamplePicture(480, 640)) },
+            "Icon" => View("Launch") with { Cover = new(CurtainCoverSource.Icon, SamplePicture(256, 256)) },
+            _ => View(scene),
+        });
 
         var content = (FrameworkElement)window.Content;
         content.Measure(_screen);
@@ -88,6 +93,28 @@ public sealed class CurtainRenderingTests
         bitmap.Render(content);
         bitmap.Freeze();
         return bitmap;
+    }
+
+    /// <summary>Original art drawn here: the repository never carries a game's cover (ADR 0060).</summary>
+    private static string SamplePicture(int width, int height)
+    {
+        var visual = new DrawingVisual();
+        using (DrawingContext draw = visual.RenderOpen())
+        {
+            var sky = new LinearGradientBrush(Colors.DarkSlateBlue, Colors.Coral, 90);
+            draw.DrawRectangle(width == height ? Brushes.Transparent : sky, null, new Rect(0, 0, width, height));
+            draw.DrawEllipse(Brushes.Gold, null, new Point(width / 2.0, height / 2.0), width / 3.0, width / 3.0);
+            draw.DrawEllipse(Brushes.DarkSlateBlue, null, new Point(width * 0.62, height * 0.42), width / 5.0, width / 5.0);
+        }
+
+        var bitmap = new RenderTargetBitmap(width, height, 96, 96, PixelFormats.Pbgra32);
+        bitmap.Render(visual);
+        var encoder = new PngBitmapEncoder();
+        encoder.Frames.Add(BitmapFrame.Create(bitmap));
+        string path = System.IO.Path.Combine(System.IO.Path.GetTempPath(), $"sunshinehelper-ui-{width}x{height}.png");
+        using System.IO.FileStream stream = System.IO.File.Create(path);
+        encoder.Save(stream);
+        return path;
     }
 
     private static RenderTargetBitmap DrawLabel(string theme)

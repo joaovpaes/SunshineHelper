@@ -103,6 +103,17 @@ A parte do Playnite por sessão foi feita no E12 (adendos do ADR 0035). Launcher
   por 2 s (o mesmo tempo da decisão 5): a loja troca de janela enquanto trabalha.
 - Fora da abertura de jogo, o texto do aviso não fala "antes de abrir o jogo".
 
+### Adendo E23e (capas, 2026-12-12)
+- **Fontes feitas:** 1 (capa do Playnite), 3 (ícone do programa do jogo) e 4 (cartão gerado). A 2 (arte do launcher) espera
+  o S3. Log `curtain#6305`: `capa: playnite | icone | gerada`, nunca o caminho.
+- **Ícone:** o programa do jogo só é conhecido com ele aberto. Ao abrir um jogo sem capa, o app guarda o ícone quando o
+  jogo chega à frente; vale na vez seguinte (e no fechar, se o processo estiver à mão). Jogo como administrador não dá o
+  ícone: cartão gerado.
+- **Cache:** `cache\capas` na pasta de dados (JPEG 480 × 640 da capa; PNG do ícone, que tem transparência), limite de
+  50 MB, apagável a qualquer hora. Espera de no máximo 150 ms; o que atrasa fica pronto para a próxima.
+- **Sem preparo antecipado:** a seção 38.3 do plano previa preparar as capas recentes ao iniciar a sessão. A cópia já fica
+  no disco desde o primeiro uso, e o app não guarda lista de jogos nem os caminhos originais.
+
 ### Nota do spike S1 (2026-12-09)
 Cortina × JR1 a JR4 feito pelo teste automatizado no AP4 (`docs/plano/s1-resultado.md`): nenhum dos 4 usa tela cheia
 exclusiva (só sem borda); a cortina sem ativação e sem clique nunca tomou o foco (755 amostras) e o jogo chegou à frente;

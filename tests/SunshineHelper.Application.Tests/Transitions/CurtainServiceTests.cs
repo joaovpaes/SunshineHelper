@@ -17,7 +17,7 @@ using Xunit;
 
 namespace SunshineHelper.Application.Tests.Transitions;
 
-public class CurtainServiceTests : ICurtainSurface, IPlayniteNoticeSource, IWindowCoverage, ICurtainWindows
+public class CurtainServiceTests : ICurtainSurface, IPlayniteNoticeSource, IWindowCoverage, ICurtainWindows, ICurtainCovers
 {
     private static readonly DateTimeOffset _start = new(2026, 12, 12, 20, 0, 0, TimeSpan.Zero);
 
@@ -33,6 +33,10 @@ public class CurtainServiceTests : ICurtainSurface, IPlayniteNoticeSource, IWind
     private string? _notice;
     private bool _covers = true;
     private int _minimized;
+    private CurtainCover _found = CurtainCover.Generated;
+    private readonly List<string> _asked = [];
+    private readonly List<string> _kept = [];
+    private readonly ListDiagnosticLog _log = new();
 
     public CurtainServiceTests()
     {
@@ -46,8 +50,9 @@ public class CurtainServiceTests : ICurtainSurface, IPlayniteNoticeSource, IWind
             new PauseTargetResolver(new GameNameResolver(_fakes.Source, new QuitFakes.FakeLookup()), _fakes.Search),
             _settings,
             this,
+            this,
             _time,
-            new ListDiagnosticLog());
+            _log);
         _playnite = _env.Start(100, "Playnite.FullscreenApp", _start);
         _game = _env.Start(200, "Charlie", _start);
     }
@@ -391,6 +396,61 @@ public class CurtainServiceTests : ICurtainSurface, IPlayniteNoticeSource, IWind
         _screen[^1].ShouldBe("no-retracted");
     }
 
+    [Fact]
+    public void A_game_card_takes_the_cover_Playnite_sent_and_keeps_it_when_closing()
+    {
+        StreamingWithoutCurtain();
+        _found = new(CurtainCoverSource.Playnite, "copy.jpg");
+
+        Notice("starting", cover: "cover.png");
+
+        _view!.Cover.ShouldBe(_found);
+        _asked.ShouldBe(["Delta|cover.png|0"]);
+
+        _found = CurtainCover.Generated;
+        _service.CloseStarted("Delta", "Charlie");
+
+        _asked.Count.ShouldBe(1, "a curtain that is up never swaps the card of the same game");
+        _view.Cover!.Source.ShouldBe(CurtainCoverSource.Playnite);
+
+        _service.CloseSettled(false);
+        _service.CloseStarted("Delta", "Charlie");
+
+        _asked[^1].ShouldBe("Delta|cover.png|200");
+        _log.Entries.ShouldContain(entry => entry.Message == "capa: playnite");
+        _log.Entries.ShouldNotContain(entry => entry.Message.Contains("cover.png", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void The_icon_of_a_game_without_a_cover_is_kept_when_it_comes_to_the_front()
+    {
+        StreamingWithoutCurtain();
+        _fakes.Search.InFolder.Add(new FoundProcess(_game, 1, Elevated: false));
+        Notice("starting");
+        _env.Focus(_game);
+
+        _service.Tick();
+
+        _kept.ShouldBe(["Delta|200"]);
+    }
+
+    [Fact]
+    public void The_connection_card_is_the_device_and_asks_for_no_cover()
+    {
+        Connect();
+
+        _view!.Cover.ShouldBeNull();
+        _asked.ShouldBeEmpty();
+    }
+
+    CurtainCover ICurtainCovers.Pick(string game, string coverPath, int processId)
+    {
+        _asked.Add($"{game}|{coverPath}|{processId}");
+        return _found;
+    }
+
+    void ICurtainCovers.KeepIcon(string game, int processId) => _kept.Add($"{game}|{processId}");
+
     void ICurtainSurface.ShowRetracted() => _screen.Add("retracted");
 
     void ICurtainSurface.HideRetracted() => _screen.Add("no-retracted");
@@ -457,9 +517,9 @@ public class CurtainServiceTests : ICurtainSurface, IPlayniteNoticeSource, IWind
         }
     }
 
-    private void Notice(string kind, DateTimeOffset? at = null)
+    private void Notice(string kind, DateTimeOffset? at = null, string cover = "")
     {
-        _notice = "{ \"schemaVersion\": 1, \"event\": \"" + kind + "\", \"name\": \"Delta\", \"source\": \"Steam\", \"installDirectory\": \"C:\\\\Games\\\\Delta\", \"at\": \""
+        _notice = "{ \"schemaVersion\": 1, \"event\": \"" + kind + "\", \"name\": \"Delta\", \"source\": \"Steam\", \"installDirectory\": \"C:\\\\Games\\\\Delta\", \"coverPath\": \"" + cover + "\", \"at\": \""
             + (at ?? _time.Now).ToString("O") + "\" }";
         _service.NoticeChanged();
     }

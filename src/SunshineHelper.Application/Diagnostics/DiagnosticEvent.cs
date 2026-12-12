@@ -164,6 +164,9 @@ public static class DiagnosticEvents
     /// <summary>A store's window in the way of the curtain: minimized, asked about, shown or waited for.</summary>
     public static DiagnosticEvent CurtainLauncher { get; } = new(6304, "curtain-launcher");
 
+    /// <summary>Which picture a game's card got (never the path).</summary>
+    public static DiagnosticEvent CurtainCover { get; } = new(6305, "curtain-cover");
+
     public static DiagnosticEvent WatchdogCheckFailed { get; } = new(7001, "watchdog-check-failed");
 
     public static DiagnosticEvent WatchdogSunshineGone { get; } = new(7002, "watchdog-sunshine-gone");
@@ -300,6 +303,7 @@ public static class DiagnosticEvents
         CurtainLeft,
         CurtainTimedOut,
         CurtainLauncher,
+        CurtainCover,
         WatchdogCheckFailed,
         WatchdogSunshineGone,
         WatchdogNoProcess,

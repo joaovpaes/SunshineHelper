@@ -41,7 +41,7 @@ internal sealed class CurtainHost : ICurtainSurface, IDisposable
         if (host.CloseGame is { } closeGame)
         {
             // Waits for the curtain: the game must not be asked to close before it is up.
-            closeGame.Closing += process => _dispatcher.Invoke(() => Run(service => service.CloseStarted(host.GameNames.Display(process))));
+            closeGame.Closing += process => _dispatcher.Invoke(() => Run(service => service.CloseStarted(host.GameNames.Display(process), process)));
             closeGame.Closed += gone => Post(service => service.CloseSettled(gone));
         }
 
