@@ -79,9 +79,13 @@ public enum CurtainActions
 
     /// <summary>The kind changed while the curtain stays up: redraw its text.</summary>
     UpdateContent = 256,
+
+    /// <summary>Bring back the store window the curtain had minimized.</summary>
+    RestoreLauncher = 512,
 }
 
 /// <summary>The limits of the curtain. <see cref="Default"/> holds the values of ADR 0034.</summary>
+/// <param name="LauncherQuiet">A game that has not shown up after this long, with a store minimized, gets the question too.</param>
 /// <param name="ConfirmReads">Readings in a row with the target in front before the curtain leaves.</param>
 /// <param name="LauncherAttention">How long a launcher may keep coming back to the front before the notice.</param>
 /// <param name="LauncherGone">A launcher not seen for this long starts the count again.</param>
@@ -92,6 +96,7 @@ public sealed record CurtainTimings(
     TimeSpan BackToPlaynite,
     TimeSpan LauncherAttention,
     TimeSpan LauncherGone,
+    TimeSpan LauncherQuiet,
     int ConfirmReads)
 {
     public static CurtainTimings Default { get; } = new(
@@ -101,6 +106,7 @@ public sealed record CurtainTimings(
         BackToPlaynite: TimeSpan.FromSeconds(15),
         LauncherAttention: TimeSpan.FromSeconds(8),
         LauncherGone: TimeSpan.FromSeconds(2),
+        LauncherQuiet: TimeSpan.FromSeconds(20),
         ConfirmReads: 2);
 
     public TimeSpan LimitOf(CurtainKind kind) => kind switch
@@ -114,6 +120,8 @@ public sealed record CurtainTimings(
 
 /// <param name="LauncherSince">When a launcher started coming to the front; null when none is.</param>
 /// <param name="AttentionAsked">The person already answered B: do not ask again in this transition.</param>
+/// <param name="LauncherHidden">A store window was minimized in this transition and is out of sight.</param>
+/// <param name="QuietAsk">The question on screen is about that hidden store: it stays without a store in front.</param>
 public sealed record CurtainState(
     CurtainPhase Phase,
     CurtainKind Kind,
@@ -121,7 +129,9 @@ public sealed record CurtainState(
     int Confirmed,
     DateTimeOffset? LauncherSince,
     DateTimeOffset? LauncherLastSeen,
-    bool AttentionAsked)
+    bool AttentionAsked,
+    bool LauncherHidden = false,
+    bool QuietAsk = false)
 {
     public static CurtainState Hidden { get; } = new(CurtainPhase.Hidden, CurtainKind.Connect, DateTimeOffset.MinValue, 0, null, null, false);
 }
@@ -227,22 +237,27 @@ public static class CurtainRule
 
         if (state.Phase == CurtainPhase.Attention)
         {
-            return front == CurtainFront.KnownLauncher
+            return state.QuietAsk || front == CurtainFront.KnownLauncher
                 ? new(state, CurtainActions.None)
-                : new(state with { Phase = CurtainPhase.Covering, LauncherSince = null, LauncherLastSeen = null }, CurtainActions.HideAttention);
+                : new(
+                    state with { Phase = CurtainPhase.Covering, LauncherSince = null, LauncherLastSeen = null, LauncherHidden = false },
+                    CurtainActions.HideAttention);
         }
 
-        return front == CurtainFront.KnownLauncher ? Launcher(state, now, timings) : new(state, CurtainActions.None);
+        return front == CurtainFront.KnownLauncher ? Launcher(state, now, timings) : Quiet(state, now, timings);
     }
 
-    public static CurtainStep PressA(CurtainState state) =>
+    /// <summary>The store counts as seen at <paramref name="now"/>: a restored window takes a moment to show up.</summary>
+    public static CurtainStep PressA(CurtainState state, DateTimeOffset now) =>
         state.Phase == CurtainPhase.Attention
-            ? new(state with { Phase = CurtainPhase.Retracted, Confirmed = 0 }, CurtainActions.HideAttention | CurtainActions.Retract)
+            ? new(
+                state with { Phase = CurtainPhase.Retracted, Confirmed = 0, LauncherLastSeen = now, QuietAsk = false },
+                CurtainActions.HideAttention | CurtainActions.Retract | (state.QuietAsk ? CurtainActions.RestoreLauncher : CurtainActions.None))
             : new(state, CurtainActions.None);
 
     public static CurtainStep PressB(CurtainState state) =>
         state.Phase == CurtainPhase.Attention
-            ? new(state with { Phase = CurtainPhase.Covering, AttentionAsked = true, LauncherSince = null, LauncherLastSeen = null }, CurtainActions.HideAttention)
+            ? new(state with { Phase = CurtainPhase.Covering, AttentionAsked = true, LauncherSince = null, LauncherLastSeen = null, QuietAsk = false }, CurtainActions.HideAttention)
             : new(state, CurtainActions.None);
 
     /// <summary>The stream ended or the switch was turned off: away at once, without a notice.</summary>
@@ -279,6 +294,13 @@ public static class CurtainRule
 
         return !state.AttentionAsked && now - since >= timings.LauncherAttention
             ? new(state with { Phase = CurtainPhase.Attention }, CurtainActions.ShowAttention)
-            : new(state, CurtainActions.MinimizeFront);
+            : new(state with { LauncherHidden = true }, CurtainActions.MinimizeFront);
     }
+
+    /// <summary>A store that was minimized and stayed away may be waiting for a sign-in nobody can see.</summary>
+    private static CurtainStep Quiet(CurtainState state, DateTimeOffset now, CurtainTimings timings) =>
+        state.Kind == CurtainKind.Launch && state.LauncherHidden && !state.AttentionAsked
+            && now >= state.Deadline - timings.Launch + timings.LauncherQuiet
+            ? new(state with { Phase = CurtainPhase.Attention, QuietAsk = true }, CurtainActions.ShowAttention)
+            : new(state, CurtainActions.None);
 }

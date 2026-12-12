@@ -33,6 +33,7 @@ public class CurtainServiceTests : ICurtainSurface, IPlayniteNoticeSource, IWind
     private string? _notice;
     private bool _covers = true;
     private int _minimized;
+    private int _restored;
     private CurtainCover _found = CurtainCover.Generated;
     private readonly List<string> _asked = [];
     private readonly List<string> _kept = [];
@@ -385,6 +386,26 @@ public class CurtainServiceTests : ICurtainSurface, IPlayniteNoticeSource, IWind
     }
 
     [Fact]
+    public void A_hidden_store_is_asked_about_after_20_seconds_and_A_restores_its_window()
+    {
+        StreamingWithoutCurtain();
+        Notice("starting");
+        _env.Focus(_env.Start(300, "steam", _start));
+        _service.Tick();
+        _env.Focus(_playnite);
+
+        _time.Now += TimeSpan.FromSeconds(20);
+        _service.Tick();
+
+        _view!.Attention.ShouldBe(CurtainLauncher.Steam);
+        _service.Buttons(GamepadButtons.None);
+        _service.Buttons(GamepadButtons.A);
+
+        _restored.ShouldBe(1);
+        _screen.TakeLast(2).ShouldBe(["hide", "retracted"]);
+    }
+
+    [Fact]
     public void The_end_of_the_stream_takes_the_retracted_label_away()
     {
         AskAboutSteam();
@@ -460,6 +481,12 @@ public class CurtainServiceTests : ICurtainSurface, IPlayniteNoticeSource, IWind
     bool ICurtainWindows.Minimize(nint window)
     {
         _minimized++;
+        return true;
+    }
+
+    bool ICurtainWindows.Restore(nint window)
+    {
+        _restored++;
         return true;
     }
 

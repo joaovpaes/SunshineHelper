@@ -182,7 +182,7 @@ public class CurtainRuleTests
     {
         var state = LauncherFor(_timings.LauncherAttention);
 
-        var step = CurtainRule.PressA(state);
+        var step = CurtainRule.PressA(state, _t0.AddSeconds(10));
 
         step.Actions.ShouldBe(CurtainActions.HideAttention | CurtainActions.Retract);
         step.State.Phase.ShouldBe(CurtainPhase.Retracted);
@@ -282,7 +282,7 @@ public class CurtainRuleTests
     {
         var state = Open(CurtainKind.Launch);
 
-        CurtainRule.PressA(state).Actions.ShouldBe(CurtainActions.None);
+        CurtainRule.PressA(state, _t0).Actions.ShouldBe(CurtainActions.None);
         CurtainRule.PressB(state).Actions.ShouldBe(CurtainActions.None);
     }
 
@@ -361,6 +361,72 @@ public class CurtainRuleTests
     }
 
     [Fact]
+    public void Loja_escondida_e_20_segundos_sem_o_jogo_faz_a_pergunta()
+    {
+        var state = Hidden();
+
+        CurtainRule.Tick(state, CurtainFront.Other, _t0.AddSeconds(19.75), _timings).Actions.ShouldBe(CurtainActions.None);
+        var step = CurtainRule.Tick(state, CurtainFront.Other, _t0 + _timings.LauncherQuiet, _timings);
+
+        step.Actions.ShouldBe(CurtainActions.ShowAttention);
+        step.State.Phase.ShouldBe(CurtainPhase.Attention);
+    }
+
+    [Fact]
+    public void A_pergunta_da_loja_escondida_fica_mesmo_sem_loja_a_frente()
+    {
+        var asked = Quiet();
+
+        var step = CurtainRule.Tick(asked, CurtainFront.Other, _t0.AddSeconds(30), _timings);
+
+        step.Actions.ShouldBe(CurtainActions.None);
+        step.State.Phase.ShouldBe(CurtainPhase.Attention);
+    }
+
+    [Fact]
+    public void A_na_pergunta_da_loja_escondida_traz_a_loja_e_espera_ela_aparecer()
+    {
+        var step = CurtainRule.PressA(Quiet(), _t0.AddSeconds(25));
+
+        step.Actions.ShouldBe(CurtainActions.HideAttention | CurtainActions.Retract | CurtainActions.RestoreLauncher);
+        var next = CurtainRule.Tick(step.State, CurtainFront.Other, _t0.AddSeconds(25.25), _timings);
+        next.State.Phase.ShouldBe(CurtainPhase.Retracted);
+    }
+
+    [Fact]
+    public void B_na_pergunta_da_loja_escondida_nao_pergunta_de_novo()
+    {
+        var waiting = CurtainRule.PressB(Quiet()).State;
+
+        var step = CurtainRule.Tick(waiting, CurtainFront.Other, _t0.AddSeconds(30), _timings);
+
+        step.Actions.ShouldBe(CurtainActions.None);
+        step.State.Phase.ShouldBe(CurtainPhase.Covering);
+    }
+
+    [Theory]
+    [InlineData(CurtainKind.Connect)]
+    [InlineData(CurtainKind.Close)]
+    public void Fora_do_inicio_de_jogo_a_loja_escondida_nao_pergunta(CurtainKind kind)
+    {
+        var state = CurtainRule.Tick(Open(kind), CurtainFront.KnownLauncher, _t0.AddSeconds(1), _timings).State;
+
+        var step = CurtainRule.Tick(state, CurtainFront.Other, _t0.AddSeconds(14), _timings with { LauncherQuiet = TimeSpan.FromSeconds(5) });
+
+        step.Actions.ShouldBe(CurtainActions.None);
+    }
+
+    [Fact]
+    public void Loja_que_saiu_sozinha_depois_do_aviso_nao_volta_a_ser_perguntada()
+    {
+        var left = CurtainRule.Tick(LauncherFor(_timings.LauncherAttention), CurtainFront.Other, _t0.AddSeconds(19), _timings).State;
+
+        var step = CurtainRule.Tick(left, CurtainFront.Other, _t0.AddSeconds(30), _timings);
+
+        step.Actions.ShouldBe(CurtainActions.None);
+    }
+
+    [Fact]
     public void Leitura_com_a_cortina_oculta_nao_faz_nada()
     {
         var step = CurtainRule.Tick(CurtainState.Hidden, CurtainFront.KnownLauncher, _t0, _timings);
@@ -383,5 +449,12 @@ public class CurtainRuleTests
         return state;
     }
 
-    private static CurtainState Retracted() => CurtainRule.PressA(LauncherFor(_timings.LauncherAttention)).State;
+    /// <summary>A game start where a store was minimized once and did not come back.</summary>
+    private static CurtainState Hidden() =>
+        CurtainRule.Tick(Open(CurtainKind.Launch), CurtainFront.KnownLauncher, _t0.AddSeconds(1), _timings).State;
+
+    private static CurtainState Quiet() =>
+        CurtainRule.Tick(Hidden(), CurtainFront.Other, _t0 + _timings.LauncherQuiet, _timings).State;
+
+    private static CurtainState Retracted() => CurtainRule.PressA(LauncherFor(_timings.LauncherAttention), _t0.AddSeconds(10)).State;
 }

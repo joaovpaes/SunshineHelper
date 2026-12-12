@@ -45,6 +45,9 @@ public interface ICurtainWindows
     /// <summary>Asks without waiting for the program; false when Windows refuses (a program run as administrator).</summary>
     bool Minimize(nint window);
 
+    /// <summary>Brings back a minimized window and puts it in front; false when Windows refuses or it is gone.</summary>
+    bool Restore(nint window);
+
     /// <summary>Puts the main window of <paramref name="process"/> in front, with the overlay's ways of getting past
     /// Windows refusing a background app (ADR 0034: the simple request is not enough).</summary>
     bool Focus(ProcessIdentity process);
@@ -108,6 +111,7 @@ public sealed class CurtainService
     private ForegroundWindow? _front;
     private CurtainLauncher? _frontLauncher;
     private CurtainLauncher? _asking;
+    private (nint Window, CurtainLauncher? Launcher)? _minimized;
     private GamepadButtons? _heldBefore;
 
     public CurtainService(
@@ -158,7 +162,7 @@ public sealed class CurtainService
         _heldBefore = held;
         if (pressed.HasFlag(GamepadButtons.A))
         {
-            Do(CurtainRule.PressA(_state), "the person asked to see the launcher");
+            Do(CurtainRule.PressA(_state, _time.GetUtcNow()), "the person asked to see the launcher");
         }
         else if (pressed.HasFlag(GamepadButtons.B))
         {
@@ -369,9 +373,13 @@ public sealed class CurtainService
         // Before any drawing: View() carries the question.
         if (actions.HasFlag(CurtainActions.ShowAttention))
         {
-            _asking = _frontLauncher;
+            _asking = _state.QuietAsk ? _minimized?.Launcher : _frontLauncher;
             _heldBefore = null;
-            _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.CurtainLauncher, "asking about " + _asking);
+            _log.Write(
+                DiagnosticLevel.Info,
+                Area,
+                DiagnosticEvents.CurtainLauncher,
+                "asking about " + _asking + (_state.QuietAsk ? " (hidden, no game yet)" : string.Empty));
         }
         else if (actions.HasFlag(CurtainActions.HideAttention) || _state.Phase != CurtainPhase.Attention)
         {
@@ -406,6 +414,17 @@ public sealed class CurtainService
             _surface.ShowRetracted();
         }
 
+        // After the curtain is gone, so the store can take the focus.
+        if (actions.HasFlag(CurtainActions.RestoreLauncher) && _minimized is { } hidden)
+        {
+            bool restored = _curtainWindows.Restore(hidden.Window);
+            _log.Write(
+                DiagnosticLevel.Info,
+                Area,
+                DiagnosticEvents.CurtainLauncher,
+                (restored ? "restored " : "could not restore ") + hidden.Launcher);
+        }
+
         if (actions.HasFlag(CurtainActions.Hide))
         {
             _log.Write(
@@ -425,6 +444,7 @@ public sealed class CurtainService
         }
 
         bool done = _curtainWindows.Minimize(front.Window);
+        _minimized = (front.Window, _frontLauncher);
 
         // Windows hands the focus to whatever is next, not to Playnite (seen on the tablet, E23d).
         if (CurtainRule.TargetOf(_state.Kind) == CurtainTarget.Playnite)
