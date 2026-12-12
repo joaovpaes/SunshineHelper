@@ -5,8 +5,8 @@
 - Marco: 0.2 · Transições (ROADMAP); o 0.1 fechou com a `v0.1.0`. Visão e objetivos: ADR 0065. Bloqueios: nenhum
 - Ciclo (decisão do João, 2026-12-10, opção D): **design primeiro**. UX-S1, S1, S2, E37 e E18a a E18o feitos (#383 a #402; detalhe no `diario.log` e em `docs/historico/ESTADO-ate-2026-12-11.md`). Overlay (E19) e cortina no ciclo seguinte; S3 antes do E24 e S8 antes do E38
 - **Regra do João (2026-12-10):** o PDF do protótipo é o objetivo, sem inferir design (CLAUDE.md, Interface). Comparação: `docs/plano/briefings/comparacao/` (local)
-- **Feito:** E19c-1, E19c-2, E19d, E18p (#405 a #409) e o E12 inteiro (E12a a E12d, #410 a #413; ADR 0035 aceito). Falta do E18: dependentes de função nova, cortina, monitor virtual e as 5 abas do editor; ícones de "Restaurar" e do Playnite provisórios (Home). Modo resgate completo: E13 (0.3)
-- **E23 (cortina) em andamento** (ADR 0034, decisão 8; só a capa do launcher espera o S3): E23a a E23c mesclados (#414 a #416); E23d (#418) com visual aprovado e testado no AP4, **falta "pode mesclar"**; **próximo: E23e** capas. Interruptor `transitions.curtain` desligado. Em aberto no `problemas.log`: E23-LOJA-QUIETA e E23-AVISO-INICIO
+- **Feito:** E19c/E19d/E18p (#405 a #409) e o E12 inteiro (#410 a #413; ADR 0035 aceito). Falta do E18: dependentes de função nova, cortina, monitor virtual e as 5 abas do editor; ícones de "Restaurar" e do Playnite provisórios (Home). Modo resgate completo: E13 (0.3)
+- **E23 (cortina) em andamento** (ADR 0034; arte e capa do launcher esperam o S3): E23a a E23d mesclados (#414 a #416, #418); **E23e (capas, #419) falta aprovação visual e "pode mesclar"**; não testado no tablet. Depois: decisão do E23-LOJA-QUIETA e S3. Interruptor `transitions.curtain` desligado. Abertos no `problemas.log`: E23-LOJA-QUIETA e E23-AVISO-INICIO
 - **Só depois da interface completa (João, 2026-12-11):** I19, I20 e D-OVERLAY-PLAYNITE-ENTRADA (primeiro um teste automatizado que reproduza). I16 (Hz no perfil) só depois do 0.2, com adendo aos ADRs 0050 e 0024
 - CI instável: `OverlayRenderingTests...draws_the_same_picture_twice` (E18a, ler `pixels differ`) e D-CI-SMOKE-FATAL-20S (`problemas.log`)
 - Decisões que valem: ciclo fecha por objetivo (ADR 0055); nenhuma versão espera uso, só o teste livre de 15 min do João no AP4 (ADR 0040); na estável, 6 interruptores ligados (`OnByDefault`), `diagnostics.markProblem` desligado
@@ -17,6 +17,7 @@
 - Teste só no tablet (AP4, adendo 2 do ADR 0053). Índice: `docs/testes/INDICE.md`
 
 ## Aguardando o João (máx. 5 linhas: ID · o quê · tipo · bloqueia?)
+- E23e (#419) · aprovar o visual das capas e "pode mesclar" · DECISÃO · bloqueia o E23e
 - SS0/SS1 · a SignPath Foundation recusou (2026-12-07: falta visibilidade pública); decidir o caminho de assinatura (reaplicar depois ou plano pago) · DECISÃO · não bloqueia; avisar se o WDSI `3845da77` sair de "In progress"; não restaurar a quarentena da `preview.22`
 - A6 · revisar a proposta ADR 0050 (a 0060 foi aprovada) · DECISÃO · não bloqueia
 - D-MUSICA-TELA · licença para abrir a issue do defeito no repositório do Playnite · DECISÃO · não bloqueia
