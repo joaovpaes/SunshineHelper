@@ -114,6 +114,17 @@ A parte do Playnite por sessão foi feita no E12 (adendos do ADR 0035). Launcher
 - **Sem preparo antecipado:** a seção 38.3 do plano previa preparar as capas recentes ao iniciar a sessão. A cópia já fica
   no disco desde o primeiro uso, e o app não guarda lista de jogos nem os caminhos originais.
 
+### Adendo E23-LOJA-QUIETA (opção A, 2026-12-12)
+- **Problema:** loja minimizada que não volta à frente nunca completava os 8 s da decisão 5; um login parado ficava
+  escondido até o limite (visto no AP4 com a Steam voltando a cada 4 s).
+- **Regra:** só num início de jogo, se passaram **20 s** sem o jogo e uma janela de loja foi minimizada nessa transição, a
+  cortina faz a pergunta **A/B** mesmo sem loja à frente. A pergunta fica até a resposta, o jogo chegar ou o limite.
+- **A** recolhe a cortina e **restaura** a janela que foi minimizada (a loja conta como vista por 2 s, para a janela ter
+  tempo de aparecer). **B** continua esperando e não pergunta de novo. Loja que sai sozinha depois do aviso dos 8 s não é
+  perguntada outra vez.
+- **Custo aceito:** jogo que demora mais de 20 s para abrir depois de uma loja minimizada também vê a pergunta.
+- Log `curtain#6304`: `asking about <loja> (hidden, no game yet)` e `restored <loja>` ou `could not restore <loja>`.
+
 ### Nota do spike S1 (2026-12-09)
 Cortina × JR1 a JR4 feito pelo teste automatizado no AP4 (`docs/plano/s1-resultado.md`): nenhum dos 4 usa tela cheia
 exclusiva (só sem borda); a cortina sem ativação e sem clique nunca tomou o foco (755 amostras) e o jogo chegou à frente;

@@ -11,11 +11,16 @@ using Windows.Win32.UI.WindowsAndMessaging;
 
 namespace SunshineHelper.Infrastructure.Transitions;
 
-/// <summary>The curtain's two actions on other programs' windows: minimize (without waiting for the program, so a hung store
-/// cannot stall the curtain) and bring to the front.</summary>
+/// <summary>The curtain's actions on other programs' windows: minimize (without waiting for the program, so a hung store
+/// cannot stall the curtain), restore what it minimized, and bring to the front.</summary>
 public sealed class WindowsCurtainWindows : ICurtainWindows
 {
     public bool Minimize(nint window) => window != 0 && PInvoke.ShowWindowAsync((HWND)window, SHOW_WINDOW_CMD.SW_MINIMIZE);
+
+    public bool Restore(nint window) =>
+        window != 0
+        && PInvoke.ShowWindowAsync((HWND)window, SHOW_WINDOW_CMD.SW_RESTORE)
+        && WindowsForegroundFocus.Focus(window) != FocusOutcome.Refused;
 
     public bool Focus(ProcessIdentity process)
     {
