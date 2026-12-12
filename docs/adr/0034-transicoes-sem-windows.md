@@ -167,6 +167,9 @@ A parte do Playnite por sessão foi feita no E12 (adendos do ADR 0035). Launcher
   (`Progman`) antes de aparecer, e recusa qualquer outra mudança de posição na pilha (`WM_WINDOWPOSCHANGING`), para nunca
   passar à frente do jogo. O clique não atravessa: assim não chega a um ícone escondido da área de trabalho. Desligar o
   interruptor no meio da sessão vale na próxima; o fim da sessão sempre tira a janela. Log `backdrop#6503`.
+- **Teste no AP4 (2026-12-12, E25a e E25b juntos):** ao conectar, a barra passou a se ocultar e a janela preta (2560 × 1440)
+  ficou logo acima da área de trabalho, atrás de todas as outras; o Playnite seguiu à frente e com o foco, também depois
+  de minimizado e restaurado. Ao sair do jogo pelo Moonlight, a janela sumiu e a barra voltou como estava.
 - **Não perturbe (decisão do autor, 2026-12-12, opção A):** sem meio oficial para um app ligar, o app não mexe. No
   E25c ele só lê a regra automática do Windows "ao jogar um jogo" e escreve no log se está ligada (P8: detectar nunca
   altera).
