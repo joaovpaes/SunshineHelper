@@ -216,4 +216,24 @@ public class ProfileFormTests
         result.Profile!.Match.ClientNames.Count.ShouldBe(1);
         result.Profile.Match.ClientNames[0].ShouldBe("Sala TV");
     }
+
+    [Fact]
+    public void Build_keeps_the_curtain_card_of_the_profile_being_edited()
+    {
+        var curtain = new ProfileCurtainSettings { IconId = "phone", ColorHex = "#5C2D91", Show = false };
+        var existing = ProfileForm.Build(Valid(), null, NoIds()).Profile! with { Curtain = curtain };
+
+        var result = ProfileForm.Build(Valid(), existing, NoIds());
+
+        result.Profile!.Curtain.ShouldBe(curtain);
+    }
+
+    [Fact]
+    public void Build_gives_a_new_profile_the_default_curtain_card()
+    {
+        var profile = ProfileForm.Build(Valid(), null, NoIds()).Profile!;
+
+        profile.Curtain.ShouldBe(new ProfileCurtainSettings());
+        profile.Curtain.Show.ShouldBeTrue();
+    }
 }

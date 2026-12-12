@@ -143,6 +143,7 @@ public static class ProfileForm
             // Not editable here (docs/adr/0020-combos-por-perfil-e-gravacao-pelo-overlay.md): whatever
             // the file or the overlay saved stays.
             Controller = existing?.Controller,
+            Curtain = existing?.Curtain ?? new ProfileCurtainSettings(),
         };
 
         return new ProfileFormResult(profile, []);

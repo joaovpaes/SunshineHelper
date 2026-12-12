@@ -28,6 +28,8 @@ public sealed record ClientProfile
     /// (docs/adr/0020-combos-por-perfil-e-gravacao-pelo-overlay.md). Null, or a null combo
     /// inside, means "use the global combo".</summary>
     public ProfileControllerSettings? Controller { get; init; }
+
+    public ProfileCurtainSettings Curtain { get; init; } = new();
 }
 
 /// <summary>The combos a profile changes (ADR 0020). Only the buttons and the hold time:

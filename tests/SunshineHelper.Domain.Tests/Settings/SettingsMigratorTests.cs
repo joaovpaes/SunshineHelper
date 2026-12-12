@@ -97,7 +97,7 @@ public class SettingsMigratorTests
         var result = SettingsMigrator.Default.Migrate(document);
 
         result.Migrated.ShouldBeTrue();
-        result.Document["schemaVersion"]!.GetValue<int>().ShouldBe(2);
+        result.Document["schemaVersion"]!.GetValue<int>().ShouldBe(SettingsSchema.CurrentVersion);
         var overlay = result.Document["controller"]!["overlay"]!.AsObject();
         overlay["pauseExceptions"].ShouldBeOfType<JsonArray>().Count.ShouldBe(0);
         overlay["pauseGame"]!.GetValue<bool>().ShouldBeTrue();
@@ -115,7 +115,43 @@ public class SettingsMigratorTests
         var untouched = SettingsMigrator.Default.Migrate(bare);
 
         kept.Document["controller"]!["overlay"]!["pauseExceptions"]!.AsArray()[0]!.GetValue<string>().ShouldBe("Game");
-        untouched.Document["schemaVersion"]!.GetValue<int>().ShouldBe(2);
+        untouched.Document["schemaVersion"]!.GetValue<int>().ShouldBe(SettingsSchema.CurrentVersion);
         untouched.Document["controller"].ShouldBeNull();
+    }
+
+    [Fact]
+    public void Migrate_da_versao_2_da_a_cada_perfil_o_cartao_padrao_da_cortina()
+    {
+        var document = JsonNode.Parse(
+            """{ "schemaVersion": 2, "profiles": [ { "id": "tv", "name": "TV" }, { "id": "tab", "name": "Tablet" } ] }""")!.AsObject();
+
+        var result = SettingsMigrator.Default.Migrate(document);
+
+        result.Migrated.ShouldBeTrue();
+        result.Document["schemaVersion"]!.GetValue<int>().ShouldBe(3);
+        foreach (var profile in result.Document["profiles"]!.AsArray())
+        {
+            var curtain = profile!["curtain"].ShouldBeOfType<JsonObject>();
+            curtain["show"]!.GetValue<bool>().ShouldBeTrue();
+            curtain["kind"]!.GetValue<string>().ShouldBe("icon");
+            curtain["iconId"]!.GetValue<string>().ShouldBe("tv");
+            curtain["colorHex"]!.GetValue<string>().ShouldBe("#107C10");
+        }
+
+        result.Document["profiles"]![1]!["name"]!.GetValue<string>().ShouldBe("Tablet");
+    }
+
+    [Fact]
+    public void Migrate_da_versao_2_nao_troca_um_cartao_ja_escrito_nem_exige_perfis()
+    {
+        var written = JsonNode.Parse(
+            """{ "schemaVersion": 2, "profiles": [ { "id": "tv", "curtain": { "iconId": "phone" } } ] }""")!.AsObject();
+        var bare = JsonNode.Parse("""{ "schemaVersion": 2 }""")!.AsObject();
+
+        var kept = SettingsMigrator.Default.Migrate(written);
+        var untouched = SettingsMigrator.Default.Migrate(bare);
+
+        kept.Document["profiles"]![0]!["curtain"]!["iconId"]!.GetValue<string>().ShouldBe("phone");
+        untouched.Document["schemaVersion"]!.GetValue<int>().ShouldBe(3);
     }
 }

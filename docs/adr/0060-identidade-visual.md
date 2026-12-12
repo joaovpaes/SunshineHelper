@@ -31,3 +31,14 @@ perfil.
 - O design system recebe os padrões "Cartões da cortina" e "Editor de perfil" (`patterns.md`) e a marca e o ícone
   (`profiles/sunshinehelper.md`) **sem mudar a versão v2.3**.
 - **Revisão:** o autor decide depois de ver o protótipo (telas 11 a 16, 40, 41 e 42 do PDF de telas) e a pasta `icone/`.
+
+## Adendo · campo `curtain` e editor (2026-12-12)
+
+Decisão do autor (opção A):
+
+- `curtain` do perfil = `{ show, kind: icon | image, iconId, colorHex, imageFile }`. `show` (padrão ligado) é a opção
+  "mostrar a cortina" do protótipo, por perfil. `imageFile` é só o nome do arquivo, nunca o caminho.
+- `schemaVersion` 3, migração aditiva: cada perfil ganha o cartão padrão (ícone de TV, `#107C10`, cortina ligada).
+- "Monitor virtual" (aba Tela do PC do protótipo) fica fora do editor até o 0.4.
+- **Consequência:** uma versão anterior do app (`v0.1.0`) não lê o `settings.json` na versão 3 e abre sem os perfis; a
+  cópia de antes da migração fica em `backups\settings-v2-antes-da-migracao.json`.

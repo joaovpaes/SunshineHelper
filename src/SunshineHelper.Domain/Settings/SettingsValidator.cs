@@ -357,6 +357,7 @@ public static class SettingsValidator
             }
 
             ValidateDisplay(profile, errors);
+            ValidateCurtain(profile, errors);
 
             if (profile.LauncherDelayMs is { } delay && delay < 0)
             {
@@ -368,6 +369,37 @@ public static class SettingsValidator
             !settings.Profiles.Any(p => string.Equals(p.Id, defaultId, StringComparison.OrdinalIgnoreCase)))
         {
             errors.Add($"defaultProfileId '{defaultId}' não corresponde a nenhum perfil em 'profiles'.");
+        }
+    }
+
+    private static void ValidateCurtain(ClientProfile profile, List<string> errors)
+    {
+        string field = $"Perfil '{profile.Id}': curtain";
+        if (profile.Curtain is not { } curtain)
+        {
+            errors.Add($"{field} não pode ser null.");
+            return;
+        }
+
+        if (!ProfileCurtainSettings.IconIds.Contains(curtain.IconId, StringComparer.Ordinal))
+        {
+            errors.Add($"{field}.iconId '{curtain.IconId}' não é um dos ícones aceitos.");
+        }
+
+        if (curtain.ColorHex is not ['#', .. var hex] || hex.Length != 6 || !hex.All(char.IsAsciiHexDigit))
+        {
+            errors.Add($"{field}.colorHex precisa ser uma cor no formato #RRGGBB.");
+        }
+
+        // Only a bare file name: the app never keeps where the picture came from.
+        if (curtain.ImageFile is { } file && (file.Length == 0 || file.IndexOfAny(['\\', '/', ':']) >= 0))
+        {
+            errors.Add($"{field}.imageFile precisa ser só o nome do arquivo, sem pasta.");
+        }
+
+        if (curtain.Kind == CurtainCardKind.Image && curtain.ImageFile is null)
+        {
+            errors.Add($"{field}: falta a imagem do cartão.");
         }
     }
 
