@@ -144,6 +144,9 @@ A parte do Playnite por sessão foi feita no E12 (adendos do ADR 0035). Launcher
   launcher segue anotado como do app e é agendado quando vier o "Sair do Jogo", mesmo sem sessão aberta, ou no fim
   da próxima sessão. Com um jogo da Steam rodando
   (`RunningAppID`), o fechamento espera mais 5 min. O app só fecha se o processo ainda for o mesmo que ele abriu.
+- **Linha do jogo (E24c):** `launcher#6407: game from '<origem>'; launcher window in front: <nenhuma, `Steam x2` ou não
+  observado>`, uma por jogo (fim, início cancelado ou fim da transmissão). Quem olha é a cortina, enquanto está no ar:
+  com `transitions.curtain` desligado, ou sem ter visto o início do jogo, sai `not watched`, nunca `none`.
 - **Tela:** o protótipo não tem a seção "Geral › Launchers"; decisão do autor (2026-12-12, opção A): o E24 sai sem tela,
   com o padrão do catálogo; a tela espera a página no protótipo.
 - **Divisão:** E24a catálogo e regras; E24b detecção, módulo de sessão, fechamento adiado e interruptor

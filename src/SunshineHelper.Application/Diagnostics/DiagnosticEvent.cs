@@ -167,6 +167,9 @@ public static class DiagnosticEvents
 
     public static DiagnosticEvent SilentLauncherFileProblem { get; } = new(6406, "silent-launcher-file-problem");
 
+    /// <summary>One line per game: the store it came from and whether a launcher window got in front.</summary>
+    public static DiagnosticEvent LauncherGameReport { get; } = new(6407, "game-launcher-report");
+
     public static DiagnosticEvent CurtainShown { get; } = new(6301, "curtain-shown");
 
     public static DiagnosticEvent CurtainLeft { get; } = new(6302, "curtain-left");
@@ -311,6 +314,7 @@ public static class DiagnosticEvents
         GameNameResolved,
         PlayniteRescueRequested,
         PlayniteRescueIgnored,
+        LauncherGameReport,
         CurtainShown,
         CurtainLeft,
         CurtainTimedOut,

@@ -464,6 +464,65 @@ public class CurtainServiceTests : ICurtainSurface, IPlayniteNoticeSource, IWind
         _asked.ShouldBeEmpty();
     }
 
+    [Fact]
+    public void A_game_that_ends_logs_its_store_and_the_launcher_windows_that_got_in_front()
+    {
+        StreamingWithoutCurtain();
+        Notice("starting");
+        ProcessIdentity steam = _env.Start(300, "steam", _start);
+        _env.Focus(steam);
+        _service.Tick();
+        _service.Tick();
+        _env.Focus(_playnite);
+        _service.Tick();
+        _env.Focus(steam);
+        _service.Tick();
+
+        Notice("stopped");
+
+        LauncherLines().ShouldBe(["game from 'Steam'; launcher window in front: Steam x2"]);
+    }
+
+    [Theory]
+    [InlineData("cancelled")]
+    [InlineData("stopped")]
+    public void A_game_with_no_launcher_window_logs_none(string end)
+    {
+        StreamingWithoutCurtain();
+        Notice("starting");
+
+        Notice(end);
+        _service.StreamEnded();
+
+        LauncherLines().ShouldBe(["game from 'Steam'; launcher window in front: none"]);
+    }
+
+    [Fact]
+    public void A_stream_that_ends_with_the_game_open_still_logs_it()
+    {
+        StreamingWithoutCurtain();
+        Notice("starting");
+
+        _service.StreamEnded();
+
+        LauncherLines().Count.ShouldBe(1);
+    }
+
+    [Fact]
+    public void With_the_curtain_off_the_launcher_window_is_not_watched()
+    {
+        _settings.Current = Settings(on: false);
+        Connect();
+        Notice("starting");
+
+        Notice("stopped");
+
+        LauncherLines().ShouldBe(["game from 'Steam'; launcher window in front: not watched"]);
+    }
+
+    private List<string> LauncherLines() =>
+        [.. _log.Entries.Where(entry => entry.Message.StartsWith("game from ", StringComparison.Ordinal)).Select(entry => entry.Message)];
+
     CurtainCover ICurtainCovers.Pick(string game, string coverPath, int processId)
     {
         _asked.Add($"{game}|{coverPath}|{processId}");
