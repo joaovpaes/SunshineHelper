@@ -7,6 +7,7 @@ using System.Windows.Media.Animation;
 using System.Windows.Shapes;
 using SunshineHelper.Application.Transitions;
 using SunshineHelper.Domain.Transitions;
+using SunshineHelper.Infrastructure.Display;
 using SunshineHelper.Infrastructure.Transitions;
 using Orientation = System.Windows.Controls.Orientation;
 using Path = System.Windows.Shapes.Path;
@@ -22,7 +23,6 @@ public partial class CurtainWindow : Window
 {
     /// <summary>The height of the screen as the prototype draws it (1240 × 697): the design scales from it to the real one.</summary>
     private const double DesignHeight = 697;
-    private const int FrameRate = 30;
     private const int WmStyleChanging = 0x007C;
     private const int WmDisplayChange = 0x007E;
 
@@ -38,6 +38,7 @@ public partial class CurtainWindow : Window
     private nint _handle;
     private RotateTransform? _spinner;
     private bool _open;
+    private int _frameRate = 60;
 
     public CurtainWindow() => InitializeComponent();
 
@@ -68,6 +69,9 @@ public partial class CurtainWindow : Window
         _open = true;
         PrepareHandle();
         Fit();
+
+        // Fluid on fast screens: the animations follow the screen's refresh rate, and only while the curtain is up.
+        _frameRate = Math.Max(60, WindowsScreenResolutions.RefreshRate());
         Show();
         Animate(true);
         FadeTo(1, null, atOnce);
@@ -191,10 +195,10 @@ public partial class CurtainWindow : Window
         _spinner?.BeginAnimation(RotateTransform.AngleProperty, run ? Loop(0, 360, _spinLoop) : null);
     }
 
-    private static DoubleAnimation Loop(double from, double to, TimeSpan time)
+    private DoubleAnimation Loop(double from, double to, TimeSpan time)
     {
         var animation = new DoubleAnimation(from, to, time) { RepeatBehavior = RepeatBehavior.Forever };
-        Timeline.SetDesiredFrameRate(animation, FrameRate);
+        Timeline.SetDesiredFrameRate(animation, _frameRate);
         return animation;
     }
 
@@ -202,6 +206,7 @@ public partial class CurtainWindow : Window
     {
         var time = SystemParameters.ClientAreaAnimation && !atOnce ? (Duration)FindResource("Motion.Screen") : new Duration(TimeSpan.Zero);
         var animation = new DoubleAnimation(target, time);
+        Timeline.SetDesiredFrameRate(animation, _frameRate);
         if (done is not null)
         {
             animation.Completed += (_, _) => done();

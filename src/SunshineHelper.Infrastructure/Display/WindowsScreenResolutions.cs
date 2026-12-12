@@ -19,6 +19,10 @@ public static class WindowsScreenResolutions
     // A safety stop: a driver listing thousands of modes must not freeze the overlay.
     private const int MaxModes = 4096;
 
+    /// <summary>The refresh rate of the main screen, or 60 when it cannot be read.</summary>
+    public static int RefreshRate() =>
+        Query(ENUM_DISPLAY_SETTINGS_MODE.ENUM_CURRENT_SETTINGS) is { dmDisplayFrequency: > 1 } mode ? (int)mode.dmDisplayFrequency : 60;
+
     /// <summary>Every resolution of the main screen at its current refresh rate, without
     /// repeats. Empty when the modes cannot be read; the overlay then offers only the values it
     /// already knows.</summary>

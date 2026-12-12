@@ -50,6 +50,9 @@ public sealed class CurtainService
     /// a window for a moment before going full screen, with the desktop around it (seen on the tablet, E23c).</summary>
     public static readonly TimeSpan WindowedGameGrace = TimeSpan.FromSeconds(5);
 
+    /// <summary>After Playnite says a game stopped, its "game running" screen is still fading out for a moment.</summary>
+    public static readonly TimeSpan RunningScreenFade = TimeSpan.FromSeconds(1.5);
+
     private const string Area = "curtain";
     private const string DefaultPlaynite = "Playnite.FullscreenApp";
 
@@ -77,6 +80,8 @@ public sealed class CurtainService
     private bool _streaming;
     private bool _applied;
     private (int Process, DateTimeOffset Since)? _windowed;
+    private bool _playniteRunsGame;
+    private DateTimeOffset _stopped;
 
     public CurtainService(
         ICurtainSurface surface,
@@ -138,6 +143,7 @@ public sealed class CurtainService
     public void StreamEnded()
     {
         _streaming = false;
+        _playniteRunsGame = false;
         Do(CurtainRule.End(_state), "the stream ended");
     }
 
@@ -152,6 +158,12 @@ public sealed class CurtainService
         }
 
         _lastNotice = notice;
+        _playniteRunsGame = notice.Kind == PlayniteNoticeKind.Starting;
+        if (notice.Kind == PlayniteNoticeKind.Stopped)
+        {
+            _stopped = _time.GetUtcNow();
+        }
+
         if (!_streaming)
         {
             return;
@@ -286,6 +298,12 @@ public sealed class CurtainService
 
         if (target == CurtainTarget.Playnite)
         {
+            // Closing: Playnite is in front but may still say the game is running (seen on the tablet, E23c).
+            if (_state.Kind == CurtainKind.Close && (_playniteRunsGame || _time.GetUtcNow() - _stopped < RunningScreenFade))
+            {
+                return false;
+            }
+
             // Playnite's loading picture is a small window of the same program: the desktop still shows around it
             // (seen on the tablet, E23c). Full-screen Playnite is ready only when its window fills the screen.
             return PlayniteInFront(front)

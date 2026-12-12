@@ -250,6 +250,32 @@ public class CurtainServiceTests : ICurtainSurface, IPlayniteNoticeSource, IWind
     }
 
     [Fact]
+    public void Closing_a_game_Playnite_started_waits_for_its_running_screen_to_go()
+    {
+        StreamingWithoutCurtain();
+        Notice("starting");
+        _service.CloseStarted("Delta");
+        _service.CloseSettled(true);
+        _env.Focus(_playnite);
+
+        _service.Tick();
+        _service.Tick();
+        _service.IsActive.ShouldBeTrue("Playnite still shows the game running");
+
+        Notice("stopped");
+        _service.Tick();
+        _service.Tick();
+        _service.IsActive.ShouldBeTrue("the screen is still fading out");
+
+        _time.Now += CurtainService.RunningScreenFade;
+        _service.Tick();
+        _service.Tick();
+
+        _screen[^1].ShouldBe("hide");
+        _view!.Kind.ShouldBe(CurtainKind.Close);
+    }
+
+    [Fact]
     public void A_game_that_stays_open_is_not_left_covered()
     {
         StreamingWithoutCurtain();

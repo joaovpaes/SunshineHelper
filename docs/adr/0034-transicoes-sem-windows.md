@@ -81,6 +81,10 @@ A parte do Playnite por sessão foi feita no E12 (adendos do ADR 0035). Launcher
 - **"Jogo parou" com o Playnite já à frente:** não entra cortina (não há o que cobrir).
 - **Fim da sessão:** a cortina sai quando o `session-end` é respondido. "Restaurar agora" também a tira.
 - Aviso do Playnite com mais de 10 s é ignorado. Sem nome de launcher nas configurações, vale `Playnite.FullscreenApp`.
+- **Saída ao fechar:** se o Playnite abriu o jogo, a cortina só sai depois do aviso "jogo parou" mais 1,5 s: antes
+  disso ele ainda mostra a tela "em execução".
+- **Fluidez (requisito do João, 2026-12-12):** as animações seguem a taxa de atualização da tela (mínimo 60), sem teto de
+  30 quadros; custo só com a cortina na tela.
 - **Teste no AP4 (2026-12-12):** conexão e JR1 a JR4 (abrir, fechar e sair pelo menu do jogo) sem área de trabalho
   visível, depois das quatro regras acima (achadas no próprio teste).
 - **Limite conhecido:** transmissão de um app do Sunshine sem Playnite (área de trabalho) deixa a cortina até o limite de
