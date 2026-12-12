@@ -47,6 +47,9 @@ public static class FeatureCatalog
     /// has been on (E27a).</summary>
     public const string NowPlayingKey = "overlay.nowPlaying";
 
+    /// <summary>The "RTSS is closed" row of the overlay's home screen, with A to open it (E27b).</summary>
+    public const string RtssWarningKey = "overlay.rtssWarning";
+
     /// <summary>"Close the game" on the overlay's home screen: asks the game to close (as the X does),
     /// a second choice ends it (E19c-2, addendum 10 of docs/adr/0016-fechar-jogo-pelo-controle.md).</summary>
     public const string CloseGameFromOverlayKey = "overlay.closeGame";
@@ -99,6 +102,7 @@ public static class FeatureCatalog
         new FeatureDefinition(BackToPlayniteKey, "Feature.BackToPlaynite"),
         new FeatureDefinition(CloseGameFromOverlayKey, "Feature.CloseGameFromOverlay"),
         new FeatureDefinition(NowPlayingKey, "Feature.NowPlaying"),
+        new FeatureDefinition(RtssWarningKey, "Feature.RtssWarning"),
         new FeatureDefinition(PlayniteNoticesKey, "Feature.PlayniteNotices"),
         new FeatureDefinition(PlayniteSessionSettingsKey, "Feature.PlayniteSessionSettings"),
         new FeatureDefinition(PlayniteRescueMenuKey, "Feature.PlayniteRescueMenu"),

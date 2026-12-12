@@ -34,6 +34,12 @@ public interface IOverlayServices
     /// <summary>The open game, for the card of the home screen (E27a); null when there is none.</summary>
     Task<OverlayGame?> CurrentGameAsync() => Task.FromResult<OverlayGame?>(null);
 
+    /// <summary>Whether RTSS is closed and the overlay can start it (E27b).</summary>
+    Task<RtssWarning> ReadRtssAsync() => Task.FromResult(RtssWarning.None);
+
+    /// <summary>Starts RTSS without administrator; false when Windows did not take the request.</summary>
+    Task<bool> OpenRtssAsync() => Task.FromResult(false);
+
     WindowActionService WindowActions { get; }
 
     OverlayFrontService OverlayFront { get; }

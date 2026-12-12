@@ -101,6 +101,7 @@ public sealed partial class OverlaySession
         _nowPlaying = null;
         _game = null;
         _nextGameRead = TimeSpan.Zero;
+        _nextRtssRead = TimeSpan.Zero;
         _nextStatusCheck = TimeSpan.Zero;
 
         _model.ConfigureShortcuts(new ShortcutsModel(_host.Settings.Current.Shortcuts.Effective()));
@@ -451,6 +452,9 @@ public sealed partial class OverlaySession
                     case OverlayRequest.SaveProfile:
                         SaveToProfileAsync().Observe(_fireLog, "overlay", "save to profile");
                         break;
+                    case OverlayRequest.OpenRtss:
+                        OpenRtssAsync().Observe(_fireLog, "overlay", "open RTSS");
+                        break;
                     case OverlayRequest.CreatePackage:
                         CreatePackageAsync().Observe(_fireLog, "overlay", "create package");
                         break;
@@ -528,6 +532,7 @@ public sealed partial class OverlaySession
             var status = await _host.Status.ReadAsync(CancellationToken.None);
             await CheckPauseLimitAsync();
             await RefreshNowPlayingAsync(status);
+            await RefreshRtssAsync(status);
             if (_window is null)
             {
                 return;
