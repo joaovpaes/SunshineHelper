@@ -6,6 +6,7 @@ using Microsoft.Win32;
 using SunshineHelper.App.Services;
 using SunshineHelper.Application.Controller;
 using SunshineHelper.Application.Diagnostics;
+using SunshineHelper.Application.Session;
 using SunshineHelper.Infrastructure.Diagnostics;
 using SunshineHelper.Infrastructure.Startup;
 
@@ -39,6 +40,8 @@ public partial class App : System.Windows.Application
     private LocalizationManager? _localization;
     private AppHost? _host;
     private TrayIcon? _tray;
+    private readonly DispatcherTimer _trayStateTimer = new() { Interval = TimeSpan.FromSeconds(2) };
+    private bool _trayStateReading;
     private MainWindow? _window;
     private OverlayHost? _overlay;
     private CloseGameAlertHost? _closeAlert;
@@ -113,6 +116,7 @@ public partial class App : System.Windows.Application
         _host.MissingTrigger.Disappeared += () => Dispatcher.InvokeAsync(
             () => _tray?.ShowWarning("Trigger.Missing.Title", "Trigger.Missing.Text"));
         _host.StartTriggerWatch();
+        StartTrayStateTimer();
 
         // The combo fires on a background thread; the window must open on this one.
         var overlay = new OverlayHost(_host);
@@ -208,6 +212,7 @@ public partial class App : System.Windows.Application
 
         _overlay?.Close();
         _closeAlert?.Close();
+        _trayStateTimer.Stop();
         _tray?.Dispose();
 
         // Stops the pipe and the log reader. Blocking is safe: nothing in the host
@@ -383,6 +388,34 @@ public partial class App : System.Windows.Application
 
         // The process ends as soon as this returns: what the guard just logged must reach the disk.
         _log.Flush();
+    }
+
+    /// <summary>The tray icon follows the session (ADR 0060): one small read of the snapshot every 2 s,
+    /// independent of the main window; the icon only changes when the state does.</summary>
+    private void StartTrayStateTimer()
+    {
+        _trayStateTimer.Tick += async (_, _) => await RefreshTrayStateAsync();
+        _trayStateTimer.Start();
+    }
+
+    private async Task RefreshTrayStateAsync()
+    {
+        if (_trayStateReading || _host is null || _tray is null)
+        {
+            return;
+        }
+
+        _trayStateReading = true;
+        try
+        {
+            var status = await _host.Status.ReadAsync(CancellationToken.None);
+            bool warnings = _host.MissingTrigger.Missing.Count > 0 || _host.StartupProblems.Count > 0;
+            _tray?.SetState(TrayStates.From(status, warnings));
+        }
+        finally
+        {
+            _trayStateReading = false;
+        }
     }
 
     private void OnUserPreferenceChanged(object sender, UserPreferenceChangedEventArgs e)

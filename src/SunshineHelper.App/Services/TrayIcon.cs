@@ -1,4 +1,5 @@
 using System.IO;
+using SunshineHelper.Application.Session;
 
 namespace SunshineHelper.App.Services;
 
@@ -15,6 +16,8 @@ internal sealed class TrayIcon : IDisposable
     private readonly System.Windows.Forms.ToolStripMenuItem _markItem = new();
     private readonly System.Windows.Forms.ToolStripMenuItem _exitItem = new();
     private readonly Func<bool> _markEnabled;
+    private readonly Dictionary<TrayState, System.Drawing.Icon> _stateIcons = [];
+    private TrayState _state = TrayState.Normal;
 
     /// <param name="markProblem">"Mark problem" (T3b); the item shows only while <paramref name="markEnabled"/> says
     /// the release switch is on, checked each time the menu opens.</param>
@@ -35,7 +38,7 @@ internal sealed class TrayIcon : IDisposable
 
         _icon = new System.Windows.Forms.NotifyIcon
         {
-            Icon = LoadIcon(),
+            Icon = StateIcon(TrayState.Normal),
             ContextMenuStrip = menu,
             Visible = true,
         };
@@ -49,6 +52,11 @@ internal sealed class TrayIcon : IDisposable
         _icon.Visible = false;
         _icon.ContextMenuStrip?.Dispose();
         _icon.Dispose();
+        foreach (var icon in _stateIcons.Values)
+        {
+            icon.Dispose();
+        }
+
         _openItem.Dispose();
         _packageItem.Dispose();
         _markItem.Dispose();
@@ -63,13 +71,43 @@ internal sealed class TrayIcon : IDisposable
     public void ShowWarning(string titleKey, string textKey) =>
         _icon.ShowBalloonTip(0, Text(titleKey), Text(textKey), System.Windows.Forms.ToolTipIcon.Warning);
 
-    /// <summary>Loads the small size from the icon embedded in the assembly; falls back to the
-    /// system icon so a resource problem can never keep the app out of the tray.</summary>
-    private static System.Drawing.Icon LoadIcon()
+    /// <summary>Swaps the icon for the state (ADR 0060); does nothing while the state is the same,
+    /// so the timer can call it every pass.</summary>
+    public void SetState(TrayState state)
+    {
+        if (state == _state)
+        {
+            return;
+        }
+
+        _state = state;
+        _icon.Icon = StateIcon(state);
+    }
+
+    private System.Drawing.Icon StateIcon(TrayState state)
+    {
+        if (!_stateIcons.TryGetValue(state, out var icon))
+        {
+            icon = LoadIcon("tray/tray-" + state switch
+            {
+                TrayState.Streaming => "transmitindo",
+                TrayState.Attention => "atencao",
+                TrayState.Error => "erro",
+                _ => "normal",
+            } + ".ico");
+            _stateIcons[state] = icon;
+        }
+
+        return icon;
+    }
+
+    /// <summary>Loads the size that fits the current scale from an icon embedded in the assembly;
+    /// falls back to the system icon so a resource problem can never keep the app out of the tray.</summary>
+    private static System.Drawing.Icon LoadIcon(string asset)
     {
         try
         {
-            var info = System.Windows.Application.GetResourceStream(new Uri("pack://application:,,,/Assets/app.ico"));
+            var info = System.Windows.Application.GetResourceStream(new Uri("pack://application:,,,/Assets/" + asset));
             if (info is not null)
             {
                 using var stream = info.Stream;
