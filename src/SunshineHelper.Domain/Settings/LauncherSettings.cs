@@ -17,6 +17,12 @@ public sealed record LauncherSettings
     /// child processes are ended.</summary>
     public int CloseTimeoutMs { get; init; } = 10_000;
 
+    /// <summary>The person's choice, per launcher, of opening it silently at the start of a session (E24, addendum E24
+    /// of docs/adr/0034-transicoes-sem-windows.md). Keys are the ids of <see cref="Launcher.LauncherCatalog"/>; a
+    /// missing key uses the catalog default (only Steam on) and an unknown key is ignored. Optional, so older files
+    /// load unchanged — no schema bump. Not the same as <see cref="ProcessNames"/>: the app never ends these.</summary>
+    public IReadOnlyDictionary<string, bool> SilentOpen { get; init; } = new Dictionary<string, bool>();
+
     /// <summary>Names never accepted in <see cref="ProcessNames"/>: ending them would take
     /// down Windows' shell or session, Sunshine itself (which is still running the stream
     /// teardown) or this app. Compared after <see cref="NormalizeName"/>, ignoring case.</summary>
