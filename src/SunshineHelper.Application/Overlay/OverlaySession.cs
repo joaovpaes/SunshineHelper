@@ -98,6 +98,9 @@ public sealed partial class OverlaySession
         _timeoutNote = null;
         _statusText = Text("Overlay.Status.Streaming");
         _statusIdle = false;
+        _nowPlaying = null;
+        _game = null;
+        _nextGameRead = TimeSpan.Zero;
         _nextStatusCheck = TimeSpan.Zero;
 
         _model.ConfigureShortcuts(new ShortcutsModel(_host.Settings.Current.Shortcuts.Effective()));
@@ -524,6 +527,7 @@ public sealed partial class OverlaySession
         {
             var status = await _host.Status.ReadAsync(CancellationToken.None);
             await CheckPauseLimitAsync();
+            await RefreshNowPlayingAsync(status);
             if (_window is null)
             {
                 return;
@@ -1208,7 +1212,7 @@ public sealed partial class OverlaySession
         var active = _model.Adjust?.Active;
         _window?.Render(
             _model,
-            new OverlayView(_statusText, _statusIdle, _note, _noteKind, _busy, ProfileName(active?.ProfileId), active?.Adjusted ?? false, _host.Pause.IsPaused, _host.PlayniteMuted));
+            new OverlayView(_statusText, _statusIdle, _note, _noteKind, _busy, ProfileName(active?.ProfileId), active?.Adjusted ?? false, _host.Pause.IsPaused, _host.PlayniteMuted, _nowPlaying));
     }
 
     /// <summary>A text with its <c>{0}</c> and <c>{1}</c> filled in.</summary>

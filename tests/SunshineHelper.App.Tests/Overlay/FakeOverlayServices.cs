@@ -50,6 +50,10 @@ internal sealed class FakeOverlayServices : IOverlayServices, IDisposable
 
     public bool PlayniteMuted { get; set; }
 
+    public OverlayGame? Now { get; set; }
+
+    public Task<OverlayGame?> CurrentGameAsync() => Task.FromResult(Now);
+
     public JournalElevatedTask AdminTask { get; }
 
     public JournalPauser Pauser { get; }

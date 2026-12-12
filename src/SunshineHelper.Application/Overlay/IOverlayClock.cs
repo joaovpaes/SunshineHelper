@@ -12,6 +12,9 @@ public interface IOverlayClock
     /// <summary>Time since the clock started; only differences matter.</summary>
     TimeSpan Elapsed { get; }
 
+    /// <summary>The wall clock, to say for how long the stream has been on.</summary>
+    DateTimeOffset UtcNow { get; }
+
     /// <summary>Waits the given time.</summary>
     Task Delay(TimeSpan delay);
 

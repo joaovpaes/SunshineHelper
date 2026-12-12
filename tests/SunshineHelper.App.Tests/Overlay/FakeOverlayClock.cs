@@ -12,6 +12,8 @@ internal sealed class FakeOverlayClock(FakeTimeProvider wall) : IOverlayClock
 
     public TimeSpan Elapsed { get; private set; }
 
+    public DateTimeOffset UtcNow => wall.Now;
+
     public List<FakeTicker> Tickers { get; } = [];
 
     public Task Delay(TimeSpan delay)

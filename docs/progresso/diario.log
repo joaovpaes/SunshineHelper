@@ -235,3 +235,4 @@
 2026-12-12 | - | E25 | em andamento | #427 | - | E25b fundo preto mesclado; E25a e E25b provados no AP4; falta E25c | 351 | 0 | nao
 2026-12-12 | - | E25 | feito | #428 | - | E25a a E25c (barra, fundo preto, leitura do Nao perturbe) | 195 | 0 | nao
 2026-12-12 | - | S8 | feito | #429 | - | parte com um monitor: app calcula o device_id do Sunshine; S8b, E38 e E39 para o 0.4 (adendo ADR 0050) | 112 | 0 | nao
+2026-12-12 | - | E27 | em andamento | #430 | - | E27a cartao do jogo no overlay (overlay.nowPlaying desligado); E27b aviso do RTSS falta (Opus) | 295 | 0 | nao

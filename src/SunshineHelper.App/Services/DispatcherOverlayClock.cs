@@ -12,6 +12,8 @@ internal sealed class DispatcherOverlayClock(TimeProvider time) : IOverlayClock
 
     public TimeSpan Elapsed => time.GetElapsedTime(_start);
 
+    public DateTimeOffset UtcNow => time.GetUtcNow();
+
     public Task Delay(TimeSpan delay) => Task.Delay(delay, time);
 
     public IOverlayTicker CreateTicker(TimeSpan interval) => new Ticker(interval);

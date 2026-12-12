@@ -631,6 +631,13 @@
     <sys:String x:Key="PlayniteRescue.Failed">Could not restore everything. Open SunshineHelper to see what is left.</sys:String>
     <sys:String x:Key="Overlay.Item.CloseGame">Close the game</sys:String>
     <sys:String x:Key="Overlay.Item.CloseGame.Description">Ends the running game</sys:String>
+    <sys:String x:Key="Feature.NowPlaying.Name">Current game on the overlay</sys:String>
+    <sys:String x:Key="Feature.NowPlaying.Hint">Shows the open game on the overlay's Home tab, with its Playnite cover, its store and for how long the stream has been on. Needs the Playnite extension to know the game.</sys:String>
+    <sys:String x:Key="Overlay.Now.Streaming">Streaming for {0}</sys:String>
+    <sys:String x:Key="Overlay.Now.NoGame">No game open</sys:String>
+    <sys:String x:Key="Overlay.Now.NoGameStreaming">No game open · streaming for {0}</sys:String>
+    <sys:String x:Key="Overlay.Now.Minutes">{0} min</sys:String>
+    <sys:String x:Key="Overlay.Now.Hours">{0} h {1} min</sys:String>
     <sys:String x:Key="Overlay.Chip.GameFrozen">Game frozen</sys:String>
     <sys:String x:Key="Overlay.Chip.PlayniteMuted">Playnite muted</sys:String>
     <sys:String x:Key="Overlay.Hint.Tabs">Tabs</sys:String>

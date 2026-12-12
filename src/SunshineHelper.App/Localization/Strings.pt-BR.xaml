@@ -631,6 +631,13 @@
     <sys:String x:Key="PlayniteRescue.Failed">Não deu para restaurar tudo. Abra o SunshineHelper para ver o que sobrou.</sys:String>
     <sys:String x:Key="Overlay.Item.CloseGame">Fechar o jogo</sys:String>
     <sys:String x:Key="Overlay.Item.CloseGame.Description">Encerra o jogo em execução</sys:String>
+    <sys:String x:Key="Feature.NowPlaying.Name">Jogo atual no overlay</sys:String>
+    <sys:String x:Key="Feature.NowPlaying.Hint">Mostra na aba Início do overlay o jogo aberto, com a capa do Playnite, a loja e há quanto tempo a transmissão está ligada. Precisa da extensão do Playnite para saber o jogo.</sys:String>
+    <sys:String x:Key="Overlay.Now.Streaming">Transmitindo há {0}</sys:String>
+    <sys:String x:Key="Overlay.Now.NoGame">Nenhum jogo aberto</sys:String>
+    <sys:String x:Key="Overlay.Now.NoGameStreaming">Nenhum jogo aberto · transmitindo há {0}</sys:String>
+    <sys:String x:Key="Overlay.Now.Minutes">{0} min</sys:String>
+    <sys:String x:Key="Overlay.Now.Hours">{0} h {1} min</sys:String>
     <sys:String x:Key="Overlay.Chip.GameFrozen">Jogo congelado</sys:String>
     <sys:String x:Key="Overlay.Chip.PlayniteMuted">Playnite silenciado</sys:String>
     <sys:String x:Key="Overlay.Hint.Tabs">Abas</sys:String>
