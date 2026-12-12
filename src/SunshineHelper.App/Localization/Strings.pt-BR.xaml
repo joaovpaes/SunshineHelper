@@ -616,6 +616,8 @@
     <sys:String x:Key="Feature.PlayniteSessionSettings.Hint">Durante a transmissão, a extensão do Playnite deixa o Playnite na tela quando o jogo inicia, traz o Playnite de volta quando o jogo fecha, não fecha os launchers e silencia a música do menu. No fim da transmissão, as suas opções do Playnite voltam; o que você mudar no Playnite durante a transmissão fica valendo. Precisa da extensão 1.2.0.</sys:String>
     <sys:String x:Key="Feature.PlayniteRescueMenu.Name">Restaurar o PC pelo menu do Playnite</sys:String>
     <sys:String x:Key="Feature.PlayniteRescueMenu.Hint">Põe "SunshineHelper: Restaurar o PC" no menu principal do Playnite. Escolher o item faz o mesmo que "Restaurar agora" do overlay: a tela, o HDR, o limite de FPS e as opções do Playnite voltam ao que eram antes da transmissão. Precisa da extensão 1.3.0 e do app aberto.</sys:String>
+    <sys:String x:Key="Feature.Curtain.Name">Cortina de transição</sys:String>
+    <sys:String x:Key="Feature.Curtain.Hint">Cobre a tela enquanto a transmissão conecta e enquanto um jogo abre ou fecha, para o Windows não aparecer. A abertura do jogo precisa também dos avisos do Playnite ligados.</sys:String>
     <sys:String x:Key="PlayniteRescue.Title">SunshineHelper · Restaurar o PC</sys:String>
     <sys:String x:Key="PlayniteRescue.Restored">O PC voltou ao que era antes da transmissão.</sys:String>
     <sys:String x:Key="PlayniteRescue.Failed">Não deu para restaurar tudo. Abra o SunshineHelper para ver o que sobrou.</sys:String>
@@ -636,6 +638,8 @@
     <sys:String x:Key="Curtain.Close.Lead">Voltando ao Playnite</sys:String>
     <sys:String x:Key="Curtain.Back.Title">Voltando ao Playnite</sys:String>
     <sys:String x:Key="Curtain.Game.Unknown">o jogo</sys:String>
+    <sys:String x:Key="Curtain.Timeout.Title">A cortina saiu</sys:String>
+    <sys:String x:Key="Curtain.Timeout.Text">A tela demorou mais que o esperado. A transmissão continua normalmente.</sys:String>
     <sys:String x:Key="Curtain.Step.Resolution">Resolução {0}</sys:String>
     <sys:String x:Key="Curtain.Step.HdrOn">HDR ligado</sys:String>
     <sys:String x:Key="Curtain.Step.HdrOff">HDR desligado</sys:String>

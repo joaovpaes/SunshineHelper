@@ -616,6 +616,8 @@
     <sys:String x:Key="Feature.PlayniteSessionSettings.Hint">During the stream the Playnite extension keeps Playnite on screen when a game starts, brings it back when the game closes, leaves the launchers open and mutes the menu music. At the end of the stream your own Playnite options come back; a change you make in Playnite during the stream is kept. Needs the extension 1.2.0.</sys:String>
     <sys:String x:Key="Feature.PlayniteRescueMenu.Name">Restore the PC from the Playnite menu</sys:String>
     <sys:String x:Key="Feature.PlayniteRescueMenu.Hint">Adds "SunshineHelper: Restore the PC" to Playnite's main menu. Picking it does the same as "Restore now" in the overlay: the screen, HDR, FPS cap and Playnite options go back to what they were before the stream. Needs the extension 1.3.0 and the app open.</sys:String>
+    <sys:String x:Key="Feature.Curtain.Name">Transition curtain</sys:String>
+    <sys:String x:Key="Feature.Curtain.Hint">Covers the screen while the stream connects and while a game starts or closes, so Windows does not show. Game start also needs the Playnite notices on.</sys:String>
     <sys:String x:Key="PlayniteRescue.Title">SunshineHelper · Restore the PC</sys:String>
     <sys:String x:Key="PlayniteRescue.Restored">The PC is back to how it was before the stream.</sys:String>
     <sys:String x:Key="PlayniteRescue.Failed">Could not restore everything. Open SunshineHelper to see what is left.</sys:String>
@@ -636,6 +638,8 @@
     <sys:String x:Key="Curtain.Close.Lead">Going back to Playnite</sys:String>
     <sys:String x:Key="Curtain.Back.Title">Going back to Playnite</sys:String>
     <sys:String x:Key="Curtain.Game.Unknown">the game</sys:String>
+    <sys:String x:Key="Curtain.Timeout.Title">The curtain left</sys:String>
+    <sys:String x:Key="Curtain.Timeout.Text">The screen took longer than expected. The stream goes on as usual.</sys:String>
     <sys:String x:Key="Curtain.Step.Resolution">Resolution {0}</sys:String>
     <sys:String x:Key="Curtain.Step.HdrOn">HDR on</sys:String>
     <sys:String x:Key="Curtain.Step.HdrOff">HDR off</sys:String>

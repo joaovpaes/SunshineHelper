@@ -67,6 +67,17 @@ A parte do Playnite por sessão foi feita no E12 (adendos do ADR 0035). Launcher
 8. **Divisão:** E23a regra; E23b janela e cartões gerados (aprovação visual); E23c ligação; E23d launchers e aviso;
    E23e capas com cache (ADR 0060). Depois do S3: arte do launcher (fonte 2) e "jogo que não pega o foco".
 
+### Adendo E23c (ligação, 2026-12-12)
+- `Application/Transitions/CurtainService.cs` usa só peças que já existiam (leitor de janelas, busca de processos,
+  `PauseTargetResolver`, serviço de fechar jogo). Nada é fechado, minimizado ou pausado por ele; só traz o Playnite à frente.
+- **Jogo à frente:** processo da pasta de instalação do aviso, ou o jogo que o registro da extensão aponta.
+- **Jogo que não fechou** (pede confirmação, por exemplo salvar): a cortina sai na hora, para a pessoa ver a pergunta.
+- **"Jogo parou" com o Playnite já à frente:** não entra cortina (não há o que cobrir).
+- **Fim da sessão:** a cortina sai quando o `session-end` é respondido. "Restaurar agora" também a tira.
+- Aviso do Playnite com mais de 10 s é ignorado. Sem nome de launcher nas configurações, vale `Playnite.FullscreenApp`.
+- **Limite conhecido:** transmissão de um app do Sunshine sem Playnite (área de trabalho) deixa a cortina até o limite de
+  60 s, com aviso. O pedido do Trigger não diz qual app é; rever antes de o interruptor vir ligado.
+
 ### Nota do spike S1 (2026-12-09)
 Cortina × JR1 a JR4 feito pelo teste automatizado no AP4 (`docs/plano/s1-resultado.md`): nenhum dos 4 usa tela cheia
 exclusiva (só sem borda); a cortina sem ativação e sem clique nunca tomou o foco (755 amostras) e o jogo chegou à frente;
