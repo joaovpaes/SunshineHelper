@@ -38,7 +38,7 @@ Formato e modelo: `0000-template.md`. Um ADR por arquivo; quando um deles for tr
 | 0031 | Leitura de controles HID / Windows.Gaming.Input | planejada | — |
 | 0032 | Memória do projeto em camadas, protocolo de sessão e relatório de progresso | aceita | — |
 | 0033 | Sunrise DS v2 (linguagem Xbox Series) como padrão visual | aceita | — |
-| 0034 | Transições sem Windows: cortina do app; Playnite e launchers configurados pelo app só durante a sessão, com reversão | proposta (cortina, E23); Playnite feito no E12 | 2026-12-11 |
+| 0034 | Transições sem Windows: cortina do app; Playnite e launchers configurados pelo app só durante a sessão, com reversão | aceita (cortina, E23); Playnite feito no E12 | 2026-12-12 |
 | 0035 | Extensão do Playnite em C# (plugin do Playnite 10, SDK 6.20; lógica separada da casca); canal pelo arquivo `playnite-game.json`; divisão E12a a E12d | aceita | 2026-12-11 |
 | 0036 | Esteira automatizada: CI em dois níveis, auto-merge, Dependabot, hooks e scripts de bastão (release-please retirado, adendo de 2026-12-09) | aceita | — |
 | 0037 | Testes manuais medidos pelo app: autoverificação, simulador, marcar problema, teste da semana como issue | aceita | — |

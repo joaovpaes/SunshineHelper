@@ -1,6 +1,6 @@
 # 0034. Transições sem Windows: cortina do app; Playnite e launchers configurados pelo app só durante a sessão, com reversão
 
-- Status: proposta (a parte da cortina, E23; o autor revisa). Playnite por sessão: feito no E12 (ADR 0035)
+- Status: aceita (a parte da cortina, E23; o autor aceitou os tempos em 2026-12-12, PR #414). Playnite por sessão: feito no E12 (ADR 0035)
 - Data: 2026-12-11
 - Marco: 0.2 (E12, E23 a E25)
 - Relacionados: 0035 (extensão em C#), 0057 (launchers), 0050 (vários monitores), 0060 (cartões da cortina), P2, P8
