@@ -252,3 +252,5 @@
 2026-12-12 | - | E47 | feito | #443 | - | run com PASS/FAIL no AP4 (5/5); celular sem prova | 150 | 0 | nao
 2026-12-13 | - | E23 | em andamento | #447 | - | registro dos avisos (E23-AVISO-INICIO); E23-CORTINA-DIALOGO provado no AP4 | 75 | 0 | nao
 2026-12-13 | - | D-PLAYNITE-CONTROLE-SAIDA | testado no PC | #448 | - | build do ramo provado no AP4 | 275 | 0 | nao
+2026-12-13 | - | D-PLAYNITE-CONTROLE-SAIDA | feito | #448 | - | mesclado em 2026-12-13 | 277 | 1 | nao
+2026-12-13 | - | A11 | em andamento | - | - | notas da v0.2.0-preview.1 e issue 449; decisao do Joao: publicar com o que esta pronto | - | - | -
