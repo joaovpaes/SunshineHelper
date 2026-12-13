@@ -250,3 +250,4 @@
 2026-12-12 | - | E18 | em andamento | #441 | - | E18t-2b: botao Ver a cortina (tela cheia, fecha com clique ou Esc); aguarda visual aprovado; proximo UX3/UX4 | 226 | 0 | nao
 2026-12-12 | - | UX3 | feito | #442 | - | L3/L4 na CI; UX4 ja estava pronto | 105 | 0 | nao
 2026-12-12 | - | E47 | feito | #443 | - | run com PASS/FAIL no AP4 (5/5); celular sem prova | 150 | 0 | nao
+2026-12-13 | - | E23 | em andamento | #447 | - | registro dos avisos (E23-AVISO-INICIO); E23-CORTINA-DIALOGO provado no AP4 | 75 | 0 | nao

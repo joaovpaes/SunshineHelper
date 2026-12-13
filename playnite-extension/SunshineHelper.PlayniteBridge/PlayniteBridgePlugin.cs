@@ -78,7 +78,12 @@ public sealed class PlayniteBridgePlugin : GenericPlugin
     public override void OnGameStarting(OnGameStartingEventArgs args)
     {
         Run(SyncSession); // Before Playnite decides whether to minimize.
-        Run(() => _bridge.GameStarting(args?.Game?.Name, args?.Game?.InstallDirectory, args?.Game?.Source?.Name, CoverOf(args?.Game)));
+        Run(() =>
+        {
+            // The outcome only (no game name): tells an unwritten notice from one the app missed.
+            NoticeOutcome outcome = _bridge.GameStarting(args?.Game?.Name, args?.Game?.InstallDirectory, args?.Game?.Source?.Name, CoverOf(args?.Game));
+            _log.Info($"SunshineHelper bridge: start notice {outcome}.");
+        });
     }
 
     public override void OnGameStartupCancelled(OnGameStartupCancelledEventArgs args) =>
