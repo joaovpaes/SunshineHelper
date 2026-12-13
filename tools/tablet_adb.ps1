@@ -54,7 +54,7 @@ param(
     [string]$Adb,
     [string]$Serial,
     [string]$Since,
-    [string]$AppLog = (Join-Path $env:LOCALAPPDATA 'SunshineHelper\logs\app.log'),
+    [string]$AppLog,
     [string]$CredentialTarget = 'SunshineHelper/AP4',
     [string]$SunshineConfig = 'C:\Program Files\Sunshine\config',
     [string]$PcName = $env:COMPUTERNAME,
@@ -62,6 +62,8 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+# Not a parameter default: the CI runs redact and pclog on Linux, where LOCALAPPDATA does not exist.
+if (-not $AppLog) { $AppLog = "$env:LOCALAPPDATA\SunshineHelper\logs\app.log" }
 $moonlight = 'com.limelight'
 $stateDir = Join-Path ([System.IO.Path]::GetTempPath()) 'sunshinehelper-tablet'
 $sessionMark = Join-Path $stateDir 'session-start.txt'   # the tablet's clock when the last stream started
