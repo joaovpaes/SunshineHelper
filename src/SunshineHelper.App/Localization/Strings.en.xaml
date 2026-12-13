@@ -358,6 +358,11 @@
     <sys:String x:Key="Profiles.Discard.Text">The changes to this profile are not saved yet.</sys:String>
     <sys:String x:Key="Profiles.Discard.Confirm">Discard</sys:String>
     <sys:String x:Key="Profiles.Discard.Cancel">Keep editing</sys:String>
+    <sys:String x:Key="Profiles.Preview">ON THE CURTAIN</sys:String>
+    <sys:String x:Key="Profiles.Card.Curtain">Curtain card</sys:String>
+    <sys:String x:Key="Profiles.Card.Kind.Icon">Icon and color</sys:String>
+    <sys:String x:Key="Profiles.Card.Kind.Image">Chosen picture</sys:String>
+    <sys:String x:Key="Profiles.Preview.Device">Device</sys:String>
     <sys:String x:Key="Profiles.Editor.Edit">Edit profile</sys:String>
     <sys:String x:Key="Profiles.Editor.New">New profile</sys:String>
     <sys:String x:Key="Profiles.Editor.Subtitle">{0} · changes only apply after saving.</sys:String>

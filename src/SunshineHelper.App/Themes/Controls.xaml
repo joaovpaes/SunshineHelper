@@ -86,6 +86,15 @@
         <Setter Property="Foreground" Value="{DynamicResource Brush.AccentText}" />
     </Style>
 
+    <!-- A chip that stands out as a feature of the picture (HDR). -->
+    <Style x:Key="Chip.Info" TargetType="Border" BasedOn="{StaticResource Chip}">
+        <Setter Property="Background" Value="{DynamicResource Brush.InfoTint}" />
+    </Style>
+
+    <Style x:Key="Text.Chip.Info" TargetType="TextBlock" BasedOn="{StaticResource Text.Chip}">
+        <Setter Property="Foreground" Value="{DynamicResource Brush.Info}" />
+    </Style>
+
     <!-- Information callout: tinted block with the sliders icon, the text beside it. -->
     <Style x:Key="Callout.Info" TargetType="ContentControl">
         <Setter Property="IsTabStop" Value="False" />

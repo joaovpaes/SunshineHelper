@@ -358,6 +358,11 @@
     <sys:String x:Key="Profiles.Discard.Text">As mudanças neste perfil ainda não foram salvas.</sys:String>
     <sys:String x:Key="Profiles.Discard.Confirm">Descartar</sys:String>
     <sys:String x:Key="Profiles.Discard.Cancel">Continuar editando</sys:String>
+    <sys:String x:Key="Profiles.Preview">COMO FICA NA CORTINA</sys:String>
+    <sys:String x:Key="Profiles.Card.Curtain">Cartão da cortina</sys:String>
+    <sys:String x:Key="Profiles.Card.Kind.Icon">Ícone e cor</sys:String>
+    <sys:String x:Key="Profiles.Card.Kind.Image">Imagem escolhida</sys:String>
+    <sys:String x:Key="Profiles.Preview.Device">Aparelho</sys:String>
     <sys:String x:Key="Profiles.Editor.Edit">Editar perfil</sys:String>
     <sys:String x:Key="Profiles.Editor.New">Novo perfil</sys:String>
     <sys:String x:Key="Profiles.Editor.Subtitle">{0} · mudanças só valem depois de salvar.</sys:String>

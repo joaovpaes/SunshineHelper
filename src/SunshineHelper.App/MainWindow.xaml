@@ -1,6 +1,7 @@
 <Window x:Class="SunshineHelper.App.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:SunshineHelper.App"
         Title="{DynamicResource App.Title}"
         Icon="Assets/app.ico"
         Width="{StaticResource Size.WindowWidth}" Height="{StaticResource Size.WindowHeight}"
@@ -467,6 +468,19 @@
                                     <TextBlock x:Name="SummaryOverlay" Grid.Column="1" Style="{StaticResource Text.Body}" TextWrapping="Wrap" />
                                 </Grid>
                             </Border>
+                            <Border Style="{StaticResource Row}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="{StaticResource Size.SummaryLabel}" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock VerticalAlignment="Center" Style="{StaticResource Text.Label}" Text="{DynamicResource Profiles.Card.Curtain}" />
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                        <Decorator x:Name="SummaryCardThumbnail" />
+                                        <TextBlock x:Name="SummaryCardKind" Margin="{StaticResource Space.Left.3}" VerticalAlignment="Center" Style="{StaticResource Text.Body}" />
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
                         </StackPanel>
                     </Border>
                 </StackPanel>
@@ -518,8 +532,16 @@
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
-                    <!-- The side column: "to fix" here, and the curtain preview in E18t. -->
+                    <!-- The side column: how the curtain will look, and what is left to fix. -->
                     <StackPanel Grid.Column="1" Width="{StaticResource Size.EditorSide}" Margin="{StaticResource Space.Left.6}">
+                        <Border x:Name="PreviewPanel" Margin="{StaticResource Space.Top.6}" Style="{StaticResource Card}" Padding="{StaticResource Pad.Callout}">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource Text.Caption}" Text="{DynamicResource Profiles.Preview}" />
+                                <local:CurtainCardView x:Name="PreviewCard" Margin="{StaticResource Space.Top.2}" HorizontalAlignment="Center" />
+                                <TextBlock x:Name="PreviewTitle" Margin="{StaticResource Space.Top.4}" Style="{StaticResource Text.Strong}" TextWrapping="Wrap" />
+                                <WrapPanel x:Name="PreviewChips" Margin="{StaticResource Space.Top.2}" />
+                            </StackPanel>
+                        </Border>
                         <Border x:Name="ToFixCallout" Margin="{StaticResource Space.Top.6}" Style="{StaticResource Callout.ToFix}" Visibility="Collapsed">
                             <DockPanel>
                                 <Viewbox DockPanel.Dock="Left" VerticalAlignment="Top" Width="{StaticResource Size.NavIcon}" Height="{StaticResource Size.NavIcon}">

@@ -146,6 +146,9 @@
     <sys:Double x:Key="Size.CoverWidth">168</sys:Double>
     <sys:Double x:Key="Size.CoverHeight">224</sys:Double>
     <sys:Double x:Key="Size.CoverTitle">48</sys:Double>
+    <!-- The same card as a thumbnail: on a profile's card and in its summary (screens 10 and 43). -->
+    <sys:Double x:Key="Size.CardThumb">42</sys:Double>
+    <sys:Double x:Key="Size.CardSummary">51</sys:Double>
     <!-- The card of the open game on the overlay's home screen (E27a). -->
     <sys:Double x:Key="Size.NowCoverWidth">72</sys:Double>
     <sys:Double x:Key="Size.NowCoverHeight">96</sys:Double>

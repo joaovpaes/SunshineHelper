@@ -38,6 +38,7 @@ public partial class MainWindow
             return;
         }
 
+        UpdatePreview();
         var state = EditorState();
         UnsavedChip.Visibility = state.IsDirty ? Visibility.Visible : Visibility.Collapsed;
         SaveProfileButton.IsEnabled = state.CanSave;

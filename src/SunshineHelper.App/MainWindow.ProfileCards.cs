@@ -63,22 +63,18 @@ public partial class MainWindow
 
         texts.Children.Add(subtitle);
 
+        var thumbnail = CardThumbnail(profile.Curtain, "Size.CardThumb");
+        thumbnail.SetResourceReference(MarginProperty, "Space.Left.3");
+        DockPanel.SetDock(thumbnail, Dock.Right);
+
         var head = new DockPanel();
         head.Children.Add(tile);
+        head.Children.Add(thumbnail);
         head.Children.Add(texts);
 
         var chips = new WrapPanel();
         chips.SetResourceReference(MarginProperty, "Space.Top.4");
-        foreach (string chip in ChipsOf(profile))
-        {
-            var chipBox = new Border
-            {
-                Style = (Style)FindResource("Chip"),
-                Child = new TextBlock { Style = (Style)FindResource("Text.Chip"), Text = chip },
-            };
-            chipBox.SetResourceReference(MarginProperty, "Space.Chip.Wrap");
-            chips.Children.Add(chipBox);
-        }
+        ShowChips(chips, ProfileForm.FromProfile(profile));
 
         var body = new StackPanel();
         body.Children.Add(head);
@@ -91,30 +87,6 @@ public partial class MainWindow
 
     private string FirstClientName(ClientProfile profile) =>
         profile.Match.ClientNames.Count > 0 ? profile.Match.ClientNames[0] : Text("Profiles.Summary.NoDevice");
-
-    /// <summary>The short chips of a card: one per value the profile actually sets.</summary>
-    private List<string> ChipsOf(ClientProfile profile)
-    {
-        var chips = new List<string>();
-        var display = profile.Display;
-        AddChip(chips, display.Resolution, r => $"{r.Width}×{r.Height}", "Profiles.Chip.Resolution.Follow");
-        AddChip(chips, display.Hdr, on => on ? "HDR" : "SDR", "Profiles.Chip.Hdr.Follow");
-        AddChip(chips, display.FpsLimit, fps => $"{fps} FPS", "Profiles.Chip.Fps.Follow");
-        return chips;
-    }
-
-    private void AddChip<T>(List<string> chips, ProfileValue<T> value, Func<T, string> format, string followKey)
-    {
-        switch (value.Mode)
-        {
-            case ProfileValueMode.Fixed when value.FixedValue is { } fixedValue:
-                chips.Add(format(fixedValue));
-                break;
-            case ProfileValueMode.FollowClient:
-                chips.Add(Text(followKey));
-                break;
-        }
-    }
 
     private void FillProfileCards(IReadOnlyList<ClientProfile> profiles)
     {
@@ -153,6 +125,9 @@ public partial class MainWindow
             Text("Profiles.Summary.OverlayValue"),
             DescribeButtons(combo.ToMask()),
             HoldSeconds(combo.HoldMs));
+
+        SummaryCardThumbnail.Child = CardThumbnail(profile.Curtain, "Size.CardSummary");
+        SummaryCardKind.Text = Text(profile.Curtain.Kind == CurtainCardKind.Image ? "Profiles.Card.Kind.Image" : "Profiles.Card.Kind.Icon");
     }
 
     private string ValueText<T>(ProfileValue<T> value, Func<T, string> format) => value.Mode switch

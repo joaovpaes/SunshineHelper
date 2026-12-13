@@ -63,7 +63,7 @@ public sealed class CurtainRenderingTests
         {
             Sta.UseTheme("Dark");
             return ProfileCurtainSettings.IconIds
-                .Select(id => System.Windows.Application.Current.FindResource(CurtainWindow.IconKey(id)))
+                .Select(id => System.Windows.Application.Current.FindResource(CurtainCardView.IconKey(id)))
                 .OfType<Geometry>()
                 .Distinct()
                 .Count();
