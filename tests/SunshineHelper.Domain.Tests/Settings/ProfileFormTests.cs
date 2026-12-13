@@ -223,7 +223,7 @@ public class ProfileFormTests
         var curtain = new ProfileCurtainSettings { IconId = "phone", ColorId = 3, Show = false };
         var existing = ProfileForm.Build(Valid(), null, NoIds()).Profile! with { Curtain = curtain };
 
-        var result = ProfileForm.Build(Valid(), existing, NoIds());
+        var result = ProfileForm.Build(Valid() with { ShowCurtain = false }, existing, NoIds());
 
         result.Profile!.Curtain.ShouldBe(curtain);
     }
@@ -235,5 +235,18 @@ public class ProfileFormTests
 
         profile.Curtain.ShouldBe(new ProfileCurtainSettings());
         profile.Curtain.Show.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void The_show_curtain_switch_is_read_and_written_and_keeps_the_card()
+    {
+        var curtain = new ProfileCurtainSettings { IconId = "phone", ColorId = 3 };
+        var existing = ProfileForm.Build(Valid(), null, NoIds()).Profile! with { Curtain = curtain };
+
+        var hidden = ProfileForm.Build(ProfileForm.FromProfile(existing) with { ShowCurtain = false }, existing, NoIds()).Profile!;
+
+        hidden.Curtain.ShouldBe(curtain with { Show = false });
+        ProfileForm.FromProfile(hidden).ShowCurtain.ShouldBeFalse();
+        new ProfileFormInput().ShowCurtain.ShouldBeTrue();
     }
 }

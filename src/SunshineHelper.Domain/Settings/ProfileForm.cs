@@ -28,6 +28,9 @@ public sealed record ProfileFormInput
 
     public bool RevertOnDisconnect { get; init; }
 
+    /// <summary>Whether this profile's device gets the transition curtain.</summary>
+    public bool ShowCurtain { get; init; } = true;
+
     /// <summary>Empty means "use the global launcher delay".</summary>
     public string LauncherDelayText { get; init; } = string.Empty;
 }
@@ -143,7 +146,8 @@ public static class ProfileForm
             // Not editable here (docs/adr/0020-combos-por-perfil-e-gravacao-pelo-overlay.md): whatever
             // the file or the overlay saved stays.
             Controller = existing?.Controller,
-            Curtain = existing?.Curtain ?? new ProfileCurtainSettings(),
+            // The card itself is not edited here yet; only whether the curtain shows.
+            Curtain = (existing?.Curtain ?? new ProfileCurtainSettings()) with { Show = input.ShowCurtain },
         };
 
         return new ProfileFormResult(profile, []);
@@ -180,6 +184,7 @@ public static class ProfileForm
                 ? display.FpsLimit.FixedValue.ToString(CultureInfo.InvariantCulture)
                 : string.Empty,
             RevertOnDisconnect = profile.RevertOnDisconnect,
+            ShowCurtain = profile.Curtain.Show,
             LauncherDelayText = profile.LauncherDelayMs?.ToString(CultureInfo.InvariantCulture) ?? string.Empty,
         };
     }

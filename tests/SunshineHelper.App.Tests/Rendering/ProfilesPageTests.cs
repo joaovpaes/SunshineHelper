@@ -5,6 +5,8 @@ using SunshineHelper.App.Services;
 using SunshineHelper.Domain.Settings;
 using Xunit;
 using Button = System.Windows.Controls.Button;
+using CheckBox = System.Windows.Controls.CheckBox;
+using ListBox = System.Windows.Controls.ListBox;
 using TextBox = System.Windows.Controls.TextBox;
 
 namespace SunshineHelper.App.Tests.Rendering;
@@ -205,6 +207,100 @@ public sealed class ProfilesPageTests : IDisposable
             await host.DisposeAsync();
         }
     }
+
+    [Fact]
+    public async Task The_editor_shows_one_tab_at_a_time_and_opens_on_the_first()
+    {
+        var host = await StartAsync(Living());
+        try
+        {
+            var seen = Sta.Run(() =>
+            {
+                var content = PageLayout.Open(host, new FakeMainWindowEnvironment(), "Profiles");
+                Click(content, "EditProfileButton");
+                var first = Pages(content);
+                ((ListBox)content.FindName("ProfileTabs")).SelectedIndex = 1;
+                var second = Pages(content);
+                Click(content, "CancelProfileButton");
+                var header = VisibilityOf(content, "PageHeader");
+                Click(content, "EditProfileButton");
+                return (first, second, header, Reopened: Pages(content));
+            });
+
+            seen.first.ShouldBe("IdentityPage");
+            seen.second.ShouldBe("ScreenPage");
+            seen.header.ShouldBe(Visibility.Visible);
+            seen.Reopened.ShouldBe("IdentityPage");
+        }
+        finally
+        {
+            await host.DisposeAsync();
+        }
+    }
+
+    [Fact]
+    public async Task Hdr_and_the_curtain_switch_are_shown_and_saved()
+    {
+        var host = await StartAsync(Living());
+        try
+        {
+            var shown = Sta.Run(() =>
+            {
+                var content = PageLayout.Open(host, new FakeMainWindowEnvironment(), "Profiles");
+                Click(content, "EditProfileButton");
+                var hdr = (ListBox)content.FindName("HdrModeBox");
+                var curtain = (CheckBox)content.FindName("ShowCurtainBox");
+                var before = (Hdr: ((ListBoxItem)hdr.SelectedItem).Tag, Curtain: curtain.IsChecked);
+                hdr.SelectedIndex = 2; // Off
+                curtain.IsChecked = false;
+                Click(content, "SaveProfileButton");
+                return before;
+            });
+
+            shown.Hdr.ShouldBe("On");
+            shown.Curtain.ShouldBe(true);
+            var saved = host.Settings.Current.Profiles.ShouldHaveSingleItem();
+            saved.Display.Hdr.Mode.ShouldBe(ProfileValueMode.Fixed);
+            saved.Display.Hdr.FixedValue.ShouldBeFalse();
+            saved.Curtain.Show.ShouldBeFalse();
+        }
+        finally
+        {
+            await host.DisposeAsync();
+        }
+    }
+
+    [Fact]
+    public async Task A_recent_device_is_added_to_the_names_only_once()
+    {
+        var host = await StartAsync(Living());
+        try
+        {
+            await host.Devices.RecordConnectionAsync("Celular", null, default, CancellationToken.None);
+
+            string names = Sta.Run(() =>
+            {
+                var content = PageLayout.Open(host, new FakeMainWindowEnvironment(), "Profiles");
+                Click(content, "EditProfileButton");
+                var chip = ((WrapPanel)content.FindName("RecentClients")).Children.OfType<Button>().Single();
+                chip.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+                chip.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+                return ((TextBox)content.FindName("ProfileClientsBox")).Text;
+            });
+
+            names.ShouldBe("XBOX" + Environment.NewLine + "Celular");
+        }
+        finally
+        {
+            await host.DisposeAsync();
+        }
+    }
+
+    private static readonly string[] _editorPages = ["IdentityPage", "ScreenPage", "ControllerPage", "BehaviorPage"];
+
+    private static string Pages(FrameworkElement content) => string.Join(
+        ",",
+        _editorPages.Where(page => VisibilityOf(content, page) == Visibility.Visible));
 
     private static void Click(FrameworkElement content, string name) =>
         ((Button)content.FindName(name)).RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));

@@ -125,6 +125,11 @@
     <Thickness x:Key="Space.Card.List">-12,20,-12,0</Thickness>
     <Thickness x:Key="Space.Chip.Wrap">0,0,8,8</Thickness>
     <GridLength x:Key="Size.SummaryLabel">180</GridLength>
+    <!-- Profile editor: the tabs, and the label column of its rows. -->
+    <GridLength x:Key="Size.FieldLabel">150</GridLength>
+    <Thickness x:Key="Line.Bottom">0,0,0,1</Thickness>
+    <Thickness x:Key="Line.TabMarker">0,0,0,3</Thickness>
+    <Thickness x:Key="Pad.Tab">16,0</Thickness>
     <!-- Segmented choice. -->
     <Thickness x:Key="Pad.Segmented">3</Thickness>
     <Thickness x:Key="Pad.Segment">14,0</Thickness>

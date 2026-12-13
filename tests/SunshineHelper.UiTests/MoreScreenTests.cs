@@ -16,9 +16,11 @@ public class MoreScreenTests(AppFixture app)
     private static void RequireDesktop() =>
         Assert.SkipUnless(AppFixture.Enabled, "Mexe no settings.json de verdade; só roda onde " + AppFixture.EnableVariable + "=1.");
 
-    // The mode boxes list FollowClient, Fixed, Leave in this order (MainWindow.xaml).
+    // The mode choices list FollowClient, Fixed, Leave in this order, and HDR lists
+    // FollowClient, On, Off, Leave (MainWindow.xaml).
     private const int Fixed = 1;
     private const int Leave = 2;
+    private const int HdrOn = 1;
 
     private static JsonElement ProfileNamed(string settingsJson, string name)
     {
@@ -43,10 +45,11 @@ public class MoreScreenTests(AppFixture app)
         app.Find("NewProfileButton").AsButton().Invoke();
         app.Find("ProfileNameBox").AsTextBox().Text = name;
 
-        // The value boxes only matter in "Fixed value" mode.
-        app.Find("ResolutionModeBox").AsComboBox().Select(Leave);
-        app.Find("ResolutionBox").IsEnabled.ShouldBeFalse();
-        app.Find("ResolutionModeBox").AsComboBox().Select(Fixed);
+        // The value boxes only show in "Fixed" mode.
+        app.Open("TabScreen");
+        app.Find("ResolutionModeBox").AsListBox().Select(Leave);
+        app.FindOrNull("ResolutionBox", seconds: 0).ShouldBeNull();
+        app.Find("ResolutionModeBox").AsListBox().Select(Fixed);
         app.Find("ResolutionBox").IsEnabled.ShouldBeTrue();
 
         // A resolution that is not WIDTHxHEIGHT is refused and nothing is written.
@@ -58,7 +61,7 @@ public class MoreScreenTests(AppFixture app)
 
         // A good resolution, but FPS 0 is refused with another message.
         app.Find("ResolutionBox").AsTextBox().Text = "1920x1080";
-        app.Find("FpsModeBox").AsComboBox().Select(Fixed);
+        app.Find("FpsModeBox").AsListBox().Select(Fixed);
         app.Find("FpsBox").AsTextBox().Text = "0";
         app.Find("SaveProfileButton").AsButton().Invoke();
         string badFps = app.TextOf("ProfilesMessage");
@@ -68,8 +71,8 @@ public class MoreScreenTests(AppFixture app)
 
         // Everything good: saved and read back from the file.
         app.Find("FpsBox").AsTextBox().Text = "60";
-        app.Find("HdrModeBox").AsComboBox().Select(Fixed);
-        app.Find("HdrOnBox").AsCheckBox().IsChecked = true;
+        app.Find("HdrModeBox").AsListBox().Select(HdrOn);
+        app.Open("TabBehavior");
         app.Find("RevertOnDisconnectBox").AsCheckBox().IsChecked = true;
         app.Find("ProfileDelayBox").AsTextBox().Text = "2500";
         app.Find("SaveProfileButton").AsButton().Invoke();
@@ -87,6 +90,7 @@ public class MoreScreenTests(AppFixture app)
         profile.GetProperty("launcherDelayMs").GetInt32().ShouldBe(2500);
 
         // Cleaning up: the profile goes away (the confirmation is a real message box).
+        app.Open("TabIdentity");
         app.Find("DeleteProfileButton").AsButton().Invoke();
         app.WaitForModalWindow().FindFirstDescendant(cf => cf.ByAutomationId("6"))!.AsButton().Invoke();
         AppFixture.WaitForSettings(t => !t.Contains(name, StringComparison.Ordinal)).ShouldNotContain(name);
