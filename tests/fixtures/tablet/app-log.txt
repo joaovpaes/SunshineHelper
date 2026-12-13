@@ -1,0 +1,5 @@
+2026-01-02 09:00:00.000 [INFO] channel#1001: request answered: op 'session-start', ok False, state 'failed', profile '-', elapsed 9 ms
+2026-01-02 10:00:05.100 [INFO] channel#1003: request received: op 'session-start', reason '-', client Tablet
+2026-01-02 10:00:05.400 [INFO] channel#1001: request answered: op 'session-start', ok True, state 'applied', profile 'Tablet', elapsed 287 ms
+2026-01-02 10:00:53.445 [INFO] channel#1002: request answered: op 'session-end', ok True, state 'reverted', profile '-', elapsed -
+2026-01-02 10:00:53.445 [INFO] channel#1002: request answered: op 'session-end', ok True, state 'nothing-to-do', profile '-', elapsed -

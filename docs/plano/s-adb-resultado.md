@@ -88,3 +88,14 @@ Comando `logcat` no `tools/tablet_adb.ps1` (decisão do João, ideia I11). Prova
 - A CI confere as regras com dados falsos (`tests/fixtures/tablet`, passo "Tablet log redaction" no job `rapido`).
 - Uso: depois do `cleanup` (o "Sair do Jogo" fica no log), `tablet_adb.ps1 logcat`; o `run` já grava no fim.
 
+## E47 · teste automático da transmissão (2026-12-12)
+`tools\tablet_adb.ps1 run` abre a transmissão, encerra e responde **PASS**, **FAIL** ou **SKIP** por etapa (saída 1 se
+alguma falhar): tela da transmissão com o controle visto pelo PC; o app respondeu `session-start` no `app.log`; a
+transmissão continuou por `-WaitSeconds`; o app respondeu `session-end` (se o começo mudou o PC, o fim tem de ser
+`reverted`); log do Moonlight guardado. O `cleanup` roda mesmo com falha.
+- Provado no AP4 com a `v0.1.0` instalada: 5 de 5.
+- `pclog -Since` faz só a parte do PC; a CI confere com um `app.log` falso (`tests/fixtures/tablet/app-log.txt`).
+- O Sunshine pode encerrar a sessão duas vezes: o `nothing-to-do` depois do `reverted` não conta.
+- `-Serial` (e o `-CredentialTarget` do aparelho) escolhe quando há mais de um. **Celular não foi provado**: os testes
+  são só no AP4 (ADR 0053, adendo 2).
+- Requisito só deste teste, opcional: adb e depuração USB (P14). Nada no app.

@@ -83,7 +83,7 @@ As linhas estão na ordem de execução.
 | E27 | Overlay Início com o jogo atual (capa vinda do E12, tempo de sessão) e avisos com ação ("RTSS fechado · A para abrir") | E | 0.2 | Bloco C | feito | E12 | — | — |
 | UX3, UX4 | Fluxos e métricas de UX (L3/L4) com o overlay e a cortina; L1 e L2 viram checks obrigatórios antes da `0.2.0` (#442; a cortina fica coberta pelo L2 e por "reduzir animações", sem fluxo de ponta a ponta) | — | 0.2 | Bloco C | feito | E19, E23 | 0048 | — |
 | E6 | Rotina de assinatura por versão e WDSI (SS3; a assinatura em si já começou no 0.1) (M20) | E | 0.2 | Bloco C | a fazer | — | 0047 | — |
-| E47 | Teste automático da transmissão em celular e tablet Android pela depuração do Android (adb): abre o Moonlight, confere a conexão, guarda o log do Moonlight (logcat, dados ocultos; começa no S-ADB4) e encerra; requisito extra só neste teste, opcional (ideia I11) (spike antecipado no 0.1 como S-ADB, épico E48) | E | 0.2 | Bloco C | a fazer | T2 | — | — |
+| E47 | Teste automático da transmissão em celular e tablet Android pela depuração do Android (adb): abre o Moonlight, confere a conexão, guarda o log do Moonlight (logcat, dados ocultos; começa no S-ADB4) e encerra; requisito extra só neste teste, opcional (ideia I11) (spike antecipado no 0.1 como S-ADB, épico E48) | E | 0.2 | Bloco C | feito | T2 | — | — |
 
 ## Marco 0.3 — Confiança (cerca de 10 ciclos; versão estável `0.3.0`)
 
