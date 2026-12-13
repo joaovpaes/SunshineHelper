@@ -90,6 +90,11 @@ public static class FeatureCatalog
     /// docs/adr/0034-transicoes-sem-windows.md).</summary>
     public const string SessionBackdropKey = "transitions.blackBackdrop";
 
+    /// <summary>A few moments after a game opens or closes in the stream, a Playnite in front is told it is the active
+    /// program, so it takes the controller again (D-PLAYNITE-CONTROLE-SAIDA, addendum of
+    /// docs/adr/0035-extensao-do-playnite-em-csharp.md).</summary>
+    public const string ReactivatePlayniteKey = "playnite.reactivate";
+
     public static IReadOnlyList<FeatureDefinition> All { get; } =
     [
         new FeatureDefinition(FreezeFirstKey, "Feature.FreezeFirst", OnByDefault: true),
@@ -111,6 +116,7 @@ public static class FeatureCatalog
         new FeatureDefinition(SilentLaunchersKey, "Feature.SilentLaunchers"),
         new FeatureDefinition(HideTaskbarKey, "Feature.HideTaskbar"),
         new FeatureDefinition(SessionBackdropKey, "Feature.SessionBackdrop"),
+        new FeatureDefinition(ReactivatePlayniteKey, "Feature.ReactivatePlaynite"),
     ];
 
     /// <summary>The state of a key the file does not mention: the catalog default; unknown keys are off.</summary>

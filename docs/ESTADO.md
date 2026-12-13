@@ -14,6 +14,7 @@
 - **E27 e E19 feitos** (#430 a #434; `overlay.rtssWarning` desligado; ícone por aparelho = ideia I23)
 - **Feito (João, 2026-12-12, opção A):** editor de perfil E18q a E18t-2b (#435 a #441), UX3/UX4 (#442; aberturas reais do overlay passaram de 150 ms no `freeze-ms`, observar), E47 (`tablet_adb.ps1 run` dá PASS/FAIL; celular sem prova); E46 retirado (adendo do ADR 0063). **E23-CORTINA-DIALOGO** (2026-12-13, opção A): caixa de pergunta à frente tira a cortina (adendo do ADR 0034), #444 mesclado e **provado no AP4** (2026-12-13). E23-AVISO-INICIO: registro do aviso (`curtain#6306`, extensão 1.3.1); esperar repetir com o log novo. **Próximo: a definir nas sobras do 0.2**. Sem "Monitor virtual" até o 0.4
 - **Só depois da interface completa (João, 2026-12-11):** I19, I20 e D-OVERLAY-PLAYNITE-ENTRADA (primeiro um teste automatizado que reproduza). I16 (Hz no perfil) só depois do 0.2, com adendo aos ADRs 0050 e 0024
+- **D-PLAYNITE-CONTROLE-SAIDA (João, 2026-12-13, opção A):** causa provada no AP4 (`problemas.log`, adendo do ADR 0035). PR aberto: módulo `playnite-input`, chave `playnite.reactivate` desligada. Build do ramo **provado no AP4** (2026-12-13). Falta o "pode mesclar"
 - CI instável: D-CI-CONSUMO-LIMITE (normal 0,10 a 0,17%, limite 0,2%): o `perf-smoke.json` agora traz `windowCpuPercent`; na próxima falha, ler antes de repetir (início alto = aquecimento; espalhado = trabalho em repouso) · `OverlayRenderingTests...draws_the_same_picture_twice` (E18a, ler `pixels differ`) e D-CI-SMOKE-FATAL-20S (`problemas.log`)
 - Decisões que valem: ciclo fecha por objetivo (ADR 0055); nenhuma versão espera uso, só o teste livre de 15 min do João no AP4 (ADR 0040); na estável, 6 interruptores ligados (`OnByDefault`), `diagnostics.markProblem` desligado
 - Pendências: `baseline.json` do PF4 · D-DIAG-SETTINGS-BOM
@@ -31,6 +32,7 @@
 - D-MUSICA-TELA · licença para abrir a issue do defeito no repositório do Playnite · DECISÃO · não bloqueia
 - LIMP · decisões da limpeza pós-v0.1 (tabela no corpo do PR): exemplo de jogo no texto de UI, teste instável A/B, E48 A/B, interruptores ligados, spikes do S1 · DECISÃO · não bloqueia
 - E18-CONTROLE · aba Controle do editor de perfil: seguir o protótipo (sem − / + do tempo; combos gravados só no Salvar) ou manter · DECISÃO · não bloqueia o E18s2
+- ISSUE-4432 · depois de uma versão com a correção, comentar na issue do Playnite (causa, passos e link; texto aprovado antes) · DECISÃO · não bloqueia
 
 ## Ajustes de processo pendentes (máx. 5 linhas; levar no próximo PR de trabalho)
 

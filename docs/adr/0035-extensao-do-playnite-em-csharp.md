@@ -109,3 +109,24 @@
 - Um início de jogo no AP4 (2026-12-12) não trouxe a cortina e não deixou nenhum rastro: os descartes eram silenciosos.
 - A extensão registra no log do Playnite o que houve com o aviso de início (gravado, interruptor desligado, sem nome,
   não gravado); o app registra `curtain#6306` para cada aviso recebido ou descartado. Nunca o nome do jogo nem caminho.
+
+## Adendo de 2026-12-13 · D-PLAYNITE-CONTROLE-SAIDA: devolver o controle ao Playnite
+
+**Problema.** O Playnite em tela cheia se marca inativo quando um jogo começa e, assim, não entrega os botões do controle à
+tela (`StandardProcessingEnabled = IsActive`). Só volta com uma ativação nova do Windows. Se ele fica ou volta na frente
+sem ela, o controle parece desconectado até um Alt+Tab (issue 4432 do Playnite).
+
+**Prova (AP4, 2026-12-13, `v0.1.0`).** Jogo aberto atrás do Playnite: na frente e com o foco, o botão A foi ignorado; um
+Alt+Tab resolveu. `WM_ACTIVATEAPP(0)` reproduz e `WM_ACTIVATEAPP(1)` corrige, duas vezes. Passar o foco a uma janelinha
+e devolver não resolveu.
+
+**Decisão do autor (opção A).** Durante a sessão, 5 e 15 s depois de um jogo abrir e 2 e 5 s depois de fechar (arquivo
+`playnite-game.json`), se o programa na frente é o launcher, o app posta `WM_ACTIVATEAPP(1)` às janelas da linha de
+execução dele. Não move o foco, não altera o PC nem arquivos do Playnite (P5). Módulo `playnite-input`, interruptor
+`playnite.reactivate` desligado.
+
+**Alternativa recusada.** Só relatar ao autor do Playnite e seguir com o Alt+Tab.
+
+**Consequências.** É um aviso do Windows gerado pelo app: uma versão futura do Playnite pode deixar de precisar dele (aí a
+chave sai) ou passar a reagir a ele de outro jeito. Um jogo rodando atrás do Playnite que lê o controle sem foco recebe
+os mesmos botões que o Playnite.

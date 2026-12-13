@@ -151,6 +151,9 @@ public static class DiagnosticEvents
 
     public static DiagnosticEvent GameNameResolved { get; } = new(6101, "game-name-resolved");
 
+    /// <summary>Playnite in front told it is the active program, or why not (D-PLAYNITE-CONTROLE-SAIDA).</summary>
+    public static DiagnosticEvent PlayniteActivation { get; } = new(6203, "playnite-activation");
+
     public static DiagnosticEvent PlayniteRescueRequested { get; } = new(6201, "playnite-rescue-requested");
 
     public static DiagnosticEvent PlayniteRescueIgnored { get; } = new(6202, "playnite-rescue-ignored");
@@ -328,6 +331,7 @@ public static class DiagnosticEvents
         GameNameResolved,
         PlayniteRescueRequested,
         PlayniteRescueIgnored,
+        PlayniteActivation,
         LauncherGameReport,
         CurtainShown,
         CurtainLeft,

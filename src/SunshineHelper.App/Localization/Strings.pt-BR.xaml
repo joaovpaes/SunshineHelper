@@ -687,6 +687,8 @@
     <sys:String x:Key="Feature.HideTaskbar.Hint">Liga o "ocultar automaticamente a barra de tarefas" do Windows enquanto a transmissão dura e devolve a sua escolha no fim. Se ela já se ocultava, nada muda.</sys:String>
     <sys:String x:Key="Feature.SessionBackdrop.Name">Tela preta atrás de tudo na transmissão</sys:String>
     <sys:String x:Key="Feature.SessionBackdrop.Hint">Uma janela preta do app fica atrás de todas as outras enquanto a transmissão dura, para o papel de parede e os ícones da área de trabalho nunca aparecerem entre o jogo e o Playnite. O papel de parede não muda, e a janela some no fim.</sys:String>
+    <sys:String x:Key="Feature.ReactivatePlaynite.Name">Devolver o controle ao Playnite depois de um jogo</sys:String>
+    <sys:String x:Key="Feature.ReactivatePlaynite.Hint">O Playnite em tela cheia ignora o controle quando fica na frente sem ter sido reativado (um jogo que abre por trás dele, por exemplo). Durante a transmissão, alguns segundos depois de um jogo abrir ou fechar, se o Playnite está na frente, o app avisa a ele que está ativo. Nada muda na tela nem nos arquivos do Playnite.</sys:String>
     <sys:String x:Key="PlayniteRescue.Title">SunshineHelper · Restaurar o PC</sys:String>
     <sys:String x:Key="PlayniteRescue.Restored">O PC voltou ao que era antes da transmissão.</sys:String>
     <sys:String x:Key="PlayniteRescue.Failed">Não deu para restaurar tudo. Abra o SunshineHelper para ver o que sobrou.</sys:String>
