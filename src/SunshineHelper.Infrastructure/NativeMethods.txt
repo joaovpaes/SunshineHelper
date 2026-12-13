@@ -59,6 +59,9 @@ GetWindow
 GetWindowLong
 GetWindowText
 GetWindowTextLength
+
+// Transitions/WindowsWindowCoverage.cs (the curtain: a question box in front)
+GetClassName
 DwmGetWindowAttribute
 
 // Transitions/WindowsCurtainWindows.cs (the curtain minimizes a store window in its way)

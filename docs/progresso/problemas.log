@@ -64,3 +64,4 @@
 2026-12-12 | D-CI-CONSUMO-LIMITE | aberto | 1 | Teste de consumo ocioso falhou por 0,008 ponto na main (#418) | run 48987346783: avgCpuPercent 0.208, limite 0.2; memoria 89 MB
 2026-12-12 | D-CI-CONSUMO-LIMITE | aberto | 2 | Falhou de novo no #420, num envio so de documentacao; repetir passou | run 48995099059: avgCpuPercent 0.226, limite 0.2
 2026-12-12 | D-CI-CONSUMO-LIMITE | aberto | 2 | Registro por janela de 5 s no teste de consumo (windowCpuPercent); limite mantido; analisar na proxima falha | 69 execucoes: normal 0,10 a 0,17%; runner com 4 nucleos; memoria 89 MB
+2026-12-13 | E23-CORTINA-DIALOGO | aberto | 1 | a cortina de conexao cobre por 60 s a pergunta de modo seguro do Playnite (launcher.clearPlayniteSafeStart desligado); quem esta no tablet nao ve o que responder | AP4 2026-12-12 23:50:12 curtain shown (Connect), 23:51:12 curtain#6303 gave up; janela Startup Error atras; safestart.flag sobrou

@@ -179,6 +179,20 @@ A parte do Playnite por sessão foi feita no E12 (adendos do ADR 0035). Launcher
   desconhecida (`dnd#6504`). Formato que mude vira "desconhecida", nunca um palpite. Sem interruptor: não muda nada.
 - **Divisão:** E25a barra; E25b fundo preto; E25c leitura do Não perturbe.
 
+### Adendo E23-CORTINA-DIALOGO (pergunta na frente, 2026-12-13, decisão do autor: opção A)
+- **Problema (AP4, 2026-12-12):** a cortina de conexão cobriu por 60 s a pergunta de modo seguro do Playnite (sobra do
+  `safestart.flag`, ADR 0062 adendo 9, interruptor desligado). A pergunta é uma janela pequena do próprio Playnite, que
+  não conta como "Playnite pronto"; ninguém no tablet via o que responder.
+- **Prova no PC (2026-12-13, Playnite 10):** com a marca criada, a pergunta é a caixa padrão do Windows (classe
+  `#32770`, título "Startup Error") e tem o foco; a imagem de abertura é outra classe (`SplashScreen`).
+- **Decisão:** em qualquer tipo, uma caixa `#32770` à frente que não seja de loja conhecida faz a cortina sair na hora,
+  sem aviso (como no jogo que não fechou): alguém precisa responder. Loja conhecida segue o caminho das lojas (minimizar
+  e perguntar A/B). Com a cortina recolhida, a transição termina e ela não volta.
+- **Registro:** `curtain#6302` diz "a window asks something (<programa>)"; o `curtain#6303` do limite passa a dizer o
+  programa à frente (só o nome do programa, nunca o título, que pode trazer o nome do usuário; P11).
+- **Custo aceito:** depois de responder, a pessoa vê o Playnite terminar de abrir sem cortina. Caixa de pergunta que não
+  use a classe padrão (feita pelo próprio programa) continua coberta até o limite; o registro novo diz qual foi.
+
 ### Nota do spike S1 (2026-12-09)
 Cortina × JR1 a JR4 feito pelo teste automatizado no AP4 (`docs/plano/s1-resultado.md`): nenhum dos 4 usa tela cheia
 exclusiva (só sem borda); a cortina sem ativação e sem clique nunca tomou o foco (755 amostras) e o jogo chegou à frente;

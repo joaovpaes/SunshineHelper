@@ -32,6 +32,7 @@ public class CurtainServiceTests : ICurtainSurface, IPlayniteNoticeSource, IWind
     private CurtainView? _view;
     private string? _notice;
     private bool _covers = true;
+    private bool _question;
     private int _minimized;
     private int _restored;
     private CurtainCover _found = CurtainCover.Generated;
@@ -96,6 +97,48 @@ public class CurtainServiceTests : ICurtainSurface, IPlayniteNoticeSource, IWind
         _service.Tick();
 
         _screen.ShouldBe(["show", "hide"]);
+    }
+
+    [Fact]
+    public void A_question_of_Playnite_in_front_sends_the_curtain_away_at_once()
+    {
+        Connect();
+        _env.Focus(_playnite);
+        _covers = false;
+        _question = true;
+
+        _service.Tick();
+
+        _screen.ShouldBe(["show", "hide"]);
+        _service.IsActive.ShouldBeFalse();
+        _log.Entries.ShouldContain(entry => entry.Message == "left: a window asks something (Playnite.FullscreenApp)");
+    }
+
+    [Fact]
+    public void A_question_of_a_known_store_still_goes_the_store_way()
+    {
+        StreamingWithoutCurtain();
+        Notice("starting");
+        _env.Focus(_env.Start(300, "steam", _start));
+        _question = true;
+
+        _service.Tick();
+
+        _minimized.ShouldBe(1);
+        _service.IsActive.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void Giving_up_says_what_was_in_front()
+    {
+        Connect();
+        _env.Focus(_playnite);
+        _covers = false;
+
+        _time.Now += TimeSpan.FromSeconds(60);
+        _service.Tick();
+
+        _log.Entries.ShouldContain(entry => entry.Message == "gave up waiting (Connect); in front: Playnite.FullscreenApp");
     }
 
     [Fact]
@@ -614,6 +657,8 @@ public class CurtainServiceTests : ICurtainSurface, IPlayniteNoticeSource, IWind
     string? IPlayniteNoticeSource.Read() => _notice;
 
     bool IWindowCoverage.CoversItsMonitor(nint window) => _covers;
+
+    bool IWindowCoverage.IsQuestion(nint window) => _question;
 
     IDisposable IPlayniteNoticeSource.Watch(Action changed) => throw new NotSupportedException();
 

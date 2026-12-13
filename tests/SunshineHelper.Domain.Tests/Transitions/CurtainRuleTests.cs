@@ -100,6 +100,41 @@ public class CurtainRuleTests
         step.State.ShouldBe(CurtainState.Hidden);
     }
 
+    [Theory]
+    [InlineData(CurtainKind.Connect)]
+    [InlineData(CurtainKind.Launch)]
+    [InlineData(CurtainKind.Close)]
+    [InlineData(CurtainKind.BackToPlaynite)]
+    public void Uma_pergunta_na_frente_faz_a_cortina_sair_na_hora_sem_aviso(CurtainKind kind)
+    {
+        var state = Open(kind);
+
+        var step = CurtainRule.Tick(state, CurtainFront.Question, _t0.AddSeconds(1), _timings);
+
+        step.Actions.ShouldBe(CurtainActions.Hide);
+        step.State.ShouldBe(CurtainState.Hidden);
+    }
+
+    [Fact]
+    public void Uma_pergunta_durante_o_aviso_da_loja_tira_o_aviso_e_a_cortina()
+    {
+        var asking = LauncherFor(_timings.LauncherAttention);
+
+        var step = CurtainRule.Tick(asking, CurtainFront.Question, _t0.AddSeconds(10), _timings);
+
+        step.Actions.ShouldBe(CurtainActions.HideAttention | CurtainActions.Hide);
+        step.State.ShouldBe(CurtainState.Hidden);
+    }
+
+    [Fact]
+    public void Uma_pergunta_com_a_cortina_recolhida_encerra_a_transicao_sem_voltar()
+    {
+        var step = CurtainRule.Tick(Retracted(), CurtainFront.Question, _t0.AddMinutes(2), _timings);
+
+        step.Actions.ShouldBe(CurtainActions.None);
+        step.State.ShouldBe(CurtainState.Hidden);
+    }
+
     [Fact]
     public void Iniciar_sem_janela_ate_o_limite_volta_ao_Playnite_com_aviso()
     {

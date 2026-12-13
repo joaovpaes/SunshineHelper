@@ -33,10 +33,14 @@ public interface ICurtainSurface
     void NoticeTimeout();
 }
 
-/// <summary>Whether a window fills the screen it is on.</summary>
+/// <summary>What the curtain reads of a window. Read-only.</summary>
 public interface IWindowCoverage
 {
+    /// <summary>Whether the window fills the screen it is on.</summary>
     bool CoversItsMonitor(nint window);
+
+    /// <summary>Whether the window is a standard question box of Windows (Playnite's safe-mode question is one).</summary>
+    bool IsQuestion(nint window);
 }
 
 /// <summary>What the curtain does to other programs' windows. It never closes one.</summary>
@@ -338,9 +342,10 @@ public sealed class CurtainService
             _report?.Seen(launcher);
         }
 
-        CurtainFront front = TargetInFront(CurtainRule.TargetOf(_state.Kind), seen)
-            ? CurtainFront.Target
-            : _frontLauncher is null ? CurtainFront.Other : CurtainFront.KnownLauncher;
+        CurtainFront front = TargetInFront(CurtainRule.TargetOf(_state.Kind), seen) ? CurtainFront.Target
+            : _frontLauncher is not null ? CurtainFront.KnownLauncher
+            : seen.Window != 0 && _coverage.IsQuestion(seen.Window) ? CurtainFront.Question
+            : CurtainFront.Other;
 
         // The only moment a starting game's icon can be read; a game with a cover never needs it.
         if (front == CurtainFront.Target && _state.Kind == CurtainKind.Launch && _cover.Source == CurtainCoverSource.Generated
@@ -349,7 +354,9 @@ public sealed class CurtainService
             _covers.KeepIcon(game, running.Id);
         }
 
-        Do(CurtainRule.Tick(_state, front, _time.GetUtcNow(), _timings), "the target is in front");
+        Do(
+            CurtainRule.Tick(_state, front, _time.GetUtcNow(), _timings),
+            front == CurtainFront.Question ? "a window asks something (" + FrontName() + ")" : "the target is in front");
     }
 
     /// <summary>One picture per transition: a curtain that is up never swaps the card of the game it shows.</summary>
@@ -389,7 +396,7 @@ public sealed class CurtainService
 
         if (actions.HasFlag(CurtainActions.NoticeTimeout))
         {
-            _log.Write(DiagnosticLevel.Warning, Area, DiagnosticEvents.CurtainTimedOut, "gave up waiting (" + before.Kind + ")");
+            _log.Write(DiagnosticLevel.Warning, Area, DiagnosticEvents.CurtainTimedOut, "gave up waiting (" + before.Kind + "); in front: " + FrontName());
             _surface.NoticeTimeout();
         }
 
@@ -468,6 +475,9 @@ public sealed class CurtainService
             _surface.Hide();
         }
     }
+
+    /// <summary>The program name only (never the title, which can carry the user's name).</summary>
+    private string FrontName() => _front?.Process?.Name ?? "none";
 
     private void MinimizeFront(bool newVisit)
     {

@@ -63,3 +63,9 @@ no `OnGameStopped`.
   Playnite que mude o nome do processo deixa o recurso sem efeito (sem dano). Uma versão do Playnite que corrija o
   defeito torna o Q4 desnecessário: aí o interruptor fica desligado e o item sai num marco futuro.
 - ROADMAP: Q4 em Q4a e Q4b, ciclo C5.
+
+## Adendo (2026-12-12, decisão do João): E46 retirado do plano
+
+O assistente não vai desmarcar a opção **Silenciar quando em segundo plano** (E46, ideia I12): este módulo, ligado
+por padrão e provado no AP4, já cobre o defeito sem mexer em arquivo do Playnite. O item 10 da Decisão e a
+alternativa "Trazer o E46 para o 0.1" deixam de valer.
