@@ -67,6 +67,7 @@ public partial class MainWindow
         RevertOnDisconnectBox.IsChecked = input.RevertOnDisconnect;
         ProfileDelayBox.Text = input.LauncherDelayText;
         ShowCurtainBox.IsChecked = input.ShowCurtain;
+        _card = input.Card;
         DefaultProfileBox.IsChecked = profile is not null
             && string.Equals(_host.Settings.Current.DefaultProfileId, profile.Id, StringComparison.Ordinal);
 
@@ -120,6 +121,7 @@ public partial class MainWindow
         RevertOnDisconnect = RevertOnDisconnectBox.IsChecked == true,
         LauncherDelayText = ProfileDelayBox.Text,
         ShowCurtain = ShowCurtainBox.IsChecked == true,
+        Card = _card,
     };
 
     private void OnProfileSelected(object sender, SelectionChangedEventArgs e)

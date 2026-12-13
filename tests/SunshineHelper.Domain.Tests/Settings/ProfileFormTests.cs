@@ -223,7 +223,7 @@ public class ProfileFormTests
         var curtain = new ProfileCurtainSettings { IconId = "phone", ColorId = 3, Show = false };
         var existing = ProfileForm.Build(Valid(), null, NoIds()).Profile! with { Curtain = curtain };
 
-        var result = ProfileForm.Build(Valid() with { ShowCurtain = false }, existing, NoIds());
+        var result = ProfileForm.Build(ProfileForm.FromProfile(existing), existing, NoIds());
 
         result.Profile!.Curtain.ShouldBe(curtain);
     }
@@ -248,5 +248,26 @@ public class ProfileFormTests
         hidden.Curtain.ShouldBe(curtain with { Show = false });
         ProfileForm.FromProfile(hidden).ShowCurtain.ShouldBeFalse();
         new ProfileFormInput().ShowCurtain.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void A_copy_of_a_profile_takes_its_curtain_card()
+    {
+        var curtain = new ProfileCurtainSettings { IconId = "phone", ColorId = 3, Show = false };
+        var original = ProfileForm.Build(Valid(), null, NoIds()).Profile! with { Curtain = curtain };
+
+        var copy = ProfileForm.FromProfile(original) with { Name = "Copy", ClientNamesText = string.Empty };
+
+        ProfileForm.Build(copy, null, [original.Id]).Profile!.Curtain.ShouldBe(curtain);
+    }
+
+    [Fact]
+    public void Build_saves_an_image_card_without_a_file_as_icon_and_colour()
+    {
+        var input = Valid() with { Card = new ProfileCurtainSettings { Kind = CurtainCardKind.Image, ColorId = 2 } };
+
+        var profile = ProfileForm.Build(input, null, NoIds()).Profile!;
+
+        profile.Curtain.ShouldBe(new ProfileCurtainSettings { ColorId = 2 });
     }
 }
