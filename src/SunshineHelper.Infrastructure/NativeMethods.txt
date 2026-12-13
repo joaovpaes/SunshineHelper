@@ -86,3 +86,8 @@ GetDIBits
 DeleteObject
 DeleteDC
 GetSystemMetrics
+
+// Session/FileSessionSnapshotStore.cs (swap the snapshot in with one rename that open readers do not block)
+CreateFile
+SetFileInformationByHandle
+FILE_RENAME_INFO

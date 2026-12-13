@@ -81,6 +81,72 @@ public sealed class FileSessionSnapshotStoreTests : IDisposable
     }
 
     [Fact]
+    public async Task Gravar_enquanto_o_proprio_app_le_nao_falha_por_arquivo_em_uso()
+    {
+        // D-SNAPSHOT-EM-USO: a leitura do estado (overlay, sessão) corria junto com a gravação
+        // e o File.Replace falhava com "arquivo em uso", desfazendo a sessão.
+        var store = NewStore();
+        await store.WriteAtomicAsync("inicial", TestContext.Current.CancellationToken);
+        using var stop = new CancellationTokenSource();
+
+        Task reader = Task.Run(
+            async () =>
+            {
+                while (!stop.IsCancellationRequested)
+                {
+                    (await store.ReadAsync(CancellationToken.None)).ShouldNotBeNull();
+                }
+            },
+            TestContext.Current.CancellationToken);
+
+        try
+        {
+            for (int i = 0; i < 300; i++)
+            {
+                await store.WriteAtomicAsync($"versao {i}", TestContext.Current.CancellationToken);
+            }
+        }
+        finally
+        {
+            await stop.CancelAsync();
+            await reader;
+        }
+
+        (await store.ReadAsync(TestContext.Current.CancellationToken)).ShouldBe("versao 299");
+    }
+
+    [Fact]
+    public async Task Gravar_espera_um_leitor_de_fora_que_segura_o_arquivo_por_pouco_tempo()
+    {
+        // Antivírus, indexador ou o script de teste podem abrir o arquivo sem permitir a troca.
+        var store = NewStore();
+        await store.WriteAtomicAsync("antes", TestContext.Current.CancellationToken);
+        var held = new FileStream(SnapshotPath, FileMode.Open, FileAccess.Read, FileShare.Read);
+        Task release = Task.Delay(200, TestContext.Current.CancellationToken)
+            .ContinueWith(_ => held.Dispose(), TaskScheduler.Default);
+
+        await store.WriteAtomicAsync("depois", TestContext.Current.CancellationToken);
+
+        await release;
+        (await store.ReadAsync(TestContext.Current.CancellationToken)).ShouldBe("depois");
+    }
+
+    [Fact]
+    public async Task Leitor_de_fora_que_nunca_solta_faz_a_gravacao_falhar_sem_perder_o_anterior()
+    {
+        var store = NewStore();
+        await store.WriteAtomicAsync("antes", TestContext.Current.CancellationToken);
+
+        using (new FileStream(SnapshotPath, FileMode.Open, FileAccess.Read, FileShare.Read))
+        {
+            await Should.ThrowAsync<IOException>(() => store.WriteAtomicAsync("depois", TestContext.Current.CancellationToken));
+        }
+
+        (await store.ReadAsync(TestContext.Current.CancellationToken)).ShouldBe("antes");
+        File.Exists(SnapshotPath + ".tmp").ShouldBeFalse();
+    }
+
+    [Fact]
     public void O_caminho_padrao_fica_em_LocalAppData_SunshineHelper_state()
     {
         string path = FileSessionSnapshotStore.DefaultPath();
