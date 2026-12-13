@@ -357,6 +357,61 @@
         </Setter>
     </Style>
 
+    <!-- Profile editor (protótipo, telas 13 and 16): the "not saved" chip, what is wrong with a field, the
+         red dot of its tab, the "to fix" block and the confirmation. -->
+    <Style x:Key="Chip.Warn" TargetType="Border" BasedOn="{StaticResource Chip}">
+        <Setter Property="Background" Value="{DynamicResource Brush.WarnTint}" />
+    </Style>
+
+    <Style x:Key="Text.Chip.Warn" TargetType="TextBlock" BasedOn="{StaticResource Text.Chip}">
+        <Setter Property="Foreground" Value="{DynamicResource Brush.Warn}" />
+    </Style>
+
+    <!-- The message is the Content; the icon goes with it, so color is never alone. -->
+    <Style x:Key="Field.Error" TargetType="ContentControl">
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="Margin" Value="{StaticResource Space.Top.2}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ContentControl">
+                    <DockPanel>
+                        <Viewbox DockPanel.Dock="Left" VerticalAlignment="Top"
+                                 Width="{StaticResource Size.NavIcon}" Height="{StaticResource Size.NavIcon}">
+                            <Canvas Width="{StaticResource Size.Icon}" Height="{StaticResource Size.Icon}">
+                                <Path Data="{DynamicResource Icon.Warning}" Fill="{DynamicResource Brush.Danger}" />
+                            </Canvas>
+                        </Viewbox>
+                        <TextBlock Margin="{StaticResource Space.Left.2}" VerticalAlignment="Center" Text="{TemplateBinding Content}"
+                                   FontFamily="{StaticResource Font.Text}" FontSize="{StaticResource FontSize.Body}"
+                                   Foreground="{DynamicResource Brush.Danger}" TextWrapping="Wrap" />
+                    </DockPanel>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="Dot.Error" TargetType="Ellipse" BasedOn="{StaticResource Chip.Dot}">
+        <Setter Property="Margin" Value="{StaticResource Space.Left.2}" />
+        <Setter Property="Fill" Value="{DynamicResource Brush.Danger}" />
+    </Style>
+
+    <Style x:Key="Callout.ToFix" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource Brush.WarnTint}" />
+        <Setter Property="CornerRadius" Value="{StaticResource Radius.Medium}" />
+        <Setter Property="Padding" Value="{StaticResource Pad.Callout}" />
+    </Style>
+
+    <Style x:Key="Modal" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource Brush.Surface}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Brush.Line}" />
+        <Setter Property="BorderThickness" Value="{StaticResource Line.Thickness}" />
+        <Setter Property="CornerRadius" Value="{StaticResource Radius.XLarge}" />
+        <Setter Property="Padding" Value="{StaticResource Pad.Modal}" />
+        <Setter Property="Effect" Value="{StaticResource Shadow.3}" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
     <Style x:Key="Button.Primary" TargetType="Button">
         <Setter Property="FontFamily" Value="{StaticResource Font.Text}" />
         <Setter Property="FontSize" Value="{StaticResource FontSize.Body}" />
@@ -814,6 +869,7 @@
     <Geometry x:Key="Icon.Power">F1 M8.2042 4.82046C8.57962 4.64545 9.02584 4.80792 9.20085 5.18334C9.37586 5.55876 9.2134 6.00498 8.83797 6.18C6.21382 7.4033 4.5 10.0416 4.5 12.9914C4.5 17.1386 7.85759 20.5002 11.9989 20.5002C16.1403 20.5002 19.4979 17.1386 19.4979 12.9914C19.4979 10.0477 17.7912 7.41389 15.1753 6.18718C14.8002 6.01131 14.6388 5.56472 14.8147 5.1897C14.9905 4.81467 15.4371 4.65322 15.8121 4.82909C18.9502 6.30065 20.9979 9.46066 20.9979 12.9914C20.9979 17.9666 16.9691 22.0002 11.9989 22.0002C7.02876 22.0002 3 17.9666 3 12.9914C3 9.45334 5.05623 6.28796 8.2042 4.82046ZM11.9989 2.49609C12.3786 2.49609 12.6924 2.77825 12.7421 3.14432L12.7489 3.24609V10.746C12.7489 11.1602 12.4132 11.496 11.9989 11.496C11.6192 11.496 11.3055 11.2139 11.2558 10.8478L11.2489 10.746V3.24609C11.2489 2.83188 11.5847 2.49609 11.9989 2.49609Z</Geometry>
     <Geometry x:Key="Icon.Check">M4.5,13 A0.75,0.75 0 0 1 5.56,11.94 L9,15.38 19.5,4.88 A0.75,0.75 0 0 1 20.56,5.94 L9.53,16.97 A0.75,0.75 0 0 1 8.47,16.97 Z</Geometry>
     <Geometry x:Key="Icon.Warning">F0 M12,3 L22.5,21 H1.5 Z M11.1,9 V15 H12.9 V9 Z M11.1,17 V18.8 H12.9 V17 Z</Geometry>
+    <Geometry x:Key="Icon.Delete">F0 M9,3 H15 V5 H20 V7 H4 V5 H9 Z M6,8 H18 L17,21 H7 Z M7.9,9.8 L8.7,19.2 H15.3 L16.1,9.8 Z</Geometry>
     <Geometry x:Key="Icon.Tv">F0 M4,4 H20 A2,2 0 0 1 22,6 V15 A2,2 0 0 1 20,17 H4 A2,2 0 0 1 2,15 V6 A2,2 0 0 1 4,4 Z M4,5.5 A0.5,0.5 0 0 0 3.5,6 V15 A0.5,0.5 0 0 0 4,15.5 H20 A0.5,0.5 0 0 0 20.5,15 V6 A0.5,0.5 0 0 0 20,5.5 Z M7.75,19 H16.25 A0.75,0.75 0 0 1 16.25,20.5 H7.75 A0.75,0.75 0 0 1 7.75,19 Z</Geometry>
     <Geometry x:Key="Icon.Phone">F1 M15.75 2C16.9926 2 18 3.00736 18 4.25V19.75C18 20.9926 16.9926 22 15.75 22H8.25C7.00736 22 6 20.9926 6 19.75V4.25C6 3.00736 7.00736 2 8.25 2H15.75ZM15.75 3.5H8.25C7.83579 3.5 7.5 3.83579 7.5 4.25V19.75C7.5 20.1642 7.83579 20.5 8.25 20.5H15.75C16.1642 20.5 16.5 20.1642 16.5 19.75V4.25C16.5 3.83579 16.1642 3.5 15.75 3.5ZM13.2489 17.5C13.6631 17.4994 13.9994 17.8347 14 18.2489C14.0006 18.6631 13.6653 18.9994 13.2511 19L10.7511 19.0038C10.3369 19.0044 10.0006 18.6691 10 18.2549C9.99938 17.8407 10.3347 17.5044 10.7489 17.5038L13.2489 17.5Z</Geometry>
     <Geometry x:Key="Icon.Laptop">F1 M6.25 4C5.00736 4 4 5.00736 4 6.25V13.75C4 14.9926 5.00736 16 6.25 16H17.75C18.9926 16 20 14.9926 20 13.75V6.25C20 5.00736 18.9926 4 17.75 4H6.25ZM5.5 6.25C5.5 5.83579 5.83579 5.5 6.25 5.5H17.75C18.1642 5.5 18.5 5.83579 18.5 6.25V13.75C18.5 14.1642 18.1642 14.5 17.75 14.5H6.25C5.83579 14.5 5.5 14.1642 5.5 13.75V6.25ZM2.75 17.5C2.33579 17.5 2 17.8358 2 18.25C2 18.6642 2.33579 19 2.75 19H21.25C21.6642 19 22 18.6642 22 18.25C22 17.8358 21.6642 17.5 21.25 17.5H2.75Z</Geometry>

@@ -154,4 +154,10 @@
     <Thickness x:Key="Line.Callout">4,1,1,1</Thickness>
     <Thickness x:Key="Pad.CurtainRetracted">12,8</Thickness>
     <Thickness x:Key="Pad.CurtainRetractedEdge">0,0,0,24</Thickness>
+    <!-- Profile editor side column (protótipo, telas 11 to 16) and the confirmation modal. -->
+    <Thickness x:Key="Space.Left.6">24,0,0,0</Thickness>
+    <sys:Double x:Key="Size.EditorSide">232</sys:Double>
+    <sys:Double x:Key="Size.Modal">520</sys:Double>
+    <Thickness x:Key="Pad.Modal">32</Thickness>
+    <GridLength x:Key="Size.ModalGap">12</GridLength>
 </ResourceDictionary>

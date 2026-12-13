@@ -70,7 +70,7 @@ public partial class MainWindow
         DefaultProfileBox.IsChecked = profile is not null
             && string.Equals(_host.Settings.Current.DefaultProfileId, profile.Id, StringComparison.Ordinal);
 
-        DeleteProfileButton.IsEnabled = profile is not null;
+        DeleteProfileButton.IsEnabled = profile is not null && _host.Settings.Current.Profiles.Count > 1;
         DuplicateEditorButton.IsEnabled = profile is not null;
         ShowEditorHeader(profile);
         ShowRecentClients();
@@ -81,6 +81,9 @@ public partial class MainWindow
 
         _shownProfile = profile;
         _shownInput = ReadProfileForm();
+        _shownDefault = DefaultProfileBox.IsChecked == true;
+        _unsavedCopy = profile is null && preset is not null;
+        UpdateEditorState();
     }
 
     /// <summary>The settings were saved from somewhere else (the overlay's "Save to profile",
@@ -94,7 +97,7 @@ public partial class MainWindow
             return;
         }
 
-        if (!Equals(ReadProfileForm(), _shownInput))
+        if (EditorState().IsDirty)
         {
             ProfilesMessage.Text = Text("Profiles.ChangedElsewhereDirty");
             return;
@@ -138,6 +141,7 @@ public partial class MainWindow
         if (!_loadingProfiles)
         {
             UpdateModeFields();
+            UpdateEditorState();
         }
     }
 
@@ -192,13 +196,7 @@ public partial class MainWindow
         var result = ProfileForm.Build(ReadProfileForm(), existing, otherIds);
         if (result.Profile is not { } profile)
         {
-            ProfilesMessage.Text = string.Join(' ', result.Errors.Select(error => Text(error switch
-            {
-                ProfileFormError.NameEmpty => "Profiles.Error.Name",
-                ProfileFormError.ResolutionInvalid => "Profiles.Error.Resolution",
-                ProfileFormError.FpsInvalid => "Profiles.Error.Fps",
-                _ => "Profiles.Error.Delay",
-            })));
+            UpdateEditorState();
             return;
         }
 
@@ -239,14 +237,8 @@ public partial class MainWindow
             return;
         }
 
-        var answer = System.Windows.MessageBox.Show(
-            this,
-            string.Format(CultureInfo.CurrentCulture, Text("Profiles.DeleteConfirm"), profile.Name),
-            Text("Profiles.DeleteTitle"),
-            MessageBoxButton.YesNo,
-            MessageBoxImage.Warning,
-            MessageBoxResult.No);
-        if (answer != MessageBoxResult.Yes)
+        var plan = ProfileRemoval.Plan(_host.Settings.Current, profile.Id);
+        if (!plan.Allowed || !await ConfirmDeleteAsync(profile, plan))
         {
             return;
         }

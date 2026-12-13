@@ -57,12 +57,9 @@ public class ScreenTests(AppFixture app)
         const string name = "TA6 tablet";
         app.Open("NavProfiles");
 
-        // Blank form: refused, nothing written.
+        // Blank form: there is nothing to save yet.
         app.Find("NewProfileButton").AsButton().Invoke();
-        app.Find("SaveProfileButton").AsButton().Invoke();
-        app.TextOf("ProfilesMessage").ShouldNotBeNullOrWhiteSpace();
-        AppFixture.WaitForSettings(t => t.Contains(name, StringComparison.Ordinal)).ShouldNotContain(name);
-        string refused = app.TextOf("ProfilesMessage");
+        app.Find("SaveProfileButton").IsEnabled.ShouldBeFalse();
 
         // With a name: saved and written to settings.json.
         app.Find("ProfileNameBox").AsTextBox().Text = name;
@@ -71,15 +68,12 @@ public class ScreenTests(AppFixture app)
         string saved = AppFixture.WaitForSettings(t => t.Contains(name, StringComparison.Ordinal));
         saved.ShouldContain(name);
         saved.ShouldContain("ta6-tablet-client");
-        app.TextOf("ProfilesMessage").ShouldNotBe(refused);
+        app.TextOf("ProfilesMessage").ShouldNotBeNullOrWhiteSpace();
 
-        // The profile is a card in the overview; "Edit profile" brings its form back, and it goes away when
-        // deleted (the confirmation is a real message box).
+        // The profile is a card in the overview, and it goes away when deleted from its editor.
         app.Find("ProfileBackButton").AsButton().Invoke();
         app.Find("ProfileList").FindFirstDescendant(cf => cf.ByName(name)).ShouldNotBeNull();
-        app.Find("EditProfileButton").AsButton().Invoke();
-        app.Find("DeleteProfileButton").AsButton().Invoke();
-        app.WaitForModalWindow().FindFirstDescendant(cf => cf.ByAutomationId("6"))!.AsButton().Invoke(); // IDYES (the id is fixed by Windows)
+        app.DeleteProfile(name);
         AppFixture.WaitForSettings(t => !t.Contains(name, StringComparison.Ordinal)).ShouldNotContain(name);
     }
 

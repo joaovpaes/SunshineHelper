@@ -54,8 +54,8 @@ public class MoreScreenTests(AppFixture app)
 
         // A resolution that is not WIDTHxHEIGHT is refused and nothing is written.
         app.Find("ResolutionBox").AsTextBox().Text = "tela grande";
-        app.Find("SaveProfileButton").AsButton().Invoke();
-        string badResolution = app.TextOf("ProfilesMessage");
+        app.Find("SaveProfileButton").IsEnabled.ShouldBeFalse();
+        string badResolution = app.TextOf("ToFixText");
         badResolution.ShouldNotBeNullOrWhiteSpace();
         AppFixture.WaitForSettings(t => t.Contains(name, StringComparison.Ordinal)).ShouldNotContain(name);
 
@@ -63,8 +63,8 @@ public class MoreScreenTests(AppFixture app)
         app.Find("ResolutionBox").AsTextBox().Text = "1920x1080";
         app.Find("FpsModeBox").AsListBox().Select(Fixed);
         app.Find("FpsBox").AsTextBox().Text = "0";
-        app.Find("SaveProfileButton").AsButton().Invoke();
-        string badFps = app.TextOf("ProfilesMessage");
+        app.Find("SaveProfileButton").IsEnabled.ShouldBeFalse();
+        string badFps = app.TextOf("ToFixText");
         badFps.ShouldNotBeNullOrWhiteSpace();
         badFps.ShouldNotBe(badResolution);
         AppFixture.WaitForSettings(t => t.Contains(name, StringComparison.Ordinal)).ShouldNotContain(name);
@@ -89,10 +89,9 @@ public class MoreScreenTests(AppFixture app)
         profile.GetProperty("revertOnDisconnect").GetBoolean().ShouldBeTrue();
         profile.GetProperty("launcherDelayMs").GetInt32().ShouldBe(2500);
 
-        // Cleaning up: the profile goes away (the confirmation is a real message box).
-        app.Open("TabIdentity");
-        app.Find("DeleteProfileButton").AsButton().Invoke();
-        app.WaitForModalWindow().FindFirstDescendant(cf => cf.ByAutomationId("6"))!.AsButton().Invoke();
+        // Cleaning up: the profile goes away.
+        app.Find("ProfileBackButton").AsButton().Invoke();
+        app.DeleteProfile(name);
         AppFixture.WaitForSettings(t => !t.Contains(name, StringComparison.Ordinal)).ShouldNotContain(name);
     }
 
