@@ -15,7 +15,7 @@
 - **Feito (João, 2026-12-12, opção A):** editor de perfil E18q a E18t-2b (#435 a #441), UX3/UX4 (#442; aberturas reais do overlay passaram de 150 ms no `freeze-ms`, observar), E47 (`tablet_adb.ps1 run` dá PASS/FAIL; celular sem prova); E46 retirado (adendo do ADR 0063). **E23-CORTINA-DIALOGO** (2026-12-13, opção A): caixa de pergunta à frente tira a cortina (adendo do ADR 0034), #444 mesclado e **provado no AP4** (2026-12-13). E23-AVISO-INICIO: registro do aviso (`curtain#6306`, extensão 1.3.1); esperar repetir com o log novo. Sem "Monitor virtual" até o 0.4
 - **Só depois da interface completa (João, 2026-12-11):** I19, I20 e D-OVERLAY-PLAYNITE-ENTRADA (primeiro um teste automatizado que reproduza). I16 (Hz no perfil) só depois do 0.2, com adendo aos ADRs 0050 e 0024
 - **João (2026-12-13, opção A): publicar a `v0.2.0-preview.1` com o que está pronto**; itens abertos (E24d, resto do E23 e do E18, E6, overlay > 150 ms) ficam para as próximas previews, e as correções vêm depois. Ele guarda parte da cota para o defeito do overlay. Na fila (`problemas.log`): D-OVERLAY-PLAYNITE-ENTRADA (não reproduzido por ele; o combo LS+RS chega ao Playnite antes de o overlay abrir) e D-STREAM-NAO-PARA reaberto (Playnite em modo janela aberto antes: Sair do Jogo não fecha; causa provada no AP4)
-- **Próximo:** mesclar o PR das notas → "pode publicar" → `gh workflow run preview-release.yml -f tag=v0.2.0-preview.1` → atualizar Versões
+- **`v0.2.0-preview.1` publicada** (2026-12-13, #450; issue #449). **Teste completo no tablet (E47, ramo `test/e47-tablet-e2e`, sem PR):** `tools/tablet_e2e.ps1` escrito com os 10 casos, extras, cancelamento e caixa na tela; **nunca rodou no tablet**. Próximo: ajustar no AP4 (com o João liberando o PC, 2 a 3 h; criar `jr-map.json` em %TEMP%\sunshinehelper-tablet, com `rescueMenu`), depois PR. Pedido original: `C:\Projetos\plano\Notações.md`, linhas 1 a 16; regra em `docs/regras/testes-automatizados.md`
 - **D-PLAYNITE-CONTROLE-SAIDA (João, 2026-12-13, opção A):** causa provada no AP4 (`problemas.log`, adendo do ADR 0035). **mesclado (#448, 2026-12-13)**: módulo `playnite-input`, chave `playnite.reactivate` desligada; build do ramo provado no AP4
 - CI instável: D-CI-CONSUMO-LIMITE (normal 0,10 a 0,17%, limite 0,2%): o `perf-smoke.json` agora traz `windowCpuPercent`; na próxima falha, ler antes de repetir (início alto = aquecimento; espalhado = trabalho em repouso) · `OverlayRenderingTests...draws_the_same_picture_twice` (E18a, ler `pixels differ`) e D-CI-SMOKE-FATAL-20S (`problemas.log`)
 - Decisões que valem: ciclo fecha por objetivo (ADR 0055); nenhuma versão espera uso, só o teste livre de 15 min do João no AP4 (ADR 0040); na estável, 6 interruptores ligados (`OnByDefault`), `diagnostics.markProblem` desligado
@@ -39,8 +39,8 @@
 ## Ajustes de processo pendentes (máx. 5 linhas; levar no próximo PR de trabalho)
 
 ## Versões
-- Estável: **`v0.1.0`** (2026-12-09, commit 8b08e67) · Candidata: (nenhuma) · Preview: (nenhuma)
-- No GitHub só existe a `v0.1.0`: as versões e etiquetas preview e rc não estão mais lá. Números antigos continuam sem reuso (lista em `docs/releases/`)
+- Estável: **`v0.1.0`** (2026-12-09, commit 8b08e67) · Candidata: (nenhuma) · Preview: **`v0.2.0-preview.1`** (2026-12-13, f24069c)
+- No GitHub existem a `v0.1.0` e a `v0.2.0-preview.1`: as previews e rc do 0.1 não estão mais lá. Números antigos continuam sem reuso (lista em `docs/releases/`)
 
 ## Histórico
 `docs/historico/` (não ler na rotina): `ESTADO-ate-2026-12-09.md` traz o marco 0.1 inteiro

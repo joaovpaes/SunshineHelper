@@ -40,7 +40,7 @@
 param(
     [Parameter(Position = 0, Mandatory)]
     [ValidateSet('check', 'unlock', 'lock', 'stream', 'pause', 'resume', 'press', 'shot', 'pcshot', 'tap', 'key', 'stop',
-        'cleanup', 'logcat', 'redact', 'pclog', 'run')]
+        'cleanup', 'logcat', 'redact', 'pclog', 'run', 'load')]   # load: only the functions, for tablet_e2e.ps1
     [string]$Command,
     [string]$App,
     [string]$Out,

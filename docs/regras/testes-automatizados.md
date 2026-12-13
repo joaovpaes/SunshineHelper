@@ -28,3 +28,13 @@ Abra este arquivo antes de planejar qualquer código novo que exija teste.
 - Quando a CI avisar que uma parte subiu 1 ponto ou mais, grave o novo valor (o medido na CI, não no PC: lá testes de
   administrador, de tela e de FlaUI pulam) no mesmo PR. Nunca baixe um valor sem explicar no corpo do PR.
 - Mínimo fixo de 80% em Domain e Application continua (portão da fase 1, item 5).
+
+## Teste completo no tablet (decisão do João, 2026-12-13)
+- `tools/tablet_e2e.ps1` é longo (cerca de 1h30; reserve 2 h). Roda **só depois de uma preview publicada**, adaptado ao
+  que a preview trouxe. Não faz parte de PR nem da CI.
+- **Só com autorização do João**: o Claude pede antes (cartão) e o roteiro ainda pergunta numa janela no PC (padrão
+  "Não").
+- **Cancelar:** segurar Ctrl + Shift + Q por 1 segundo (ou pedir no chat: o Claude cria `e2e-cancel` em
+  `%TEMP%\sunshinehelper-tablet`). O roteiro encerra a sessão, devolve o PC e relata o que rodou.
+- Na tela do PC aparece a caixa "Teste automatizado em execução" (`tools/tablet_status.ps1`): progresso, tempo, falhas e
+  como cancelar. Não rouba o foco e não sai nas capturas. Sem o Claude: dois cliques em `tools/testar_tablet.cmd`.
