@@ -31,6 +31,10 @@ public sealed record ProfileFormInput
     /// <summary>Whether this profile's device gets the transition curtain.</summary>
     public bool ShowCurtain { get; init; } = true;
 
+    /// <summary>The card of the connection curtain. Its <see cref="ProfileCurtainSettings.Show"/> is not read here:
+    /// <see cref="ShowCurtain"/> says it.</summary>
+    public ProfileCurtainSettings Card { get; init; } = new();
+
     /// <summary>Empty means "use the global launcher delay".</summary>
     public string LauncherDelayText { get; init; } = string.Empty;
 }
@@ -134,6 +138,11 @@ public static class ProfileForm
         // The id never changes once a profile exists: defaultProfileId points at it.
         string id = existing?.Id ?? UniqueId(Slugify(name), otherProfileIds);
 
+        // A picture card with no picture would not pass the validator.
+        var card = input.Card.Kind == CurtainCardKind.Image && string.IsNullOrWhiteSpace(input.Card.ImageFile)
+            ? input.Card with { Kind = CurtainCardKind.Icon }
+            : input.Card;
+
         var profile = new ClientProfile
         {
             Id = id,
@@ -146,8 +155,7 @@ public static class ProfileForm
             // Not editable here (docs/adr/0020-combos-por-perfil-e-gravacao-pelo-overlay.md): whatever
             // the file or the overlay saved stays.
             Controller = existing?.Controller,
-            // The card itself is not edited here yet; only whether the curtain shows.
-            Curtain = (existing?.Curtain ?? new ProfileCurtainSettings()) with { Show = input.ShowCurtain },
+            Curtain = card with { Show = input.ShowCurtain },
         };
 
         return new ProfileFormResult(profile, []);
@@ -185,6 +193,7 @@ public static class ProfileForm
                 : string.Empty,
             RevertOnDisconnect = profile.RevertOnDisconnect,
             ShowCurtain = profile.Curtain.Show,
+            Card = profile.Curtain with { Show = true },
             LauncherDelayText = profile.LauncherDelayMs?.ToString(CultureInfo.InvariantCulture) ?? string.Empty,
         };
     }

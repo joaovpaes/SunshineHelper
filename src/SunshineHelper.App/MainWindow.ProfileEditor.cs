@@ -18,7 +18,7 @@ public partial class MainWindow
 
     private void OnProfileTabChanged(object sender, SelectionChangedEventArgs e)
     {
-        FrameworkElement[] pages = [IdentityPage, ScreenPage, ControllerPage, BehaviorPage];
+        FrameworkElement[] pages = [IdentityPage, CardPage, ScreenPage, ControllerPage, BehaviorPage];
         for (int i = 0; i < pages.Length; i++)
         {
             pages[i].Visibility = i == ProfileTabs.SelectedIndex ? Visibility.Visible : Visibility.Collapsed;

@@ -46,3 +46,6 @@ Decisão do autor (opção A):
 - **Ligação na cortina (E18r):** `show` desligado vale para a sessão inteira do perfil que conectou (conexão, abrir e
   fechar jogo); trocar de perfil pelo overlay não muda isso. A imagem do cartão fica em `cartoes\` na pasta de dados (não é
   cache: o limite das capas não a apaga); se o arquivo sumir, a cortina mostra o ícone sobre a cor.
+- **Telas que o protótipo não desenha (João, 2026-12-12, E18t-2):** no estilo "Ícone e cor", uma linha "Ícone" (os 6) e uma
+  linha "Cor" (as 6), com o escolhido contornado; o "Ver a cortina" abre em tela cheia e fecha com clique ou Esc, com o
+  aviso "Clique ou Esc para fechar" no rodapé.

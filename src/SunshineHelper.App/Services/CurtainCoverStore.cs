@@ -57,6 +57,21 @@ internal sealed class CurtainCoverStore : ICurtainCovers
         return File.Exists(path) ? path : null;
     }
 
+    /// <summary>Keeps a reduced copy of the picture the user chose for a card; null when it cannot be used. The copies of the
+    /// cards are the user's own, never trimmed by the cache's limit.</summary>
+    public string? ImportCard(string path) => _cards is null ? null : Safe(() =>
+    {
+        var original = new FileInfo(path);
+        if (!original.Exists || original.Length > CurtainCoverRule.MaxCardBytes)
+        {
+            return null;
+        }
+
+        string name = CurtainCoverRule.CoverName(path, original.LastWriteTimeUtc, original.Length);
+        Write(new JpegBitmapEncoder { QualityLevel = JpegQuality }, Reduce(path), Path.Combine(_cards, name));
+        return name;
+    }, worthTrying: true);
+
     public void KeepIcon(string game, int processId) => _ = Task.Run(() => Icon(game, processId));
 
     private CurtainCover Find(string game, string coverPath, int processId) =>
@@ -134,7 +149,13 @@ internal sealed class CurtainCoverStore : ICurtainCovers
 
     private void Save(BitmapEncoder encoder, BitmapSource picture, string copy)
     {
-        Directory.CreateDirectory(_folder);
+        Write(encoder, picture, copy);
+        Trim();
+    }
+
+    private static void Write(BitmapEncoder encoder, BitmapSource picture, string copy)
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(copy)!);
         encoder.Frames.Add(BitmapFrame.Create(picture));
         string half = copy + "." + Environment.CurrentManagedThreadId + ".tmp";
         using (FileStream stream = File.Create(half))
@@ -143,7 +164,6 @@ internal sealed class CurtainCoverStore : ICurtainCovers
         }
 
         File.Move(half, copy, overwrite: true);
-        Trim();
     }
 
     private void Trim()

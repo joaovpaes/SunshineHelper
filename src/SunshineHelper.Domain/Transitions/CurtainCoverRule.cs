@@ -26,6 +26,9 @@ public static class CurtainCoverRule
 
     public const long CacheLimit = 50L * 1024 * 1024;
 
+    /// <summary>The largest picture the user may choose for a profile's card.</summary>
+    public const long MaxCardBytes = 8L * 1024 * 1024;
+
     /// <summary>A new date or size of the original gives a new copy.</summary>
     public static string CoverName(string path, DateTime writtenUtc, long length)
     {

@@ -219,7 +219,7 @@ public sealed class ProfilesPageTests : IDisposable
                 var content = PageLayout.Open(host, new FakeMainWindowEnvironment(), "Profiles");
                 Click(content, "EditProfileButton");
                 var first = Pages(content);
-                ((ListBox)content.FindName("ProfileTabs")).SelectedIndex = 1;
+                ((ListBox)content.FindName("ProfileTabs")).SelectedIndex = 2;
                 var second = Pages(content);
                 Click(content, "CancelProfileButton");
                 var header = VisibilityOf(content, "PageHeader");
@@ -304,7 +304,7 @@ public sealed class ProfilesPageTests : IDisposable
         }
     }
 
-    private static readonly string[] _editorPages = ["IdentityPage", "ScreenPage", "ControllerPage", "BehaviorPage"];
+    private static readonly string[] _editorPages = ["IdentityPage", "CardPage", "ScreenPage", "ControllerPage", "BehaviorPage"];
 
     private static string Pages(FrameworkElement content) => string.Join(
         ",",

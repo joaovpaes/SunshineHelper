@@ -72,6 +72,9 @@
     <Thickness x:Key="Space.Field">16,0</Thickness>
     <Thickness x:Key="Focus.Thickness">3</Thickness>
     <Thickness x:Key="Line.Thickness">1</Thickness>
+    <!-- The dashed outline of the area where a picture is chosen. -->
+    <sys:Double x:Key="Line.Stroke">1</sys:Double>
+    <DoubleCollection x:Key="Line.Dash">4 3</DoubleCollection>
     <Thickness x:Key="Space.Bottom.2">0,0,0,8</Thickness>
     <Thickness x:Key="Space.Left.3">12,0,0,0</Thickness>
     <Thickness x:Key="Space.Nav">16,0</Thickness>

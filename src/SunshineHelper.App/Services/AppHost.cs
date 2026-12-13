@@ -148,6 +148,11 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
         ? new CurtainCoverStore(CoverFolder(SettingsFile), _diagnosticLog, cards: CardFolder(SettingsFile)).CardImage(file)
         : null;
 
+    /// <summary>Copies the picture chosen for a card into the app's folder and returns the copy's name; null when it
+    /// cannot be used.</summary>
+    internal string? ImportCardImage(string path) =>
+        new CurtainCoverStore(CoverFolder(SettingsFile), _diagnosticLog, cards: CardFolder(SettingsFile)).ImportCard(path);
+
     private static string CoverFolder(string settingsFile) =>
         Path.Combine(Path.GetDirectoryName(settingsFile) ?? string.Empty, "cache", "capas");
 

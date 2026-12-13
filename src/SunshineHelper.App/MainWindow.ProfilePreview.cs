@@ -9,7 +9,8 @@ namespace SunshineHelper.App;
 /// the editor, the thumbnail of each profile and the chips that go with them.</summary>
 public partial class MainWindow
 {
-    private static ProfileCurtainSettings CurtainOf(ClientProfile? profile) => profile?.Curtain ?? new ProfileCurtainSettings();
+    /// <summary>The card of the profile in the editor (a copy brings the original's).</summary>
+    private ProfileCurtainSettings _card = new();
 
     private void ShowCard(CurtainCardView view, ProfileCurtainSettings curtain, string title) =>
         view.ShowDevice(curtain.IconId, curtain.ColorId, _host.CardImage(curtain), title);
@@ -31,7 +32,7 @@ public partial class MainWindow
             : input.Name.Trim() is { Length: > 0 } name ? name
             : Text("Profiles.Preview.Device");
 
-        ShowCard(PreviewCard, CurtainOf(_shownProfile), device);
+        ShowCard(PreviewCard, input.Card, device);
         PreviewTitle.Text = string.Format(CultureInfo.CurrentCulture, Text("Curtain.Connect.Title"), device);
         ShowChips(PreviewChips, input);
     }

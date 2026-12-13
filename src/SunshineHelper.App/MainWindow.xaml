@@ -512,6 +512,7 @@
                                 <Ellipse x:Name="IdentityDot" Style="{StaticResource Dot.Error}" Visibility="Collapsed" />
                             </StackPanel>
                         </ListBoxItem>
+                        <ListBoxItem x:Name="TabCard" Content="{DynamicResource Profiles.Card.Curtain}" />
                         <ListBoxItem x:Name="TabScreen" AutomationProperties.Name="{DynamicResource Profiles.Card.Screen}">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="{DynamicResource Profiles.Card.Screen}" />
@@ -608,6 +609,82 @@
                                 <Button x:Name="DeleteProfileButton" Margin="{StaticResource Space.Buttons}" Style="{StaticResource Button.Danger}"
                                         Content="{DynamicResource Profiles.Delete.This}" Click="OnDeleteProfile" />
                             </WrapPanel>
+                        </StackPanel>
+                        </Border>
+                    </StackPanel>
+                    <StackPanel x:Name="CardPage" Visibility="Collapsed">
+                        <Border Margin="{StaticResource Space.Top.6}" Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource Text.CardTitle}" Text="{DynamicResource Profiles.Card.Curtain}" />
+                            <TextBlock Style="{StaticResource Text.Dim}" TextWrapping="Wrap" Text="{DynamicResource Profiles.Card.Curtain.Hint}" />
+                            <Grid x:Name="CardKindRow" Margin="{StaticResource Space.Top.6}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="{StaticResource Size.FieldLabel}" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Margin="{StaticResource Space.Top.2}" Style="{StaticResource Text.Label}" Text="{DynamicResource Profiles.Card.Style}" TextWrapping="Wrap" />
+                                <ListBox x:Name="CardKindBox" Grid.Column="1" HorizontalAlignment="Left" Style="{StaticResource Segmented}" SelectionChanged="OnCardChoiceChanged"
+                                         AutomationProperties.Name="{DynamicResource Profiles.Card.Style}">
+                                    <ListBoxItem Tag="Icon" Content="{DynamicResource Profiles.Card.Kind.Icon}" />
+                                    <ListBoxItem Tag="Image" Content="{DynamicResource Profiles.Card.Style.Image}" />
+                                </ListBox>
+                            </Grid>
+                            <Grid x:Name="CardIconRow" Margin="{StaticResource Space.Top.4}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="{StaticResource Size.FieldLabel}" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Margin="{StaticResource Space.Top.2}" Style="{StaticResource Text.Label}" Text="{DynamicResource Profiles.Card.Icon}" TextWrapping="Wrap" />
+                                <ListBox x:Name="CardIconBox" Grid.Column="1" HorizontalAlignment="Left" Style="{StaticResource Segmented}" SelectionChanged="OnCardChoiceChanged"
+                                         AutomationProperties.Name="{DynamicResource Profiles.Card.Icon}" />
+                            </Grid>
+                            <Grid x:Name="CardColorRow" Margin="{StaticResource Space.Top.4}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="{StaticResource Size.FieldLabel}" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Margin="{StaticResource Space.Top.2}" Style="{StaticResource Text.Label}" Text="{DynamicResource Profiles.Card.Color}" TextWrapping="Wrap" />
+                                <ListBox x:Name="CardColorBox" Grid.Column="1" HorizontalAlignment="Left" Style="{StaticResource Segmented}" SelectionChanged="OnCardChoiceChanged"
+                                         AutomationProperties.Name="{DynamicResource Profiles.Card.Color}" />
+                            </Grid>
+                            <Grid x:Name="CardImageRow" Margin="{StaticResource Space.Top.4}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="{StaticResource Size.FieldLabel}" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Margin="{StaticResource Space.Top.2}" Style="{StaticResource Text.Label}" Text="{DynamicResource Profiles.Card.Style.Image}" TextWrapping="Wrap" />
+                                <Grid Grid.Column="1">
+                                    <Rectangle Stroke="{DynamicResource Brush.LineStrong}" StrokeThickness="{StaticResource Line.Stroke}" StrokeDashArray="{StaticResource Line.Dash}" />
+                                    <DockPanel Margin="{StaticResource Pad.Callout}">
+                                        <Viewbox DockPanel.Dock="Left" VerticalAlignment="Top" Width="{StaticResource Size.CardSummary}">
+                                            <local:CurtainCardView x:Name="CardImageThumb" />
+                                        </Viewbox>
+                                        <StackPanel Margin="{StaticResource Space.Left.4}">
+                                            <TextBlock x:Name="CardImageName" Style="{StaticResource Text.Strong}" TextWrapping="Wrap" />
+                                            <TextBlock Style="{StaticResource Text.Dim}" TextWrapping="Wrap" Text="{DynamicResource Profiles.Card.Image.Hint}" />
+                                            <Button x:Name="ChooseCardImageButton" Margin="{StaticResource Space.Top.2}" HorizontalAlignment="Left" Style="{StaticResource Button.Secondary}"
+                                                    Content="{DynamicResource Profiles.Card.Image.Choose}" Click="OnChooseCardImage" />
+                                            <Button x:Name="RemoveCardImageButton" Margin="{StaticResource Space.Top.2}" HorizontalAlignment="Left" Style="{StaticResource Button.Link}"
+                                                    Content="{DynamicResource Profiles.Card.Image.Remove}" Click="OnRemoveCardImage" />
+                                            <ContentControl x:Name="CardImageError" Style="{StaticResource Field.Error}" Content="{DynamicResource Profiles.Card.Image.Failed}" Visibility="Collapsed" />
+                                        </StackPanel>
+                                    </DockPanel>
+                                </Grid>
+                            </Grid>
+                            <Border Margin="{StaticResource Space.Top.4}" Padding="{StaticResource Pad.Callout}" CornerRadius="{StaticResource Radius.Medium}"
+                                    Background="{DynamicResource Brush.InfoTint}">
+                                <DockPanel>
+                                    <Viewbox DockPanel.Dock="Left" VerticalAlignment="Top" Width="{StaticResource Size.NavIcon}" Height="{StaticResource Size.NavIcon}">
+                                        <Canvas Width="{StaticResource Size.Icon}" Height="{StaticResource Size.Icon}">
+                                            <Path Data="{StaticResource Icon.Info}" Fill="{DynamicResource Brush.Info}" />
+                                        </Canvas>
+                                    </Viewbox>
+                                    <StackPanel Margin="{StaticResource Space.Left.3}">
+                                        <TextBlock Style="{StaticResource Text.Strong}" Text="{DynamicResource Profiles.Card.Local}" TextWrapping="Wrap" />
+                                        <TextBlock Style="{StaticResource Text.Dim}" TextWrapping="Wrap" Text="{DynamicResource Profiles.Card.Local.Body}" />
+                                    </StackPanel>
+                                </DockPanel>
+                            </Border>
                         </StackPanel>
                         </Border>
                     </StackPanel>
