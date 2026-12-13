@@ -81,7 +81,7 @@ As linhas estão na ordem de execução.
 | E25 | **Ambiente de sessão**: barra de tarefas oculta, janela de fundo preta do app, Não perturbe se o spike confirmar (seção 11.1) (**Could**: a parte "Não perturbe" sai primeiro se a capacidade apertar) | E | 0.2 | Bloco B | feito | — | 0034 | — |
 | E19 | Sunrise DS · overlay no estilo do Guia do Xbox (seção 10.3); E19a visual, E19b abas LB/RB, chips e Início, E19c-1 Voltar ao Playnite, E19c-2 Fechar o jogo | E | 0.2 | Bloco C | feito | — | 0033, 0015, 0016, 0021 | — |
 | E27 | Overlay Início com o jogo atual (capa vinda do E12, tempo de sessão) e avisos com ação ("RTSS fechado · A para abrir") | E | 0.2 | Bloco C | feito | E12 | — | — |
-| UX3, UX4 | Fluxos e métricas de UX (L3/L4) com o overlay e a cortina; L1 e L2 viram checks obrigatórios antes da `0.2.0` | — | 0.2 | Bloco C | a fazer | E19, E23 | 0048 | — |
+| UX3, UX4 | Fluxos e métricas de UX (L3/L4) com o overlay e a cortina; L1 e L2 viram checks obrigatórios antes da `0.2.0` (#442; a cortina fica coberta pelo L2 e por "reduzir animações", sem fluxo de ponta a ponta) | — | 0.2 | Bloco C | feito | E19, E23 | 0048 | — |
 | E6 | Rotina de assinatura por versão e WDSI (SS3; a assinatura em si já começou no 0.1) (M20) | E | 0.2 | Bloco C | a fazer | — | 0047 | — |
 | E47 | Teste automático da transmissão em celular e tablet Android pela depuração do Android (adb): abre o Moonlight, confere a conexão, guarda o log do Moonlight (logcat, dados ocultos; começa no S-ADB4) e encerra; requisito extra só neste teste, opcional (ideia I11) (spike antecipado no 0.1 como S-ADB, épico E48) | E | 0.2 | Bloco C | a fazer | T2 | — | — |
 
