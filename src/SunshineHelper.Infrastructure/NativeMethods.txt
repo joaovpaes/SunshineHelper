@@ -46,6 +46,10 @@ ShowWindow
 SetWindowPos
 SetThreadDpiAwarenessContext
 
+// Playnite/WindowsPlayniteActivation.cs (tell Playnite in front that it is the active program)
+EnumThreadWindows
+SendNotifyMessage
+
 // Overlay/WindowsKeyboardSender.cs (keyboard shortcuts sent from the overlay's Shortcuts screen)
 SendInput
 

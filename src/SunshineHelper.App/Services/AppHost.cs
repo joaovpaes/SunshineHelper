@@ -457,6 +457,15 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
             store.Exists,
             diagnosticLog,
             TimeProvider.System);
+        // D-PLAYNITE-CONTROLE-SAIDA: a Playnite left in front without being activated ignores the controller.
+        var playniteInput = new PlayniteInputModule(
+            new FilePlayniteGameSignal(log: diagnosticLog),
+            new WindowsGameWindowController().GetForeground,
+            new WindowsPlayniteActivation(),
+            settings,
+            new FeatureFlags(settings),
+            TimeProvider.System,
+            diagnosticLog);
         var orchestrator = new SessionOrchestrator(
             offline
                 ? []
@@ -472,6 +481,7 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
                     .. (backdrop is null
                         ? Array.Empty<IEnvironmentModule>()
                         : [new SessionBackdropModule(backdrop, new FeatureFlags(settings), diagnosticLog)]),
+                    playniteInput,
                 ],
             store,
             new UptimeBootIdentityProvider(),
