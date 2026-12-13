@@ -127,6 +127,18 @@ public sealed class BridgeTests : IDisposable
     }
 
     [Fact]
+    public void The_start_notice_reports_what_happened_to_it()
+    {
+        NewBridge(notices: false).GameStarting("JR1", null, null, null).ShouldBe(NoticeOutcome.SwitchOff);
+        NewBridge(notices: true).GameStarting(" ", null, null, null).ShouldBe(NoticeOutcome.NoName);
+        NewBridge(notices: true).GameStarting("JR1", null, null, null).ShouldBe(NoticeOutcome.Written);
+
+        File.Delete(NoticeFile);
+        Directory.CreateDirectory(NoticeFile); // a folder where the file should be: the write fails
+        NewBridge(notices: true).GameStarting("JR1", null, null, null).ShouldBe(NoticeOutcome.NotWritten);
+    }
+
+    [Fact]
     public void With_the_switch_off_nothing_new_is_written()
     {
         Bridge bridge = NewBridge(notices: false);

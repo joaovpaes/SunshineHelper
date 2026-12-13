@@ -668,6 +668,43 @@ public class CurtainServiceTests : ICurtainSurface, IPlayniteNoticeSource, IWind
         Features = new FeatureSettings { Flags = new Dictionary<string, bool> { [FeatureCatalog.CurtainKey] = on } },
     };
 
+    private string[] NoticeLines() =>
+        [.. _log.Entries.Where(entry => entry.Message.StartsWith("notice", StringComparison.Ordinal)).Select(entry => entry.Message)];
+
+    [Fact]
+    public void Every_Playnite_notice_leaves_a_line_saying_what_was_done_with_it()
+    {
+        _notice = null;
+        _service.NoticeChanged();
+        _notice = "{ broken";
+        _service.NoticeChanged();
+        Notice("starting", _time.Now - TimeSpan.FromSeconds(30));
+        Notice("cancelled");
+        StreamingWithoutCurtain();
+        Notice("starting");
+        _service.NoticeChanged(); // the watcher fires more than once for one write
+
+        NoticeLines().ShouldBe(
+        [
+            "notice ignored: the file could not be read",
+            "notice ignored: not understood",
+            "notice ignored: Starting is 30 s old",
+            "notice: Cancelled (no stream)",
+            "notice: Starting",
+        ]);
+    }
+
+    [Fact]
+    public void A_notice_with_the_switch_off_says_so()
+    {
+        _settings.Current = Settings(on: false);
+        Connect();
+
+        Notice("starting");
+
+        NoticeLines().ShouldBe(["notice: Starting (curtain off)"]);
+    }
+
     private void Draw(string what, CurtainView view)
     {
         _screen.Add(what);

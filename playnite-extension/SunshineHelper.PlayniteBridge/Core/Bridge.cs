@@ -2,6 +2,15 @@ using System;
 
 namespace SunshineHelper.PlayniteBridge;
 
+/// <summary>What happened to a notice for the app.</summary>
+internal enum NoticeOutcome
+{
+    Written,
+    SwitchOff,
+    NoName,
+    NotWritten,
+}
+
 /// <summary>
 /// What the extension does on each Playnite event, without Playnite's types, so it is tested on its own
 /// (docs/adr/0035-extensao-do-playnite-em-csharp.md). It reads nothing else from Playnite, changes no setting, opens no
@@ -24,7 +33,7 @@ internal sealed class Bridge
 
     /// <summary>Play was clicked (E12b): tells the app a game is starting, with the cover, before Playnite leaves the
     /// screen. Nothing with the switch off or without a name.</summary>
-    public void GameStarting(string? name, string? installDirectory, string? source, string? coverPath) =>
+    public NoticeOutcome GameStarting(string? name, string? installDirectory, string? source, string? coverPath) =>
         Notice(NoticeJson.Starting, name, installDirectory, source, coverPath);
 
     /// <summary>The start did not happen (E12b).</summary>
@@ -62,15 +71,21 @@ internal sealed class Bridge
         Notice(NoticeJson.Stopped, name, installDirectory, source, coverPath: null);
     }
 
-    private void Notice(string kind, string? name, string? installDirectory, string? source, string? coverPath)
+    private NoticeOutcome Notice(string kind, string? name, string? installDirectory, string? source, string? coverPath)
     {
-        if (name is null || name.Trim().Length == 0 || !_noticesOn())
+        if (name is null || name.Trim().Length == 0)
         {
-            return;
+            return NoticeOutcome.NoName;
         }
 
-        _files.Write(
+        if (!_noticesOn())
+        {
+            return NoticeOutcome.SwitchOff;
+        }
+
+        bool written = _files.Write(
             BridgeFiles.NoticeFileName,
             NoticeJson.Write(kind, name, installDirectory ?? string.Empty, source ?? string.Empty, coverPath ?? string.Empty, _utcNow()));
+        return written ? NoticeOutcome.Written : NoticeOutcome.NotWritten;
     }
 }

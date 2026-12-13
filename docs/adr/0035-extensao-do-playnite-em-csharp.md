@@ -104,3 +104,8 @@
   descartado sem restaurar. O conteúdo diz só "quando", nunca "o quê": a extensão não ganha poder.
 - **Aviso:** a bandeja diz "O PC voltou ao que era antes da transmissão" ou, se não terminou, "Não deu para restaurar tudo".
 - Extensão 1.3.0; log do app com os eventos 6201 e 6202.
+
+## Adendo de 2026-12-13 · E23-AVISO-INICIO: registro dos avisos (extensão 1.3.1)
+- Um início de jogo no AP4 (2026-12-12) não trouxe a cortina e não deixou nenhum rastro: os descartes eram silenciosos.
+- A extensão registra no log do Playnite o que houve com o aviso de início (gravado, interruptor desligado, sem nome,
+  não gravado); o app registra `curtain#6306` para cada aviso recebido ou descartado. Nunca o nome do jogo nem caminho.

@@ -1,3 +1,4 @@
+using System.Globalization;
 using SunshineHelper.Application.Channel;
 using SunshineHelper.Application.CloseGame;
 using SunshineHelper.Application.Diagnostics;
@@ -233,13 +234,27 @@ public sealed class CurtainService
     /// <summary>The extension wrote its notice file.</summary>
     public void NoticeChanged()
     {
-        if (PlayniteNotice.TryParse(_notices.Read()) is not { } notice
-            || notice == _lastNotice
-            || _time.GetUtcNow() - notice.At > NoticeMaxAge)
+        // Every way out writes a line: a start that never brought the curtain left no trace (E23-AVISO-INICIO).
+        string? text = _notices.Read();
+        if (PlayniteNotice.TryParse(text) is not { } notice)
+        {
+            LogNotice("notice ignored: " + (text is null ? "the file could not be read" : "not understood"));
+            return;
+        }
+
+        if (notice == _lastNotice)
         {
             return;
         }
 
+        TimeSpan age = _time.GetUtcNow() - notice.At;
+        if (age > NoticeMaxAge)
+        {
+            LogNotice(string.Create(CultureInfo.InvariantCulture, $"notice ignored: {notice.Kind} is {age.TotalSeconds:0} s old"));
+            return;
+        }
+
+        LogNotice("notice: " + notice.Kind + (!_streaming ? " (no stream)" : On ? string.Empty : " (curtain off)"));
         _lastNotice = notice;
         _playniteRunsGame = notice.Kind == PlayniteNoticeKind.Starting;
         if (notice.Kind == PlayniteNoticeKind.Stopped)
@@ -286,6 +301,9 @@ public sealed class CurtainService
                 break;
         }
     }
+
+    private void LogNotice(string message) =>
+        _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.CurtainNotice, message);
 
     /// <summary>A game is about to be asked to close (overlay or View + Y).</summary>
     public void CloseStarted(string? game, string? processName = null)

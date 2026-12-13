@@ -182,6 +182,9 @@ public static class DiagnosticEvents
     /// <summary>Which picture a game's card got (never the path).</summary>
     public static DiagnosticEvent CurtainCover { get; } = new(6305, "curtain-cover");
 
+    /// <summary>A notice from Playnite reached the app: used or ignored, and why (never the game's name).</summary>
+    public static DiagnosticEvent CurtainNotice { get; } = new(6306, "curtain-notice");
+
     /// <summary>The taskbar's "automatically hide" turned on for the session or back off (E25a).</summary>
     public static DiagnosticEvent TaskbarChanged { get; } = new(6501, "taskbar-changed");
 
