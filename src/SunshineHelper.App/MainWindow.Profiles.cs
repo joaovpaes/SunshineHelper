@@ -68,6 +68,7 @@ public partial class MainWindow
         ProfileDelayBox.Text = input.LauncherDelayText;
         ShowCurtainBox.IsChecked = input.ShowCurtain;
         _card = input.Card;
+        ShowCardFields();
         DefaultProfileBox.IsChecked = profile is not null
             && string.Equals(_host.Settings.Current.DefaultProfileId, profile.Id, StringComparison.Ordinal);
 
