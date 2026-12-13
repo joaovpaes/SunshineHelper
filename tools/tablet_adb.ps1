@@ -26,7 +26,12 @@
 #                          MACs, uniqueid, rikey, the PC's name and the Windows user hidden (P11, LogRedactor rules).
 #                          Run it after cleanup too: the quit is in it. The raw log never touches the disk (S-ADB4)
 #   redact -In file [-Out file]   hide the same data in a text file (no tablet needed; the CI checks it)
-#   run [-App name]        unlock, stream, wait, shot, pcshot, cleanup, logcat (the whole spike once)
+#   pclog -Since 'yyyy-MM-dd HH:mm:ss'   what the app on this PC answered since then (app.log): session-start and
+#                          session-end; fails if either is missing or not ok (the CI checks it)
+#   run [-App name]        the automatic stream test (E47): stream, check that the PC answered session-start and that
+#                          the stream holds for -WaitSeconds, quit, check session-end, keep Moonlight's log. One line
+#                          per step, PASS, FAIL or SKIP (no app on this PC); exit code 1 if any step failed
+# More than one Android device plugged in: give -Serial (from "adb devices") and that device's -CredentialTarget.
 #
 # The controller is a virtual USB gamepad on the tablet, plugged in by the first stream, press or tap and kept until
 # stop or cleanup (a hidden adb process on the PC; its id in %TEMP%\sunshinehelper-tablet\pad.pid).
@@ -35,7 +40,7 @@
 param(
     [Parameter(Position = 0, Mandatory)]
     [ValidateSet('check', 'unlock', 'lock', 'stream', 'pause', 'resume', 'press', 'shot', 'pcshot', 'tap', 'key', 'stop',
-        'cleanup', 'logcat', 'redact', 'run')]
+        'cleanup', 'logcat', 'redact', 'pclog', 'run')]
     [string]$Command,
     [string]$App,
     [string]$Out,
@@ -47,6 +52,9 @@ param(
     [string]$Key = 'BACK',
     [int]$WaitSeconds = 15,
     [string]$Adb,
+    [string]$Serial,
+    [string]$Since,
+    [string]$AppLog = (Join-Path $env:LOCALAPPDATA 'SunshineHelper\logs\app.log'),
     [string]$CredentialTarget = 'SunshineHelper/AP4',
     [string]$SunshineConfig = 'C:\Program Files\Sunshine\config',
     [string]$PcName = $env:COMPUTERNAME,
@@ -81,7 +89,8 @@ function Invoke-Adb([string[]]$Arguments) {
     # Windows PowerShell turns native stderr into errors under 'Stop'; adb writes its daemon notes there.
     $previous = $ErrorActionPreference
     $ErrorActionPreference = 'Continue'
-    try { $output = & $script:adbExe @Arguments 2>&1 } finally { $ErrorActionPreference = $previous }
+    $target = @(if ($Serial) { '-s', $Serial })
+    try { $output = & $script:adbExe @target @Arguments 2>&1 } finally { $ErrorActionPreference = $previous }
     if ($LASTEXITCODE -ne 0) { throw "adb failed ($LASTEXITCODE): $($Arguments[0]) $($Arguments[1])" }
     $lines = $output | ForEach-Object { "$_" } | Where-Object { $_ -notmatch '^\* daemon ' }
     return ($lines | Out-String).Trim()
@@ -94,8 +103,9 @@ function Get-Device {
     if ($lines | Where-Object { $_ -match "`tunauthorized$" }) {
         throw 'The tablet did not allow this PC yet: unlock it and tap "Always allow from this computer".'
     }
+    if ($Serial) { $ready = @($ready | Where-Object { ($_ -split "`t")[0] -eq $Serial }) }
     if ($ready.Count -eq 0) { throw 'No tablet over adb: check the cable and USB debugging.' }
-    if ($ready.Count -gt 1) { throw 'More than one Android device: keep only the tablet connected.' }
+    if ($ready.Count -gt 1) { throw 'More than one Android device: keep only one connected, or give -Serial.' }
 }
 
 function Get-ScreenSize {
@@ -449,7 +459,7 @@ function Start-Pad {
     Invoke-Shell "rm -f $($script:padInput); touch $($script:padInput)" | Out-Null
     if (-not $script:adbExe) { $script:adbExe = Find-Adb }
     $proc = Start-Process -FilePath $script:adbExe -WindowStyle Hidden -PassThru `
-        -ArgumentList 'shell', "tail -n +1 -f $($script:padInput) | hid -"
+        -ArgumentList (@(if ($Serial) { '-s', $Serial }) + @('shell', "tail -n +1 -f $($script:padInput) | hid -"))
     New-Item -ItemType Directory -Force $stateDir | Out-Null
     Set-Content -Path $script:padPidFile -Value $proc.Id
     Send-Pad @($script:padRegister, "{`"id`":1,`"command`":`"report`",`"report`":[$($script:padNeutral)]}")
@@ -674,6 +684,92 @@ function Invoke-Redact {
     if ($Out) { Write-Hidden $text.TrimEnd() $Out; Write-Host "redact: $Out" } else { Hide-Private $text }
 }
 
+# ---- The PC side of the test (E47) -------------------------------------------------------------------------------------
+
+# The app's last answer to an operation since a moment, from app.log (its lines start with the local time), or $null.
+# Sunshine may end a session twice: the "nothing-to-do" answer after the real one does not count.
+function Get-SessionAnswer([string]$Op, [datetime]$After) {
+    if (-not (Test-Path -LiteralPath $AppLog)) { return $null }
+    # ReadWrite sharing: the app is writing to the file.
+    $stream = [System.IO.File]::Open($AppLog, 'Open', 'Read', 'ReadWrite')
+    try { $text = [System.IO.StreamReader]::new($stream).ReadToEnd() } finally { $stream.Dispose() }
+    $pattern = "(?m)^(?<at>\d{4}-\d\d-\d\d \d\d:\d\d:\d\d\.\d{3}) .*request answered: op '$Op', ok (?<ok>\w+), state '(?<state>[^']*)'"
+    $culture = [System.Globalization.CultureInfo]::InvariantCulture
+    $found = [regex]::Matches($text, $pattern) |
+        Where-Object { [datetime]::ParseExact($_.Groups['at'].Value, 'yyyy-MM-dd HH:mm:ss.fff', $culture) -ge $After } |
+        Sort-Object { $_.Groups['state'].Value -ne 'nothing-to-do' }, { $_.Index } |
+        Select-Object -Last 1
+    if (-not $found) { return $null }
+    return @{ Ok = $found.Groups['ok'].Value -eq 'True'; State = $found.Groups['state'].Value }
+}
+
+function Wait-SessionAnswer([string]$Op, [datetime]$After, [int]$TimeoutSeconds) {
+    $until = (Get-Date).AddSeconds($TimeoutSeconds)
+    do {
+        $answer = Get-SessionAnswer $Op $After
+        if ($answer) { return $answer }
+        Start-Sleep -Milliseconds 500
+    } while ((Get-Date) -lt $until)
+    return $null
+}
+
+$script:failed = $false
+function Write-Step([string]$Name, [ValidateSet('PASS', 'FAIL', 'SKIP')][string]$Result, [string]$Detail = '') {
+    if ($Result -eq 'FAIL') { $script:failed = $true }
+    $script:steps += "$Result  $Name" + $(if ($Detail) { " ($Detail)" })
+}
+$script:steps = @()
+
+# Checks one answer of the app. A session that changed the PC ('applied') must end with it put back ('reverted').
+function Test-SessionAnswer([string]$Op, [datetime]$After, [int]$TimeoutSeconds, [string]$ExpectedState = '') {
+    $name = "the app answered $Op"
+    if (-not (Test-Path -LiteralPath $AppLog)) { Write-Step $name 'SKIP' 'no app.log on this PC'; return $null }
+    $answer = Wait-SessionAnswer $Op $After $TimeoutSeconds
+    if (-not $answer) { Write-Step $name 'FAIL' "nothing in app.log after $TimeoutSeconds s"; return $null }
+    $good = $answer.Ok -and (-not $ExpectedState -or $answer.State -eq $ExpectedState)
+    Write-Step $name $(if ($good) { 'PASS' } else { 'FAIL' }) "ok $($answer.Ok), state '$($answer.State)'"
+    return $answer
+}
+
+function Invoke-PcLog {
+    if (-not $Since) { throw "pclog: give -Since 'yyyy-MM-dd HH:mm:ss'." }
+    $after = [datetime]::Parse($Since, [System.Globalization.CultureInfo]::InvariantCulture)
+    $start = Test-SessionAnswer 'session-start' $after 0
+    $expected = if ($start -and $start.State -eq 'applied') { 'reverted' } else { '' }
+    Test-SessionAnswer 'session-end' $after 0 $expected | Out-Null
+    $script:steps | ForEach-Object { Write-Host $_ }
+}
+
+# The automatic stream test. Everything it opened is closed by cleanup, even when a step fails.
+function Invoke-Run {
+    $started = Get-Date
+    $answer = $null
+    $streamed = $false
+    try {
+        Invoke-Stream
+        $streamed = $true
+        Write-Step 'stream on screen, controller seen by the PC' 'PASS'
+        $answer = Test-SessionAnswer 'session-start' $started 15
+        Start-Sleep -Seconds $WaitSeconds
+        Write-Step "stream still on screen after $WaitSeconds s" $(if (Test-StreamShown) { 'PASS' } else { 'FAIL' })
+        foreach ($take in 'Invoke-Shot', 'Invoke-PcShot') {
+            try { & $take } catch { Write-Warning "${take}: $($_.Exception.Message)" }
+        }
+    } catch {
+        Write-Step 'stream' 'FAIL' (Hide-Private $_.Exception.Message)
+    } finally {
+        Invoke-Cleanup
+        if ($streamed) {
+            $expected = if ($answer -and $answer.State -eq 'applied') { 'reverted' } else { '' }
+            Test-SessionAnswer 'session-end' $started 60 $expected | Out-Null
+        }
+        try { $script:Out = $null; Invoke-Logcat; Write-Step "Moonlight's log saved" 'PASS' }
+        catch { Write-Step "Moonlight's log saved" 'FAIL' (Hide-Private $_.Exception.Message) }
+    }
+    Write-Host ''
+    $script:steps | ForEach-Object { Write-Host $_ }
+}
+
 function Invoke-Check {
     Write-Host "adb: $(Find-Adb)"
     Get-Device
@@ -702,16 +798,7 @@ switch ($Command) {
     'cleanup' { Get-Device; Invoke-Cleanup }
     'logcat' { Get-Device; Invoke-Logcat }
     'redact' { Invoke-Redact }
-    'run' {
-        Get-Device
-        try {
-            Invoke-Stream
-            Start-Sleep -Seconds $WaitSeconds
-            Invoke-Shot
-            Invoke-PcShot
-        } finally {
-            Invoke-Cleanup
-            try { $Out = $null; Invoke-Logcat } catch { Write-Warning "logcat: $($_.Exception.Message)" }
-        }
-    }
+    'pclog' { Invoke-PcLog }
+    'run' { Get-Device; Invoke-Run }
 }
+if ($script:failed) { exit 1 }

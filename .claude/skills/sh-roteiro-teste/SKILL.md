@@ -58,3 +58,6 @@ Ao fechar um PR do E48, os roteiros com aquele Destino passam a `automatizado` (
 - Marcar a caixa, com data e versão testada; anotar a linha do log que prova.
 - Falha: registrar o que aconteceu e a gravidade (`bloqueante`, `importante`, `menor`; skill `sh-notas-release`).
 - Atualizar "pendências de teste" no `docs/ESTADO.md` e avisar o usuário.
+
+**Teste da transmissão no AP4 (E47):** com o tablet no cabo, `powershell -File tools/tablet_adb.ps1 run` (PASS ou FAIL
+por etapa; o `cleanup` já vem junto). Rode antes de cada preview.

@@ -165,6 +165,17 @@ jobs:
           diff <(tr -d '\r' < tests/fixtures/tablet/moonlight-logcat.expected.txt) \
             <(tr -d '\r' < "$RUNNER_TEMP/moonlight-logcat.txt") 2>&1 | tee -a ci.log   # pipefail: a difference fails
 
+      # E47: the PC side of the stream test reads the app's answers from app.log.
+      - name: Stream test log check (E47)
+        if: ${{ !cancelled() }}
+        run: |
+          pwsh -NoProfile -File tools/tablet_adb.ps1 pclog -Since '2026-01-02 10:00:00' \
+            -AppLog tests/fixtures/tablet/app-log.txt 2>&1 | tee -a ci.log   # pipefail: a failed step fails
+          if pwsh -NoProfile -File tools/tablet_adb.ps1 pclog -Since '2026-01-02 11:00:00' \
+            -AppLog tests/fixtures/tablet/app-log.txt >> ci.log 2>&1; then
+            echo 'pclog passed with no answer in app.log' | tee -a ci.log; exit 1
+          fi
+
       # UX1 (ADR 0048): the design system checks run even when a .NET step failed.
       - name: UI tokens (L1)
         if: ${{ !cancelled() }}
