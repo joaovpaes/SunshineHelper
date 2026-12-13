@@ -244,3 +244,4 @@
 2026-12-12 | - | E18 | em andamento | #435 | - | E18q: cartao da cortina no perfil (schemaVersion 3) | 125 | 0 | nao
 2026-12-12 | - | E18 | em andamento | #436 | - | E18r: a cortina respeita show do perfil e desenha o cartao; visual aprovado | 104 | 0 | nao
 2026-12-12 | - | E18 | em andamento | #437 | - | E18s: editor de perfil em abas; proximo E18s2 (nao salvo, erros, confirmacoes) e E18t | 575 | 0 | nao
+2026-12-12 | - | E18 | em andamento | #438 | - | E18s2: nao salvo, erros e confirmacoes no editor de perfil; proximo E18t | 485 | 0 | nao

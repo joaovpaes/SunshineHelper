@@ -478,6 +478,10 @@
                             Content="{DynamicResource Profiles.Back}" AutomationProperties.Name="{DynamicResource Profiles.Back.Name}" Click="OnProfilesBack" />
                     <DockPanel>
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Bottom">
+                            <Border x:Name="UnsavedChip" Margin="{StaticResource Space.Right.3}" VerticalAlignment="Center" Visibility="Collapsed"
+                                    Style="{StaticResource Chip.Warn}">
+                                <TextBlock Style="{StaticResource Text.Chip.Warn}" Text="{DynamicResource Profiles.Unsaved}" />
+                            </Border>
                             <Button x:Name="CancelProfileButton" Style="{StaticResource Button.Secondary}" Content="{DynamicResource Profiles.Cancel}" Click="OnProfilesBack" />
                             <Button x:Name="SaveProfileButton" Margin="{StaticResource Space.Left.2}" Style="{StaticResource Button.Primary}"
                                     Content="{DynamicResource Profiles.Save}" Click="OnSaveProfile" />
@@ -488,12 +492,49 @@
                         </StackPanel>
                     </DockPanel>
                     <ListBox x:Name="ProfileTabs" Margin="{StaticResource Space.Top.6}" Style="{StaticResource Tabs}" SelectionChanged="OnProfileTabChanged">
-                        <ListBoxItem x:Name="TabIdentity" Content="{DynamicResource Profiles.Card.Identity}" />
-                        <ListBoxItem x:Name="TabScreen" Content="{DynamicResource Profiles.Card.Screen}" />
+                        <ListBoxItem x:Name="TabIdentity" AutomationProperties.Name="{DynamicResource Profiles.Card.Identity}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{DynamicResource Profiles.Card.Identity}" />
+                                <Ellipse x:Name="IdentityDot" Style="{StaticResource Dot.Error}" Visibility="Collapsed" />
+                            </StackPanel>
+                        </ListBoxItem>
+                        <ListBoxItem x:Name="TabScreen" AutomationProperties.Name="{DynamicResource Profiles.Card.Screen}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{DynamicResource Profiles.Card.Screen}" />
+                                <Ellipse x:Name="ScreenDot" Style="{StaticResource Dot.Error}" Visibility="Collapsed" />
+                            </StackPanel>
+                        </ListBoxItem>
                         <ListBoxItem x:Name="TabController" Content="{DynamicResource Profiles.Card.Controller}" />
-                        <ListBoxItem x:Name="TabBehavior" Content="{DynamicResource Profiles.Card.Behavior}" />
+                        <ListBoxItem x:Name="TabBehavior" AutomationProperties.Name="{DynamicResource Profiles.Card.Behavior}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{DynamicResource Profiles.Card.Behavior}" />
+                                <Ellipse x:Name="BehaviorDot" Style="{StaticResource Dot.Error}" Visibility="Collapsed" />
+                            </StackPanel>
+                        </ListBoxItem>
                     </ListBox>
 
+                    <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <!-- The side column: "to fix" here, and the curtain preview in E18t. -->
+                    <StackPanel Grid.Column="1" Width="{StaticResource Size.EditorSide}" Margin="{StaticResource Space.Left.6}">
+                        <Border x:Name="ToFixCallout" Margin="{StaticResource Space.Top.6}" Style="{StaticResource Callout.ToFix}" Visibility="Collapsed">
+                            <DockPanel>
+                                <Viewbox DockPanel.Dock="Left" VerticalAlignment="Top" Width="{StaticResource Size.NavIcon}" Height="{StaticResource Size.NavIcon}">
+                                    <Canvas Width="{StaticResource Size.Icon}" Height="{StaticResource Size.Icon}">
+                                        <Path Data="{StaticResource Icon.Warning}" Fill="{DynamicResource Brush.Warn}" />
+                                    </Canvas>
+                                </Viewbox>
+                                <StackPanel Margin="{StaticResource Space.Left.3}">
+                                    <TextBlock Style="{StaticResource Text.Strong}" Text="{DynamicResource Profiles.ToFix}" />
+                                    <TextBlock x:Name="ToFixText" Style="{StaticResource Text.Dim}" />
+                                </StackPanel>
+                            </DockPanel>
+                        </Border>
+                    </StackPanel>
+                    <StackPanel Grid.Column="0">
                     <StackPanel x:Name="IdentityPage">
                         <Border Margin="{StaticResource Space.Top.6}" Style="{StaticResource Card}">
                         <StackPanel>
@@ -506,7 +547,8 @@
                                 </Grid.ColumnDefinitions>
                                 <TextBlock Margin="{StaticResource Space.Top.2}" Style="{StaticResource Text.Label}" Text="{DynamicResource Profiles.Name}" TextWrapping="Wrap" />
                                 <StackPanel Grid.Column="1">
-                                    <TextBox x:Name="ProfileNameBox" AutomationProperties.Name="{DynamicResource Profiles.Name}" />
+                                    <TextBox x:Name="ProfileNameBox" AutomationProperties.Name="{DynamicResource Profiles.Name}" TextChanged="OnProfileTextEdited" />
+                                    <ContentControl x:Name="NameError" Style="{StaticResource Field.Error}" Visibility="Collapsed" />
                                 </StackPanel>
                             </Grid>
                             <Grid Margin="{StaticResource Space.Top.4}">
@@ -517,7 +559,7 @@
                                 <TextBlock Margin="{StaticResource Space.Top.2}" Style="{StaticResource Text.Label}" Text="{DynamicResource Profiles.ClientNames}" TextWrapping="Wrap" />
                                 <StackPanel Grid.Column="1">
                                     <TextBox x:Name="ProfileClientsBox" Height="{StaticResource Size.TextArea}" AutomationProperties.Name="{DynamicResource Profiles.ClientNames}"
-                                             AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" />
+                                             AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" TextChanged="OnProfileTextEdited" />
                                     <TextBlock Margin="{StaticResource Space.Top.2}" Style="{StaticResource Text.Dim}" TextWrapping="Wrap" Text="{DynamicResource Profiles.ClientNames.Hint}" />
                                     <WrapPanel x:Name="RecentClients" Margin="{StaticResource Space.Top.2}" />
                                 </StackPanel>
@@ -529,7 +571,7 @@
                                 </Grid.ColumnDefinitions>
                                 <TextBlock Margin="{StaticResource Space.Top.2}" Style="{StaticResource Text.Label}" Text="{DynamicResource Profiles.Default}" TextWrapping="Wrap" />
                                 <StackPanel Grid.Column="1">
-                                    <CheckBox x:Name="DefaultProfileBox" Content="{DynamicResource Profiles.Default.Hint}" AutomationProperties.Name="{DynamicResource Profiles.Default}" />
+                                    <CheckBox x:Name="DefaultProfileBox" Checked="OnProfileCheckEdited" Unchecked="OnProfileCheckEdited" Content="{DynamicResource Profiles.Default.Hint}" AutomationProperties.Name="{DynamicResource Profiles.Default}" />
                                 </StackPanel>
                             </Grid>
                         </StackPanel>
@@ -566,9 +608,10 @@
                                         <ListBoxItem Tag="Leave" Content="{DynamicResource Profiles.Mode.Leave}" />
                                     </ListBox>
                                     <StackPanel x:Name="ResolutionBoxRow" Orientation="Horizontal" Margin="{StaticResource Space.Top.2}">
-                                        <TextBox x:Name="ResolutionBox" Width="{StaticResource Size.FieldValue}" AutomationProperties.Name="{DynamicResource Profiles.Resolution}" />
+                                        <TextBox x:Name="ResolutionBox" Width="{StaticResource Size.FieldValue}" TextChanged="OnProfileTextEdited" AutomationProperties.Name="{DynamicResource Profiles.Resolution}" />
                                         <TextBlock Margin="{StaticResource Space.Left.3}" VerticalAlignment="Center" Style="{StaticResource Text.Dim}" Text="{DynamicResource Profiles.Resolution.Hint}" />
                                     </StackPanel>
+                                    <ContentControl x:Name="ResolutionError" Style="{StaticResource Field.Error}" Visibility="Collapsed" />
                                 </StackPanel>
                             </Grid>
                             <Grid Margin="{StaticResource Space.Top.4}">
@@ -601,9 +644,10 @@
                                         <ListBoxItem Tag="Leave" Content="{DynamicResource Profiles.Mode.Leave}" />
                                     </ListBox>
                                     <StackPanel x:Name="FpsBoxRow" Orientation="Horizontal" Margin="{StaticResource Space.Top.2}">
-                                        <TextBox x:Name="FpsBox" Width="{StaticResource Size.FieldValue}" AutomationProperties.Name="{DynamicResource Profiles.Fps}" />
+                                        <TextBox x:Name="FpsBox" Width="{StaticResource Size.FieldValue}" TextChanged="OnProfileTextEdited" AutomationProperties.Name="{DynamicResource Profiles.Fps}" />
                                         <TextBlock Margin="{StaticResource Space.Left.3}" VerticalAlignment="Center" Style="{StaticResource Text.Dim}" Text="{DynamicResource Profiles.Fps.Hint}" />
                                     </StackPanel>
+                                    <ContentControl x:Name="FpsError" Style="{StaticResource Field.Error}" Visibility="Collapsed" />
                                     <StackPanel x:Name="FpsPermissionPanel" Margin="{StaticResource Space.Top.4}" Visibility="Collapsed">
                                         <ContentControl Style="{StaticResource Callout.Warn}">
                                             <TextBlock Style="{StaticResource Text.Body}" Text="{DynamicResource Profiles.Fps.NoPermission}" TextWrapping="Wrap" />
@@ -634,7 +678,7 @@
                                 </Grid.ColumnDefinitions>
                                 <TextBlock Margin="{StaticResource Space.Top.2}" Style="{StaticResource Text.Label}" Text="{DynamicResource Profiles.Summary.OnDisconnect}" TextWrapping="Wrap" />
                                 <StackPanel Grid.Column="1">
-                                    <CheckBox x:Name="RevertOnDisconnectBox" HorizontalAlignment="Left" AutomationProperties.Name="{DynamicResource Profiles.Revert}" />
+                                    <CheckBox x:Name="RevertOnDisconnectBox" Checked="OnProfileCheckEdited" Unchecked="OnProfileCheckEdited" HorizontalAlignment="Left" AutomationProperties.Name="{DynamicResource Profiles.Revert}" />
                                     <TextBlock Margin="{StaticResource Space.Top.2}" Style="{StaticResource Text.Dim}" TextWrapping="Wrap" Text="{DynamicResource Profiles.Revert.Hint}" />
                                 </StackPanel>
                             </Grid>
@@ -645,7 +689,7 @@
                                 </Grid.ColumnDefinitions>
                                 <TextBlock Margin="{StaticResource Space.Top.2}" Style="{StaticResource Text.Label}" Text="{DynamicResource Profiles.Curtain}" TextWrapping="Wrap" />
                                 <StackPanel Grid.Column="1">
-                                    <CheckBox x:Name="ShowCurtainBox" HorizontalAlignment="Left" AutomationProperties.Name="{DynamicResource Profiles.Curtain}" />
+                                    <CheckBox x:Name="ShowCurtainBox" Checked="OnProfileCheckEdited" Unchecked="OnProfileCheckEdited" HorizontalAlignment="Left" AutomationProperties.Name="{DynamicResource Profiles.Curtain}" />
                                     <TextBlock Margin="{StaticResource Space.Top.2}" Style="{StaticResource Text.Dim}" TextWrapping="Wrap" Text="{DynamicResource Profiles.Curtain.Hint}" />
                                 </StackPanel>
                             </Grid>
@@ -657,14 +701,17 @@
                                 <TextBlock Margin="{StaticResource Space.Top.2}" Style="{StaticResource Text.Label}" Text="{DynamicResource Profiles.Delay}" TextWrapping="Wrap" />
                                 <StackPanel Grid.Column="1">
                                     <StackPanel Orientation="Horizontal">
-                                        <TextBox x:Name="ProfileDelayBox" Width="{StaticResource Size.FieldValue}" AutomationProperties.Name="{DynamicResource Profiles.Delay}" />
+                                        <TextBox x:Name="ProfileDelayBox" Width="{StaticResource Size.FieldValue}" TextChanged="OnProfileTextEdited" AutomationProperties.Name="{DynamicResource Profiles.Delay}" />
                                         <TextBlock Margin="{StaticResource Space.Left.3}" VerticalAlignment="Center" Style="{StaticResource Text.Dim}" Text="{DynamicResource Profiles.Delay.Hint}" />
                                     </StackPanel>
+                                    <ContentControl x:Name="DelayError" Style="{StaticResource Field.Error}" Visibility="Collapsed" />
                                 </StackPanel>
                             </Grid>
                         </StackPanel>
                         </Border>
                     </StackPanel>
+                    </StackPanel>
+                    </Grid>
                 </StackPanel>
                 <TextBlock x:Name="ProfilesMessage" Margin="{StaticResource Space.Top.4}" Style="{StaticResource Text.Dim}" />
             </StackPanel>
@@ -1075,5 +1122,33 @@
             </StackPanel>
         </StackPanel>
         </ScrollViewer>
+
+        <!-- Confirmation (protótipo, tela 16): a veil over the window and the question; MainWindow.Modal.cs. -->
+        <Grid x:Name="ModalLayer" Grid.ColumnSpan="2" Background="{DynamicResource Brush.Scrim}" Visibility="Collapsed"
+              PreviewKeyDown="OnModalKeyDown" KeyboardNavigation.TabNavigation="Cycle"
+              KeyboardNavigation.ControlTabNavigation="Cycle" KeyboardNavigation.DirectionalNavigation="Cycle">
+            <Border Width="{StaticResource Size.Modal}" Style="{StaticResource Modal}">
+                <StackPanel>
+                    <Border x:Name="ModalIconTile" HorizontalAlignment="Left">
+                        <Viewbox Width="{StaticResource Size.NavIcon}" Height="{StaticResource Size.NavIcon}">
+                            <Canvas Width="{StaticResource Size.Icon}" Height="{StaticResource Size.Icon}">
+                                <Path x:Name="ModalIcon" />
+                            </Canvas>
+                        </Viewbox>
+                    </Border>
+                    <TextBlock x:Name="ModalTitle" Margin="{StaticResource Space.Top.4}" Style="{StaticResource Text.CardTitle}" />
+                    <TextBlock x:Name="ModalText" Style="{StaticResource Text.Dim}" />
+                    <Grid Margin="{StaticResource Space.Top.6}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="{StaticResource Size.ModalGap}" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Button x:Name="ModalCancelButton" Style="{StaticResource Button.Secondary}" Click="OnModalCancel" />
+                        <Button x:Name="ModalConfirmButton" Grid.Column="2" Style="{StaticResource Button.Danger}" Click="OnModalConfirm" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+        </Grid>
     </Grid>
 </Window>

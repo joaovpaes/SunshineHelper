@@ -114,22 +114,25 @@ public sealed partial class AppFixture : IAsyncLifetime
         return null;
     }
 
-    /// <summary>The message box the main window opened (it appears a moment after the click).</summary>
-    public Window WaitForModalWindow()
+    /// <summary>Deletes the profile with this name through the editor and answers the app's own
+    /// confirmation. The last profile cannot be deleted, so another one is saved first.</summary>
+    public void DeleteProfile(string name)
     {
-        var deadline = DateTime.UtcNow.AddSeconds(10);
-        while (DateTime.UtcNow < deadline)
+        const string other = "TA6 fica";
+        Open("NavProfiles");
+        if (Find("ProfileList").FindFirstDescendant(cf => cf.ByName(other)) is null)
         {
-            var modals = Main!.ModalWindows;
-            if (modals.Length > 0)
-            {
-                return modals[0];
-            }
-
-            Thread.Sleep(100);
+            Find("NewProfileButton").AsButton().Invoke();
+            Find("ProfileNameBox").AsTextBox().Text = other;
+            Find("SaveProfileButton").AsButton().Invoke();
+            WaitForSettings(t => t.Contains(other, StringComparison.Ordinal));
+            Find("ProfileBackButton").AsButton().Invoke();
         }
 
-        throw new InvalidOperationException("No message box opened.");
+        Find("ProfileList").FindFirstDescendant(cf => cf.ByName(name))!.AsListBoxItem().Select();
+        Find("EditProfileButton").AsButton().Invoke();
+        Find("DeleteProfileButton").AsButton().Invoke();
+        Find("ModalConfirmButton").AsButton().Invoke();
     }
 
     /// <summary>Text of a TextBlock, TextBox or other element with a name.</summary>

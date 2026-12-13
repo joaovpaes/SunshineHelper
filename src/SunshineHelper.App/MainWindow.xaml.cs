@@ -23,6 +23,7 @@ public partial class MainWindow : Window
     private readonly DispatcherTimer _statusTimer = new() { Interval = TimeSpan.FromSeconds(1) };
     private bool _refreshing;
     private bool _loadingGeneral;
+    private bool _restoringNav;
 
     internal MainWindow(AppHost host, IMainWindowEnvironment? environment = null)
     {
@@ -66,8 +67,24 @@ public partial class MainWindow : Window
 
     private async Task OnNavSelectionChangedAsync(object sender, SelectionChangedEventArgs e)
     {
-        if (NavList.SelectedItem is not ListBoxItem { Tag: string page })
+        if (_restoringNav || NavList.SelectedItem is not ListBoxItem { Tag: string page } chosen)
         {
+            return;
+        }
+
+        // Leaving the profile editor with edits not saved asks first: the menu stays on Profiles
+        // meanwhile, without reloading what is on screen.
+        if (page != "Profiles" && ProfilesCard.Visibility == Visibility.Visible && HasUnsavedProfileEdits)
+        {
+            _restoringNav = true;
+            NavList.SelectedItem = NavProfiles;
+            _restoringNav = false;
+            if (await MayLeaveEditorAsync())
+            {
+                ShowProfilesView(editing: false);
+                NavList.SelectedItem = chosen;
+            }
+
             return;
         }
 

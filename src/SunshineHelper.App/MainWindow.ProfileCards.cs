@@ -170,10 +170,12 @@ public partial class MainWindow
         }
     }
 
-    private void OnDuplicateProfile(object sender, RoutedEventArgs e)
+    private void OnDuplicateProfile(object sender, RoutedEventArgs e) => _host.Fire(OnDuplicateProfileAsync(), "ui", "OnDuplicateProfile");
+
+    private async Task OnDuplicateProfileAsync()
     {
         var profile = FindProfile(_host.Settings.Current, _editingProfileId);
-        if (profile is null)
+        if (profile is null || !await MayLeaveEditorAsync())
         {
             return;
         }
@@ -187,8 +189,15 @@ public partial class MainWindow
         StartNewProfile(copy);
     }
 
-    private void OnProfilesBack(object sender, RoutedEventArgs e)
+    private void OnProfilesBack(object sender, RoutedEventArgs e) => _host.Fire(OnProfilesBackAsync(), "ui", "OnProfilesBack");
+
+    private async Task OnProfilesBackAsync()
     {
+        if (!await MayLeaveEditorAsync())
+        {
+            return;
+        }
+
         LoadProfiles(_editingProfileId);
         ShowProfilesView(editing: false);
     }
