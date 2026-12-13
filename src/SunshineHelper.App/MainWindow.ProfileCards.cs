@@ -21,6 +21,14 @@ public partial class MainWindow
     {
         ProfilesOverview.Visibility = editing ? Visibility.Collapsed : Visibility.Visible;
         ProfileEditor.Visibility = editing ? Visibility.Visible : Visibility.Collapsed;
+
+        // The editor has its own header (title, Cancel and Save), as in the prototype.
+        PageHeader.Visibility = editing ? Visibility.Collapsed : Visibility.Visible;
+        if (editing)
+        {
+            ProfileTabs.SelectedIndex = 0;
+        }
+
         NewProfileButton.Visibility = !editing && ProfilesCard.Visibility == Visibility.Visible
             ? Visibility.Visible
             : Visibility.Collapsed;

@@ -59,18 +59,21 @@ public partial class MainWindow
         var input = profile is null ? preset ?? new ProfileFormInput() : ProfileForm.FromProfile(profile);
         ProfileNameBox.Text = input.Name;
         ProfileClientsBox.Text = input.ClientNamesText;
-        SelectMode(ResolutionModeBox, input.ResolutionMode);
+        SelectTag(ResolutionModeBox, input.ResolutionMode.ToString());
         ResolutionBox.Text = input.ResolutionText;
-        SelectMode(HdrModeBox, input.HdrMode);
-        HdrOnBox.IsChecked = input.HdrOn;
-        SelectMode(FpsModeBox, input.FpsMode);
+        SelectTag(HdrModeBox, HdrTag(input.HdrMode, input.HdrOn));
+        SelectTag(FpsModeBox, input.FpsMode.ToString());
         FpsBox.Text = input.FpsText;
         RevertOnDisconnectBox.IsChecked = input.RevertOnDisconnect;
         ProfileDelayBox.Text = input.LauncherDelayText;
+        ShowCurtainBox.IsChecked = input.ShowCurtain;
         DefaultProfileBox.IsChecked = profile is not null
             && string.Equals(_host.Settings.Current.DefaultProfileId, profile.Id, StringComparison.Ordinal);
 
         DeleteProfileButton.IsEnabled = profile is not null;
+        DuplicateEditorButton.IsEnabled = profile is not null;
+        ShowEditorHeader(profile);
+        ShowRecentClients();
         ProfilesMessage.Text = string.Empty;
         _loadingProfiles = false;
         UpdateModeFields();
@@ -107,12 +110,13 @@ public partial class MainWindow
         ClientNamesText = ProfileClientsBox.Text,
         ResolutionMode = ModeOf(ResolutionModeBox),
         ResolutionText = ResolutionBox.Text,
-        HdrMode = ModeOf(HdrModeBox),
-        HdrOn = HdrOnBox.IsChecked == true,
+        HdrMode = HdrModeOf(HdrModeBox),
+        HdrOn = TagOf(HdrModeBox) == HdrOnTag,
         FpsMode = ModeOf(FpsModeBox),
         FpsText = FpsBox.Text,
         RevertOnDisconnect = RevertOnDisconnectBox.IsChecked == true,
         LauncherDelayText = ProfileDelayBox.Text,
+        ShowCurtain = ShowCurtainBox.IsChecked == true,
     };
 
     private void OnProfileSelected(object sender, SelectionChangedEventArgs e)
@@ -137,12 +141,11 @@ public partial class MainWindow
         }
     }
 
-    /// <summary>The value boxes only matter in "Fixed value" mode.</summary>
+    /// <summary>The value boxes only show in "Fixed" mode.</summary>
     private void UpdateModeFields()
     {
-        ResolutionBox.IsEnabled = ModeOf(ResolutionModeBox) == ProfileValueMode.Fixed;
-        HdrOnBox.IsEnabled = ModeOf(HdrModeBox) == ProfileValueMode.Fixed;
-        FpsBox.IsEnabled = ModeOf(FpsModeBox) == ProfileValueMode.Fixed;
+        ResolutionBoxRow.Visibility = ModeOf(ResolutionModeBox) == ProfileValueMode.Fixed ? Visibility.Visible : Visibility.Collapsed;
+        FpsBoxRow.Visibility = ModeOf(FpsModeBox) == ProfileValueMode.Fixed ? Visibility.Visible : Visibility.Collapsed;
         UpdateFpsPermissionNotice();
     }
 
@@ -275,22 +278,4 @@ public partial class MainWindow
 
         return saved;
     }
-
-    private static void SelectMode(System.Windows.Controls.ComboBox box, ProfileValueMode mode)
-    {
-        string tag = mode.ToString();
-        foreach (ComboBoxItem item in box.Items)
-        {
-            if (string.Equals(item.Tag as string, tag, StringComparison.Ordinal))
-            {
-                box.SelectedItem = item;
-                return;
-            }
-        }
-    }
-
-    private static ProfileValueMode ModeOf(System.Windows.Controls.ComboBox box) =>
-        box.SelectedItem is ComboBoxItem { Tag: string tag } && Enum.TryParse(tag, out ProfileValueMode mode)
-            ? mode
-            : ProfileValueMode.Leave;
 }

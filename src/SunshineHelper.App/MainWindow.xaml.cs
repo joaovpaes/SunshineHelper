@@ -76,6 +76,7 @@ public partial class MainWindow : Window
         PageTitle.SetResourceReference(TextBlock.TextProperty, $"Page.{page}.Title");
         PageDescription.SetResourceReference(TextBlock.TextProperty, $"Page.{page}.Description");
 
+        PageHeader.Visibility = Visibility.Visible;
         bool isPanel = page == "Panel";
         PanelCard.Visibility = isPanel ? Visibility.Visible : Visibility.Collapsed;
         bool isGeneral = page == "General";
