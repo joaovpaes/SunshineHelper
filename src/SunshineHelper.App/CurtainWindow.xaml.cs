@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
@@ -44,6 +45,36 @@ public partial class CurtainWindow : Window
 
     public CurtainWindow() => InitializeComponent();
 
+    private bool _preview;
+
+    /// <summary>"See the curtain" from the profile editor (E18t-2b): the window takes the focus, says how to close it and
+    /// closes on a click, on Esc or when the focus leaves. Set before the window has a handle.</summary>
+    internal bool IsPreview
+    {
+        get => _preview;
+        init
+        {
+            _preview = value;
+            if (!value)
+            {
+                return;
+            }
+
+            ShowActivated = true;
+            Focusable = true;
+            CloseHint.Visibility = Visibility.Visible;
+            MouseUp += (_, _) => Dismiss();
+            Deactivated += (_, _) => Dismiss();
+            KeyDown += (_, e) =>
+            {
+                if (e.Key == Key.Escape)
+                {
+                    Dismiss();
+                }
+            };
+        }
+    }
+
     /// <summary>Creates the window's handle with its styles, without showing it.</summary>
     internal nint PrepareHandle()
     {
@@ -54,7 +85,15 @@ public partial class CurtainWindow : Window
 
         nint handle = new WindowInteropHelper(this).EnsureHandle();
         HwndSource.FromHwnd(handle)?.AddHook(WndProc);
-        ClickThroughWindow.Apply(handle);
+        if (IsPreview)
+        {
+            ClickThroughWindow.ApplyFadeOnly(handle);
+        }
+        else
+        {
+            ClickThroughWindow.Apply(handle);
+        }
+
         ClickThroughWindow.SetAlpha(handle, 0);
         return _handle = handle;
     }
@@ -75,6 +114,11 @@ public partial class CurtainWindow : Window
         // Fluid on fast screens: the animations follow the screen's refresh rate, and only while the curtain is up.
         _frameRate = Math.Max(60, WindowsScreenResolutions.RefreshRate());
         Show();
+        if (IsPreview)
+        {
+            Activate();
+        }
+
         Animate(true);
         FadeTo(1, null, atOnce);
     }
@@ -93,7 +137,14 @@ public partial class CurtainWindow : Window
             if (!_open)
             {
                 Animate(false);
-                Hide();
+                if (IsPreview)
+                {
+                    Close();
+                }
+                else
+                {
+                    Hide();
+                }
             }
         });
     }

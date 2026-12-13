@@ -1,6 +1,8 @@
 using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
+using SunshineHelper.Application.Transitions;
+using SunshineHelper.Domain.Session;
 using SunshineHelper.Domain.Settings;
 
 namespace SunshineHelper.App;
@@ -27,14 +29,39 @@ public partial class MainWindow
     private void UpdatePreview()
     {
         var input = ReadProfileForm();
-        var clients = ProfileForm.ParseClientNames(input.ClientNamesText);
-        string device = clients.Count > 0 ? clients[0]
-            : input.Name.Trim() is { Length: > 0 } name ? name
-            : Text("Profiles.Preview.Device");
+        string device = PreviewDevice(input);
 
         ShowCard(PreviewCard, input.Card, device);
         PreviewTitle.Text = string.Format(CultureInfo.CurrentCulture, Text("Curtain.Connect.Title"), device);
         ShowChips(PreviewChips, input);
+    }
+
+    private string PreviewDevice(ProfileFormInput input)
+    {
+        var clients = ProfileForm.ParseClientNames(input.ClientNamesText);
+        return clients.Count > 0 ? clients[0]
+            : input.Name.Trim() is { Length: > 0 } name ? name
+            : Text("Profiles.Preview.Device");
+    }
+
+    private void OnSeeCurtain(object sender, RoutedEventArgs e)
+    {
+        var window = CreateCurtainPreview();
+        Action<string, ClientProfile, DesiredEnvironment> close = (_, _, _) => Dispatcher.InvokeAsync(window.Dismiss);
+
+        // A stream connecting now must not find the preview over the screen.
+        _host.StreamStarting += close;
+        window.Closed += (_, _) => _host.StreamStarting -= close;
+        window.Open();
+    }
+
+    /// <summary>The full-screen curtain of the profile in the editor, not yet shown.</summary>
+    internal CurtainWindow CreateCurtainPreview()
+    {
+        var input = ReadProfileForm();
+        var window = new CurtainWindow { IsPreview = true };
+        window.Render(CurtainPreview.Connect(input, PreviewDevice(input), _host.CardImage(input.Card)));
+        return window;
     }
 
     /// <summary>One chip per value the profile sets, written as typed (a wrong value shows too).</summary>

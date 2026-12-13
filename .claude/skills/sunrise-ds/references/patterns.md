@@ -41,7 +41,8 @@
 ## Editor de perfil
 - Página própria dentro de Perfis (voltar: "Perfis"), com **abas**: Identificação · Cartão da cortina · Tela do PC ·
   Controle · Comportamento. À direita, a pré-visualização fixa "Como fica na cortina" (cartão, título, chips) e o botão
-  "Ver a cortina".
+  "Ver a cortina": a cortina de conexão dos campos atuais (salvos ou não) em tela cheia; fecha com clique, Esc ou
+  quando perde o foco, com o aviso "Clique ou Esc para fechar" no rodapé. Só tem linha o que o perfil fixa.
 - Cabeçalho: Cancelar e **Salvar** (desabilitado até haver mudança válida) e o chip Warn "Alterações não salvas".
 - Campo: rótulo à esquerda (150 px), controle à direita. Modos em controle segmentado (Seguir o cliente / Fixar / Não
   mexer); o campo de valor só aparece em "Fixar". Campo de texto: 40 px, fundo `SurfaceRaised`, contorno

@@ -64,6 +64,12 @@
             </StackPanel>
         </Grid>
 
+        <!-- Only in the preview of the profile editor (E18t-2b): the real curtain cannot be clicked. -->
+        <TextBlock x:Name="CloseHint" Visibility="Collapsed" VerticalAlignment="Bottom" HorizontalAlignment="Center"
+                   Margin="{StaticResource Pad.CurtainAttention}" FontFamily="{StaticResource Font.Text}"
+                   FontSize="{StaticResource FontSize.Body}" Foreground="{DynamicResource Brush.TextDim}"
+                   Text="{DynamicResource Curtain.Preview.Close}" />
+
         <!-- Screen 38: a store keeps coming to the front; A shows it, B keeps waiting (read from the controller). -->
         <Border x:Name="Attention" Visibility="Collapsed" VerticalAlignment="Bottom" Margin="{StaticResource Pad.CurtainAttention}"
                 Background="{DynamicResource Brush.Surface}" BorderBrush="{DynamicResource Brush.Warn}"

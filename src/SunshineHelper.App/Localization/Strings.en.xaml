@@ -387,6 +387,7 @@
     <sys:String x:Key="Profiles.Card.Color.5">Brown</sys:String>
     <sys:String x:Key="Profiles.Card.Color.6">Teal</sys:String>
     <sys:String x:Key="Profiles.Preview.Device">Device</sys:String>
+    <sys:String x:Key="Profiles.Preview.See">See the curtain</sys:String>
     <sys:String x:Key="Profiles.Editor.Edit">Edit profile</sys:String>
     <sys:String x:Key="Profiles.Editor.New">New profile</sys:String>
     <sys:String x:Key="Profiles.Editor.Subtitle">{0} · changes only apply after saving.</sys:String>
@@ -743,6 +744,7 @@
     <sys:String x:Key="Curtain.Attention.Wait">Keep waiting</sys:String>
     <sys:String x:Key="Curtain.Retracted">Curtain pulled back ·</sys:String>
     <sys:String x:Key="Curtain.Retracted.Back">comes back when you are done</sys:String>
+    <sys:String x:Key="Curtain.Preview.Close">Click or press Esc to close</sys:String>
     <sys:String x:Key="Curtain.Launcher.Steam">Steam</sys:String>
     <sys:String x:Key="Curtain.Launcher.Xbox">the Xbox app</sys:String>
     <sys:String x:Key="Curtain.Launcher.Gog">GOG Galaxy</sys:String>

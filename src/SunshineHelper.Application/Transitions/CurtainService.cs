@@ -1,4 +1,3 @@
-using System.Globalization;
 using SunshineHelper.Application.Channel;
 using SunshineHelper.Application.CloseGame;
 using SunshineHelper.Application.Diagnostics;
@@ -578,25 +577,7 @@ public sealed class CurtainService
         switch (_state.Kind)
         {
             case CurtainKind.Connect:
-                CurtainStepState applied = _applied ? CurtainStepState.Done : CurtainStepState.Running;
-                List<CurtainStepView> steps = [];
-                if (_desired.Resolution is { } size)
-                {
-                    steps.Add(Step(CurtainStepText.Resolution, applied, string.Create(CultureInfo.InvariantCulture, $"{size.Width} × {size.Height}")));
-                }
-
-                if (_desired.Hdr is { } hdr)
-                {
-                    steps.Add(Step(hdr ? CurtainStepText.HdrOn : CurtainStepText.HdrOff, applied));
-                }
-
-                if (_desired.FpsLimit is { } fps)
-                {
-                    steps.Add(Step(CurtainStepText.FpsLimit, applied, fps.ToString(CultureInfo.InvariantCulture)));
-                }
-
-                steps.Add(Step(CurtainStepText.PlayniteFullScreen, _applied ? CurtainStepState.Running : CurtainStepState.Pending));
-                return steps;
+                return CurtainConnectSteps.For(_desired, _applied);
             case CurtainKind.Launch:
                 return
                 [

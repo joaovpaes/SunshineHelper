@@ -387,6 +387,7 @@
     <sys:String x:Key="Profiles.Card.Color.5">Marrom</sys:String>
     <sys:String x:Key="Profiles.Card.Color.6">Verde-azulado</sys:String>
     <sys:String x:Key="Profiles.Preview.Device">Aparelho</sys:String>
+    <sys:String x:Key="Profiles.Preview.See">Ver a cortina</sys:String>
     <sys:String x:Key="Profiles.Editor.Edit">Editar perfil</sys:String>
     <sys:String x:Key="Profiles.Editor.New">Novo perfil</sys:String>
     <sys:String x:Key="Profiles.Editor.Subtitle">{0} · mudanças só valem depois de salvar.</sys:String>
@@ -743,6 +744,7 @@
     <sys:String x:Key="Curtain.Attention.Wait">Continuar esperando</sys:String>
     <sys:String x:Key="Curtain.Retracted">Cortina recolhida ·</sys:String>
     <sys:String x:Key="Curtain.Retracted.Back">volta quando terminar</sys:String>
+    <sys:String x:Key="Curtain.Preview.Close">Clique ou Esc para fechar</sys:String>
     <sys:String x:Key="Curtain.Launcher.Steam">a Steam</sys:String>
     <sys:String x:Key="Curtain.Launcher.Xbox">o app Xbox</sys:String>
     <sys:String x:Key="Curtain.Launcher.Gog">o GOG Galaxy</sys:String>
