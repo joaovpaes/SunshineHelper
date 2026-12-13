@@ -1,4 +1,6 @@
 using FlaUI.Core.AutomationElements;
+using FlaUI.Core.Input;
+using FlaUI.Core.WindowsAPI;
 using Shouldly;
 using Xunit;
 
@@ -48,6 +50,29 @@ public class ScreenTests(AppFixture app)
         }
 
         titles.Distinct().Count().ShouldBe(screens.Length, "each screen has its own title");
+    }
+
+    /// <summary>UX3, L3: the menu and a button answer to the keyboard alone.</summary>
+    [Fact]
+    public void O_menu_e_os_botoes_respondem_ao_teclado()
+    {
+        RequireDesktop();
+        app.Open("NavPanel");
+        app.Main!.SetForeground();
+        app.Find("NavPanel").Focus();
+
+        Keyboard.Type(VirtualKeyShort.DOWN);
+        app.FindOrNull("ProfileList").ShouldNotBeNull("the down arrow goes to Profiles");
+
+        app.Find("NewProfileButton").Focus();
+        Keyboard.Type(VirtualKeyShort.RETURN);
+        app.FindOrNull("ProfileNameBox").ShouldNotBeNull("Enter presses the button in focus");
+        app.Find("ProfileBackButton").Focus();
+        Keyboard.Type(VirtualKeyShort.RETURN);
+
+        app.Find("NavProfiles").Focus();
+        Keyboard.Type(VirtualKeyShort.UP);
+        app.FindOrNull("StatusText").ShouldNotBeNull("the up arrow goes back to the Panel");
     }
 
     [Fact]

@@ -19,6 +19,7 @@ namespace SunshineHelper.App.Services;
 /// (TA5a). Then it opens again and walks every screen with the controller, makes a package and marks
 /// a problem (TA5b). Last it applies and saves a profile, checks the open-report line of the log (Q0) and
 /// throws an error on the UI thread to see the app stand (M25) (TA5c).
+/// The first opening is by the controller combo, and the later ones must meet the opening budget (UX3).
 /// Runs on the UI thread (the overlay's timer lives there) and only ever waits with <c>Task.Delay</c>.
 /// </summary>
 internal static class UiTestRunner
@@ -42,7 +43,7 @@ internal static class UiTestRunner
             host.Settings.Publish(current with
             {
                 Profiles = [TestProfile()],
-                Controller = current.Controller with { Overlay = current.Controller.Overlay with { PauseGame = true } },
+                Controller = current.Controller with { Overlay = new OverlaySettings { PauseGame = true } },
                 Features = current.Features.With(FeatureCatalog.MarkProblemKey, true),
             });
 
@@ -73,8 +74,11 @@ internal static class UiTestRunner
             }
 
             string? lastOpenReport = LastLogLine("open report:");
-            overlay.Open();
-            report.Add("overlay-open", await WaitAsync(() => overlay.IsOpen), "");
+            // UX3: the combo held on the scripted controller, not a direct call, opens the overlay.
+            pad.Hold(new OverlaySettings().Combo.ToMask());
+            bool byCombo = await WaitAsync(() => overlay.IsOpen);
+            pad.Release();
+            report.Add("overlay-open", byCombo, "by the controller combo");
             report.Add("overlay-has-focus", await WaitAsync(() => WindowsForegroundFocus.GetForegroundProcessId() == Environment.ProcessId), "");
             report.Add("game-frozen", await WaitAsync(() => host.Pause.IsPaused && AllThreadsSuspended(game)), "paused: " + host.Pause.IsPaused);
             if (stop != UiTestStop.None)
@@ -96,10 +100,11 @@ internal static class UiTestRunner
             report.Add("overlay-closed", await WaitAsync(() => !overlay.IsOpen), "");
             report.Add("game-running", await WaitAsync(() => !host.Pause.IsPaused && !AnyThreadSuspended(game)), "paused: " + host.Pause.IsPaused);
             report.Add("game-focus-back", await WaitAsync(() => WindowsForegroundFocus.GetForegroundProcessId() == game.Id), "");
-            await CheckOpenReportAsync(lastOpenReport, report);
+            string? firstOpenReport = await CheckOpenReportAsync(lastOpenReport, report);
 
             await WalkScreensAsync(overlay, pad, game, report);
             await ApplyAndSaveProfileAsync(host, overlay, pad, game, report);
+            await CheckOpenBudgetAsync(firstOpenReport, report);
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {
@@ -144,7 +149,7 @@ internal static class UiTestRunner
         DiagnosticFiles.ReadLastLines(FileDiagnosticLog.DefaultPath, 600)?.LastOrDefault(l => l.Contains(text, StringComparison.Ordinal));
 
     /// <summary>Q0: one line per opening, saying what the focus and the pause did.</summary>
-    private static async Task CheckOpenReportAsync(string? before, UiTestReport report)
+    private static async Task<string?> CheckOpenReportAsync(string? before, UiTestReport report)
     {
         string? line = null;
         bool found = await WaitAsync(() =>
@@ -155,6 +160,25 @@ internal static class UiTestRunner
         string fields = line is null ? "" : line[line.IndexOf("open report:", StringComparison.Ordinal)..];
         report.Add("open-report-line", found && fields.Contains("got-front=yes", StringComparison.Ordinal)
             && fields.Contains("pause=Paused", StringComparison.Ordinal), fields);
+        return line;
+    }
+
+    /// <summary>UX3: the three openings after the first one (warm, as in the middle of a stream) stay
+    /// under the budget. The first is only told: it also builds the window for the first time.</summary>
+    private static async Task CheckOpenBudgetAsync(string? first, UiTestReport report)
+    {
+        string[] later = [];
+        await WaitAsync(() =>
+        {
+            string[] lines = DiagnosticFiles.ReadLastLines(FileDiagnosticLog.DefaultPath, 600)?
+                .Where(l => l.Contains("open report:", StringComparison.Ordinal)).ToArray() ?? [];
+            later = first is null ? [] : lines[(Array.LastIndexOf(lines, first) + 1)..];
+            return later.Length >= 3;
+        });
+        OverlayOpenTimes times = OverlayOpenBudget.Judge(later);
+        OverlayOpenTimes cold = OverlayOpenBudget.Judge(first is null ? [] : [first]);
+        report.Add("overlay-open-time", later.Length >= 3 && times.Within,
+            $"median {times.MedianMs} ms of {later.Length} openings (limit {OverlayOpenBudget.LimitMs}); first {cold.MedianMs} ms");
     }
 
     /// <summary>The third part (TA5c): applies the profile from the Profiles screen, throws an error on the UI

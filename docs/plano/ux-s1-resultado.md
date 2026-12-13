@@ -24,3 +24,8 @@ sempre igual, para o L2 do E37 comparar imagens?
 ## Limite
 O estudo desenha o `CloseGameAlertWindow` e um painel com os estilos reais do app. A `MainWindow` e o overlay
 entram no E37, com dados falsos.
+
+## UX3 (2026-12-12)
+O L3 roda no runner: `--ui-test` abre o overlay pelo combo do controle simulado e confere o tempo de abertura
+(mediana abaixo de 150 ms), e o FlaUI navega pelo teclado. O L4 são `docs/design/tarefas.yml` e a checagem de
+"reduzir animações". Não foi preciso `tools/testar_ui.ps1`.

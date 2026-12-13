@@ -42,6 +42,7 @@ jobs:
               - '*.sln'
               - 'global.json'
               - 'scripts/**'
+              - 'docs/design/**'
               - '.editorconfig'
               - '.github/workflows/ci.yml'
 
