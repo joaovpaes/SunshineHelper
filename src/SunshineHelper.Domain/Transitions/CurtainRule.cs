@@ -37,6 +37,10 @@ public enum CurtainFront
 
     /// <summary>A window of a known launcher (Steam, the Xbox service…): minimized, never closed.</summary>
     KnownLauncher,
+
+    /// <summary>A question box of any other program (Playnite's safe-mode question, a game's error): someone must answer
+    /// it, so the curtain leaves at once (addendum E23-CORTINA-DIALOGO of ADR 0034).</summary>
+    Question,
 }
 
 public enum CurtainPhase
@@ -214,6 +218,12 @@ public static class CurtainRule
                 _ => CurtainActions.Hide,
             };
             return new(CurtainState.Hidden, done);
+        }
+
+        // Covering a question would leave the person stuck until the limit (seen on the tablet: Playnite's safe mode).
+        if (front == CurtainFront.Question)
+        {
+            return End(state);
         }
 
         state = state with { Confirmed = 0 };
