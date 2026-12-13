@@ -211,6 +211,35 @@ public sealed class ProfileEditorTests : IDisposable
     }
 
     [Fact]
+    public async Task The_side_column_follows_the_fields_before_saving()
+    {
+        var host = await StartTwoAsync();
+        try
+        {
+            var seen = Sta.Run(() =>
+            {
+                var content = OpenEditor(host);
+                string Heading() => ((TextBlock)content.FindName("PreviewTitle")).Text;
+                string Chips() => string.Join("|", ((WrapPanel)content.FindName("PreviewChips")).Children
+                    .Cast<Border>().Select(chip => ((TextBlock)chip.Child).Text));
+                var before = (Heading: Heading(), Chips: Chips());
+                Type(content, "ProfileClientsBox", "Tablet");
+                Type(content, "FpsBox", "120");
+                return (before, after: (Heading: Heading(), Chips: Chips()));
+            });
+
+            seen.before.Heading.ShouldContain("XBOX");
+            seen.before.Chips.ShouldBe("60 FPS");
+            seen.after.Heading.ShouldContain("Tablet");
+            seen.after.Chips.ShouldBe("120 FPS");
+        }
+        finally
+        {
+            await host.DisposeAsync();
+        }
+    }
+
+    [Fact]
     public async Task The_last_profile_cannot_be_deleted()
     {
         var host = await StartAsync(Profile("sala", "Sala", "XBOX"));

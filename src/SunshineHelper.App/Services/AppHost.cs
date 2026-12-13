@@ -143,6 +143,11 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
     private static string CardFolder(string settingsFile) =>
         Path.Combine(Path.GetDirectoryName(settingsFile) ?? string.Empty, "cartoes");
 
+    /// <summary>The profile's own picture, when its card uses one and the file is still there.</summary>
+    internal string? CardImage(ProfileCurtainSettings curtain) => curtain is { Kind: CurtainCardKind.Image, ImageFile: { } file }
+        ? new CurtainCoverStore(CoverFolder(SettingsFile), _diagnosticLog, cards: CardFolder(SettingsFile)).CardImage(file)
+        : null;
+
     private static string CoverFolder(string settingsFile) =>
         Path.Combine(Path.GetDirectoryName(settingsFile) ?? string.Empty, "cache", "capas");
 
