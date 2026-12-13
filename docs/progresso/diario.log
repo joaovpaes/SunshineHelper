@@ -251,3 +251,4 @@
 2026-12-12 | - | UX3 | feito | #442 | - | L3/L4 na CI; UX4 ja estava pronto | 105 | 0 | nao
 2026-12-12 | - | E47 | feito | #443 | - | run com PASS/FAIL no AP4 (5/5); celular sem prova | 150 | 0 | nao
 2026-12-13 | - | E23 | em andamento | #447 | - | registro dos avisos (E23-AVISO-INICIO); E23-CORTINA-DIALOGO provado no AP4 | 75 | 0 | nao
+2026-12-13 | - | D-PLAYNITE-CONTROLE-SAIDA | testado no PC | #448 | - | build do ramo provado no AP4 | 275 | 0 | nao
