@@ -102,6 +102,7 @@ function Test-Case([string]$Id, [string]$Title, [scriptblock]$Body) {
     $started = $clock.Elapsed
     $gameBefore = Get-LastGameStart
     Set-Status $(if ($script:cancelArmed) { 'running' } elseif (Test-Path $cancelFile) { 'cancelled' } else { 'running' }) $Title
+    $stopBlock = $false
     try { & $Body }
     catch {
         if ($_.Exception.Message -eq 'CANCELLED') {
@@ -109,19 +110,27 @@ function Test-Case([string]$Id, [string]$Title, [scriptblock]$Body) {
             $results.Add($script:current); Save-Report
             throw
         }
-        Check 'the case ran to the end' $false (Hide-Private $_.Exception.Message)
-        try { if (Test-StreamShown) { Press b; Press b } } catch { }   # out of a half-open overlay
+        if ($_.Exception.Message -eq 'BLOCK') { $stopBlock = $true }
+        else {
+            Check 'the case ran to the end' $false (Hide-Private $_.Exception.Message)
+            try { if (Test-StreamShown) { Press b; Press b } } catch { }   # out of a half-open overlay
+        }
     }
     # Only the cases "02" open a game: in the others, one that started took a press meant for the overlay.
     $gameAfter = Get-LastGameStart
     if ($Id -notlike '02*' -and $gameAfter -and $gameAfter -ne $gameBefore) {
         Check 'no game started by itself' $false 'a press with the overlay open reached Playnite (D-OVERLAY-PLAYNITE-ENTRADA)'
         # In the list block, a new session puts things back for the next cases (quitting asks the game to close).
-        if ($Id -notlike '*-*') { try { Invoke-Quit | Out-Null; Start-Sleep 5; Start-Stream } catch { } }
+        if ($Id -notlike '*-*') {
+            try { Invoke-Quit | Out-Null; Start-Sleep 5; Start-Stream }
+            catch { if ($_.Exception.Message -eq 'BLOCK') { $stopBlock = $true } }
+        }
     }
     $script:current.Seconds = [int]($clock.Elapsed - $started).TotalSeconds
+    if ($stopBlock) { Note 'the block stopped here: the session did not apply, so its other cases did not run' }
     $results.Add($script:current)
     Save-Report
+    if ($stopBlock) { throw 'BLOCK' }
 }
 
 function Save-Report {
@@ -397,7 +406,10 @@ function Start-Stream {
     $mark = Get-LogMark
     $script:streamMark = $mark
     Invoke-Stream | Out-Null
-    Check 'session started and applied' (Wait-Until { (Get-Session) -and (Get-LogSince $mark) -match "op 'session-start', ok True" } 30)
+    $applied = Wait-Until { (Get-Session) -and (Get-LogSince $mark) -match "op 'session-start', ok True" } 30
+    Check 'session started and applied' $applied
+    # With no session, a game opened from here counts as "opened before the stream": the app never closes it.
+    if (-not $applied) { throw 'BLOCK' }
     Test-Applied 'the tablet profile is on the PC'
     Check 'black backdrop up for the session' (Wait-Until { (Get-LogSince $mark) -match 'backdrop: shown' } 15)
     Wait-Until { (Get-LogSince $mark) -match 'curtain#\d+: left' } 40 | Out-Null   # A on the curtain would be lost
@@ -521,6 +533,17 @@ function Invoke-LauncherCheck {
     }
 }
 
+# A block whose session did not apply ends the stream; the next block starts a new one.
+function Invoke-Block([scriptblock]$Body) {
+    try { & $Body }
+    catch {
+        if ($_.Exception.Message -ne 'BLOCK') { throw }
+        Write-Host 'block stopped: ending the stream before the next one.'
+        Invoke-Cleanup
+        Wait-Until { -not (Get-Session) } 60 | Out-Null
+    }
+}
+
 # ---- Run ----------------------------------------------------------------------------------------------------------------
 
 Remove-Item $cancelFile -ErrorAction SilentlyContinue
@@ -551,9 +574,9 @@ Start-Process powershell -WindowStyle Hidden -ArgumentList '-NoProfile', '-Execu
     "`"$(Join-Path $PSScriptRoot 'tablet_status.ps1')`"", '-StatusFile', "`"$statusFile`"", '-ParentId', $PID, '-CancelFile', "`"$cancelFile`""
 $script:cancelArmed = $true
 try {
-    if ($Only -contains 'lista') { Invoke-ListBlock }
-    if ($Only -contains 'sessao') { Invoke-SessionBlock }
-    foreach ($jr in $Only | Where-Object { $_ -match '^JR\d$' }) { Invoke-GameBlock $jr }
+    if ($Only -contains 'lista') { Invoke-Block { Invoke-ListBlock } }
+    if ($Only -contains 'sessao') { Invoke-Block { Invoke-SessionBlock } }
+    foreach ($jr in $Only | Where-Object { $_ -match '^JR\d$' }) { Invoke-Block { Invoke-GameBlock $jr } }
     Invoke-LauncherCheck
 } catch {
     if ($_.Exception.Message -ne 'CANCELLED') { throw }
@@ -566,6 +589,10 @@ try {
         Test-Restored 'at the end'
         $log = Get-LogSince $startMark
         $errors = @($log -split "`n" | Where-Object { $_ -match '\[(ERROR|FATAL)\]' })
+        # A resolution the video driver refuses is logged as an error, but the app handles it (see Test-Applied).
+        $refusals = @($errors | Where-Object { $_ -match 'DISP_CHANGE_BADMODE' })
+        $errors = @($errors | Where-Object { $_ -notmatch 'DISP_CHANGE_BADMODE' })
+        if ($refusals) { Note "$($refusals.Count) ERROR line(s) of a resolution the video driver refused, not counted" }
         Check 'no ERROR in app.log' ($errors.Count -eq 0) "$($errors.Count) line(s)"
         $now = Read-Shared $settingsFile | ConvertFrom-Json
         Check 'profiles as before' ((ConvertTo-Json $now.profiles -Depth 9 -Compress) -eq (ConvertTo-Json $settings.profiles -Depth 9 -Compress)) "backup: $runDir\settings-before.json"
