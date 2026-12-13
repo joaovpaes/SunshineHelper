@@ -40,7 +40,7 @@
 param(
     [Parameter(Position = 0, Mandatory)]
     [ValidateSet('check', 'unlock', 'lock', 'stream', 'pause', 'resume', 'press', 'shot', 'pcshot', 'tap', 'key', 'stop',
-        'cleanup', 'logcat', 'redact', 'pclog', 'run')]
+        'cleanup', 'logcat', 'redact', 'pclog', 'run', 'load')]   # load: only the functions, for tablet_e2e.ps1
     [string]$Command,
     [string]$App,
     [string]$Out,
@@ -401,7 +401,8 @@ function Test-PadDropped {
     if (-not (Test-Path $log)) { return $false }
     $state = ''
     foreach ($line in (Get-Content $log -Tail 4000)) {
-        if ($line -match 'CLIENT CONNECTED') { $state = '' }
+        # The pad also goes when the client leaves; Sunshine writes its log late, so that may be the last thing in it.
+        if ($line -match 'CLIENT (DIS)?CONNECTED') { $state = '' }
         elseif ($line -match 'Connecting to ViGEmBus') { $state = 'alive' }
         elseif ($line -match 'Disconnecting from ViGEmBus' -and $state -eq 'alive') { $state = 'dropped' }
     }
