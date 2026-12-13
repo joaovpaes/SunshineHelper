@@ -21,12 +21,10 @@ public static class ClickThroughWindow
     private const int ExStyleIndex = -20;
 
     /// <summary>Call after the window has a handle and a hook that calls <see cref="KeepLayered"/>.</summary>
-    public static void Apply(nint window)
-    {
-        var index = (WINDOW_LONG_PTR_INDEX)ExStyleIndex;
-        int style = PInvoke.GetWindowLong((HWND)window, index);
-        _ = PInvoke.SetWindowLong((HWND)window, index, style | Styles);
-    }
+    public static void Apply(nint window) => Add(window, Styles);
+
+    /// <summary>Only the fade: the preview of the curtain (E18t-2b) takes the focus and the clicks.</summary>
+    public static void ApplyFadeOnly(nint window) => Add(window, LayeredStyle | ToolWindowStyle);
 
     public static bool IsApplied(nint window) =>
         (PInvoke.GetWindowLong((HWND)window, (WINDOW_LONG_PTR_INDEX)ExStyleIndex) & Styles) == Styles;
@@ -42,6 +40,13 @@ public static class ClickThroughWindow
 
         Marshal.WriteInt32(lParam, sizeof(int), Marshal.ReadInt32(lParam, sizeof(int)) | LayeredStyle);
         return true;
+    }
+
+    private static void Add(nint window, int styles)
+    {
+        var index = (WINDOW_LONG_PTR_INDEX)ExStyleIndex;
+        int style = PInvoke.GetWindowLong((HWND)window, index);
+        _ = PInvoke.SetWindowLong((HWND)window, index, style | styles);
     }
 
     /// <summary>0 is invisible, 255 is solid.</summary>

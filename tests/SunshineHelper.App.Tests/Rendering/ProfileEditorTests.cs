@@ -240,6 +240,38 @@ public sealed class ProfileEditorTests : IDisposable
     }
 
     [Fact]
+    public async Task See_the_curtain_draws_the_fields_not_saved_yet_in_a_window_that_can_be_closed()
+    {
+        var host = await StartTwoAsync();
+        try
+        {
+            var seen = Sta.Run(() =>
+            {
+                var content = OpenEditor(host);
+                Type(content, "ProfileClientsBox", "Tablet");
+                Type(content, "FpsBox", "120");
+                var curtain = ((MainWindow)Window.GetWindow(content)).CreateCurtainPreview();
+                var result = (
+                    curtain.IsPreview,
+                    Heading: ((TextBlock)curtain.FindName("Heading")).Text,
+                    Lines: ((StackPanel)curtain.FindName("Steps")).Children.Count,
+                    Hint: ((UIElement)curtain.FindName("CloseHint")).Visibility);
+                curtain.Close();
+                return result;
+            });
+
+            seen.IsPreview.ShouldBeTrue();
+            seen.Heading.ShouldContain("Tablet");
+            seen.Lines.ShouldBe(2);
+            seen.Hint.ShouldBe(Visibility.Visible);
+        }
+        finally
+        {
+            await host.DisposeAsync();
+        }
+    }
+
+    [Fact]
     public async Task The_last_profile_cannot_be_deleted()
     {
         var host = await StartAsync(Profile("sala", "Sala", "XBOX"));

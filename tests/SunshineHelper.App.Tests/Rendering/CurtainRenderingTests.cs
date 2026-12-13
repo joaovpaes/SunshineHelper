@@ -24,7 +24,7 @@ public sealed class CurtainRenderingTests
     public static TheoryData<string, string> Matrix()
     {
         var data = new TheoryData<string, string>();
-        foreach (string scene in new[] { "Connect", "Launch", "Close", "Attention", "Cover", "Icon", "DeviceIcon", "DeviceImage" })
+        foreach (string scene in new[] { "Connect", "Launch", "Close", "Attention", "Cover", "Icon", "DeviceIcon", "DeviceImage", "Preview" })
         {
             data.Add(scene, "Dark");
             data.Add(scene, "Light");
@@ -88,11 +88,27 @@ public sealed class CurtainRenderingTests
         applied.ShouldBeTrue();
     }
 
+    [Fact]
+    public void The_preview_takes_the_focus_and_the_clicks()
+    {
+        bool interactive = Sta.Run(() =>
+        {
+            Sta.UseTheme("Dark");
+            var window = new CurtainWindow { IsPreview = true };
+            nint handle = window.PrepareHandle();
+            bool result = !ClickThroughWindow.IsApplied(handle) && window.ShowActivated && window.Focusable;
+            window.Close();
+            return result;
+        });
+
+        interactive.ShouldBeTrue();
+    }
+
     private static RenderTargetBitmap Draw(string scene, string theme)
     {
         Sta.UseTheme(theme);
         Sta.UseTexts(longer: false);
-        var window = new CurtainWindow();
+        var window = new CurtainWindow { IsPreview = scene == "Preview" };
         window.ScaleTo(_screen.Height);
         window.Render(scene switch
         {
@@ -100,6 +116,7 @@ public sealed class CurtainRenderingTests
             "Icon" => View("Launch") with { Cover = new(CurtainCoverSource.Icon, SamplePicture(256, 256)) },
             "DeviceIcon" => View("Connect") with { Card = new("laptop", 3, null) },
             "DeviceImage" => View("Connect") with { Card = new("tv", 1, SamplePicture(480, 640)) },
+            "Preview" => View("Connect"),
             _ => View(scene),
         });
 

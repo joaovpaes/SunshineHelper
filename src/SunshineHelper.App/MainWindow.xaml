@@ -541,6 +541,17 @@
                                 <local:CurtainCardView x:Name="PreviewCard" Margin="{StaticResource Space.Top.2}" HorizontalAlignment="Center" />
                                 <TextBlock x:Name="PreviewTitle" Margin="{StaticResource Space.Top.4}" Style="{StaticResource Text.Strong}" TextWrapping="Wrap" />
                                 <WrapPanel x:Name="PreviewChips" Margin="{StaticResource Space.Top.2}" />
+                                <Button x:Name="SeeCurtainButton" Margin="{StaticResource Space.Top.2}" Style="{StaticResource Button.Secondary}"
+                                        Click="OnSeeCurtain" AutomationProperties.Name="{DynamicResource Profiles.Preview.See}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Viewbox Width="{StaticResource Size.NavIcon}" Height="{StaticResource Size.NavIcon}">
+                                            <Canvas Width="{StaticResource Size.Icon}" Height="{StaticResource Size.Icon}">
+                                                <Path Data="{StaticResource Icon.Monitor}" Fill="{DynamicResource Brush.Text}" />
+                                            </Canvas>
+                                        </Viewbox>
+                                        <TextBlock Margin="{StaticResource Space.Left.2}" VerticalAlignment="Center" Text="{DynamicResource Profiles.Preview.See}" />
+                                    </StackPanel>
+                                </Button>
                             </StackPanel>
                         </Border>
                         <Border x:Name="ToFixCallout" Margin="{StaticResource Space.Top.6}" Style="{StaticResource Callout.ToFix}" Visibility="Collapsed">
