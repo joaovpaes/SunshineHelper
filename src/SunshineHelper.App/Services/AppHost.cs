@@ -569,8 +569,10 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
         if (uiTestGamepad is not null)
         {
             // --ui-test (TA5): a scripted controller, and nothing that would end the stand-in stream
-            // (no Sunshine is running, so the watchdog would put the PC back at once).
+            // (no Sunshine is running, so the watchdog would put the PC back at once). The controller
+            // watcher does run, so the overlay is opened by its combo like in a real stream (UX3).
             host.GamepadReader = uiTestGamepad;
+            host.StartControllerWatcher();
             return host;
         }
 

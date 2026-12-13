@@ -1,0 +1,10 @@
+# UX3 (ADR 0048, L4): quantas ações cada tarefa do overlay custa, no máximo.
+# "steps" são os botões apertados com o overlay já aberto (o combo que o abre não conta).
+# OverlayTaskTests executa os passos e confere o resultado. O conteúdo é JSON (válido em YAML),
+# para ler sem biblioteca nova.
+[
+  { "id": "back-to-game", "max": 1, "steps": ["B"] },
+  { "id": "switch-profile", "max": 3, "steps": ["RightShoulder", "DPadDown", "A"] },
+  { "id": "restore-now", "max": 2, "steps": ["A", "A"] },
+  { "id": "save-to-profile", "max": 4, "steps": ["RightShoulder", "RightShoulder", "X", "A"] }
+]
