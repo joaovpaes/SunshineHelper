@@ -259,6 +259,14 @@ public sealed class ProfilesPageTests : IDisposable
 
             shown.Hdr.ShouldBe("On");
             shown.Curtain.ShouldBe(true);
+
+            // The screen saves without blocking: the file is written a moment after the click.
+            var deadline = DateTime.UtcNow.AddSeconds(10);
+            while (host.Settings.Current.Profiles[0].Curtain.Show && DateTime.UtcNow < deadline)
+            {
+                await Task.Delay(20, TestContext.Current.CancellationToken);
+            }
+
             var saved = host.Settings.Current.Profiles.ShouldHaveSingleItem();
             saved.Display.Hdr.Mode.ShouldBe(ProfileValueMode.Fixed);
             saved.Display.Hdr.FixedValue.ShouldBeFalse();
