@@ -73,8 +73,12 @@ function Test-Frozen([string]$ProcessName) {
 
 function Read-Shared([string]$Path) {
     if (-not (Test-Path -LiteralPath $Path)) { return '' }
-    $stream = [System.IO.File]::Open($Path, 'Open', 'Read', 'ReadWrite')   # the app is writing to it
-    try { return [System.IO.StreamReader]::new($stream).ReadToEnd() } finally { $stream.Dispose() }
+    # The app is writing to it: share everything (never block its file swap) and try again while it holds the file.
+    foreach ($try in 1..20) {
+        try { $stream = [System.IO.File]::Open($Path, 'Open', 'Read', 'ReadWrite, Delete') }
+        catch { if ($try -eq 20) { throw }; Start-Sleep -Milliseconds 100; continue }
+        try { return [System.IO.StreamReader]::new($stream).ReadToEnd() } finally { $stream.Dispose() }
+    }
 }
 
 function Get-LogMark { return (Read-Shared (Join-Path $appData 'logs\app.log')).Length }

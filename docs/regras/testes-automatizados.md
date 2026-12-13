@@ -30,7 +30,7 @@ Abra este arquivo antes de planejar qualquer código novo que exija teste.
 - Mínimo fixo de 80% em Domain e Application continua (portão da fase 1, item 5).
 
 ## Teste completo no tablet (decisão do João, 2026-12-13)
-- `tools/tablet_e2e.ps1` é longo (cerca de 1h30; reserve 2 h). Roda **só depois de uma preview publicada**, adaptado ao
+- `tools/tablet_e2e.ps1` é longo (cerca de 30 min; reserve 45). Roda **só depois de uma preview publicada**, adaptado ao
   que a preview trouxe. Não faz parte de PR nem da CI.
 - **Só com autorização do João**: o Claude pede antes (cartão) e o roteiro ainda pergunta numa janela no PC (padrão
   "Não").

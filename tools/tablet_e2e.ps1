@@ -1,7 +1,7 @@
 ﻿# End-to-end test of the whole stream experience on the test tablet (AP4), with a timer per case and a PASS/FAIL report.
 # Drives the tablet with tablet_adb.ps1 (virtual controller, Moonlight) and judges on the PC (tablet_pc_state.ps1).
 # The person must leave the PC, the tablet and every other controller alone while it runs.
-# It is long: run it only after a preview is published, when the person asks. It never starts by itself: a window on
+# It takes about 30 minutes: run it only after a preview is published, when the person asks. It never starts by itself: a window on
 # the PC asks first (default "No"). To cancel: hold Ctrl+Shift+Q for 1 s on the PC's keyboard, or create the file
 # %TEMP%\sunshinehelper-tablet\e2e-cancel; the script then ends the session, puts the PC back and reports what ran.
 #
@@ -9,8 +9,12 @@
 #   lista   overlay on Playnite's list, the Adjust screen and every overlay function, with no game
 #   sessao  pause, resume, quit and reconnect, with no game
 #   JR1..   one reference game each: launch, adjust, pause, back to Playnite, close
-# Needs %TEMP%\sunshinehelper-tablet\jr-map.json ({"JR1":{"right":2},"rescueMenu":{"press":["menu","down","a"]}}:
-# presses of "right" from the list's first game, and the buttons to "Restore the PC" in Playnite's menu)
+# Needs %TEMP%\sunshinehelper-tablet\jr-map.json ({"JR1":{"right":2},"listReset":{"press":["ls","a"]},
+# "rescueMenu":{"press":["view","down","a"]}}: presses of "right" from the list's first game; the buttons that pick
+# another filter preset and back, which puts Playnite's selection on the first game (it remembers the last one) and
+# leaves the person's preset chosen; and the buttons to "Restore the PC" in Playnite's menu)
+# Optional list-view.txt, same folder: the print (Get-ScreenPrint, numbers separated by spaces) of the list right
+# after listReset, to notice that B switched the view (row or grid) and switch it back.
 # and %LOCALAPPDATA%\SunshineHelper\matriz-local.json (program -> JRn). Game names never enter the repository.
 param([string[]]$Only = @('lista', 'sessao', 'JR1', 'JR2', 'JR3', 'JR4'), [switch]$List)
 
@@ -49,7 +53,7 @@ while (Get-Process -Id $PID -ErrorAction SilentlyContinue) {
 
 function Request-Authorization {
     Add-Type -AssemblyName System.Windows.Forms
-    $text = "Iniciar o teste automático no tablet?`n`nBlocos: $($Only -join ', ')`nTeste completo: cerca de 1h30 (reserve 2 h).`n" +
+    $text = "Iniciar o teste automático no tablet?`n`nBlocos: $($Only -join ', ')`nTeste completo: cerca de 30 min (reserve 45).`n" +
         "Não use o PC, o tablet nem outro controle.`n`nPara cancelar: segure Ctrl + Shift + Q por 1 segundo."
     $owner = New-Object System.Windows.Forms.Form -Property @{ TopMost = $true }
     try { return [System.Windows.Forms.MessageBox]::Show($owner, $text, 'SunshineHelper · teste no tablet', 'YesNo', 'Warning', 'Button2') -eq 'Yes' }
@@ -73,10 +77,10 @@ $script:shotNumber = 1
 
 # Planned minutes of each case, for the progress bar of the box on screen (tablet_status.ps1).
 $plan = [ordered]@{}
-if ($Only -contains 'lista') { $plan += [ordered]@{ '01' = 3; '06' = 4; '07' = 3; '10a' = 4; '10b' = 3; '10c' = 2; '10d' = 2 } }
-if ($Only -contains 'sessao') { $plan += [ordered]@{ '03' = 3; '04' = 1; '05' = 3 } }
+if ($Only -contains 'lista') { $plan += [ordered]@{ '01' = 1; '06' = 1; '07' = 0.5; '10a' = 1; '10b' = 0.5; '10c' = 0.5; '10d' = 0.5 } }
+if ($Only -contains 'sessao') { $plan += [ordered]@{ '03' = 1; '04' = 0.5; '05' = 1 } }
 foreach ($jr in $Only | Where-Object { $_ -match '^JR\d$' }) {
-    foreach ($step in @(@('02', 2), @('08', 7), @('10', 3), @('03', 2), @('09', 2), @('04', 1))) { $plan["$($step[0])-$jr"] = $step[1] }
+    foreach ($step in @(@('02', 2), @('08', 1.5), @('10', 0.5), @('03', 1), @('09', 0.5), @('04', 0.5))) { $plan["$($step[0])-$jr"] = $step[1] }
 }
 $statusFile = Join-Path $stateDir 'e2e-status.json'
 
@@ -96,6 +100,7 @@ function Test-Case([string]$Id, [string]$Title, [scriptblock]$Body) {
     $script:current = [pscustomobject]@{ Id = $Id; Title = $Title; Seconds = 0; Checks = New-Object System.Collections.Generic.List[string] }
     Write-Host ("[{0:hh\:mm\:ss}] {1}  {2}" -f $clock.Elapsed, $Id, $Title)
     $started = $clock.Elapsed
+    $gameBefore = Get-LastGameStart
     Set-Status $(if ($script:cancelArmed) { 'running' } elseif (Test-Path $cancelFile) { 'cancelled' } else { 'running' }) $Title
     try { & $Body }
     catch {
@@ -106,6 +111,13 @@ function Test-Case([string]$Id, [string]$Title, [scriptblock]$Body) {
         }
         Check 'the case ran to the end' $false (Hide-Private $_.Exception.Message)
         try { if (Test-StreamShown) { Press b; Press b } } catch { }   # out of a half-open overlay
+    }
+    # Only the cases "02" open a game: in the others, one that started took a press meant for the overlay.
+    $gameAfter = Get-LastGameStart
+    if ($Id -notlike '02*' -and $gameAfter -and $gameAfter -ne $gameBefore) {
+        Check 'no game started by itself' $false 'a press with the overlay open reached Playnite (D-OVERLAY-PLAYNITE-ENTRADA)'
+        # In the list block, a new session puts things back for the next cases (quitting asks the game to close).
+        if ($Id -notlike '*-*') { try { Invoke-Quit | Out-Null; Start-Sleep 5; Start-Stream } catch { } }
     }
     $script:current.Seconds = [int]($clock.Elapsed - $started).TotalSeconds
     $results.Add($script:current)
@@ -133,6 +145,32 @@ function Test-PlayniteSound([string]$Wanted, [string]$When) {
     $now = Get-PlayniteSound
     if ($now -eq 'no sound session') { Note "Playnite music ${When}: Windows shows no sound session for it" }
     else { Check "Playnite music $Wanted $When" $ok $now }
+}
+
+# ---- Playnite ---------------------------------------------------------------------------------------------------------
+
+# The last "a game is starting" line of Playnite's log (not shown anywhere: it has the game's name).
+function Get-LastGameStart {
+    @((Read-Shared (Join-Path $env:APPDATA 'Playnite\playnite.log')) -split "`n" -match '\|GamesEditor:Starting ')[-1]
+}
+function Reset-PlayniteList {
+    foreach ($button in $jrMap.listReset.press) { Press $button; Start-Sleep -Milliseconds 900 }
+    Start-Sleep 2
+    Restore-ListView
+}
+
+# B switches Playnite's list between a row and a grid in some themes, and "right N times" only means one thing in
+# one of them. list-view.txt (next to jr-map.json) is the screen print of the right view just after the reset.
+function Restore-ListView {
+    $file = Join-Path $stateDir 'list-view.txt'
+    if (-not (Test-Path $file)) { return }
+    [int[]]$wanted = -split (Get-Content $file -Raw)
+    if ((Compare-ScreenPrint $wanted (Get-ScreenPrint)) -le 25) { return }
+    Press b; Start-Sleep 2
+    $left = Compare-ScreenPrint $wanted (Get-ScreenPrint)
+    if ($left -le 25) { Note "Playnite's list was in the other view; put back with B"; return }
+    Press b; Start-Sleep 2
+    Note "Playnite's list does not look like list-view.txt ($left% different)"
 }
 
 # ---- Controller and overlay -------------------------------------------------------------------------------------------
@@ -172,8 +210,18 @@ function Get-Wanted {
         Fps = if ($null -ne $env.fpsLimit) { [int]$env.fpsLimit } else { $baseline.Fps }
     }
 }
-function Test-Applied([string]$Name) {
-    $ok = Wait-Until { (Format-PcState (Get-PcState)) -eq (Format-PcState (Get-Wanted)) } 20
+function Test-Applied([string]$Name, [int]$Mark = -1) {
+    $script:refused = $null
+    $ok = Wait-Until {
+        $wanted = Get-Wanted
+        # A resolution the video driver refuses: the app warns, puts the screen back and goes on with the rest.
+        if ($Mark -ge 0 -and (Get-LogSince $Mark) -match 'display: requested (\d+x\d+) .*DISP_CHANGE_BADMODE') {
+            $script:refused = $Matches[1]
+            $wanted.Resolution = $baseline.Resolution
+        }
+        (Format-PcState (Get-PcState)) -eq (Format-PcState $wanted)
+    } 20
+    if ($script:refused) { Note "${Name}: the video driver refused $($script:refused); the app warned and kept the rest" }
     Check $Name $ok "asked $(Format-PcState (Get-Wanted)); PC $(Format-PcState (Get-PcState))"
 }
 function Get-AskedKey { ConvertTo-Json (Get-Session).active.environment -Compress }
@@ -183,24 +231,36 @@ function Submit-Change([string]$Before) {
     Press a
     return Wait-Until { (Get-AskedKey) -ne $Before } 6
 }
+# The screen matches before the change ends, and the overlay ignores presses until then. If it closed by itself
+# meanwhile, that is a defect: record it and open the same row again so the other rows are still tested.
+function Confirm-OverlayStayed([string]$Name, [int]$Mark, [int]$Row) {
+    Wait-Until { (Get-LogSince $Mark) -match 'overlay: change: done' } 15 | Out-Null
+    Start-Sleep 1
+    if ((Get-LogSince $Mark) -notmatch 'overlay: closed') { return }
+    Check "${Name}: the overlay stays open" $false 'it closed by itself (D-OVERLAY-FECHA-SOZINHO)'
+    Open-Tab 2
+    if ($Row) { Press down -Times $Row }
+}
 # One row of the Adjust screen: step, apply, check. At the end of the list it steps the other way.
-function Step-Row([string]$Name, [string]$Direction) {
+function Step-Row([string]$Name, [string]$Direction, [int]$Row) {
     $before = Get-AskedKey
+    $mark = Get-LogMark
     Press $Direction
     if (-not (Submit-Change $before)) {
         Press $(if ($Direction -eq 'right') { 'left' } else { 'right' })
         if (-not (Submit-Change $before)) { Check "$Name changes" $false 'A applied nothing'; return }
     }
-    Test-Applied $Name
+    Test-Applied $Name $mark
+    Confirm-OverlayStayed $Name $mark $Row
 }
 
 function Test-AdjustOneByOne {
     Open-Tab 2
     foreach ($round in 1..3) {
         $dir = if ($round % 2) { 'right' } else { 'left' }
-        Step-Row "round ${round}: resolution alone" $dir
-        Press down; Step-Row "round ${round}: HDR alone" $dir
-        Press down; Step-Row "round ${round}: FPS alone" $dir
+        Step-Row "round ${round}: resolution alone" $dir 0
+        Press down; Step-Row "round ${round}: HDR alone" $dir 1
+        Press down; Step-Row "round ${round}: FPS alone" $dir 2
         Press up -Times 2
     }
     Press y; Press a; Start-Sleep 3; Close-Tab
@@ -211,8 +271,12 @@ function Test-AdjustTogether {
     foreach ($round in 1..3) {
         $dir = if ($round % 2) { 'right' } else { 'left' }
         $before = Get-AskedKey
+        $mark = Get-LogMark
         Press $dir; Press down; Press $dir; Press down; Press $dir; Press up -Times 2
-        if (Submit-Change $before) { Test-Applied "round ${round}: the three at once" }
+        if (Submit-Change $before) {
+            Test-Applied "round ${round}: the three at once" $mark
+            Confirm-OverlayStayed "round ${round}: the three at once" $mark 0
+        }
         else { Check "round ${round}: the three at once" $false 'A applied nothing' }
     }
     Press y; Press a; Start-Sleep 3; Close-Tab
@@ -221,11 +285,23 @@ function Test-AdjustTogether {
 # ---- Playnite's input --------------------------------------------------------------------------------------------------
 
 function Test-PlayniteResponds([string]$When) {
-    $one = Get-ScreenPrint; Start-Sleep -Milliseconds 1500; $two = Get-ScreenPrint
-    $noise = Compare-ScreenPrint $one $two
-    Press right; Start-Sleep -Milliseconds 1500
-    $moved = Compare-ScreenPrint $two (Get-ScreenPrint)
-    Press left
+    # The overlay combo can leave a Playnite panel open behind it (D-OVERLAY-PLAYNITE-ENTRADA): close it and try again.
+    foreach ($try in 1, 2) {
+        $one = Get-ScreenPrint; Start-Sleep -Milliseconds 1500; $two = Get-ScreenPrint
+        $noise = Compare-ScreenPrint $one $two
+        Press right; Start-Sleep -Milliseconds 1500
+        $moved = Compare-ScreenPrint $two (Get-ScreenPrint)
+        if ($moved -gt $noise + 1.5) { Press left }
+        else {
+            # The selection may be at the end of a row, where right goes nowhere.
+            Press left; Start-Sleep -Milliseconds 1500
+            $moved = Compare-ScreenPrint $two (Get-ScreenPrint)
+            if ($moved -gt $noise + 1.5) { Press right }
+        }
+        if ($moved -gt $noise + 1.5 -or $try -eq 2) { break }
+        Note "Playnite did not move $When; pressed B once (a panel open?) and tried again"
+        Press b; Start-Sleep 1
+    }
     Check "Playnite answers the controller $When" ($moved -gt $noise + 1.5) "screen changed $moved%, still $noise%"
 }
 
@@ -238,7 +314,7 @@ function Test-PlayniteDeaf([string]$When) {
     Press right -Times 2; Press down
     Close-Overlay; Start-Sleep -Milliseconds 800
     $changed = Compare-ScreenPrint $before (Get-ScreenPrint)
-    Check "Playnite gets no command with the overlay $When" ($changed -le $noise + 1.5) "screen changed $changed%, still $noise%"
+    Check "Playnite gets no command with the overlay $When" ($changed -le $noise + 1.5) "screen changed $changed%, still $noise%; known: D-OVERLAY-PLAYNITE-ENTRADA"
     if ($changed -gt $noise + 1.5) { Press b }   # a panel the combo opened in Playnite (D-OVERLAY-PLAYNITE-ENTRADA)
 }
 
@@ -319,20 +395,25 @@ function Test-RestoreNow {
 function Start-Stream {
     $script:padReady = $false
     $mark = Get-LogMark
+    $script:streamMark = $mark
     Invoke-Stream | Out-Null
     Check 'session started and applied' (Wait-Until { (Get-Session) -and (Get-LogSince $mark) -match "op 'session-start', ok True" } 30)
     Test-Applied 'the tablet profile is on the PC'
     Check 'black backdrop up for the session' (Wait-Until { (Get-LogSince $mark) -match 'backdrop: shown' } 15)
-    Start-Sleep 8
+    Wait-Until { (Get-LogSince $mark) -match 'curtain#\d+: left' } 40 | Out-Null   # A on the curtain would be lost
+    Start-Sleep 4
     Press a; Start-Sleep 4   # Playnite's lock screen
 }
 function Suspend-Stream { Invoke-Pause | Out-Null; Start-Sleep 6 }
 function Resume-Stream { $script:padReady = $false; Invoke-Resume | Out-Null; Start-Sleep 6 }
 function Stop-Session([string]$When) {
-    $mark = Get-LogMark
+    # A press that leaked from the overlay can change Playnite's filter preset: put the person's one back.
+    if ((Test-StreamShown) -and (Get-ForegroundName) -match 'Playnite') { Press b; Start-Sleep 1; Reset-PlayniteList }
     Invoke-Quit | Out-Null
     Test-Restored $When
-    Check "black backdrop gone $When" (Wait-Until { (Get-LogSince $mark) -match 'backdrop: taken down' } 15)
+    # The last word of the session's log, not one after the quit: "Restore now" takes it down earlier.
+    Check "black backdrop gone $When" (Wait-Until {
+            @([regex]::Matches((Get-LogSince $script:streamMark), 'backdrop: (shown|taken down)'))[-1].Value -match 'taken down' } 15)
 }
 
 # ---- Blocks -------------------------------------------------------------------------------------------------------------
@@ -388,6 +469,7 @@ function Invoke-GameBlock([string]$Jr) {
         if ($null -eq $right -or -not $programs) { throw "$Jr is not in jr-map.json and matriz-local.json." }
         $mark = Get-LogMark
         Start-Stream
+        Reset-PlayniteList
         Press right -Times $right; Start-Sleep 1
         Press a; Start-Sleep 2; Press a
         $ok = Wait-Until { $programs -contains (Get-ForegroundName) } 120
@@ -403,7 +485,9 @@ function Invoke-GameBlock([string]$Jr) {
     Test-Case "10-$Jr" "${Jr}: perfis e pacote pelo overlay" { Test-ProfilesTab; Test-Package }
     Test-Case "03-$Jr" "${Jr}: Voltar congela o jogo; retomar solta" {
         Suspend-Stream
-        Check 'game frozen while away' (Wait-Until { Test-Frozen $script:game } 30)
+        # The app freezes a game only with the overlay; nothing is decided for a disconnect, so this is only told.
+        if (Wait-Until { Test-Frozen $script:game } 30) { Note 'the game is frozen while away' }
+        else { Note 'the game keeps running while away (the app freezes it only with the overlay)' }
         Resume-Stream
         Check 'game running after resuming' (Wait-Until { -not (Test-Frozen $script:game) } 30)
         Test-Applied 'profile back after resuming'
@@ -416,7 +500,7 @@ function Invoke-GameBlock([string]$Jr) {
             Test-PlayniteDeaf 'with the game frozen'
             Open-Overlay; Press down; Press a; Press a
         } else {             # even games: the close combo (View + Y)
-            Press 'view,y' -Hold 6500; Start-Sleep 2; Press a
+            Press 'view,y' -Hold 6500   # closes on release; an A after it would start the game again in Playnite
         }
         Check 'game closed' (Wait-Until { -not (Get-Process -Name $script:game -ErrorAction SilentlyContinue) } 40)
         Start-Sleep 8
