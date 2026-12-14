@@ -47,3 +47,6 @@
 2026-12-14 | I28 | nova | usuario | - | Editor de perfil: resolucao escolhida em lista (combo) das resolucoes que o driver aceita no monitor da transmissao, em vez de digitar largura x altura; cobre o limite do driver e evita resolucoes invalidas. Fazer junto com a ideia da mensagem de recusa | -
 2026-12-14 | I29 | nova | usuario | - | Avisar o usuario quando um item do perfil falha no comeco da transmissao (hoje so vai ao log; o aviso do overlay so aparece na troca de perfil) | -
 2026-12-14 | I27 | aceita | usuario | - | Mensagem melhor quando o driver de video recusa a resolucao (DISP_CHANGE_BADMODE): dizer que e limite do driver e o que continuou valendo; registrar como limitacao conhecida do projeto (README e notas) | D-MENSAGEM-TECNICA
+2026-12-14 | I30 | nova | usuario | - | Overlay: mover Restaurar agora e Gerar relatorio (pacote de diagnostico) para a aba Problema (Joao, 2026-12-14) | -
+2026-12-14 | I31 | nova | usuario | - | Overlay: reorganizar a aba Controle, confusa para um leigo: deixar claro para que serve cada opcao e quais dependem de qual (Joao, 2026-12-14; conferir o prototipo antes) | -
+2026-12-14 | I32 | nova | usuario | - | Overlay: botao na pagina inicial para ligar e desligar a telemetria (OSD) do RTSS (Joao, 2026-12-14) | -

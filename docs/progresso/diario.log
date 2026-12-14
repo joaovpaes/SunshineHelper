@@ -275,3 +275,4 @@
 2026-12-14 | - | D-MENSAGEM-TECNICA | em andamento | #465 | - | 2a parte: causa em palavras simples; falta CI e pode mesclar | 250 | 0 | nao
 2026-12-14 | - | D-MENSAGEM-TECNICA | feito | #465 | - | as duas partes mescladas (#464 e #465); sem prova no PC | 252 | 0 | nao
 2026-12-14 | - | D-ANIMACAO-OVERLAY-BARRA | em andamento | #466 | - | saida do overlay e barra de fechar o jogo; falta ver no PC e pode mesclar | 140 | 0 | nao
+2026-12-14 | - | D-ANIMACAO-OVERLAY-BARRA | feito | #466 | - | aprovado no PC (overlay 600 ms e barra fluida); mesclado | 158 | 0 | nao
