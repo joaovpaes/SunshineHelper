@@ -22,7 +22,7 @@ namespace SunshineHelper.App;
 /// mouse does nothing to it: a click neither gives it the focus (<c>WM_MOUSEACTIVATE</c> answers "do not
 /// activate") nor is taken as a click on it (<c>WM_NCHITTEST</c> answers "transparent"). Drawn from a
 /// <see cref="CloseGameAlertView"/>; the rules of what to show are in <see cref="CloseGameAlertModel"/>. The same card also
-/// says "waiting for the controller" at the start of a stream (I33, <see cref="RenderControllerWait"/>).
+/// says "waiting for the controller" at the start of a stream (I33, CloseGameAlertWindow.ControllerWait.cs).
 /// </summary>
 public partial class CloseGameAlertWindow : Window
 {
@@ -65,13 +65,7 @@ public partial class CloseGameAlertWindow : Window
         _danger = Br("Brush.Danger");
 
         FontFamily = (System.Windows.Media.FontFamily)FindResource("Font.Text");
-        Card.Background = Br("Brush.SurfaceOverlay");
-        Card.BorderBrush = Br("Brush.Line");
-        Card.BorderThickness = (Thickness)FindResource("Line.Thickness");
-        Card.CornerRadius = (CornerRadius)FindResource("Radius.XLarge");
-        Card.Padding = (Thickness)FindResource("Pad.Callout");
-        Card.Effect = (System.Windows.Media.Effects.Effect)FindResource("Shadow.2");
-        Card.SetResourceReference(WidthProperty, "Size.Alert");
+        DressCard();
 
         // Designed for a 1080p-high screen; a smaller or bigger screen scales it.
         _scale = Math.Clamp(SystemParameters.PrimaryScreenHeight / BaseHeight, 0.6, 2.5);
@@ -92,6 +86,7 @@ public partial class CloseGameAlertWindow : Window
     /// <summary>Hides the window; the next <see cref="Render"/> builds the card again.</summary>
     internal void Conceal()
     {
+        StopBlink();
         _drawn = null;
         _fill = null;
         Card.Child = null;
@@ -116,6 +111,8 @@ public partial class CloseGameAlertWindow : Window
 
         _drawn = content;
         _fill = null;
+        StopBlink();
+        DressCard();
         string name = view.GameName ?? Text("CloseAlert.Game.Unknown");
 
         switch (view.Kind)
@@ -136,17 +133,16 @@ public partial class CloseGameAlertWindow : Window
         }
     }
 
-    /// <summary>Draws the "waiting for the controller" card (I33): the same card, with the controller's icon, the request
-    /// to move a stick and that it goes away by itself. Nothing in it moves with time.</summary>
-    internal void RenderControllerWait()
+    /// <summary>The card's background, line, corners, padding, shadow and width (the controller's icon takes them off).</summary>
+    private void DressCard()
     {
-        _drawn = null;
-        _fill = null;
-
-        var hint = new StackPanel();
-        hint.Children.Add(TextHint(Text("ControllerWait.Text")));
-        hint.Children.Add(TextHint(Text("ControllerWait.Footer")));
-        Draw(Text("ControllerWait.Title"), _text, "Brush.AccentTint", _accent, null, hint, "Icon.Controller");
+        Card.Background = Br("Brush.SurfaceOverlay");
+        Card.BorderBrush = Br("Brush.Line");
+        Card.BorderThickness = (Thickness)FindResource("Line.Thickness");
+        Card.CornerRadius = (CornerRadius)FindResource("Radius.XLarge");
+        Card.Padding = (Thickness)FindResource("Pad.Callout");
+        Card.Effect = (System.Windows.Media.Effects.Effect)FindResource("Shadow.2");
+        Card.SetResourceReference(WidthProperty, "Size.Alert");
     }
 
     protected override void OnSourceInitialized(EventArgs e)
@@ -215,7 +211,7 @@ public partial class CloseGameAlertWindow : Window
     /// Builds the card: the icon tile and the title on one line, the bar (when <paramref name="progress"/>
     /// is not null) and the hint. Cheap enough to redo 20 times a second, and only while it is on screen.
     /// </summary>
-    private void Draw(string title, Brush titleColor, string tintKey, Brush iconColor, double? progress, UIElement? hint, string iconKey = "Icon.Power")
+    private void Draw(string title, Brush titleColor, string tintKey, Brush iconColor, double? progress, UIElement? hint)
     {
         var heading = new TextBlock
         {
@@ -235,7 +231,7 @@ public partial class CloseGameAlertWindow : Window
             CornerRadius = (CornerRadius)FindResource("Radius.Small"),
             Padding = new Thickness((double)FindResource("Space.1")),
             VerticalAlignment = VerticalAlignment.Center,
-            Child = Icon(iconKey, iconColor),
+            Child = Icon("Icon.Power", iconColor),
         };
 
         var head = new StackPanel { Orientation = Orientation.Horizontal };

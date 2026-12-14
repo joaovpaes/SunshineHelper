@@ -84,7 +84,7 @@ As linhas estão na ordem de execução.
 | UX3, UX4 | Fluxos e métricas de UX (L3/L4) com o overlay e a cortina; L1 e L2 viram checks obrigatórios antes da `0.2.0` (#442; a cortina fica coberta pelo L2 e por "reduzir animações", sem fluxo de ponta a ponta) | — | 0.2 | Bloco C | feito | E19, E23 | 0048 | — |
 | E6 | Rotina de assinatura por versão e WDSI (SS3; a assinatura em si já começou no 0.1) (M20) | E | 0.2 | Bloco C | a fazer | — | 0047 | — |
 | E47 | Teste automático da transmissão em celular e tablet Android pela depuração do Android (adb): abre o Moonlight, confere a conexão, guarda o log do Moonlight (logcat, dados ocultos; começa no S-ADB4) e encerra; requisito extra só neste teste, opcional (ideia I11) (spike antecipado no 0.1 como S-ADB, épico E48) | E | 0.2 | Bloco C | feito | T2 | — | — |
-| I33 | Cartão "Esperando o controle" no começo da transmissão, igual ao aviso de fechar o jogo; some ao reconhecer o controle ou em 1 minuto; interruptor `session.controllerNotice` (ideia I33) | E | 0.2 | — | em andamento | — | 0015 | — |
+| I33 | Cartão "Aguardando conexão com o Controle…" no começo da transmissão (igual ao aviso de fechar o jogo, com círculo de 30 s), depois ícone de controle desconectado até o controle chegar; log `controller#2108` com os tempos; interruptor `session.controllerNotice` (ideia I33) | E | 0.2 | — | em andamento | — | 0015 | — |
 
 ## Marco 0.3 — Confiança (cerca de 10 ciclos; versão estável `0.3.0`)
 

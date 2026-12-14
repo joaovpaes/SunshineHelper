@@ -145,6 +145,12 @@ def xaml_values(text):
     return {key: value.strip() for key, value in re.findall(r'x:Key="([^"]+)"[^>]*>([^<]+)<', text)}
 
 
+def xaml_millis(text):
+    """A XAML Duration (h:m:s with a fraction) in whole milliseconds."""
+    hours, minutes, seconds = text.strip().split(":")
+    return round((int(hours) * 3600 + int(minutes) * 60 + float(seconds)) * 1000)
+
+
 def check_sync(tokens, css, dark_xaml, light_xaml, metrics_xaml):
     errors = []
 
@@ -193,7 +199,10 @@ def check_sync(tokens, css, dark_xaml, light_xaml, metrics_xaml):
         millis = int(number(token["$value"]))
         variable = motion_css.get(name, "--motion-" + name.lower())
         expect("tokens.css", variable, root.get(variable), token["$value"], same_number)
-        expect("Metrics.xaml", f"Motion.{name}", metrics.get(f"Motion.{name}"), f"0:0:0.{millis:03d}")
+        expect("Metrics.xaml", f"Motion.{name}", metrics.get(f"Motion.{name}"), millis, lambda a, b: xaml_millis(a) == b)
+    for name, token in tokens.get("opacity", {}).items():
+        expect("tokens.css", f"--opacity-{kebab(name)}", root.get(f"--opacity-{kebab(name)}"), str(token["$value"]), same_number)
+        expect("Metrics.xaml", f"Opacity.{name}", metrics.get(f"Opacity.{name}"), str(token["$value"]), same_number)
     expect("tokens.css", "--focus-width", root.get("--focus-width"), tokens["focus"]["width"]["$value"], same_number)
     expect("Metrics.xaml", "Focus.Width", metrics.get("Focus.Width"), tokens["focus"]["width"]["$value"], same_number)
     scale = str(tokens["focus"]["scale"]["$value"])

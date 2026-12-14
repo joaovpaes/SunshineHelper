@@ -71,24 +71,60 @@ public sealed class OffscreenRenderingTests
     }
 
     [Fact]
-    public void The_waiting_for_the_controller_card_draws_its_three_lines_with_the_app_texts()
+    public void The_waiting_for_the_controller_card_has_one_line_and_a_ring()
     {
-        // I33: the same card as the close-game alert, with the controller's icon and its own texts.
+        // I33: the same card as the close-game alert, with one line of the app's texts and the ring that counts.
+        var (pixels, texts, ellipses) = Sta.Run(() =>
+        {
+            Sta.EnsureApplication();
+            var window = new CloseGameAlertWindow();
+            window.RenderControllerWait(TimeSpan.Zero);
+            var content = (FrameworkElement)window.Content;
+            var drawn = Pixels(Draw(content, 96, new Size(400, 120)));
+            var words = new List<string>();
+            Collect(content, words);
+            return (drawn, words, Count<System.Windows.Shapes.Ellipse>(content));
+        });
+
+        Distinct(pixels).ShouldBeGreaterThan(3);
+        texts.Count.ShouldBe(1);
+        texts[0].ShouldNotStartWith("ControllerWait.");
+        ellipses.ShouldBe(2, "the ring's track and its arc");
+    }
+
+    [Fact]
+    public void The_controller_off_icon_is_drawn_without_the_card_or_any_text()
+    {
         var (pixels, texts) = Sta.Run(() =>
         {
             Sta.EnsureApplication();
             var window = new CloseGameAlertWindow();
-            window.RenderControllerWait();
+            window.RenderControllerWait(TimeSpan.Zero);
+            window.RenderControllerOff();
             var content = (FrameworkElement)window.Content;
-            var drawn = Pixels(Draw(content, 96, new Size(400, 220)));
+            var drawn = Pixels(Draw(content, 96, new Size(120, 120)));
             var words = new List<string>();
             Collect(content, words);
             return (drawn, words);
         });
 
-        Distinct(pixels).ShouldBeGreaterThan(3);
-        texts.Count.ShouldBe(3);
-        texts.ShouldAllBe(text => !text.StartsWith("ControllerWait.", StringComparison.Ordinal));
+        Distinct(pixels).ShouldBeGreaterThan(1);
+        texts.ShouldBeEmpty();
+    }
+
+    private static int Count<T>(DependencyObject node)
+        where T : DependencyObject
+    {
+        int found = node is T ? 1 : 0;
+        foreach (object child in LogicalTreeHelper.GetChildren(node))
+        {
+            if (child is DependencyObject next)
+            {
+                found += Count<T>(next);
+            }
+        }
+
+        return found;
     }
 
     private static void Collect(DependencyObject node, List<string> texts)

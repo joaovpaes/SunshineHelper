@@ -48,6 +48,11 @@ class Tokens(unittest.TestCase):
         self.tokens = json.loads(read("tokens.json"))
         self.files = [read(n) for n in ("tokens.css", "Colors.Dark.xaml", "Colors.Light.xaml", "Metrics.xaml")]
 
+    def test_xaml_durations_of_a_second_or_more_are_read(self):
+        self.assertEqual(ct.xaml_millis("0:0:0.120"), 120)
+        self.assertEqual(ct.xaml_millis("0:0:1"), 1000)
+        self.assertEqual(ct.xaml_millis("0:1:0.5"), 60500)
+
     def test_a_stale_derivative_fails(self):
         self.tokens["color"]["dark"]["Bg"]["$value"] = "#123456"
         errors = ct.check_sync(self.tokens, *self.files)

@@ -667,9 +667,7 @@
     <sys:String x:Key="CloseAlert.NoTarget.Hint">Playnite did not report a game with a window. Nothing was closed.</sys:String>
     <sys:String x:Key="CloseAlert.NoSession">No stream right now</sys:String>
     <sys:String x:Key="CloseAlert.NoSession.Hint">Nothing was closed.</sys:String>
-    <sys:String x:Key="ControllerWait.Title">Waiting for the controller</sys:String>
-    <sys:String x:Key="ControllerWait.Text">Move a stick on the controller to continue.</sys:String>
-    <sys:String x:Key="ControllerWait.Footer">No controller? This notice goes away by itself in 1 minute.</sys:String>
+    <sys:String x:Key="ControllerWait.Title">Waiting for the controller to connect…</sys:String>
     <sys:String x:Key="CloseAlert.Busy">Still closing the game</sys:String>
     <sys:String x:Key="CloseAlert.Busy.Hint">Wait for the previous request to finish.</sys:String>
     <sys:String x:Key="Feature.CloseGameFromOverlay.Name">"Close the game" in the overlay</sys:String>
@@ -697,7 +695,7 @@
     <sys:String x:Key="Feature.RestartDesktopPlaynite.Name">Reopen Playnite when the stream starts with it open in window mode</sys:String>
     <sys:String x:Key="Feature.RestartDesktopPlaynite.Hint">Only with the launch-wait gate set in Sunshine. If Playnite was open in window mode and no game is running, the gate asks it to quit and opens it in fullscreen, so Quit in Moonlight closes Playnite. The screen shows the desktop for a few seconds. When the stream ends, the app opens window mode again.</sys:String>
     <sys:String x:Key="Feature.ControllerNotice.Name">Waiting for the controller notice</sys:String>
-    <sys:String x:Key="Feature.ControllerNotice.Hint">At the start of the stream, while the PC does not see the controller yet, a notice in the corner of the screen asks you to move a stick. It goes away when the controller is recognized or after 1 minute.</sys:String>
+    <sys:String x:Key="Feature.ControllerNotice.Hint">At the start of the stream, while the PC does not see the controller yet, a notice in the corner of the screen says it is waiting for the controller. After 30 seconds it turns into a small "controller disconnected" icon that blinks gently until the controller is recognized.</sys:String>
     <sys:String x:Key="PlayniteRescue.Title">SunshineHelper · Restore the PC</sys:String>
     <sys:String x:Key="PlayniteRescue.Restored">The PC is back to how it was before the stream.</sys:String>
     <sys:String x:Key="PlayniteRescue.Failed">Could not restore everything. Open SunshineHelper to see what is left.</sys:String>

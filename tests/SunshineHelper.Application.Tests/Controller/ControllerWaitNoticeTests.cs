@@ -20,17 +20,62 @@ public class ControllerWaitNoticeTests
     private ControllerWaitNotice Create() => new(_reader, _flags, _time, _log);
 
     [Fact]
-    public void Com_o_interruptor_desligado_nada_aparece_nem_le_o_controle()
+    public void Com_o_interruptor_desligado_nada_aparece_mas_o_log_mede_o_controle()
     {
         _flags.On = false;
         var notice = Create();
 
         notice.StreamStarted();
         notice.Step(curtainUp: false);
-
-        notice.IsWatching.ShouldBeFalse();
         notice.IsVisible.ShouldBeFalse();
-        _reader.Reads.ShouldBe(0);
+        notice.IsWatching.ShouldBeTrue();
+
+        _time.AdvanceMilliseconds(9_000);
+        _reader.Connect(3, GamepadButtons.None);
+        notice.Step(curtainUp: false);
+
+        notice.IsVisible.ShouldBeFalse();
+        notice.IsWatching.ShouldBeFalse();
+        _log.Lines.ShouldContain("controller wait: stream started: watching for a controller (card off)");
+        _log.Lines.ShouldContain("controller wait: controller recognized on slot 3, 9000 ms after the stream started; card off");
+    }
+
+    [Fact]
+    public void O_log_conta_a_cortina_o_cartao_e_o_icone_com_os_tempos()
+    {
+        var notice = Create();
+        notice.StreamStarted();
+        notice.Step(curtainUp: true);
+        _time.AdvanceMilliseconds(5_000);
+        notice.Step(curtainUp: false);
+        _time.AdvanceMilliseconds(30_000);
+        notice.Step(curtainUp: false);
+        _time.AdvanceMilliseconds(2_000);
+        _reader.Connect(0, GamepadButtons.None);
+        notice.Step(curtainUp: false);
+
+        _log.Lines.ShouldBe(
+        [
+            "controller wait: stream started: watching for a controller (card on)",
+            "controller wait: the curtain is up 0 ms after the stream started: the card waits for it",
+            "controller wait: the curtain left 5000 ms after the stream started",
+            "controller wait: card shown: no controller 5000 ms after the stream started",
+            "controller wait: no controller 30 s after the card showed (35000 ms after the stream started): the card gave way to the disconnected icon",
+            "controller wait: controller recognized on slot 0, 37000 ms after the stream started; icon hidden, 32000 ms after the card showed",
+        ]);
+    }
+
+    [Fact]
+    public void O_log_diz_quando_a_transmissao_acaba_sem_controle()
+    {
+        var notice = Create();
+        notice.StreamStarted();
+        notice.Step(curtainUp: false);
+        _time.AdvanceMilliseconds(12_000);
+
+        notice.StreamEnded();
+
+        _log.Lines[^1].ShouldBe("controller wait: the stream ended 12000 ms after it started with no controller recognized (card on screen)");
     }
 
     [Fact]
@@ -59,7 +104,7 @@ public class ControllerWaitNoticeTests
 
         notice.IsVisible.ShouldBeFalse();
         notice.IsWatching.ShouldBeFalse();
-        _log.Lines.ShouldContain(l => l.Contains("recognized 11000 ms after the stream started", StringComparison.Ordinal));
+        _log.Lines.ShouldContain(l => l.Contains("recognized on slot 0, 11000 ms after the stream started", StringComparison.Ordinal));
 
         int reads = _reader.Reads;
         notice.Step(curtainUp: false);
@@ -110,23 +155,58 @@ public class ControllerWaitNoticeTests
     }
 
     [Fact]
-    public void Some_sozinho_um_minuto_depois_de_aparecer()
+    public void Trinta_segundos_depois_de_aparecer_o_cartao_vira_o_icone_de_controle_desconectado()
     {
         var notice = Create();
         notice.StreamStarted();
         notice.Step(curtainUp: true);
         _time.AdvanceMilliseconds(10_000);
         notice.Step(curtainUp: false);
+        notice.Look.ShouldBe(ControllerWaitLook.Card);
 
-        _time.AdvanceMilliseconds(59_000);
+        _time.AdvanceMilliseconds(29_000);
         notice.Step(curtainUp: false);
-        notice.IsVisible.ShouldBeTrue();
+        notice.Look.ShouldBe(ControllerWaitLook.Card);
 
         _time.AdvanceMilliseconds(1_000);
         notice.Step(curtainUp: false);
-        notice.IsVisible.ShouldBeFalse();
+        notice.Look.ShouldBe(ControllerWaitLook.Icon);
+        notice.IsWatching.ShouldBeTrue();
+        _log.Lines.ShouldContain(l => l.Contains("disconnected icon", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void O_icone_fica_ate_o_controle_ser_reconhecido()
+    {
+        var notice = Create();
+        notice.StreamStarted();
+        notice.Step(curtainUp: false);
+        _time.AdvanceMilliseconds(30_000);
+        notice.Step(curtainUp: false);
+
+        _time.AdvanceMilliseconds(600_000);
+        notice.Step(curtainUp: false);
+        notice.Look.ShouldBe(ControllerWaitLook.Icon);
+
+        _reader.Connect(1, GamepadButtons.None);
+        notice.Step(curtainUp: false);
+        notice.Look.ShouldBe(ControllerWaitLook.Hidden);
         notice.IsWatching.ShouldBeFalse();
-        _log.Lines.ShouldContain(l => l.Contains("no controller", StringComparison.Ordinal) && l.Contains("hidden", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Fim_da_transmissao_tira_o_icone()
+    {
+        var notice = Create();
+        notice.StreamStarted();
+        notice.Step(curtainUp: false);
+        _time.AdvanceMilliseconds(30_000);
+        notice.Step(curtainUp: false);
+
+        notice.StreamEnded();
+
+        notice.Look.ShouldBe(ControllerWaitLook.Hidden);
+        notice.IsWatching.ShouldBeFalse();
     }
 
     [Fact]
