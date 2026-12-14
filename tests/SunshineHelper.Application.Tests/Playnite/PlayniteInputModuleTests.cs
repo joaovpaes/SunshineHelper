@@ -193,6 +193,8 @@ public class PlayniteInputModuleTests
             Windows.Add(window);
             return true;
         }
+
+        public bool Deactivate(nint window) => throw new InvalidOperationException("This module never tells Playnite it is not active.");
     }
 
     private sealed class FakeSignal : IPlayniteGameSignal

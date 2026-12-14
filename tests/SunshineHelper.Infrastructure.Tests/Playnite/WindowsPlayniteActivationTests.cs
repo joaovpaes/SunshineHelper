@@ -52,6 +52,37 @@ public sealed class WindowsPlayniteActivationTests
         }
     }
 
+    [Fact]
+    public void Todas_as_janelas_da_thread_recebem_o_aviso_de_app_inativo()
+    {
+        var received = new List<(nint Window, nint Active)>();
+        WindowProcedure procedure = (window, message, wParam, lParam) =>
+        {
+            if (message == ActivateAppMessage)
+            {
+                received.Add((window, wParam));
+            }
+
+            return DefWindowProc(window, message, wParam, lParam);
+        };
+        nint onScreen = CreateHiddenWindow(procedure);
+        nint helper = CreateHiddenWindow(procedure);
+        try
+        {
+            new WindowsPlayniteActivation().Deactivate(onScreen).ShouldBeTrue();
+
+            received.ShouldContain((onScreen, (nint)0));
+            received.ShouldContain((helper, (nint)0));
+            received.ShouldNotContain(r => r.Active != 0);
+        }
+        finally
+        {
+            DestroyWindow(onScreen);
+            DestroyWindow(helper);
+            GC.KeepAlive(procedure);
+        }
+    }
+
     private static nint CreateHiddenWindow(WindowProcedure procedure)
     {
         nint window = CreateWindowEx(0, "STATIC", null, 0, 0, 0, 0, 0, 0, 0, 0, 0);

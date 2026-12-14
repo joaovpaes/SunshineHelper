@@ -10,11 +10,15 @@ using SunshineHelper.Domain.Session;
 
 namespace SunshineHelper.Application.Playnite;
 
-/// <summary>Tells the program that owns a window that it is the active one.</summary>
+/// <summary>Tells the program that owns a window that it is, or is not, the active one.</summary>
 public interface IPlayniteActivation
 {
     /// <summary>False when Windows did not deliver the message to any window.</summary>
     bool Activate(nint window);
+
+    /// <summary>The opposite of <see cref="Activate"/>: the program stops taking the controller
+    /// (D-OVERLAY-PLAYNITE-ENTRADA). False when Windows did not deliver the message to any window.</summary>
+    bool Deactivate(nint window);
 }
 
 /// <summary>
@@ -30,7 +34,6 @@ public sealed class PlayniteInputModule : IEnvironmentModule
 
     private const int CurrentPayloadVersion = 1;
     private const string Area = "playnite";
-    private const string DefaultPlaynite = "Playnite.FullscreenApp";
 
     /// <summary>A starting game takes a while to take the screen.</summary>
     private static readonly TimeSpan[] _afterOpen = [TimeSpan.FromSeconds(5), TimeSpan.FromSeconds(15)];
@@ -157,7 +160,7 @@ public sealed class PlayniteInputModule : IEnvironmentModule
             string moment = open ? "game open" : "game closed";
 
             // The program name only (never the title, which can carry the user's name).
-            if (front.Process is not { } process || !IsPlaynite(process.Name))
+            if (front.Process is not { } process || !PlayniteProcess.Is(_settings.Current, process.Name))
             {
                 _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.PlayniteActivation, moment + ": not sent; in front: " + (front.Process?.Name ?? "none"));
                 return;
@@ -166,13 +169,5 @@ public sealed class PlayniteInputModule : IEnvironmentModule
             bool sent = _activation.Activate(front.Window);
             _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.PlayniteActivation, moment + (sent ? ": told Playnite it is active" : ": Windows did not deliver the message"));
         }
-    }
-
-    private bool IsPlaynite(string name)
-    {
-        IReadOnlyList<string> named = _settings.Current.Launcher.ProcessNames;
-        return named.Count == 0
-            ? string.Equals(name, DefaultPlaynite, StringComparison.OrdinalIgnoreCase)
-            : named.Contains(name, StringComparer.OrdinalIgnoreCase);
     }
 }

@@ -125,6 +125,30 @@ e devolver não resolveu.
 execução dele. Não move o foco, não altera o PC nem arquivos do Playnite (P5). Módulo `playnite-input`, interruptor
 `playnite.reactivate` desligado.
 
+## Adendo 2 de 2026-12-13 · D-OVERLAY-PLAYNITE-ENTRADA: o overlay não divide o controle com o Playnite
+
+**Problema.** Com o overlay aberto sobre o Playnite em tela cheia, depois de uma troca de HDR ou de resolução pelo
+overlay, o Playnite volta a tratar o controle sem estar na frente: cada A do overlay também chegou a ele, e um abriu
+um jogo (teste completo de 2026-12-13, `playnite.log` reagindo ~20 ms antes de cada `change start`).
+
+**Prova (AP4, 2026-12-13).** Antes da troca, "baixo" no overlay não mexe no Playnite; depois dela, um A aplicou um
+filtro e o "baixo" moveu a barra do Playnite. Com `WM_ACTIVATEAPP(0)` às janelas da linha de execução dele, ele volta a
+ignorar o controle, inclusive na frente depois de o overlay fechar; `WM_ACTIVATEAPP(1)` devolve.
+
+**Decisão do autor ("pode seguir", recomendação A).** Enquanto o overlay está aberto, o app posta
+`WM_ACTIVATEAPP(0)` ao Playnite que estiver rodando: ao abrir e 0, 1 e 3 s depois de cada troca feita pelo overlay
+(procura a janela e anota no log), e de novo a cada 250 ms para a janela já achada, sem log, porque a janela de
+progresso do próprio Playnite também o reativa (visto no AP4 com o build do ramo).
+Ao fechar, se o Playnite está na frente, posta `WM_ACTIVATEAPP(1)`; com um jogo na frente não posta nada (é o estado
+que o Windows deixaria). Mesmo limite do adendo anterior: não move o foco nem altera o PC ou arquivos do Playnite
+(P5). Serviço `PlayniteOverlayQuiet`, interruptor `playnite.quietUnderOverlay` desligado.
+
+**Fora deste adendo.** O próprio combo (LS + RS) chega ao Playnite antes de o overlay existir e abre o painel de
+filtros; fica para outro passo.
+
+**Consequências.** Um Playnite futuro que leia o controle por outro caminho pode deixar de obedecer ao aviso: o teste
+completo no tablet (casos 05 a 07) mostra se voltou.
+
 **Alternativa recusada.** Só relatar ao autor do Playnite e seguir com o Alt+Tab.
 
 **Consequências.** É um aviso do Windows gerado pelo app: uma versão futura do Playnite pode deixar de precisar dele (aí a

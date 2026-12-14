@@ -23,6 +23,7 @@ public sealed partial class OverlaySession
     private static readonly TimeSpan _statusInterval = TimeSpan.FromSeconds(1);
     private static readonly TimeSpan _shortcutDelay = TimeSpan.FromMilliseconds(250);
     private static readonly TimeSpan _windowsInterval = TimeSpan.FromSeconds(2);
+    private static readonly TimeSpan _playniteQuietInterval = TimeSpan.FromMilliseconds(250);
 
     private readonly IOverlayServices _host;
     private readonly HostLog _fireLog;
@@ -47,6 +48,7 @@ public sealed partial class OverlaySession
     private OverlayNoteKind _noteKind;
     private OverlayScreen _lastScreen;
     private TimeSpan _nextWindowsRefresh;
+    private TimeSpan _nextPlayniteQuiet;
     private bool _refreshingWindows;
     private bool _makingPackage;
     private bool _opening;
@@ -125,6 +127,7 @@ public sealed partial class OverlaySession
 
         _lastScreen = OverlayScreen.Home;
         _nextWindowsRefresh = TimeSpan.Zero;
+        _nextPlayniteQuiet = TimeSpan.Zero;
 
         // Read before the overlay is on screen: after that, the overlay is the window in front.
         // A game kept paused while another window is in front (A on the Windows screen) is
@@ -185,6 +188,12 @@ public sealed partial class OverlaySession
 
         _input.Start();
         _host.Log(DiagnosticLevel.Info, "overlay", "opened");
+        if (_host.PlayniteQuiet is { } quiet)
+        {
+            quiet.Begin();
+            QuietPlaynite("overlay opened");
+        }
+
         Render();
         _timer.Start();
         int openMs = (int)(_clock.Elapsed - openStarted).TotalMilliseconds;
@@ -341,6 +350,8 @@ public sealed partial class OverlaySession
             _closing = false;
         }
 
+        // After the focus went back: Playnite in front takes the controller again (D-OVERLAY-PLAYNITE-ENTRADA).
+        _host.PlayniteQuiet?.Release();
         _host.Log(DiagnosticLevel.Info, "overlay", "closed");
         TraceFrontAsync("after the overlay closed").Observe(_fireLog, "overlay", "trace front");
     }
@@ -412,6 +423,14 @@ public sealed partial class OverlaySession
         }
 
         var now = _clock.Elapsed;
+        if (now >= _nextPlayniteQuiet)
+        {
+            // Playnite takes itself for active again after its own windows (a progress window, a
+            // change of the screen): repeated while the overlay is open (D-OVERLAY-PLAYNITE-ENTRADA).
+            _nextPlayniteQuiet = now + _playniteQuietInterval;
+            _host.PlayniteQuiet?.Keep();
+        }
+
         var held = _input.Read(now);
         bool changed = false;
         if (_model.ControlSuspendsCombos)
@@ -941,8 +960,10 @@ public sealed partial class OverlaySession
             await _clock.Delay(TimeSpan.FromSeconds(1));
             string oneSecond = _desktop.ProgramName(_desktop.GetForegroundProcessId());
             await TakeFrontBackAsync("after the change");
+            QuietPlaynite("1 s after the change");
             await _clock.Delay(TimeSpan.FromSeconds(2));
             string threeSeconds = _desktop.ProgramName(_desktop.GetForegroundProcessId());
+            QuietPlaynite("3 s after the change");
             _host.Log(
                 DiagnosticLevel.Info,
                 "focus",
@@ -952,6 +973,19 @@ public sealed partial class OverlaySession
         {
             _host.Log(DiagnosticLevel.Warning, "focus", "could not read the program in front: " + ex.Message);
         }
+    }
+
+    /// <summary>Tells Playnite, off the UI thread, that it is not the active program
+    /// (D-OVERLAY-PLAYNITE-ENTRADA): a change of the screen gives it the controller back behind the
+    /// overlay. Does nothing once the overlay closed (the service knows).</summary>
+    private void QuietPlaynite(string moment)
+    {
+        if (_host.PlayniteQuiet is not { } quiet)
+        {
+            return;
+        }
+
+        Task.Run(() => quiet.Quiet(moment)).Observe(_fireLog, "overlay", "quiet Playnite");
     }
 
     /// <summary>Asks for the front again for the open overlay when another program took it.
@@ -1017,6 +1051,7 @@ public sealed partial class OverlaySession
         _busy = false;
         bool succeeded = result is { Status: SessionChangeStatus.Changed };
         _model.ChangeFinished(succeeded);
+        QuietPlaynite("after the change");
         FollowFrontAfterChangeAsync(frontBefore).Observe(_fireLog, "overlay", "follow front after change");
         TraceFrontAsync("after the change").Observe(_fireLog, "overlay", "trace front");
 

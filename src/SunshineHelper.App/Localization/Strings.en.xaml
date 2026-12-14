@@ -689,6 +689,8 @@
     <sys:String x:Key="Feature.SessionBackdrop.Hint">A black window of the app stays behind every other window while the stream lasts, so the wallpaper and the desktop icons never show between the game and Playnite. The wallpaper does not change, and the window goes away at the end.</sys:String>
     <sys:String x:Key="Feature.ReactivatePlaynite.Name">Give the controller back to Playnite after a game</sys:String>
     <sys:String x:Key="Feature.ReactivatePlaynite.Hint">Full-screen Playnite ignores the controller when it stays in front without being activated again (a game that opens behind it, for example). During the stream, a few seconds after a game opens or closes, if Playnite is in front, the app tells it that it is active. Nothing changes on screen or in Playnite's files.</sys:String>
+    <sys:String x:Key="Feature.QuietPlaynite.Name">Keep the overlay's buttons away from Playnite</sys:String>
+    <sys:String x:Key="Feature.QuietPlaynite.Hint">After a change of HDR or resolution, full-screen Playnite may take the controller again behind the overlay, and an A meant for the overlay can open a game. While the overlay is open, the app tells Playnite that it is not the active program, and tells it that it is active again when the overlay closes over it. Nothing changes on screen or in Playnite's files.</sys:String>
     <sys:String x:Key="PlayniteRescue.Title">SunshineHelper · Restore the PC</sys:String>
     <sys:String x:Key="PlayniteRescue.Restored">The PC is back to how it was before the stream.</sys:String>
     <sys:String x:Key="PlayniteRescue.Failed">Could not restore everything. Open SunshineHelper to see what is left.</sys:String>
