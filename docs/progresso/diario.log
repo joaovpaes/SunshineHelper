@@ -279,3 +279,4 @@
 2026-12-14 | - | I33 | testado no PC | #470 | - | aviso Aguardando conexao com o Controle e icone de controle desconectado; log controller#2108 (AP4: 19 s ate reconhecer) | 556 | 0 | nao
 2026-12-14 | - | D-FECHAR-DEMORA-AVISO | feito | #472 | - | jogo lento que sai depois do 'nao fechou' vira 'fechado' e o Playnite volta (closeGame#4012); falta conferir no AP4 | 93 | 0 | nao
 2026-12-14 | - | D-ATALHO-RTSS | feito | #473 | - | teclas do atalho com scan code; RTSS le por DirectInput; provado no PC (OSD 1->0 e 0->1) | 15 | 0 | nao
+2026-12-14 | - | I30 | feito | #474 | - | Restaurar agora e Gerar relatorio na aba Problema; LB no Inicio pula para ela; falta prova no AP4 | 171 | 0 | nao

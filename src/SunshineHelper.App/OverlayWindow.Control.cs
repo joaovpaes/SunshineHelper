@@ -20,12 +20,7 @@ public partial class OverlayWindow
             return;
         }
 
-        AddHeader(Text("Overlay.Control.Title"), view);
-        string inUse = control.ProfileName is { } name
-            ? Fill("Overlay.Control.InUse", name)
-            : Text("Overlay.Control.InUseNone");
-        PanelHost.Children.Add(Block(inUse, FS.Body, _dim, margin: Mar(24, 0, 24, 12)));
-
+        RenderControlHeader(control, view);
         for (int i = 0; i < control.Rows.Count; i++)
         {
             PanelHost.Children.Add(BuildControlRow(control, control.Rows[i], i == control.SelectedIndex));
@@ -51,48 +46,57 @@ public partial class OverlayWindow
         SetFooter(hints);
     }
 
-    private Border BuildControlRow(ControlModel control, ControlRow row, bool selected)
+    /// <summary>The page's name, and under it what it is about: the profile in use on the cards, the
+    /// combo's buttons on its page.</summary>
+    private void RenderControlHeader(ControlModel control, OverlayView view)
     {
-        if (row.Kind == ControlRowKind.HoldTime && row.ComboId is { } comboId)
+        string inUse = control.ProfileName is { } name
+            ? Fill("Overlay.Control.InUse", name)
+            : Text("Overlay.Control.InUseNone");
+
+        string title = Text("Overlay.Control.Title");
+        string about = inUse;
+        if (control.ComboId is { } comboId)
         {
-            return BuildHoldRow(control, comboId, selected);
+            string combo = Text("Overlay.Control.Combo." + comboId);
+            bool scope = control.Page == ControlPage.Scope;
+            title = scope ? Text("Overlay.Control.Row.Record") : combo;
+            about = scope ? combo : DescribeButtons(control.InEffect(comboId).ToMask()) + " · " + inUse;
         }
 
-        string label = Text("Overlay.Control.Row." + row.Kind);
-        var content = new DockPanel();
+        AddHeader(title, view);
+        PanelHost.Children.Add(Block(about, FS.Body, _dim, margin: Mar(24, 0, 24, 12)));
+    }
+
+    private Border BuildControlRow(ControlModel control, ControlRow row, bool selected)
+    {
+        if (row.Kind == ControlRowKind.Open && row.ComboId is { } card)
+        {
+            return BuildComboCard(control, card, selected);
+        }
+
+        bool enabled = control.IsEnabled(row);
         if (row.Kind == ControlRowKind.ToggleCloseGame)
         {
             bool on = control.CloseGameEnabled;
+            var toggle = new DockPanel();
             var state = Badge(Text(on ? "Overlay.Control.On" : "Overlay.Control.Off"), on ? _ok : _dim, Mar(12, 0, 0, 0));
             DockPanel.SetDock(state, Dock.Right);
-            content.Children.Add(state);
+            toggle.Children.Add(state);
+            toggle.Children.Add(Block(Text("Overlay.Control.Row." + row.Kind), FS.Item, _text));
+            return RowCard(toggle, selected, enabled);
         }
 
-        content.Children.Add(Block(label, FS.Item, _text));
-        return RowCard(content, selected, available: true, "Icon.Controller");
-    }
-
-    private Border BuildHoldRow(ControlModel control, string comboId, bool selected)
-    {
-        var combo = control.InEffect(comboId);
-        bool closeGameOff = comboId == ControllerSettings.CloseGameComboId && !control.CloseGameEnabled;
-
-        string origin = control.IsOwn(comboId) && control.ProfileName is { } profile
-            ? Fill("Overlay.Control.FromProfile", profile)
-            : Text("Overlay.Control.FromGlobal");
-
-        var title = new StackPanel { Orientation = System.Windows.Controls.Orientation.Horizontal };
-        title.Children.Add(Block(Text("Overlay.Control.Combo." + comboId), FS.Item, _text, bold: true));
-        title.Children.Add(Badge(origin, control.IsOwn(comboId) ? _accent : _dim, Mar(12, 0, 0, 0)));
-        if (closeGameOff)
-        {
-            title.Children.Add(Badge(Text("Overlay.Control.Off"), _warn, Mar(8, 0, 0, 0)));
-        }
-
+        string comboId = row.ComboId!;
         var texts = new StackPanel();
-        texts.Children.Add(title);
-        texts.Children.Add(Block(DescribeButtons(combo.ToMask()), FS.Item, _accent, bold: true, margin: Mar(0, 4, 0, 0)));
+        texts.Children.Add(Block(Text("Overlay.Control.Row." + row.Kind), FS.Item, _text, bold: true));
+        texts.Children.Add(Block(ControlRowHelp(control, row.Kind, comboId), FS.Body, _dim));
+        if (row.Kind != ControlRowKind.HoldTime)
+        {
+            return RowCard(texts, selected, enabled);
+        }
 
+        var combo = control.InEffect(comboId);
         var hold = new StackPanel { Orientation = System.Windows.Controls.Orientation.Horizontal, VerticalAlignment = System.Windows.VerticalAlignment.Center };
         hold.Children.Add(Arrow("‹", combo.HoldMs > ComboSettings.MinHoldMs));
         var seconds = Block(HoldSeconds(combo.HoldMs), FS.Item, _text, bold: true, margin: Mar(10, 0, 10, 0));
@@ -106,8 +110,62 @@ public partial class OverlayWindow
         DockPanel.SetDock(hold, Dock.Right);
         content.Children.Add(hold);
         content.Children.Add(texts);
+        return RowCard(content, selected, enabled);
+    }
 
-        return RowCard(content, selected, available: true, "Icon.Controller");
+    /// <summary>The line under a row's name that says what it changes, and for whom.</summary>
+    private string ControlRowHelp(ControlModel control, ControlRowKind kind, string comboId)
+    {
+        string? profile = control.ProfileName;
+        switch (kind)
+        {
+            case ControlRowKind.HoldTime:
+                return control.IsOwn(comboId) && profile is not null
+                    ? Fill("Overlay.Control.Help.HoldProfile", profile)
+                    : Text("Overlay.Control.Help.HoldAll");
+            case ControlRowKind.Record:
+                return Text(profile is null ? "Overlay.Control.Help.RecordAll" : "Overlay.Control.Help.RecordAsk");
+            case ControlRowKind.RecordForProfile:
+                return Fill("Overlay.Control.Help.ForProfile", profile ?? string.Empty);
+            case ControlRowKind.RecordForAll:
+                return control.IsOwn(comboId) && profile is not null
+                    ? Fill("Overlay.Control.Help.ForAllOwn", profile)
+                    : Text("Overlay.Control.Help.ForAll");
+            case ControlRowKind.UseGlobal:
+                var global = ComboEdits.InEffect(control.Settings, comboId, null);
+                return Fill("Overlay.Control.Help.UseGlobal", DescribeButtons(global.ToMask()));
+            case ControlRowKind.ResetGlobal:
+                return Text("Overlay.Control.Help.ResetGlobal");
+            default:
+                return string.Empty;
+        }
+    }
+
+    private Border BuildComboCard(ControlModel control, string comboId, bool selected)
+    {
+        var combo = control.InEffect(comboId);
+        bool closeGame = comboId == ControllerSettings.CloseGameComboId;
+
+        var title = new StackPanel { Orientation = System.Windows.Controls.Orientation.Horizontal };
+        title.Children.Add(Block(Text("Overlay.Control.Combo." + comboId), FS.Item, _text, bold: true));
+        if (control.IsOwn(comboId))
+        {
+            title.Children.Add(Badge(Text("Overlay.Control.Own"), _accent, Mar(12, 0, 0, 0)));
+        }
+
+        if (closeGame && !control.CloseGameEnabled)
+        {
+            title.Children.Add(Badge(Text("Overlay.Control.Off"), _warn, Mar(8, 0, 0, 0)));
+        }
+
+        var texts = new StackPanel();
+        texts.Children.Add(title);
+        texts.Children.Add(Block(DescribeButtons(combo.ToMask()), FS.Item, _accent, bold: true, margin: Mar(0, 4, 0, 0)));
+        texts.Children.Add(Block(Fill("Overlay.Control.HoldFor", HoldSeconds(combo.HoldMs)), FS.Body, _dim));
+
+        return closeGame
+            ? RowCard(texts, selected, available: true, ItemIcon(OverlayItem.CloseGame), danger: true)
+            : RowCard(texts, selected, available: true, "Icon.Controller");
     }
 
     private void RenderRecording(ComboRecording recording, OverlayView view)
