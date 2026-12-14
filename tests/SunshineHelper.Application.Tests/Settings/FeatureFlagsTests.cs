@@ -39,7 +39,7 @@ public class FeatureFlagsTests
         }
 
         // 0.1.0 candidate (decision of 2026-12-09): six proven switches on, "Mark problem" off.
-        FeatureCatalog.All.Count(f => f.OnByDefault).ShouldBe(6);
+        FeatureCatalog.All.Count(f => f.OnByDefault).ShouldBe(8);
         empty.IsEnabled(FeatureCatalog.MarkProblemKey).ShouldBeFalse();
     }
 

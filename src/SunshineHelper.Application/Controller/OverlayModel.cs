@@ -4,8 +4,8 @@ using SunshineHelper.Domain.Settings;
 
 namespace SunshineHelper.Application.Controller;
 
-/// <summary>The quick actions of the overlay's home screen, in the order of the approved prototype
-/// (E19b). The other screens are tabs (<see cref="OverlayScreen"/>), reached with LB and RB.</summary>
+/// <summary>The quick actions of the overlay, in the order they are drawn: the ones of the home screen first,
+/// then the ones of the Problem tab (I30, addendum of docs/adr/0015-overlay-pelo-controle.md). The other screens are tabs (<see cref="OverlayScreen"/>), reached with LB and RB.</summary>
 public enum OverlayItem
 {
     /// <summary>RTSS is closed and the profile caps the frame rate (E27b): the warning, first in the list and
@@ -23,6 +23,9 @@ public enum OverlayItem
 
     /// <summary>Make a diagnostic package, without leaving the stream (ADR 0038).</summary>
     Package,
+
+    /// <summary>Keep the evidence of a problem (T3, ADR 0037); only drawn with its release switch on.</summary>
+    MarkProblem,
 }
 
 /// <summary>What the overlay's window must do after a press.</summary>
@@ -101,7 +104,7 @@ public enum OverlayScreen
     Control,
     Windows,
 
-    /// <summary>The Problem tab: keep the evidence of a problem (T3, ADR 0037); behind a release switch.</summary>
+    /// <summary>The Problem tab: restore the PC, make a diagnostic package and keep the evidence of a problem.</summary>
     Problem,
 }
 
@@ -115,14 +118,21 @@ public enum OverlayScreen
 /// </summary>
 public sealed class OverlayModel
 {
-    private static readonly OverlayItem[] _all =
+    private static readonly OverlayItem[] _home =
     [
         OverlayItem.OpenRtss,
         OverlayItem.BackToPlaynite,
         OverlayItem.CloseGame,
+    ];
+
+    private static readonly OverlayItem[] _problem =
+    [
         OverlayItem.Restore,
         OverlayItem.Package,
+        OverlayItem.MarkProblem,
     ];
+
+    private static readonly OverlayItem[] _all = [.. _home, .. _problem];
 
     /// <summary>The tabs, in the order of the prototype; LB and RB walk them.</summary>
     private static readonly OverlayScreen[] _tabs =
@@ -143,6 +153,14 @@ public sealed class OverlayModel
 
     /// <summary>Every quick action, in screen order.</summary>
     public static IReadOnlyList<OverlayItem> Items => _all;
+
+    /// <summary>The quick actions of one screen, in screen order; empty for the screens without them.</summary>
+    public static IReadOnlyList<OverlayItem> ItemsOf(OverlayScreen screen) => screen switch
+    {
+        OverlayScreen.Home => _home,
+        OverlayScreen.Problem => _problem,
+        _ => [],
+    };
 
     /// <summary>Every tab, in screen order.</summary>
     public static IReadOnlyList<OverlayScreen> Tabs => _tabs;
@@ -222,7 +240,12 @@ public sealed class OverlayModel
     }
 
     /// <summary>Whether the window draws the row: the RTSS one only while there is a warning.</summary>
-    public bool IsVisible(OverlayItem item) => item != OverlayItem.OpenRtss || (Rtss != RtssWarning.None && !Restored);
+    public bool IsVisible(OverlayItem item) => item switch
+    {
+        OverlayItem.OpenRtss => Rtss != RtssWarning.None && !Restored,
+        OverlayItem.MarkProblem => _canMarkProblem,
+        _ => true,
+    };
 
     /// <summary>Whether a quick action works in this version. Restore only works while there is
     /// something to restore.</summary>
@@ -233,6 +256,7 @@ public sealed class OverlayModel
         OverlayItem.Restore => !Restored,
         OverlayItem.BackToPlaynite => _canBackToPlaynite,
         OverlayItem.CloseGame => _canCloseGame,
+        OverlayItem.MarkProblem => _canMarkProblem,
         _ => false,
     };
 
@@ -243,15 +267,11 @@ public sealed class OverlayModel
         OverlayScreen.Shortcuts => Shortcuts is not null,
         OverlayScreen.Control => !Restored && Control is not null,
         OverlayScreen.Windows => Windows is not null,
-        OverlayScreen.Problem => _canMarkProblem,
+        OverlayScreen.Problem => true,
         OverlayScreen.Profiles => !Restored && Profiles is not null,
         OverlayScreen.Adjust => !Restored && Adjust is not null,
         _ => false,
     };
-
-    /// <summary>Whether the window draws the tab. "Problem" is behind a release switch, so with the
-    /// switch off it is not drawn at all; every other tab is always drawn (dimmed if unavailable).</summary>
-    public bool IsVisible(OverlayScreen tab) => tab != OverlayScreen.Problem || _canMarkProblem;
 
     /// <summary>Gives the Profiles and Adjust screens their data, which makes them available.
     /// Called when the overlay opens, with the session on disk.</summary>
@@ -372,16 +392,6 @@ public sealed class OverlayModel
             return OverlayRequest.None;
         }
 
-        if (Screen == OverlayScreen.Problem)
-        {
-            return input switch
-            {
-                NavInput.Confirm when _canMarkProblem => OverlayRequest.MarkProblem,
-                NavInput.Back => GoHome(),
-                _ => OverlayRequest.None,
-            };
-        }
-
         if (Screen == OverlayScreen.Shortcuts && Shortcuts is { } shortcuts)
         {
             switch (shortcuts.Handle(input))
@@ -478,7 +488,7 @@ public sealed class OverlayModel
                 Move(1);
                 return OverlayRequest.None;
             case NavInput.Back:
-                return OverlayRequest.Close;
+                return Screen == OverlayScreen.Home ? OverlayRequest.Close : GoHome();
             case NavInput.Confirm when Selected == OverlayItem.OpenRtss && IsAvailable(OverlayItem.OpenRtss):
                 return OverlayRequest.OpenRtss;
             case NavInput.Confirm when Selected == OverlayItem.Restore:
@@ -488,6 +498,8 @@ public sealed class OverlayModel
                 return OverlayRequest.CreatePackage;
             case NavInput.Confirm when Selected == OverlayItem.BackToPlaynite && _canBackToPlaynite:
                 return OverlayRequest.BackToPlaynite;
+            case NavInput.Confirm when Selected == OverlayItem.MarkProblem && _canMarkProblem:
+                return OverlayRequest.MarkProblem;
             case NavInput.Confirm when Selected == OverlayItem.CloseGame && _canCloseGame:
                 ConfirmingCloseGame = true;
                 return OverlayRequest.None;
@@ -517,15 +529,25 @@ public sealed class OverlayModel
         || Windows?.Confirming is not null
         || Adjust?.SavePlan is not null;
 
-    /// <summary>Moves to the next (or previous) tab that works now, without wrapping around.</summary>
+    /// <summary>Moves to the next (or previous) tab that works now.</summary>
     private void SwitchTab(int step)
     {
+        // LB on Início goes straight to the Problem tab, the other end of the row, so that "Restore now" stays
+        // three presses away (I30). Nowhere else do the tabs wrap around.
+        if (step < 0 && Screen == OverlayScreen.Home)
+        {
+            Screen = OverlayScreen.Problem;
+            Selected = FirstAvailable();
+            return;
+        }
+
         int index = Array.IndexOf(_tabs, Screen);
         for (int next = index + step; next >= 0 && next < _tabs.Length; next += step)
         {
-            if (IsVisible(_tabs[next]) && IsAvailable(_tabs[next]))
+            if (IsAvailable(_tabs[next]))
             {
                 Screen = _tabs[next];
+                Selected = FirstAvailable();
                 return;
             }
         }
@@ -534,6 +556,7 @@ public sealed class OverlayModel
     private OverlayRequest GoHome()
     {
         Screen = OverlayScreen.Home;
+        Selected = FirstAvailable();
         return OverlayRequest.None;
     }
 
@@ -552,7 +575,7 @@ public sealed class OverlayModel
     private OverlayItem? FirstAvailable()
     {
         // The RTSS warning is first in the list, but the focus opens on the action under it.
-        foreach (var item in _all)
+        foreach (var item in ItemsOf(Screen))
         {
             if (item != OverlayItem.OpenRtss && IsAvailable(item))
             {
@@ -560,7 +583,7 @@ public sealed class OverlayModel
             }
         }
 
-        return IsAvailable(OverlayItem.OpenRtss) ? OverlayItem.OpenRtss : null;
+        return Screen == OverlayScreen.Home && IsAvailable(OverlayItem.OpenRtss) ? OverlayItem.OpenRtss : null;
     }
 
     private void Move(int step)
@@ -570,12 +593,13 @@ public sealed class OverlayModel
             return;
         }
 
-        int index = Array.IndexOf(_all, current);
-        for (int next = index + step; next >= 0 && next < _all.Length; next += step)
+        var items = Screen == OverlayScreen.Problem ? _problem : _home;
+        int index = Array.IndexOf(items, current);
+        for (int next = index + step; next >= 0 && next < items.Length; next += step)
         {
-            if (IsAvailable(_all[next]))
+            if (IsAvailable(items[next]))
             {
-                Selected = _all[next];
+                Selected = items[next];
                 return;
             }
         }

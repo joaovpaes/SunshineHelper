@@ -131,9 +131,14 @@ public abstract class OverlayHostTest : IDisposable
         Step();
     }
 
-    /// <summary>Moves down the home screen to <paramref name="item"/> and opens it with A.</summary>
+    /// <summary>Goes to the screen of <paramref name="item"/>, moves down to it and presses A.</summary>
     internal void Choose(OverlayItem item)
     {
+        if (OverlayModel.ItemsOf(OverlayScreen.Problem).Contains(item))
+        {
+            GoTo(OverlayScreen.Problem);
+        }
+
         for (int i = 0; i < OverlayModel.Items.Count && Surface.Model!.Selected != item; i++)
         {
             Press(GamepadButtons.DPadDown);

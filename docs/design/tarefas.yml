@@ -5,6 +5,6 @@
 [
   { "id": "back-to-game", "max": 1, "steps": ["B"] },
   { "id": "switch-profile", "max": 3, "steps": ["RightShoulder", "DPadDown", "A"] },
-  { "id": "restore-now", "max": 2, "steps": ["A", "A"] },
+  { "id": "restore-now", "max": 3, "steps": ["LeftShoulder", "A", "A"] },
   { "id": "save-to-profile", "max": 4, "steps": ["RightShoulder", "RightShoulder", "X", "A"] }
 ]
