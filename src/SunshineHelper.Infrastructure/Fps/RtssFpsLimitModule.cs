@@ -91,12 +91,12 @@ public sealed class RtssFpsLimitModule : IEnvironmentModule
         string? directory = RtssInstallLocator.FindInstallDirectory();
         if (directory is null)
         {
-            return Task.FromResult(ApplyOutcome.Failed("O RTSS não parece estar instalado; não foi possível aplicar o limite de FPS."));
+            return Task.FromResult(ApplyOutcome.Failed("O RTSS não parece estar instalado; não foi possível aplicar o limite de FPS.", new UserNotice(UserNotice.FpsNoRtss)));
         }
 
         if (!HasWritePermission(directory))
         {
-            return Task.FromResult(ApplyOutcome.Failed(NoWritePermissionMessage));
+            return Task.FromResult(ApplyOutcome.Failed(NoWritePermissionMessage, new UserNotice(UserNotice.FpsNoPermission)));
         }
 
         RtssHooks.EnsureResolver(directory);
@@ -166,14 +166,15 @@ public sealed class RtssFpsLimitModule : IEnvironmentModule
     {
         if (!WriteFramerateLimit(value))
         {
-            return ApplyOutcome.Failed("O RTSS recusou o novo limite de FPS (SetProfileProperty).");
+            return ApplyOutcome.Failed("O RTSS recusou o novo limite de FPS (SetProfileProperty).", new UserNotice(UserNotice.FpsRefused));
         }
 
         int confirmed = ReadFramerateLimit();
         if (confirmed != value)
         {
             return ApplyOutcome.Failed(
-                $"O RTSS relatou sucesso, mas o limite lido de volta é {confirmed}, não {value}.");
+                $"O RTSS relatou sucesso, mas o limite lido de volta é {confirmed}, não {value}.",
+                new UserNotice(UserNotice.FpsRefused));
         }
 
         return ApplyOutcome.Changed();

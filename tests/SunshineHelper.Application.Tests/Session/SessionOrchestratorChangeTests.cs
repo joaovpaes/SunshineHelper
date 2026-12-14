@@ -115,6 +115,47 @@ public class SessionOrchestratorChangeTests
     }
 
     [Fact]
+    public async Task Falha_de_um_modulo_avisa_o_que_nao_mudou_e_o_motivo_sem_o_detalhe_tecnico()
+    {
+        var test = await StartedAsync();
+        SetApplyValue(test, Second);
+        var why = new UserNotice(UserNotice.DisplayUnsupported, null, "2000", "1200");
+        test.Modules[1].ApplyFails = "DISP_CHANGE_BADMODE";
+        test.Modules[1].ApplyFailsNotice = why;
+
+        var result = await ChangeAsync(test);
+
+        result.Notices.ShouldBe([new UserNotice(UserNotice.NotChanged, "b"), why], ignoreOrder: false, comparer: NoticeComparer.Instance);
+    }
+
+    [Fact]
+    public void Aviso_junta_o_nome_do_modulo_e_os_valores_no_idioma_escolhido()
+    {
+        var texts = new Dictionary<string, string>
+        {
+            [UserNotice.NotChanged] = "Não mudou {0}.",
+            ["Notice.Module.display"] = "a resolução",
+            [UserNotice.DisplayUnsupported] = "O driver não aceita {0} x {1}.",
+        };
+
+        string text = UserNotice.Join(
+            [new UserNotice(UserNotice.NotChanged, "display"), new UserNotice(UserNotice.DisplayUnsupported, null, "2000", "1200")],
+            key => texts[key]);
+
+        text.ShouldBe("Não mudou a resolução. O driver não aceita 2000 x 1200.");
+    }
+
+    private sealed class NoticeComparer : IEqualityComparer<UserNotice>
+    {
+        public static NoticeComparer Instance { get; } = new();
+
+        public bool Equals(UserNotice? x, UserNotice? y) =>
+            x?.Key == y?.Key && x?.ModuleId == y?.ModuleId && x!.Args.SequenceEqual(y!.Args);
+
+        public int GetHashCode(UserNotice obj) => obj.Key.GetHashCode(StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task Modulo_que_lanca_excecao_conta_como_falha()
     {
         var test = await StartedAsync();

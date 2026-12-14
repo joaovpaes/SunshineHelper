@@ -44,6 +44,7 @@ Precisou de algo fora de 0–2 mais de uma vez? Propor um resumo para a camada 2
 | Se a tarefa envolve… | Leia antes |
 |---|---|
 | Cota, ciclo, janela de 5 h, fechamento do ciclo, sessões curtas, Projetos (beta) | `docs/regras/ciclo-e-cota.md` |
+| Erro ou aviso que o usuário do app vê (um leigo precisa entender) | `docs/regras/mensagens-ao-usuario.md` |
 | Performance, persistência de dados, logs | `docs/regras/desempenho-e-dados.md` |
 | Dependências, pré-requisitos, Windows suportado, plugins e MCP | `docs/regras/dependencias-e-plataforma.md` |
 | "Não configura jogos", aparelhos, jogos, controles e launchers de teste, vários monitores | `docs/regras/escopo-e-aparelhos.md` |

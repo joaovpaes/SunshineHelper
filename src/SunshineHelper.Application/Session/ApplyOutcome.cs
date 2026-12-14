@@ -13,11 +13,13 @@ public enum ApplyStatus
 }
 
 /// <summary>What a module reports back from applying a profile.</summary>
-public sealed record ApplyOutcome(ApplyStatus Status, string? ErrorMessage = null)
+/// <param name="Notice">Why it failed, in words for the person using the app; without one
+/// only the general message is shown.</param>
+public sealed record ApplyOutcome(ApplyStatus Status, string? ErrorMessage = null, UserNotice? Notice = null)
 {
     public static ApplyOutcome Changed() => new(ApplyStatus.Changed);
 
     public static ApplyOutcome NothingToDo() => new(ApplyStatus.NothingToDo);
 
-    public static ApplyOutcome Failed(string error) => new(ApplyStatus.Failed, error);
+    public static ApplyOutcome Failed(string error, UserNotice? notice = null) => new(ApplyStatus.Failed, error, notice);
 }

@@ -23,7 +23,10 @@ public sealed record SessionChangeResult
 
     public required TimeSpan Elapsed { get; init; }
 
-    /// <summary>What went wrong along the way without stopping the session, ready to show
-    /// to the user.</summary>
+    /// <summary>What went wrong along the way without stopping the session, with the
+    /// technical detail: for the log, never for the screen.</summary>
     public IReadOnlyList<string> Problems { get; init; } = [];
+
+    /// <summary>The same, in words for the person using the app.</summary>
+    public IReadOnlyList<UserNotice> Notices { get; init; } = [];
 }
