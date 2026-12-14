@@ -32,6 +32,11 @@ public interface IPlayniteRestartProbe
     /// <summary>Whether the game recorded by the Playnite extension still runs.</summary>
     bool GameRunning();
 
+    /// <summary>Records that desktop Playnite is about to be closed, so the app opens it again at the end of
+    /// the stream (addendum 10). Null on success, or an exception's type name only (the message would carry the
+    /// path, which holds the user's name).</summary>
+    string? MarkDesktopClosed();
+
     /// <summary>Asks Playnite to quit by its own <c>--shutdown</c> option. Null on success, or why not.</summary>
     string? RequestShutdown();
 }
@@ -125,6 +130,12 @@ public sealed class LaunchWaitService(
         if (decision != PlayniteRestartDecision.Restart)
         {
             log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.LaunchNotReopening, $"not reopening '{target.Name}': {decision}");
+            return true;
+        }
+
+        if (probe.DesktopOpen() && probe.MarkDesktopClosed() is { } unrecorded)
+        {
+            log.Write(DiagnosticLevel.Warning, Area, DiagnosticEvents.LaunchDesktopNotRecorded, $"not reopening '{target.Name}': could not record desktop Playnite ({unrecorded})");
             return true;
         }
 

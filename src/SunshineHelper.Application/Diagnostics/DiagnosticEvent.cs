@@ -152,6 +152,8 @@ public static class DiagnosticEvents
 
     public static DiagnosticEvent LaunchSafeStartNotCleared { get; } = new(6010, "launch-safe-start-not-cleared");
 
+    public static DiagnosticEvent LaunchDesktopNotRecorded { get; } = new(6011, "launch-desktop-not-recorded");
+
     public static DiagnosticEvent GameNameResolved { get; } = new(6101, "game-name-resolved");
 
     /// <summary>Playnite in front told it is the active program, or why not (D-PLAYNITE-CONTROLE-SAIDA).</summary>
@@ -164,6 +166,9 @@ public static class DiagnosticEvents
     public static DiagnosticEvent PlayniteRescueRequested { get; } = new(6201, "playnite-rescue-requested");
 
     public static DiagnosticEvent PlayniteRescueIgnored { get; } = new(6202, "playnite-rescue-ignored");
+
+    /// <summary>Desktop Playnite, closed by the launch-wait gate, at the end of the stream (ADR 0062, addendum 10).</summary>
+    public static DiagnosticEvent PlayniteDesktopReopen { get; } = new(6205, "playnite-desktop-reopen");
 
     public static DiagnosticEvent SilentLauncherOpened { get; } = new(6401, "silent-launcher-opened");
 

@@ -259,3 +259,4 @@
 2026-12-13 | - | E47 | feito | #453 | - | roteiro: para o bloco sem sessao; recusa de resolucao nao conta como erro | 44 | 0 | nao
 2026-12-14 | - | D-OVERLAY-FECHAR-SEGUNDO-A | feito | #456 | - | 2o A perdido num quadro lento; corrigido e provado no AP4 (JR1, JR3) | 83 | 1 | nao
 2026-12-14 | - | D-OVERLAY-NOME-BOTAO | feito | #457 | - | analogicos chamados LS/RS no overlay e nas mensagens | 19 | 0 | nao
+2026-12-14 | - | D-STREAM-NAO-PARA | em andamento | #458 | - | PR 1 de 2: porteiro reabre o modo janela como tela cheia filha (chave desligada); falta PR 2 (app reabre o modo janela no fim) e prova no AP4 | 84 | 0 | nao

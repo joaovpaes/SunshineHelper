@@ -56,7 +56,7 @@ public sealed class WindowsPlayniteRestartProbeTests : IDisposable
     public void Dispose() => Directory.Delete(_folder, recursive: true);
 
     private WindowsPlayniteRestartProbe Probe() =>
-        new("Playnite.FullscreenApp.exe", Path.Combine(_folder, "settings.json"), Path.Combine(_folder, "playnite-game.json"));
+        new("Playnite.FullscreenApp.exe", Path.Combine(_folder, "settings.json"), Path.Combine(_folder, "playnite-game.json"), Path.Combine(_folder, "mark.txt"));
 
     private void WriteRecord(int processId) =>
         File.WriteAllText(
