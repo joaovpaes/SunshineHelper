@@ -219,6 +219,10 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
         remove => _handler.SessionApplyFinished -= value;
     }
 
+    /// <summary>Warms the Task Scheduler path used to pause an administrator game.</summary>
+    public void WarmUpElevatedTask() =>
+        Fire(Task.Run(WindowsElevatedGameCloser.WarmUp), "overlay", "warm up the administrator task");
+
     public event Action? StreamEnded
     {
         add => _handler.SessionEndAnswered += value;

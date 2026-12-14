@@ -44,6 +44,9 @@ public interface IOverlaySurface
 {
     nint Handle { get; }
 
+    /// <summary>Lays the window out without showing it, so the first opening does not pay for it.</summary>
+    void Prepare();
+
     /// <summary>Shows the window; with <paramref name="takeFocus"/> false, without activating it.</summary>
     void Open(bool takeFocus);
 

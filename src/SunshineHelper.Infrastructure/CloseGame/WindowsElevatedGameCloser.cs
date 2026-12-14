@@ -37,6 +37,33 @@ public sealed class WindowsElevatedGameCloser : IElevatedGameCloser
         _time = time ?? TimeProvider.System;
     }
 
+    /// <summary>Reads the task once without running it: the first use of the late binder and of the
+    /// Task Scheduler in a process costs tens of milliseconds, paid ahead of the first pause of an
+    /// administrator game (D-OVERLAY-PRIMEIRA-ABERTURA). No elevation, nothing changes.</summary>
+    public static void WarmUp()
+    {
+        object? service = ElevatedCloseTaskReader.Connect();
+        if (service is null)
+        {
+            return;
+        }
+
+        try
+        {
+            object? task = ElevatedCloseTaskReader.Find(service);
+            if (task is not null)
+            {
+                _ = ElevatedCloseTaskReader.TargetOf(task);
+                Marshal.FinalReleaseComObject(task);
+                _ = ReadFinished(service, DateTime.MinValue, out _);
+            }
+        }
+        finally
+        {
+            Marshal.FinalReleaseComObject(service);
+        }
+    }
+
     public async Task<ElevatedCloseAttempt> RunAsync(ElevatedCloseOperation operation, ProcessIdentity process, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(process);

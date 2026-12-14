@@ -31,6 +31,9 @@ internal sealed class OverlayHost
         remove => _session.PackageCreated -= value;
     }
 
+    /// <summary>Builds the window ahead of the first opening.</summary>
+    public void WarmUp() => _session.WarmUp();
+
     /// <summary>Opens the overlay. Does nothing when it is already open.</summary>
     public void Open() => _session.Open();
 

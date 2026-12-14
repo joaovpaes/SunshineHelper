@@ -102,11 +102,25 @@ public partial class OverlayWindow : Window, IOverlaySurface
 
     nint IOverlaySurface.Handle => Handle;
 
+    void IOverlaySurface.Prepare() => Prepare();
+
     void IOverlaySurface.Open(bool takeFocus) => Open(takeFocus);
 
     void IOverlaySurface.Render(OverlayModel model, OverlayView view) => Render(model, view);
 
     void IOverlaySurface.Close() => Close();
+
+    /// <summary>Creates the handle and lays the content out without showing the window.</summary>
+    internal void Prepare()
+    {
+        _ = Handle;
+        if (Content is UIElement content)
+        {
+            content.Measure(new System.Windows.Size(Width, Height));
+            content.Arrange(new Rect(0, 0, Width, Height));
+            content.UpdateLayout();
+        }
+    }
 
     /// <summary>Shows the window. With <paramref name="takeFocus"/> false it opens without being
     /// activated, so the game keeps the focus.</summary>

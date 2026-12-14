@@ -59,6 +59,7 @@ public sealed partial class OverlaySession
     private bool _refreshingWindows;
     private bool _makingPackage;
     private bool _opening;
+    private bool _warmedUp;
     private TaskCompletionSource? _openCancelled;
 
     /// <summary>The app passes itself, <c>WindowsOverlayDesktop</c> and
@@ -86,6 +87,38 @@ public sealed partial class OverlaySession
     /// <summary>What the overlay shows right now, for the <c>--ui-test</c> mode (ROADMAP TA5b): which
     /// screen, which row, the question and the note. Read-only; nothing in the app depends on it.</summary>
     public OverlayProbe Probe => new(_model.Screen, _model.Selected, _model.Confirming, _note, _noteKind);
+
+    /// <summary>Builds and lays out the window once, without showing it, so the first opening of the
+    /// run costs about what the later ones do (D-OVERLAY-PRIMEIRA-ABERTURA). Does nothing with the
+    /// overlay open or after the first time.</summary>
+    public void WarmUp()
+    {
+        if (_warmedUp || IsOpen)
+        {
+            return;
+        }
+
+        _warmedUp = true;
+        TimeSpan started = _clock.Elapsed;
+        _window = _desktop.CreateSurface(_host.GameNames.Display);
+        try
+        {
+            Render();
+            _window.Prepare();
+            _window.Close();
+        }
+        finally
+        {
+            _window = null;
+        }
+
+        int ms = (int)(_clock.Elapsed - started).TotalMilliseconds;
+        _host.Log(
+            DiagnosticLevel.Info,
+            "overlay",
+            DiagnosticEvents.OverlayWarmUp,
+            string.Create(System.Globalization.CultureInfo.InvariantCulture, $"window built ahead of the first opening in {ms} ms"));
+    }
 
     /// <summary>Opens the overlay. Does nothing when it is already open.</summary>
     public void Open()
