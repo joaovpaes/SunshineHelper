@@ -65,7 +65,9 @@ public sealed class OverlayHostOpenCloseTests : OverlayHostTest
 
         Host.Open();
 
-        Journal.ShouldBe(["read:game-front", "surface:open:focus", "focus:overlay", "read:game-front", "task:Suspend:200", "task:Focus:777"]);
+        // D-OVERLAY-ABRIR-ADMIN: no own request over a game that runs as administrator (it always
+        // fails); the task is asked for the front at once.
+        Journal.ShouldBe(["read:game-front", "surface:open:focus", "read:game-front", "task:Suspend:200", "task:Focus:777"]);
     }
 
     [Fact]

@@ -45,6 +45,47 @@ public sealed class OverlayFrontServiceTests
     }
 
     [Fact]
+    public void Jogo_identificado_que_recusa_a_mensagem_do_app_conta_como_administrador()
+    {
+        // D-OVERLAY-ABRIR-ADMIN: the app can read the start time of a game run as administrator,
+        // so the window in front comes as Found; Windows refusing the app's message tells it apart.
+        var front = new ForegroundWindow(ForegroundStatus.Found, _game, 3000);
+        var service = new OverlayFrontService(_task, () => _app, _log, (_, _) => WindowCloseResult.Denied);
+
+        ForegroundWindow seen = service.Classify(front);
+
+        seen.ShouldBe(front with { Status = ForegroundStatus.Elevated });
+        OverlayFrontService.NeedsTask(seen).ShouldBeTrue();
+    }
+
+    [Theory]
+    [InlineData(WindowCloseResult.Sent)]
+    [InlineData(WindowCloseResult.Gone)]
+    public void Jogo_que_aceita_a_mensagem_continua_comum(WindowCloseResult probe)
+    {
+        var front = new ForegroundWindow(ForegroundStatus.Found, _game, 3000);
+        var service = new OverlayFrontService(_task, () => _app, _log, (_, _) => probe);
+
+        service.Classify(front).ShouldBe(front);
+    }
+
+    [Fact]
+    public void Sem_janela_ou_sem_conferencia_nada_muda()
+    {
+        int probes = 0;
+        var service = new OverlayFrontService(_task, () => _app, _log, (_, _) =>
+        {
+            probes++;
+            return WindowCloseResult.Denied;
+        });
+
+        service.Classify(ForegroundWindow.Nothing).ShouldBe(ForegroundWindow.Nothing);
+        service.Classify(new ForegroundWindow(ForegroundStatus.Found, _game)).Status.ShouldBe(ForegroundStatus.Found);
+        Service().Classify(new ForegroundWindow(ForegroundStatus.Found, _game, 3000)).Status.ShouldBe(ForegroundStatus.Found);
+        probes.ShouldBe(0);
+    }
+
+    [Fact]
     public async Task Sem_a_permissao_explica_onde_ligar()
     {
         _task.Answer = new ElevatedCloseAttempt(ElevatedCloseStatus.NotAllowed);

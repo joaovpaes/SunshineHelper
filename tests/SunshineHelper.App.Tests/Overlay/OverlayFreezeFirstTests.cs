@@ -112,7 +112,9 @@ public sealed class OverlayFreezeFirstTests : OverlayHostTest
 
         Host.Open();
 
-        Journal.ShouldBe(["read:game-front", "task:Suspend:200", "surface:open:focus", "focus:overlay"]);
+        // D-OVERLAY-ABRIR-ADMIN: over a game that runs as administrator the app's own request always
+        // fails (UIPI), so the front is asked from the task at once, without the ~400 ms of tries.
+        Journal.ShouldBe(["read:game-front", "task:Suspend:200", "surface:open:focus", "read:game-front", "task:Focus:777"]);
         Surface.View!.Note.ShouldBeNull();
     }
 

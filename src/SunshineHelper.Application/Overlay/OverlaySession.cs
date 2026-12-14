@@ -161,6 +161,8 @@ public sealed partial class OverlaySession
     /// is not asked for again.</summary>
     private void Show(TimeSpan openStarted, bool holding, ForegroundWindow pauseTarget, int frontBefore, EarlyFreeze? early)
     {
+        // D-OVERLAY-ABRIR-ADMIN: which program is in front right after the game was frozen.
+        int frontAtShow = early is not null ? _desktop.GetForegroundProcessId() : frontBefore;
         _window = _desktop.CreateSurface(_host.GameNames.Display);
         _window.Open(_takeFocus);
 
@@ -168,11 +170,17 @@ public sealed partial class OverlaySession
         string focus = "off";
         if (_takeFocus)
         {
-            var outcome = _desktop.Focus(_window.Handle);
+            // Over a program that runs as administrator every request of the app fails, after ~400 ms
+            // of tries (D-OVERLAY-ABRIR-ADMIN): ask the task at once instead. The game was read
+            // before the window opened (pauseTarget); it is still the one in front.
+            bool overAdministrator = OverlayFrontService.NeedsTask(_host.OverlayFront.Classify(pauseTarget));
+            var outcome = overAdministrator && _desktop.GetForeground() != _window.Handle
+                ? FocusOutcome.Refused
+                : _desktop.Focus(_window.Handle);
             focus = FocusToken(outcome);
             if (outcome == FocusOutcome.Refused)
             {
-                ForegroundWindow front = _host.GetGameForeground();
+                ForegroundWindow front = _host.OverlayFront.Classify(_host.GetGameForeground());
                 if (OverlayFrontService.NeedsTask(front))
                 {
                     // Windows blocks every request of the app over a program that runs as
@@ -186,6 +194,10 @@ public sealed partial class OverlaySession
                     // Not an error: the overlay works either way, and the game may also get the buttons.
                     _host.Log(DiagnosticLevel.Info, "overlay", "opened without the focus: Windows kept the game in front, so the controller buttons may also reach the game");
                 }
+
+                // D-OVERLAY-ABRIR-ADMIN: who held the front while the focus was refused, and who takes it next.
+                _host.Log(DiagnosticLevel.Info, "focus", "focus refused: in front before the window: '" + _desktop.ProgramName(frontAtShow) + "'; after the refusal: '" + _desktop.ProgramName(_desktop.GetForegroundProcessId()) + "'");
+                TraceFrontAsync("after the focus was refused").Observe(_fireLog, "overlay", "trace front");
             }
             else
             {
@@ -1036,7 +1048,7 @@ public sealed partial class OverlaySession
             return "retaken";
         }
 
-        ForegroundWindow front = _host.GetGameForeground();
+        ForegroundWindow front = _host.OverlayFront.Classify(_host.GetGameForeground());
         if (OverlayFrontService.NeedsTask(front))
         {
             await TakeFrontThroughTaskAsync(front, when);

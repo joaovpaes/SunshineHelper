@@ -46,12 +46,15 @@ public sealed class OverlayFrontService
     private readonly IElevatedGameCloser _elevated;
     private readonly Func<ProcessIdentity?> _self;
     private readonly IDiagnosticLog _log;
+    private readonly Func<ProcessIdentity, nint, WindowCloseResult>? _probe;
 
     /// <param name="elevated">The scheduled task.</param>
     /// <param name="self">This app's own process (PID, name and exact start time), or null when it
     /// cannot be read.</param>
     /// <param name="log">Where each outcome is written.</param>
-    public OverlayFrontService(IElevatedGameCloser elevated, Func<ProcessIdentity?> self, IDiagnosticLog log)
+    /// <param name="probe">Sends a harmless message to a window (<see cref="IGameWindowController.ProbeWindow"/>);
+    /// <see cref="WindowCloseResult.Denied"/> means the program runs as administrator. Null: not checked.</param>
+    public OverlayFrontService(IElevatedGameCloser elevated, Func<ProcessIdentity?> self, IDiagnosticLog log, Func<ProcessIdentity, nint, WindowCloseResult>? probe = null)
     {
         ArgumentNullException.ThrowIfNull(elevated);
         ArgumentNullException.ThrowIfNull(self);
@@ -59,6 +62,22 @@ public sealed class OverlayFrontService
         _elevated = elevated;
         _self = self;
         _log = log;
+        _probe = probe;
+    }
+
+    /// <summary>The window in front as the task sees it. A game run as administrator is often
+    /// identified like any program (the app may read its start time), so it comes as
+    /// <see cref="ForegroundStatus.Found"/>; Windows refusing the app's message to its window tells
+    /// it apart, the same check closing a game makes (D-OVERLAY-ABRIR-ADMIN).</summary>
+    public ForegroundWindow Classify(ForegroundWindow front)
+    {
+        ArgumentNullException.ThrowIfNull(front);
+
+        return front is { Status: ForegroundStatus.Found, Process: { } process, Window: not 0 }
+            && _probe is { } probe
+            && probe(process, front.Window) == WindowCloseResult.Denied
+                ? front with { Status = ForegroundStatus.Elevated }
+                : front;
     }
 
     /// <summary>Whether the task can help with <paramref name="front"/> in front: only a program

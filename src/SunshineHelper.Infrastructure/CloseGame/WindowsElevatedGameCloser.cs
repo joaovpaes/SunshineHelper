@@ -18,8 +18,6 @@ public sealed class WindowsElevatedGameCloser : IElevatedGameCloser
     private const int TaskStillRunning = 0x00041301;
     private const int TaskNotYetRun = 0x00041303;
 
-    private static readonly TimeSpan _poll = TimeSpan.FromMilliseconds(200);
-
     /// <summary>How long the app waits for the task's answer. The auxiliary is quick: a close is
     /// one message, and a kill waits at most 5 s for the game to go.</summary>
     private static readonly TimeSpan _answerTimeout = TimeSpan.FromSeconds(12);
@@ -91,11 +89,12 @@ public sealed class WindowsElevatedGameCloser : IElevatedGameCloser
             // Flags 0 and no user: the task runs as registered (the user, elevated).
             task.RunEx(values, 0, 0, string.Empty);
 
-            DateTimeOffset deadline = _time.GetUtcNow() + _answerTimeout;
+            DateTimeOffset started = _time.GetUtcNow();
+            DateTimeOffset deadline = started + _answerTimeout;
             int? finishedOnce = null;
             while (_time.GetUtcNow() < deadline)
             {
-                await Task.Delay(_poll, _time, cancellationToken).ConfigureAwait(false);
+                await Task.Delay(ElevatedTaskPoll.Next(_time.GetUtcNow() - started), _time, cancellationToken).ConfigureAwait(false);
 
                 // Read again each time, so the state is the scheduler's, not a cached copy.
                 int? finished = ReadFinished((object)service, lastRunBefore, out bool missing);

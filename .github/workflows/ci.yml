@@ -491,7 +491,8 @@ jobs:
           $env:CORECLR_PROFILER = '{00000000-0000-0000-0000-000000000001}'
           $env:CORECLR_PROFILER_PATH = 'C:\nope\nope-profiler.dll'
           $env:CORECLR_PROFILER_PATH_64 = 'C:\nope\nope-profiler.dll'
-          & $exe.FullName elevated-close close abc 1
+          # Piped so PowerShell waits for it: the auxiliary has no console (WinExe).
+          & $exe.FullName elevated-close close abc 1 | Out-Null
           $code = $LASTEXITCODE
           Write-Host "Exit code: $code"
           if ($code -ne 10) { throw "Expected exit code 10 (bad arguments), got $code." }

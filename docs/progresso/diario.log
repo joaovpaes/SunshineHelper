@@ -263,3 +263,5 @@
 2026-12-14 | - | D-STREAM-NAO-PARA | em andamento | #459 | - | PR 2 de 2: app reabre o modo janela no fim; falta mesclar e provar no AP4 | 257 | 0 | nao
 2026-12-14 | - | D-STREAM-NAO-PARA | em andamento | #459 | - | PR 2 mesclado; proximo: provar no AP4 e so entao ligar a chave | 258 | 0 | nao
 2026-12-14 | - | D-STREAM-NAO-PARA | em andamento | #460 | - | AP4: modo janela volta no Sair do Jogo depois da desconexao; falta mesclar | 41 | 0 | nao
+2026-12-14 | - | D-STREAM-NAO-PARA | feito | #460 | - | modo janela volta no Sair do Jogo; chave desligada | 42 | 0 | nao
+2026-12-14 | - | D-OVERLAY-ABRIR-ADMIN | em andamento | #461 | - | leitura da tarefa elevada a cada 15 ms no 1o segundo; falta CI e AP4 | 30 | 0 | nao
