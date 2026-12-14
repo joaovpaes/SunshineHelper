@@ -32,6 +32,14 @@ public sealed class WindowsKeyboardSender : IKeyboardSender
         return (int)PInvoke.SendInput(inputs, Marshal.SizeOf<INPUT>());
     }
 
+    /// <summary>
+    /// The physical code (scan code) of a key on the current keyboard layout. Programs that read
+    /// the keyboard through DirectInput or raw input, such as RTSS, see only this code; a key sent
+    /// without it arrives as code 0 and their shortcut never fires (D-ATALHO-RTSS).
+    /// </summary>
+    public static ushort ScanCode(int virtualKey) =>
+        (ushort)PInvoke.MapVirtualKey((uint)virtualKey, MAP_VIRTUAL_KEY_TYPE.MAPVK_VK_TO_VSC);
+
     private static INPUT Key(int virtualKey, bool release)
     {
         var flags = default(KEYBD_EVENT_FLAGS);
@@ -50,7 +58,7 @@ public sealed class WindowsKeyboardSender : IKeyboardSender
             type = INPUT_TYPE.INPUT_KEYBOARD,
             Anonymous = new INPUT._Anonymous_e__Union
             {
-                ki = new KEYBDINPUT { wVk = (VIRTUAL_KEY)virtualKey, dwFlags = flags },
+                ki = new KEYBDINPUT { wVk = (VIRTUAL_KEY)virtualKey, wScan = ScanCode(virtualKey), dwFlags = flags },
             },
         };
     }

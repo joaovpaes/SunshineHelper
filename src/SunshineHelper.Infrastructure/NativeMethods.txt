@@ -52,6 +52,7 @@ SendNotifyMessage
 
 // Overlay/WindowsKeyboardSender.cs (keyboard shortcuts sent from the overlay's Shortcuts screen)
 SendInput
+MapVirtualKey
 
 // Overlay/WindowsForegroundFocus.cs (bring the overlay to the front past the foreground lock)
 AttachThreadInput
