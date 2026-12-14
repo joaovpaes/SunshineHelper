@@ -141,7 +141,9 @@ dele, e a tela cheia fica aberta (só saiu às 09:17:11). Com o Playnite fechado
 3. **Reabre** a tela cheia como filha do porteiro: "Sair do Jogo" e o combo de fechar passam a achar a linhagem.
 4. **Estado anterior (P2), em um segundo PR:** o porteiro deixa uma marca de que fechou o modo janela; no fim da
    transmissão, o app reabre `Playnite.DesktopApp` (como o usuário o abriria) e apaga a marca. Até esse PR, o interruptor
-   fica desligado.
+   fica desligado. Implementação (PR 2): sem a marca gravada, o porteiro não fecha nada; o módulo `playnite-desktop`
+   não reabre com o Playnite em tela cheia ainda aberto (guarda a marca para o próximo fim de sessão) e descarta marca
+   de antes de o PC ligar.
 5. **Interruptor:** `launcher.restartDesktopPlaynite`, **desligado** na primeira preview, separado do
    `launcher.restartOpenPlaynite` (já ligado por padrão) para não mudar o comportamento de quem já o usa.
 6. **Testes:** a regra na Domain e o serviço na Application, com interfaces falsas; o fechamento pelo `--shutdown` no modo

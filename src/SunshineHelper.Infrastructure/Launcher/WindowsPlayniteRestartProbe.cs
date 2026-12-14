@@ -12,7 +12,7 @@ namespace SunshineHelper.Infrastructure.Launcher;
 /// docs/adr/0062-porteiro-da-transmissao-playnite-ja-aberto.md). Like <see cref="WindowsLaunchWaitTarget"/>,
 /// this file is also compiled into SunshineHelper.LaunchWait by link: no reflection, only the framework.
 /// </summary>
-public sealed class WindowsPlayniteRestartProbe(string program, string settingsPath, string gameRecordPath) : IPlayniteRestartProbe
+public sealed class WindowsPlayniteRestartProbe(string program, string settingsPath, string gameRecordPath, string desktopMarkPath) : IPlayniteRestartProbe
 {
     internal const string DesktopProcessName = "Playnite.DesktopApp";
 
@@ -21,6 +21,10 @@ public sealed class WindowsPlayniteRestartProbe(string program, string settingsP
 
     public static string DefaultGameRecordPath { get; } = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SunshineHelper", PlayniteGameRecord.FileName);
+
+    /// <summary>Written here by the gate, read and deleted by the app (<see cref="IPlayniteDesktop"/>).</summary>
+    public static string DefaultDesktopMarkPath { get; } = Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SunshineHelper", "playnite-desktop-closed.txt");
 
     public bool SwitchOn() => ReadSwitch(settingsPath, FeatureCatalog.RestartOpenPlayniteKey);
 
@@ -71,6 +75,21 @@ public sealed class WindowsPlayniteRestartProbe(string program, string settingsP
         catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or Win32Exception)
         {
             return false;
+        }
+    }
+
+    public string? MarkDesktopClosed()
+    {
+        string desktop = Path.Combine(Path.GetDirectoryName(program) ?? string.Empty, DesktopProcessName + ".exe");
+        try
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(desktopMarkPath)!);
+            File.WriteAllText(desktopMarkPath, desktop);
+            return null;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return ex.GetType().Name;
         }
     }
 

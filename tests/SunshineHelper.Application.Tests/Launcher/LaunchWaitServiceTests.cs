@@ -117,6 +117,41 @@ public sealed class LaunchWaitServiceTests
     }
 
     [Fact]
+    public async Task RecordsTheDesktopPlayniteBeforeClosingIt()
+    {
+        var probe = new FakeProbe { DesktopOn = true, Desktop = true, DesktopClosesAfterShutdown = true };
+        var target = new FakeTarget(openBefore: false, true, false, false);
+
+        await RunAsync(target, probe);
+
+        probe.MarkedBeforeShutdown.ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task LeavesTheDesktopPlayniteOpenWhenItCannotBeRecorded()
+    {
+        // Without the record the app could not open it again at the end (P2).
+        var probe = new FakeProbe { DesktopOn = true, Desktop = true, MarkFailure = "IOException" };
+        var target = new FakeTarget(openBefore: false, true, false, false);
+
+        await RunAsync(target, probe);
+
+        probe.ShutdownRequests.ShouldBe(0);
+        _log.Lines[0].ShouldBe("launchWait: not reopening 'Playnite.FullscreenApp.exe': could not record desktop Playnite (IOException)");
+    }
+
+    [Fact]
+    public async Task RecordsNothingWhenOnlyFullscreenPlayniteWasOpen()
+    {
+        var probe = new FakeProbe { On = true };
+        var target = new FakeTarget(openBefore: true, true, false) { ClosesAfterShutdown = probe };
+
+        await RunAsync(target, probe);
+
+        probe.Marks.ShouldBe(0);
+    }
+
+    [Fact]
     public async Task WaitsForTheDesktopPlayniteToCloseTooBeforeReopening()
     {
         // Fullscreen is gone at once, desktop never: the gate must not start a copy that hands over again.
@@ -295,6 +330,19 @@ public sealed class LaunchWaitServiceTests
         public string? ShutdownFailure { get; init; }
 
         public int ShutdownRequests { get; private set; }
+
+        public string? MarkFailure { get; init; }
+
+        public int Marks { get; private set; }
+
+        public bool MarkedBeforeShutdown { get; private set; }
+
+        public string? MarkDesktopClosed()
+        {
+            Marks++;
+            MarkedBeforeShutdown = ShutdownRequests == 0;
+            return MarkFailure;
+        }
 
         public bool SwitchOn() => On;
 
