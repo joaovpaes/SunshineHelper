@@ -86,7 +86,7 @@
     <sys:String x:Key="Package.Generate">Gerar relatório</sys:String>
     <sys:String x:Key="Package.Working">Gerando o pacote…</sys:String>
     <sys:String x:Key="Package.Saved">Pacote salvo em {0}</sys:String>
-    <sys:String x:Key="Package.Failed">Não foi possível: {0}</sys:String>
+    <sys:String x:Key="Package.Failed">Não deu para gerar o pacote de diagnóstico: {0} Nada mudou no PC. Tente de novo.</sys:String>
     <sys:String x:Key="Package.Missing">O arquivo não está mais lá. Gere o pacote de novo.</sys:String>
     <sys:String x:Key="Package.Hidden.Title">Ocultado neste pacote:</sys:String>
     <sys:String x:Key="Package.Hidden.None">Nada precisou ser ocultado neste pacote.</sys:String>
@@ -135,7 +135,7 @@
     <sys:String x:Key="Panel.Log.On">Leitor do log ativo.</sys:String>
     <sys:String x:Key="Panel.Problems">Problemas ao iniciar:</sys:String>
     <sys:String x:Key="Panel.TriggerMissing">O Trigger sumiu: {0}. O antivírus pode tê-lo posto em quarentena, e sem ele a transmissão pode não abrir. Confira o histórico de proteção do antivírus. O app não restaura nem reinstala sozinho.</sys:String>
-    <sys:String x:Key="Panel.NotApplied">Aviso: não foi aplicado nesta transmissão: {0}. O resto do perfil está ativo; o motivo está no app.log (ou gere o relatório de diagnóstico na tela Geral).</sys:String>
+    <sys:String x:Key="Panel.NotApplied">Aviso: não foi aplicado nesta transmissão: {0}. O resto do perfil está ativo. Se repetir, gere o pacote de diagnóstico na tela Log.</sys:String>
     <sys:String x:Key="Module.display">Resolução</sys:String>
     <sys:String x:Key="Module.hdr">HDR</sys:String>
     <sys:String x:Key="Module.fps">Limite de FPS</sys:String>
@@ -159,11 +159,11 @@
     <sys:String x:Key="Feature.BackToPlaynite.Hint">Liga o "Voltar ao Playnite" na aba Início do overlay: o Playnite vem para a frente e o jogo fica congelado até você voltar para ele (ou passarem 10 minutos, ou a transmissão acabar). Desligue para o item voltar a aparecer como "em breve".</sys:String>
     <sys:String x:Key="Feature.InputThread.Hint">O overlay lê o controle numa thread própria, e não a cada quadro da tela, para que um quadro lento não atrase nem perca um toque de botão. Desligue para voltar ao funcionamento de antes.</sys:String>
     <sys:String x:Key="Crash.Ui.Title">Algo deu errado</sys:String>
-    <sys:String x:Key="Crash.Ui.Text">Uma tela do SunshineHelper teve um erro. A transmissão continua. Os detalhes estão no app.log.</sys:String>
+    <sys:String x:Key="Crash.Ui.Text">Uma tela do SunshineHelper teve um erro. A transmissão continua. Se repetir, gere o pacote de diagnóstico na tela Log.</sys:String>
     <sys:String x:Key="Trigger.Missing.Title">O Trigger sumiu</sys:String>
     <sys:String x:Key="Trigger.Missing.Text">O antivírus pode tê-lo posto em quarentena, e a transmissão pode não abrir. Veja a tela Painel.</sys:String>
     <sys:String x:Key="Crash.Startup.Title">O SunshineHelper não abriu</sys:String>
-    <sys:String x:Key="Crash.Startup.Text">O app vai fechar agora. Abra de novo; se repetir, gere o pacote de diagnóstico. Os detalhes estão no app.log.</sys:String>
+    <sys:String x:Key="Crash.Startup.Text">O app vai fechar agora. Abra de novo; se repetir, gere o pacote de diagnóstico.</sys:String>
 
 
     <sys:String x:Key="General.Language">Idioma</sys:String>
@@ -193,7 +193,7 @@
     <sys:String x:Key="General.Startup.On">O app agora vai iniciar com o Windows.</sys:String>
     <sys:String x:Key="General.Startup.Off">O app não vai mais iniciar com o Windows.</sys:String>
     <sys:String x:Key="General.Startup.NoPath">Não foi possível descobrir onde o app está instalado.</sys:String>
-    <sys:String x:Key="General.Startup.Failed">Não foi possível alterar a opção: {0}</sys:String>
+    <sys:String x:Key="General.Startup.Failed">Não deu para mudar o início com o Windows: {0} Continua como estava.</sys:String>
     <sys:String x:Key="General.LogPath">Arquivo de log do Sunshine</sys:String>
     <sys:String x:Key="General.LogPath.Hint">Caminho completo do sunshine.log. Deixe vazio para desligar o leitor do log (retomar e desconexão simples deixam de ser detectadas).</sys:String>
     <sys:String x:Key="General.Browse">Procurar...</sys:String>
@@ -201,7 +201,7 @@
     <sys:String x:Key="General.Saved">Salvo. O leitor do log já usa o novo caminho.</sys:String>
     <sys:String x:Key="General.SavedOff">Salvo. O leitor do log está desligado.</sys:String>
     <sys:String x:Key="General.PathInvalid">Caminho inválido: use o caminho completo, com a letra do disco (por exemplo C:\...\sunshine.log).</sys:String>
-    <sys:String x:Key="General.SaveFailed">Não foi possível salvar o settings.json: {0}</sys:String>
+    <sys:String x:Key="General.SaveFailed">Não deu para salvar: {0} Continua valendo o que estava antes.</sys:String>
     <sys:String x:Key="Panel.Log.LowLevel">Atenção: o log do Sunshine parece estar num nível baixo demais e não mostra o fim da transmissão. No Sunshine, em Configuração > Geral, ajuste o nível de log mínimo para Debug (e reinicie o Sunshine). O app não muda isso sozinho.</sys:String>
 
     <sys:String x:Key="General.Launcher">Programas a fechar no fim da transmissão</sys:String>
@@ -230,16 +230,16 @@
     <sys:String x:Key="General.CloseGame.Admin.AuxiliaryMissing">Indisponível: o SunshineHelper.Elevated.exe não está na mesma pasta do app.</sys:String>
     <sys:String x:Key="General.CloseGame.Admin.NeedsReinstall">Precisa reinstalar: a permissão foi criada por uma versão anterior e não é usada. Clique em Reinstalar.</sys:String>
     <sys:String x:Key="General.CloseGame.Admin.Removed">Algo da permissão sumiu; o antivírus pode ter posto em quarentena. Confira o antivírus e clique em Reinstalar.</sys:String>
-    <sys:String x:Key="General.CloseGame.Admin.CheckFailed">Não foi possível verificar: {0}</sys:String>
+    <sys:String x:Key="General.CloseGame.Admin.CheckFailed">Não deu para ver se os jogos de administrador estão permitidos: {0} Feche e abra o app para tentar de novo.</sys:String>
     <sys:String x:Key="General.CloseGame.Admin.Allow">Permitir fechar jogos de administrador</sys:String>
     <sys:String x:Key="General.CloseGame.Admin.Update">Atualizar</sys:String>
     <sys:String x:Key="General.CloseGame.Admin.Reinstall">Reinstalar</sys:String>
     <sys:String x:Key="General.CloseGame.Admin.Remove">Remover</sys:String>
     <sys:String x:Key="General.CloseGame.Admin.Done.Allowed">Pronto: permitido.</sys:String>
     <sys:String x:Key="General.CloseGame.Admin.Done.Removed">Removido: a tarefa agendada e a cópia em Arquivos de Programas foram apagadas.</sys:String>
-    <sys:String x:Key="General.CloseGame.Admin.Error">Não deu certo: {0}</sys:String>
+    <sys:String x:Key="General.CloseGame.Admin.Error">Não deu para mudar a permissão dos jogos de administrador: {0} Veja a situação mostrada aqui e tente de novo.</sys:String>
     <sys:String x:Key="General.CloseGame.Admin.Canceled">Cancelado no aviso do Windows. Nada mudou.</sys:String>
-    <sys:String x:Key="General.CloseGame.Admin.Failed">Não deu certo (código {0}). Os códigos estão no guia, em "Fechar jogos de administrador".</sys:String>
+    <sys:String x:Key="General.CloseGame.Admin.Failed">Não deu para mudar a permissão dos jogos de administrador. Veja a situação mostrada aqui e tente de novo. Se repetir, gere o pacote de diagnóstico na tela Log.</sys:String>
 
     <sys:String x:Key="General.Playnite">Extensão do Playnite (nome do jogo)</sys:String>
     <sys:String x:Key="General.Playnite.Hint">Faz os avisos mostrarem o nome do jogo como está no Playnite (por exemplo "Super Mario Odyssey") em vez do nome do programa. O app copia uma extensão pequena para a pasta de extensões do Playnite; ela só anota o jogo que abriu num arquivo do app. Depois de instalar, reinicie o Playnite. Informe a pasta de dados do Playnite (no instalado, %AppData%\Playnite; no portátil, a própria pasta do programa).</sys:String>
@@ -257,12 +257,12 @@
     <sys:String x:Key="General.Playnite.State.NotOurs">Já existe uma pasta com o nome da extensão que não é esta. O app não mexe nela.</sys:String>
     <sys:String x:Key="General.Playnite.Done.Installed">Pronto: extensão instalada. Reinicie o Playnite para ela valer.</sys:String>
     <sys:String x:Key="General.Playnite.Done.Removed">Extensão removida. Reinicie o Playnite.</sys:String>
-    <sys:String x:Key="General.Playnite.Error">Não deu certo: {0}</sys:String>
+    <sys:String x:Key="General.Playnite.Error">Não deu para mudar a extensão do Playnite: {0} Feche o Playnite e tente de novo.</sys:String>
     <sys:String x:Key="General.Report">Relatório de diagnóstico</sys:String>
     <sys:String x:Key="General.Report.Hint">Descreva o problema com suas palavras (o que você fez, o que esperava e o que aconteceu). O botão junta isso com suas configurações e o fim dos logs num arquivo de texto, que você escolhe onde salvar. Endereços IP e MAC, chaves do Sunshine e o seu nome de usuário do Windows são trocados por marcadores. Nada é enviado pela internet: leia o arquivo antes de compartilhar.</sys:String>
     <sys:String x:Key="General.Report.Generate">Gerar relatório de diagnóstico</sys:String>
     <sys:String x:Key="General.Report.Saved">Relatório salvo em {0}</sys:String>
-    <sys:String x:Key="General.Report.Failed">Não foi possível salvar o relatório: {0}</sys:String>
+    <sys:String x:Key="General.Report.Failed">Não deu para salvar o relatório: {0} Escolha outra pasta e tente de novo.</sys:String>
     <sys:String x:Key="General.About.Version">Versão {0}</sys:String>
     <sys:String x:Key="Profiles.Card.List">Seus perfis</sys:String>
     <sys:String x:Key="Profiles.Card.Identity">Identificação</sys:String>
@@ -306,7 +306,7 @@
     <sys:String x:Key="Profiles.Fps.Repair">Reparar</sys:String>
     <sys:String x:Key="Profiles.Fps.Repairing">Aguardando a confirmação do Windows...</sys:String>
     <sys:String x:Key="Profiles.Fps.Repaired">Pronto: o app já pode gravar o limite de FPS do RTSS.</sys:String>
-    <sys:String x:Key="Profiles.Fps.RepairFailed">Não foi possível liberar a permissão: {0}</sys:String>
+    <sys:String x:Key="Profiles.Fps.RepairFailed">Não deu para liberar a permissão do FPS, então ela continua como estava. Confira se o RTSS está instalado e clique em Reparar de novo.</sys:String>
     <sys:String x:Key="Profiles.Empty">Ainda não há perfis. Clique em "Novo perfil" para criar o primeiro.</sys:String>
     <sys:String x:Key="Profiles.Notice.Title">O perfil muda o PC, não o jogo</sys:String>
     <sys:String x:Key="Profiles.Notice.Body">Resolução, HDR, limite de FPS e monitores. As opções dentro de cada jogo continuam com você.</sys:String>
@@ -508,8 +508,8 @@
     <sys:String x:Key="Overlay.Windows.Result.Gone">'{0}' já tinha fechado.</sys:String>
     <sys:String x:Key="Overlay.Windows.Result.NotAllowed">'{0}' roda como administrador: permita na tela Geral do app.</sys:String>
     <sys:String x:Key="Overlay.Windows.Result.Refused">A permissão de administrador recusou '{0}' (ele não foi aberto pelo Sunshine?).</sys:String>
-    <sys:String x:Key="Overlay.Windows.Result.Failed">Não deu certo com '{0}'. Veja o log.</sys:String>
-    <sys:String x:Key="Overlay.Windows.Error">Erro: {0}</sys:String>
+    <sys:String x:Key="Overlay.Windows.Result.Failed">Não deu certo com '{0}': o programa continua aberto. Tente de novo ou feche pelo PC.</sys:String>
+    <sys:String x:Key="Overlay.Windows.Error">Não deu para fechar o programa: ele continua aberto. Tente de novo ou feche pelo PC.</sys:String>
     <sys:String x:Key="CloseAlert.Title.Holding">Fechar {0}</sys:String>
     <sys:String x:Key="CloseAlert.Title.Working">Fechando {0}…</sys:String>
     <sys:String x:Key="CloseAlert.Hint.Holding">Continue segurando</sys:String>
@@ -575,7 +575,7 @@
     <sys:String x:Key="Overlay.Hint.SaveProfile">Salvar no perfil</sys:String>
     <sys:String x:Key="Overlay.Adjust.Saving">Salvando no perfil…</sys:String>
     <sys:String x:Key="Overlay.Adjust.Saved">Salvo no perfil {0}.</sys:String>
-    <sys:String x:Key="Overlay.Adjust.SaveFailed">Não salvou no perfil: {0}</sys:String>
+    <sys:String x:Key="Overlay.Adjust.SaveFailed">Não salvou no perfil: {0} O perfil continua como era.</sys:String>
     <sys:String x:Key="Overlay.Adjust.SaveGone">Não salvou: o perfil não existe mais.</sys:String>
     <sys:String x:Key="Overlay.Adjust.SaveNothing">Nada para salvar: o perfil já pede estes valores.</sys:String>
     <sys:String x:Key="Overlay.Adjust.Block.Pending">Aplique antes com A: só se salva o que já está valendo.</sys:String>
@@ -594,7 +594,7 @@
     <sys:String x:Key="Overlay.Item.Package.Description">Para diagnóstico</sys:String>
     <sys:String x:Key="Overlay.Package.Working">Gerando o pacote… pode fechar o menu.</sys:String>
     <sys:String x:Key="Overlay.Package.Saved">Pacote salvo no PC. Veja o que foi ocultado na tela Log.</sys:String>
-    <sys:String x:Key="Overlay.Package.Failed">Não foi possível gerar o pacote: {0}</sys:String>
+    <sys:String x:Key="Overlay.Package.Failed">Não deu para gerar o pacote: {0} Tente de novo.</sys:String>
     <sys:String x:Key="Overlay.Item.MarkProblem">Marcar problema</sys:String>
     <sys:String x:Key="Overlay.Item.MarkProblem.Description">Guarda o registro dos últimos 2 minutos e o jogo atual no PC</sys:String>
     <sys:String x:Key="Overlay.MarkProblem.Working">Guardando o problema…</sys:String>
@@ -631,7 +631,7 @@
     <sys:String x:Key="Overlay.Control.Issue.SameAsOtherInProfile">O perfil "{0}" já usa estes botões no outro combo.</sys:String>
     <sys:String x:Key="Overlay.Control.Saving">Salvando…</sys:String>
     <sys:String x:Key="Overlay.Control.Saved">Salvo.</sys:String>
-    <sys:String x:Key="Overlay.Control.SaveFailed">Não salvou: {0}</sys:String>
+    <sys:String x:Key="Overlay.Control.SaveFailed">Não salvou: {0} Continua valendo o que estava antes.</sys:String>
     <sys:String x:Key="Overlay.Control.Notice.Cancelled">Gravação cancelada: nada mudou.</sys:String>
     <sys:String x:Key="Overlay.Control.Notice.TimedOut">Demorou demais: gravação cancelada, nada mudou.</sys:String>
     <sys:String x:Key="Overlay.Control.Notice.Disconnected">O controle desconectou: gravação cancelada, nada mudou.</sys:String>
@@ -661,7 +661,7 @@
     <sys:String x:Key="Overlay.CloseGame.Confirm.Title">Fechar o jogo?</sys:String>
     <sys:String x:Key="Overlay.CloseGame.Confirm.Text">O jogo recebe o pedido para fechar, como se você clicasse no X dele, e pode perguntar se quer salvar. Se ele não fechar, escolha Fechar o jogo de novo em até 15 segundos para encerrá-lo.</sys:String>
     <sys:String x:Key="Overlay.CloseGame.Confirm.Ok">Fechar o jogo</sys:String>
-    <sys:String x:Key="Overlay.CloseGame.Unavailable">Não deu para fechar o jogo agora. Os detalhes estão no app.log.</sys:String>
+    <sys:String x:Key="Overlay.CloseGame.Unavailable">Não deu para fechar o jogo agora: ele continua aberto. Tente de novo ou saia pelo menu do próprio jogo.</sys:String>
     <sys:String x:Key="CloseAlert.Awaiting.Overlay.Hint">Abra o overlay e escolha Fechar o jogo de novo em até 15 segundos para encerrar.</sys:String>
     <sys:String x:Key="CloseAlert.NoTarget">Não achei o jogo</sys:String>
     <sys:String x:Key="CloseAlert.NoTarget.Hint">O Playnite não informou um jogo com janela. Nada foi fechado.</sys:String>
@@ -784,4 +784,14 @@
     <sys:String x:Key="Notice.Module.silent-launchers">as lojas de jogos</sys:String>
     <sys:String x:Key="Notice.Module.session-taskbar">a barra de tarefas</sys:String>
     <sys:String x:Key="Notice.Module.session-backdrop">o fundo preto</sys:String>
+    <sys:String x:Key="Package.OpenFailed">Não deu para abrir: {0} O pacote continua salvo no PC; abra pela pasta no Explorador de Arquivos.</sys:String>
+    <sys:String x:Key="Profiles.Fps.RepairCancelled">Você cancelou o pedido do Windows, então a permissão não mudou. Clique em Reparar de novo e responda Sim.</sys:String>
+    <sys:String x:Key="Cause.Access">o Windows não deixou o app usar o arquivo.</sys:String>
+    <sys:String x:Key="Cause.DiskFull">o disco está cheio.</sys:String>
+    <sys:String x:Key="Cause.File">não foi possível usar o arquivo (outro programa pode estar com ele aberto).</sys:String>
+    <sys:String x:Key="Cause.Windows">o Windows recusou o pedido.</sys:String>
+    <sys:String x:Key="Cause.InvalidValue">um dos valores não é aceito.</sys:String>
+    <sys:String x:Key="Cause.Unknown">aconteceu um erro inesperado.</sys:String>
+    <sys:String x:Key="Notice.Settings.Invalid">Não deu para usar as suas configurações: o arquivo settings.json tem um erro. O app está com as configurações de fábrica, então nenhum perfil é aplicado. Corrija o arquivo e abra o app de novo.</sys:String>
+    <sys:String x:Key="Notice.Settings.Unreadable">Não deu para abrir o arquivo das suas configurações. O app está com as configurações de fábrica, então nenhum perfil é aplicado. Feche e abra o app.</sys:String>
 </ResourceDictionary>

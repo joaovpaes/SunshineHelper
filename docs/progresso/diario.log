@@ -271,3 +271,5 @@
 2026-12-14 | - | D-OVERLAY-PRIMEIRA-ABERTURA | em andamento | #463 | - | leitura da tarefa ao comecar a transmissao; falta CI | 104 | 1 | nao
 2026-12-14 | - | D-OVERLAY-PRIMEIRA-ABERTURA | feito | #463 | - | tarefa lida ao comecar a transmissao; pausa de admin na 1a abertura 297->219 ms; jogo comum segue ~200 ms | 56 | 1 | nao
 2026-12-14 | - | D-MENSAGEM-TECNICA | em andamento | #464 | - | avisos em palavras de leigo (overlay e Painel); falta CI, pode mesclar e 2a parte (textos de excecao) | 247 | 0 | nao
+2026-12-14 | - | D-MENSAGEM-TECNICA | em andamento | #464 | - | 1a parte mesclada (#464); falta 2a parte (textos de excecao) | 248 | 0 | nao
+2026-12-14 | - | D-MENSAGEM-TECNICA | em andamento | #465 | - | 2a parte: causa em palavras simples; falta CI e pode mesclar | 250 | 0 | nao

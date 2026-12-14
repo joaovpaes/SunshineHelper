@@ -1,6 +1,6 @@
-using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
+using SunshineHelper.Application.Diagnostics;
 using SunshineHelper.Domain.Settings;
 using SunshineHelper.Infrastructure.Fps;
 
@@ -178,7 +178,11 @@ public partial class MainWindow
             var result = await Task.Run(RtssProfileAccess.RequestGrant);
             ProfilesMessage.Text = result.Outcome == RtssGrantOutcome.Granted
                 ? Text("Profiles.Fps.Repaired")
-                : string.Format(CultureInfo.CurrentCulture, Text("Profiles.Fps.RepairFailed"), result.Message);
+                : Text(result.Outcome == RtssGrantOutcome.Cancelled ? "Profiles.Fps.RepairCancelled" : "Profiles.Fps.RepairFailed");
+            if (result.Outcome != RtssGrantOutcome.Granted)
+            {
+                _host.Log(DiagnosticLevel.Warning, "ui", $"RTSS permission: {result.Outcome}: {result.Message}");
+            }
         }
         finally
         {

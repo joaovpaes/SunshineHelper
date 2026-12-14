@@ -85,6 +85,30 @@ public class LocalizationTableTests
     }
 
     [Theory]
+    [InlineData(Portuguese)]
+    [InlineData(English)]
+    public void Nenhum_texto_manda_o_usuario_ler_o_log_ou_um_codigo(string table)
+    {
+        // docs/regras/mensagens-ao-usuario.md: the detail goes to the log, never to the person.
+        var technical = new Regex(@"app\.log|[Vv]eja o log|[Ss]ee the log|\(c[oó]digo \{0\}\)|\(code \{0\}\)|^(Erro|Error): \{0\}");
+
+        XamlDictionary.ReadTexts(table).Where(t => technical.IsMatch(t.Value)).Select(t => t.Key).ShouldBeEmpty();
+    }
+
+    [Theory]
+    [InlineData("Cause.Access")]
+    [InlineData("Cause.DiskFull")]
+    [InlineData("Cause.File")]
+    [InlineData("Cause.Windows")]
+    [InlineData("Cause.InvalidValue")]
+    [InlineData("Cause.Unknown")]
+    public void Toda_causa_de_falha_tem_texto_nos_dois_idiomas(string key)
+    {
+        XamlDictionary.ReadTexts(Portuguese).ShouldContainKey(key);
+        XamlDictionary.ReadTexts(English).ShouldContainKey(key);
+    }
+
+    [Theory]
     [InlineData("display")]
     [InlineData("hdr")]
     [InlineData("fps")]

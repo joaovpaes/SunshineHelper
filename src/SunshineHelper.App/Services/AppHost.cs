@@ -335,8 +335,8 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
     /// session could not be put back. Empty when everything went well.</summary>
     public IReadOnlyList<string> StartupProblems { get; }
 
-    /// <summary>The part of <see cref="StartupProblems"/> about settings.json.</summary>
-    public IReadOnlyList<string> SettingsProblems { get; private init; } = [];
+    /// <summary>What is wrong with settings.json, in words for the panel.</summary>
+    public IReadOnlyList<UserNotice> SettingsNotices { get; private init; } = [];
 
     /// <summary>What the restore at startup could not do, in words for the panel.</summary>
     public IReadOnlyList<UserNotice> RestoreNotices { get; private init; } = [];
@@ -421,6 +421,7 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
     {
         bool offline = offlineSettings is not null;
         List<string> problems = [];
+        List<UserNotice> settingsNotices = [];
 
         // A broken or unreadable settings.json must not stop the app: it runs with no
         // profiles (so nothing is applied) and says why.
@@ -442,11 +443,13 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
             else
             {
                 problems.AddRange(loaded.Validation.Errors);
+                settingsNotices.Add(new UserNotice(UserNotice.SettingsInvalid));
             }
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             problems.Add($"Não foi possível ler settings.json: {ex.Message}");
+            settingsNotices.Add(new UserNotice(UserNotice.SettingsUnreadable));
         }
 
         var settings = new CurrentSettingsHolder(loadedSettings);
@@ -527,9 +530,8 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
         // A session left behind by a crash or a reboot is put back before anything can
         // start a new one. The status reader then shows whatever could not be undone.
         var restore = await orchestrator.RestoreAsync(cancellationToken).ConfigureAwait(false);
-        // The panel shows the settings problems and, for the restore, the plain-words notices;
-        // the technical detail of the restore goes to the log and the report only.
-        int settingsProblems = problems.Count;
+        // The panel shows plain-words notices; the technical detail of the settings and of the
+        // restore goes to the log and the report only.
         problems.AddRange(restore.Problems);
 
         // A game left paused by a crash or a forced exit runs again before anything else.
@@ -579,7 +581,7 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
         var host = new AppHost(settings, status, problems, handler, pipeServer, settingsService, store, diagnosticLog, devices, pause, gameWindows, gameNames, gameTargets)
         {
             SettingsFile = paths.Settings,
-            SettingsProblems = problems.GetRange(0, settingsProblems),
+            SettingsNotices = settingsNotices,
             RestoreNotices = restore.Notices,
             PlayniteMuteNote = muteNote,
             NowPlaying = new NowPlayingReader(
@@ -691,7 +693,7 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
             var validation = SettingsValidator.Validate(updated);
             if (!validation.IsValid)
             {
-                throw new InvalidOperationException(string.Join(' ', validation.Errors));
+                throw new SettingsRejectedException(string.Join(' ', validation.Errors));
             }
 
             // Saved before it is used: a failed write must not leave the app running with

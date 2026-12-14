@@ -68,7 +68,7 @@ public partial class MainWindow
         catch (Exception ex)
         {
             // An event handler must never throw: it would close the app.
-            PackageMessage.Text = string.Format(CultureInfo.CurrentCulture, Text("Package.Failed"), ex.Message);
+            PackageMessage.Text = Failed("Package.Failed", ex);
             _host.Log(DiagnosticLevel.Warning, "diagnostics", "package from the " + trigger + " failed: " + ex.GetType().Name);
         }
         finally
@@ -121,7 +121,7 @@ public partial class MainWindow
         }
         catch (System.ComponentModel.Win32Exception ex)
         {
-            PackageMessage.Text = string.Format(CultureInfo.CurrentCulture, Text("Package.Failed"), ex.Message);
+            PackageMessage.Text = Failed("Package.OpenFailed", ex);
         }
     }
 }

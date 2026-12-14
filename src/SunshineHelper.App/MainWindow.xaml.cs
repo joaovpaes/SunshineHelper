@@ -7,6 +7,7 @@ using System.Windows.Controls;
 using System.Windows.Threading;
 using SunshineHelper.App.Services;
 using SunshineHelper.Application.CloseGame;
+using SunshineHelper.Application.Diagnostics;
 using SunshineHelper.Application.Session;
 using SunshineHelper.Domain.Features;
 using SunshineHelper.Domain.Localization;
@@ -217,13 +218,12 @@ public partial class MainWindow : Window
         }
 
         bool wanted = StartWithWindowsBox.IsChecked == true;
+        string? exePath = Environment.ProcessPath;
         try
         {
             if (wanted)
             {
-                string exePath = Environment.ProcessPath
-                    ?? throw new InvalidOperationException(Text("General.Startup.NoPath"));
-                _environment.EnableStartup(exePath);
+                _environment.EnableStartup(exePath ?? throw new InvalidOperationException("the path of the app is unknown"));
             }
             else
             {
@@ -238,7 +238,7 @@ public partial class MainWindow : Window
             _loadingGeneral = true;
             StartWithWindowsBox.IsChecked = !wanted;
             _loadingGeneral = false;
-            GeneralMessage.Text = string.Format(CultureInfo.CurrentCulture, Text("General.Startup.Failed"), ex.Message);
+            GeneralMessage.Text = wanted && exePath is null ? Text("General.Startup.NoPath") : Failed("General.Startup.Failed", ex);
         }
     }
 
@@ -421,7 +421,7 @@ public partial class MainWindow : Window
             // An event handler must never throw: it would close the app.
             if (check == _elevatedCloseCheck)
             {
-                ElevatedCloseStatus.Text = string.Format(CultureInfo.CurrentCulture, Text("General.CloseGame.Admin.CheckFailed"), ex.Message);
+                ElevatedCloseStatus.Text = Failed("General.CloseGame.Admin.CheckFailed", ex);
             }
         }
     }
@@ -439,20 +439,22 @@ public partial class MainWindow : Window
             ElevatedCloseSetupResult result = install
                 ? await _environment.InstallElevatedCloseAsync(CancellationToken.None)
                 : await _environment.UninstallElevatedCloseAsync(CancellationToken.None);
-            string code = result.ExitCode is { } exitCode
-                ? ((int)exitCode).ToString(CultureInfo.InvariantCulture)
-                : "-";
+            if (result.Outcome == ElevatedCloseSetupOutcome.Failed)
+            {
+                _host.Log(DiagnosticLevel.Warning, "ui", "administrator games setup failed: " + (result.ExitCode?.ToString() ?? "did not start"));
+            }
+
             GeneralMessage.Text = result.Outcome switch
             {
                 ElevatedCloseSetupOutcome.Done => Text(install ? "General.CloseGame.Admin.Done.Allowed" : "General.CloseGame.Admin.Done.Removed"),
                 ElevatedCloseSetupOutcome.Canceled => Text("General.CloseGame.Admin.Canceled"),
-                _ => string.Format(CultureInfo.CurrentCulture, Text("General.CloseGame.Admin.Failed"), code),
+                _ => Text("General.CloseGame.Admin.Failed"),
             };
         }
         catch (Exception ex)
         {
             // An event handler must never throw: it would close the app.
-            GeneralMessage.Text = string.Format(CultureInfo.CurrentCulture, Text("General.CloseGame.Admin.Error"), ex.Message);
+            GeneralMessage.Text = Failed("General.CloseGame.Admin.Error", ex);
         }
 
         RefreshElevatedClose();
@@ -508,7 +510,7 @@ public partial class MainWindow : Window
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            GeneralMessage.Text = string.Format(CultureInfo.CurrentCulture, Text("General.Report.Failed"), ex.Message);
+            GeneralMessage.Text = Failed("General.Report.Failed", ex);
         }
     }
 
@@ -523,7 +525,7 @@ public partial class MainWindow : Window
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
         {
-            GeneralMessage.Text = string.Format(CultureInfo.CurrentCulture, Text("General.SaveFailed"), ex.Message);
+            GeneralMessage.Text = Failed("General.SaveFailed", ex);
             return false;
         }
     }
@@ -666,7 +668,7 @@ public partial class MainWindow : Window
             blocks.Add(Formatted("Panel.TriggerMissing", string.Join(", ", missing)));
         }
 
-        List<string> problems = [.. _host.SettingsProblems, .. _host.RestoreNotices.Select(notice => notice.Render(Text))];
+        List<string> problems = [.. _host.SettingsNotices.Concat(_host.RestoreNotices).Select(notice => notice.Render(Text))];
         if (problems.Count > 0)
         {
             blocks.Add($"{Text("Panel.Problems")}\n{string.Join('\n', problems)}");
@@ -682,6 +684,14 @@ public partial class MainWindow : Window
     }
 
     private string Text(string key) => TryFindResource(key) as string ?? key;
+
+    /// <summary>The message of <paramref name="key"/> with the cause in plain words; the
+    /// exception itself goes to the log only.</summary>
+    private string Failed(string key, Exception error)
+    {
+        _host.Log(DiagnosticLevel.Warning, "ui", $"{key}: {error.GetType().Name}: {error.Message}");
+        return string.Format(CultureInfo.CurrentCulture, Text(key), Text(FailureCause.Key(error)));
+    }
 
     /// <summary>Empty when there is no value, so an idle dashboard shows no "Device: ".</summary>
     private string Formatted(string key, string? value) =>
