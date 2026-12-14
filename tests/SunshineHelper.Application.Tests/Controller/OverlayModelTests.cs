@@ -8,13 +8,23 @@ namespace SunshineHelper.Application.Tests.Controller;
 
 public class OverlayModelTests
 {
+    /// <summary>A model on the Problem tab, where "Restore now" lives (I30).</summary>
+    private static OverlayModel OnRestore()
+    {
+        var model = new OverlayModel();
+        OverlayTabs.Go(model, OverlayScreen.Problem);
+        return model;
+    }
+
     [Fact]
-    public void It_starts_on_the_only_entry_that_works()
+    public void Without_any_data_only_restore_works_and_the_home_screen_has_nothing_to_select()
     {
         var model = new OverlayModel();
 
+        model.Selected.ShouldBeNull();
+        OverlayTabs.Go(model, OverlayScreen.Problem);
         model.Selected.ShouldBe(OverlayItem.Restore);
-        OverlayModel.Items.Count.ShouldBe(5);
+        OverlayModel.Items.Count.ShouldBe(6);
         model.IsAvailable(OverlayScreen.Profiles).ShouldBeFalse();
         model.IsAvailable(OverlayItem.BackToPlaynite).ShouldBeFalse();
         model.IsAvailable(OverlayItem.CloseGame).ShouldBeFalse();
@@ -26,7 +36,7 @@ public class OverlayModelTests
     [InlineData(NavInput.Down)]
     public void Moving_never_lands_on_an_entry_that_is_not_ready(NavInput input)
     {
-        var model = new OverlayModel();
+        var model = OnRestore();
 
         model.Handle(input).ShouldBe(OverlayRequest.None);
 
@@ -42,7 +52,7 @@ public class OverlayModelTests
     [Fact]
     public void A_on_restore_asks_first_and_does_not_restore_yet()
     {
-        var model = new OverlayModel();
+        var model = OnRestore();
 
         model.Handle(NavInput.Confirm).ShouldBe(OverlayRequest.None);
 
@@ -52,7 +62,7 @@ public class OverlayModelTests
     [Fact]
     public void A_on_the_question_restores()
     {
-        var model = new OverlayModel();
+        var model = OnRestore();
         model.Handle(NavInput.Confirm);
 
         model.Handle(NavInput.Confirm).ShouldBe(OverlayRequest.RestoreNow);
@@ -63,13 +73,14 @@ public class OverlayModelTests
     [Fact]
     public void B_on_the_question_cancels_and_does_not_close_the_overlay()
     {
-        var model = new OverlayModel();
+        var model = OnRestore();
         model.Handle(NavInput.Confirm);
 
         model.Handle(NavInput.Back).ShouldBe(OverlayRequest.None);
 
         model.Confirming.ShouldBeFalse();
-        model.Handle(NavInput.Back).ShouldBe(OverlayRequest.Close);
+        model.Handle(NavInput.Back).ShouldBe(OverlayRequest.None);
+        model.Screen.ShouldBe(OverlayScreen.Home);
     }
 
     [Theory]
@@ -80,7 +91,7 @@ public class OverlayModelTests
     [InlineData(NavInput.Y)]
     public void Other_presses_do_nothing_while_the_question_is_open(NavInput input)
     {
-        var model = new OverlayModel();
+        var model = OnRestore();
         model.Handle(NavInput.Confirm);
 
         model.Handle(input).ShouldBe(OverlayRequest.None);
@@ -105,7 +116,7 @@ public class OverlayModelTests
     [Fact]
     public void After_a_restore_nothing_is_left_to_select_or_confirm()
     {
-        var model = new OverlayModel();
+        var model = OnRestore();
         model.Handle(NavInput.Confirm);
         model.Handle(NavInput.Confirm);
 
@@ -116,6 +127,7 @@ public class OverlayModelTests
         model.IsAvailable(OverlayItem.Restore).ShouldBeFalse();
         model.Handle(NavInput.Confirm).ShouldBe(OverlayRequest.None);
         model.Handle(NavInput.Down).ShouldBe(OverlayRequest.None);
+        model.Handle(NavInput.Back).ShouldBe(OverlayRequest.None);
         model.Handle(NavInput.Back).ShouldBe(OverlayRequest.Close);
     }
 
@@ -151,7 +163,7 @@ public class OverlayModelTests
         model.IsAvailable(OverlayScreen.Adjust).ShouldBeTrue();
         model.IsAvailable(OverlayScreen.Windows).ShouldBeFalse();
         model.IsAvailable(OverlayScreen.Shortcuts).ShouldBeFalse();
-        model.Selected.ShouldBe(OverlayItem.Restore);
+        model.Selected.ShouldBeNull();
     }
 
     [Fact]
@@ -164,11 +176,13 @@ public class OverlayModelTests
         model.Handle(NavInput.NextTab);
         model.Screen.ShouldBe(OverlayScreen.Adjust);
         model.Handle(NavInput.NextTab);
-        model.Screen.ShouldBe(OverlayScreen.Adjust);
+        model.Screen.ShouldBe(OverlayScreen.Problem);
+        model.Handle(NavInput.NextTab);
+        model.Screen.ShouldBe(OverlayScreen.Problem);
     }
 
     [Fact]
-    public void LB_walks_back_and_stops_on_the_home_screen()
+    public void LB_walks_back_to_the_home_screen_and_from_there_jumps_to_the_problem_tab()
     {
         var model = Configured();
         OverlayTabs.Go(model, OverlayScreen.Adjust);
@@ -178,7 +192,8 @@ public class OverlayModelTests
         model.Handle(NavInput.PrevTab);
         model.Screen.ShouldBe(OverlayScreen.Home);
         model.Handle(NavInput.PrevTab);
-        model.Screen.ShouldBe(OverlayScreen.Home);
+        model.Screen.ShouldBe(OverlayScreen.Problem);
+        model.Selected.ShouldBe(OverlayItem.Restore);
     }
 
     [Fact]
@@ -196,12 +211,13 @@ public class OverlayModelTests
     public void The_tabs_wait_while_the_restore_question_is_open()
     {
         var model = Configured();
+        OverlayTabs.Go(model, OverlayScreen.Problem);
         model.Handle(NavInput.Confirm);
         model.Confirming.ShouldBeTrue();
 
         model.Handle(NavInput.NextTab).ShouldBe(OverlayRequest.None);
 
-        model.Screen.ShouldBe(OverlayScreen.Home);
+        model.Screen.ShouldBe(OverlayScreen.Problem);
         model.Confirming.ShouldBeTrue();
     }
 
@@ -219,13 +235,13 @@ public class OverlayModelTests
     }
 
     [Fact]
-    public void Without_the_session_data_A_on_the_home_screen_still_only_restores()
+    public void Without_the_session_data_restore_still_works()
     {
-        var model = new OverlayModel();
+        var model = OnRestore();
 
         model.Handle(NavInput.Confirm);
 
-        model.Screen.ShouldBe(OverlayScreen.Home);
+        model.Screen.ShouldBe(OverlayScreen.Problem);
         model.Confirming.ShouldBeTrue();
     }
 

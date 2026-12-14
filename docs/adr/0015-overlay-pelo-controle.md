@@ -272,3 +272,13 @@ causa do atraso agora (Sunshine e Moonlight, P5), mas deixando o log pronto para
 **Código.** Regra: `Application/Controller/ControllerWaitNotice.cs` (testes em `ControllerWaitNoticeTests`); cartão e
 ícone: `App/CloseGameAlertWindow.ControllerWait.cs`; ligação: `App/Services/ControllerWaitHost.cs`; chaves novas no
 `tokens.json` (Sunrise DS): `Motion.Pulse`, `Opacity.Hint`, `Opacity.HintDim`; geometria `Icon.Slash`.
+
+## Adendo I30 (2026-12-14): Restaurar agora e Gerar relatório na aba Problema
+
+- **Pedido do autor:** levar "Restaurar agora" e "Gerar relatório" do Início para a aba Problema.
+- **Decisão (opção A, "pode seguir"):** a aba Problema passa a existir sempre e traz, nesta ordem, Restaurar agora,
+  Gerar relatório e Marcar problema (este só com `diagnostics.markProblem`). O Início fica com Voltar ao Playnite e
+  Fechar o jogo, que passam a vir ligados (`overlay.backToPlaynite` e `overlay.closeGame`), para não abrir vazio.
+- **Diferença do protótipo:** as telas 26 e 32 põem as duas ações no Início e não têm a aba Problema; vale o pedido.
+- **Atalho (autor, "pode seguir" = opção A):** LB no Início pula para a aba Problema, para restaurar custar 3 ações
+  (LB, A, A) em vez de 8. É a única volta: nas outras abas, e com RB, continua sem dar a volta (muda o E19b).

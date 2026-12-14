@@ -4,7 +4,7 @@ using Xunit;
 
 namespace SunshineHelper.Application.Tests.Controller;
 
-/// <summary>The "Problem" tab of the overlay (T3b, ADR 0037): only there when the switch is on.</summary>
+/// <summary>"Mark problem" on the Problem tab (T3b, ADR 0037): the row is only there when the switch is on.</summary>
 public class OverlayModelMarkProblemTests
 {
     private static OverlayModel Configured()
@@ -16,14 +16,17 @@ public class OverlayModelMarkProblemTests
     }
 
     [Fact]
-    public void The_tab_is_hidden_and_unavailable_until_configured()
+    public void The_row_is_hidden_and_unavailable_until_configured()
     {
         var model = new OverlayModel();
         model.ConfigurePackage();
 
-        model.IsAvailable(OverlayScreen.Problem).ShouldBeFalse();
-        model.IsVisible(OverlayScreen.Problem).ShouldBeFalse();
-        model.IsVisible(OverlayScreen.Home).ShouldBeTrue();
+        model.IsVisible(OverlayItem.MarkProblem).ShouldBeFalse();
+        model.IsAvailable(OverlayItem.MarkProblem).ShouldBeFalse();
+        OverlayTabs.Go(model, OverlayScreen.Problem);
+        model.Handle(NavInput.Down);
+        model.Handle(NavInput.Down);
+        model.Selected.ShouldBe(OverlayItem.Package);
     }
 
     [Fact]
@@ -31,17 +34,18 @@ public class OverlayModelMarkProblemTests
     {
         var model = Configured();
 
-        model.IsVisible(OverlayScreen.Problem).ShouldBeTrue();
         OverlayTabs.Go(model, OverlayScreen.Problem);
         model.Handle(NavInput.NextTab);
         model.Screen.ShouldBe(OverlayScreen.Problem);
     }
 
     [Fact]
-    public void A_on_the_tab_asks_to_mark_and_the_overlay_keeps_answering()
+    public void A_on_the_row_asks_to_mark_and_the_overlay_keeps_answering()
     {
         var model = Configured();
         OverlayTabs.Go(model, OverlayScreen.Problem);
+        model.Handle(NavInput.Down);
+        model.Handle(NavInput.Down);
 
         model.Handle(NavInput.Confirm).ShouldBe(OverlayRequest.MarkProblem);
 
@@ -61,12 +65,12 @@ public class OverlayModelMarkProblemTests
     }
 
     [Fact]
-    public void The_tab_keeps_working_after_a_restore()
+    public void The_row_keeps_working_after_a_restore()
     {
         var model = Configured();
 
         model.MarkRestored();
 
-        model.IsAvailable(OverlayScreen.Problem).ShouldBeTrue();
+        model.IsAvailable(OverlayItem.MarkProblem).ShouldBeTrue();
     }
 }

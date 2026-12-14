@@ -229,7 +229,7 @@ public partial class OverlayWindow : Window, IOverlaySurface
         AddHeader(Text("Overlay.Title"), view);
         AddNowPlaying(view.NowPlaying);
 
-        foreach (var item in OverlayModel.Items.Where(model.IsVisible))
+        foreach (var item in OverlayModel.ItemsOf(model.Screen).Where(model.IsVisible))
         {
             PanelHost.Children.Add(BuildRow(item, model, view));
         }
@@ -238,26 +238,18 @@ public partial class OverlayWindow : Window, IOverlaySurface
         SetFooter(BuildFooter(model, view));
     }
 
-    /// <summary>The Problem tab: one action, keep the evidence of a problem (T3, ADR 0037).</summary>
+    /// <summary>The Problem tab: restore the PC, make the diagnostic package and keep the evidence of a problem.</summary>
     private void RenderProblem(OverlayModel model, OverlayView view)
     {
         AddHeader(Text("Overlay.Problem.Title"), view);
 
-        var texts = new StackPanel();
-        texts.Children.Add(Block(Text("Overlay.Item.MarkProblem"), FS.Item, _text, bold: true));
-        texts.Children.Add(Block(Text("Overlay.Item.MarkProblem.Description"), FS.Body, _dim));
-        PanelHost.Children.Add(RowCard(texts, !view.Busy, model.IsAvailable(OverlayScreen.Problem), "Icon.Shield"));
-
-        AddNote(view);
-
-        var hints = Hints();
-        if (!view.Busy)
+        foreach (var item in OverlayModel.ItemsOf(OverlayScreen.Problem).Where(model.IsVisible))
         {
-            hints.Children.Add(Hint("A", _ok, Text("Overlay.Hint.Select")));
-            hints.Children.Add(Hint("B", _danger, Text("Overlay.Hint.Back")));
+            PanelHost.Children.Add(BuildRow(item, model, view));
         }
 
-        SetFooter(hints);
+        AddNote(view);
+        SetFooter(BuildFooter(model, view));
     }
 
     /// <summary>The chips under the title of every tab: what the overlay did to the PC.</summary>
@@ -551,11 +543,6 @@ public partial class OverlayWindow : Window, IOverlaySurface
         int column = 1;
         foreach (var screen in OverlayModel.Tabs)
         {
-            if (!model.IsVisible(screen))
-            {
-                continue;
-            }
-
             grid.ColumnDefinitions.Add(new ColumnDefinition());
             bool on = screen == model.Screen;
 
@@ -631,7 +618,8 @@ public partial class OverlayWindow : Window, IOverlaySurface
         texts.Children.Add(Block(Description(item, view), FS.Body, _dim));
 
         var content = new DockPanel();
-        if (!available)
+        // Restore is only unavailable once it was done: it is not something to come.
+        if (!available && item != OverlayItem.Restore)
         {
             var badge = Badge(Text("Overlay.Soon"), _info, new Thickness(0));
             DockPanel.SetDock(badge, Dock.Right);
@@ -654,6 +642,7 @@ public partial class OverlayWindow : Window, IOverlaySurface
         OverlayItem.BackToPlaynite => "Icon.Library",
         OverlayItem.CloseGame => "Icon.Power",
         OverlayItem.Package => "Icon.Log",
+        OverlayItem.MarkProblem => "Icon.Shield",
         _ => "Icon.History",
     };
 
@@ -721,7 +710,7 @@ public partial class OverlayWindow : Window, IOverlaySurface
         };
     }
 
-    /// <summary>The home screen's hints, in the footer: nothing while a question is up or an action runs.</summary>
+    /// <summary>The hints of a screen with quick actions, in the footer: nothing while a question is up or an action runs.</summary>
     private WrapPanel BuildFooter(OverlayModel model, OverlayView view)
     {
         var hints = Hints();
@@ -735,7 +724,7 @@ public partial class OverlayWindow : Window, IOverlaySurface
             hints.Children.Add(Hint("A", _ok, Text(model.Selected == OverlayItem.OpenRtss ? "Overlay.Hint.OpenRtss" : "Overlay.Hint.Select")));
         }
 
-        hints.Children.Add(Hint("B", _danger, Text("Overlay.Hint.Close")));
+        hints.Children.Add(Hint("B", _danger, Text(model.Screen == OverlayScreen.Home ? "Overlay.Hint.Close" : "Overlay.Hint.Back")));
         return hints;
     }
 

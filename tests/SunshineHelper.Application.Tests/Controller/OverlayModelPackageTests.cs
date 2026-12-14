@@ -11,6 +11,7 @@ public class OverlayModelPackageTests
     {
         var model = new OverlayModel();
         model.ConfigurePackage();
+        OverlayTabs.Go(model, OverlayScreen.Problem);
         return model;
     }
 
@@ -36,8 +37,7 @@ public class OverlayModelPackageTests
         model.Handle(NavInput.Confirm).ShouldBe(OverlayRequest.CreatePackage);
 
         model.IsBusy.ShouldBeFalse();
-        model.Screen.ShouldBe(OverlayScreen.Home);
-        model.Handle(NavInput.Back).ShouldBe(OverlayRequest.Close);
+        model.Screen.ShouldBe(OverlayScreen.Problem);
     }
 
     [Fact]

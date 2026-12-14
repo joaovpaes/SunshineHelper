@@ -1,6 +1,5 @@
 using Shouldly;
 using SunshineHelper.Application.Controller;
-using SunshineHelper.Domain.Gamepad;
 using Xunit;
 
 namespace SunshineHelper.App.Tests.Overlay;
@@ -15,7 +14,7 @@ public sealed class OverlayMarkProblemTests : OverlayHostTest
         Host.Open();
         Step();
 
-        Surface.Model!.IsVisible(OverlayScreen.Problem).ShouldBeFalse();
+        Surface.Model!.IsVisible(OverlayItem.MarkProblem).ShouldBeFalse();
     }
 
     [Fact]
@@ -26,9 +25,7 @@ public sealed class OverlayMarkProblemTests : OverlayHostTest
         Step();
         Journal.Clear();
 
-        Surface.Model!.IsVisible(OverlayScreen.Problem).ShouldBeTrue();
-        GoTo(OverlayScreen.Problem);
-        Press(GamepadButtons.A);
+        Choose(OverlayItem.MarkProblem);
 
         SpinWait.SpinUntil(() => Journal.Contains("app:mark-problem:Overlay"), TimeSpan.FromSeconds(5)).ShouldBeTrue();
     }
@@ -36,7 +33,7 @@ public sealed class OverlayMarkProblemTests : OverlayHostTest
     [Fact]
     public void The_probe_tells_the_screen_the_row_and_the_note_for_the_ui_test()
     {
-        Start(markProblem: true);
+        Start(markProblem: true, closeGame: true);
         Host.Open();
         Step();
 

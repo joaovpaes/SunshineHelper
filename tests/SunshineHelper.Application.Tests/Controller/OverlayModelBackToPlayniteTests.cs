@@ -22,7 +22,7 @@ public class OverlayModelBackToPlayniteTests
         model.ConfigurePackage();
 
         model.IsAvailable(OverlayItem.BackToPlaynite).ShouldBeFalse();
-        model.Selected.ShouldBe(OverlayItem.Restore);
+        model.Selected.ShouldBeNull();
     }
 
     [Fact]

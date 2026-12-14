@@ -77,6 +77,8 @@ internal static class OverlayLayout
         model.ConfigureShortcuts(new ShortcutsModel(ShortcutsSettings.FactoryDefaults));
         model.ConfigurePackage();
         model.ConfigureMarkProblem();
+        model.ConfigureBackToPlaynite();
+        model.ConfigureCloseGame();
         model.ConfigureWindows(Windows());
 
         (NavInput[] Presses, OverlayScreen Screen) path = screenName switch

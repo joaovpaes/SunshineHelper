@@ -31,7 +31,7 @@ public class OverlayModelShortcutsTests
         var model = WithShortcuts();
 
         model.IsAvailable(OverlayScreen.Shortcuts).ShouldBeTrue();
-        model.Selected.ShouldBe(OverlayItem.Restore);
+        model.Selected.ShouldBeNull();
     }
 
     [Fact]
@@ -103,7 +103,7 @@ public class OverlayModelShortcutsTests
         model.ConfigureShortcuts(null);
 
         model.IsAvailable(OverlayScreen.Shortcuts).ShouldBeFalse();
-        model.Selected.ShouldBe(OverlayItem.Restore);
+        model.Selected.ShouldBeNull();
     }
 
     [Fact]

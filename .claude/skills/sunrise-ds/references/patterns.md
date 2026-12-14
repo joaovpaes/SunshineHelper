@@ -8,7 +8,7 @@
   título da aba e chips.
 - Lista vertical: ↑↓ move (circular), A executa, ←→ muda valores em Ajustes, X/Y ações secundárias, **B fecha o overlay**
   em qualquer aba (como o Guia).
-- Início traz ações rápidas: Voltar ao Playnite, Fechar o jogo, Restaurar agora, Gerar relatório.
+- Início traz ações rápidas: Voltar ao Playnite e Fechar o jogo. A aba Problema (a última) traz Restaurar agora, Gerar relatório e Marcar problema.
 - Acima das ações, o **cartão do jogo** (E27a, proposta aprovada em 2026-12-12): capa 3:4, nome, loja e há quanto tempo a
   transmissão está ligada; sem jogo, uma linha só. É informação: o foco não entra nele.
 - Rodapé fixo com glifos das ações válidas na aba (LB RB Abas, A, X, Y, B).

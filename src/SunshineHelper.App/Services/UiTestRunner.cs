@@ -269,7 +269,15 @@ internal static class UiTestRunner
         }
 
         // The actions run in the background; the note under the list says how they ended.
-        await RunActionAsync(overlay, pad, report, OverlayItem.Package, "action-package", TimeSpan.FromSeconds(60));
+        if (await GoToTabAsync(overlay, pad, OverlayScreen.Problem))
+        {
+            await RunActionAsync(overlay, pad, report, OverlayItem.Package, "action-package", TimeSpan.FromSeconds(60));
+        }
+        else
+        {
+            report.Add("action-package", false, "tab not reachable, on " + overlay.Probe.Screen);
+        }
+
         string problems = FileProblemStore.DefaultFolder;
         int before = Directory.Exists(problems) ? Directory.GetDirectories(problems).Length : 0;
         await RunProblemTabAsync(overlay, pad, report);
@@ -304,6 +312,12 @@ internal static class UiTestRunner
         if (!await GoToTabAsync(overlay, pad, OverlayScreen.Problem))
         {
             report.Add("action-mark-problem", false, "tab not reachable, on " + overlay.Probe.Screen);
+            return;
+        }
+
+        if (!await SelectAsync(overlay, pad, OverlayItem.MarkProblem))
+        {
+            report.Add("action-mark-problem", false, "row not reachable, on " + overlay.Probe.Selected);
             return;
         }
 
@@ -343,11 +357,11 @@ internal static class UiTestRunner
         return false;
     }
 
-    /// <summary>Moves along the home list (up or down, by the fixed order) until <paramref name="item"/> is the
+    /// <summary>Moves along the list of the screen on show (up or down, by the fixed order) until <paramref name="item"/> is the
     /// selected row. False when it never gets there, for example when the row is unavailable.</summary>
     private static async Task<bool> SelectAsync(OverlayHost overlay, ScriptedGamepadReader pad, OverlayItem item)
     {
-        var order = OverlayModel.Items;
+        var order = OverlayModel.ItemsOf(overlay.Probe.Screen);
         for (int i = 0; i < order.Count + 1 && overlay.Probe.Selected != item; i++)
         {
             int from = overlay.Probe.Selected is { } current ? order.ToList().IndexOf(current) : 0;
