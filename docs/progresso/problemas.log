@@ -120,3 +120,4 @@
 2026-12-14 | D-MENSAGEM-TECNICA | aberto | 0 | 2a parte no PR 465; falta CI e mesclar | PR 465
 2026-12-14 | D-MENSAGEM-TECNICA | resolvido | 0 | causa em palavras simples em salvar, janelas, pacote, Geral e settings | PR 465 mesclado
 2026-12-14 | D-ANIMACAO-OVERLAY-BARRA | aberto | 0 | Overlay fecha sem animacao de saida e a barra do aviso de fechar o jogo anda aos saltos (relato do Joao) | OverlayWindow: Close direto; CloseGameAlertHost redesenha o cartao a cada 50 ms
+2026-12-14 | D-FECHAR-ADMIN-PLAYNITE-ABERTO | aberto | 2 | Teste manual do Joao: fechar o Mario Wonder (admin) recusado com o Playnite em modo janela aberto antes; chave launcher.restartDesktopPlaynite ja ligada, mas o porteiro instalado e o da preview.1 (sem os PRs 458 a 460) | app.log 2026-12-14 14:18:07 closeGame#4007 ancestry wonder <- FullscreenApp <- 16180 (gone); Preview\SunshineHelper.LaunchWait.exe de 13-12 09:44
