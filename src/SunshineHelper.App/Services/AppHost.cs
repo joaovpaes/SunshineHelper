@@ -178,7 +178,8 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
     public OverlayFrontService OverlayFront => _overlayFront ??= new OverlayFrontService(
         new WindowsElevatedGameCloser(),
         OwnProcess.Identity,
-        _diagnosticLog);
+        _diagnosticLog,
+        _gameWindows.ProbeWindow);
 
     /// <summary>Keeps the overlay's buttons away from Playnite (D-OVERLAY-PLAYNITE-ENTRADA). Created on first use.</summary>
     public PlayniteOverlayQuiet? PlayniteQuiet => _playniteQuiet ??= new PlayniteOverlayQuiet(

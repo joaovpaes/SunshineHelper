@@ -170,11 +170,17 @@ public sealed partial class OverlaySession
         string focus = "off";
         if (_takeFocus)
         {
-            var outcome = _desktop.Focus(_window.Handle);
+            // Over a program that runs as administrator every request of the app fails, after ~400 ms
+            // of tries (D-OVERLAY-ABRIR-ADMIN): ask the task at once instead. The game was read
+            // before the window opened (pauseTarget); it is still the one in front.
+            bool overAdministrator = OverlayFrontService.NeedsTask(_host.OverlayFront.Classify(pauseTarget));
+            var outcome = overAdministrator && _desktop.GetForeground() != _window.Handle
+                ? FocusOutcome.Refused
+                : _desktop.Focus(_window.Handle);
             focus = FocusToken(outcome);
             if (outcome == FocusOutcome.Refused)
             {
-                ForegroundWindow front = _host.GetGameForeground();
+                ForegroundWindow front = _host.OverlayFront.Classify(_host.GetGameForeground());
                 if (OverlayFrontService.NeedsTask(front))
                 {
                     // Windows blocks every request of the app over a program that runs as
@@ -1042,7 +1048,7 @@ public sealed partial class OverlaySession
             return "retaken";
         }
 
-        ForegroundWindow front = _host.GetGameForeground();
+        ForegroundWindow front = _host.OverlayFront.Classify(_host.GetGameForeground());
         if (OverlayFrontService.NeedsTask(front))
         {
             await TakeFrontThroughTaskAsync(front, when);
