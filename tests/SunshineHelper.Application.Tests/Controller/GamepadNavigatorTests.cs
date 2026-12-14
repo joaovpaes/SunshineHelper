@@ -29,6 +29,24 @@ public class GamepadNavigatorTests
         navigator.Update(GamepadButtons.B, At(32)).ShouldBe([NavInput.Back]);
     }
 
+    [Fact]
+    public void A_button_that_went_down_again_within_the_reading_counts_again()
+    {
+        var navigator = new GamepadNavigator();
+        navigator.Update(GamepadButtons.A, At(0)).ShouldBe([NavInput.Confirm]);
+
+        navigator.Update(GamepadButtons.A, At(400), wentDown: GamepadButtons.A).ShouldBe([NavInput.Confirm]);
+        navigator.Update(GamepadButtons.A, At(416), wentDown: GamepadButtons.None).ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void A_press_told_twice_by_the_latch_and_the_reading_counts_once()
+    {
+        var navigator = new GamepadNavigator();
+
+        navigator.Update(GamepadButtons.A, At(0), wentDown: GamepadButtons.A).ShouldBe([NavInput.Confirm]);
+    }
+
     [Theory]
     [InlineData(GamepadButtons.X, NavInput.X)]
     [InlineData(GamepadButtons.Y, NavInput.Y)]

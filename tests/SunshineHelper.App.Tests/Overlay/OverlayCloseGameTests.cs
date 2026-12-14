@@ -76,6 +76,35 @@ public sealed class OverlayCloseGameTests : OverlayHostTest
     }
 
     [Fact]
+    public void A_frame_250_ms_late_is_logged_once_every_5_seconds()
+    {
+        // D-OVERLAY-FECHAR-SEGUNDO-A: the second A got lost in a slow frame, and nothing in the log said so.
+        Start(closeGame: true);
+        Host.Open();
+        Step();
+
+        Clock.Advance(TimeSpan.FromMilliseconds(300));
+        Frame.Fire();
+        Clock.Advance(TimeSpan.FromMilliseconds(300));
+        Frame.Fire();
+
+        Services.Lines.Entries.Count(entry => entry.Message.Contains("slow frame: 300 ms since the last one", StringComparison.Ordinal)).ShouldBe(1);
+    }
+
+    [Fact]
+    public void Frames_on_time_log_nothing()
+    {
+        Start(closeGame: true);
+        Host.Open();
+        for (int i = 0; i < 20; i++)
+        {
+            Step();
+        }
+
+        Logged("slow frame").ShouldBeFalse();
+    }
+
+    [Fact]
     public void A_game_that_does_not_close_says_so_and_choosing_again_ends_it()
     {
         Start(closeGame: true);

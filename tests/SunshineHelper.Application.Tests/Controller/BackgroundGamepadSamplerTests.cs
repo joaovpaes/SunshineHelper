@@ -71,6 +71,61 @@ public class BackgroundGamepadSamplerTests
     }
 
     [Fact]
+    public void A_button_let_go_and_pressed_again_between_frames_is_told_as_gone_down()
+    {
+        // D-OVERLAY-FECHAR-SEGUNDO-A: the A that opens "Close the game?" and the A that confirms it
+        // fell in one slow frame; joined, they looked like one A held, and the second was lost.
+        using var sampler = new BackgroundGamepadSampler(_reader);
+        _reader.Connect(0, GamepadButtons.A);
+        sampler.Pump(At(0));
+        sampler.Take(out var first).ShouldBe(GamepadButtons.A);
+        first.ShouldBe(GamepadButtons.A);
+
+        _reader.Connect(0, GamepadButtons.None);
+        sampler.Pump(At(4));
+        _reader.Connect(0, GamepadButtons.A);
+        sampler.Pump(At(8));
+
+        sampler.Take(out var again).ShouldBe(GamepadButtons.A);
+        again.ShouldBe(GamepadButtons.A);
+    }
+
+    [Fact]
+    public void A_button_only_held_since_the_last_frame_has_not_gone_down()
+    {
+        using var sampler = new BackgroundGamepadSampler(_reader);
+        _reader.Connect(0, GamepadButtons.A);
+        sampler.Pump(At(0));
+        sampler.Take(out _);
+
+        sampler.Pump(At(4));
+
+        sampler.Take(out var wentDown).ShouldBe(GamepadButtons.A);
+        wentDown.ShouldBe(GamepadButtons.None);
+    }
+
+    [Fact]
+    public void Two_taps_of_A_in_one_slow_frame_are_two_presses()
+    {
+        using var sampler = new BackgroundGamepadSampler(_reader);
+        var navigator = new GamepadNavigator();
+        navigator.Reset(sampler.Take(out _));
+
+        _reader.Connect(0, GamepadButtons.A);
+        sampler.Pump(At(0));
+        var held = sampler.Take(out var wentDown);
+        navigator.Update(held, At(0), wentDown).ShouldBe([NavInput.Confirm]);
+
+        _reader.Connect(0, GamepadButtons.None);
+        sampler.Pump(At(100));
+        _reader.Connect(0, GamepadButtons.A);
+        sampler.Pump(At(400));
+        held = sampler.Take(out wentDown);
+
+        navigator.Update(held, At(450), wentDown).ShouldBe([NavInput.Confirm]);
+    }
+
+    [Fact]
     public void A_reading_that_throws_counts_as_nothing_held_and_is_reported_once()
     {
         var errors = new List<Exception>();

@@ -21,6 +21,9 @@ public static class DiagnosticEvents
 
     public static DiagnosticEvent OverlayOpenReport { get; } = new(2001, "overlay-open-report");
 
+    /// <summary>The overlay's frame came late: presses of the controller are read in between (D-OVERLAY-FECHAR-SEGUNDO-A).</summary>
+    public static DiagnosticEvent OverlaySlowFrame { get; } = new(2002, "overlay-slow-frame");
+
     public static DiagnosticEvent PauseApplied { get; } = new(3001, "pause-applied");
 
     public static DiagnosticEvent PauseSkipped { get; } = new(3002, "pause-skipped");
@@ -268,6 +271,7 @@ public static class DiagnosticEvents
         SessionStartAnswered,
         SessionEndAnswered,
         OverlayOpenReport,
+        OverlaySlowFrame,
         PauseApplied,
         PauseSkipped,
         PauseTarget,

@@ -25,6 +25,7 @@ public sealed class OverlayInputGate
     private GamepadPoller? _poller;
     private BackgroundGamepadSampler? _sampler;
     private IDisposable? _suspension;
+    private GamepadButtons _wentDown;
     private string _signature = string.Empty;
 
     /// <param name="host">The app's services (the controller reader, the combos and the log).</param>
@@ -60,6 +61,7 @@ public sealed class OverlayInputGate
                 ex => _host.Log(DiagnosticLevel.Warning, "overlay", "the controller reading failed on its thread: " + ex.Message));
             _sampler.Start();
             _navigator.Reset(_sampler.Take());
+            _wentDown = GamepadButtons.None;
             _host.Log(DiagnosticLevel.Info, "overlay", "reading the controller on its own thread");
         }
         else
@@ -75,6 +77,7 @@ public sealed class OverlayInputGate
     /// <see cref="Start"/> decide again which way the controller is read.</summary>
     public void Stop()
     {
+        _wentDown = GamepadButtons.None;
         if (_sampler is null)
         {
             return;
@@ -89,18 +92,30 @@ public sealed class OverlayInputGate
     {
         if (_sampler is { } sampler)
         {
-            return sampler.Take();
+            // Kept for Presses: a button let go and pressed again within one slow frame counts again.
+            var held = sampler.Take(out var wentDown);
+            _wentDown = wentDown;
+            return held;
         }
 
         return (_poller ?? throw new InvalidOperationException("Start first.")).Read(now);
     }
 
     /// <summary>What is held now must not count as a press later (a recording owns the buttons).</summary>
-    public void Rearm(GamepadButtons held) => _navigator.Reset(held);
+    public void Rearm(GamepadButtons held)
+    {
+        _wentDown = GamepadButtons.None;
+        _navigator.Reset(held);
+    }
 
     /// <summary>The presses that arrived with this reading: the first one, and the repeats of a
     /// direction held down.</summary>
-    public IReadOnlyList<NavInput> Presses(GamepadButtons held, TimeSpan now) => _navigator.Update(held, now);
+    public IReadOnlyList<NavInput> Presses(GamepadButtons held, TimeSpan now)
+    {
+        var wentDown = _wentDown;
+        _wentDown = GamepadButtons.None;
+        return _navigator.Update(held, now, wentDown);
+    }
 
     /// <summary>The reading as a recording takes it.</summary>
     public GamepadSample Sample(GamepadButtons held) => new(AnyConnected, held);
