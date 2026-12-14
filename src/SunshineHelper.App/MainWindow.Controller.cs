@@ -332,6 +332,8 @@ public partial class MainWindow
     {
         GamepadButtons.Back => "View (Select)",
         GamepadButtons.Start => "Menu (Start)",
+        GamepadButtons.LeftThumb => "L3",
+        GamepadButtons.RightThumb => "R3",
         _ => Text("Button." + button),
     };
 
