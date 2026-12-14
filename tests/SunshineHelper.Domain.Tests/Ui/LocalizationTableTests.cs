@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Shouldly;
 using Xunit;
 
@@ -53,6 +54,18 @@ public class LocalizationTableTests
             pt.ShouldContainKey($"Button.{name}");
             en.ShouldContainKey($"Button.{name}");
         }
+    }
+
+    [Theory]
+    [InlineData(Portuguese)]
+    [InlineData(English)]
+    public void Os_analogicos_usam_os_nomes_do_Xbox(string table)
+    {
+        var texts = XamlDictionary.ReadTexts(table);
+
+        texts["Button.LeftThumb"].ShouldBe("LS");
+        texts["Button.RightThumb"].ShouldBe("RS");
+        texts.Where(t => Regex.IsMatch(t.Value, @"\b[LR]3\b")).Select(t => t.Key).ShouldBeEmpty();
     }
 
     [Theory]
