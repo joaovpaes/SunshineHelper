@@ -32,6 +32,7 @@
     <sys:Double x:Key="FontSize.TV.Title">30</sys:Double>
     <Duration x:Key="Motion.Response">0:0:0.120</Duration>
     <Duration x:Key="Motion.Panel">0:0:0.200</Duration>
+    <Duration x:Key="Motion.Overlay">0:0:0.600</Duration>
     <Duration x:Key="Motion.Screen">0:0:0.320</Duration>
     <KeySpline x:Key="Motion.Curve">0.2,0 0,1</KeySpline>
     <Thickness x:Key="Pad.Card">32</Thickness>

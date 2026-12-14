@@ -52,7 +52,7 @@ Selecionado (não focado) = `AccentTint` + barra verde de 3 px. Abas do overlay:
 Plana como no Xbox: profundidade pelo tom da superfície; sombras só em janela, modal e overlay (`Shadow.3`).
 
 ## Movimento
-`Fast` 120 ms (foco, pressão) · `Base` 200 ms (troca de estado) · `Slow` 320 ms (overlay deslizando da esquerda).
+`Fast` 120 ms (foco, pressão) · `Base` 200 ms (troca de estado) · `Slow` 320 ms (cortina) · `Overlay` 600 ms (entrada e saída do overlay pela esquerda; em teste, João, 2026-12-14).
 Curva `cubic-bezier(.2,0,0,1)`. Com "reduzir animações": 0 ms e sem escala.
 
 ## Ícones (Fluent UI System Icons · MIT · contorno 24 px)

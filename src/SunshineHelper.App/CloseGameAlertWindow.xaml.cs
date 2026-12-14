@@ -3,9 +3,11 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Interop;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 using SunshineHelper.Application.CloseGame;
 using SunshineHelper.Application.Controller;
 using SunshineHelper.Domain.Gamepad;
+using SunshineHelper.Infrastructure.Display;
 using Brush = System.Windows.Media.Brush;
 using Orientation = System.Windows.Controls.Orientation;
 using Path = System.Windows.Shapes.Path;
@@ -38,6 +40,11 @@ public partial class CloseGameAlertWindow : Window
     private readonly Brush _ok;
     private readonly Brush _warn;
     private readonly Brush _danger;
+
+    /// <summary>What the card shows now, without the parts that change with time.</summary>
+    private CloseGameAlertView? _drawn;
+
+    private ScaleTransform? _fill;
 
     public CloseGameAlertWindow()
     {
@@ -81,15 +88,40 @@ public partial class CloseGameAlertWindow : Window
         }
     }
 
-    /// <summary>Draws <paramref name="view"/>.</summary>
+    /// <summary>Hides the window; the next <see cref="Render"/> builds the card again.</summary>
+    internal void Conceal()
+    {
+        _drawn = null;
+        _fill = null;
+        Card.Child = null;
+        Hide();
+    }
+
+    /// <summary>Draws <paramref name="view"/>. The card is only built again when what it says changes:
+    /// the bar moves by itself, at the refresh rate of the screen.</summary>
     internal void Render(CloseGameAlertView view)
     {
+        var content = view with { Progress = 0, Remaining = default };
+        if (content == _drawn)
+        {
+            // With "reduce animations" on there is no animation: the bar follows each reading.
+            if (!SystemParameters.ClientAreaAnimation && view.Kind == CloseGameAlertKind.Holding && _fill is not null)
+            {
+                _fill.ScaleX = Math.Clamp(view.Progress, 0, 1);
+            }
+
+            return;
+        }
+
+        _drawn = content;
+        _fill = null;
         string name = view.GameName ?? Text("CloseAlert.Game.Unknown");
 
         switch (view.Kind)
         {
             case CloseGameAlertKind.Holding:
                 Draw(Format("CloseAlert.Title.Holding", name), _text, "Brush.DangerTint", _danger, view.Progress, HoldingHint(view.Combo));
+                Grow(view.Remaining);
                 break;
             case CloseGameAlertKind.Working:
                 Draw(Format("CloseAlert.Title.Working", name), _text, "Brush.DangerTint", _danger, 1, TextHint(Text("CloseAlert.Hint.Working")));
@@ -212,21 +244,32 @@ public partial class CloseGameAlertWindow : Window
         Card.Child = card;
     }
 
-    /// <summary>The bar: a track and a green fill, split by star weights so no pixel width is needed.</summary>
+    /// <summary>The bar: a track and a green fill, scaled from the left so no pixel width is needed.</summary>
     private Grid Bar(double progress)
     {
         var bar = new Grid();
         bar.SetResourceReference(MarginProperty, "Space.Top.2");
         bar.SetResourceReference(HeightProperty, "Size.Progress");
-        bar.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(progress, GridUnitType.Star) });
-        bar.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1 - progress, GridUnitType.Star) });
 
         var track = new Border { Background = Br("Brush.SurfaceRaised"), CornerRadius = (CornerRadius)FindResource("Radius.Small") };
-        Grid.SetColumnSpan(track, 2);
-        var fill = new Border { Background = _accent, CornerRadius = (CornerRadius)FindResource("Radius.Small") };
+        _fill = new ScaleTransform(progress, 1);
+        var fill = new Border { Background = _accent, CornerRadius = (CornerRadius)FindResource("Radius.Small"), RenderTransform = _fill };
         bar.Children.Add(track);
         bar.Children.Add(fill);
         return bar;
+    }
+
+    /// <summary>Fills the rest of the bar in the time the hold still takes.</summary>
+    private void Grow(TimeSpan remaining)
+    {
+        if (_fill is null || remaining <= TimeSpan.Zero || !SystemParameters.ClientAreaAnimation)
+        {
+            return;
+        }
+
+        var grow = new DoubleAnimation(1, remaining);
+        Timeline.SetDesiredFrameRate(grow, Math.Max(60, WindowsScreenResolutions.RefreshRate()));
+        _fill.BeginAnimation(ScaleTransform.ScaleXProperty, grow);
     }
 
     /// <summary>"Keep holding [View] + [Y] · let go to cancel", as on screen 33.</summary>
