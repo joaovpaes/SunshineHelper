@@ -120,7 +120,7 @@ public partial class OverlayWindow : Window, IOverlaySurface
         SlideIn();
     }
 
-    /// <summary>The panel slides in from the left (Motion.Panel), unless Windows is set to reduce animations.</summary>
+    /// <summary>The panel slides in from the left (Motion.Overlay), unless Windows is set to reduce animations.</summary>
     private void SlideIn()
     {
         if (!SystemParameters.ClientAreaAnimation)
@@ -165,7 +165,7 @@ public partial class OverlayWindow : Window, IOverlaySurface
         Root.BeginAnimation(OpacityProperty, fade);
     }
 
-    /// <summary>A move of the panel: Motion.Panel and Motion.Curve, at the refresh rate of the screen.</summary>
+    /// <summary>A move of the panel: Motion.Overlay and Motion.Curve, at the refresh rate of the screen.</summary>
     private DoubleAnimationUsingKeyFrames Motion(double from, double to)
     {
         var animation = new DoubleAnimationUsingKeyFrames
@@ -175,7 +175,7 @@ public partial class OverlayWindow : Window, IOverlaySurface
                 new SplineDoubleKeyFrame(from, KeyTime.FromPercent(0)),
                 new SplineDoubleKeyFrame(to, KeyTime.FromPercent(1), (KeySpline)FindResource("Motion.Curve")),
             },
-            Duration = (Duration)FindResource("Motion.Panel"),
+            Duration = (Duration)FindResource("Motion.Overlay"),
         };
         Timeline.SetDesiredFrameRate(animation, Math.Max(60, WindowsScreenResolutions.RefreshRate()));
         return animation;

@@ -28,6 +28,7 @@
 - Pendências: `baseline.json` do PF4 · D-DIAG-SETTINGS-BOM
 - D-PLAYNITE-SAFEMODE resolvido (#417, ADR 0062 adendo 9); o João liga `launcher.clearPlayniteSafeStart` no dia a dia
 ## Último teste no PC
+- 2026-12-14 14:02: **queda de energia durante o teste**; na volta o app desfez os 5 ajustes da sessão (`reboot=yes`, todos ok): P2 provado em uso real. A piscada do overlay sobre jogo de administrador é o auxiliar antigo (console) instalado no PC; overlay agora em 600 ms (`Motion.Overlay`, em teste)
 - 2026-12-13 15:32: teste completo na `v0.2.0-preview.1` (João fora, autorizado no chat), 35 casos, 8 falhas, PC devolvido; resultado em comentário na issue #449. **Ordem dos defeitos (João, 2026-12-13, "pode seguir"):** D-OVERLAY-PLAYNITE-ENTRADA → D-TELA-CONFERENCIA-ANTIGA → D-OVERLAY-FECHAR-SEGUNDO-A → D-OVERLAY-NOME-BOTAO, um de cada vez (roteiro já corrigido no #453)
 - 2026-12-09: `v0.1.0-rc.1` no AP4 (JR1 a JR4), tudo ok, 0 ERROR; issue #379 fechada por decisão do João. A `v0.1.0` é o mesmo commit (8b08e67)
 - Teste só no tablet (AP4, adendo 2 do ADR 0053). Índice: `docs/testes/INDICE.md`
@@ -36,6 +37,7 @@
 - 2026-12-12: `main` (b41b2f4) no AP4 com as transições ligadas: cortina (conexão, JR3 e JR4, abrir e fechar), Steam silenciosa (abriu e fechou 5 min depois), barra oculta, fundo preto (só pelo log) e volta 8/8, tudo ok; achado E23-CORTINA-DIALOGO no `problemas.log`; PC devolvido à `v0.1.0`
 
 ## Aguardando o João (máx. 5 linhas: ID · o quê · tipo · bloqueia?)
+- PR466 · testar as animações; no PC roda o build do ramo (pasta temporária da sessão): depois, fechar e reabrir `C:\Projetos\Preview\SunshineHelper.exe --minimized` · TESTE · bloqueia o merge
 - SS0/SS1 · a SignPath Foundation recusou (2026-12-07: falta visibilidade pública); decidir o caminho de assinatura (reaplicar depois ou plano pago) · DECISÃO · não bloqueia; avisar se o WDSI `3845da77` sair de "In progress"; não restaurar a quarentena da `preview.22`
 - A6 · revisar a proposta ADR 0050 (a 0060 foi aprovada; adendo de 2026-12-12 já leva o E38 para o 0.4) · DECISÃO · não bloqueia
 - D-MUSICA-TELA · licença para abrir a issue do defeito no repositório do Playnite · DECISÃO · não bloqueia
