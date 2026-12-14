@@ -2,7 +2,10 @@
 
   <PropertyGroup>
     <TargetFramework>net10.0-windows</TargetFramework>
-    <OutputType>Exe</OutputType>
+    <!-- WinExe: no console window. A console window took the front for ~35 ms on every run of the
+         task, and a game frozen by that run could not take it back, so the overlay never got the
+         front (D-OVERLAY-ABRIR-ADMIN). The result is only the exit code; nothing is written to a console. -->
+    <OutputType>WinExe</OutputType>
     <RootNamespace>SunshineHelper.Elevated</RootNamespace>
     <AssemblyName>SunshineHelper.Elevated</AssemblyName>
     <InvariantGlobalization>true</InvariantGlobalization>

@@ -110,3 +110,8 @@ defeito. Um interruptor deixaria os dois papéis no mesmo arquivo. O comportamen
 - Quem usa o recurso de administrador precisa clicar em **Permitir** de novo depois de atualizar (um UAC).
 - O Trigger fica menor e sem código de elevação: menos superfície no programa que o Sunshine executa (P4).
 - Continua possível o Defender acusar o auxiliar elevado; o efeito fica restrito ao recurso opcional e o app avisa.
+
+## Adendo (2026-12-14): auxiliar sem janela de console (D-OVERLAY-ABRIR-ADMIN)
+- **Problema provado:** como programa de console, o auxiliar abria uma janela de console que tomava a frente da tela por ~35 ms em cada execução da tarefa. Quando essa execução congelava o jogo, o jogo não conseguia retomar a frente, ela ficava vazia até o jogo voltar, e o overlay não conseguia o foco (AP4, `problemas.log`).
+- **Decisão:** o auxiliar é publicado como `WinExe` (subsistema Windows, sem console). As operações, os argumentos, as conferências, a tarefa e a instalação continuam iguais; o resultado continua só no código de saída. Quem roda o auxiliar direto no PowerShell precisa esperar por ele (`| Out-Null`), como já fazem a CI e o app (`WaitForExitAsync`).
+- **Consequência:** depois de atualizar, a tarefa precisa ser permitida de novo (um UAC), como em toda troca do auxiliar.
