@@ -1,4 +1,4 @@
-using Shouldly;
+﻿using Shouldly;
 using SunshineHelper.Application.Audio;
 using SunshineHelper.Application.Diagnostics;
 using SunshineHelper.Application.Features;
@@ -229,6 +229,22 @@ public class PlayniteAudioModuleTests
         reverted.Reverted.ShouldBeFalse();
     }
 
+    [Fact]
+    public async Task O_log_diz_quando_silenciou_e_quando_tirou_o_mudo_e_em_quantas_sessoes()
+    {
+        _mixer.Sessions = 2;
+        var log = new ListLog();
+        var module = NewModule(log);
+        await module.ApplyAsync(new DesiredEnvironment(), Token);
+
+        _game.Open();
+        _mixer.Sessions = 1;
+        _game.Close();
+
+        log.Messages.ShouldContain("Playnite silenciado durante o jogo (sessões de áudio: 2).");
+        log.Messages.ShouldContain("Mudo do Playnite tirado (sessões de áudio: 1).");
+    }
+
     private PlayniteAudioModule NewModule(IDiagnosticLog? log = null)
     {
         _mixer.NoteProbe = () => _note.Exists;
@@ -297,6 +313,8 @@ public class PlayniteAudioModuleTests
 
         public bool HasSession { get; set; } = true;
 
+        public int Sessions { get; set; } = 1;
+
         public bool Throw { get; set; }
 
         public bool NoteExistedWhenMuting { get; set; }
@@ -310,13 +328,13 @@ public class PlayniteAudioModuleTests
             return !HasSession ? PlayniteMixerState.NoSession : Muted ? PlayniteMixerState.Muted : PlayniteMixerState.NotMuted;
         }
 
-        public bool SetMuted(bool muted)
+        public int SetMuted(bool muted)
         {
             Calls.Add($"set:{muted}");
             ThrowIfBroken();
             if (!HasSession)
             {
-                return false;
+                return 0;
             }
 
             if (muted)
@@ -325,7 +343,7 @@ public class PlayniteAudioModuleTests
             }
 
             Muted = muted;
-            return true;
+            return Sessions;
         }
 
         private void ThrowIfBroken()
