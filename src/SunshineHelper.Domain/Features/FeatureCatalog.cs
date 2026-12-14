@@ -95,6 +95,11 @@ public static class FeatureCatalog
     /// docs/adr/0035-extensao-do-playnite-em-csharp.md).</summary>
     public const string ReactivatePlayniteKey = "playnite.reactivate";
 
+    /// <summary>While the overlay is open, Playnite is told it is not the active program, so the overlay's buttons do not
+    /// also reach it after a change of the screen; it is told it is active again when the overlay closes over it
+    /// (D-OVERLAY-PLAYNITE-ENTRADA, addendum of docs/adr/0035-extensao-do-playnite-em-csharp.md).</summary>
+    public const string QuietPlayniteKey = "playnite.quietUnderOverlay";
+
     public static IReadOnlyList<FeatureDefinition> All { get; } =
     [
         new FeatureDefinition(FreezeFirstKey, "Feature.FreezeFirst", OnByDefault: true),
@@ -117,6 +122,7 @@ public static class FeatureCatalog
         new FeatureDefinition(HideTaskbarKey, "Feature.HideTaskbar"),
         new FeatureDefinition(SessionBackdropKey, "Feature.SessionBackdrop"),
         new FeatureDefinition(ReactivatePlayniteKey, "Feature.ReactivatePlaynite"),
+        new FeatureDefinition(QuietPlayniteKey, "Feature.QuietPlaynite"),
     ];
 
     /// <summary>The state of a key the file does not mention: the catalog default; unknown keys are off.</summary>

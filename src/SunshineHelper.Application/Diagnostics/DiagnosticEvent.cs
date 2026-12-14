@@ -154,6 +154,10 @@ public static class DiagnosticEvents
     /// <summary>Playnite in front told it is the active program, or why not (D-PLAYNITE-CONTROLE-SAIDA).</summary>
     public static DiagnosticEvent PlayniteActivation { get; } = new(6203, "playnite-activation");
 
+    /// <summary>Playnite told it is not the active program while the overlay is open, or active again when it closes
+    /// (D-OVERLAY-PLAYNITE-ENTRADA).</summary>
+    public static DiagnosticEvent PlayniteQuiet { get; } = new(6204, "playnite-quiet");
+
     public static DiagnosticEvent PlayniteRescueRequested { get; } = new(6201, "playnite-rescue-requested");
 
     public static DiagnosticEvent PlayniteRescueIgnored { get; } = new(6202, "playnite-rescue-ignored");
@@ -332,6 +336,7 @@ public static class DiagnosticEvents
         PlayniteRescueRequested,
         PlayniteRescueIgnored,
         PlayniteActivation,
+        PlayniteQuiet,
         LauncherGameReport,
         CurtainShown,
         CurtainLeft,

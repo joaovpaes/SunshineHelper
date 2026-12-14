@@ -90,6 +90,8 @@ internal sealed class FakeOverlayServices : IOverlayServices, IDisposable
 
     public OverlayFrontService OverlayFront { get; }
 
+    public PlayniteOverlayQuiet? PlayniteQuiet { get; set; }
+
     public CloseGameService? CloseGame { get; }
 
     /// <summary>What Playnite says about the game and the programs it can find (E19c-2).</summary>

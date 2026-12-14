@@ -44,6 +44,10 @@ public interface IOverlayServices
 
     OverlayFrontService OverlayFront { get; }
 
+    /// <summary>Keeps the overlay's buttons away from Playnite (D-OVERLAY-PLAYNITE-ENTRADA); null when the host has
+    /// none.</summary>
+    PlayniteOverlayQuiet? PlayniteQuiet => null;
+
     CloseGameService? CloseGame { get; }
 
     /// <summary>Finds the game Playnite points at, for "Close the game" (E19c-2); null when the

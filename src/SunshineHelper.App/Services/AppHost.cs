@@ -57,6 +57,7 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
     private ControllerWatcher? _watcher;
     private WindowActionService? _windowActions;
     private OverlayFrontService? _overlayFront;
+    private PlayniteOverlayQuiet? _playniteQuiet;
     private ProblemMarker? _problemMarker;
     private readonly IDiagnosticLog _diagnosticLog;
     private readonly SemaphoreSlim _updateGate = new(1, 1);
@@ -177,6 +178,15 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
     public OverlayFrontService OverlayFront => _overlayFront ??= new OverlayFrontService(
         new WindowsElevatedGameCloser(),
         OwnProcess.Identity,
+        _diagnosticLog);
+
+    /// <summary>Keeps the overlay's buttons away from Playnite (D-OVERLAY-PLAYNITE-ENTRADA). Created on first use.</summary>
+    public PlayniteOverlayQuiet? PlayniteQuiet => _playniteQuiet ??= new PlayniteOverlayQuiet(
+        new WindowsPlayniteWindowFinder(),
+        _gameWindows.GetForeground,
+        new WindowsPlayniteActivation(),
+        Settings,
+        new FeatureFlags(Settings),
         _diagnosticLog);
 
     /// <summary>What the on-screen alert of the close-game combo should show (held, cancelled,
