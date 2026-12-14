@@ -266,3 +266,4 @@
 2026-12-14 | - | D-STREAM-NAO-PARA | feito | #460 | - | modo janela volta no Sair do Jogo; chave desligada | 42 | 0 | nao
 2026-12-14 | - | D-OVERLAY-ABRIR-ADMIN | em andamento | #461 | - | leitura da tarefa elevada a cada 15 ms no 1o segundo; falta CI e AP4 | 30 | 0 | nao
 2026-12-14 | - | D-OVERLAY-ABRIR-ADMIN | feito | #461 | - | overlay sobre jogo de administrador em 143-159 ms (1a abertura 430) | 94 | 1 | nao
+2026-12-14 | - | D-CORTINA-RETOMADA | em andamento | #462 | - | cortina sai com o jogo na frente na retomada; falta CI e AP4 | 55 | 0 | nao
