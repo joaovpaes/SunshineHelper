@@ -1,4 +1,4 @@
-﻿using Shouldly;
+using Shouldly;
 using SunshineHelper.Application.Audio;
 using SunshineHelper.Application.Diagnostics;
 using SunshineHelper.Application.Features;
