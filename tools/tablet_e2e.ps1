@@ -7,6 +7,8 @@
 #
 # Usage: powershell -File tools\tablet_e2e.ps1 [-Only lista,sessao,JR1] [-List] [-DesktopFirst]
 #   -DesktopFirst  Playnite in window mode is open before the stream; each quit must bring it back
+#   controle  the "waiting for the controller" card and icon (I33): needs the switch session.controllerNotice on
+#   animacao  the overlay slides in and out on Playnite's list (measured with tablet_watch.ps1)
 #   lista   overlay on Playnite's list, the Adjust screen and every overlay function, with no game
 #   sessao  pause, resume, quit and reconnect, with no game
 #   JR1..   one reference game each: launch, adjust, pause, back to Playnite, close
@@ -17,7 +19,7 @@
 # Optional list-view.txt, same folder: the print (Get-ScreenPrint, numbers separated by spaces) of the list right
 # after listReset, to notice that B switched the view (row or grid) and switch it back.
 # and %LOCALAPPDATA%\SunshineHelper\matriz-local.json (program -> JRn). Game names never enter the repository.
-param([string[]]$Only = @('lista', 'sessao', 'JR1', 'JR2', 'JR3', 'JR4'), [switch]$List, [switch]$DesktopFirst)
+param([string[]]$Only = @('controle', 'animacao', 'lista', 'sessao', 'JR1', 'JR2', 'JR3', 'JR4'), [switch]$List, [switch]$DesktopFirst)
 
 $Only = @($Only | ForEach-Object { $_ -split ',' })
 if ($List) { "blocks: $($Only -join ', ')"; return }
@@ -78,6 +80,8 @@ $script:shotNumber = 1
 
 # Planned minutes of each case, for the progress bar of the box on screen (tablet_status.ps1).
 $plan = [ordered]@{}
+if ($Only -contains 'controle') { $plan += [ordered]@{ '13' = 2.5 } }
+if ($Only -contains 'animacao') { $plan += [ordered]@{ '14' = 1 } }
 if ($Only -contains 'lista') { $plan += [ordered]@{ '01' = 1; '06' = 1; '07' = 0.5; '10a' = 1; '10b' = 0.5; '10c' = 0.5; '10d' = 0.5 } }
 if ($Only -contains 'sessao') { $plan += [ordered]@{ '03' = 1; '04' = 0.5; '05' = 1 } }
 foreach ($jr in $Only | Where-Object { $_ -match '^JR\d$' }) {
@@ -226,6 +230,113 @@ function Test-OverlayOpening {
 # Tabs from Home: 1 Profiles, 2 Adjust, 3 Windows, 4 Shortcuts, 5 Control, 6 Problem.
 function Open-Tab([int]$Index) { Open-Overlay; Press rb -Times $Index; Start-Sleep -Milliseconds 400 }
 function Close-Tab { Press b; Close-Overlay }
+
+# ---- Watching the screen (tablet_watch.ps1) ---------------------------------------------------------------------------
+
+# Runs $Body while a hidden process samples the screen; returns the samples (ms, accent, hash, panel, line, console).
+function Watch-Screen([string]$Name, [scriptblock]$Body) {
+    $out = Join-Path $runDir "watch-$Name.csv"
+    $stop = "$out.stop"
+    Remove-Item $out, $stop -ErrorAction SilentlyContinue
+    $process = Start-Process powershell -WindowStyle Hidden -PassThru -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File',
+        "`"$(Join-Path $PSScriptRoot 'tablet_watch.ps1')`"", '-OutFile', "`"$out`"", '-StopFile', "`"$stop`""
+    Wait-Until { (Test-Path $out) -and (Get-Item $out).Length -gt 0 } 20 | Out-Null
+    try { & $Body | Out-Null }
+    finally {
+        New-Item -ItemType File -Force $stop | Out-Null
+        if (-not $process.WaitForExit(10000)) { $process.Kill() }
+    }
+    foreach ($line in (Get-Content $out -ErrorAction SilentlyContinue)) {
+        $f = $line.Split(';')
+        if ($f.Count -ge 6) { [pscustomobject]@{ Ms = [int]$f[0]; Accent = [int]$f[1]; Hash = $f[2]; Panel = [int]$f[3]; Line = $f[4]; Console = $f[5] } }
+    }
+}
+
+function Test-NoConsole($Samples, [string]$When) {
+    $shown = @($Samples | Where-Object Console | ForEach-Object Console | Select-Object -Unique)
+    Check "no console window flashed $When" ($Samples.Count -gt 0 -and -not $shown) "$($Samples.Count) looks; $($shown -join ', ')"
+}
+
+# How many different pictures of the line were seen between the one before and the one after (the slide and the fade).
+function Get-SlideSteps($Samples) {
+    if ($Samples.Count -lt 3) { return 0 }
+    @($Samples | ForEach-Object Line | Where-Object { $_ -ne $Samples[0].Line -and $_ -ne $Samples[-1].Line } | Select-Object -Unique).Count
+}
+
+# Full, gone, then sliding in: the panel was drawn in place before its entrance (D-OVERLAY-PISCA-ABERTURA).
+function Test-Flashed($Samples) {
+    $top = ($Samples | ForEach-Object Panel | Measure-Object -Maximum).Maximum
+    $full = $false
+    foreach ($sample in $Samples) {
+        if ($sample.Panel -gt 0.9 * $top) { $full = $true }
+        elseif ($full -and $sample.Panel -lt 0.1 * $top) { return $true }
+    }
+    $false
+}
+
+function Test-OverlayAnimation {
+    foreach ($n in 1..2) {
+        $in = @(Watch-Screen "open-$n" { Start-Sleep -Milliseconds 500; Open-Overlay; Start-Sleep -Milliseconds 500 })
+        Check "opening ${n}: the panel slides in" ((Get-SlideSteps $in) -ge 4) "$(Get-SlideSteps $in) pictures between closed and open, $($in.Count) looks"
+        Check "opening ${n}: the panel does not flash before sliding in" (-not (Test-Flashed $in)) "see watch-open-$n.csv"
+        if ($n -eq 1) { Keep-Shot 'overlay-open' }
+        $out = @(Watch-Screen "close-$n" { Start-Sleep -Milliseconds 500; Close-Overlay; Start-Sleep -Milliseconds 500 })
+        Check "closing ${n}: the panel slides out" ((Get-SlideSteps $out) -ge 4) "$(Get-SlideSteps $out) pictures between open and closed, $($out.Count) looks"
+    }
+}
+
+# The bar of the close-game card grows while View + Y is held: many widths, never going back before it is full.
+function Test-CloseBar($Samples) {
+    $widths = @($Samples | Where-Object { $_.Accent -gt 0 } | ForEach-Object Accent)
+    $peak = 0; $top = ($widths | Measure-Object -Maximum).Maximum
+    foreach ($w in $widths) { if ($w -gt $peak) { $peak = $w }; if ($peak -ge $top) { break } }
+    $distinct = @($widths | Select-Object -Unique).Count
+    Check 'the close-game bar fills smoothly' ($distinct -ge 25) "$distinct different widths seen over $($widths.Count) looks with the bar"
+}
+
+# ---- Waiting for the controller (I33) ----------------------------------------------------------------------------------
+
+function Test-ControllerWait {
+    Stop-Pad
+    $mark = Get-LogMark
+    $script:streamMark = $mark
+    $script:padReady = $false
+    $script:holdPad = $true
+    try { Invoke-Stream | Out-Null } finally { $script:holdPad = $false }
+    $applied = Wait-Until { (Get-Session) -and (Get-LogSince $mark) -match "op 'session-start', ok True" } 30
+    Check 'session started with no controller' $applied
+    if (-not $applied) { throw 'BLOCK' }
+    $shown = Wait-Until { (Get-LogSince $mark) -match 'controller wait: card shown' } 45
+    Check 'waiting card shown with no controller' $shown
+    if ($shown) {
+        Keep-Shot 'wait-card'
+        $card = @(Watch-Screen 'wait-card' { Start-Sleep -Seconds 6 })
+        $grows = @($card | ForEach-Object Accent | Select-Object -Unique).Count
+        Check 'the ring of the card fills' ($grows -ge 8) "$grows different sizes in 6 s"
+        Check 'the card does not take the front' ((Get-ForegroundName) -notmatch 'SunshineHelper') (Get-ForegroundName)
+        Check 'card turns into the icon after 30 s' (Wait-Until { (Get-LogSince $mark) -match 'gave way to the disconnected icon' } 40)
+        Start-Sleep 2
+        Keep-Shot 'wait-icon'
+        $icon = @(Watch-Screen 'wait-icon' { Start-Sleep -Seconds 4 })
+        $blinks = @($icon | ForEach-Object Hash | Select-Object -Unique).Count
+        Check 'the icon blinks' ($blinks -ge 6) "$blinks different pictures in 4 s"
+        Check 'the icon stays while there is no controller' ((Get-LogSince $mark) -notmatch 'controller wait: controller recognized')
+    }
+    Wait-PadReady
+    Check 'controller recognized and the card or icon hidden' (Wait-Until { (Get-LogSince $mark) -match 'controller wait: controller recognized on slot \d, \d+ ms.*hidden' } 15) ([regex]::Match((Get-LogSince $mark), 'controller recognized[^\r\n]*').Value)
+    Start-Sleep 2
+    Keep-Shot 'wait-after'
+    Press a; Start-Sleep 4   # Playnite's lock screen
+    Test-PlayniteResponds 'once the controller arrived'
+
+    $mark = Get-LogMark
+    Suspend-Stream
+    Resume-Stream
+    Start-Sleep 5
+    $log = Get-LogSince $mark
+    $told = [regex]::Matches($log, 'controller wait: ([^\r\n]+)') | ForEach-Object { $_.Groups[1].Value }
+    Check 'after resuming the wait ends once the controller is there' ($log -match 'controller wait: controller recognized') ($told -join ' | ')
+}
 
 # ---- The PC ------------------------------------------------------------------------------------------------------------
 
@@ -461,6 +572,26 @@ function Stop-Session([string]$When) {
 
 # ---- Blocks -------------------------------------------------------------------------------------------------------------
 
+function Invoke-ControllerBlock {
+    Test-Case '13' 'aviso de esperando o controle (I33)' {
+        if (-not (Read-Shared $settingsFile | ConvertFrom-Json).features.flags.'session.controllerNotice') {
+            Note 'the switch session.controllerNotice is off: the card and the icon were not tested'
+            return
+        }
+        Test-ControllerWait
+        Stop-Session 'after the controller wait'
+    }
+}
+
+function Invoke-AnimationBlock {
+    Test-Case '14' 'o overlay desliza para abrir e fechar' {
+        Start-Stream
+        Start-Sleep 2
+        Test-OverlayAnimation
+        Stop-Session 'after the animation check'
+    }
+}
+
 function Invoke-ListBlock {
     Test-Case '01' 'overlay logo que a lista de jogos abre' {
         Start-Stream
@@ -525,7 +656,8 @@ function Invoke-GameBlock([string]$Jr) {
     }
     if (-not $script:game) { try { Invoke-Cleanup } catch { }; return }
     Test-Case "12-$Jr" "${Jr}: tempo para abrir o overlay" {
-        Test-OverlayOpening
+        $looks = @(Watch-Screen "openings-$Jr" { Test-OverlayOpening })
+        Test-NoConsole $looks "while the overlay opened and closed over $Jr"
         Check "$Jr still in front after the overlay" (Wait-Until { (Get-ForegroundName) -eq $script:game } 10) (Get-ForegroundName)
     }
     Test-Case "08-$Jr" "${Jr}: resolução, HDR e FPS" { Test-AdjustOneByOne; Test-AdjustTogether }
@@ -547,7 +679,9 @@ function Invoke-GameBlock([string]$Jr) {
             Test-PlayniteDeaf 'with the game frozen'
             Open-Overlay; Press down; Press a; Press a
         } else {             # even games: the close combo (View + Y)
-            Press 'view,y' -Hold 6500   # closes on release; an A after it would start the game again in Playnite
+            $looks = @(Watch-Screen "close-$Jr" { Press 'view,y' -Hold 6500 })   # closes on release; an A after it would start the game again in Playnite
+            Test-CloseBar $looks
+            Test-NoConsole $looks "while $Jr closed by the combo"
         }
         Check 'game closed' (Wait-Until { -not (Get-Process -Name $script:game -ErrorAction SilentlyContinue) } 40)
         Start-Sleep 8
@@ -615,6 +749,8 @@ Start-Process powershell -WindowStyle Hidden -ArgumentList '-NoProfile', '-Execu
     "`"$(Join-Path $PSScriptRoot 'tablet_status.ps1')`"", '-StatusFile', "`"$statusFile`"", '-ParentId', $PID, '-CancelFile', "`"$cancelFile`""
 $script:cancelArmed = $true
 try {
+    if ($Only -contains 'controle') { Invoke-Block { Invoke-ControllerBlock } }
+    if ($Only -contains 'animacao') { Invoke-Block { Invoke-AnimationBlock } }
     if ($Only -contains 'lista') { Invoke-Block { Invoke-ListBlock } }
     if ($Only -contains 'sessao') { Invoke-Block { Invoke-SessionBlock } }
     foreach ($jr in $Only | Where-Object { $_ -match '^JR\d$' }) { Invoke-Block { Invoke-GameBlock $jr } }

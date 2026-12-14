@@ -283,7 +283,8 @@ function Invoke-Stream {
     Write-Host "stream: tapped '$App' in Moonlight's list"
     Wait-StreamShown
     # Nothing is sent before the PC recognizes the controller (it takes a while after the stream starts).
-    Wait-PadReady
+    # tablet_e2e.ps1 sets $script:holdPad to watch the stream's first seconds with no controller (I33).
+    if (-not $script:holdPad) { Wait-PadReady }
 }
 
 # The tablet's Back key during the stream: Moonlight leaves the stream and shows the app list; the game, Playnite and
