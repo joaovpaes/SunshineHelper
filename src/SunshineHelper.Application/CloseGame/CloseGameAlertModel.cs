@@ -29,13 +29,15 @@ public enum CloseGameAlertKind
 /// <param name="FromOverlay">True when the round was asked on the overlay (E19c-2): the hints speak of
 /// the overlay and not of the combo.</param>
 /// <param name="Combo">The buttons of the combo being held, to draw their glyphs in the hint.</param>
+/// <param name="Remaining">How long the hold still takes, so the bar can move on its own up to the end.</param>
 public sealed record CloseGameAlertView(
     CloseGameAlertKind Kind,
     string? GameName = null,
     double Progress = 0,
     CloseGameResult Result = CloseGameResult.Disabled,
     bool FromOverlay = false,
-    GamepadButtons Combo = GamepadButtons.None)
+    GamepadButtons Combo = GamepadButtons.None,
+    TimeSpan Remaining = default)
 {
     public static CloseGameAlertView Hidden { get; } = new(CloseGameAlertKind.Hidden);
 }
@@ -234,7 +236,8 @@ public sealed class CloseGameAlertModel
                     }
 
                     double progress = _hold <= TimeSpan.Zero ? 1 : Math.Clamp(elapsed / _hold, 0, 1);
-                    return new CloseGameAlertView(CloseGameAlertKind.Holding, _gameName, progress, Combo: _combo);
+                    TimeSpan left = elapsed < _hold ? _hold - elapsed : TimeSpan.Zero;
+                    return new CloseGameAlertView(CloseGameAlertKind.Holding, _gameName, progress, Combo: _combo, Remaining: left);
 
                 case Phase.Cancelled:
                     return Expire(elapsed, CancelledFor, new CloseGameAlertView(CloseGameAlertKind.Cancelled, _gameName));

@@ -115,6 +115,17 @@ public class CloseGameAlertModelTests
     }
 
     [Fact]
+    public void Segurando_diz_quanto_falta_para_a_barra_animar_ate_o_fim()
+    {
+        _model.HoldStarted("Game", _hold);
+
+        Wait(2000);
+
+        var view = _model.Snapshot();
+        view.Remaining.ShouldBe(_hold - TimeSpan.FromMilliseconds(2000));
+    }
+
+    [Fact]
     public void Progresso_nunca_passa_de_um()
     {
         _model.HoldStarted("Game", _hold);

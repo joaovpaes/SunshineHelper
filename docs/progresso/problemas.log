@@ -118,3 +118,5 @@
 2026-12-14 | D-MENSAGEM-TECNICA | aberto | 0 | Aviso de falha de modulo mostra codigo e nome interno ao usuario ('display', DISP_CHANGE_BADMODE) e texto fixo em portugues no codigo, mesmo com o app em ingles (P9) | SessionOrchestrator.cs:270 e :517; WindowsDisplayModeAccess.cs:79; HdrModule.cs:248
 2026-12-14 | D-MENSAGEM-TECNICA | aberto | 0 | 1a parte mesclada (#464): avisos de sessao em palavras de leigo; falta trocar textos de excecao em salvar, janelas, pacote, Geral e settings | PR 464
 2026-12-14 | D-MENSAGEM-TECNICA | aberto | 0 | 2a parte no PR 465; falta CI e mesclar | PR 465
+2026-12-14 | D-MENSAGEM-TECNICA | resolvido | 0 | causa em palavras simples em salvar, janelas, pacote, Geral e settings | PR 465 mesclado
+2026-12-14 | D-ANIMACAO-OVERLAY-BARRA | aberto | 0 | Overlay fecha sem animacao de saida e a barra do aviso de fechar o jogo anda aos saltos (relato do Joao) | OverlayWindow: Close direto; CloseGameAlertHost redesenha o cartao a cada 50 ms

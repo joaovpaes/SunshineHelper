@@ -6,8 +6,8 @@ namespace SunshineHelper.App.Services;
 /// <summary>
 /// Shows the close-game alert (<see cref="CloseGameAlertWindow"/>) from what
 /// <see cref="CloseGameAlertModel"/> says. The model changes on the controller's thread; this
-/// moves to the UI thread, draws, and while something is on screen keeps redrawing about 20
-/// times a second (the bar and the timeouts move with time). With nothing on screen there is
+/// moves to the UI thread, draws, and while something is on screen reads it again about 20
+/// times a second (the timeouts move with time; the bar animates on its own). With nothing on screen there is
 /// no window and no timer, so the idle cost is nil.
 /// </summary>
 internal sealed class CloseGameAlertHost
@@ -38,7 +38,7 @@ internal sealed class CloseGameAlertHost
         var view = _model.Snapshot();
         if (view.Kind == CloseGameAlertKind.Hidden)
         {
-            _window?.Hide();
+            _window?.Conceal();
 
             // A hold in its first half second shows nothing yet but must keep the timer
             // running, or the alert would never appear while the combo is held.

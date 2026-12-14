@@ -2,9 +2,11 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Interop;
+using System.Windows.Media.Animation;
 using System.Windows.Shapes;
 using SunshineHelper.Application.Controller;
 using SunshineHelper.Application.Overlay;
+using SunshineHelper.Infrastructure.Display;
 using Brush = System.Windows.Media.Brush;
 
 namespace SunshineHelper.App;
@@ -33,6 +35,7 @@ public partial class OverlayWindow : Window, IOverlaySurface
     }
 
     private bool _tabHintsOn;
+    private bool _leaving;
     private readonly Brush _surface;
     private readonly Brush _raised;
     private readonly Brush _line;
@@ -106,7 +109,7 @@ public partial class OverlayWindow : Window, IOverlaySurface
 
     void IOverlaySurface.Render(OverlayModel model, OverlayView view) => Render(model, view);
 
-    void IOverlaySurface.Close() => Close();
+    void IOverlaySurface.Close() => Dismiss();
 
     /// <summary>Shows the window. With <paramref name="takeFocus"/> false it opens without being
     /// activated, so the game keeps the focus.</summary>
@@ -127,18 +130,55 @@ public partial class OverlayWindow : Window, IOverlaySurface
 
         var slide = new System.Windows.Media.TranslateTransform();
         PanelBorder.RenderTransform = slide;
-        var curve = (System.Windows.Media.Animation.KeySpline)FindResource("Motion.Curve");
-        slide.BeginAnimation(
-            System.Windows.Media.TranslateTransform.XProperty,
-            new System.Windows.Media.Animation.DoubleAnimationUsingKeyFrames
+        slide.BeginAnimation(System.Windows.Media.TranslateTransform.XProperty, Motion(-PanelBorder.Width, 0));
+    }
+
+    /// <summary>
+    /// The way out: the panel slides back to the left while the window fades, then it closes. It does not
+    /// wait: the session gives the focus back to the game meanwhile. With reduced animations, or when the
+    /// window is not on screen, it closes at once.
+    /// </summary>
+    internal void Dismiss()
+    {
+        if (_leaving)
+        {
+            return;
+        }
+
+        if (!SystemParameters.ClientAreaAnimation || !IsVisible)
+        {
+            Close();
+            return;
+        }
+
+        _leaving = true;
+        IsHitTestVisible = false;
+        if (PanelBorder.RenderTransform is not System.Windows.Media.TranslateTransform slide)
+        {
+            slide = new System.Windows.Media.TranslateTransform();
+            PanelBorder.RenderTransform = slide;
+        }
+
+        var fade = Motion(1, 0);
+        fade.Completed += (_, _) => Close();
+        slide.BeginAnimation(System.Windows.Media.TranslateTransform.XProperty, Motion(slide.X, -PanelBorder.Width));
+        Root.BeginAnimation(OpacityProperty, fade);
+    }
+
+    /// <summary>A move of the panel: Motion.Panel and Motion.Curve, at the refresh rate of the screen.</summary>
+    private DoubleAnimationUsingKeyFrames Motion(double from, double to)
+    {
+        var animation = new DoubleAnimationUsingKeyFrames
+        {
+            KeyFrames =
             {
-                KeyFrames =
-                {
-                    new System.Windows.Media.Animation.SplineDoubleKeyFrame(-PanelBorder.Width, System.Windows.Media.Animation.KeyTime.FromPercent(0)),
-                    new System.Windows.Media.Animation.SplineDoubleKeyFrame(0, System.Windows.Media.Animation.KeyTime.FromPercent(1), curve),
-                },
-                Duration = (Duration)FindResource("Motion.Panel"),
-            });
+                new SplineDoubleKeyFrame(from, KeyTime.FromPercent(0)),
+                new SplineDoubleKeyFrame(to, KeyTime.FromPercent(1), (KeySpline)FindResource("Motion.Curve")),
+            },
+            Duration = (Duration)FindResource("Motion.Panel"),
+        };
+        Timeline.SetDesiredFrameRate(animation, Math.Max(60, WindowsScreenResolutions.RefreshRate()));
+        return animation;
     }
 
     /// <summary>Draws the screen on show and the question from the model.</summary>

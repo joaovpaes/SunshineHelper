@@ -8,7 +8,7 @@
     <!-- The overlay is always dark, whatever the app's theme (docs/adr/0015-overlay-pelo-controle.md):
          OverlayWindow.xaml.cs puts the dark colors in this window's own resources and takes every color,
          size and radius from the Sunrise DS keys. The panel is built in code from OverlayModel. -->
-    <Grid>
+    <Grid x:Name="Root">
         <Border x:Name="Scrim" />
         <Border x:Name="PanelBorder" HorizontalAlignment="Left">
             <DockPanel>
