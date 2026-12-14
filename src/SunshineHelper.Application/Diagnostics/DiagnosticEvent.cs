@@ -1,4 +1,4 @@
-﻿namespace SunshineHelper.Application.Diagnostics;
+namespace SunshineHelper.Application.Diagnostics;
 
 /// <summary>
 /// A numbered kind of log line (M19, addendum of 2026-12-09 to ADR 0044), so a reader finds an event

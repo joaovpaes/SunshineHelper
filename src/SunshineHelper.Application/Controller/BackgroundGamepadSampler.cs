@@ -1,4 +1,4 @@
-﻿using System.Diagnostics;
+using System.Diagnostics;
 using SunshineHelper.Domain.Gamepad;
 
 namespace SunshineHelper.Application.Controller;

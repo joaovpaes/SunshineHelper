@@ -1,4 +1,4 @@
-﻿using SunshineHelper.Domain.Gamepad;
+using SunshineHelper.Domain.Gamepad;
 
 namespace SunshineHelper.Application.Controller;
 
