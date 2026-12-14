@@ -1,4 +1,4 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using SunshineHelper.Domain.Gamepad;
 
 namespace SunshineHelper.Application.Controller;
@@ -7,7 +7,8 @@ namespace SunshineHelper.Application.Controller;
 /// Reads the controller on a thread of its own, so the overlay's frame (drawing, a slow screen)
 /// no longer decides when the buttons are looked at (ROADMAP Q5b, switch <c>overlay.inputThread</c>).
 /// The thread keeps the latest reading and every button seen since the frame last asked, so a tap
-/// shorter than a slow frame still counts as one press. <see cref="Pump"/> is one reading, so the
+/// shorter than a slow frame still counts as one press, and every button that went down since then, so
+/// a button let go and pressed again within one slow frame counts again (D-OVERLAY-FECHAR-SEGUNDO-A). <see cref="Pump"/> is one reading, so the
 /// logic is tested without a thread; <see cref="Start"/> only calls it every few milliseconds.
 /// </summary>
 public sealed class BackgroundGamepadSampler : IDisposable
@@ -23,6 +24,7 @@ public sealed class BackgroundGamepadSampler : IDisposable
     private readonly Stopwatch _clock = Stopwatch.StartNew();
     private GamepadButtons _current;
     private GamepadButtons _seen;
+    private GamepadButtons _wentDown;
     private bool _anyConnected;
     private bool _reported;
     private Thread? _thread;
@@ -84,6 +86,7 @@ public sealed class BackgroundGamepadSampler : IDisposable
 
         lock (_lock)
         {
+            _wentDown |= held & ~_current;
             _current = held;
             _seen |= held;
             _anyConnected = connected;
@@ -92,17 +95,23 @@ public sealed class BackgroundGamepadSampler : IDisposable
 
     /// <summary>The buttons held since the last call, even for an instant, and the ones held now.
     /// What is still held counts again on the next call; what was let go does not.</summary>
-    public GamepadButtons Take()
+    public GamepadButtons Take() => Take(out _);
+
+    /// <summary>Same as <see cref="Take()"/>; <paramref name="wentDown"/> is every button that went
+    /// down since the last call, even one that was held at that call, let go and pressed again.</summary>
+    public GamepadButtons Take(out GamepadButtons wentDown)
     {
         lock (_lock)
         {
             var taken = _seen | _current;
             _seen = _current;
+            wentDown = _wentDown;
+            _wentDown = GamepadButtons.None;
             return taken;
         }
     }
 
-    /// <summary>Reads once on the caller's thread, so <see cref="Take"/> has an answer right away,
+    /// <summary>Reads once on the caller's thread, so <see cref="Take()"/> has an answer right away,
     /// then starts the thread. Does nothing when it already runs.</summary>
     public void Start()
     {

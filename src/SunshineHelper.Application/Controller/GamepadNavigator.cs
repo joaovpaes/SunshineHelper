@@ -1,4 +1,4 @@
-using SunshineHelper.Domain.Gamepad;
+﻿using SunshineHelper.Domain.Gamepad;
 
 namespace SunshineHelper.Application.Controller;
 
@@ -70,9 +70,14 @@ public sealed class GamepadNavigator
 
     /// <summary>The presses since the last call, in the order they happened to be checked
     /// (directions first, then A, B, X, Y, LB, RB).</summary>
-    public IReadOnlyList<NavInput> Update(GamepadButtons held, TimeSpan now)
+    public IReadOnlyList<NavInput> Update(GamepadButtons held, TimeSpan now) => Update(held, now, GamepadButtons.None);
+
+    /// <summary>Same as <see cref="Update(GamepadButtons, TimeSpan)"/>; <paramref name="wentDown"/> are the
+    /// buttons the reader saw go down since the last call (<see cref="BackgroundGamepadSampler.Take(out GamepadButtons)"/>):
+    /// one let go and pressed again between two calls counts again, though it looks held all along.</summary>
+    public IReadOnlyList<NavInput> Update(GamepadButtons held, TimeSpan now, GamepadButtons wentDown)
     {
-        GamepadButtons pressed = _latch.Feed(held);
+        GamepadButtons pressed = _latch.Feed(held) | (HeldButtons.Digital(wentDown) & held);
         held = _latch.Held;
         var presses = new List<NavInput>();
 

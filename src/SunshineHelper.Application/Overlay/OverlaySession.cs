@@ -1,4 +1,4 @@
-using SunshineHelper.Application.CloseGame;
+﻿using SunshineHelper.Application.CloseGame;
 using SunshineHelper.Application.Controller;
 using SunshineHelper.Application.DesktopWindows;
 using SunshineHelper.Application.Diagnostics;
@@ -25,6 +25,11 @@ public sealed partial class OverlaySession
     private static readonly TimeSpan _windowsInterval = TimeSpan.FromSeconds(2);
     private static readonly TimeSpan _playniteQuietInterval = TimeSpan.FromMilliseconds(250);
 
+    /// <summary>A frame this late is logged: the controller presses of 250 ms or more arrive together.</summary>
+    private static readonly TimeSpan _slowFrame = TimeSpan.FromMilliseconds(250);
+
+    private static readonly TimeSpan _slowFrameLogGap = TimeSpan.FromSeconds(5);
+
     private readonly IOverlayServices _host;
     private readonly HostLog _fireLog;
     private readonly IOverlayDesktop _desktop;
@@ -49,6 +54,8 @@ public sealed partial class OverlaySession
     private OverlayScreen _lastScreen;
     private TimeSpan _nextWindowsRefresh;
     private TimeSpan _nextPlayniteQuiet;
+    private TimeSpan? _lastTick;
+    private TimeSpan _nextSlowFrameLog;
     private bool _refreshingWindows;
     private bool _makingPackage;
     private bool _opening;
@@ -195,6 +202,7 @@ public sealed partial class OverlaySession
         }
 
         Render();
+        _lastTick = null;
         _timer.Start();
         int openMs = (int)(_clock.Elapsed - openStarted).TotalMilliseconds;
         if (_takeFocus && FreezeFirstOn)
@@ -423,6 +431,7 @@ public sealed partial class OverlaySession
         }
 
         var now = _clock.Elapsed;
+        NoteSlowFrame(now);
         if (now >= _nextPlayniteQuiet)
         {
             // Playnite takes itself for active again after its own windows (a progress window, a
@@ -538,6 +547,24 @@ public sealed partial class OverlaySession
         {
             Render();
         }
+    }
+
+    /// <summary>Logs a frame that came late (at most one line every 5 s): presses read meanwhile
+    /// arrive together, which is how a second A got lost (D-OVERLAY-FECHAR-SEGUNDO-A).</summary>
+    private void NoteSlowFrame(TimeSpan now)
+    {
+        if (_lastTick is { } last && now - last >= _slowFrame && now >= _nextSlowFrameLog)
+        {
+            _nextSlowFrameLog = now + _slowFrameLogGap;
+            int late = (int)(now - last).TotalMilliseconds;
+            _host.Log(
+                DiagnosticLevel.Info,
+                "overlay",
+                DiagnosticEvents.OverlaySlowFrame,
+                string.Create(System.Globalization.CultureInfo.InvariantCulture, $"slow frame: {late} ms since the last one (screen {_model.Screen}); the controller is read in between"));
+        }
+
+        _lastTick = now;
     }
 
     /// <summary>Looks at the session once a second: updates the line at the top and closes the
