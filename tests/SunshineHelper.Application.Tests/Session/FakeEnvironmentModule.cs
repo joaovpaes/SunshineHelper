@@ -47,6 +47,9 @@ internal sealed class FakeEnvironmentModule : IEnvironmentModule
 
     public string? ApplyFails { get; set; }
 
+    /// <summary>The plain-words reason that goes with <see cref="ApplyFails"/>.</summary>
+    public UserNotice? ApplyFailsNotice { get; set; }
+
     /// <summary>Changes the environment and only then reports the failure, like a real
     /// module that dies partway through.</summary>
     public bool ApplyFailsHalfway { get; set; }
@@ -114,7 +117,7 @@ internal sealed class FakeEnvironmentModule : IEnvironmentModule
                 Value = HalfApplied;
             }
 
-            return Task.FromResult(ApplyOutcome.Failed(applyFailure));
+            return Task.FromResult(ApplyOutcome.Failed(applyFailure, ApplyFailsNotice));
         }
 
         Value = ApplyValue;

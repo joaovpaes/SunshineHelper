@@ -335,6 +335,12 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
     /// session could not be put back. Empty when everything went well.</summary>
     public IReadOnlyList<string> StartupProblems { get; }
 
+    /// <summary>The part of <see cref="StartupProblems"/> about settings.json.</summary>
+    public IReadOnlyList<string> SettingsProblems { get; private init; } = [];
+
+    /// <summary>What the restore at startup could not do, in words for the panel.</summary>
+    public IReadOnlyList<UserNotice> RestoreNotices { get; private init; } = [];
+
     /// <summary>False until the user sets the Sunshine log path; the log reader (resume
     /// and plain disconnect) is off until then, the pipe works regardless.</summary>
     public bool LogMonitorRunning => _monitorTask is not null;
@@ -521,6 +527,9 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
         // A session left behind by a crash or a reboot is put back before anything can
         // start a new one. The status reader then shows whatever could not be undone.
         var restore = await orchestrator.RestoreAsync(cancellationToken).ConfigureAwait(false);
+        // The panel shows the settings problems and, for the restore, the plain-words notices;
+        // the technical detail of the restore goes to the log and the report only.
+        int settingsProblems = problems.Count;
         problems.AddRange(restore.Problems);
 
         // A game left paused by a crash or a forced exit runs again before anything else.
@@ -570,6 +579,8 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
         var host = new AppHost(settings, status, problems, handler, pipeServer, settingsService, store, diagnosticLog, devices, pause, gameWindows, gameNames, gameTargets)
         {
             SettingsFile = paths.Settings,
+            SettingsProblems = problems.GetRange(0, settingsProblems),
+            RestoreNotices = restore.Notices,
             PlayniteMuteNote = muteNote,
             NowPlaying = new NowPlayingReader(
                 new FilePlayniteGameSource(),

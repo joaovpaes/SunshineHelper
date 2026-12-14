@@ -1097,7 +1097,7 @@ public sealed partial class OverlaySession
         string profileText = change.ProfileId ?? "-";
         if (result is { Status: SessionChangeStatus.Changed } done)
         {
-            if (done.Problems.Count == 0)
+            if (done.Notices.Count == 0)
             {
                 _note = Text("Overlay.Applied");
                 _noteKind = OverlayNoteKind.Ok;
@@ -1106,7 +1106,7 @@ public sealed partial class OverlaySession
             else
             {
                 string problems = string.Join(" ", done.Problems);
-                _note = Fill("Overlay.AppliedWithWarnings", problems);
+                _note = Fill("Overlay.AppliedWithWarnings", UserNotice.Join(done.Notices, Text));
                 _noteKind = OverlayNoteKind.Warn;
                 _host.Log(DiagnosticLevel.Warning, "overlay", "change: done with warnings, profile '" + profileText + "': " + problems);
             }
@@ -1114,7 +1114,7 @@ public sealed partial class OverlaySession
         else
         {
             string reason = error ?? result?.ErrorMessage ?? string.Empty;
-            _note = Fill("Overlay.ChangeFailed", reason);
+            _note = Text("Overlay.ChangeFailed");
             _noteKind = OverlayNoteKind.Warn;
             _host.Log(DiagnosticLevel.Warning, "overlay", "change: " + reason);
         }
@@ -1233,7 +1233,7 @@ public sealed partial class OverlaySession
         }
         else
         {
-            _note = Fill("Overlay.RestoreFailed", error);
+            _note = Text("Overlay.RestoreFailed");
             _noteKind = OverlayNoteKind.Warn;
             _host.Log(DiagnosticLevel.Warning, "overlay", "restore now: " + error);
         }

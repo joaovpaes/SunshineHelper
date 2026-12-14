@@ -370,6 +370,7 @@ public sealed class SessionOrchestrator
                 $"change start: profile '{profileText}', adjusted {active.Adjusted}, resolution {Describe(desired.Resolution)}, hdr {Describe(desired.Hdr)}, fps limit {Describe(desired.FpsLimit)}"));
 
         List<string> problems = [];
+        List<UserNotice> notices = [];
         bool anyTouched = false;
         bool completed = true;
         foreach (var module in _modules)
@@ -401,6 +402,7 @@ public sealed class SessionOrchestrator
                 }
 
                 problems.Add($"A troca parou antes de '{module.Id}': não foi possível gravar o snapshot ({writeError}).");
+                notices.Add(new UserNotice(UserNotice.ChangeIncomplete));
                 completed = false;
                 break;
             }
@@ -423,7 +425,7 @@ public sealed class SessionOrchestrator
                 outcome.Status == ApplyStatus.Failed ? DiagnosticLevel.Error : DiagnosticLevel.Info,
                 string.Create(CultureInfo.InvariantCulture, $"change module '{module.Id}': {outcome.Status}{outcomeDetail}"));
 
-            ModuleApplyState final = await SettleChangedModuleAsync(module, entry, outcome, wasChanged, problems, cancellationToken).ConfigureAwait(false);
+            ModuleApplyState final = await SettleChangedModuleAsync(module, entry, outcome, wasChanged, problems, notices, cancellationToken).ConfigureAwait(false);
             snapshot = snapshot.WithModuleState(module.Id, final);
 
             // A failure here is not fatal: the in-memory record is accurate, and the next
@@ -433,6 +435,7 @@ public sealed class SessionOrchestrator
             if (cancellationToken.IsCancellationRequested)
             {
                 problems.Add("A troca foi interrompida porque o app está fechando.");
+                notices.Add(new UserNotice(UserNotice.ChangeIncomplete));
                 completed = false;
                 break;
             }
@@ -447,6 +450,7 @@ public sealed class SessionOrchestrator
         if (finalWriteError is not null)
         {
             problems.Add($"A troca foi feita, mas o snapshot não pôde ser atualizado: {finalWriteError}");
+            notices.Add(new UserNotice(UserNotice.ChangeNotRecorded));
         }
 
         string warningSuffix = problems.Count == 0
@@ -462,6 +466,7 @@ public sealed class SessionOrchestrator
             Status = SessionChangeStatus.Changed,
             Elapsed = Elapsed(startedAt),
             Problems = problems,
+            Notices = notices,
         };
     }
 
@@ -474,6 +479,7 @@ public sealed class SessionOrchestrator
         ApplyOutcome outcome,
         bool wasChanged,
         List<string> problems,
+        List<UserNotice> notices,
         CancellationToken cancellationToken)
     {
         if (outcome.Status == ApplyStatus.Changed)
@@ -494,12 +500,14 @@ public sealed class SessionOrchestrator
             {
                 // Still changed, so still reverted at the end of the session.
                 problems.Add($"'{module.Id}' não voltou ao valor de antes da transmissão: {undo.ErrorMessage}");
+                notices.Add(new UserNotice(UserNotice.NotRestored, module.Id));
                 return ModuleApplyState.Failed;
             }
 
             if (undo.ErrorMessage is { } leaveWarning)
             {
                 problems.Add($"'{module.Id}': {leaveWarning}");
+                notices.Add(new UserNotice(UserNotice.PartlyRestored, module.Id));
             }
 
             return ModuleApplyState.Skipped;
@@ -510,17 +518,30 @@ public sealed class SessionOrchestrator
             // Its state is unknown. Unlike at the start, the session goes on: the captured
             // state is still there, and the end of the session tries again.
             problems.Add($"Falha ao aplicar '{module.Id}' ({outcome.ErrorMessage}) e não foi possível desfazê-lo: {undo.ErrorMessage}. Ele volta no fim da sessão.");
+            AddCause(notices, new UserNotice(UserNotice.ChangeStuck, module.Id), outcome);
             return ModuleApplyState.Failed;
         }
 
         Log(DiagnosticLevel.Warning, $"module '{module.Id}' put back on its own after a failed change; the session goes on without it");
         problems.Add($"'{module.Id}' não foi aplicado: {outcome.ErrorMessage}");
+        AddCause(notices, new UserNotice(UserNotice.NotChanged, module.Id), outcome);
         if (undo.ErrorMessage is { } undoWarning)
         {
             problems.Add($"'{module.Id}': {undoWarning}");
+            notices.Add(new UserNotice(UserNotice.PartlyRestored, module.Id));
         }
 
         return ModuleApplyState.RolledBack;
+    }
+
+    /// <summary>What happened, then why, when the module knows it.</summary>
+    private static void AddCause(List<UserNotice> notices, UserNotice what, ApplyOutcome outcome)
+    {
+        notices.Add(what);
+        if (outcome.Notice is { } why)
+        {
+            notices.Add(why);
+        }
     }
 
     private static CapturedModule? FindEntry(SessionSnapshot snapshot, string moduleId)
@@ -617,7 +638,7 @@ public sealed class SessionOrchestrator
 
         _ = await TryWriteAsync(snapshot.WithState(SessionState.Reverting), cancellationToken).ConfigureAwait(false);
 
-        var (anyFailed, problems) = await RevertAsync(plan, modulesToLeave, cancellationToken).ConfigureAwait(false);
+        var (anyFailed, problems, notices) = await RevertAsync(plan, modulesToLeave, cancellationToken).ConfigureAwait(false);
 
         if (anyFailed)
         {
@@ -628,6 +649,7 @@ public sealed class SessionOrchestrator
                 Status = RestoreStatus.Failed,
                 RebootDetected = plan.RebootDetected,
                 Problems = problems,
+                Notices = notices,
             };
         }
 
@@ -635,6 +657,7 @@ public sealed class SessionOrchestrator
         if (deleteError is not null)
         {
             problems.Add($"O ambiente voltou ao normal, mas o snapshot não pôde ser apagado: {deleteError}");
+            notices.Add(new UserNotice(UserNotice.RecordNotDeleted));
         }
 
         RestoreStatus finalStatus = problems.Count == 0 ? RestoreStatus.Restored : RestoreStatus.Incomplete;
@@ -644,6 +667,7 @@ public sealed class SessionOrchestrator
             Status = finalStatus,
             RebootDetected = plan.RebootDetected,
             Problems = problems,
+            Notices = notices,
         };
     }
 
@@ -654,7 +678,7 @@ public sealed class SessionOrchestrator
         CancellationToken cancellationToken)
     {
         var plan = RecoveryDecider.Decide(snapshot, CurrentBoot(), _timeProvider.GetUtcNow());
-        var (anyFailed, problems) = await RevertAsync(plan, new HashSet<string>(StringComparer.Ordinal), cancellationToken).ConfigureAwait(false);
+        var (anyFailed, problems, _) = await RevertAsync(plan, new HashSet<string>(StringComparer.Ordinal), cancellationToken).ConfigureAwait(false);
 
         if (anyFailed)
         {
@@ -671,12 +695,13 @@ public sealed class SessionOrchestrator
         return ApplyFailed(startedAt, error, environmentRestored: true, problems);
     }
 
-    private async Task<(bool AnyFailed, List<string> Problems)> RevertAsync(
+    private async Task<(bool AnyFailed, List<string> Problems, List<UserNotice> Notices)> RevertAsync(
         RecoveryPlan plan,
         IReadOnlySet<string> modulesToLeave,
         CancellationToken cancellationToken)
     {
         var problems = new List<string>();
+        var notices = new List<UserNotice>();
         bool anyFailed = false;
 
         foreach (var captured in plan.ModulesToRevert)
@@ -692,6 +717,7 @@ public sealed class SessionOrchestrator
                 // sake would block every future session. Reported, not treated as a
                 // failure.
                 problems.Add($"O módulo '{captured.ModuleId}' não existe mais nesta versão do app e não pôde ser restaurado.");
+                notices.Add(new UserNotice(UserNotice.NotRestored, captured.ModuleId));
                 continue;
             }
 
@@ -703,14 +729,16 @@ public sealed class SessionOrchestrator
                 // back should go back.
                 anyFailed = true;
                 problems.Add($"Não foi possível restaurar '{captured.ModuleId}': {outcome.ErrorMessage}");
+                notices.Add(new UserNotice(UserNotice.NotRestored, captured.ModuleId));
             }
             else if (outcome.ErrorMessage is { } warning)
             {
                 problems.Add($"'{captured.ModuleId}': {warning}");
+                notices.Add(new UserNotice(UserNotice.PartlyRestored, captured.ModuleId));
             }
         }
 
-        return (anyFailed, problems);
+        return (anyFailed, problems, notices);
     }
 
     /// <summary>Reverts one module, never throwing: an exception counts as a failure.</summary>
@@ -810,6 +838,7 @@ public sealed class SessionOrchestrator
     {
         Status = RestoreStatus.Failed,
         Problems = [error],
+        Notices = [new UserNotice(UserNotice.RecordUnreadable)],
     };
 
     private static ModuleApplyState ToApplyState(ApplyStatus status) => status switch

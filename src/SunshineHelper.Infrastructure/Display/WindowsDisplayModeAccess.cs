@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Runtime.InteropServices;
 using SunshineHelper.Application.Session;
 using Windows.Win32;
@@ -76,7 +77,8 @@ public sealed class WindowsDisplayModeAccess : IDisplayModeAccess
 
         if (result != DISP_CHANGE.DISP_CHANGE_SUCCESSFUL)
         {
-            return ApplyOutcome.Failed($"Troca de resolução recusada pelo driver de vídeo ({result}).");
+            var why = result == DISP_CHANGE.DISP_CHANGE_BADMODE ? UserNotice.DisplayUnsupported : UserNotice.DisplayRefused;
+            return ApplyOutcome.Failed($"Troca de resolução recusada pelo driver de vídeo ({result}).", Why(why, width, height));
         }
 
         var confirmed = ReadCurrent();
@@ -84,9 +86,16 @@ public sealed class WindowsDisplayModeAccess : IDisplayModeAccess
         {
             return ApplyOutcome.Failed(
                 $"O driver relatou sucesso, mas o modo lido de volta é "
-                + $"{confirmed.Width}x{confirmed.Height}, não {width}x{height}.");
+                + $"{confirmed.Width}x{confirmed.Height}, não {width}x{height}.",
+                Why(UserNotice.DisplayRefused, width, height));
         }
 
         return ApplyOutcome.Changed();
     }
+
+    private static UserNotice Why(string key, int width, int height) => new(
+        key,
+        null,
+        width.ToString(CultureInfo.InvariantCulture),
+        height.ToString(CultureInfo.InvariantCulture));
 }

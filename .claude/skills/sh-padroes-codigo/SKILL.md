@@ -84,6 +84,8 @@ modo professor): **Bloqueio** (ID) · **Pergunta** objetiva · **Opções** A e 
 - [ ] Teste novo para a regra nova, escrito antes; caracterização antes de mexer em código sem teste
 - [ ] Sem `async void` novo, sem `.Result`/`.Wait()`, sem `catch (Exception)` fora da borda
 - [ ] Log com `EventId` e sem dado sensível
+- [ ] Erro ou aviso ao usuário: um leigo entende (o que houve, por quê, o que ficou valendo, o que fazer); sem código ou
+      nome interno; texto nos arquivos de idioma (`docs/regras/mensagens-ao-usuario.md`)
 - [ ] Mudança de comportamento atrás de interruptor, desligado na primeira preview e registrado em `docs/interruptores.md`
 - [ ] Settings: `schemaVersion` e migração se mudou o formato
 - [ ] Custo medido dentro do orçamento de performance (P13), se tocou sessão, controle, overlay ou log

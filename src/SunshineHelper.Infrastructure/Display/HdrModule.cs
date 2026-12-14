@@ -210,7 +210,7 @@ public sealed class HdrModule : IEnvironmentModule
         var (supported, enabled) = QueryAdvancedColorState(target);
         if (enable && !supported)
         {
-            return ApplyOutcome.Failed("Este monitor não anuncia suporte a HDR (Advanced Color) para o Windows.");
+            return ApplyOutcome.Failed("Este monitor não anuncia suporte a HDR (Advanced Color) para o Windows.", new UserNotice(UserNotice.HdrUnsupported));
         }
 
         // Already there: asking again would only risk the display reconnecting for
@@ -245,14 +245,15 @@ public sealed class HdrModule : IEnvironmentModule
         int result = PInvoke.DisplayConfigSetDeviceInfo(in setState.header);
         if (result != 0)
         {
-            return ApplyOutcome.Failed($"Troca de HDR recusada pelo driver de vídeo (DisplayConfigSetDeviceInfo: {result}).");
+            return ApplyOutcome.Failed($"Troca de HDR recusada pelo driver de vídeo (DisplayConfigSetDeviceInfo: {result}).", new UserNotice(UserNotice.HdrRefused));
         }
 
         if (!await ConfirmAsync(target, enable, cancellationToken).ConfigureAwait(false))
         {
             return ApplyOutcome.Failed(
                 $"O driver relatou sucesso, mas depois de {ConfirmTimeoutSeconds} s o HDR lido de volta "
-                + $"continua {(enable ? "desligado" : "ligado")}.");
+                + $"continua {(enable ? "desligado" : "ligado")}.",
+                new UserNotice(UserNotice.HdrRefused));
         }
 
         // The new state can read back before the display finishes re-training; a

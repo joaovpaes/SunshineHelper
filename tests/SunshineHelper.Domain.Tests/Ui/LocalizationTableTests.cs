@@ -69,6 +69,40 @@ public class LocalizationTableTests
     }
 
     [Theory]
+    [InlineData(Portuguese)]
+    [InlineData(English)]
+    public void Aviso_ao_usuario_nao_traz_codigo_nem_nome_interno(string table)
+    {
+        // docs/regras/mensagens-ao-usuario.md (I27): a lay person reads these.
+        var technical = new Regex(@"DISP_|0x[0-9A-Fa-f]+|app\.log|Exception|snapshot|module|módulo|'[a-z-]+'|[a-z]+-[a-z]+'");
+        var notices = XamlDictionary.ReadTexts(table)
+            .Where(t => t.Key.StartsWith("Notice.", StringComparison.Ordinal)
+                || t.Key is "Overlay.AppliedWithWarnings" or "Overlay.ChangeFailed" or "Overlay.RestoreFailed")
+            .ToList();
+
+        notices.ShouldNotBeEmpty();
+        notices.Where(t => technical.IsMatch(t.Value)).Select(t => t.Key).ShouldBeEmpty();
+    }
+
+    [Theory]
+    [InlineData("display")]
+    [InlineData("hdr")]
+    [InlineData("fps")]
+    [InlineData("launcher")]
+    [InlineData("playnite-audio")]
+    [InlineData("playnite-desktop")]
+    [InlineData("playnite-input")]
+    [InlineData("playnite-session")]
+    [InlineData("silent-launchers")]
+    [InlineData("session-taskbar")]
+    [InlineData("session-backdrop")]
+    public void Todo_modulo_tem_nome_para_o_usuario(string moduleId)
+    {
+        XamlDictionary.ReadTexts(Portuguese).ShouldContainKey($"Notice.Module.{moduleId}");
+        XamlDictionary.ReadTexts(English).ShouldContainKey($"Notice.Module.{moduleId}");
+    }
+
+    [Theory]
     [InlineData("TooFewButtons")]
     [InlineData("TooManyButtons")]
     [InlineData("StartAndBack")]

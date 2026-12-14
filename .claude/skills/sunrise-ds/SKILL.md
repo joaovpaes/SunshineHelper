@@ -51,6 +51,7 @@ reaproveitável; o que é próprio de cada produto fica em `profiles/<produto>.m
 - [ ] Contraste AA; foco visível; navegação por teclado/controle
 - [ ] Estados: normal, foco, desabilitado, carregando, vazio, erro
 - [ ] Textos nos arquivos de idioma (pt-BR e en)
+- [ ] Erro e aviso que um leigo entende, sem código nem nome interno (`docs/regras/mensagens-ao-usuario.md`)
 - [ ] Ícones da tabela oficial; glifos do controle Xbox corretos (nomes View, Menu, LS, RS)
 - [ ] Checagens automáticas de UI verdes (L1 e L2); mudança visual com rótulo `visual` e aprovação do autor
 - [ ] Cantos e espaçamentos da escala (respiro: card 32, entre blocos 24, página 48)

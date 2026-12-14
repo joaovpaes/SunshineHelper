@@ -117,6 +117,7 @@ The app does not set these up for you:
 
 - **Sunshine's own monitor problems are not covered.** The app does not turn on, wake up or switch a monitor: it only changes resolution, HDR and FPS cap on the **primary** monitor and restores them. If Sunshine needs the monitor to stay on or active during a stream, that is up to Sunshine and Windows.
 - **A monitor without HDR cannot use the HDR option.** The app refuses to turn HDR on, says so in the Dashboard and in `app.log`, and the stream goes on without HDR. Leave the profile's HDR as "leave as is" for that monitor.
+- **The video driver decides which resolutions exist.** If it refuses one (some tablet sizes, such as 2000 x 1200), the app cannot set it, and the resolution stays as it was before the stream (when you switch profiles from the overlay, it says why). Pick another resolution in the profile.
 - Refresh rate is never changed. Support for multiple monitors is planned for the 0.2 milestone; until then only the primary monitor is handled.
 - Per-game and per-device tuning is up to you: see "What SunshineHelper does — and what it doesn't" and the [tuning guide](docs/ajuste-por-jogo.md).
 - The overlay and the combos only work with an Xbox 360-style controller (`gamepad` = `x360` in Sunshine); the PlayStation-style virtual controller is not read yet.
@@ -327,6 +328,7 @@ O app não faz estas configurações por você:
 
 - **Problemas do próprio Sunshine com o monitor não são cobertos.** O app não liga, não acorda nem troca o monitor: ele só muda resolução, HDR e limite de FPS do monitor **principal** e devolve tudo. Se o Sunshine precisa que o monitor fique ligado ou ativo durante a transmissão, isso é do Sunshine e do Windows.
 - **Monitor sem HDR não usa a opção de HDR.** O app se recusa a ligar o HDR, avisa no Painel e no `app.log`, e a transmissão segue sem HDR. Deixe o HDR do perfil em "Deixar como está" nesse monitor.
+- **É o driver de vídeo que decide quais resoluções existem.** Se ele recusar uma (alguns tamanhos de tablet, como 2000 x 1200), o app não consegue aplicá-la, e a resolução fica como era antes da transmissão (ao trocar de perfil pelo overlay, ele explica o motivo). Escolha outra resolução no perfil.
 - A taxa de atualização nunca é mudada. Vários monitores estão planejados para o marco 0.2; até lá, só o principal é tratado.
 - O ajuste por jogo e por aparelho é com você: veja "O que o SunshineHelper faz — e o que não faz" e o [guia de ajuste](docs/ajuste-por-jogo.md).
 - O overlay e os combos só funcionam com controle no estilo Xbox 360 (`gamepad` = `x360` no Sunshine); o virtual estilo PlayStation ainda não é lido.

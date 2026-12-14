@@ -666,9 +666,10 @@ public partial class MainWindow : Window
             blocks.Add(Formatted("Panel.TriggerMissing", string.Join(", ", missing)));
         }
 
-        if (_host.StartupProblems.Count > 0)
+        List<string> problems = [.. _host.SettingsProblems, .. _host.RestoreNotices.Select(notice => notice.Render(Text))];
+        if (problems.Count > 0)
         {
-            blocks.Add($"{Text("Panel.Problems")}\n{string.Join('\n', _host.StartupProblems)}");
+            blocks.Add($"{Text("Panel.Problems")}\n{string.Join('\n', problems)}");
         }
 
         return string.Join("\n\n", blocks);

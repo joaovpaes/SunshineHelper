@@ -28,5 +28,9 @@ public sealed record SessionRestoreResult
     /// only the modules whose state survives a reboot were touched.</summary>
     public bool RebootDetected { get; init; }
 
+    /// <summary>The technical detail, for the log and the diagnostic report.</summary>
     public IReadOnlyList<string> Problems { get; init; } = [];
+
+    /// <summary>The same, in words for the person using the app.</summary>
+    public IReadOnlyList<UserNotice> Notices { get; init; } = [];
 }
