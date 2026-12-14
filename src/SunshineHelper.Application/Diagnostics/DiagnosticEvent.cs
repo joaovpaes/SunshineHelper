@@ -103,6 +103,9 @@ public static class DiagnosticEvents
 
     public static DiagnosticEvent ControllersWatching { get; } = new(2107, "controllers-watching");
 
+    /// <summary>The "waiting for the controller" card shown or hidden, and how long the controller took (I33).</summary>
+    public static DiagnosticEvent ControllerWaitNotice { get; } = new(2108, "controller-wait-notice");
+
     public static DiagnosticEvent FrontOwnProcessUnreadable { get; } = new(2201, "front-own-process-unreadable");
 
     public static DiagnosticEvent FrontNotAllowed { get; } = new(2202, "front-not-allowed");
@@ -323,6 +326,7 @@ public static class DiagnosticEvents
         ComboCancelled,
         ComboFired,
         ControllersWatching,
+        ControllerWaitNotice,
         FrontOwnProcessUnreadable,
         FrontNotAllowed,
         FrontTaken,

@@ -69,6 +69,9 @@ internal sealed class CurtainHost : ICurtainSurface, IDisposable
 
     public void NoticeTimeout() => _noticeTimeout();
 
+    /// <summary>True while the curtain covers the screen (read on the UI thread).</summary>
+    public bool IsUp => _service.IsActive;
+
     /// <summary>The app is exiting.</summary>
     public void Dispose()
     {

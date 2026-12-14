@@ -46,6 +46,7 @@ public partial class App : System.Windows.Application
     private MainWindow? _window;
     private OverlayHost? _overlay;
     private CloseGameAlertHost? _closeAlert;
+    private ControllerWaitHost? _controllerWait;
     private CurtainHost? _curtain;
     private SessionBackdropHost? _backdrop;
 
@@ -135,6 +136,9 @@ public partial class App : System.Windows.Application
             _curtain = new CurtainHost(_host, Dispatcher, () => _tray?.ShowWarning("Curtain.Timeout.Title", "Curtain.Timeout.Text"));
         }
 
+        var curtain = _curtain;
+        _controllerWait = new ControllerWaitHost(_host, Dispatcher, () => curtain?.IsUp == true);
+
         KeepStartupEntryCurrent();
 
         _window = new MainWindow(_host);
@@ -221,6 +225,7 @@ public partial class App : System.Windows.Application
 
         _overlay?.Close();
         _closeAlert?.Close();
+        _controllerWait?.Close();
         _curtain?.Dispose();
         _backdrop?.Dispose();
         _trayStateTimer.Stop();

@@ -105,6 +105,11 @@ public static class FeatureCatalog
     /// (D-OVERLAY-PLAYNITE-ENTRADA, addendum of docs/adr/0035-extensao-do-playnite-em-csharp.md).</summary>
     public const string QuietPlayniteKey = "playnite.quietUnderOverlay";
 
+    /// <summary>At the start of the stream, while the PC sees no controller, a card at the top right asks to move a stick;
+    /// it goes away when a controller is recognized or after a minute (I33, addendum I33 of
+    /// docs/adr/0015-overlay-pelo-controle.md).</summary>
+    public const string ControllerNoticeKey = "session.controllerNotice";
+
     public static IReadOnlyList<FeatureDefinition> All { get; } =
     [
         new FeatureDefinition(FreezeFirstKey, "Feature.FreezeFirst", OnByDefault: true),
@@ -129,6 +134,7 @@ public static class FeatureCatalog
         new FeatureDefinition(ReactivatePlayniteKey, "Feature.ReactivatePlaynite"),
         new FeatureDefinition(QuietPlayniteKey, "Feature.QuietPlaynite"),
         new FeatureDefinition(RestartDesktopPlayniteKey, "Feature.RestartDesktopPlaynite"),
+        new FeatureDefinition(ControllerNoticeKey, "Feature.ControllerNotice"),
     ];
 
     /// <summary>The state of a key the file does not mention: the catalog default; unknown keys are off.</summary>

@@ -21,7 +21,8 @@ namespace SunshineHelper.App;
 /// overlay. It must not disturb the game, so it is never activated (<c>ShowActivated="False"</c>) and the
 /// mouse does nothing to it: a click neither gives it the focus (<c>WM_MOUSEACTIVATE</c> answers "do not
 /// activate") nor is taken as a click on it (<c>WM_NCHITTEST</c> answers "transparent"). Drawn from a
-/// <see cref="CloseGameAlertView"/>; the rules of what to show are in <see cref="CloseGameAlertModel"/>.
+/// <see cref="CloseGameAlertView"/>; the rules of what to show are in <see cref="CloseGameAlertModel"/>. The same card also
+/// says "waiting for the controller" at the start of a stream (I33, <see cref="RenderControllerWait"/>).
 /// </summary>
 public partial class CloseGameAlertWindow : Window
 {
@@ -135,6 +136,19 @@ public partial class CloseGameAlertWindow : Window
         }
     }
 
+    /// <summary>Draws the "waiting for the controller" card (I33): the same card, with the controller's icon, the request
+    /// to move a stick and that it goes away by itself. Nothing in it moves with time.</summary>
+    internal void RenderControllerWait()
+    {
+        _drawn = null;
+        _fill = null;
+
+        var hint = new StackPanel();
+        hint.Children.Add(TextHint(Text("ControllerWait.Text")));
+        hint.Children.Add(TextHint(Text("ControllerWait.Footer")));
+        Draw(Text("ControllerWait.Title"), _text, "Brush.AccentTint", _accent, null, hint, "Icon.Controller");
+    }
+
     protected override void OnSourceInitialized(EventArgs e)
     {
         base.OnSourceInitialized(e);
@@ -201,7 +215,7 @@ public partial class CloseGameAlertWindow : Window
     /// Builds the card: the icon tile and the title on one line, the bar (when <paramref name="progress"/>
     /// is not null) and the hint. Cheap enough to redo 20 times a second, and only while it is on screen.
     /// </summary>
-    private void Draw(string title, Brush titleColor, string tintKey, Brush iconColor, double? progress, UIElement? hint)
+    private void Draw(string title, Brush titleColor, string tintKey, Brush iconColor, double? progress, UIElement? hint, string iconKey = "Icon.Power")
     {
         var heading = new TextBlock
         {
@@ -221,7 +235,7 @@ public partial class CloseGameAlertWindow : Window
             CornerRadius = (CornerRadius)FindResource("Radius.Small"),
             Padding = new Thickness((double)FindResource("Space.1")),
             VerticalAlignment = VerticalAlignment.Center,
-            Child = Icon("Icon.Power", iconColor),
+            Child = Icon(iconKey, iconColor),
         };
 
         var head = new StackPanel { Orientation = Orientation.Horizontal };

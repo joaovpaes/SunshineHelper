@@ -239,3 +239,28 @@ O protótipo de telas não mostrava o que o E27 pede. O João aprovou uma propos
 próprio RTSS cria com "Start with Windows", e só quando o programa dela é o `RTSS.exe` instalado. Não cria nem muda
 tarefa, o app continua sem administrador (P4) e o RTSS não é tocado (P5). Sem essa tarefa, o aviso aparece sem a ação
 e diz como ligar a opção. Descartado: um modo novo no auxiliar elevado, que ampliaria o privilégio.
+
+## Adendo I33 (2026-12-14): cartão "Esperando o controle" no começo da transmissão
+
+**Contexto.** O controle do aparelho chega ao PC alguns segundos depois de a transmissão começar (no AP4, cerca de
+11 s; o Moonlight só anuncia o controle depois do primeiro movimento, `docs/plano/s-adb-resultado.md`). Nesse tempo os
+botões não fazem nada e a pessoa não sabe por quê. O João decidiu (2026-12-14) mostrar um aviso, sem investigar a
+causa do atraso (Sunshine e Moonlight, P5).
+
+**Decisão (João, opção B e rodapé A).**
+- Um cartão **idêntico ao aviso de fechar o jogo** (mesma janela, canto superior direito, sempre escuro, sem foco e
+  sem clique), com o ícone do controle: "Esperando o controle" · "Mova um analógico do controle para continuar." ·
+  "Sem controle? Este aviso some sozinho em 1 minuto." (pt-BR e en). O protótipo não tem essa tela.
+- Aparece no começo da transmissão (também na retomada) só se o PC não vê nenhum controle XInput; com a cortina na
+  tela, espera ela sair. Some quando um controle é reconhecido, 1 minuto depois de aparecer ou no fim da transmissão.
+  Um controle já presente no começo faz o cartão nunca aparecer.
+- Não pega o foco nem recebe Esc ou clique: assim nunca tira o controle e o teclado do Playnite ou do jogo (P1). Por
+  isso o rodapé promete que some sozinho, e não "Esc ou clique".
+- Só lê os controles uma vez por segundo e só durante a espera (máximo cerca de 1 minuto mais a cortina); fora disso,
+  nenhum timer nem janela (P13). Linha `controller#2108` no log: quando apareceu, quando sumiu e **quantos ms o
+  controle levou para ser reconhecido**, para medir o atraso de verdade.
+- Atrás do interruptor `session.controllerNotice`, desligado na primeira preview (`docs/interruptores.md`).
+
+**Código.** Regra: `Application/Controller/ControllerWaitNotice.cs` (testes em
+`ControllerWaitNoticeTests`); cartão: `CloseGameAlertWindow.RenderControllerWait`; ligação:
+`App/Services/ControllerWaitHost.cs`.

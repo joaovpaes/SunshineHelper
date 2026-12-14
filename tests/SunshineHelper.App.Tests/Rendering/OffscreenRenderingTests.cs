@@ -70,6 +70,43 @@ public sealed class OffscreenRenderingTests
         Distinct(pixels).ShouldBeGreaterThan(3, "a drawn card has a background, a line, a bar and text");
     }
 
+    [Fact]
+    public void The_waiting_for_the_controller_card_draws_its_three_lines_with_the_app_texts()
+    {
+        // I33: the same card as the close-game alert, with the controller's icon and its own texts.
+        var (pixels, texts) = Sta.Run(() =>
+        {
+            Sta.EnsureApplication();
+            var window = new CloseGameAlertWindow();
+            window.RenderControllerWait();
+            var content = (FrameworkElement)window.Content;
+            var drawn = Pixels(Draw(content, 96, new Size(400, 220)));
+            var words = new List<string>();
+            Collect(content, words);
+            return (drawn, words);
+        });
+
+        Distinct(pixels).ShouldBeGreaterThan(3);
+        texts.Count.ShouldBe(3);
+        texts.ShouldAllBe(text => !text.StartsWith("ControllerWait.", StringComparison.Ordinal));
+    }
+
+    private static void Collect(DependencyObject node, List<string> texts)
+    {
+        if (node is TextBlock { Text.Length: > 0 } block)
+        {
+            texts.Add(block.Text);
+        }
+
+        foreach (object child in LogicalTreeHelper.GetChildren(node))
+        {
+            if (child is DependencyObject next)
+            {
+                Collect(next, texts);
+            }
+        }
+    }
+
     /// <summary>The real styles of the app (Text.Title, Text.Dim, Button.Primary) in a fixed frame.</summary>
     private static RenderTargetBitmap Render(string theme, int dpi)
     {
