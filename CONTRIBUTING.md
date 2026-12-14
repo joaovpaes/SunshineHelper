@@ -2,7 +2,7 @@
 
 ## Getting started
 
-1. **Build:** on Windows with the .NET 10 SDK (the version in `global.json`), run `dotnet build SunshineHelper.sln` from the repository root.
+1. **Build:** on Windows with the .NET 10 SDK (the version in `global.json`; NativeAOT publishing also needs the C++ build tools, see "Ambiente" below), run `dotnet build SunshineHelper.sln` from the repository root.
 2. **Run the tests:** `dotnet test SunshineHelper.sln`. Rules that change behavior need a test; the CI runs the same checks on `windows-latest`.
 3. **Open a PR:** branch from `main` as `type/short-description` (`feat/`, `fix/`, `docs/`, ...), keep it small (about 400 changed lines at most), and use a Conventional Commit title in English.
 4. **What the maintainer reviews:** the PR is in scope (see below), has tests, passes the CI, follows the code and UI conventions of this repository, and never leaks secrets or personal data in logs or fixtures. Only the maintainer merges.
@@ -33,6 +33,8 @@
 ## Ambiente
 
 Windows com .NET 10 SDK (`global.json` fixa a versão mínima). O CI compila e testa em `windows-latest`.
+
+Para publicar os binários NativeAOT (Trigger e auxiliar elevado) no próprio PC: Visual Studio Build Tools 2026 com C++ e o SDK do Windows, e a pasta do `vswhere.exe` (`C:\Program Files (x86)\Microsoft Visual Studio\Installer`) no `PATH`. Só para desenvolvimento; quem usa o app não precisa disso.
 
 ## Revisão de PRs de outros colaboradores
 
