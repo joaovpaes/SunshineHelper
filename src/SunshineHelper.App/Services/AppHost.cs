@@ -477,6 +477,8 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
             TimeProvider.System,
             diagnosticLog);
 
+        var playniteDesktop = new PlayniteDesktopModule(new WindowsPlayniteDesktop(), new FeatureFlags(settings), diagnosticLog);
+
         // One count of display changes for HDR and resolution (D-TELA-CONFERENCIA-ANTIGA).
         var displayTurns = new DisplayChangeTurns();
         var orchestrator = new SessionOrchestrator(
@@ -488,7 +490,7 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
                     new RtssFpsLimitModule(),
                     new LauncherModule(new WindowsProcessController(), settings),
                     playniteAudio,
-                    new PlayniteDesktopModule(new WindowsPlayniteDesktop(), new FeatureFlags(settings), diagnosticLog),
+                    playniteDesktop,
                     new PlayniteSessionModule(new FilePlayniteSessionRequest(), new FeatureFlags(settings)),
                     silentLaunchers,
                     new HideTaskbarModule(new WindowsTaskbar(), new FeatureFlags(settings), diagnosticLog),
@@ -537,7 +539,7 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
             new FeatureFlags(settings),
             settings,
             diagnosticLog);
-        var handler = new TriggerChannelHandler(orchestrator, settings, diagnosticLog, devices, quitCloser, offline ? null : silentLaunchers);
+        var handler = new TriggerChannelHandler(orchestrator, settings, diagnosticLog, devices, quitCloser, offline ? null : silentLaunchers, offline ? null : playniteDesktop);
         var pipeServer = new NamedPipeChannelServer(handler);
 
         // T1: the session report, written off the channel's thread so the end of a session never waits for it.

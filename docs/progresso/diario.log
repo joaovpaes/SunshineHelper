@@ -261,3 +261,5 @@
 2026-12-14 | - | D-OVERLAY-NOME-BOTAO | feito | #457 | - | analogicos chamados LS/RS no overlay e nas mensagens | 19 | 0 | nao
 2026-12-14 | - | D-STREAM-NAO-PARA | em andamento | #458 | - | PR 1 de 2: porteiro reabre o modo janela como tela cheia filha (chave desligada); falta PR 2 (app reabre o modo janela no fim) e prova no AP4 | 84 | 0 | nao
 2026-12-14 | - | D-STREAM-NAO-PARA | em andamento | #459 | - | PR 2 de 2: app reabre o modo janela no fim; falta mesclar e provar no AP4 | 257 | 0 | nao
+2026-12-14 | - | D-STREAM-NAO-PARA | em andamento | #459 | - | PR 2 mesclado; proximo: provar no AP4 e so entao ligar a chave | 258 | 0 | nao
+2026-12-14 | - | D-STREAM-NAO-PARA | em andamento | #460 | - | AP4: modo janela volta no Sair do Jogo depois da desconexao; falta mesclar | 41 | 0 | nao

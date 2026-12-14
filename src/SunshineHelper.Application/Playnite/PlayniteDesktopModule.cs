@@ -52,8 +52,13 @@ public sealed class PlayniteDesktopModule(IPlayniteDesktop desktop, IFeatureFlag
     public Task<ApplyOutcome> ApplyAsync(DesiredEnvironment desired, CancellationToken cancellationToken) =>
         Task.FromResult(flags.IsEnabled(FeatureCatalog.RestartDesktopPlayniteKey) ? ApplyOutcome.Changed() : ApplyOutcome.NothingToDo());
 
-    /// <summary>Never fails: a Playnite that does not open must not keep the snapshot and block the next session.</summary>
-    public Task<RevertOutcome> RevertAsync(ModuleSnapshot snapshot, CancellationToken cancellationToken)
+    public Task<RevertOutcome> RevertAsync(ModuleSnapshot snapshot, CancellationToken cancellationToken) =>
+        Task.FromResult(ReopenIfMarked());
+
+    /// <summary>Also called on "Quit" after a disconnect: the disconnect reverted the session with fullscreen
+    /// Playnite still open, so only now can desktop Playnite come back. Does nothing without a mark.
+    /// Never fails: a Playnite that does not open must not keep the snapshot and block the next session.</summary>
+    public RevertOutcome ReopenIfMarked()
     {
         PlayniteDesktopMark? mark = desktop.ReadMark();
         PlayniteReopenDecision decision = PlayniteReopenRule.Decide(
@@ -61,7 +66,7 @@ public sealed class PlayniteDesktopModule(IPlayniteDesktop desktop, IFeatureFlag
 
         if (decision == PlayniteReopenDecision.NoMark)
         {
-            return Task.FromResult(RevertOutcome.Success());
+            return RevertOutcome.Success();
         }
 
         string? failure = decision == PlayniteReopenDecision.Reopen ? desktop.Start(mark!.Program) : null;
@@ -73,10 +78,10 @@ public sealed class PlayniteDesktopModule(IPlayniteDesktop desktop, IFeatureFlag
         if (failure is not null)
         {
             log.Write(DiagnosticLevel.Warning, Area, DiagnosticEvents.PlayniteDesktopReopen, $"could not reopen desktop Playnite ({failure})");
-            return Task.FromResult(RevertOutcome.SucceededWithWarning("Não foi possível reabrir o Playnite em modo janela."));
+            return RevertOutcome.SucceededWithWarning("Não foi possível reabrir o Playnite em modo janela.");
         }
 
         log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.PlayniteDesktopReopen, $"desktop Playnite closed by the gate: {decision}");
-        return Task.FromResult(RevertOutcome.Success());
+        return RevertOutcome.Success();
     }
 }
