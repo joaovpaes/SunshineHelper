@@ -372,9 +372,10 @@ public sealed class CurtainService
             _covers.KeepIcon(game, running.Id);
         }
 
-        Do(
-            CurtainRule.Tick(_state, front, _time.GetUtcNow(), _timings),
-            front == CurtainFront.Question ? "a window asks something (" + FrontName() + ")" : "the target is in front");
+        string why = front == CurtainFront.Question ? "a window asks something (" + FrontName() + ")"
+            : _state.Kind == CurtainKind.Connect && !PlayniteInFront(seen) ? "the running game is in front"
+            : "the target is in front";
+        Do(CurtainRule.Tick(_state, front, _time.GetUtcNow(), _timings), why);
     }
 
     /// <summary>One picture per transition: a curtain that is up never swaps the card of the game it shows.</summary>
@@ -542,6 +543,12 @@ public sealed class CurtainService
 
         if (target == CurtainTarget.Playnite)
         {
+            // Resuming a paused stream: the game is still in front and Playnite will not come (D-CORTINA-RETOMADA).
+            if (_state.Kind == CurtainKind.Connect && _applied && !PlayniteInFront(front))
+            {
+                return GameInFront(process, front.Window);
+            }
+
             // Closing: Playnite is in front but may still say the game is running (seen on the tablet, E23c).
             if (_state.Kind == CurtainKind.Close && (_playniteRunsGame || _time.GetUtcNow() - _stopped < RunningScreenFade))
             {
@@ -554,13 +561,19 @@ public sealed class CurtainService
                 && (!process.Name.EndsWith("FullscreenApp", StringComparison.OrdinalIgnoreCase) || _coverage.CoversItsMonitor(front.Window));
         }
 
-        if (PlayniteInFront(front) || KnownLaunchers.Contains(process.Name) || !IsTheGame(process.Id))
+        return GameInFront(process, front.Window);
+    }
+
+    private bool GameInFront(ProcessIdentity process, nint window)
+    {
+        if (PlayniteNames().Contains(process.Name, StringComparer.OrdinalIgnoreCase)
+            || KnownLaunchers.Contains(process.Name) || !IsTheGame(process.Id))
         {
             _windowed = null;
             return false;
         }
 
-        if (_coverage.CoversItsMonitor(front.Window))
+        if (_coverage.CoversItsMonitor(window))
         {
             return true;
         }

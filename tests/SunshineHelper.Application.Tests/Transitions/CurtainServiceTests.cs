@@ -82,6 +82,40 @@ public class CurtainServiceTests : ICurtainSurface, IPlayniteNoticeSource, IWind
     }
 
     [Fact]
+    public void Resuming_with_the_game_open_leaves_once_the_session_is_applied()
+    {
+        _fakes.Record(@"C:\Games\Delta");
+        _fakes.Search.InFolder.Add(new FoundProcess(_game, 1, Elevated: true));
+        Connect();
+        _env.Focus(_game);
+
+        _service.Tick();
+        _service.Tick();
+        _service.IsActive.ShouldBeTrue("the screen may still be changing");
+
+        _service.StreamApplied(true);
+        _service.Tick();
+        _service.Tick();
+
+        _screen[^1].ShouldBe("hide");
+        _log.Entries.ShouldContain(entry => entry.Message == "left: the running game is in front");
+    }
+
+    [Fact]
+    public void Connecting_does_not_leave_for_a_program_that_is_not_the_running_game()
+    {
+        _fakes.Record(@"C:\Games\Delta");
+        Connect();
+        _service.StreamApplied(true);
+        _env.Focus(_game);
+
+        _service.Tick();
+        _service.Tick();
+
+        _service.IsActive.ShouldBeTrue();
+    }
+
+    [Fact]
     public void The_loading_picture_of_Playnite_does_not_count_as_ready()
     {
         Connect();

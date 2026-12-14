@@ -8,7 +8,7 @@ Saída: até 8 linhas. Para cada item: OK, FALTA (com o comando de instalação)
 Os itens só passam a ser cobrados a partir do ciclo indicado (lido de docs/ESTADO.md); antes disso, aparecem como
 "ainda não" para não misturar mudanças com a adaptação. Nunca falha: código de saída sempre 0.
 """
-import os, re, subprocess, sys
+import os, re, shutil, subprocess, sys
 
 RAIZ = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 MARKETPLACE = "dotnet/skills"
@@ -44,6 +44,18 @@ def ciclo_atual():
     return int(m.group(1)) if m else 0
 
 
+def build_tools():
+    """Linha sobre as ferramentas de C++ que o NativeAOT usa para publicar no PC (só Windows)."""
+    padrao = os.path.join(os.environ.get("SystemDrive", "C:") + os.sep, "Program Files (x86)",
+                          "Microsoft Visual Studio", "Installer", "vswhere.exe")
+    vswhere = shutil.which("vswhere") or (padrao if os.path.isfile(padrao) else None)
+    achou = vswhere and rodar([vswhere, "-products", "*", "-requires",
+                               "Microsoft.VisualStudio.Component.VC.Tools.x86.x64", "-property", "installationPath"])
+    if achou and achou.strip():
+        return "  OK            Build Tools com C++ (NativeAOT)"
+    return "  FALTA         Build Tools com C++ (NativeAOT) · ver CONTRIBUTING.md, Ambiente"
+
+
 def tem(saida, nome):
     return re.search(r"(^|[^a-z0-9-])" + re.escape(nome) + r"([^a-z0-9-]|$)", saida) is not None
 
@@ -67,6 +79,8 @@ def main():
     extras = [n for n in EVITAR if (plugins and tem(plugins, n)) or (mcps and tem(mcps, n))]
     if extras:
         linhas.append("  EVITAR        instalado e não recomendado: " + ", ".join(extras) + " (seção 51 do plano)")
+    if os.name == "nt":
+        linhas.append(build_tools())
     print(f"Ambiente do Claude · ciclo {'C' + str(ciclo) if ciclo else 'adaptação'}")
     print("\n".join(linhas[:7]))
     if faltas:

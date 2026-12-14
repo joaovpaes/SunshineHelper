@@ -265,3 +265,4 @@
 2026-12-14 | - | D-STREAM-NAO-PARA | em andamento | #460 | - | AP4: modo janela volta no Sair do Jogo depois da desconexao; falta mesclar | 41 | 0 | nao
 2026-12-14 | - | D-STREAM-NAO-PARA | feito | #460 | - | modo janela volta no Sair do Jogo; chave desligada | 42 | 0 | nao
 2026-12-14 | - | D-OVERLAY-ABRIR-ADMIN | em andamento | #461 | - | leitura da tarefa elevada a cada 15 ms no 1o segundo; falta CI e AP4 | 30 | 0 | nao
+2026-12-14 | - | D-OVERLAY-ABRIR-ADMIN | feito | #461 | - | overlay sobre jogo de administrador em 143-159 ms (1a abertura 430) | 94 | 1 | nao

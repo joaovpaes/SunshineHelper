@@ -193,6 +193,14 @@ A parte do Playnite por sessão foi feita no E12 (adendos do ADR 0035). Launcher
 - **Custo aceito:** depois de responder, a pessoa vê o Playnite terminar de abrir sem cortina. Caixa de pergunta que não
   use a classe padrão (feita pelo próprio programa) continua coberta até o limite; o registro novo diz qual foi.
 
+### Adendo E23-CORTINA-RETOMADA (volta a uma transmissão pausada, 2026-12-14)
+- **Problema (relato do autor; `app.log` de 2026-12-14):** ao voltar a uma transmissão pausada com o jogo aberto, a
+  cortina de conexão só esperava o Playnite. Quem está à frente é o jogo, então ela ficava até o limite de 60 s, com o
+  som do jogo já tocando.
+- **Decisão:** na cortina de conexão, depois que a sessão foi aplicada, o jogo em execução à frente também conta como
+  alvo (mesma regra do início de jogo: tela cheia na hora; em janela, depois de 5 s; loja conhecida nunca conta).
+- **Registro:** `curtain#6302` diz "the running game is in front".
+
 ### Nota do spike S1 (2026-12-09)
 Cortina × JR1 a JR4 feito pelo teste automatizado no AP4 (`docs/plano/s1-resultado.md`): nenhum dos 4 usa tela cheia
 exclusiva (só sem borda); a cortina sem ativação e sem clique nunca tomou o foco (755 amostras) e o jogo chegou à frente;
