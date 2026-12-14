@@ -1,13 +1,9 @@
 using System.Globalization;
-using System.Runtime.InteropServices;
 using System.Text.Json.Nodes;
 using SunshineHelper.Application.Diagnostics;
 using SunshineHelper.Application.Session;
 using SunshineHelper.Domain.Session;
 using SunshineHelper.Domain.Settings;
-using Windows.Win32;
-using Windows.Win32.Foundation;
-using Windows.Win32.Graphics.Gdi;
 
 namespace SunshineHelper.Infrastructure.Display;
 
@@ -19,19 +15,10 @@ namespace SunshineHelper.Infrastructure.Display;
 /// Sunshine reports is future work for a multi-monitor setup.
 /// </summary>
 /// <remarks>
-/// <para>
-/// Every mode change goes through <c>ChangeDisplaySettingsEx</c> with <c>dwFlags</c> left
-/// at zero: an in-session change only, never written to the registry as the user's own
-/// default. The whole point of this module is to put the mode back later, and persisting
-/// the streaming resolution as the default would defeat that.
-/// </para>
-/// <para>
-/// Confirmation of the applied mode comes only from this module's own call to
-/// <c>EnumDisplaySettingsEx</c>, right after changing it — never from an external process.
-/// Phase 0 found that an external tool's own readback (<c>QRes /S</c>) can report the
-/// previous mode even though the change actually took effect
-/// (docs/historico/fase0-resultados.md, "Teste rápido do 4K").
-/// </para>
+/// The Win32 calls live in <see cref="WindowsDisplayModeAccess"/>: in-session changes only,
+/// never written to the registry, confirmed by this app's own readback. The whole point of
+/// this module is to put the mode back later, and persisting the streaming resolution as the
+/// default would defeat that.
 /// </remarks>
 public sealed class PrimaryDisplayModule : IEnvironmentModule
 {
@@ -40,20 +27,33 @@ public sealed class PrimaryDisplayModule : IEnvironmentModule
     // Long enough for anything that re-applies the display's saved mode right after the
     // change (an HDR re-train, the driver) to have done so; the answer goes to the
     // diagnostic log only (docs/adr/0010-hdr-antes-da-resolucao.md).
-    private const int LateReadbackDelayMs = 3_000;
+    private static readonly TimeSpan _defaultLateReadbackDelay = TimeSpan.FromMilliseconds(3_000);
 
     private readonly IDiagnosticLog _log;
+    private readonly IDisplayModeAccess _display;
+    private readonly TimeSpan _lateReadbackDelay;
 
     // Guards the mode changes, so the late readback never re-applies the streaming
     // resolution in the middle of a revert or of a newer change.
     private readonly Lock _gate = new();
 
-    // Bumped by every change and revert: a late readback acts only while it still matches.
+    // Bumped by every request, change and revert: a late readback acts only while it still matches.
     private int _generation;
 
+    // The resolution of the change the current generation belongs to, if it sent one.
+    private Resolution? _lastChangedTo;
+
     public PrimaryDisplayModule(IDiagnosticLog? log = null)
+        : this(log, WindowsDisplayModeAccess.Instance, _defaultLateReadbackDelay)
+    {
+    }
+
+    /// <summary>For tests: a fake display and a shorter wait before the late readback.</summary>
+    public PrimaryDisplayModule(IDiagnosticLog? log, IDisplayModeAccess display, TimeSpan lateReadbackDelay)
     {
         _log = log ?? NullDiagnosticLog.Instance;
+        _display = display;
+        _lateReadbackDelay = lateReadbackDelay;
     }
 
     public string Id => "display";
@@ -68,13 +68,13 @@ public sealed class PrimaryDisplayModule : IEnvironmentModule
 
     public Task<ModuleSnapshot> CaptureAsync(CancellationToken cancellationToken)
     {
-        var current = QueryCurrentMode();
+        var current = _display.ReadCurrent();
 
         var payload = new JsonObject
         {
-            ["width"] = (int)current.dmPelsWidth,
-            ["height"] = (int)current.dmPelsHeight,
-            ["refreshRateHz"] = (int)current.dmDisplayFrequency,
+            ["width"] = current.Width,
+            ["height"] = current.Height,
+            ["refreshRateHz"] = current.RefreshRateHz,
         };
 
         return Task.FromResult(new ModuleSnapshot { PayloadVersion = CurrentPayloadVersion, Payload = payload });
@@ -89,14 +89,26 @@ public sealed class PrimaryDisplayModule : IEnvironmentModule
 
         // The refresh rate always comes from what the display is running right now, never
         // from the profile: this module has no setting of its own for it.
-        var current = QueryCurrentMode();
+        var current = _display.ReadCurrent();
 
         // Already there: nothing is sent to Windows, so changing only the FPS cap in the
         // middle of a stream does not make the screen blink
         // (docs/adr/0018-trocar-perfil-no-meio-da-sessao.md). "Changed" all the same, so
         // the end of the session still puts back the user's own mode.
-        if (current.dmPelsWidth == (uint)target.Width && current.dmPelsHeight == (uint)target.Height)
+        if (current.Width == target.Width && current.Height == target.Height)
         {
+            // This request is now the one in place: a readback still pending from a change to
+            // another resolution must not set that one again (D-TELA-CONFERENCIA-ANTIGA). A
+            // readback for this same resolution stays, still guarding against D-HDR-RES.
+            lock (_gate)
+            {
+                if (_lastChangedTo != target)
+                {
+                    _generation++;
+                    _lastChangedTo = null;
+                }
+            }
+
             Log(
                 DiagnosticLevel.Info,
                 string.Create(CultureInfo.InvariantCulture, $"requested {target.Width}x{target.Height}: already the current mode, nothing sent to Windows"));
@@ -108,19 +120,20 @@ public sealed class PrimaryDisplayModule : IEnvironmentModule
         lock (_gate)
         {
             generation = ++_generation;
-            outcome = ChangeMode(target.Width, target.Height, (int)current.dmDisplayFrequency);
+            outcome = _display.Change(target.Width, target.Height, current.RefreshRateHz);
+            _lastChangedTo = outcome.Status == ApplyStatus.Changed ? target : null;
         }
 
         Log(
             outcome.Status == ApplyStatus.Failed ? DiagnosticLevel.Error : DiagnosticLevel.Info,
             string.Create(
                 CultureInfo.InvariantCulture,
-                $"requested {target.Width}x{target.Height} (was {current.dmPelsWidth}x{current.dmPelsHeight} at {current.dmDisplayFrequency} Hz): {outcome.Status}{(outcome.ErrorMessage is { } failure ? " - " + failure : string.Empty)}"));
+                $"requested {target.Width}x{target.Height} (was {current.Width}x{current.Height} at {current.RefreshRateHz} Hz): {outcome.Status}{(outcome.ErrorMessage is { } failure ? " - " + failure : string.Empty)}"));
 
         if (outcome.Status == ApplyStatus.Changed)
         {
-            var previous = new Resolution((int)current.dmPelsWidth, (int)current.dmPelsHeight);
-            ReadBackLaterAsync(target, previous, (int)current.dmDisplayFrequency, generation, alreadyReapplied: false)
+            var previous = new Resolution(current.Width, current.Height);
+            ReadBackLaterAsync(target, previous, current.RefreshRateHz, generation, alreadyReapplied: false)
                 .Observe(_log, "display", "late display readback");
         }
 
@@ -131,27 +144,34 @@ public sealed class PrimaryDisplayModule : IEnvironmentModule
     {
         try
         {
-            await Task.Delay(LateReadbackDelayMs).ConfigureAwait(false);
+            await Task.Delay(_lateReadbackDelay).ConfigureAwait(false);
 
             LateModeAction action;
+            bool stillApplied;
             ApplyOutcome? reapplied = null;
-            DEVMODEW later;
+            DisplayMode later;
             lock (_gate)
             {
-                later = QueryCurrentMode();
-                var now = new Resolution((int)later.dmPelsWidth, (int)later.dmPelsHeight);
-                action = DisplayModeRecovery.DecideLateCheck(expected, previous, now, generation == _generation, alreadyReapplied);
+                later = _display.ReadCurrent();
+                var now = new Resolution(later.Width, later.Height);
+                stillApplied = generation == _generation;
+                action = DisplayModeRecovery.DecideLateCheck(expected, previous, now, stillApplied, alreadyReapplied);
                 if (action == LateModeAction.Reapply)
                 {
-                    reapplied = ChangeMode(expected.Width, expected.Height, refreshRateHz);
+                    reapplied = _display.Change(expected.Width, expected.Height, refreshRateHz);
                 }
             }
 
+            // A newer request or the end of the session already took over: this check is
+            // only a note in the log, never a warning (D-TELA-CONFERENCIA-ANTIGA).
+            var verdict = action == LateModeAction.Keep ? "unchanged since"
+                : stillApplied ? "SOMETHING CHANGED IT"
+                : "a newer change took over, left alone";
             Log(
-                action == LateModeAction.Keep ? DiagnosticLevel.Info : DiagnosticLevel.Warning,
+                action == LateModeAction.Keep || !stillApplied ? DiagnosticLevel.Info : DiagnosticLevel.Warning,
                 string.Create(
                     CultureInfo.InvariantCulture,
-                    $"mode {LateReadbackDelayMs} ms after the change: {later.dmPelsWidth}x{later.dmPelsHeight} (expected {expected.Width}x{expected.Height}) - {(action == LateModeAction.Keep ? "unchanged since" : "SOMETHING CHANGED IT")}"));
+                    $"mode {(int)_lateReadbackDelay.TotalMilliseconds} ms after the change: {later.Width}x{later.Height} (expected {expected.Width}x{expected.Height}) - {verdict}"));
 
             if (reapplied is { } outcome)
             {
@@ -169,7 +189,7 @@ public sealed class PrimaryDisplayModule : IEnvironmentModule
                 }
             }
         }
-        catch (Exception ex)
+        catch (InvalidOperationException ex)
         {
             Log(DiagnosticLevel.Warning, "late readback failed: " + ex.Message);
         }
@@ -184,6 +204,7 @@ public sealed class PrimaryDisplayModule : IEnvironmentModule
         lock (_gate)
         {
             _generation++;
+            _lastChangedTo = null;
         }
 
         if (snapshot.PayloadVersion != CurrentPayloadVersion)
@@ -210,7 +231,7 @@ public sealed class PrimaryDisplayModule : IEnvironmentModule
         ApplyOutcome outcome;
         lock (_gate)
         {
-            outcome = ChangeMode(width, height, refreshRateHz);
+            outcome = _display.Change(width, height, refreshRateHz);
         }
 
         return Task.FromResult(outcome.Status == ApplyStatus.Failed
@@ -220,85 +241,20 @@ public sealed class PrimaryDisplayModule : IEnvironmentModule
 
     /// <summary>True when the display already runs this mode. A mode that cannot be read
     /// counts as different, so the revert still goes ahead as it always did.</summary>
-    private static bool IsCurrentMode(int width, int height, int refreshRateHz)
+    private bool IsCurrentMode(int width, int height, int refreshRateHz)
     {
-        DEVMODEW current;
+        DisplayMode current;
         try
         {
-            current = QueryCurrentMode();
+            current = _display.ReadCurrent();
         }
         catch (InvalidOperationException)
         {
             return false;
         }
 
-        return current.dmPelsWidth == (uint)width
-            && current.dmPelsHeight == (uint)height
-            && (refreshRateHz <= 1 || current.dmDisplayFrequency == (uint)refreshRateHz);
-    }
-
-    private static DEVMODEW QueryCurrentMode()
-    {
-        var mode = new DEVMODEW { dmSize = (ushort)Marshal.SizeOf<DEVMODEW>() };
-
-        if (!PInvoke.EnumDisplaySettingsEx(
-            null,
-            ENUM_DISPLAY_SETTINGS_MODE.ENUM_CURRENT_SETTINGS,
-            ref mode,
-            0))
-        {
-            throw new InvalidOperationException("Não foi possível ler o modo de vídeo atual (EnumDisplaySettingsEx).");
-        }
-
-        return mode;
-    }
-
-    private static unsafe ApplyOutcome ChangeMode(int width, int height, int refreshRateHz)
-    {
-        var fields = DEVMODE_FIELD_FLAGS.DM_PELSWIDTH | DEVMODE_FIELD_FLAGS.DM_PELSHEIGHT;
-
-        // Both 0 and 1 mean "whatever the driver's default is" rather than a real rate.
-        // Asking for one of those literally can only confuse the driver; leaving the
-        // field out entirely lets it keep doing what it was already doing, which is the
-        // same outcome and is exactly what this app promises about the refresh rate.
-        if (refreshRateHz > 1)
-        {
-            fields |= DEVMODE_FIELD_FLAGS.DM_DISPLAYFREQUENCY;
-        }
-
-        var mode = new DEVMODEW
-        {
-            dmSize = (ushort)Marshal.SizeOf<DEVMODEW>(),
-            dmFields = fields,
-            dmPelsWidth = (uint)width,
-            dmPelsHeight = (uint)height,
-            dmDisplayFrequency = (uint)refreshRateHz,
-        };
-
-        // The device name and lParam are both null: the primary display, and no extra
-        // parameters. lpDevMode is a raw pointer because Win32 allows null there to mean
-        // "use the registry settings" — something a managed `ref` cannot express, which
-        // is why this method is unsafe.
-        var result = PInvoke.ChangeDisplaySettingsEx(
-            default,
-            &mode,
-            HWND.Null,
-            (CDS_TYPE)0,
-            null);
-
-        if (result != DISP_CHANGE.DISP_CHANGE_SUCCESSFUL)
-        {
-            return ApplyOutcome.Failed($"Troca de resolução recusada pelo driver de vídeo ({result}).");
-        }
-
-        var confirmed = QueryCurrentMode();
-        if (confirmed.dmPelsWidth != (uint)width || confirmed.dmPelsHeight != (uint)height)
-        {
-            return ApplyOutcome.Failed(
-                $"O driver relatou sucesso, mas o modo lido de volta é "
-                + $"{confirmed.dmPelsWidth}x{confirmed.dmPelsHeight}, não {width}x{height}.");
-        }
-
-        return ApplyOutcome.Changed();
+        return current.Width == width
+            && current.Height == height
+            && (refreshRateHz <= 1 || current.RefreshRateHz == refreshRateHz);
     }
 }
