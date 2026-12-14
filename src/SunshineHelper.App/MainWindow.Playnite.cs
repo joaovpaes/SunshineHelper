@@ -2,6 +2,7 @@ using System.Globalization;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
+using SunshineHelper.Application.Diagnostics;
 using SunshineHelper.Application.Playnite;
 using SunshineHelper.Domain.Settings;
 
@@ -72,6 +73,7 @@ public partial class MainWindow
             await TrySaveAsync(settings => settings with { Playnite = settings.Playnite with { Folder = folder } });
         }
 
+        LogPlayniteFailure(result);
         GeneralMessage.Text = PlayniteMessage(result, install: true);
         RefreshPlaynite();
     }
@@ -79,14 +81,23 @@ public partial class MainWindow
     private void OnPlayniteRemove(object sender, RoutedEventArgs e)
     {
         PlayniteExtensionResult result = _playnite.Remove(PlayniteFolderBox.Text);
+        LogPlayniteFailure(result);
         GeneralMessage.Text = PlayniteMessage(result, install: false);
         RefreshPlaynite();
+    }
+
+    private void LogPlayniteFailure(PlayniteExtensionResult result)
+    {
+        if (result.Outcome == PlayniteExtensionOutcome.Failed)
+        {
+            _host.Log(DiagnosticLevel.Warning, "ui", "Playnite extension: " + result.Error);
+        }
     }
 
     private string PlayniteMessage(PlayniteExtensionResult result, bool install) => result.Outcome switch
     {
         PlayniteExtensionOutcome.Done => Text(install ? "General.Playnite.Done.Installed" : "General.Playnite.Done.Removed"),
-        PlayniteExtensionOutcome.Failed => string.Format(CultureInfo.CurrentCulture, Text("General.Playnite.Error"), result.Error),
+        PlayniteExtensionOutcome.Failed => string.Format(CultureInfo.CurrentCulture, Text("General.Playnite.Error"), Text(result.CauseKey ?? FailureCause.Unknown)),
         _ => Text("General.Playnite.State." + result.State.ToString()),
     };
 }

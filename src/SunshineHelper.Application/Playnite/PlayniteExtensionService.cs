@@ -1,3 +1,5 @@
+using SunshineHelper.Application.Diagnostics;
+
 namespace SunshineHelper.Application.Playnite;
 
 /// <summary>Where the Playnite extension stands for the folder the person chose.</summary>
@@ -39,7 +41,7 @@ public enum PlayniteExtensionOutcome
 }
 
 /// <summary>The outcome and the state afterwards.</summary>
-public sealed record PlayniteExtensionResult(PlayniteExtensionOutcome Outcome, PlayniteExtensionState State, string? Error = null);
+public sealed record PlayniteExtensionResult(PlayniteExtensionOutcome Outcome, PlayniteExtensionState State, string? Error = null, string? CauseKey = null);
 
 /// <summary>The few disk operations the service needs, behind an interface so the rules are
 /// tested without a disk.</summary>
@@ -146,7 +148,7 @@ public sealed class PlayniteExtensionService
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            return new PlayniteExtensionResult(PlayniteExtensionOutcome.Failed, GetState(folder), ex.Message);
+            return new PlayniteExtensionResult(PlayniteExtensionOutcome.Failed, GetState(folder), ex.Message, FailureCause.Key(ex));
         }
 
         return new PlayniteExtensionResult(PlayniteExtensionOutcome.Done, GetState(folder));
@@ -167,7 +169,7 @@ public sealed class PlayniteExtensionService
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            return new PlayniteExtensionResult(PlayniteExtensionOutcome.Failed, GetState(folder), ex.Message);
+            return new PlayniteExtensionResult(PlayniteExtensionOutcome.Failed, GetState(folder), ex.Message, FailureCause.Key(ex));
         }
 
         return new PlayniteExtensionResult(PlayniteExtensionOutcome.Done, GetState(folder));

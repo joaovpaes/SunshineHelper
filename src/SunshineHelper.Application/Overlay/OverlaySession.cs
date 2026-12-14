@@ -706,6 +706,7 @@ public sealed partial class OverlaySession
         Render();
 
         string? error = null;
+        string cause = FailureCause.Unknown;
         try
         {
             await _host.UpdateSettingsAsync(edit, CancellationToken.None);
@@ -713,6 +714,7 @@ public sealed partial class OverlaySession
         catch (Exception ex) when (ex is InvalidOperationException or System.IO.IOException or UnauthorizedAccessException)
         {
             error = ex.Message;
+            cause = FailureCause.Key(ex);
         }
 
         _busy = false;
@@ -725,7 +727,7 @@ public sealed partial class OverlaySession
         }
         else
         {
-            _note = Fill("Overlay.Control.SaveFailed", error);
+            _note = Fill("Overlay.Control.SaveFailed", Text(cause));
             _noteKind = OverlayNoteKind.Warn;
             _host.Log(DiagnosticLevel.Warning, "overlay", "controller settings not saved (" + log + "): " + error);
         }
@@ -894,7 +896,7 @@ public sealed partial class OverlaySession
         }
         else
         {
-            _note = Fill("Overlay.Windows.Error", error ?? string.Empty);
+            _note = Text("Overlay.Windows.Error");
             _noteKind = OverlayNoteKind.Warn;
         }
 
@@ -937,6 +939,7 @@ public sealed partial class OverlaySession
         Render();
 
         string? error = null;
+        string cause = FailureCause.Unknown;
         try
         {
             await _host.UpdateSettingsAsync(edit.Apply, CancellationToken.None);
@@ -944,13 +947,14 @@ public sealed partial class OverlaySession
         catch (Exception ex) when (ex is InvalidOperationException or System.IO.IOException or UnauthorizedAccessException)
         {
             error = ex.Message;
+            cause = FailureCause.Key(ex);
         }
 
         _busy = false;
         string profileName = edit.Plan?.Profile.Name ?? profileId;
         if (error is not null)
         {
-            _note = Fill("Overlay.Adjust.SaveFailed", error);
+            _note = Fill("Overlay.Adjust.SaveFailed", Text(cause));
             _noteKind = OverlayNoteKind.Warn;
             _host.Log(DiagnosticLevel.Warning, "overlay", "adjust: not saved to profile '" + profileName + "': " + error);
         }

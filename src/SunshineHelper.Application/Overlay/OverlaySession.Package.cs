@@ -28,8 +28,8 @@ public sealed partial class OverlaySession
         catch (Exception ex)
         {
             // Nobody awaits this task: an exception here would be lost.
-            _host.Log(DiagnosticLevel.Warning, "diagnostics", "package from the overlay failed: " + ex.GetType().Name);
-            _note = Fill("Overlay.Package.Failed", ex.Message);
+            _host.Log(DiagnosticLevel.Warning, "diagnostics", "package from the overlay failed: " + ex.GetType().Name + ": " + ex.Message);
+            _note = Fill("Overlay.Package.Failed", Text(FailureCause.Key(ex)));
             _noteKind = OverlayNoteKind.Warn;
         }
         finally

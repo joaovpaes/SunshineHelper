@@ -48,7 +48,10 @@ internal sealed class FakeOverlayDesktop(List<string> journal, FakeGameEnvironme
     public string ProgramName(int processId) => env.Running.Find(process => process.Id == processId)?.Name ?? "-";
 
     /// <summary>The key itself, so a test reads which text the host asked for.</summary>
-    public string Text(string key) => key;
+    /// <summary>Templates a test wants filled; any other key reads as itself.</summary>
+    public Dictionary<string, string> Texts { get; } = [];
+
+    public string Text(string key) => Texts.GetValueOrDefault(key, key);
 
     public IOverlaySurface CreateSurface(Func<string?, string> displayName)
     {
