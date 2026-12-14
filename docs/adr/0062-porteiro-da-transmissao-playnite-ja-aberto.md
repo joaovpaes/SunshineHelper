@@ -144,6 +144,8 @@ dele, e a tela cheia fica aberta (só saiu às 09:17:11). Com o Playnite fechado
    fica desligado. Implementação (PR 2): sem a marca gravada, o porteiro não fecha nada; o módulo `playnite-desktop`
    não reabre com o Playnite em tela cheia ainda aberto (guarda a marca para o próximo fim de sessão) e descarta marca
    de antes de o PC ligar.
+   O Moonlight sai da transmissão antes do "Sair do Jogo", e essa saída já desfaz a sessão com a tela cheia aberta
+   (AP4, 2026-12-14). Por isso o app também tenta reabrir no fim de verdade que não tem mais nada a desfazer.
 5. **Interruptor:** `launcher.restartDesktopPlaynite`, **desligado** na primeira preview, separado do
    `launcher.restartOpenPlaynite` (já ligado por padrão) para não mudar o comportamento de quem já o usa.
 6. **Testes:** a regra na Domain e o serviço na Application, com interfaces falsas; o fechamento pelo `--shutdown` no modo

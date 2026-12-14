@@ -3,6 +3,7 @@ using SunshineHelper.Application.CloseGame;
 using SunshineHelper.Application.Devices;
 using SunshineHelper.Application.Diagnostics;
 using SunshineHelper.Application.Launcher;
+using SunshineHelper.Application.Playnite;
 using SunshineHelper.Application.Session;
 using SunshineHelper.Domain.Devices;
 using SunshineHelper.Domain.Session;
@@ -47,6 +48,7 @@ public sealed class TriggerChannelHandler : IDisposable
     private readonly DeviceRegistry? _devices;
     private readonly QuitGameCloser? _quitCloser;
     private readonly SilentLaunchersModule? _silentLaunchers;
+    private readonly PlayniteDesktopModule? _playniteDesktop;
 
     /// <summary>The stream a plain disconnect just reverted, for a <c>/resume</c> of the same
     /// client (addendum 8 of docs/adr/0016-fechar-jogo-pelo-controle.md). Only touched under
@@ -59,7 +61,8 @@ public sealed class TriggerChannelHandler : IDisposable
         IDiagnosticLog? log = null,
         DeviceRegistry? devices = null,
         QuitGameCloser? quitCloser = null,
-        SilentLaunchersModule? silentLaunchers = null)
+        SilentLaunchersModule? silentLaunchers = null,
+        PlayniteDesktopModule? playniteDesktop = null)
     {
         _orchestrator = orchestrator;
         _settingsProvider = settingsProvider;
@@ -67,6 +70,7 @@ public sealed class TriggerChannelHandler : IDisposable
         _devices = devices;
         _quitCloser = quitCloser;
         _silentLaunchers = silentLaunchers;
+        _playniteDesktop = playniteDesktop;
     }
 
     /// <summary>Raised after a <c>session-end</c> was answered and logged (ROADMAP T1: the session report).
@@ -397,7 +401,13 @@ public sealed class TriggerChannelHandler : IDisposable
             _quitCloser.StartClosing(quitGame, cancellationToken);
         }
 
-        // "Quit" after a disconnect has nothing left to revert, but the stream only ends for good here (E24).
+        // "Quit" after a disconnect has nothing left to revert, but the stream only ends for good here
+        // (E24; addendum 10 of ADR 0062 for desktop Playnite).
+        if (!disconnect)
+        {
+            _playniteDesktop?.ReopenIfMarked();
+        }
+
         if (!disconnect && _silentLaunchers is not null)
         {
             await _silentLaunchers.ScheduleCloseAsync(cancellationToken).ConfigureAwait(false);
