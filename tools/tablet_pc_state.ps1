@@ -48,7 +48,12 @@ $rtssProfile = Join-Path ${env:ProgramFiles(x86)} 'RivaTuner Statistics Server\P
 
 function Get-RtssLimit {
     if (-not (Test-Path -LiteralPath $rtssProfile)) { return $null }
-    $m = Select-String -LiteralPath $rtssProfile -Pattern '^Limit=(\d+)' | Select-Object -First 1
+    # RTSS or the app may be writing the file (a byte range is locked): try again for up to 2 s.
+    $m = $null
+    foreach ($try in 1..10) {
+        try { $m = Select-String -LiteralPath $rtssProfile -Pattern '^Limit=(\d+)' -ErrorAction Stop | Select-Object -First 1; break }
+        catch { Start-Sleep -Milliseconds 200 }
+    }
     if ($m) { return [int]$m.Matches[0].Groups[1].Value }
     return $null
 }

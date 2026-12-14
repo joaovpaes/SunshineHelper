@@ -225,6 +225,10 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
         remove => _handler.SessionEndAnswered -= value;
     }
 
+    /// <summary>The "waiting for the controller" card's rules (I33), over the real controllers and the app's switches.</summary>
+    internal ControllerWaitNotice CreateControllerWaitNotice() =>
+        new(GamepadReader, new FeatureFlags(Settings), TimeProvider.System, _diagnosticLog);
+
     /// <summary>The curtain service over the real windows and processes; <paramref name="notices"/> is Playnite's
     /// notice file, for the caller to watch.</summary>
     internal CurtainService CreateCurtain(ICurtainSurface surface, out IPlayniteNoticeSource notices)

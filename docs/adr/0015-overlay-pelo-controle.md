@@ -239,3 +239,36 @@ O protótipo de telas não mostrava o que o E27 pede. O João aprovou uma propos
 próprio RTSS cria com "Start with Windows", e só quando o programa dela é o `RTSS.exe` instalado. Não cria nem muda
 tarefa, o app continua sem administrador (P4) e o RTSS não é tocado (P5). Sem essa tarefa, o aviso aparece sem a ação
 e diz como ligar a opção. Descartado: um modo novo no auxiliar elevado, que ampliaria o privilégio.
+
+## Adendo I33 (2026-12-14): aviso "Aguardando conexão com o Controle…" no começo da transmissão
+
+**Contexto.** O controle do aparelho chega ao PC alguns segundos depois de a transmissão começar (no AP4, cerca de
+11 s; o Moonlight só anuncia o controle depois do primeiro movimento, `docs/plano/s-adb-resultado.md`). Nesse tempo os
+botões não fazem nada e a pessoa não sabe por quê. O João decidiu (2026-12-14) mostrar um aviso, sem investigar a
+causa do atraso agora (Sunshine e Moonlight, P5), mas deixando o log pronto para essa investigação.
+
+**Decisão (João, 2026-12-14: opção B; depois do primeiro teste no AP4, a forma abaixo e "pode seguir" na opção A).**
+- **Cartão** idêntico ao aviso de fechar o jogo (mesma janela, canto superior direito, sempre escuro, sem foco e sem
+  clique), só com "Aguardando conexão com o Controle…" (pt-BR e en) e, ao lado, um **círculo** que se completa nos
+  30 s em que o cartão fica (o contador). O protótipo não tem essa tela.
+- **30 s** depois de aparecer, sem controle, o cartão dá lugar a um **ícone de controle desconectado** (o ícone do
+  controle com um risco, desenhado com as chaves do tema e não como imagem), sem cartão em volta, **70% visível**
+  (`Opacity.Hint`) e piscando devagar até 40% (`Opacity.HintDim`, meia piscada em `Motion.Pulse`, 1 s), do tamanho de
+  um ícone do overlay (`Size.OverlayIcon`), no mesmo canto. Parado se o Windows pede menos animações. O ícone só some
+  quando um controle é reconhecido ou quando a transmissão acaba.
+- Aparece no começo da transmissão (também na retomada) só se o PC não vê nenhum controle XInput; com a cortina na
+  tela, espera ela sair. Um controle já presente no começo faz nada aparecer.
+- Não pega o foco nem recebe Esc ou clique: nunca tira o controle e o teclado do Playnite ou do jogo (P1).
+- **Log para investigar o atraso** (`controller#2108`, **também com o interruptor desligado**, só sem o cartão): começo
+  da espera, cortina na tela e quando saiu, cartão mostrado, troca pelo ícone, **em qual entrada o controle chegou e
+  quantos ms depois do começo da transmissão e do cartão**, ou o fim da transmissão sem controle. Com as linhas do
+  Sunshine que o app já registra (`monitor#7021`, cliente conectado) dá para separar o tempo de conexão do de
+  reconhecimento.
+- Custo (P13): lê os controles uma vez por segundo do começo da transmissão até um controle aparecer (a transmissão
+  inteira, se ela for jogada sem controle); fora da transmissão, nenhum timer nem janela. A piscada do ícone anima na
+  taxa da tela (regra dos efeitos fluidos) só enquanto ele está na tela.
+- Atrás do interruptor `session.controllerNotice`, desligado na primeira preview (`docs/interruptores.md`).
+
+**Código.** Regra: `Application/Controller/ControllerWaitNotice.cs` (testes em `ControllerWaitNoticeTests`); cartão e
+ícone: `App/CloseGameAlertWindow.ControllerWait.cs`; ligação: `App/Services/ControllerWaitHost.cs`; chaves novas no
+`tokens.json` (Sunrise DS): `Motion.Pulse`, `Opacity.Hint`, `Opacity.HintDim`; geometria `Icon.Slash`.

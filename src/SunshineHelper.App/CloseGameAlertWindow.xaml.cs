@@ -21,7 +21,8 @@ namespace SunshineHelper.App;
 /// overlay. It must not disturb the game, so it is never activated (<c>ShowActivated="False"</c>) and the
 /// mouse does nothing to it: a click neither gives it the focus (<c>WM_MOUSEACTIVATE</c> answers "do not
 /// activate") nor is taken as a click on it (<c>WM_NCHITTEST</c> answers "transparent"). Drawn from a
-/// <see cref="CloseGameAlertView"/>; the rules of what to show are in <see cref="CloseGameAlertModel"/>.
+/// <see cref="CloseGameAlertView"/>; the rules of what to show are in <see cref="CloseGameAlertModel"/>. The same card also
+/// says "waiting for the controller" at the start of a stream (I33, CloseGameAlertWindow.ControllerWait.cs).
 /// </summary>
 public partial class CloseGameAlertWindow : Window
 {
@@ -64,13 +65,7 @@ public partial class CloseGameAlertWindow : Window
         _danger = Br("Brush.Danger");
 
         FontFamily = (System.Windows.Media.FontFamily)FindResource("Font.Text");
-        Card.Background = Br("Brush.SurfaceOverlay");
-        Card.BorderBrush = Br("Brush.Line");
-        Card.BorderThickness = (Thickness)FindResource("Line.Thickness");
-        Card.CornerRadius = (CornerRadius)FindResource("Radius.XLarge");
-        Card.Padding = (Thickness)FindResource("Pad.Callout");
-        Card.Effect = (System.Windows.Media.Effects.Effect)FindResource("Shadow.2");
-        Card.SetResourceReference(WidthProperty, "Size.Alert");
+        DressCard();
 
         // Designed for a 1080p-high screen; a smaller or bigger screen scales it.
         _scale = Math.Clamp(SystemParameters.PrimaryScreenHeight / BaseHeight, 0.6, 2.5);
@@ -91,6 +86,7 @@ public partial class CloseGameAlertWindow : Window
     /// <summary>Hides the window; the next <see cref="Render"/> builds the card again.</summary>
     internal void Conceal()
     {
+        StopBlink();
         _drawn = null;
         _fill = null;
         Card.Child = null;
@@ -115,6 +111,8 @@ public partial class CloseGameAlertWindow : Window
 
         _drawn = content;
         _fill = null;
+        StopBlink();
+        DressCard();
         string name = view.GameName ?? Text("CloseAlert.Game.Unknown");
 
         switch (view.Kind)
@@ -133,6 +131,18 @@ public partial class CloseGameAlertWindow : Window
                 RenderResult(view.Result, name, view.FromOverlay);
                 break;
         }
+    }
+
+    /// <summary>The card's background, line, corners, padding, shadow and width (the controller's icon takes them off).</summary>
+    private void DressCard()
+    {
+        Card.Background = Br("Brush.SurfaceOverlay");
+        Card.BorderBrush = Br("Brush.Line");
+        Card.BorderThickness = (Thickness)FindResource("Line.Thickness");
+        Card.CornerRadius = (CornerRadius)FindResource("Radius.XLarge");
+        Card.Padding = (Thickness)FindResource("Pad.Callout");
+        Card.Effect = (System.Windows.Media.Effects.Effect)FindResource("Shadow.2");
+        Card.SetResourceReference(WidthProperty, "Size.Alert");
     }
 
     protected override void OnSourceInitialized(EventArgs e)

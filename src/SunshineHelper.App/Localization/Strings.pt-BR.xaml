@@ -667,6 +667,7 @@
     <sys:String x:Key="CloseAlert.NoTarget.Hint">O Playnite não informou um jogo com janela. Nada foi fechado.</sys:String>
     <sys:String x:Key="CloseAlert.NoSession">Sem transmissão no momento</sys:String>
     <sys:String x:Key="CloseAlert.NoSession.Hint">Nada foi fechado.</sys:String>
+    <sys:String x:Key="ControllerWait.Title">Aguardando conexão com o Controle…</sys:String>
     <sys:String x:Key="CloseAlert.Busy">Ainda fechando o jogo</sys:String>
     <sys:String x:Key="CloseAlert.Busy.Hint">Espere o pedido anterior terminar.</sys:String>
     <sys:String x:Key="Feature.CloseGameFromOverlay.Name">"Fechar o jogo" no overlay</sys:String>
@@ -693,6 +694,8 @@
     <sys:String x:Key="Feature.QuietPlaynite.Hint">Depois de uma troca de HDR ou de resolução, o Playnite em tela cheia pode voltar a receber o controle por trás do overlay, e um A do overlay pode abrir um jogo. Enquanto o overlay está aberto, o app avisa ao Playnite que ele não é o programa ativo e, quando o overlay fecha sobre ele, avisa que está ativo de novo. Nada muda na tela nem nos arquivos do Playnite.</sys:String>
     <sys:String x:Key="Feature.RestartDesktopPlaynite.Name">Reabrir o Playnite quando a transmissão começa com ele aberto em modo janela</sys:String>
     <sys:String x:Key="Feature.RestartDesktopPlaynite.Hint">Só com o porteiro configurado no Sunshine. Se o Playnite estava aberto em modo janela e nenhum jogo roda, o porteiro pede que ele saia e o abre em tela cheia, para Sair do Jogo no Moonlight fechar o Playnite. A tela mostra a área de trabalho por alguns segundos. No fim da transmissão, o app abre o modo janela de novo.</sys:String>
+    <sys:String x:Key="Feature.ControllerNotice.Name">Aviso de esperando o controle</sys:String>
+    <sys:String x:Key="Feature.ControllerNotice.Hint">No começo da transmissão, enquanto o PC ainda não vê o controle, um aviso no canto da tela diz que espera o controle. Depois de 30 segundos ele vira um ícone pequeno de controle desconectado, que pisca de leve até o controle ser reconhecido.</sys:String>
     <sys:String x:Key="PlayniteRescue.Title">SunshineHelper · Restaurar o PC</sys:String>
     <sys:String x:Key="PlayniteRescue.Restored">O PC voltou ao que era antes da transmissão.</sys:String>
     <sys:String x:Key="PlayniteRescue.Failed">Não deu para restaurar tudo. Abra o SunshineHelper para ver o que sobrou.</sys:String>
