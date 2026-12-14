@@ -53,15 +53,19 @@ public sealed class HdrModule : IEnvironmentModule
     private static readonly TimeSpan _confirmInterval = TimeSpan.FromMilliseconds(150);
 
     private readonly TimeProvider _timeProvider;
+    private readonly DisplayChangeTurns? _turns;
 
-    public HdrModule()
-        : this(TimeProvider.System)
+    /// <param name="turns">Shared with <see cref="PrimaryDisplayModule"/>: a switch here ends
+    /// the late readback of an older resolution change (D-TELA-CONFERENCIA-ANTIGA).</param>
+    public HdrModule(DisplayChangeTurns? turns = null)
+        : this(TimeProvider.System, turns)
     {
     }
 
-    public HdrModule(TimeProvider timeProvider)
+    public HdrModule(TimeProvider timeProvider, DisplayChangeTurns? turns = null)
     {
         _timeProvider = timeProvider;
+        _turns = turns;
     }
 
     public string Id => "hdr";
@@ -229,6 +233,10 @@ public sealed class HdrModule : IEnvironmentModule
             },
         };
         setState.Anonymous.value = enable ? 1u : 0u;
+
+        // The switch moves the display back to its saved mode: from here on, a pending
+        // readback of an older resolution change must not act on what it sees.
+        _turns?.Next();
 
         long switchedAt = _timeProvider.GetTimestamp();
 

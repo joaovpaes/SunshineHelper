@@ -59,6 +59,29 @@ public class DisplayLateCheckTests
     }
 
     [Fact]
+    public async Task Conferencia_antiga_nao_age_quando_o_hdr_de_uma_troca_nova_ja_mudou_a_tela()
+    {
+        var display = new FakeDisplay(_native);
+        var log = new ListLog();
+        var turns = new DisplayChangeTurns();
+        var module = new PrimaryDisplayModule(log, display, _shortDelay, turns);
+
+        // Xbox profile: 3840x2160, checked again a moment later.
+        await module.ApplyAsync(Wants(3840, 2160), TestContext.Current.CancellationToken);
+
+        // The Tablet profile starts: HDR goes off (the display falls back to its saved mode)
+        // and the resolution request is still waiting for the screen to settle when the
+        // check wakes up.
+        turns.Next();
+        display.Current = _native;
+
+        await log.WaitForLateChecksAsync(1);
+
+        display.Changes.ShouldBe(["3840x2160"]);
+        display.Current.ShouldBe(_native);
+    }
+
+    [Fact]
     public async Task Pedido_novo_da_mesma_resolucao_mantem_a_conferencia_contra_o_windows_desfazer()
     {
         var display = new FakeDisplay(_native);

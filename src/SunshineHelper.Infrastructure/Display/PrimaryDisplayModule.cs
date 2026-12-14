@@ -37,23 +37,27 @@ public sealed class PrimaryDisplayModule : IEnvironmentModule
     // resolution in the middle of a revert or of a newer change.
     private readonly Lock _gate = new();
 
-    // Bumped by every request, change and revert: a late readback acts only while it still matches.
-    private int _generation;
+    // Moved on by every change of the display (this module's requests and reverts, and
+    // HdrModule's switches): a late readback acts only while its turn is still the latest.
+    private readonly DisplayChangeTurns _turns;
 
-    // The resolution of the change the current generation belongs to, if it sent one.
+    // The resolution of the change this module made last, if it sent one.
     private Resolution? _lastChangedTo;
 
-    public PrimaryDisplayModule(IDiagnosticLog? log = null)
-        : this(log, WindowsDisplayModeAccess.Instance, _defaultLateReadbackDelay)
+    /// <param name="turns">Shared with <see cref="HdrModule"/>, so an HDR switch of a newer
+    /// change ends the readback of an older one.</param>
+    public PrimaryDisplayModule(IDiagnosticLog? log = null, DisplayChangeTurns? turns = null)
+        : this(log, WindowsDisplayModeAccess.Instance, _defaultLateReadbackDelay, turns)
     {
     }
 
     /// <summary>For tests: a fake display and a shorter wait before the late readback.</summary>
-    public PrimaryDisplayModule(IDiagnosticLog? log, IDisplayModeAccess display, TimeSpan lateReadbackDelay)
+    public PrimaryDisplayModule(IDiagnosticLog? log, IDisplayModeAccess display, TimeSpan lateReadbackDelay, DisplayChangeTurns? turns = null)
     {
         _log = log ?? NullDiagnosticLog.Instance;
         _display = display;
         _lateReadbackDelay = lateReadbackDelay;
+        _turns = turns ?? new DisplayChangeTurns();
     }
 
     public string Id => "display";
@@ -87,60 +91,65 @@ public sealed class PrimaryDisplayModule : IEnvironmentModule
             return Task.FromResult(ApplyOutcome.NothingToDo());
         }
 
-        // The refresh rate always comes from what the display is running right now, never
-        // from the profile: this module has no setting of its own for it.
-        var current = _display.ReadCurrent();
+        // Read, compare and change in one go: a late readback of an older change never
+        // moves the display between this read and the decision (D-TELA-CONFERENCIA-ANTIGA).
+        DisplayMode current;
+        ApplyOutcome? outcome = null;
+        int turn = 0;
+        lock (_gate)
+        {
+            // The refresh rate always comes from what the display is running right now,
+            // never from the profile: this module has no setting of its own for it.
+            current = _display.ReadCurrent();
+
+            if (current.Width == target.Width && current.Height == target.Height)
+            {
+                // This request is now the one in place: a readback still pending from a
+                // change to another resolution must not set that one again. A readback for
+                // this same resolution stays, still guarding against D-HDR-RES.
+                if (_lastChangedTo != target)
+                {
+                    _turns.Next();
+                    _lastChangedTo = null;
+                }
+            }
+            else
+            {
+                turn = _turns.Next();
+                outcome = _display.Change(target.Width, target.Height, current.RefreshRateHz);
+                _lastChangedTo = outcome.Status == ApplyStatus.Changed ? target : null;
+            }
+        }
 
         // Already there: nothing is sent to Windows, so changing only the FPS cap in the
         // middle of a stream does not make the screen blink
         // (docs/adr/0018-trocar-perfil-no-meio-da-sessao.md). "Changed" all the same, so
         // the end of the session still puts back the user's own mode.
-        if (current.Width == target.Width && current.Height == target.Height)
+        if (outcome is not { } sent)
         {
-            // This request is now the one in place: a readback still pending from a change to
-            // another resolution must not set that one again (D-TELA-CONFERENCIA-ANTIGA). A
-            // readback for this same resolution stays, still guarding against D-HDR-RES.
-            lock (_gate)
-            {
-                if (_lastChangedTo != target)
-                {
-                    _generation++;
-                    _lastChangedTo = null;
-                }
-            }
-
             Log(
                 DiagnosticLevel.Info,
                 string.Create(CultureInfo.InvariantCulture, $"requested {target.Width}x{target.Height}: already the current mode, nothing sent to Windows"));
             return Task.FromResult(ApplyOutcome.Changed());
         }
 
-        ApplyOutcome outcome;
-        int generation;
-        lock (_gate)
-        {
-            generation = ++_generation;
-            outcome = _display.Change(target.Width, target.Height, current.RefreshRateHz);
-            _lastChangedTo = outcome.Status == ApplyStatus.Changed ? target : null;
-        }
-
         Log(
-            outcome.Status == ApplyStatus.Failed ? DiagnosticLevel.Error : DiagnosticLevel.Info,
+            sent.Status == ApplyStatus.Failed ? DiagnosticLevel.Error : DiagnosticLevel.Info,
             string.Create(
                 CultureInfo.InvariantCulture,
-                $"requested {target.Width}x{target.Height} (was {current.Width}x{current.Height} at {current.RefreshRateHz} Hz): {outcome.Status}{(outcome.ErrorMessage is { } failure ? " - " + failure : string.Empty)}"));
+                $"requested {target.Width}x{target.Height} (was {current.Width}x{current.Height} at {current.RefreshRateHz} Hz): {sent.Status}{(sent.ErrorMessage is { } failure ? " - " + failure : string.Empty)}"));
 
-        if (outcome.Status == ApplyStatus.Changed)
+        if (sent.Status == ApplyStatus.Changed)
         {
             var previous = new Resolution(current.Width, current.Height);
-            ReadBackLaterAsync(target, previous, current.RefreshRateHz, generation, alreadyReapplied: false)
+            ReadBackLaterAsync(target, previous, current.RefreshRateHz, turn, alreadyReapplied: false)
                 .Observe(_log, "display", "late display readback");
         }
 
-        return Task.FromResult(outcome);
+        return Task.FromResult(sent);
     }
 
-    private async Task ReadBackLaterAsync(Resolution expected, Resolution previous, int refreshRateHz, int generation, bool alreadyReapplied)
+    private async Task ReadBackLaterAsync(Resolution expected, Resolution previous, int refreshRateHz, int turn, bool alreadyReapplied)
     {
         try
         {
@@ -154,7 +163,7 @@ public sealed class PrimaryDisplayModule : IEnvironmentModule
             {
                 later = _display.ReadCurrent();
                 var now = new Resolution(later.Width, later.Height);
-                stillApplied = generation == _generation;
+                stillApplied = turn == _turns.Current;
                 action = DisplayModeRecovery.DecideLateCheck(expected, previous, now, stillApplied, alreadyReapplied);
                 if (action == LateModeAction.Reapply)
                 {
@@ -185,7 +194,7 @@ public sealed class PrimaryDisplayModule : IEnvironmentModule
 
                 if (outcome.Status == ApplyStatus.Changed)
                 {
-                    await ReadBackLaterAsync(expected, previous, refreshRateHz, generation, alreadyReapplied: true).ConfigureAwait(false);
+                    await ReadBackLaterAsync(expected, previous, refreshRateHz, turn, alreadyReapplied: true).ConfigureAwait(false);
                 }
             }
         }
@@ -203,7 +212,7 @@ public sealed class PrimaryDisplayModule : IEnvironmentModule
         // pending must never set the streaming resolution again after the session ended.
         lock (_gate)
         {
-            _generation++;
+            _turns.Next();
             _lastChangedTo = null;
         }
 

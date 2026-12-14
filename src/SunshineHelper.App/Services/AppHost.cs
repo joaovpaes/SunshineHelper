@@ -476,12 +476,15 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
             new FeatureFlags(settings),
             TimeProvider.System,
             diagnosticLog);
+
+        // One count of display changes for HDR and resolution (D-TELA-CONFERENCIA-ANTIGA).
+        var displayTurns = new DisplayChangeTurns();
         var orchestrator = new SessionOrchestrator(
             offline
                 ? []
                 : [
-                    new PrimaryDisplayModule(diagnosticLog),
-                    new HdrModule(),
+                    new PrimaryDisplayModule(diagnosticLog, displayTurns),
+                    new HdrModule(displayTurns),
                     new RtssFpsLimitModule(),
                     new LauncherModule(new WindowsProcessController(), settings),
                     playniteAudio,
