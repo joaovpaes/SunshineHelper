@@ -24,6 +24,8 @@ public sealed class WindowsPlayniteRestartProbe(string program, string settingsP
 
     public bool SwitchOn() => ReadSwitch(settingsPath, FeatureCatalog.RestartOpenPlayniteKey);
 
+    public bool DesktopSwitchOn() => ReadSwitch(settingsPath, FeatureCatalog.RestartDesktopPlayniteKey);
+
     /// <summary>Whether <paramref name="key"/> is on in <c>features.flags</c>. A missing or unreadable file is off.</summary>
     internal static bool ReadSwitch(string settingsPath, string key)
     {

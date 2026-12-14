@@ -123,6 +123,34 @@ o Playnite volta a quebrar e a transmissão termina pelo porteiro (seção 2). A
 pergunta continua. Se uma versão nova do Playnite mudar o nome ou a pasta da marca, o porteiro só deixa de achá-la e o
 comportamento volta ao de antes.
 
+### 10. Adendo (2026-12-14, aceito pelo autor): o porteiro também reabre o Playnite em modo janela (D-STREAM-NAO-PARA)
+
+**Problema:** com o Playnite em modo janela (`Playnite.DesktopApp`) aberto no começo da transmissão, "Sair do Jogo" no
+Moonlight não fecha o Playnite (risco das Consequências, agora provado no AP4, 2026-12-13). O `playnite.log` mostra às
+09:16:07 o modo janela recebendo `SwitchMode`, fechando a si mesmo e abrindo `Playnite.FullscreenApp.exe` por conta
+própria: a tela cheia nasce fora da linhagem do porteiro. O `/cancel` do Sunshine (09:16:49) fecha o porteiro e os filhos
+dele, e a tela cheia fica aberta (só saiu às 09:17:11). Com o Playnite fechado antes, a mesma ação fechou tudo em 4 s.
+
+**Decisão (opção A do João):**
+1. **Quando:** ao começar, com `Playnite.DesktopApp` aberto na sessão do usuário, nenhum jogo rodando (mesma regra do
+   adendo 8) e o interruptor novo `launcher.restartDesktopPlaynite` ligado. Desligado, o porteiro faz o de hoje e só
+   registra o motivo (`not reopening ...: DesktopOpen`, ou `SwitchOff` com os dois interruptores desligados).
+2. **Como:** igual ao adendo 8: `--shutdown` pelo mesmo programa recebido (o Playnite repassa o pedido à instância aberta
+   pelo canal dele, como já faz com `SwitchMode`), espera até 15 s **sem nenhum Playnite** (nem modo janela nem tela
+   cheia), nunca encerra à força e, se não fechar, segue o caminho de hoje.
+3. **Reabre** a tela cheia como filha do porteiro: "Sair do Jogo" e o combo de fechar passam a achar a linhagem.
+4. **Estado anterior (P2), em um segundo PR:** o porteiro deixa uma marca de que fechou o modo janela; no fim da
+   transmissão, o app reabre `Playnite.DesktopApp` (como o usuário o abriria) e apaga a marca. Até esse PR, o interruptor
+   fica desligado.
+5. **Interruptor:** `launcher.restartDesktopPlaynite`, **desligado** na primeira preview, separado do
+   `launcher.restartOpenPlaynite` (já ligado por padrão) para não mudar o comportamento de quem já o usa.
+6. **Testes:** a regra na Domain e o serviço na Application, com interfaces falsas; o fechamento pelo `--shutdown` no modo
+   janela se comprova no AP4 antes de ligar o interruptor (P10).
+
+**Riscos:** como no adendo 8, a transmissão mostra a área de trabalho por alguns segundos enquanto o Playnite reabre, e a
+biblioteca é salva pelo próprio Playnite ao sair. Se o `--shutdown` não chegar ao modo janela, o porteiro espera 15 s e
+segue o caminho de hoje (a transmissão começa 15 s mais tarde nesse caso).
+
 ## Alternativas consideradas
 
 - **B. O Trigger fecha o Playnite já aberto antes da transmissão.** Descartada: fecha algo que o usuário tinha aberto,

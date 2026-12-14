@@ -18,6 +18,11 @@ public static class FeatureCatalog
     /// the game's lineage (F-7, addendum 8 of docs/adr/0062-porteiro-da-transmissao-playnite-ja-aberto.md).</summary>
     public const string RestartOpenPlayniteKey = "launcher.restartOpenPlaynite";
 
+    /// <summary>The gate also reopens a desktop Playnite that was already open, which would otherwise open the fullscreen
+    /// one outside the gate's lineage, so "Quit" in Moonlight closes it (D-STREAM-NAO-PARA, addendum 10 of
+    /// docs/adr/0062-porteiro-da-transmissao-playnite-ja-aberto.md).</summary>
+    public const string RestartDesktopPlayniteKey = "launcher.restartDesktopPlaynite";
+
     /// <summary>Mutes Playnite in the Windows mixer while a game runs in the stream (Q4,
     /// docs/adr/0063-silenciar-o-playnite-durante-o-jogo.md).</summary>
     public const string MutePlayniteDuringGameKey = "audio.mutePlayniteDuringGame";
@@ -123,6 +128,7 @@ public static class FeatureCatalog
         new FeatureDefinition(SessionBackdropKey, "Feature.SessionBackdrop"),
         new FeatureDefinition(ReactivatePlayniteKey, "Feature.ReactivatePlaynite"),
         new FeatureDefinition(QuietPlayniteKey, "Feature.QuietPlaynite"),
+        new FeatureDefinition(RestartDesktopPlayniteKey, "Feature.RestartDesktopPlaynite"),
     ];
 
     /// <summary>The state of a key the file does not mention: the catalog default; unknown keys are off.</summary>
