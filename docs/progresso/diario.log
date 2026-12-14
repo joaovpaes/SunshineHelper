@@ -267,3 +267,5 @@
 2026-12-14 | - | D-OVERLAY-ABRIR-ADMIN | em andamento | #461 | - | leitura da tarefa elevada a cada 15 ms no 1o segundo; falta CI e AP4 | 30 | 0 | nao
 2026-12-14 | - | D-OVERLAY-ABRIR-ADMIN | feito | #461 | - | overlay sobre jogo de administrador em 143-159 ms (1a abertura 430) | 94 | 1 | nao
 2026-12-14 | - | D-CORTINA-RETOMADA | em andamento | #462 | - | cortina sai com o jogo na frente na retomada; falta CI e AP4 | 55 | 0 | nao
+2026-12-14 | - | D-CORTINA-RETOMADA | feito | #462 | - | cortina da retomada sai com o jogo na frente; AP4 1,3 s | 61 | 0 | nao
+2026-12-14 | - | D-OVERLAY-PRIMEIRA-ABERTURA | em andamento | #463 | - | leitura da tarefa ao comecar a transmissao; falta CI | 104 | 1 | nao
