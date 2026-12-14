@@ -23,6 +23,9 @@ public interface IPlayniteRestartProbe
     /// <summary>The switch <c>launcher.restartOpenPlaynite</c>. A missing or unreadable file is off.</summary>
     bool SwitchOn();
 
+    /// <summary>The switch <c>launcher.restartDesktopPlaynite</c> (addendum 10). A missing or unreadable file is off.</summary>
+    bool DesktopSwitchOn();
+
     /// <summary>Whether desktop Playnite runs in this Windows session.</summary>
     bool DesktopOpen();
 
@@ -75,9 +78,10 @@ public sealed class LaunchWaitService(
     public async Task RunAsync(CancellationToken cancellationToken)
     {
         bool openBefore = target.IsRunning();
-        if (restart is not null && openBefore)
+        if (restart is not null && (openBefore || restart.DesktopOpen()))
         {
-            openBefore = await TryRestartAsync(restart, cancellationToken).ConfigureAwait(false);
+            bool stillOpen = await TryRestartAsync(restart, openBefore, cancellationToken).ConfigureAwait(false);
+            openBefore &= stillOpen;
         }
 
         if (safeStart is not null && !openBefore)
@@ -113,11 +117,11 @@ public sealed class LaunchWaitService(
         }
     }
 
-    /// <summary>Returns whether a copy is still open afterwards.</summary>
-    private async Task<bool> TryRestartAsync(IPlayniteRestartProbe probe, CancellationToken cancellationToken)
+    /// <summary>Returns whether a Playnite is still open afterwards.</summary>
+    private async Task<bool> TryRestartAsync(IPlayniteRestartProbe probe, bool fullscreenOpen, CancellationToken cancellationToken)
     {
         PlayniteRestartDecision decision = PlayniteRestartRule.Decide(
-            probe.SwitchOn(), fullscreenOpen: true, probe.DesktopOpen(), probe.GameRunning());
+            probe.SwitchOn(), probe.DesktopSwitchOn(), fullscreenOpen, probe.DesktopOpen(), probe.GameRunning());
         if (decision != PlayniteRestartDecision.Restart)
         {
             log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.LaunchNotReopening, $"not reopening '{target.Name}': {decision}");
@@ -134,7 +138,8 @@ public sealed class LaunchWaitService(
         while (true)
         {
             TimeSpan elapsed = time.GetElapsedTime(asked);
-            if (!target.IsRunning())
+            // Desktop Playnite too: a copy still open would take over the one the gate starts.
+            if (!target.IsRunning() && !probe.DesktopOpen())
             {
                 log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.LaunchReopening, $"reopening '{target.Name}': it closed in {(int)elapsed.TotalMilliseconds} ms");
                 return false;
