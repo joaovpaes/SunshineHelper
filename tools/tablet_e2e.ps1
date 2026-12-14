@@ -191,7 +191,7 @@ function Press([string]$Buttons, [int]$Times = 1, [int]$Hold = 0) {
 
 function Open-Overlay {
     $mark = Get-LogMark
-    Press 'ls,rs' -Hold 1400
+    Press 'ls,rs' -Hold 1800   # the combo asks for 1.5 s; 1400 fell short on a fast press
     if (-not (Wait-Until { (Get-LogSince $mark) -match 'overlay#2001' } 8)) { throw 'the overlay did not open (LS + RS).' }
     Start-Sleep -Milliseconds 600
 }
