@@ -248,6 +248,16 @@ achei", "sem transmissão" e "ocupado" só aparecem para rodadas do overlay).
 
 **PRs:** E19c-2 (este adendo e o código com testes, atrás do interruptor desligado; teste no AP4 pelo fluxo S-ADB).
 
+### 11. Adendo (2026-12-14, D-FECHAR-DEMORA-AVISO, decisão A do autor): jogo lento que fecha depois do aviso
+
+PRAGMATA saiu uns 8 s depois do pedido, 3 s depois do "não fechou" (teto de 5 s); o aviso ficou errado e o Playnite
+não voltou à frente. Agora, depois do "não fechou", o app **segue olhando o mesmo processo** pelo resto da janela de
+confirmação (15 s). Se ele sair sozinho: a confirmação pendente é esquecida, começa a pausa da seção 3, o launcher
+volta à frente (seção 4), o aviso troca para "fechado" por 4 s e o log ganha `closeGame#4012`. Uma segunda segurada
+ou o fim da transmissão nesse meio-tempo ganham da espera (ela não faz nada). Vale para o combo e para o overlay. O
+teto do pedido (`politeTimeoutMs`) não muda. Sem interruptor: corrige um aviso falso sem nova ação sobre o jogo.
+Código: `CloseGameService.WatchLateExitAsync` e `CloseGameAlertModel.ClosedLate`, com testes.
+
 ## Alternativas consideradas
 
 - **Encerrar direto, como o AutoHotkey:** mais simples, mas perde o progresso dos jogos que salvam ao fechar e

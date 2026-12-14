@@ -43,6 +43,51 @@ public class CloseGameAlertModelTests
     }
 
     [Fact]
+    public void Jogo_que_fecha_depois_do_nao_fechou_troca_o_aviso_para_fechado()
+    {
+        HoldUntilDone();
+        _model.Completed(new CloseGameOutcome(CloseGameResult.AwaitingConfirmation, "Game"));
+        Wait(3000);
+
+        _model.ClosedLate("Game");
+
+        var view = _model.Snapshot();
+        view.Kind.ShouldBe(CloseGameAlertKind.Result);
+        view.Result.ShouldBe(CloseGameResult.Closed);
+        view.GameName.ShouldBe("Game");
+        Wait(3999);
+        _model.Snapshot().Result.ShouldBe(CloseGameResult.Closed);
+        Wait(1);
+        _model.Snapshot().Kind.ShouldBe(CloseGameAlertKind.Hidden);
+    }
+
+    [Fact]
+    public void Jogo_que_fecha_depois_do_aviso_sumir_mostra_fechado_de_novo()
+    {
+        HoldUntilDone();
+        _model.Completed(new CloseGameOutcome(CloseGameResult.AwaitingConfirmation, "Game"));
+        Wait(5000);
+        _model.Snapshot().Kind.ShouldBe(CloseGameAlertKind.Hidden);
+
+        _model.ClosedLate("Game");
+
+        _model.Snapshot().Result.ShouldBe(CloseGameResult.Closed);
+    }
+
+    [Fact]
+    public void Fechado_tardio_nao_atropela_uma_segurada_nova()
+    {
+        HoldUntilDone();
+        _model.Completed(new CloseGameOutcome(CloseGameResult.AwaitingConfirmation, "Game"));
+        _model.HoldStarted("Game", _hold);
+        Wait(600);
+
+        _model.ClosedLate("Game");
+
+        _model.Snapshot().Kind.ShouldBe(CloseGameAlertKind.Holding);
+    }
+
+    [Fact]
     public void Comeca_escondido()
     {
         _model.Snapshot().Kind.ShouldBe(CloseGameAlertKind.Hidden);

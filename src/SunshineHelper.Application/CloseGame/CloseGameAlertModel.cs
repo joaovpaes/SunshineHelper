@@ -189,6 +189,27 @@ public sealed class CloseGameAlertModel
         Changed?.Invoke();
     }
 
+    /// <summary>The game that "did not close" exited on its own afterwards
+    /// (<see cref="CloseGameService.WatchLateExitAsync"/>): the alert says it closed, unless a new
+    /// hold or round is on screen.</summary>
+    public void ClosedLate(string? gameName)
+    {
+        lock (_gate)
+        {
+            if (_phase is Phase.Holding or Phase.Working)
+            {
+                return;
+            }
+
+            _phase = Phase.Result;
+            _result = CloseGameResult.Closed;
+            _since = _time.GetTimestamp();
+            _gameName = gameName ?? _gameName;
+        }
+
+        Changed?.Invoke();
+    }
+
     /// <summary>The stream ended: whatever was on screen goes away.</summary>
     public void Reset()
     {

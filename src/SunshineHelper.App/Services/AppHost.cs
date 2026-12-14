@@ -874,6 +874,11 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
         {
             var outcome = await CloseGameRound.RunAsync(Pause, closeGame, cancellationToken).ConfigureAwait(false);
             CloseGameAlert.Completed(outcome with { ProcessName = outcome.ProcessName is null ? null : GameNames.Display(outcome.ProcessName) });
+            if (outcome.Result == CloseGameResult.AwaitingConfirmation
+                && await closeGame.WatchLateExitAsync(cancellationToken).ConfigureAwait(false) is { } late)
+            {
+                CloseGameAlert.ClosedLate(GameNames.Display(late));
+            }
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {

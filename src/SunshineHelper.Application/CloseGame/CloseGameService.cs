@@ -219,6 +219,54 @@ public sealed partial class CloseGameService
         }
     }
 
+    /// <summary>
+    /// After a round that ended with <see cref="CloseGameResult.AwaitingConfirmation"/>: keeps
+    /// watching that same game for what is left of <see cref="ConfirmWindow"/>, because a slow game
+    /// can still be closing (D-FECHAR-DEMORA-AVISO). When it exits on its own, the confirmation is
+    /// dropped and the round ends like one that closed (pause, back to the launcher).
+    /// </summary>
+    /// <returns>The process name when the game closed on its own; null when it is still there, a
+    /// second hold or the end of the stream took over, or nothing was waiting.</returns>
+    public async Task<string?> WatchLateExitAsync(CancellationToken cancellationToken)
+    {
+        Target? target;
+        TimeSpan left;
+        int resets;
+        lock (_gate)
+        {
+            target = _pending;
+            left = _pendingUntil - _time.GetUtcNow();
+            resets = _resets;
+        }
+
+        if (target is null || left <= TimeSpan.Zero)
+        {
+            return null;
+        }
+
+        if (!await WaitForExitAsync(target, left, cancellationToken).ConfigureAwait(false))
+        {
+            return null;
+        }
+
+        lock (_gate)
+        {
+            // A second hold already took the game (and says how it went), or the stream ended.
+            if (!ReferenceEquals(_pending, target) || _resets != resets)
+            {
+                return null;
+            }
+
+            _pending = null;
+            _pendingUntil = default;
+        }
+
+        StartCooldown();
+        _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.CloseLate, "'" + target.Process.Name + "' closed on its own after the wait; no second hold needed");
+        ReturnToLauncher(_settings.Current);
+        return target.Process.Name;
+    }
+
     /// <summary>Forgets a pending confirmation and the pause (the session ended).</summary>
     public void Reset()
     {
