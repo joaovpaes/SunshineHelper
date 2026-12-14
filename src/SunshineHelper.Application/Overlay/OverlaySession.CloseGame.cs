@@ -54,6 +54,11 @@ public sealed partial class OverlaySession
             CloseGameOutcome outcome = await closeGame.HandleOverlayAsync(targets, CancellationToken.None);
             _host.Log(DiagnosticLevel.Info, "overlay", "close the game: " + outcome.Result);
             alert?.Completed(outcome with { ProcessName = outcome.ProcessName is null ? null : _host.GameNames.Display(outcome.ProcessName) });
+            if (outcome.Result == CloseGameResult.AwaitingConfirmation
+                && await closeGame.WatchLateExitAsync(CancellationToken.None) is { } late)
+            {
+                alert?.ClosedLate(_host.GameNames.Display(late));
+            }
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {

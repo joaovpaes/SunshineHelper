@@ -67,6 +67,9 @@ public static class DiagnosticEvents
 
     public static DiagnosticEvent CloseLauncherToFront { get; } = new(4011, "close-launcher-to-front");
 
+    /// <summary>A game that "did not close" in time exited on its own within the confirmation window.</summary>
+    public static DiagnosticEvent CloseLate { get; } = new(4012, "close-late");
+
     public static DiagnosticEvent QuitSkipped { get; } = new(4021, "quit-skipped");
 
     public static DiagnosticEvent QuitAsked { get; } = new(4022, "quit-asked");
