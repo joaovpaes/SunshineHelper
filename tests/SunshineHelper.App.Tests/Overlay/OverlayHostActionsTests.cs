@@ -147,7 +147,7 @@ public sealed class OverlayHostActionsTests : OverlayHostTest
 
         Clock.Advance(TimeSpan.FromSeconds(1));
 
-        Journal.ShouldBe(["app:change:quarto", "focus:overlay"]);
+        Journal.ShouldBe(["app:change:quarto", "read:game-front", "focus:overlay"]);
 
         Clock.Advance(TimeSpan.FromSeconds(2));
         Logged("in front before the change: 'Charlie'; 1 s after: 'chrome'").ShouldBeTrue();

@@ -5,7 +5,8 @@
 # the PC asks first (default "No"). To cancel: hold Ctrl+Shift+Q for 1 s on the PC's keyboard, or create the file
 # %TEMP%\sunshinehelper-tablet\e2e-cancel; the script then ends the session, puts the PC back and reports what ran.
 #
-# Usage: powershell -File tools\tablet_e2e.ps1 [-Only lista,sessao,JR1] [-List]
+# Usage: powershell -File tools\tablet_e2e.ps1 [-Only lista,sessao,JR1] [-List] [-DesktopFirst]
+#   -DesktopFirst  Playnite in window mode is open before the stream; each quit must bring it back
 #   lista   overlay on Playnite's list, the Adjust screen and every overlay function, with no game
 #   sessao  pause, resume, quit and reconnect, with no game
 #   JR1..   one reference game each: launch, adjust, pause, back to Playnite, close
@@ -16,7 +17,7 @@
 # Optional list-view.txt, same folder: the print (Get-ScreenPrint, numbers separated by spaces) of the list right
 # after listReset, to notice that B switched the view (row or grid) and switch it back.
 # and %LOCALAPPDATA%\SunshineHelper\matriz-local.json (program -> JRn). Game names never enter the repository.
-param([string[]]$Only = @('lista', 'sessao', 'JR1', 'JR2', 'JR3', 'JR4'), [switch]$List)
+param([string[]]$Only = @('lista', 'sessao', 'JR1', 'JR2', 'JR3', 'JR4'), [switch]$List, [switch]$DesktopFirst)
 
 $Only = @($Only | ForEach-Object { $_ -split ',' })
 if ($List) { "blocks: $($Only -join ', ')"; return }
@@ -80,7 +81,7 @@ $plan = [ordered]@{}
 if ($Only -contains 'lista') { $plan += [ordered]@{ '01' = 1; '06' = 1; '07' = 0.5; '10a' = 1; '10b' = 0.5; '10c' = 0.5; '10d' = 0.5 } }
 if ($Only -contains 'sessao') { $plan += [ordered]@{ '03' = 1; '04' = 0.5; '05' = 1 } }
 foreach ($jr in $Only | Where-Object { $_ -match '^JR\d$' }) {
-    foreach ($step in @(@('02', 2), @('08', 1.5), @('10', 0.5), @('03', 1), @('09', 0.5), @('04', 0.5))) { $plan["$($step[0])-$jr"] = $step[1] }
+    foreach ($step in @(@('02', 2), @('12', 0.5), @('08', 1.5), @('10', 0.5), @('03', 1), @('09', 0.5), @('04', 0.5))) { $plan["$($step[0])-$jr"] = $step[1] }
 }
 $statusFile = Join-Path $stateDir 'e2e-status.json'
 
@@ -190,11 +191,38 @@ function Press([string]$Buttons, [int]$Times = 1, [int]$Hold = 0) {
 
 function Open-Overlay {
     $mark = Get-LogMark
-    Press 'ls,rs' -Hold 1400
+    Press 'ls,rs' -Hold 1800   # the combo asks for 1.5 s; 1400 fell short on a fast press
     if (-not (Wait-Until { (Get-LogSince $mark) -match 'overlay#2001' } 8)) { throw 'the overlay did not open (LS + RS).' }
     Start-Sleep -Milliseconds 600
 }
 function Close-Overlay { Press b; Start-Sleep -Milliseconds 900 }
+function Get-LogTime([string]$Log, [string]$Pattern) {
+    $line = [regex]::Match($Log, "(?m)^(\S+ \S+) \[\w+\] [^\n]*?$Pattern")
+    if ($line.Success) { [datetime]::ParseExact($line.Groups[1].Value, 'yyyy-MM-dd HH:mm:ss.fff', $null) }
+}
+
+# How long the overlay takes over a game (D-OVERLAY-DEMORA-SENTIDA). Told from app.log: the combo (held 1.5 s
+# before this), the window on screen and, over an administrator game, the front; the slide in comes on top.
+# The 150 ms budget (P13) is judged from the second opening: the first of a session costs more.
+function Test-OverlayOpening {
+    foreach ($n in 1..3) {
+        $mark = Get-LogMark
+        Open-Overlay
+        $log = Get-LogSince $mark
+        $fired = Get-LogTime $log "combo 'overlay' fired"
+        $opened = Get-LogTime $log 'overlay: opened\s*$'
+        $front = Get-LogTime $log 'took the front over'
+        $openMs = [regex]::Match($log, 'open-ms=(\d+)').Groups[1].Value
+        if (-not $fired -or -not $opened -or -not $openMs) { Check "opening $n was told in app.log" $false }
+        else {
+            $text = 'combo to window {0:0} ms, open-ms {1}' -f ($opened - $fired).TotalMilliseconds, $openMs
+            if ($front) { $text += ', combo to front {0:0} ms (administrator task)' -f ($front - $fired).TotalMilliseconds }
+            if ($n -eq 1) { Note "opening 1: $text" }
+            else { Check "opening $n within 150 ms" ([int]$openMs -le 150) $text }
+        }
+        Close-Overlay
+    }
+}
 # Tabs from Home: 1 Profiles, 2 Adjust, 3 Windows, 4 Shortcuts, 5 Control, 6 Problem.
 function Open-Tab([int]$Index) { Open-Overlay; Press rb -Times $Index; Start-Sleep -Milliseconds 400 }
 function Close-Tab { Press b; Close-Overlay }
@@ -423,6 +451,9 @@ function Stop-Session([string]$When) {
     if ((Test-StreamShown) -and (Get-ForegroundName) -match 'Playnite') { Press b; Start-Sleep 1; Reset-PlayniteList }
     Invoke-Quit | Out-Null
     Test-Restored $When
+    if ($DesktopFirst) {
+        Check "Playnite window mode back $When" (Wait-Until { Get-Process Playnite.DesktopApp -ErrorAction SilentlyContinue } 30)
+    }
     # The last word of the session's log, not one after the quit: "Restore now" takes it down earlier.
     Check "black backdrop gone $When" (Wait-Until {
             @([regex]::Matches((Get-LogSince $script:streamMark), 'backdrop: (shown|taken down)'))[-1].Value -match 'taken down' } 15)
@@ -493,6 +524,10 @@ function Invoke-GameBlock([string]$Jr) {
         Check 'curtain shown and gone' ((Get-LogSince $mark) -match 'curtain#\d+: shown' -and (Get-LogSince $mark) -match 'curtain#\d+: left')
     }
     if (-not $script:game) { try { Invoke-Cleanup } catch { }; return }
+    Test-Case "12-$Jr" "${Jr}: tempo para abrir o overlay" {
+        Test-OverlayOpening
+        Check "$Jr still in front after the overlay" (Wait-Until { (Get-ForegroundName) -eq $script:game } 10) (Get-ForegroundName)
+    }
     Test-Case "08-$Jr" "${Jr}: resolução, HDR e FPS" { Test-AdjustOneByOne; Test-AdjustTogether }
     Test-Case "10-$Jr" "${Jr}: perfis e pacote pelo overlay" { Test-ProfilesTab; Test-Package }
     Test-Case "03-$Jr" "${Jr}: Voltar congela o jogo; retomar solta" {
@@ -550,13 +585,19 @@ Remove-Item $cancelFile -ErrorAction SilentlyContinue
 Get-Device
 $problems = @()
 if (-not (Get-Process SunshineHelper -ErrorAction SilentlyContinue)) { $problems += 'the app is not running' }
-if (Get-Process 'Playnite.*' -ErrorAction SilentlyContinue) { $problems += 'close Playnite first (D-STREAM-NAO-PARA)' }
+$playniteOpen = if ($DesktopFirst) { 'Playnite.FullscreenApp' } else { 'Playnite.*' }
+if (Get-Process $playniteOpen -ErrorAction SilentlyContinue) { $problems += 'close Playnite first (D-STREAM-NAO-PARA)' }
+$playniteDesktop = Join-Path $env:LOCALAPPDATA 'Playnite\Playnite.DesktopApp.exe'
+if ($DesktopFirst -and -not (Test-Path $playniteDesktop)) { $problems += 'Playnite.DesktopApp.exe not found' }
 if (Get-Session) { $problems += 'a session is still open on this PC' }
 if (-not (Test-Path $rtssProfile)) { $problems += 'RTSS profile not found' }
 if ($problems) { throw "cannot start: $($problems -join '; ')." }
 if (Get-Process steam -ErrorAction SilentlyContinue) { Write-Warning 'Steam is open: the "Steam closes by itself" check will not run.' }
 
 if (-not (Request-Authorization)) { Write-Host 'not authorized: nothing was done.'; return }
+if ($DesktopFirst -and -not (Get-Process Playnite.DesktopApp -ErrorAction SilentlyContinue)) {
+    Start-Process $playniteDesktop; Start-Sleep 20   # window mode open before the stream (ADR 0062, addendum 10)
+}
 $baseline = Get-PcState
 $settings = Read-Shared $settingsFile | ConvertFrom-Json
 Copy-Item $settingsFile (Join-Path $runDir 'settings-before.json')

@@ -133,6 +133,10 @@ public static class DiagnosticEvents
 
     public static DiagnosticEvent AudioWatcherStarted { get; } = new(5005, "audio-watcher-started");
 
+    public static DiagnosticEvent AudioMuted { get; } = new(5007, "audio-muted");
+
+    public static DiagnosticEvent AudioUnmuted { get; } = new(5008, "audio-unmuted");
+
     public static DiagnosticEvent AudioStaleGameSignal { get; } = new(5006, "audio-stale-game-signal");
 
     public static DiagnosticEvent LaunchStarted { get; } = new(6001, "launch-started");
@@ -335,6 +339,8 @@ public static class DiagnosticEvents
         AudioNewSession,
         AudioWatcherStarted,
         AudioStaleGameSignal,
+        AudioMuted,
+        AudioUnmuted,
         LaunchStarted,
         LaunchNotReopening,
         LaunchShutdownFailed,

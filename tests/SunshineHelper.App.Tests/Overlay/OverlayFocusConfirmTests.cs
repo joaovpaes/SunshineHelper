@@ -30,7 +30,7 @@ public sealed class OverlayFocusConfirmTests : OverlayHostTest
 
         Clock.Advance(_first);
 
-        Journal.ShouldBe(["focus:overlay"]);
+        Journal.ShouldBe(["read:game-front", "focus:overlay"]);
         Desktop.Foreground.ShouldBe((nint)FakeOverlayDesktopHandle);
     }
 
@@ -43,7 +43,7 @@ public sealed class OverlayFocusConfirmTests : OverlayHostTest
         Desktop.Foreground = GameWindow;
         Clock.Advance(_second);
 
-        Journal.ShouldBe(["focus:overlay"]);
+        Journal.ShouldBe(["read:game-front", "focus:overlay"]);
         Logged("focus-confirm: 100 ms=ok; 300 ms=retaken").ShouldBeTrue();
     }
 
@@ -58,6 +58,24 @@ public sealed class OverlayFocusConfirmTests : OverlayHostTest
         Clock.Advance(_second);
 
         Logged("focus-confirm: 100 ms=refused; 300 ms=refused").ShouldBeTrue();
+    }
+
+    [Fact]
+    public void Sobre_jogo_de_administrador_pede_so_a_tarefa_sem_pedido_proprio()
+    {
+        // D-OVERLAY-TRAVADA-ABERTURA: the app's own request is always refused there, and trying it holds
+        // the drawing thread for ~0.3 s in the middle of the slide in.
+        Start(freezeFirst: true);
+        Env.FocusElevated(Game);
+        Desktop.Refused.Add(FakeOverlayDesktopHandle);
+        Host.Open();
+        Journal.Clear();
+
+        Clock.Advance(_first);
+        Clock.Advance(_second);
+
+        Journal.ShouldNotContain("focus:overlay");
+        Journal.ShouldContain("task:Focus:777");
     }
 
     [Fact]

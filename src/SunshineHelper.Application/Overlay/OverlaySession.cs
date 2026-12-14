@@ -1045,15 +1045,19 @@ public sealed partial class OverlaySession
             return "ok";
         }
 
-        var outcome = _desktop.Focus(window.Handle);
+        // Over an administrator game the app's own request always fails, after ~0.3 s of tries on the
+        // drawing thread, in the middle of the slide in (D-OVERLAY-TRAVADA-ABERTURA): as at the opening,
+        // go straight to the task.
+        ForegroundWindow front = _host.OverlayFront.Classify(_host.GetGameForeground());
+        bool overAdministrator = OverlayFrontService.NeedsTask(front);
+        var outcome = overAdministrator ? FocusOutcome.Refused : _desktop.Focus(window.Handle);
         if (outcome != FocusOutcome.Refused)
         {
             _host.Log(DiagnosticLevel.Info, "overlay", "took the front back " + when + " (" + FocusText(outcome) + ")");
             return "retaken";
         }
 
-        ForegroundWindow front = _host.OverlayFront.Classify(_host.GetGameForeground());
-        if (OverlayFrontService.NeedsTask(front))
+        if (overAdministrator)
         {
             await TakeFrontThroughTaskAsync(front, when);
         }

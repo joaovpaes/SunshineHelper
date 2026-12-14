@@ -33,15 +33,15 @@ public sealed class WindowsPlayniteMixer : IPlayniteMixer
         return !any ? PlayniteMixerState.NoSession : allMuted ? PlayniteMixerState.Muted : PlayniteMixerState.NotMuted;
     }
 
-    public bool SetMuted(bool muted)
+    public int SetMuted(bool muted)
     {
-        bool changed = false;
+        int changed = 0;
         Guid context = Guid.Empty;
         ForEachPlayniteSession(volume =>
         {
             if (volume.SetMute(muted, ref context) == 0)
             {
-                changed = true;
+                changed++;
             }
 
             return true;

@@ -154,10 +154,15 @@ public sealed class PlayniteAudioModule : IEnvironmentModule
         }
 
         _note.Write(); // Before muting, so a crash in between still leaves the proof.
-        if (!_mixer.SetMuted(true))
+        int muted = _mixer.SetMuted(true);
+        if (muted == 0)
         {
             _note.Delete();
+            return;
         }
+
+        // The number of sessions tells, from app.log, whether an output kept its mute (D-PLAYNITE-MUDO).
+        _log.Write(DiagnosticLevel.Info, LogArea, DiagnosticEvents.AudioMuted, $"Playnite silenciado durante o jogo (sessões de áudio: {muted}).");
     }
 
     private bool TryUnmute()
@@ -184,10 +189,13 @@ public sealed class PlayniteAudioModule : IEnvironmentModule
             return true;
         }
 
-        if (!_mixer.SetMuted(false))
+        int unmuted = _mixer.SetMuted(false);
+        if (unmuted == 0)
         {
             return false;
         }
+
+        _log.Write(DiagnosticLevel.Info, LogArea, DiagnosticEvents.AudioUnmuted, $"Mudo do Playnite tirado (sessões de áudio: {unmuted}).");
 
         _note.Delete();
         return true;

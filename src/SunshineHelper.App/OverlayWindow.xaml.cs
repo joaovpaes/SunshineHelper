@@ -111,26 +111,28 @@ public partial class OverlayWindow : Window, IOverlaySurface
 
     void IOverlaySurface.Close() => Dismiss();
 
+    /// <summary>False when Windows is set to reduce animations.</summary>
+    internal bool Animates { get; set; } = SystemParameters.ClientAreaAnimation;
+
     /// <summary>Shows the window. With <paramref name="takeFocus"/> false it opens without being
     /// activated, so the game keeps the focus.</summary>
     internal void Open(bool takeFocus)
     {
         ShowActivated = takeFocus;
-        Show();
-        SlideIn();
-    }
 
-    /// <summary>The panel slides in from the left (Motion.Overlay), unless Windows is set to reduce animations.</summary>
-    private void SlideIn()
-    {
-        if (!SystemParameters.ClientAreaAnimation)
+        // The panel leaves the screen before Show, which draws a first frame at once: set after it, the
+        // overlay showed whole for an instant and only then slid in.
+        System.Windows.Media.TranslateTransform? slide = null;
+        if (Animates)
         {
-            return;
+            slide = new System.Windows.Media.TranslateTransform(-PanelBorder.Width, 0);
+            PanelBorder.RenderTransform = slide;
         }
 
-        var slide = new System.Windows.Media.TranslateTransform();
-        PanelBorder.RenderTransform = slide;
-        slide.BeginAnimation(System.Windows.Media.TranslateTransform.XProperty, Motion(-PanelBorder.Width, 0));
+        Show();
+
+        // The way in (Motion.Overlay), unless Windows is set to reduce animations.
+        slide?.BeginAnimation(System.Windows.Media.TranslateTransform.XProperty, Motion(slide.X, 0));
     }
 
     /// <summary>
@@ -145,7 +147,7 @@ public partial class OverlayWindow : Window, IOverlaySurface
             return;
         }
 
-        if (!SystemParameters.ClientAreaAnimation || !IsVisible)
+        if (!Animates || !IsVisible)
         {
             Close();
             return;

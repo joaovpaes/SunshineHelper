@@ -20,8 +20,8 @@ public interface IPlayniteMixer
     /// <summary>Read-only. Muted when every Playnite session is muted.</summary>
     PlayniteMixerState Read();
 
-    /// <summary>Sets the mute of the Playnite sessions. False when there is no session to change.</summary>
-    bool SetMuted(bool muted);
+    /// <summary>Sets the mute of the Playnite sessions. Returns how many sessions changed (0: none to change).</summary>
+    int SetMuted(bool muted);
 }
 
 /// <summary>Whether a game is open through Playnite, from <c>playnite-game.json</c> (ADR 0022).</summary>
