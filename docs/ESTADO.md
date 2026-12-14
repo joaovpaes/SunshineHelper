@@ -23,6 +23,8 @@
 - **D-OVERLAY-PRIMEIRA-ABERTURA (2026-12-14):** ler a tarefa de administrador quando a transmissão começa; **mesclado (#463, a7117d7)**. AP4: pausa da 1ª abertura sobre jogo de administrador de ~297 para 219 ms. Montar a janela antes não adiantou (fora do PR). Jogo comum segue com ~200 ms na 1ª abertura (~115 depois): janela e foco só custam no 1º `Show`; segue aberto no `problemas.log`
 - **D-MENSAGEM-TECNICA (2026-12-14, com a I27):** avisos de sessão em palavras de leigo (overlay e Painel), regra em `docs/regras/mensagens-ao-usuario.md`, limite do driver no README; **1ª parte mesclada (#464)**, sem prova no PC; **2ª parte mesclada (#465)**: salvar, janelas, pacote, Geral, RTSS, Playnite e settings dizem a causa em palavras simples; sem prova no PC. Próximo item: a decidir pelo João na fila do `problemas.log`; ideia I29 (aviso no começo da transmissão) aguarda decisão
 - **D-ANIMACAO-OVERLAY-BARRA (2026-12-14): aprovado no PC e "pode mesclar" (#466)**; overlay 600 ms. Fila do `problemas.log` espera (recomendado: D-CI-CONSUMO-LIMITE)
+- **D-DEFENDER-AUXILIAR (2026-12-14):** o Defender apagou o auxiliar elevado novo (local, sem console, #461) e a tarefa agendada (`Behavior:Win32/Execution.A!ml`). **Não publicar versão antes de resolver**; sem exceção nem contorno; caminho: falso positivo no WDSI e prova com o binário da CI. No PC do João há **exceção do Defender** (autorizada, 2026-12-14) só para o arquivo instalado em `Program Files`: provas neste PC não valem para o alerta; a cópia em `Preview` é o auxiliar anterior
+- **Próximo chat (João, 2026-12-14): trabalhar sobre a `v0.2.0-preview.2`.** Pontos dele: (1) D-TERMINAL-JOGO-ADMIN (auxiliar antigo instalado) (2) D-FECHAR-DEMORA-AVISO (3) I30 Restaurar e Gerar relatório na aba Problema (4) I31 reorganizar a aba Controle (5) D-ATALHO-RTSS (Ctrl direito?) (6) I32 ligar/desligar telemetria do RTSS no Início. Decididos por ele: fazer
 - CI instável: D-CI-CONSUMO-LIMITE (normal 0,10 a 0,17%, limite 0,2%): o `perf-smoke.json` agora traz `windowCpuPercent`; na próxima falha, ler antes de repetir (início alto = aquecimento; espalhado = trabalho em repouso) · `OverlayRenderingTests...draws_the_same_picture_twice` (E18a, ler `pixels differ`) e D-CI-SMOKE-FATAL-20S (`problemas.log`)
 - Decisões que valem: ciclo fecha por objetivo (ADR 0055); nenhuma versão espera uso, só o teste livre de 15 min do João no AP4 (ADR 0040); na estável, 6 interruptores ligados (`OnByDefault`), `diagnostics.markProblem` desligado
 - Pendências: `baseline.json` do PF4 · D-DIAG-SETTINGS-BOM
@@ -37,7 +39,7 @@
 - 2026-12-12: `main` (b41b2f4) no AP4 com as transições ligadas: cortina (conexão, JR3 e JR4, abrir e fechar), Steam silenciosa (abriu e fechou 5 min depois), barra oculta, fundo preto (só pelo log) e volta 8/8, tudo ok; achado E23-CORTINA-DIALOGO no `problemas.log`; PC devolvido à `v0.1.0`
 
 ## Aguardando o João (máx. 5 linhas: ID · o quê · tipo · bloqueia?)
-- D-FECHAR-ADMIN · testar fechar o jogo de administrador com o Playnite em modo janela (porteiro e auxiliar novos instalados 2026-12-14; no `Preview`, porteiro antigo guardado na pasta temporária `ramo466\backup`) e terminal que pisca · TESTE · não bloqueia. No PC roda o app do ramo (pasta temporária): depois do teste, reabrir `C:\Projetos\Preview\SunshineHelper.exe --minimized`
+- D-FECHAR-ADMIN · `C:\Projetos\Preview` compilado da `main` (e0e8ff9), auxiliar novo instalado: testar fechar o jogo de administrador com o Playnite em modo janela · TESTE · não bloqueia
 - SS0/SS1 · a SignPath Foundation recusou (2026-12-07: falta visibilidade pública); decidir o caminho de assinatura (reaplicar depois ou plano pago) · DECISÃO · não bloqueia; avisar se o WDSI `3845da77` sair de "In progress"; não restaurar a quarentena da `preview.22`
 - A6 · revisar a proposta ADR 0050 (a 0060 foi aprovada; adendo de 2026-12-12 já leva o E38 para o 0.4) · DECISÃO · não bloqueia
 - D-MUSICA-TELA · licença para abrir a issue do defeito no repositório do Playnite · DECISÃO · não bloqueia
@@ -49,8 +51,8 @@
 - (nenhum)
 
 ## Versões
-- Estável: **`v0.1.0`** (2026-12-09, commit 8b08e67) · Candidata: (nenhuma) · Preview: **`v0.2.0-preview.1`** (2026-12-13, f24069c)
-- No GitHub existem a `v0.1.0` e a `v0.2.0-preview.1`: as previews e rc do 0.1 não estão mais lá. Números antigos continuam sem reuso (lista em `docs/releases/`)
+- Estável: **`v0.1.0`** (2026-12-09, commit 8b08e67) · Candidata: (nenhuma) · Preview: **`v0.2.0-preview.2`** (2026-12-14)
+- No GitHub existem a `v0.1.0` , a `v0.2.0-preview.1` e a `v0.2.0-preview.2`: as previews e rc do 0.1 não estão mais lá. Números antigos continuam sem reuso (lista em `docs/releases/`)
 
 ## Histórico
 `docs/historico/` (não ler na rotina): `ESTADO-ate-2026-12-09.md` traz o marco 0.1 inteiro
