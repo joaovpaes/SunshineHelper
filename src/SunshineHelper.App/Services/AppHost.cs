@@ -219,10 +219,6 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
         remove => _handler.SessionApplyFinished -= value;
     }
 
-    /// <summary>Warms the Task Scheduler path used to pause an administrator game.</summary>
-    public void WarmUpElevatedTask() =>
-        Fire(Task.Run(WindowsElevatedGameCloser.WarmUp), "overlay", "warm up the administrator task");
-
     public event Action? StreamEnded
     {
         add => _handler.SessionEndAnswered += value;
@@ -259,6 +255,20 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
     /// <summary>Writes a line to the app log, for the parts of the UI that have something to
     /// say about a stream (the overlay's focus, for one).</summary>
     /// <summary>Starts work no one waits for (a button handler) and logs a failure (M13c).</summary>
+    /// <summary>Pays, when a stream starts, the first use of the Task Scheduler that the first pause of an
+    /// administrator game would otherwise pay (D-OVERLAY-PRIMEIRA-ABERTURA).</summary>
+    private static void WarmUpElevatedTask(IDiagnosticLog log)
+    {
+        long started = System.Diagnostics.Stopwatch.GetTimestamp();
+        WindowsElevatedGameCloser.WarmUp();
+        int ms = (int)System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds;
+        log.Write(
+            DiagnosticLevel.Info,
+            "overlay",
+            DiagnosticEvents.OverlayWarmUp,
+            string.Create(System.Globalization.CultureInfo.InvariantCulture, $"administrator task read ahead of the first pause in {ms} ms"));
+    }
+
     internal void Fire(Task task, string area, string what) => task.Observe(_diagnosticLog, area, what);
 
     public void Log(DiagnosticLevel level, string source, string message) =>
@@ -551,6 +561,8 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
         // PF2: the cost of the session (CPU and memory of this process), sampled only while a stream is on.
         var costSampler = new CostSampler(ReadOwnProcess, diagnosticLog, TimeProvider.System, Environment.ProcessorCount);
         handler.SessionStartApplied += costSampler.Start;
+        handler.SessionStartApplied += () => Task.Run(() => WarmUpElevatedTask(diagnosticLog))
+            .Observe(diagnosticLog, "overlay", "warm up the administrator task");
         // E25c: only reads Windows' rule and writes it in the log (P8: detecting never changes).
         handler.SessionStartApplied += new GameDoNotDisturbReport(new WindowsGameDoNotDisturbSource(), diagnosticLog).Write;
         handler.SessionEndAnswered += costSampler.Stop;

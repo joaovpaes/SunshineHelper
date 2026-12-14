@@ -137,16 +137,6 @@ public partial class App : System.Windows.Application
 
         KeepStartupEntryCurrent();
 
-        // D-OVERLAY-PRIMEIRA-ABERTURA: once a stream is set up, pay the first-time costs of the
-        // overlay while nothing waits for it (not at sign-in: that would count against idle memory).
-        _host.StreamApplied += _ => Dispatcher.InvokeAsync(
-            () =>
-            {
-                overlay.WarmUp();
-                _host?.WarmUpElevatedTask();
-            },
-            System.Windows.Threading.DispatcherPriority.ApplicationIdle);
-
         _window = new MainWindow(_host);
 
         // Started by Windows at sign-in (--minimized): stay in the tray. The tray's Open and

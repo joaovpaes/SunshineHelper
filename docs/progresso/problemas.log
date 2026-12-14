@@ -114,3 +114,4 @@
 2026-12-14 | D-CORTINA-RETOMADA | aberto | 0 | Causa no codigo (teste reproduz): a cortina Connect so tinha o Playnite como alvo; na retomada o jogo esta na frente. Correcao no PR 462; falta provar no AP4 | app.log 2026-12-14 10:41:27; PR 462
 2026-12-14 | D-CORTINA-RETOMADA | aberto | 0 | Provado no AP4 (JR2, build do ramo): retomada com o jogo aberto, cortina saiu em 1,3 s; falta mesclar | e2e-20261214-114415; app.log 11:48:28.327 -> 11:48:29.644
 2026-12-14 | D-CORTINA-RETOMADA | resolvido | 0 | Corrigido no PR 462 (cortina da retomada sai com o jogo na frente); AP4 JR2 1,3 s | PR 462 mesclado (e2c067a)
+2026-12-14 | D-OVERLAY-PRIMEIRA-ABERTURA | aberto | 1 | 1a abertura: tarefa lida ao comecar a transmissao (pausa de admin 297->219 ms); janela montada antes nao adiantou; jogo comum segue ~200 ms (limite 150) | AP4 2026-12-14 12:11 (JR2 open-ms 310) e 12:17 (JR1 open-ms 200); e2e-20261214-120933 e e2e-20261214-121544

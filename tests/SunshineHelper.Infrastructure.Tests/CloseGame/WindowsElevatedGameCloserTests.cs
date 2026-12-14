@@ -79,6 +79,13 @@ public sealed class WindowsElevatedGameCloserTests
         clock.Waited.ShouldBeGreaterThanOrEqualTo(TimeSpan.FromSeconds(30));
     }
 
+    [Fact]
+    public void O_aquecimento_so_le_a_tarefa_e_vale_com_ou_sem_ela()
+    {
+        // Read only: it never starts the task, so it runs on any PC (D-OVERLAY-PRIMEIRA-ABERTURA).
+        Should.NotThrow(WindowsElevatedGameCloser.WarmUp);
+    }
+
     private static ProcessIdentity Self()
     {
         using Process self = Process.GetCurrentProcess();
