@@ -77,6 +77,11 @@ public sealed class TriggerChannelHandler : IDisposable
     /// Handlers run on the caller's thread, so they must be quick or hand the work off.</summary>
     public event Action? SessionEndAnswered;
 
+    /// <summary>Raised after a <c>session-end</c> that means the stream is over: any reason but
+    /// <see cref="SessionEndReason.Disconnect"/>, which "Restore now" also sends with the stream still on.
+    /// Handlers run on the caller's thread, so they must be quick.</summary>
+    public event Action? StreamQuitAnswered;
+
     /// <summary>Raised after a <c>session-start</c> was applied (ROADMAP PF2: the cost sampling starts).
     /// Handlers run on the caller's thread, so they must be quick.</summary>
     public event Action? SessionStartApplied;
@@ -142,6 +147,10 @@ public sealed class TriggerChannelHandler : IDisposable
         if (request.Op == TriggerOp.SessionEnd)
         {
             SessionEndAnswered?.Invoke();
+            if (!string.Equals(request.Reason, SessionEndReason.Disconnect, StringComparison.Ordinal))
+            {
+                StreamQuitAnswered?.Invoke();
+            }
         }
         else if (request.Op == TriggerOp.SessionStart && response.Ok)
         {

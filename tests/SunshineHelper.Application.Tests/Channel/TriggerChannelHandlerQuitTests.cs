@@ -69,6 +69,24 @@ public sealed class TriggerChannelHandlerQuitTests
         _env.Calls.ShouldNotContain("closeWindow:900:9000");
     }
 
+    // D-OVERLAY-FICA-APOS-RESTAURAR: "Restore now" sends a disconnect with the stream still on.
+    [Theory]
+    [InlineData(SessionEndReason.Cancel, 1)]
+    [InlineData(null, 1)]
+    [InlineData(SessionEndReason.SunshineExited, 1)]
+    [InlineData(SessionEndReason.Disconnect, 0)]
+    public async Task So_o_fim_que_encerra_a_transmissao_e_avisado(string? reason, int expected)
+    {
+        using var handler = NewHandler();
+        int ended = 0;
+        handler.StreamQuitAnswered += () => ended++;
+        await StartAsync(handler);
+
+        await EndAsync(handler, reason);
+
+        ended.ShouldBe(expected);
+    }
+
     [Fact]
     public async Task Interruptor_desligado_nao_fecha_o_jogo()
     {

@@ -51,6 +51,7 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
 {
     private readonly CancellationTokenSource _stopping = new();
     private readonly TriggerChannelHandler _handler;
+    private int _streamEndCount;
     private readonly NamedPipeChannelServer _pipeServer;
     private readonly SettingsService _settingsService;
     private readonly ISessionSnapshotStore _store;
@@ -90,6 +91,7 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
         Status = status;
         StartupProblems = startupProblems;
         _handler = handler;
+        handler.StreamQuitAnswered += CountStreamEnd;
         _pipeServer = pipeServer;
         _settingsService = settingsService;
         _store = store;
@@ -302,6 +304,11 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
 
     /// <summary>Whether the "Mark problem" switch is on (tray item).</summary>
     public bool MarkProblemEnabled => new FeatureFlags(Settings).IsEnabled(FeatureCatalog.MarkProblemKey);
+
+    /// <inheritdoc/>
+    public int StreamEndCount => Volatile.Read(ref _streamEndCount);
+
+    private void CountStreamEnd() => Interlocked.Increment(ref _streamEndCount);
 
     /// <summary>"Restore now" from the overlay: puts the screen back like a plain disconnect
     /// with "revert on disconnect" on. The launcher stays open, because the stream goes on and
@@ -914,6 +921,7 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
 
         var source = new SunshineLogFileSource(current.SunshineLogPath, current.Timing.LogPollIntervalMs);
         var monitor = new SunshineSessionMonitor(source, _handler, _store, Settings, _diagnosticLog);
+        monitor.StreamEnded += CountStreamEnd;
         _monitorTask = Task.Run(() => monitor.RunAsync(token), CancellationToken.None);
     }
 

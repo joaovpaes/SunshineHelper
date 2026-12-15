@@ -80,6 +80,10 @@ public interface IOverlayServices
     /// takes the picture): the caller runs it off the UI thread. Never throws.</summary>
     ProblemMark MarkProblem(ProblemOrigin origin);
 
+    /// <summary>Grows each time a stream ends (Sunshine's log or the Trigger's "Quit"). After "Restore now"
+    /// there is no session left to watch, so this is how the overlay knows the stream is over.</summary>
+    int StreamEndCount { get; }
+
     Task<ChannelResponse> RestoreNowAsync(CancellationToken cancellationToken);
 
     Task<SessionChangeResult> ChangeEnvironmentAsync(string sessionId, ActiveEnvironment active, CancellationToken cancellationToken);

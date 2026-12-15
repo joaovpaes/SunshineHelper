@@ -55,6 +55,10 @@ public sealed class SunshineSessionMonitor
         _settingsProvider = settingsProvider;
     }
 
+    /// <summary>Raised when the log says a stream is over (disconnect or quit), whether or not there is
+    /// anything to revert. Handlers run on the monitor's thread, so they must be quick.</summary>
+    public event Action? StreamEnded;
+
     /// <summary>Reads <see cref="ISunshineLogSource"/> until <paramref
     /// name="cancellationToken"/> is cancelled. Meant to run for the lifetime of the app,
     /// in the background.</summary>
@@ -105,6 +109,7 @@ public sealed class SunshineSessionMonitor
                 break;
 
             case SunshineSessionEvent.SessionEnded:
+                StreamEnded?.Invoke();
                 await HandleSessionEndedAsync(cancellationToken).ConfigureAwait(false);
                 _lastEndingSignal = null;
                 break;
