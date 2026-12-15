@@ -58,3 +58,4 @@
 2026-12-14 | I34 | aceita | usuario | 0.2 | Antes da versao estavel 0.2, como ultima etapa de correcao: avaliar separar o OverlaySession.cs (muito grande) por funcao, sem mudar comportamento | I34
 2026-12-14 | I32 | aceita | usuario | 0.2 | Overlay: linha 'Telemetria do RTSS' no Inicio liga e desliga o OSD pelo SetFlags do RTSSHooks; volta como estava no fim (opcao A, pode seguir) | I32
 2026-12-14 | I32 | aceita | usuario | 0.2 | Revisao visual: a linha 'Telemetria do RTSS' vai para a aba Atalhos, como o primeiro atalho (Joao) | I32
+2026-12-15 | I35 | nova | usuario | - | Limpar a memoria do PC pelo overlay (como o 'Aumentar' do Microsoft PC Manager), com recurso proprio; ativada pela pessoa, nao e gatilho automatico | -
