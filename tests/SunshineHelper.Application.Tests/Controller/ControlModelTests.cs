@@ -38,15 +38,59 @@ public class ControlModelTests
 
     private ControlModel Create(AppSettings settings, string? profileId = null) => new(settings, profileId, _time);
 
+    /// <summary>Opens the screen that has the row, from wherever the model is, and selects it.</summary>
     private static void GoTo(ControlModel model, ControlRowKind kind, string? comboId)
     {
-        var wanted = new ControlRow(kind, comboId);
-        for (int i = 0; i < 20 && model.SelectedRow != wanted; i++)
+        while (model.Page != ControlPage.Cards)
+        {
+            model.Handle(NavInput.Back);
+        }
+
+        string combo = comboId ?? CloseGame;
+        Select(model, new ControlRow(ControlRowKind.Open, combo));
+        model.Handle(NavInput.Confirm);
+
+        if (kind is ControlRowKind.RecordForProfile or ControlRowKind.RecordForAll)
+        {
+            Select(model, new ControlRow(ControlRowKind.Record, combo));
+            if (model.ProfileId is null)
+            {
+                kind.ShouldBe(ControlRowKind.RecordForAll);
+                return;
+            }
+
+            model.Handle(NavInput.Confirm);
+        }
+
+        Select(model, new ControlRow(kind, comboId));
+    }
+
+    private static void Select(ControlModel model, ControlRow wanted)
+    {
+        for (int i = 0; i < 10; i++)
+        {
+            model.Handle(NavInput.Up);
+        }
+
+        for (int i = 0; i < 10 && model.SelectedRow != wanted; i++)
         {
             model.Handle(NavInput.Down);
         }
 
         model.SelectedRow.ShouldBe(wanted);
+    }
+
+    /// <summary>The rows of a combo's own screen.</summary>
+    private static IReadOnlyList<ControlRow> RowsOf(ControlModel model, string comboId)
+    {
+        while (model.Page != ControlPage.Cards)
+        {
+            model.Handle(NavInput.Back);
+        }
+
+        Select(model, new ControlRow(ControlRowKind.Open, comboId));
+        model.Handle(NavInput.Confirm);
+        return [.. model.Rows];
     }
 
     /// <summary>Feeds the same buttons every 16 ms; stops at the first request.</summary>
@@ -83,16 +127,48 @@ public class ControlModelTests
     }
 
     [Fact]
-    public void Sem_perfil_so_ha_gravar_para_todos()
+    public void A_aba_abre_com_um_cartao_por_combo_o_do_overlay_primeiro()
     {
         var model = Create(Settings());
 
-        model.ProfileId.ShouldBeNull();
-        model.ProfileName.ShouldBeNull();
-        model.Rows.ShouldNotContain(row => row.Kind == ControlRowKind.RecordForProfile);
-        model.Rows.ShouldContain(new ControlRow(ControlRowKind.RecordForAll, CloseGame));
-        model.Rows.ShouldContain(new ControlRow(ControlRowKind.RecordForAll, Overlay));
-        model.Rows[^1].ShouldBe(new ControlRow(ControlRowKind.ToggleCloseGame, null));
+        model.Page.ShouldBe(ControlPage.Cards);
+        model.Rows.ShouldBe([new ControlRow(ControlRowKind.Open, Overlay), new ControlRow(ControlRowKind.Open, CloseGame)]);
+    }
+
+    [Fact]
+    public void A_num_cartao_abre_so_as_opcoes_daquele_combo_e_B_volta_para_o_cartao()
+    {
+        var model = Create(Settings());
+        Select(model, new ControlRow(ControlRowKind.Open, CloseGame));
+
+        model.Handle(NavInput.Confirm).ShouldBe(ControlRequest.None);
+
+        model.Page.ShouldBe(ControlPage.Combo);
+        model.ComboId.ShouldBe(CloseGame);
+        model.Rows.ShouldBe(
+        [
+            new ControlRow(ControlRowKind.ToggleCloseGame, null),
+            new ControlRow(ControlRowKind.HoldTime, CloseGame),
+            new ControlRow(ControlRowKind.Record, CloseGame),
+        ]);
+        model.SelectedIndex.ShouldBe(0);
+
+        model.Handle(NavInput.Back).ShouldBe(ControlRequest.None);
+
+        model.Page.ShouldBe(ControlPage.Cards);
+        model.ComboId.ShouldBeNull();
+        model.SelectedRow.ShouldBe(new ControlRow(ControlRowKind.Open, CloseGame));
+    }
+
+    [Fact]
+    public void Sem_perfil_mudar_os_botoes_ja_grava_para_todos()
+    {
+        var model = Create(Settings());
+        GoTo(model, ControlRowKind.RecordForAll, CloseGame);
+
+        model.Handle(NavInput.Confirm);
+
+        model.Recording.ShouldNotBeNull().ProfileId.ShouldBeNull();
     }
 
     [Fact]
@@ -104,14 +180,82 @@ public class ControlModelTests
     }
 
     [Fact]
-    public void Com_perfil_ha_gravar_para_este_perfil_e_o_nome()
+    public void Com_perfil_mudar_os_botoes_pergunta_onde_vale()
     {
         var model = Create(Settings(Profile("celular")), "celular");
-
-        model.ProfileId.ShouldBe("celular");
         model.ProfileName.ShouldBe("Perfil celular");
-        model.Rows.ShouldContain(new ControlRow(ControlRowKind.RecordForProfile, CloseGame));
-        model.Rows.ShouldContain(new ControlRow(ControlRowKind.RecordForProfile, Overlay));
+        RowsOf(model, Overlay);
+        Select(model, new ControlRow(ControlRowKind.Record, Overlay));
+
+        model.Handle(NavInput.Confirm);
+
+        model.Recording.ShouldBeNull();
+        model.Page.ShouldBe(ControlPage.Scope);
+        model.Rows.ShouldBe([new ControlRow(ControlRowKind.RecordForProfile, Overlay), new ControlRow(ControlRowKind.RecordForAll, Overlay)]);
+
+        model.Handle(NavInput.Back).ShouldBe(ControlRequest.None);
+
+        model.Page.ShouldBe(ControlPage.Combo);
+        model.SelectedRow.ShouldBe(new ControlRow(ControlRowKind.Record, Overlay));
+    }
+
+    [Fact]
+    public void Depois_de_gravar_a_tela_volta_para_as_opcoes_do_combo()
+    {
+        var model = Create(Settings(Profile("celular")), "celular");
+        StartAndRecord(model, ControlRowKind.RecordForProfile, CloseGame, ShouldersY);
+
+        model.Handle(NavInput.Back);
+
+        model.Recording.ShouldBeNull();
+        model.Page.ShouldBe(ControlPage.Combo);
+        model.SelectedRow.ShouldBe(new ControlRow(ControlRowKind.Record, CloseGame));
+    }
+
+    [Fact]
+    public void Com_o_fechar_o_jogo_desligado_so_o_liga_desliga_recebe_o_foco()
+    {
+        var model = Create(Settings() with { Controller = new ControllerSettings() });
+        RowsOf(model, CloseGame);
+
+        model.Handle(NavInput.Down);
+
+        model.SelectedRow.ShouldBe(new ControlRow(ControlRowKind.ToggleCloseGame, null));
+        model.IsEnabled(new ControlRow(ControlRowKind.HoldTime, CloseGame)).ShouldBeFalse();
+        model.IsEnabled(new ControlRow(ControlRowKind.Record, CloseGame)).ShouldBeFalse();
+        model.IsEnabled(model.SelectedRow).ShouldBeTrue();
+    }
+
+    [Fact]
+    public void Se_o_app_desliga_o_fechar_o_jogo_o_foco_vai_para_o_liga_desliga()
+    {
+        var model = Create(Settings());
+        GoTo(model, ControlRowKind.HoldTime, CloseGame);
+
+        model.Update(Settings() with { Controller = new ControllerSettings() }, null);
+
+        model.SelectedRow.ShouldBe(new ControlRow(ControlRowKind.ToggleCloseGame, null));
+    }
+
+    [Fact]
+    public void O_overlay_nao_tem_liga_desliga()
+    {
+        var model = Create(Settings() with { Controller = new ControllerSettings() });
+
+        RowsOf(model, Overlay).ShouldNotContain(row => row.Kind == ControlRowKind.ToggleCloseGame);
+        model.Rows.ShouldAllBe(row => model.IsEnabled(row));
+    }
+
+    [Fact]
+    public void Voltar_para_os_cartoes_ao_trocar_de_aba()
+    {
+        var model = Create(Settings());
+        RowsOf(model, CloseGame);
+
+        model.ResetPage();
+
+        model.Page.ShouldBe(ControlPage.Cards);
+        model.SelectedIndex.ShouldBe(0);
     }
 
     [Fact]
@@ -120,8 +264,8 @@ public class ControlModelTests
         var own = Profile("celular", new ProfileControllerSettings { CloseGameCombo = Own(5000, GamepadButtons.LeftShoulder, GamepadButtons.RightShoulder, GamepadButtons.Y) });
         var model = Create(Settings(own), "celular");
 
-        model.Rows.ShouldContain(new ControlRow(ControlRowKind.UseGlobal, CloseGame));
-        model.Rows.ShouldNotContain(new ControlRow(ControlRowKind.UseGlobal, Overlay));
+        RowsOf(model, CloseGame).ShouldContain(new ControlRow(ControlRowKind.UseGlobal, CloseGame));
+        RowsOf(model, Overlay).ShouldNotContain(new ControlRow(ControlRowKind.UseGlobal, Overlay));
         model.IsOwn(CloseGame).ShouldBeTrue();
         model.IsOwn(Overlay).ShouldBeFalse();
     }
@@ -129,7 +273,9 @@ public class ControlModelTests
     [Fact]
     public void Voltar_ao_padrao_so_aparece_quando_o_global_difere_do_de_fabrica()
     {
-        Create(Settings()).Rows.ShouldNotContain(row => row.Kind == ControlRowKind.ResetGlobal);
+        var plain = Create(Settings());
+        RowsOf(plain, CloseGame).ShouldNotContain(row => row.Kind == ControlRowKind.ResetGlobal);
+        RowsOf(plain, Overlay).ShouldNotContain(row => row.Kind == ControlRowKind.ResetGlobal);
 
         var changed = Settings() with
         {
@@ -140,8 +286,8 @@ public class ControlModelTests
         };
         var model = Create(changed);
 
-        model.Rows.ShouldContain(new ControlRow(ControlRowKind.ResetGlobal, CloseGame));
-        model.Rows.ShouldNotContain(new ControlRow(ControlRowKind.ResetGlobal, Overlay));
+        RowsOf(model, CloseGame).ShouldContain(new ControlRow(ControlRowKind.ResetGlobal, CloseGame));
+        RowsOf(model, Overlay).ShouldNotContain(new ControlRow(ControlRowKind.ResetGlobal, Overlay));
     }
 
     [Fact]
@@ -202,6 +348,7 @@ public class ControlModelTests
     {
         var model = Create(Settings());
 
+        model.Handle(NavInput.Right).ShouldBe(ControlRequest.None);
         GoTo(model, ControlRowKind.RecordForAll, CloseGame);
 
         model.Handle(NavInput.Right).ShouldBe(ControlRequest.None);
@@ -238,6 +385,7 @@ public class ControlModelTests
 
         model.IsSaving.ShouldBeFalse();
         model.PendingEdit.ShouldBeNull();
+        model.Handle(NavInput.Back).ShouldBe(ControlRequest.None);
         model.Handle(NavInput.Back).ShouldBe(ControlRequest.Back);
     }
 
@@ -441,15 +589,6 @@ public class ControlModelTests
     }
 
     [Fact]
-    public void Nao_ha_linha_para_desligar_o_combo_do_overlay()
-    {
-        var model = Create(Settings());
-
-        model.Rows.ShouldNotContain(row => row.Kind == ControlRowKind.ToggleCloseGame && row.ComboId == Overlay);
-        model.Rows.Where(row => row.Kind == ControlRowKind.ToggleCloseGame).ShouldHaveSingleItem();
-    }
-
-    [Fact]
     public void Usar_o_global_apaga_o_combo_do_perfil()
     {
         var own = Profile("celular", new ProfileControllerSettings { CloseGameCombo = Own(5000, GamepadButtons.LeftShoulder, GamepadButtons.RightShoulder, GamepadButtons.Y) });
@@ -491,8 +630,20 @@ public class ControlModelTests
         model.Update(Settings(Profile("celular")), "celular");
 
         model.ProfileId.ShouldBe("celular");
-        model.Rows.ShouldContain(new ControlRow(ControlRowKind.RecordForProfile, Overlay));
-        model.SelectedRow.ShouldBe(new ControlRow(ControlRowKind.RecordForAll, Overlay));
+        model.Page.ShouldBe(ControlPage.Combo);
+        model.SelectedRow.ShouldBe(new ControlRow(ControlRowKind.Record, Overlay));
+    }
+
+    [Fact]
+    public void Se_o_perfil_some_na_pergunta_de_onde_vale_volta_para_o_combo()
+    {
+        var model = Create(Settings(Profile("celular")), "celular");
+        GoTo(model, ControlRowKind.RecordForAll, Overlay);
+
+        model.Update(Settings(), null);
+
+        model.Page.ShouldBe(ControlPage.Combo);
+        model.SelectedRow.ShouldBe(new ControlRow(ControlRowKind.HoldTime, Overlay));
     }
 
     [Fact]

@@ -166,3 +166,18 @@ mesclado (o CI só roda em PR contra `main`).
 - A tela Controle do overlay passa a ser o jeito principal de gravar; a tela do app fica para quem tem controle no PC.
 - Nenhum combo continua invisível para o jogo (ADR 0019): gravar pelo overlay com a pausa ligada evita que o jogo
   reaja enquanto se grava, mas fora do overlay os botões do combo seguem chegando ao jogo.
+
+## Adendo I31 (2026-12-14): a tela Controle do overlay em três passos
+
+A tela da seção 3 mostrava tudo numa lista (até 11 linhas), com "Gravar para este perfil" e "Gravar para todos"
+repetidos sem dizer de qual combo, e o liga/desliga do fechar o jogo no fim. Um leigo não entendia. O protótipo não
+desenha esta aba; o desenho foi escolhido pelo João (opção A).
+
+1. **Cartões:** um por combo ("Abrir o overlay" primeiro), com botões, tempo e, quando é o caso, "só deste perfil" e
+   "Desligado".
+2. **Opções do combo** (A no cartão): liga/desliga (só no fechar o jogo; desligado, o resto fica apagado e não recebe
+   o foco), tempo segurando, mudar os botões, usar os mesmos de todos e voltar ao original.
+3. **Onde vale** (só com perfil em uso): "Só neste perfil" ou "Em todos os perfis".
+
+B volta um passo; trocar de aba volta aos cartões. As regras da seção 3 (onde o tempo é salvo, o combo do overlay não
+se desliga por ele) e a gravação da seção 4 não mudam. Sem interruptor: muda o desenho, não o que o app faz no PC.

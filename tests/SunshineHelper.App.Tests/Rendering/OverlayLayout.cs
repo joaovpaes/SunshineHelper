@@ -16,7 +16,7 @@ namespace SunshineHelper.App.Tests.Rendering;
 /// (a panel 768 wide on a 1080 high screen, scale 1 whatever the screen of the machine), never shown.</summary>
 internal static class OverlayLayout
 {
-    public static readonly string[] ScreenNames = ["Home", "Profiles", "Adjust", "Windows", "Shortcuts", "Problem"];
+    public static readonly string[] ScreenNames = ["Home", "Profiles", "Adjust", "Windows", "Shortcuts", "Problem", "Control", "ControlCloseGame", "ControlScope"];
 
     private static readonly Size _screen = new(1920, 1080);
 
@@ -81,6 +81,18 @@ internal static class OverlayLayout
         model.ConfigureCloseGame();
         model.ConfigureWindows(Windows());
 
+        // The Controle tab only where it is drawn: configured, it also lights up its icon in the row.
+        if (screenName.StartsWith("Control", StringComparison.Ordinal))
+        {
+            var settings = AppSettings.CreateDefault() with
+            {
+                Controller = new ControllerSettings { CloseGame = new CloseGameSettings { Enabled = true } },
+                Profiles = profiles,
+            };
+            model.ConfigureControl(new ControlModel(settings, "tablet"));
+        }
+
+        NavInput[] toControl = [NavInput.NextTab, NavInput.NextTab, NavInput.NextTab, NavInput.NextTab, NavInput.NextTab];
         (NavInput[] Presses, OverlayScreen Screen) path = screenName switch
         {
             "Home" => ([], OverlayScreen.Home),
@@ -89,6 +101,9 @@ internal static class OverlayLayout
             "Windows" => ([NavInput.NextTab, NavInput.NextTab, NavInput.NextTab], OverlayScreen.Windows),
             "Shortcuts" => ([NavInput.NextTab, NavInput.NextTab, NavInput.NextTab, NavInput.NextTab], OverlayScreen.Shortcuts),
             "Problem" => ([NavInput.NextTab, NavInput.NextTab, NavInput.NextTab, NavInput.NextTab, NavInput.NextTab], OverlayScreen.Problem),
+            "Control" => (toControl, OverlayScreen.Control),
+            "ControlCloseGame" => ([.. toControl, NavInput.Down, NavInput.Confirm], OverlayScreen.Control),
+            "ControlScope" => ([.. toControl, NavInput.Confirm, NavInput.Down, NavInput.Confirm], OverlayScreen.Control),
             _ => throw new ArgumentOutOfRangeException(nameof(screenName), screenName, null),
         };
         foreach (var press in path.Presses)

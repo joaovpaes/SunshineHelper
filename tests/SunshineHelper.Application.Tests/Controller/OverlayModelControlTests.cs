@@ -62,12 +62,14 @@ public class OverlayModelControlTests
         var model = WithControl();
         OpenControl(model);
 
+        model.Handle(NavInput.Confirm);
         model.Handle(NavInput.Right).ShouldBe(OverlayRequest.SaveControl);
         model.Handle(NavInput.Back).ShouldBe(OverlayRequest.None);
         model.Screen.ShouldBe(OverlayScreen.Control);
 
         model.ControlSaveFinished(succeeded: true);
 
+        model.Handle(NavInput.Back);
         model.Handle(NavInput.Back);
         model.Screen.ShouldBe(OverlayScreen.Home);
     }
@@ -78,7 +80,8 @@ public class OverlayModelControlTests
         var model = WithControl();
         OpenControl(model);
         var control = model.Control.ShouldNotBeNull();
-        while (control.SelectedRow.Kind != ControlRowKind.RecordForAll)
+        model.Handle(NavInput.Confirm);
+        while (control.SelectedRow.Kind != ControlRowKind.Record)
         {
             model.Handle(NavInput.Down);
         }
@@ -91,6 +94,25 @@ public class OverlayModelControlTests
 
         model.FeedControl(new GamepadSample(false, GamepadButtons.None)).ShouldBe(OverlayRequest.None);
         model.ControlSuspendsCombos.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void B_dentro_de_um_combo_volta_para_os_cartoes_e_trocar_de_aba_tambem()
+    {
+        var model = WithControl();
+        OpenControl(model);
+        var control = model.Control.ShouldNotBeNull();
+        model.Handle(NavInput.Confirm);
+
+        model.Handle(NavInput.Back).ShouldBe(OverlayRequest.None);
+        model.Screen.ShouldBe(OverlayScreen.Control);
+        control.Page.ShouldBe(ControlPage.Cards);
+
+        model.Handle(NavInput.Confirm);
+        model.Handle(NavInput.NextTab);
+        model.Handle(NavInput.PrevTab);
+
+        control.Page.ShouldBe(ControlPage.Cards);
     }
 
     [Fact]

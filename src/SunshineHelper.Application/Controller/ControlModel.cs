@@ -2,11 +2,30 @@ using SunshineHelper.Domain.Settings;
 
 namespace SunshineHelper.Application.Controller;
 
+/// <summary>The three pages of the overlay's Controle screen.</summary>
+public enum ControlPage
+{
+    /// <summary>One card per combo.</summary>
+    Cards,
+
+    /// <summary>What can be done with one combo.</summary>
+    Combo,
+
+    /// <summary>Where new buttons apply: only the profile in use, or all profiles.</summary>
+    Scope,
+}
+
 /// <summary>One line of the overlay's Controle screen.</summary>
 public enum ControlRowKind
 {
-    /// <summary>The combo's buttons and hold time; left and right change the time.</summary>
+    /// <summary>A combo's card; A opens its page.</summary>
+    Open,
+
+    /// <summary>The combo's hold time; left and right change it.</summary>
     HoldTime,
+
+    /// <summary>Change the combo's buttons: asks where they apply when a profile is in use.</summary>
+    Record,
 
     /// <summary>Record the combo for the profile in use.</summary>
     RecordForProfile,
@@ -54,16 +73,14 @@ public enum ControlNotice
 
 /// <summary>
 /// The overlay's Controle screen (docs/adr/0020-combos-por-perfil-e-gravacao-pelo-overlay.md,
-/// section 3): the two combos in effect, with where each one comes from, and what can be done
-/// with it. It owns the <see cref="ComboRecording"/> in progress. Pure: the window feeds it
+/// section 3 and addendum I31): a card per combo, then what can be done with the chosen one.
+/// It owns the <see cref="ComboRecording"/> in progress. Pure: the window feeds it
 /// presses (<see cref="Handle"/>) and, while a recording holds the buttons, the raw
 /// controller (<see cref="Feed"/>), and writes the settings when it asks to
 /// (<see cref="ControlRequest.Save"/>).
 /// </summary>
 public sealed class ControlModel
 {
-    private static readonly string[] _comboIds = [ControllerSettings.CloseGameComboId, ControllerSettings.OverlayComboId];
-
     private readonly TimeProvider _time;
     private readonly List<ControlRow> _rows = [];
     private AppSettings _settings;
@@ -90,6 +107,12 @@ public sealed class ControlModel
     public string? ProfileName => ComboEdits.Find(_settings, _profileId)?.Name;
 
     public IReadOnlyList<ControlRow> Rows => _rows;
+
+    /// <summary>The page on screen.</summary>
+    public ControlPage Page { get; private set; }
+
+    /// <summary>The combo of the page on screen; null on <see cref="ControlPage.Cards"/>.</summary>
+    public string? ComboId { get; private set; }
 
     public int SelectedIndex { get; private set; }
 
@@ -120,6 +143,20 @@ public sealed class ControlModel
 
     /// <summary>Whether the close-game combo is on (it is global).</summary>
     public bool CloseGameEnabled => _settings.Controller.CloseGame.Enabled;
+
+    /// <summary>False for the rows of the close-game combo that mean nothing while it is off:
+    /// they are drawn dimmed and the focus skips them.</summary>
+    public bool IsEnabled(ControlRow row) =>
+        CloseGameEnabled || Page != ControlPage.Combo || ComboId != ControllerSettings.CloseGameComboId || row.Kind == ControlRowKind.ToggleCloseGame;
+
+    /// <summary>Goes back to the cards, for when the tab is left.</summary>
+    public void ResetPage()
+    {
+        if (Recording is null)
+        {
+            Show(ControlPage.Cards, null);
+        }
+    }
 
     /// <summary>The note about how the last recording ended, once; <see cref="ControlNotice.None"/> after that.</summary>
     public ControlNotice TakeNotice()
@@ -154,6 +191,11 @@ public sealed class ControlModel
                 SelectedIndex = index;
             }
         }
+
+        if (!IsEnabled(SelectedRow))
+        {
+            SelectedIndex = 0;
+        }
     }
 
     /// <summary>Applies one press while no recording holds the buttons.</summary>
@@ -172,19 +214,19 @@ public sealed class ControlModel
         switch (input)
         {
             case NavInput.Up:
-                SelectedIndex = Math.Max(0, SelectedIndex - 1);
+                Move(-1);
                 return ControlRequest.None;
             case NavInput.Down:
-                SelectedIndex = Math.Min(_rows.Count - 1, SelectedIndex + 1);
+                Move(1);
                 return ControlRequest.None;
             case NavInput.Back:
-                return ControlRequest.Back;
+                return GoBack();
             case NavInput.Left:
                 return ChangeHold(-ComboEdits.HoldStepMs);
             case NavInput.Right:
                 return ChangeHold(ComboEdits.HoldStepMs);
             case NavInput.Confirm:
-                return Activate(SelectedRow);
+                return IsEnabled(SelectedRow) ? Activate(SelectedRow) : ControlRequest.None;
             default:
                 return ControlRequest.None;
         }
@@ -293,18 +335,71 @@ public sealed class ControlModel
 
         switch (row.Kind)
         {
+            case ControlRowKind.Open:
+                Show(ControlPage.Combo, comboId);
+                return ControlRequest.None;
+            case ControlRowKind.Record when _profileId is not null:
+                Show(ControlPage.Scope, comboId);
+                return ControlRequest.None;
+            case ControlRowKind.Record:
+                return StartRecording(comboId, null);
             case ControlRowKind.RecordForProfile when _profileId is not null:
-                Recording = new ComboRecording(_settings, comboId, _profileId, _time);
-                return ControlRequest.None;
+                return StartRecording(comboId, _profileId);
             case ControlRowKind.RecordForAll:
-                Recording = new ComboRecording(_settings, comboId, null, _time);
-                return ControlRequest.None;
+                return StartRecording(comboId, null);
             case ControlRowKind.UseGlobal when _profileId is { } profileId:
                 return Ask(settings => ComboEdits.UseGlobal(settings, comboId, profileId), "combo '" + comboId + "' of profile '" + profileId + "' back to the global one");
             case ControlRowKind.ResetGlobal:
                 return Ask(settings => ComboEdits.ResetGlobal(settings, comboId), "global combo '" + comboId + "' back to the factory one");
             default:
                 return ControlRequest.None;
+        }
+    }
+
+    /// <summary>Starts a recording, leaving the screen on the combo's page for when it ends.</summary>
+    private ControlRequest StartRecording(string comboId, string? profileId)
+    {
+        Show(ControlPage.Combo, comboId);
+        SelectedIndex = _rows.IndexOf(new ControlRow(ControlRowKind.Record, comboId));
+        Recording = new ComboRecording(_settings, comboId, profileId, _time);
+        return ControlRequest.None;
+    }
+
+    private ControlRequest GoBack()
+    {
+        if (Page == ControlPage.Cards || ComboId is not { } comboId)
+        {
+            return ControlRequest.Back;
+        }
+
+        if (Page == ControlPage.Scope)
+        {
+            Show(ControlPage.Combo, comboId);
+            SelectedIndex = _rows.IndexOf(new ControlRow(ControlRowKind.Record, comboId));
+        }
+        else
+        {
+            Show(ControlPage.Cards, null);
+            SelectedIndex = _rows.IndexOf(new ControlRow(ControlRowKind.Open, comboId));
+        }
+
+        return ControlRequest.None;
+    }
+
+    private void Show(ControlPage page, string? comboId)
+    {
+        Page = page;
+        ComboId = comboId;
+        SelectedIndex = 0;
+        Rebuild();
+    }
+
+    private void Move(int step)
+    {
+        int next = SelectedIndex + step;
+        if (next >= 0 && next < _rows.Count && IsEnabled(_rows[next]))
+        {
+            SelectedIndex = next;
         }
     }
 
@@ -336,16 +431,33 @@ public sealed class ControlModel
 
     private void Rebuild()
     {
-        _rows.Clear();
-        foreach (string comboId in _comboIds)
+        // Without a profile there is nothing to ask: the new buttons are for everyone.
+        if (Page == ControlPage.Scope && _profileId is null)
         {
-            _rows.Add(new ControlRow(ControlRowKind.HoldTime, comboId));
-            if (_profileId is not null)
+            Page = ControlPage.Combo;
+            SelectedIndex = 0;
+        }
+
+        _rows.Clear();
+        if (Page == ControlPage.Cards || ComboId is not { } comboId)
+        {
+            _rows.Add(new ControlRow(ControlRowKind.Open, ControllerSettings.OverlayComboId));
+            _rows.Add(new ControlRow(ControlRowKind.Open, ControllerSettings.CloseGameComboId));
+        }
+        else if (Page == ControlPage.Scope)
+        {
+            _rows.Add(new ControlRow(ControlRowKind.RecordForProfile, comboId));
+            _rows.Add(new ControlRow(ControlRowKind.RecordForAll, comboId));
+        }
+        else
+        {
+            if (comboId == ControllerSettings.CloseGameComboId)
             {
-                _rows.Add(new ControlRow(ControlRowKind.RecordForProfile, comboId));
+                _rows.Add(new ControlRow(ControlRowKind.ToggleCloseGame, null));
             }
 
-            _rows.Add(new ControlRow(ControlRowKind.RecordForAll, comboId));
+            _rows.Add(new ControlRow(ControlRowKind.HoldTime, comboId));
+            _rows.Add(new ControlRow(ControlRowKind.Record, comboId));
             if (IsOwn(comboId))
             {
                 _rows.Add(new ControlRow(ControlRowKind.UseGlobal, comboId));
@@ -357,7 +469,6 @@ public sealed class ControlModel
             }
         }
 
-        _rows.Add(new ControlRow(ControlRowKind.ToggleCloseGame, null));
         SelectedIndex = Math.Clamp(SelectedIndex, 0, _rows.Count - 1);
     }
 

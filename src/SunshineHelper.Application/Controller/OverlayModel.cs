@@ -532,6 +532,9 @@ public sealed class OverlayModel
     /// <summary>Moves to the next (or previous) tab that works now.</summary>
     private void SwitchTab(int step)
     {
+        // The Controle tab is always entered on its cards (I31).
+        Control?.ResetPage();
+
         // LB on Início goes straight to the Problem tab, the other end of the row, so that "Restore now" stays
         // three presses away (I30). Nowhere else do the tabs wrap around.
         if (step < 0 && Screen == OverlayScreen.Home)
