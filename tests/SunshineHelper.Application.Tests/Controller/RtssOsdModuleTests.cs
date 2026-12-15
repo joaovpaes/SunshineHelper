@@ -33,17 +33,34 @@ public sealed class RtssOsdModuleTests
         _osd.Visible.ShouldBe(false);
     }
 
-    [Fact]
-    public async Task Capture_so_le_e_Apply_nao_muda_nada()
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Capture_so_le_e_a_transmissao_comeca_com_as_estatisticas_escondidas(bool before)
     {
+        _osd.Visible = before;
         var module = NewModule();
 
         var snapshot = await module.CaptureAsync(Token);
+        _osd.Sets.ShouldBeEmpty();
         var applied = await module.ApplyAsync(new DesiredEnvironment(), Token);
 
-        snapshot.Payload!["visible"]!.GetValue<bool>().ShouldBeTrue();
+        snapshot.Payload!["visible"]!.GetValue<bool>().ShouldBe(before);
         applied.Status.ShouldBe(ApplyStatus.Changed); // Or the orchestrator would never revert it.
-        _osd.Sets.ShouldBeEmpty();
+        _osd.Visible.ShouldBe(false);
+    }
+
+    [Fact]
+    public async Task Troca_no_meio_da_transmissao_nao_esconde_o_que_o_overlay_ligou()
+    {
+        var module = NewModule();
+        await module.CaptureAsync(Token);
+        await module.ApplyAsync(new DesiredEnvironment(), Token);
+        _osd.Change(true); // A on the overlay's row.
+
+        await module.ApplyAsync(new DesiredEnvironment(), Token); // A profile change applies every module again.
+
+        _osd.Visible.ShouldBe(true);
     }
 
     [Theory]
@@ -159,7 +176,7 @@ public sealed class RtssOsdModuleTests
         var orchestrator = new SessionOrchestrator(
             [NewModule()], new FakeSessionSnapshotStore(), new FakeBootIdentityProvider(), TimeProvider.System);
         await orchestrator.ApplyAsync(TestProfiles.FollowClient(), TestProfiles.Request(), Token);
-        _osd.Change(false); // A on the overlay's row.
+        _osd.Visible.ShouldBe(false); // The stream starts without them.
 
         await orchestrator.RestoreAsync(Token);
 

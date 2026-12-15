@@ -736,7 +736,7 @@
     <sys:String x:Key="Overlay.Hint.TurnOn">Ligar</sys:String>
     <sys:String x:Key="Overlay.Hint.TurnOff">Desligar</sys:String>
     <sys:String x:Key="Feature.RtssOsd.Name">Telemetria do RTSS no overlay</sys:String>
-    <sys:String x:Key="Feature.RtssOsd.Hint">A primeira linha da aba Atalhos do overlay liga e desliga os números de desempenho do RTSS sobre o jogo. Quando a transmissão acaba, eles voltam a ficar como estavam antes.</sys:String>
+    <sys:String x:Key="Feature.RtssOsd.Hint">Cada transmissão começa com os números de desempenho do RTSS escondidos. A primeira linha da aba Atalhos do overlay liga e desliga. Quando a transmissão acaba, eles voltam a ficar como estavam antes.</sys:String>
     <sys:String x:Key="Feature.RtssWarning.Name">Aviso do RTSS fechado no overlay</sys:String>
     <sys:String x:Key="Feature.RtssWarning.Hint">Quando o perfil limita o FPS e o RTSS está fechado, a aba Início do overlay avisa e deixa abrir o RTSS com A. Para abrir sem pedir administrador, o RTSS precisa da opção &quot;Start with Windows&quot; ligada.</sys:String>
     <sys:String x:Key="Overlay.Chip.GameFrozen">Jogo congelado</sys:String>
