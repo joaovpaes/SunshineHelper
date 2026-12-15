@@ -157,3 +157,4 @@
 2026-12-15 | D-MODO-JANELA-NAO-ENCERRA | aberto | 0 | Reproduzido no AP4, junto com o modo janela fechado no fim (D-MODO-JANELA-FECHADO-NO-FIM) | e2e-20261215-002015 caso 16
 2026-12-15 | D-JOGO-PRESO-APOS-SAIR | aberto | 0 | Nao reproduzido: saida pelo menu com troca de HDR antes, o JR6 saiu em 27 s (janela some na hora, processo vive ~30 s) | e2e-20261215-002015 15-JR6
 2026-12-15 | D-JOGO-ATRAS-DO-PLAYNITE | aberto | 0 | Nao reproduzido: o JR5 veio para a frente na abertura testada | e2e-20261215-002015 02-JR5
+2026-12-15 | D-MODO-JANELA-NAO-ENCERRA | aberto | 1 | Correcao com teste no PR #481 (ADR 0062 adendo 11): porteiro pede --shutdown ao modo janela que tomou o lugar da tela cheia; chave launcher.restartDesktopPlaynite desligada; falta provar no AP4 | app.log 2026-12-14 23:42:23 launchWait closed; sunshine.log 23:43:05
