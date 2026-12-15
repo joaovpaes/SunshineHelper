@@ -155,6 +155,37 @@ dele, e a tela cheia fica aberta (só saiu às 09:17:11). Com o Playnite fechado
 biblioteca é salva pelo próprio Playnite ao sair. Se o `--shutdown` não chegar ao modo janela, o porteiro espera 15 s e
 segue o caminho de hoje (a transmissão começa 15 s mais tarde nesse caso).
 
+### 11. Adendo (2026-12-15, aceito pelo autor): trocar para o modo janela no meio da transmissão encerra a transmissão (D-MODO-JANELA-NAO-ENCERRA, D-MODO-JANELA-FECHADO-NO-FIM)
+
+**Problema (teste da `v0.2.0-preview.3`, 2026-12-14, e caso 16 do `tablet_e2e.ps1` no AP4):** com a transmissão em
+andamento, "Mudar para o modo janela" no Playnite fecha a tela cheia, que antes abre o `Playnite.DesktopApp` como filho
+dela. O porteiro só vigia a tela cheia: às 23:42:23 registrou `ending ('Playnite.FullscreenApp.exe'): closed` e saiu.
+O Sunshine (wait-all) continuou esperando o grupo, onde o modo janela seguia vivo, e a transmissão não acabou. No
+`/cancel` (23:43:00) o módulo `playnite-desktop` viu o modo janela aberto (`AlreadyOpen`), apagou a marca, e 5 s depois o
+Sunshine encerrou o resto do grupo, modo janela incluído: o PC terminou sem o Playnite que o usuário tinha aberto antes
+(P2).
+
+**Decisão (opção A do João, "pode seguir"):**
+1. **Quando:** a tela cheia fechou (decisão `Closed` do porteiro), o Playnite em modo janela roda na sessão do usuário,
+   nenhum jogo roda (mesma regra dos adendos 8 e 10) e o interruptor `launcher.restartDesktopPlaynite` está ligado.
+   Como a troca de modo pode deixar um intervalo entre um programa e outro, o porteiro dá uma folga curta (3 s) para o
+   modo janela aparecer antes de decidir. Fora disso, sai como hoje e registra o motivo.
+2. **Como:** o mesmo `--shutdown` do adendo 10, espera até 15 s **sem nenhum Playnite**, nunca encerra à força (P5) e
+   então sai; a transmissão acaba sozinha. Se não fechar em 15 s, sai mesmo assim (o caminho de hoje).
+3. **Estado anterior (P2):** o porteiro **não grava marca** nesse momento. Se o modo janela estava aberto antes da
+   transmissão, a marca do adendo 10 já existe e o módulo `playnite-desktop` o reabre no fim; se não estava, o Playnite
+   termina fechado, como estava.
+4. **Overlay (PR separado, D-OVERLAY-CONGELA-MODO-JANELA):** o `Playnite.DesktopApp` passa a valer como launcher
+   embutido nas proteções de pausar e de fechar jogo, como a tela cheia, mesmo sem estar em `launcher.processNames`.
+5. **Interruptor:** o mesmo `launcher.restartDesktopPlaynite`, ainda desligado.
+6. **Testes:** a regra na Domain e o serviço na Application com interfaces falsas; prova no AP4 com o caso 16
+   (`tablet_e2e.ps1 -Only janela`, com e sem `-DesktopFirst`).
+
+**Riscos:** quem usa a troca para o modo janela para mexer na biblioteca durante a transmissão perde essa forma de uso
+(o Playnite volta à frente só no PC). O fim fica até 18 s mais lento nesse caso (folga e espera), sem segurar a abertura
+da transmissão (P3). Reserva, só se o AP4 mostrar a necessidade: o módulo também reabre quando o modo janela some até
+alguns segundos depois do `AlreadyOpen`.
+
 ## Alternativas consideradas
 
 - **B. O Trigger fecha o Playnite já aberto antes da transmissão.** Descartada: fecha algo que o usuário tinha aberto,

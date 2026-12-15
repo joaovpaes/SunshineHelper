@@ -78,6 +78,10 @@ public sealed class LaunchWaitService(
     /// <summary>How long Playnite has to quit after <c>--shutdown</c>; it is never killed.</summary>
     public static TimeSpan ShutdownTimeout { get; } = TimeSpan.FromSeconds(15);
 
+    /// <summary>How long the gate looks for desktop Playnite after the fullscreen one closed: switching modes may
+    /// leave a moment with neither running (addendum 11).</summary>
+    public static TimeSpan ModeSwitchGrace { get; } = TimeSpan.FromSeconds(3);
+
     private static readonly TimeSpan _shutdownReading = TimeSpan.FromMilliseconds(250);
 
     public async Task RunAsync(CancellationToken cancellationToken)
@@ -94,6 +98,7 @@ public sealed class LaunchWaitService(
             ClearSafeStart(safeStart);
         }
 
+        bool desktopAtStart = restart?.DesktopOpen() ?? false;
         if (target.Start() is { } failure)
         {
             End(DiagnosticLevel.Error, $"failed to start ({failure})");
@@ -110,6 +115,11 @@ public sealed class LaunchWaitService(
             switch (step.Decision)
             {
                 case LaunchWaitDecision.Closed:
+                    if (restart is not null)
+                    {
+                        await CloseWindowModeAsync(restart, desktopAtStart, cancellationToken).ConfigureAwait(false);
+                    }
+
                     End(DiagnosticLevel.Info, "closed");
                     return;
                 case LaunchWaitDecision.NeverAppeared:
@@ -160,6 +170,57 @@ public sealed class LaunchWaitService(
             {
                 log.Write(DiagnosticLevel.Warning, Area, DiagnosticEvents.LaunchNotClosed, $"not reopening '{target.Name}': it did not close within {(int)ShutdownTimeout.TotalSeconds} s");
                 return true;
+            }
+
+            await delay(_shutdownReading, cancellationToken).ConfigureAwait(false);
+        }
+    }
+
+    /// <summary>The person switched to window mode: Playnite opened it as a child of the fullscreen one, so Sunshine
+    /// would keep the stream going (addendum 11). Asks it to quit, never kills it, and records nothing: when window
+    /// mode was open before the stream, the mark of addendum 10 already brings it back at the end.</summary>
+    private async Task CloseWindowModeAsync(IPlayniteRestartProbe probe, bool desktopAtStart, CancellationToken cancellationToken)
+    {
+        long closed = time.GetTimestamp();
+        while (!probe.DesktopOpen())
+        {
+            if (time.GetElapsedTime(closed) >= ModeSwitchGrace)
+            {
+                return;
+            }
+
+            await delay(_shutdownReading, cancellationToken).ConfigureAwait(false);
+        }
+
+        PlayniteModeSwitchDecision decision = PlayniteModeSwitchRule.Decide(
+            probe.DesktopSwitchOn(), desktopAtStart, desktopOpen: true, probe.GameRunning());
+        if (decision != PlayniteModeSwitchDecision.ShutDownDesktop)
+        {
+            log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.LaunchModeSwitch, $"leaving desktop Playnite open after '{target.Name}' closed: {decision}");
+            return;
+        }
+
+        string tookOver = $"desktop Playnite took over from '{target.Name}'";
+        if (probe.RequestShutdown() is { } failure)
+        {
+            log.Write(DiagnosticLevel.Warning, Area, DiagnosticEvents.LaunchModeSwitch, $"{tookOver}; shutdown request failed ({failure})");
+            return;
+        }
+
+        long asked = time.GetTimestamp();
+        while (true)
+        {
+            TimeSpan elapsed = time.GetElapsedTime(asked);
+            if (!probe.DesktopOpen() && !target.IsRunning())
+            {
+                log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.LaunchModeSwitch, $"{tookOver}; it closed in {(int)elapsed.TotalMilliseconds} ms");
+                return;
+            }
+
+            if (elapsed >= ShutdownTimeout)
+            {
+                log.Write(DiagnosticLevel.Warning, Area, DiagnosticEvents.LaunchModeSwitch, $"{tookOver}; it did not close within {(int)ShutdownTimeout.TotalSeconds} s");
+                return;
             }
 
             await delay(_shutdownReading, cancellationToken).ConfigureAwait(false);
