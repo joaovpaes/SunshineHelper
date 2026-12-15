@@ -49,8 +49,12 @@ public sealed class RtssOsdModule : IEnvironmentModule
         });
     }
 
+    /// <summary>Changes nothing: only the overlay does, on request. It still answers "changed" whenever it can read the
+    /// statistics, because the orchestrator never reverts a module that had nothing to do (P2).</summary>
     public Task<ApplyOutcome> ApplyAsync(DesiredEnvironment desired, CancellationToken cancellationToken) =>
-        Task.FromResult(ApplyOutcome.NothingToDo()); // Only the overlay changes the statistics, on request.
+        Task.FromResult(_flags.IsEnabled(FeatureCatalog.RtssOsdToggleKey) && _osd.Read() is not null
+            ? ApplyOutcome.Changed()
+            : ApplyOutcome.NothingToDo());
 
     public Task<RevertOutcome> RevertAsync(ModuleSnapshot snapshot, CancellationToken cancellationToken)
     {

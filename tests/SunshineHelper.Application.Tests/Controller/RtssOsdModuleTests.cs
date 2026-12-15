@@ -4,6 +4,7 @@ using SunshineHelper.Application.Diagnostics;
 using SunshineHelper.Application.Features;
 using SunshineHelper.Application.Overlay;
 using SunshineHelper.Application.Session;
+using SunshineHelper.Application.Tests.Session;
 using SunshineHelper.Domain.Features;
 using SunshineHelper.Domain.Session;
 using Xunit;
@@ -41,8 +42,21 @@ public sealed class RtssOsdModuleTests
         var applied = await module.ApplyAsync(new DesiredEnvironment(), Token);
 
         snapshot.Payload!["visible"]!.GetValue<bool>().ShouldBeTrue();
-        applied.Status.ShouldBe(ApplyStatus.NothingToDo);
+        applied.Status.ShouldBe(ApplyStatus.Changed); // Or the orchestrator would never revert it.
         _osd.Sets.ShouldBeEmpty();
+    }
+
+    [Theory]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    public async Task Sem_interruptor_ou_sem_Rtss_nao_ha_o_que_fazer(bool switchOn, bool rtssOpen)
+    {
+        _flags.On = switchOn;
+        _osd.Visible = rtssOpen ? true : null;
+
+        var applied = await NewModule().ApplyAsync(new DesiredEnvironment(), Token);
+
+        applied.Status.ShouldBe(ApplyStatus.NothingToDo);
     }
 
     [Theory]
@@ -136,6 +150,20 @@ public sealed class RtssOsdModuleTests
 
         reverted.Reverted.ShouldBeFalse();
         _osd.Sets.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task Sessao_inteira_devolve_o_que_o_overlay_mudou()
+    {
+        // D-RTSS-OSD-DEVOLVE: a module answering "nothing to do" is never reverted by the orchestrator.
+        var orchestrator = new SessionOrchestrator(
+            [NewModule()], new FakeSessionSnapshotStore(), new FakeBootIdentityProvider(), TimeProvider.System);
+        await orchestrator.ApplyAsync(TestProfiles.FollowClient(), TestProfiles.Request(), Token);
+        _osd.Change(false); // A on the overlay's row.
+
+        await orchestrator.RestoreAsync(Token);
+
+        _osd.Visible.ShouldBe(true);
     }
 
     private RtssOsdModule NewModule() => new(_osd, _flags, NullDiagnosticLog.Instance);
