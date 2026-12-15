@@ -283,3 +283,4 @@
 2026-12-14 | - | I31 | feito | #475 | - | aba Controle em cartoes, opcoes do combo e onde vale; falta aprovacao visual e prova no AP4 | 343 | 0 | nao
 2026-12-14 | - | I32 | feito | #476 | - | Telemetria do RTSS na aba Atalhos (1a linha), modulo rtss-osd, interruptor overlay.rtssOsd desligado; falta prova no AP4 | 456 | 0 | nao
 2026-12-14 | - | D-RTSS-OSD-DEVOLVE | feito | #477 | - | telemetria do RTSS volta no fim da transmissao; falta provar no AP4 | 17 | 0 | nao
+2026-12-14 | - | D-OVERLAY-FICA-APOS-RESTAURAR | feito | #478 | - | overlay fecha no fim da transmissao depois do Restaurar agora; falta provar no AP4 | 40 | 0 | nao

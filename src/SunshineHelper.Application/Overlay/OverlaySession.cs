@@ -43,6 +43,7 @@ public sealed partial class OverlaySession
     private bool _takeFocus;
     private bool _closing;
     private bool _busy;
+    private int _streamEndsAtRestore;
     private bool _checkingStatus;
     private TimeSpan _nextStatusCheck;
     private string _statusText = string.Empty;
@@ -608,6 +609,13 @@ public sealed partial class OverlaySession
 
             if (_model.Restored)
             {
+                // The session is gone on purpose; only the end of the stream closes the overlay now.
+                if (_host.StreamEndCount != _streamEndsAtRestore)
+                {
+                    Close();
+                    return;
+                }
+
                 _statusText = Text("Overlay.Status.Restored");
                 _statusIdle = true;
             }
@@ -1226,6 +1234,7 @@ public sealed partial class OverlaySession
         Render();
 
         string? error = null;
+        _streamEndsAtRestore = _host.StreamEndCount;
         try
         {
             var response = await _host.RestoreNowAsync(CancellationToken.None);

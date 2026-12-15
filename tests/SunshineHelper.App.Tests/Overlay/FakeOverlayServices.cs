@@ -138,6 +138,8 @@ internal sealed class FakeOverlayServices : IOverlayServices, IDisposable
         return new ProblemMark(true, "problema-test", "-", 0, false);
     }
 
+    public int StreamEndCount { get; set; }
+
     public Task<ChannelResponse> RestoreNowAsync(CancellationToken cancellationToken)
     {
         _journal.Add("app:restore");

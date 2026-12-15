@@ -53,6 +53,22 @@ public class SunshineSessionMonitorTests
     }
 
     [Fact]
+    public async Task Fim_no_log_avisa_mesmo_sem_nada_a_reverter()
+    {
+        var cancellationToken = TestContext.Current.CancellationToken;
+        var test = new OrchestratorTest();
+        using var handler = NewHandler(test, TestProfiles.FollowClient(), out var settingsProvider);
+        var monitor = NewMonitor(test, handler, settingsProvider);
+        int ended = 0;
+        monitor.StreamEnded += () => ended++;
+
+        await monitor.HandleAsync(SunshineSessionEvent.ClientDisconnected, cancellationToken);
+        await monitor.HandleAsync(SunshineSessionEvent.SessionEnded, cancellationToken);
+
+        ended.ShouldBe(1);
+    }
+
+    [Fact]
     public async Task Resume_sem_nada_pendente_nao_faz_nada()
     {
         var cancellationToken = TestContext.Current.CancellationToken;

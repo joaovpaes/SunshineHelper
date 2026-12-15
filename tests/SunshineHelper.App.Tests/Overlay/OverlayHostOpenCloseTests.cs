@@ -154,4 +154,20 @@ public sealed class OverlayHostOpenCloseTests : OverlayHostTest
         Host.IsOpen.ShouldBeTrue();
         Surface.View!.ToString().ShouldContain("Overlay.Status.Restored");
     }
+
+    [Fact]
+    public void Depois_de_restaurar_o_fim_da_transmissao_fecha_o_overlay()
+    {
+        OpenReady();
+        Choose(OverlayItem.Restore);
+        Press(GamepadButtons.A);
+        SessionStore.Content = null;
+
+        Services.StreamEndCount++;
+        Clock.Advance(TimeSpan.FromSeconds(1));
+        Frame.Fire();
+
+        Journal.ShouldBe(["app:restore", "surface:close", "unfreeze:200", "focus:2000"]);
+        Host.IsOpen.ShouldBeFalse();
+    }
 }
