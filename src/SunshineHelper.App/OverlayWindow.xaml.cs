@@ -615,11 +615,11 @@ public partial class OverlayWindow : Window, IOverlaySurface
 
         var texts = new StackPanel();
         texts.Children.Add(Block(Text("Overlay.Item." + item), FS.Item, _text, bold: true));
-        texts.Children.Add(Block(Description(item, view), FS.Body, _dim));
+        texts.Children.Add(Block(Description(item, model, view), FS.Body, _dim));
 
         var content = new DockPanel();
-        // Restore is only unavailable once it was done: it is not something to come.
-        if (!available && item != OverlayItem.Restore)
+        // Restore is only unavailable once it was done, and the RTSS statistics while RTSS is closed: not things to come.
+        if (!available && item is not (OverlayItem.Restore or OverlayItem.RtssOsd))
         {
             var badge = Badge(Text("Overlay.Soon"), _info, new Thickness(0));
             DockPanel.SetDock(badge, Dock.Right);
@@ -631,11 +631,18 @@ public partial class OverlayWindow : Window, IOverlaySurface
         return RowCard(content, selected, available, ItemIcon(item), danger: item is OverlayItem.CloseGame or OverlayItem.Restore);
     }
 
-    /// <summary>"Close the game" says which game when the overlay knows it.</summary>
-    private string Description(OverlayItem item, OverlayView view) =>
-        item == OverlayItem.CloseGame && view.NowPlaying?.Game is { Name: var game }
-            ? game
-            : Text("Overlay.Item." + item + ".Description");
+    /// <summary>"Close the game" says which game when the overlay knows it; the RTSS statistics say how they are now (I32).</summary>
+    private string Description(OverlayItem item, OverlayModel model, OverlayView view) => item switch
+    {
+        OverlayItem.CloseGame when view.NowPlaying?.Game is { Name: var game } => game,
+        OverlayItem.RtssOsd => Text("Overlay.Item.RtssOsd.Description") + " " + Text(model.RtssOsd switch
+        {
+            true => "Overlay.RtssOsd.NowOn",
+            false => "Overlay.RtssOsd.NowOff",
+            null => "Overlay.RtssOsd.Closed",
+        }),
+        _ => Text("Overlay.Item." + item + ".Description"),
+    };
 
     private static string ItemIcon(OverlayItem item) => item switch
     {
@@ -643,6 +650,7 @@ public partial class OverlayWindow : Window, IOverlaySurface
         OverlayItem.CloseGame => "Icon.Power",
         OverlayItem.Package => "Icon.Log",
         OverlayItem.MarkProblem => "Icon.Shield",
+        OverlayItem.RtssOsd => "Icon.Gauge",
         _ => "Icon.History",
     };
 
@@ -721,7 +729,12 @@ public partial class OverlayWindow : Window, IOverlaySurface
 
         if (model.Selected is not null)
         {
-            hints.Children.Add(Hint("A", _ok, Text(model.Selected == OverlayItem.OpenRtss ? "Overlay.Hint.OpenRtss" : "Overlay.Hint.Select")));
+            hints.Children.Add(Hint("A", _ok, Text(model.Selected switch
+            {
+                OverlayItem.OpenRtss => "Overlay.Hint.OpenRtss",
+                OverlayItem.RtssOsd => model.RtssOsd == true ? "Overlay.Hint.TurnOff" : "Overlay.Hint.TurnOn",
+                _ => "Overlay.Hint.Select",
+            })));
         }
 
         hints.Children.Add(Hint("B", _danger, Text(model.Screen == OverlayScreen.Home ? "Overlay.Hint.Close" : "Overlay.Hint.Back")));

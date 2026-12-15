@@ -140,6 +140,13 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
 
     public Task<bool> OpenRtssAsync() => Task.Run(RtssStartTask.Start);
 
+    /// <summary>RTSS's statistics, for the overlay's row and the session's snapshot (I32).</summary>
+    private static readonly RtssOsd _rtssOsd = new();
+
+    public Task<bool?> ReadRtssOsdAsync() => Task.Run(_rtssOsd.Read);
+
+    public Task<bool?> SetRtssOsdAsync(bool visible) => Task.Run(() => _rtssOsd.Change(visible));
+
     /// <summary>The user's own pictures for the profiles' cards: not a cache, never deleted by the app's limits.</summary>
     private static string CardFolder(string settingsFile) =>
         Path.Combine(Path.GetDirectoryName(settingsFile) ?? string.Empty, "cartoes");
@@ -526,6 +533,7 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
                         ? Array.Empty<IEnvironmentModule>()
                         : [new SessionBackdropModule(backdrop, new FeatureFlags(settings), diagnosticLog)]),
                     playniteInput,
+                    new RtssOsdModule(_rtssOsd, new FeatureFlags(settings), diagnosticLog),
                 ],
             store,
             new UptimeBootIdentityProvider(),

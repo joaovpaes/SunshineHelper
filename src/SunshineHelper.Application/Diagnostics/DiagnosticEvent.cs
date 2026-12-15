@@ -27,6 +27,12 @@ public static class DiagnosticEvents
     /// <summary>The administrator task was read ahead of the first pause (D-OVERLAY-PRIMEIRA-ABERTURA).</summary>
     public static DiagnosticEvent OverlayWarmUp { get; } = new(2003, "overlay-warm-up");
 
+    /// <summary>RTSS's statistics shown or hidden from the overlay, or back as they were at the session's end (I32).</summary>
+    public static DiagnosticEvent RtssOsdChanged { get; } = new(2004, "rtss-osd-changed");
+
+    /// <summary>RTSS did not take a change of its statistics, from the overlay or at the session's end (I32).</summary>
+    public static DiagnosticEvent RtssOsdRefused { get; } = new(2005, "rtss-osd-refused");
+
     public static DiagnosticEvent PauseApplied { get; } = new(3001, "pause-applied");
 
     public static DiagnosticEvent PauseSkipped { get; } = new(3002, "pause-skipped");
@@ -291,6 +297,8 @@ public static class DiagnosticEvents
         OverlayOpenReport,
         OverlaySlowFrame,
         OverlayWarmUp,
+        RtssOsdChanged,
+        RtssOsdRefused,
         PauseApplied,
         PauseSkipped,
         PauseTarget,
