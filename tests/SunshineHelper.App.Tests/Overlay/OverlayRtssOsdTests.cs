@@ -1,10 +1,11 @@
 using Shouldly;
 using SunshineHelper.Application.Controller;
+using SunshineHelper.Domain.Gamepad;
 using Xunit;
 
 namespace SunshineHelper.App.Tests.Overlay;
 
-/// <summary>The RTSS statistics row of the home screen (I32): behind the release switch and only while a stream session
+/// <summary>The RTSS telemetry row, first on the Shortcuts screen (I32): behind the release switch and only while a stream session
 /// is on (its snapshot puts the statistics back at the end).</summary>
 public sealed class OverlayRtssOsdTests : OverlayHostTest
 {
@@ -26,7 +27,7 @@ public sealed class OverlayRtssOsdTests : OverlayHostTest
         Host.Open();
         Step();
 
-        Surface.Model!.IsVisible(OverlayItem.RtssOsd).ShouldBe(shown);
+        Surface.Model!.Shortcuts!.HasRtssOsd.ShouldBe(shown);
         Surface.Model!.RtssOsd.ShouldBe(state);
     }
 
@@ -40,7 +41,8 @@ public sealed class OverlayRtssOsdTests : OverlayHostTest
         Host.Open();
         Step();
 
-        Choose(OverlayItem.RtssOsd);
+        GoTo(OverlayScreen.Shortcuts);
+        Press(GamepadButtons.A);
         Step();
 
         Journal.ShouldContain("app:rtss-osd " + (before ? "off" : "on"));
@@ -57,7 +59,8 @@ public sealed class OverlayRtssOsdTests : OverlayHostTest
         Host.Open();
         Step();
 
-        Choose(OverlayItem.RtssOsd);
+        GoTo(OverlayScreen.Shortcuts);
+        Press(GamepadButtons.A);
         Step();
 
         Surface.Model!.RtssOsd.ShouldBe(true);

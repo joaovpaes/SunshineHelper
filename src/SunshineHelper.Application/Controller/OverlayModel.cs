@@ -18,10 +18,6 @@ public enum OverlayItem
     /// <summary>Close the game from the overlay, after a question (E19c-2); behind a release switch.</summary>
     CloseGame,
 
-    /// <summary>Show or hide RTSS's on-screen statistics (I32); behind a release switch, and only while
-    /// RTSS is open and the stream session can undo it.</summary>
-    RtssOsd,
-
     /// <summary>Put the screen back to how it was before the stream, now, with the stream going on.</summary>
     Restore,
 
@@ -84,7 +80,7 @@ public enum OverlayRequest
     /// <summary>A on the "RTSS is closed" row: start RTSS (E27b).</summary>
     OpenRtss,
 
-    /// <summary>A on the RTSS statistics row: show them if hidden, hide them if shown (I32).</summary>
+    /// <summary>A on the RTSS telemetry row of the Shortcuts screen: show the statistics if hidden, hide them if shown (I32).</summary>
     ToggleRtssOsd,
 }
 
@@ -130,7 +126,6 @@ public sealed class OverlayModel
         OverlayItem.OpenRtss,
         OverlayItem.BackToPlaynite,
         OverlayItem.CloseGame,
-        OverlayItem.RtssOsd,
     ];
 
     private static readonly OverlayItem[] _problem =
@@ -227,9 +222,6 @@ public sealed class OverlayModel
     /// <summary>True once <see cref="ConfigureCloseGame"/> was called (the switch is on).</summary>
     private bool _canCloseGame;
 
-    /// <summary>True once <see cref="ConfigureRtssOsd"/> was called (the switch is on).</summary>
-    private bool _canRtssOsd;
-
     /// <summary>Whether RTSS shows its statistics over the game (I32); null while RTSS is closed or the
     /// stream session could not undo a change.</summary>
     public bool? RtssOsd { get; private set; }
@@ -259,7 +251,6 @@ public sealed class OverlayModel
     {
         OverlayItem.OpenRtss => Rtss != RtssWarning.None && !Restored,
         OverlayItem.MarkProblem => _canMarkProblem,
-        OverlayItem.RtssOsd => _canRtssOsd,
         _ => true,
     };
 
@@ -273,7 +264,6 @@ public sealed class OverlayModel
         OverlayItem.BackToPlaynite => _canBackToPlaynite,
         OverlayItem.CloseGame => _canCloseGame,
         OverlayItem.MarkProblem => _canMarkProblem,
-        OverlayItem.RtssOsd => _canRtssOsd && RtssOsd is not null && !Restored,
         _ => false,
     };
 
@@ -354,21 +344,16 @@ public sealed class OverlayModel
         Selected = FirstAvailable();
     }
 
-    /// <summary>Draws the RTSS statistics row (I32). Called only with the switch on.</summary>
-    public void ConfigureRtssOsd()
-    {
-        _canRtssOsd = true;
-        Selected = FirstAvailable();
-    }
+    /// <summary>Draws the RTSS telemetry row first on the Shortcuts screen (I32). Called only with the switch on,
+    /// after <see cref="ConfigureShortcuts"/>.</summary>
+    public void ConfigureRtssOsd() => Shortcuts?.ConfigureRtssOsd();
 
-    /// <summary>Whether RTSS shows its statistics now; null greys the row out. It never takes the focus by itself.</summary>
+    /// <summary>Whether RTSS shows its statistics now; null greys the row out, and so does a restore (nothing
+    /// would undo the change any more).</summary>
     public void ShowRtssOsd(bool? visible)
     {
         RtssOsd = visible;
-        if (Selected is not { } current || !IsAvailable(current))
-        {
-            Selected = FirstAvailable();
-        }
+        Shortcuts?.SetRtssOsdAvailable(visible is not null && !Restored);
     }
 
     /// <summary>Takes the controller's raw buttons while <see cref="ControlSuspendsCombos"/>.</summary>
@@ -435,6 +420,8 @@ public sealed class OverlayModel
                 case ShortcutsRequest.Send:
                     PendingShortcut = shortcuts.ToSend;
                     return PendingShortcut is null ? OverlayRequest.None : OverlayRequest.SendShortcut;
+                case ShortcutsRequest.ToggleRtssOsd:
+                    return OverlayRequest.ToggleRtssOsd;
                 default:
                     return OverlayRequest.None;
             }
@@ -534,8 +521,6 @@ public sealed class OverlayModel
                 return OverlayRequest.BackToPlaynite;
             case NavInput.Confirm when Selected == OverlayItem.MarkProblem && _canMarkProblem:
                 return OverlayRequest.MarkProblem;
-            case NavInput.Confirm when Selected == OverlayItem.RtssOsd && IsAvailable(OverlayItem.RtssOsd):
-                return OverlayRequest.ToggleRtssOsd;
             case NavInput.Confirm when Selected == OverlayItem.CloseGame && _canCloseGame:
                 ConfirmingCloseGame = true;
                 return OverlayRequest.None;
@@ -549,6 +534,7 @@ public sealed class OverlayModel
     {
         Restored = true;
         Confirming = false;
+        Shortcuts?.SetRtssOsdAvailable(false);
         if (Screen is not (OverlayScreen.Shortcuts or OverlayScreen.Windows or OverlayScreen.Problem))
         {
             Screen = OverlayScreen.Home;
