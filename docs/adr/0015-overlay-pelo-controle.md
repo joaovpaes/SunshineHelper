@@ -282,3 +282,31 @@ causa do atraso agora (Sunshine e Moonlight, P5), mas deixando o log pronto para
 - **Diferença do protótipo:** as telas 26 e 32 põem as duas ações no Início e não têm a aba Problema; vale o pedido.
 - **Atalho (autor, "pode seguir" = opção A):** LB no Início pula para a aba Problema, para restaurar custar 3 ações
   (LB, A, A) em vez de 8. É a única volta: nas outras abas, e com RB, continua sem dar a volta (muda o E19b).
+
+## Adendo I32 (2026-12-14): Telemetria do RTSS na aba Atalhos
+
+- **Pedido do autor:** ligar e desligar pelo overlay os números de desempenho que o RTSS desenha sobre o jogo (o OSD).
+- **Decisão (opção A, "pode seguir"):** uma linha **"Telemetria do RTSS"**; o desenho proposto a punha no Início,
+  abaixo de "Fechar o jogo", e o autor pediu na revisão visual que ela fosse **a primeira linha da aba Atalhos**, como
+  um atalho. No lugar das teclas, um selo diz o estado ("Ligada", "Desligada" ou "RTSS fechado"); A liga ou desliga
+  (rodapé "Ligar" ou "Desligar"). Com o RTSS fechado, sem transmissão ou depois de "Restaurar agora", a linha fica
+  apagada e a seleção não chega nela. Ao entrar na aba, a seleção começa nela se estiver disponível; os atalhos
+  seguem abaixo como antes.
+- **Como:** pela mesma chamada que os atalhos do próprio RTSS usam (`SetFlags`/`GetFlags` do `RTSSHooks64.dll`, bit
+  `RTSSHOOKSFLAG_OSD_VISIBLE`). Não depende dos atalhos configurados no RTSS, lê o estado real, não pede administrador
+  e não grava arquivo (provado no PC do autor, 2026-12-14: 1 → 0 → 1 lido de volta). Não abre o RTSS.
+- **Alternativa recusada (B):** enviar Ctrl+End/Ctrl+Home como na aba Atalhos: depende dos atalhos de cada pessoa e não
+  sabe o estado, então não mostraria "Agora: …" nem conseguiria desfazer.
+- **P2:** módulo de snapshot `rtss-osd` (ordem 11): no começo da transmissão só lê o estado; no fim (e na recuperação
+  depois de uma queda, se o RTSS estiver aberto) devolve como estava, se mudou. Com o interruptor desligado nada é
+  gravado nem devolvido. RTSS fechado no fim não é falha; RTSS que recusa vira aviso, sem prender a sessão.
+- **Log:** `overlay#2004` (mudou pelo overlay ou voltou no fim) e `overlay#2005` (o RTSS não aceitou).
+- **Custo (P13):** lê o estado ao abrir o overlay e a cada 2 s com ele aberto (lista os processos, como o aviso do RTSS
+  fechado); fora do overlay, nada.
+- **Diferença do protótipo:** a tela 30 (Atalhos) não tem essa linha; vale o pedido do autor.
+- Atrás do interruptor `overlay.rtssOsd`, desligado na primeira preview (`docs/interruptores.md`).
+
+**Código.** `Application/Overlay/IRtssOsd.cs`, `Application/Overlay/RtssOsdModule.cs`,
+`Application/Overlay/OverlaySession.RtssOsd.cs`, `Infrastructure/Fps/RtssOsd.cs` (+ `RtssHooks.GetFlags/SetFlags`);
+linha e seleção em `Application/Controller/ShortcutsModel.cs` e `App/OverlayWindow.xaml.cs` (`BuildRtssOsdRow`);
+testes em `OverlayModelRtssOsdTests`, `RtssOsdModuleTests` e `OverlayRtssOsdTests`.

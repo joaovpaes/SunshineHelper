@@ -4,7 +4,7 @@ using System.Runtime.InteropServices;
 namespace SunshineHelper.Infrastructure.Fps;
 
 /// <summary>
-/// The five <c>RTSSHooks64.dll</c> entry points <see cref="RtssFpsLimitModule"/> needs,
+/// The <c>RTSSHooks64.dll</c> entry points <see cref="RtssFpsLimitModule"/> and <see cref="RtssOsd"/> need,
 /// and the plumbing to load that DLL from wherever RTSS is actually installed.
 /// </summary>
 /// <remarks>
@@ -86,4 +86,16 @@ internal static class RtssHooks
 
     [DllImport(DllFileName, CallingConvention = CallingConvention.StdCall)]
     public static extern void UpdateProfiles();
+
+    /// <summary>RTSS's global flags; bit <see cref="OsdVisibleFlag"/> is "show the statistics" (RTSS SDK,
+    /// <c>RTSSHOOKSFLAG_OSD_VISIBLE</c>). Lives in RTSS's shared memory: no file is written.</summary>
+    [DllImport(DllFileName, CallingConvention = CallingConvention.StdCall)]
+    public static extern uint GetFlags();
+
+    /// <summary>New flags = (flags AND <paramref name="and"/>) XOR <paramref name="xor"/>; returns them. The same call
+    /// RTSS's own show/hide hotkeys make.</summary>
+    [DllImport(DllFileName, CallingConvention = CallingConvention.StdCall)]
+    public static extern uint SetFlags(uint and, uint xor);
+
+    public const uint OsdVisibleFlag = 1;
 }

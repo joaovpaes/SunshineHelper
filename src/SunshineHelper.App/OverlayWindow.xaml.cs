@@ -205,7 +205,7 @@ public partial class OverlayWindow : Window, IOverlaySurface
                 RenderAdjust(adjust, view);
                 break;
             case OverlayScreen.Shortcuts when model.Shortcuts is { } shortcuts:
-                RenderShortcuts(shortcuts, view);
+                RenderShortcuts(shortcuts, model.RtssOsd, view);
                 break;
             case OverlayScreen.Windows when model.Windows is { } windows:
                 RenderWindows(windows, view);
@@ -323,9 +323,14 @@ public partial class OverlayWindow : Window, IOverlaySurface
         SetFooter(hints);
     }
 
-    private void RenderShortcuts(ShortcutsModel shortcuts, OverlayView view)
+    private void RenderShortcuts(ShortcutsModel shortcuts, bool? rtssOsd, OverlayView view)
     {
         AddHeader(Text("Overlay.Shortcuts.Title"), view);
+
+        if (shortcuts.HasRtssOsd)
+        {
+            PanelHost.Children.Add(BuildRtssOsdRow(rtssOsd, shortcuts.OnRtssOsd, shortcuts.RtssOsdAvailable));
+        }
 
         if (shortcuts.Shortcuts.Count == 0)
         {
@@ -334,19 +339,39 @@ public partial class OverlayWindow : Window, IOverlaySurface
 
         for (int i = 0; i < shortcuts.Shortcuts.Count; i++)
         {
-            PanelHost.Children.Add(BuildShortcutRow(shortcuts.Shortcuts[i], i == shortcuts.SelectedIndex));
+            PanelHost.Children.Add(BuildShortcutRow(shortcuts.Shortcuts[i], i + shortcuts.FirstShortcutRow == shortcuts.SelectedIndex));
         }
 
         AddNote(view);
 
         var hints = Hints();
-        if (shortcuts.Shortcuts.Count > 0)
+        if (shortcuts.OnRtssOsd)
+        {
+            hints.Children.Add(Hint("A", _ok, Text(rtssOsd == true ? "Overlay.Hint.TurnOff" : "Overlay.Hint.TurnOn")));
+        }
+        else if (shortcuts.Shortcuts.Count > 0)
         {
             hints.Children.Add(Hint("A", _ok, Text("Overlay.Hint.Send")));
         }
 
         hints.Children.Add(Hint("B", _danger, Text("Overlay.Hint.Back")));
         SetFooter(hints);
+    }
+
+    /// <summary>The first row of the Shortcuts screen (I32): RTSS telemetry, with how it is now where the keys of a
+    /// shortcut go; greyed out while RTSS is closed or nothing would undo the change.</summary>
+    private Border BuildRtssOsdRow(bool? visible, bool selected, bool available)
+    {
+        string state = Text(!available || visible is null ? "Overlay.RtssOsd.Closed" : visible.Value ? "Overlay.RtssOsd.On" : "Overlay.RtssOsd.Off");
+        var badge = Badge(state, visible == true && available ? _ok : _dim, new Thickness(0));
+        badge.VerticalAlignment = System.Windows.VerticalAlignment.Center;
+
+        var content = new DockPanel();
+        DockPanel.SetDock(badge, Dock.Right);
+        content.Children.Add(badge);
+        content.Children.Add(Block(Text("Overlay.Item.RtssOsd"), FS.Item, _text));
+
+        return RowCard(content, selected, available, "Icon.Gauge");
     }
 
     private Border BuildShortcutRow(Domain.Settings.KeyShortcut shortcut, bool selected)

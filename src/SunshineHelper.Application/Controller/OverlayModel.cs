@@ -79,6 +79,9 @@ public enum OverlayRequest
 
     /// <summary>A on the "RTSS is closed" row: start RTSS (E27b).</summary>
     OpenRtss,
+
+    /// <summary>A on the RTSS telemetry row of the Shortcuts screen: show the statistics if hidden, hide them if shown (I32).</summary>
+    ToggleRtssOsd,
 }
 
 /// <summary>What the home screen says about RTSS (E27b).</summary>
@@ -219,6 +222,10 @@ public sealed class OverlayModel
     /// <summary>True once <see cref="ConfigureCloseGame"/> was called (the switch is on).</summary>
     private bool _canCloseGame;
 
+    /// <summary>Whether RTSS shows its statistics over the game (I32); null while RTSS is closed or the
+    /// stream session could not undo a change.</summary>
+    public bool? RtssOsd { get; private set; }
+
     /// <summary>True while the "Close the game?" question is on screen (E19c-2).</summary>
     public bool ConfirmingCloseGame { get; private set; }
 
@@ -337,6 +344,18 @@ public sealed class OverlayModel
         Selected = FirstAvailable();
     }
 
+    /// <summary>Draws the RTSS telemetry row first on the Shortcuts screen (I32). Called only with the switch on,
+    /// after <see cref="ConfigureShortcuts"/>.</summary>
+    public void ConfigureRtssOsd() => Shortcuts?.ConfigureRtssOsd();
+
+    /// <summary>Whether RTSS shows its statistics now; null greys the row out, and so does a restore (nothing
+    /// would undo the change any more).</summary>
+    public void ShowRtssOsd(bool? visible)
+    {
+        RtssOsd = visible;
+        Shortcuts?.SetRtssOsdAvailable(visible is not null && !Restored);
+    }
+
     /// <summary>Takes the controller's raw buttons while <see cref="ControlSuspendsCombos"/>.</summary>
     public OverlayRequest FeedControl(GamepadSample sample)
     {
@@ -401,6 +420,8 @@ public sealed class OverlayModel
                 case ShortcutsRequest.Send:
                     PendingShortcut = shortcuts.ToSend;
                     return PendingShortcut is null ? OverlayRequest.None : OverlayRequest.SendShortcut;
+                case ShortcutsRequest.ToggleRtssOsd:
+                    return OverlayRequest.ToggleRtssOsd;
                 default:
                     return OverlayRequest.None;
             }
@@ -513,6 +534,7 @@ public sealed class OverlayModel
     {
         Restored = true;
         Confirming = false;
+        Shortcuts?.SetRtssOsdAvailable(false);
         if (Screen is not (OverlayScreen.Shortcuts or OverlayScreen.Windows or OverlayScreen.Problem))
         {
             Screen = OverlayScreen.Home;

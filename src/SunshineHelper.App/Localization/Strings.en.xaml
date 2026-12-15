@@ -726,6 +726,17 @@
     <sys:String x:Key="Overlay.Rtss.Opening">Opening RTSS…</sys:String>
     <sys:String x:Key="Overlay.Rtss.Opened">RTSS is open. The FPS cap applies again.</sys:String>
     <sys:String x:Key="Overlay.Rtss.Failed">RTSS did not open. Open it on the PC.</sys:String>
+    <sys:String x:Key="Overlay.Item.RtssOsd">RTSS telemetry</sys:String>
+    <sys:String x:Key="Overlay.RtssOsd.On">On</sys:String>
+    <sys:String x:Key="Overlay.RtssOsd.Off">Off</sys:String>
+    <sys:String x:Key="Overlay.RtssOsd.Closed">RTSS closed</sys:String>
+    <sys:String x:Key="Overlay.RtssOsd.TurnedOn">RTSS telemetry on. The numbers show when the game resumes.</sys:String>
+    <sys:String x:Key="Overlay.RtssOsd.TurnedOff">RTSS telemetry off.</sys:String>
+    <sys:String x:Key="Overlay.RtssOsd.Failed">RTSS did not answer. The telemetry stayed as it was.</sys:String>
+    <sys:String x:Key="Overlay.Hint.TurnOn">Turn on</sys:String>
+    <sys:String x:Key="Overlay.Hint.TurnOff">Turn off</sys:String>
+    <sys:String x:Key="Feature.RtssOsd.Name">RTSS telemetry on the overlay</sys:String>
+    <sys:String x:Key="Feature.RtssOsd.Hint">The first row of the overlay's Shortcuts tab turns RTSS's performance numbers over the game on and off. When the stream ends, they go back to how they were before.</sys:String>
     <sys:String x:Key="Feature.RtssWarning.Name">Closed RTSS warning on the overlay</sys:String>
     <sys:String x:Key="Feature.RtssWarning.Hint">When the profile caps the frame rate and RTSS is closed, the overlay's Home tab says so and lets you open RTSS with A. To open it without asking for administrator, RTSS needs its &quot;Start with Windows&quot; option on.</sys:String>
     <sys:String x:Key="Overlay.Chip.GameFrozen">Game frozen</sys:String>

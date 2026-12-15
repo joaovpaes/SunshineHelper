@@ -79,6 +79,8 @@ internal static class OverlayLayout
         model.ConfigureMarkProblem();
         model.ConfigureBackToPlaynite();
         model.ConfigureCloseGame();
+        model.ConfigureRtssOsd();
+        model.ShowRtssOsd(true);
         model.ConfigureWindows(Windows());
 
         // The Controle tab only where it is drawn: configured, it also lights up its icon in the row.

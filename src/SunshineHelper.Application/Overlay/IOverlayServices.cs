@@ -40,6 +40,12 @@ public interface IOverlayServices
     /// <summary>Starts RTSS without administrator; false when Windows did not take the request.</summary>
     Task<bool> OpenRtssAsync() => Task.FromResult(false);
 
+    /// <summary>Whether RTSS shows its statistics over the game (I32); null while RTSS is closed.</summary>
+    Task<bool?> ReadRtssOsdAsync() => Task.FromResult<bool?>(null);
+
+    /// <summary>Asks RTSS to show or hide its statistics and returns what it reads afterwards (I32).</summary>
+    Task<bool?> SetRtssOsdAsync(bool visible) => Task.FromResult<bool?>(null);
+
     WindowActionService WindowActions { get; }
 
     OverlayFrontService OverlayFront { get; }

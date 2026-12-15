@@ -110,6 +110,10 @@ public static class FeatureCatalog
     /// docs/adr/0015-overlay-pelo-controle.md).</summary>
     public const string ControllerNoticeKey = "session.controllerNotice";
 
+    /// <summary>A row of the overlay's home screen shows or hides RTSS's statistics over the game; they go back as they
+    /// were when the stream ends (I32, addendum I32 of docs/adr/0015-overlay-pelo-controle.md).</summary>
+    public const string RtssOsdToggleKey = "overlay.rtssOsd";
+
     public static IReadOnlyList<FeatureDefinition> All { get; } =
     [
         new FeatureDefinition(FreezeFirstKey, "Feature.FreezeFirst", OnByDefault: true),
@@ -135,6 +139,7 @@ public static class FeatureCatalog
         new FeatureDefinition(QuietPlayniteKey, "Feature.QuietPlaynite"),
         new FeatureDefinition(RestartDesktopPlayniteKey, "Feature.RestartDesktopPlaynite"),
         new FeatureDefinition(ControllerNoticeKey, "Feature.ControllerNotice"),
+        new FeatureDefinition(RtssOsdToggleKey, "Feature.RtssOsd"),
     ];
 
     /// <summary>The state of a key the file does not mention: the catalog default; unknown keys are off.</summary>

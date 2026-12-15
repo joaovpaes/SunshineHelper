@@ -58,6 +58,25 @@ internal sealed class FakeOverlayServices : IOverlayServices, IDisposable
 
     public Task<RtssWarning> ReadRtssAsync() => Task.FromResult(Rtss);
 
+    /// <summary>RTSS's statistics (I32); null = RTSS closed.</summary>
+    public bool? RtssOsd { get; set; }
+
+    /// <summary>False: RTSS keeps the statistics as they are.</summary>
+    public bool RtssOsdAccepts { get; set; } = true;
+
+    public Task<bool?> ReadRtssOsdAsync() => Task.FromResult(RtssOsd);
+
+    public Task<bool?> SetRtssOsdAsync(bool visible)
+    {
+        _journal.Add("app:rtss-osd " + (visible ? "on" : "off"));
+        if (RtssOsdAccepts && RtssOsd is not null)
+        {
+            RtssOsd = visible;
+        }
+
+        return Task.FromResult(RtssOsd);
+    }
+
     public Task<bool> OpenRtssAsync()
     {
         _journal.Add("app:open-rtss");
