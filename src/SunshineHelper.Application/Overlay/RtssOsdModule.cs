@@ -23,6 +23,7 @@ public sealed class RtssOsdModule : IEnvironmentModule
     private readonly IRtssOsd _osd;
     private readonly IFeatureFlags _flags;
     private readonly IDiagnosticLog _log;
+    private bool _hidePending;
 
     public RtssOsdModule(IRtssOsd osd, IFeatureFlags flags, IDiagnosticLog log)
     {
@@ -42,6 +43,7 @@ public sealed class RtssOsdModule : IEnvironmentModule
     public Task<ModuleSnapshot> CaptureAsync(CancellationToken cancellationToken)
     {
         bool? visible = _flags.IsEnabled(FeatureCatalog.RtssOsdToggleKey) ? _osd.Read() : null;
+        _hidePending = visible is not null; // Nothing written down means nothing to put back, so nothing to hide.
         return Task.FromResult(new ModuleSnapshot
         {
             PayloadVersion = CurrentPayloadVersion,
@@ -49,8 +51,31 @@ public sealed class RtssOsdModule : IEnvironmentModule
         });
     }
 
-    public Task<ApplyOutcome> ApplyAsync(DesiredEnvironment desired, CancellationToken cancellationToken) =>
-        Task.FromResult(ApplyOutcome.NothingToDo()); // Only the overlay changes the statistics, on request.
+    /// <summary>A stream starts with the statistics hidden; the overlay turns them on when asked. Only the first apply
+    /// after a capture hides them: a profile change applies every module again and must leave the person's choice.
+    /// Answers "changed" whenever it can read them, because the orchestrator never reverts a module that had nothing to
+    /// do (P2).</summary>
+    public Task<ApplyOutcome> ApplyAsync(DesiredEnvironment desired, CancellationToken cancellationToken)
+    {
+        bool hide = _hidePending;
+        _hidePending = false;
+        if (!_flags.IsEnabled(FeatureCatalog.RtssOsdToggleKey) || _osd.Read() is not { } visible)
+        {
+            return Task.FromResult(ApplyOutcome.NothingToDo());
+        }
+
+        if (hide && visible)
+        {
+            bool off = _osd.Change(false) == false;
+            _log.Write(
+                off ? DiagnosticLevel.Info : DiagnosticLevel.Warning,
+                LogArea,
+                off ? DiagnosticEvents.RtssOsdChanged : DiagnosticEvents.RtssOsdRefused,
+                off ? "rtss-osd: statistics off at the start of the stream" : "rtss-osd: RTSS did not hide the statistics at the start");
+        }
+
+        return Task.FromResult(ApplyOutcome.Changed());
+    }
 
     public Task<RevertOutcome> RevertAsync(ModuleSnapshot snapshot, CancellationToken cancellationToken)
     {

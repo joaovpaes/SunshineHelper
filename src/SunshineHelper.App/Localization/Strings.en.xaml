@@ -736,7 +736,7 @@
     <sys:String x:Key="Overlay.Hint.TurnOn">Turn on</sys:String>
     <sys:String x:Key="Overlay.Hint.TurnOff">Turn off</sys:String>
     <sys:String x:Key="Feature.RtssOsd.Name">RTSS telemetry on the overlay</sys:String>
-    <sys:String x:Key="Feature.RtssOsd.Hint">The first row of the overlay's Shortcuts tab turns RTSS's performance numbers over the game on and off. When the stream ends, they go back to how they were before.</sys:String>
+    <sys:String x:Key="Feature.RtssOsd.Hint">Every stream starts with RTSS's performance numbers hidden. The first row of the overlay's Shortcuts tab turns them on and off. When the stream ends, they go back to how they were before.</sys:String>
     <sys:String x:Key="Feature.RtssWarning.Name">Closed RTSS warning on the overlay</sys:String>
     <sys:String x:Key="Feature.RtssWarning.Hint">When the profile caps the frame rate and RTSS is closed, the overlay's Home tab says so and lets you open RTSS with A. To open it without asking for administrator, RTSS needs its &quot;Start with Windows&quot; option on.</sys:String>
     <sys:String x:Key="Overlay.Chip.GameFrozen">Game frozen</sys:String>

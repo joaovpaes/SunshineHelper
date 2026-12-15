@@ -4,6 +4,7 @@ using SunshineHelper.Application.Diagnostics;
 using SunshineHelper.Application.Features;
 using SunshineHelper.Application.Overlay;
 using SunshineHelper.Application.Session;
+using SunshineHelper.Application.Tests.Session;
 using SunshineHelper.Domain.Features;
 using SunshineHelper.Domain.Session;
 using Xunit;
@@ -32,17 +33,47 @@ public sealed class RtssOsdModuleTests
         _osd.Visible.ShouldBe(false);
     }
 
-    [Fact]
-    public async Task Capture_so_le_e_Apply_nao_muda_nada()
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Capture_so_le_e_a_transmissao_comeca_com_as_estatisticas_escondidas(bool before)
     {
+        _osd.Visible = before;
         var module = NewModule();
 
         var snapshot = await module.CaptureAsync(Token);
+        _osd.Sets.ShouldBeEmpty();
         var applied = await module.ApplyAsync(new DesiredEnvironment(), Token);
 
-        snapshot.Payload!["visible"]!.GetValue<bool>().ShouldBeTrue();
+        snapshot.Payload!["visible"]!.GetValue<bool>().ShouldBe(before);
+        applied.Status.ShouldBe(ApplyStatus.Changed); // Or the orchestrator would never revert it.
+        _osd.Visible.ShouldBe(false);
+    }
+
+    [Fact]
+    public async Task Troca_no_meio_da_transmissao_nao_esconde_o_que_o_overlay_ligou()
+    {
+        var module = NewModule();
+        await module.CaptureAsync(Token);
+        await module.ApplyAsync(new DesiredEnvironment(), Token);
+        _osd.Change(true); // A on the overlay's row.
+
+        await module.ApplyAsync(new DesiredEnvironment(), Token); // A profile change applies every module again.
+
+        _osd.Visible.ShouldBe(true);
+    }
+
+    [Theory]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    public async Task Sem_interruptor_ou_sem_Rtss_nao_ha_o_que_fazer(bool switchOn, bool rtssOpen)
+    {
+        _flags.On = switchOn;
+        _osd.Visible = rtssOpen ? true : null;
+
+        var applied = await NewModule().ApplyAsync(new DesiredEnvironment(), Token);
+
         applied.Status.ShouldBe(ApplyStatus.NothingToDo);
-        _osd.Sets.ShouldBeEmpty();
     }
 
     [Theory]
@@ -136,6 +167,20 @@ public sealed class RtssOsdModuleTests
 
         reverted.Reverted.ShouldBeFalse();
         _osd.Sets.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task Sessao_inteira_devolve_o_que_o_overlay_mudou()
+    {
+        // D-RTSS-OSD-DEVOLVE: a module answering "nothing to do" is never reverted by the orchestrator.
+        var orchestrator = new SessionOrchestrator(
+            [NewModule()], new FakeSessionSnapshotStore(), new FakeBootIdentityProvider(), TimeProvider.System);
+        await orchestrator.ApplyAsync(TestProfiles.FollowClient(), TestProfiles.Request(), Token);
+        _osd.Visible.ShouldBe(false); // The stream starts without them.
+
+        await orchestrator.RestoreAsync(Token);
+
+        _osd.Visible.ShouldBe(true);
     }
 
     private RtssOsdModule NewModule() => new(_osd, _flags, NullDiagnosticLog.Instance);

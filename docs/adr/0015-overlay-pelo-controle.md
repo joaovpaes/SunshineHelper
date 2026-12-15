@@ -297,9 +297,14 @@ causa do atraso agora (Sunshine e Moonlight, P5), mas deixando o log pronto para
   e não grava arquivo (provado no PC do autor, 2026-12-14: 1 → 0 → 1 lido de volta). Não abre o RTSS.
 - **Alternativa recusada (B):** enviar Ctrl+End/Ctrl+Home como na aba Atalhos: depende dos atalhos de cada pessoa e não
   sabe o estado, então não mostraria "Agora: …" nem conseguiria desfazer.
-- **P2:** módulo de snapshot `rtss-osd` (ordem 11): no começo da transmissão só lê o estado; no fim (e na recuperação
+- **Começa desligada (autor, 2026-12-14):** com o interruptor ligado, toda transmissão começa com os números
+  escondidos; o autor liga pelo overlay quando quiser. Trocar de perfil no meio não os esconde de novo. Com o RTSS
+  fechado no começo nada é gravado nem escondido.
+- **P2:** módulo de snapshot `rtss-osd` (ordem 11): no começo da transmissão lê o estado e esconde os números; no fim (e na recuperação
   depois de uma queda, se o RTSS estiver aberto) devolve como estava, se mudou. Com o interruptor desligado nada é
   gravado nem devolvido. RTSS fechado no fim não é falha; RTSS que recusa vira aviso, sem prender a sessão.
+  Lendo o estado no começo, o módulo responde "mudou" mesmo sem mudar nada: o orquestrador nunca devolve um módulo que
+  disse não ter o que fazer (D-RTSS-OSD-DEVOLVE, 2026-12-14).
 - **Log:** `overlay#2004` (mudou pelo overlay ou voltou no fim) e `overlay#2005` (o RTSS não aceitou).
 - **Custo (P13):** lê o estado ao abrir o overlay e a cada 2 s com ele aberto (lista os processos, como o aviso do RTSS
   fechado); fora do overlay, nada.
