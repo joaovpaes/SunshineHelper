@@ -196,3 +196,5 @@
 2026-12-16 | D-CORTINA-SAIDA-APARECE-PLAYNITE | aberto | 2 | Provado no AP4 com o build do ramo (PR #493): saida pelo jogo cobre no mesmo instante; fechar o Khazan pelo View+Y ficou coberto 33 s, aviso por cima; falta mesclar | app.log 2026-12-16 17:48:17 e 17:52:59-17:53:32; e2e-20261216-174052 e -175029
 2026-12-16 | D-CORTINA-FECHAR-DEMORADO | aberto | 2 | Provado no AP4 com o build do ramo (PR #493): saida pelo jogo cobre no mesmo instante; fechar o Khazan pelo View+Y ficou coberto 33 s, aviso por cima; falta mesclar | app.log 2026-12-16 17:48:17 e 17:52:59-17:53:32; e2e-20261216-174052 e -175029
 2026-12-16 | D-CORTINA-FECHAR-APOS-RETOMADA | aberto | 0 | Menor: depois de retomar, com o jogo atras da tela 'em execucao' do Playnite, fechar pelo combo faz a cortina sair em 0,5 s (o app esqueceu que o Playnite esta rodando o jogo); o jogo fica atras, sem efeito visivel alem da tela do Playnite | app.log 2026-12-16 17:45:41 a 17:45:42
+2026-12-16 | D-CORTINA-SAIDA-APARECE-PLAYNITE | resolvido | 2 | Mesclado (#493) e provado no AP4 | -
+2026-12-16 | D-CORTINA-FECHAR-DEMORADO | resolvido | 2 | Mesclado (#493) e provado no AP4 | -
