@@ -105,6 +105,12 @@ public static class FeatureCatalog
     /// (D-OVERLAY-PLAYNITE-ENTRADA, addendum of docs/adr/0035-extensao-do-playnite-em-csharp.md).</summary>
     public const string QuietPlayniteKey = "playnite.quietUnderOverlay";
 
+    /// <summary>The Playnite extension holds back the press of LS and of RS for a moment while the stream session is on, so
+    /// the overlay's combo (LS + RS) never reaches Playnite's filter panels; one stick alone goes through a moment later,
+    /// as always. The extension reads this key from <c>settings.json</c> itself, so the name must not change
+    /// (D-OVERLAY-PLAYNITE-ENTRADA, addendum 3 of docs/adr/0035-extensao-do-playnite-em-csharp.md).</summary>
+    public const string HoldStickComboKey = "playnite.holdStickCombo";
+
     /// <summary>At the start of the stream, while the PC sees no controller, a card at the top right asks to move a stick;
     /// it goes away when a controller is recognized or after a minute (I33, addendum I33 of
     /// docs/adr/0015-overlay-pelo-controle.md).</summary>
@@ -137,6 +143,7 @@ public static class FeatureCatalog
         new FeatureDefinition(SessionBackdropKey, "Feature.SessionBackdrop"),
         new FeatureDefinition(ReactivatePlayniteKey, "Feature.ReactivatePlaynite"),
         new FeatureDefinition(QuietPlayniteKey, "Feature.QuietPlaynite"),
+        new FeatureDefinition(HoldStickComboKey, "Feature.HoldStickCombo"),
         new FeatureDefinition(RestartDesktopPlayniteKey, "Feature.RestartDesktopPlaynite"),
         new FeatureDefinition(ControllerNoticeKey, "Feature.ControllerNotice"),
         new FeatureDefinition(RtssOsdToggleKey, "Feature.RtssOsd"),

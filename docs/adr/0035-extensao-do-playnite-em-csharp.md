@@ -154,3 +154,28 @@ completo no tablet (casos 05 a 07) mostra se voltou.
 **Consequências.** É um aviso do Windows gerado pelo app: uma versão futura do Playnite pode deixar de precisar dele (aí a
 chave sai) ou passar a reagir a ele de outro jeito. Um jogo rodando atrás do Playnite que lê o controle sem foco recebe
 os mesmos botões que o Playnite.
+
+## Adendo 3 de 2026-12-16 · D-OVERLAY-PLAYNITE-ENTRADA: o combo LS + RS não chega aos filtros do Playnite (extensão 1.4.0)
+
+**Problema.** O adendo 2 deixou de fora o próprio combo: o Playnite age no **aperto** de LS (Predefinições de filtros) e de
+RS (painel de filtros), e o combo só dispara depois de 3 s, então os painéis já estão abertos quando o overlay aparece
+(teste completo no AP4, casos 05 e seguintes, 2026-12-16).
+
+**Prova.** No código aberto do Playnite (`GameController.cs`, `GameControllerGesture.Matches`) o gesto confere
+`ControllerInputState.Pressed`; o botão vira um evento WPF (`GameControllerInputEventArgs`) que passa por
+`InputManager.ProcessInput`, onde qualquer código no mesmo processo o vê antes (`PreProcessInput`).
+
+**Decisão do autor (opção A, "pode seguir", 2026-12-16).** Com a chave `playnite.holdStickCombo` ligada e a sessão de
+transmissão ativa (`playnite-session.json`), a extensão segura o aperto de LS e de RS por até 150 ms (`StickComboGate`,
+regra pura, com teste): o outro analógico dentro da janela é o combo e nenhum dos dois, nem o soltar, chega ao Playnite;
+sozinho, o aperto volta ao Playnite como era (o aperto ao fim da janela; um toque curto, aperto e soltar ao soltar). Só
+membros públicos do Playnite, achados pelo nome e conferidos: se o formato não for o conhecido, a extensão não faz nada
+(Playnite como está). Não move o foco nem mexe em arquivos (P5). Extensão 1.4.0 (referências do Windows `PresentationCore`
+e `WindowsBase`, sem nada novo no pacote).
+
+**Limites.** Um analógico sozinho age 150 ms depois. Os botões fixos são LS e RS (o combo padrão do overlay); um combo
+configurado com outros botões não é coberto. O combo apertado com mais de 150 ms de diferença entre os dois ainda deixa
+o primeiro chegar ao Playnite.
+
+**Consequências.** Uma versão futura do Playnite que leia o controle por outro caminho deixa a chave sem efeito; o
+registro `SunshineHelper bridge: stick shield off ...` no log do Playnite mostra quando o formato mudou.

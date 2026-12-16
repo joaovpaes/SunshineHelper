@@ -19,6 +19,7 @@ public sealed class PlayniteBridgePlugin : GenericPlugin
     private static readonly ILogger _log = LogManager.GetLogger();
 
     private const string RescueSwitchKey = "playnite.rescueMenu";
+    private const string StickShieldKey = "playnite.holdStickCombo";
 
     private readonly Bridge _bridge = new(
         new BridgeFiles(BridgeFiles.DefaultFolder()),
@@ -29,6 +30,7 @@ public sealed class PlayniteBridgePlugin : GenericPlugin
     private readonly SessionKeeper _session;
     private SynchronizationContext? _ui;
     private FileSystemWatcher? _sessionWatch;
+    private StickComboShield? _shield;
 
     public PlayniteBridgePlugin(IPlayniteAPI api)
         : base(api)
@@ -49,6 +51,7 @@ public sealed class PlayniteBridgePlugin : GenericPlugin
         _ui = SynchronizationContext.Current;
         Run(WatchSession);
         Run(SyncSession);
+        Run(StartShield);
     }
 
     /// <summary>E12d: "SunshineHelper: Restore the PC" in Playnite's main menu, only with the app's
@@ -73,7 +76,12 @@ public sealed class PlayniteBridgePlugin : GenericPlugin
         };
     }
 
-    public override void OnApplicationStopped(OnApplicationStoppedEventArgs args) => Run(() => _sessionWatch?.Dispose());
+    public override void OnApplicationStopped(OnApplicationStoppedEventArgs args) =>
+        Run(() =>
+        {
+            _sessionWatch?.Dispose();
+            _shield?.Dispose();
+        });
 
     public override void OnGameStarting(OnGameStartingEventArgs args)
     {
@@ -125,6 +133,14 @@ public sealed class PlayniteBridgePlugin : GenericPlugin
             _ui.Post(_ => Run(action), null);
 #pragma warning restore VSTHRD001
         }
+    }
+
+    /// <summary>D-OVERLAY-PLAYNITE-ENTRADA: only in a stream session and only with the app's switch on.</summary>
+    private void StartShield()
+    {
+        _shield = new StickComboShield(() =>
+            _files.Exists(BridgeFiles.SessionFileName) && NoticesSwitch.IsOn(BridgeFiles.DefaultFolder(), StickShieldKey));
+        _shield.Start();
     }
 
     private void SyncSession()
