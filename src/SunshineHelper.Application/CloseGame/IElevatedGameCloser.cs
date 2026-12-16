@@ -22,6 +22,10 @@ public enum ElevatedCloseOperation
     /// keeps the app from doing it (docs/adr/0017-fechar-jogo-de-administrador.md, section 7). The
     /// process given is the app itself.</summary>
     Focus,
+
+    /// <summary>Freeze the game and bring the app's overlay to the front in one run (section 8). It names
+    /// two processes, so <see cref="IElevatedGameCloser.RunAsync"/> does not take it.</summary>
+    SuspendAndFocus,
 }
 
 /// <summary>How a request to the scheduled task went, as far as the app can tell.</summary>

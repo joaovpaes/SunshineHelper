@@ -48,6 +48,29 @@ public sealed class ElevatedCloseRequestTests
     }
 
     [Fact]
+    public void Le_um_pedido_de_congelar_e_trazer_o_overlay()
+    {
+        ElevatedCloseRequest.TryParse(["elevated-close", "suspend-focus", "8:12", "1:2"], out var request).ShouldBeTrue();
+
+        request.ShouldBe(new ElevatedCloseRequest(ElevatedCloseOperation.SuspendAndFocus, 8, 1, 12, 2));
+    }
+
+    [Theory]
+    [InlineData("suspend-focus", "8", "1")]
+    [InlineData("suspend-focus", "8:12", "1")]
+    [InlineData("suspend-focus", "8", "1:2")]
+    [InlineData("suspend-focus", "8:12:13", "1:2:3")]
+    [InlineData("suspend-focus", "8:0", "1:2")]
+    [InlineData("suspend-focus", "8:12", "1:")]
+    [InlineData("suspend-focus", ":12", "1:2")]
+    [InlineData("suspend-focus", "8: 12", "1:2")]
+    [InlineData("suspend-focus", "8:-12", "1:2")]
+    [InlineData("suspend", "8:12", "1:2")]
+    [InlineData("focus", "8:12", "1:2")]
+    public void Recusa_pares_incompletos_ou_fora_do_lugar(string operation, string ids, string starts) =>
+        ElevatedCloseRequest.TryParse(["elevated-close", operation, ids, starts], out _).ShouldBeFalse();
+
+    [Fact]
     public void Recusa_sem_argumentos()
     {
         ElevatedCloseRequest.TryParse([], out var request).ShouldBeFalse();

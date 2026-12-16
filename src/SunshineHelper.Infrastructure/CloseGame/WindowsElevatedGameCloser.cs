@@ -67,6 +67,10 @@ public sealed class WindowsElevatedGameCloser : IElevatedGameCloser
     public async Task<ElevatedCloseAttempt> RunAsync(ElevatedCloseOperation operation, ProcessIdentity process, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(process);
+        if (operation == ElevatedCloseOperation.SuspendAndFocus)
+        {
+            throw new ArgumentOutOfRangeException(nameof(operation), operation, "it names two processes");
+        }
 
         string[] values =
         [

@@ -65,16 +65,15 @@ internal static class ElevatedCloseRules
         ArgumentNullException.ThrowIfNull(request);
         ArgumentNullException.ThrowIfNull(system);
 
-        OpenStatus status = system.Open(request.ProcessId, request.Operation, out ITargetProcess? opened);
-        if (status == OpenStatus.NotFound)
+        if (request.Operation == ElevatedCloseOperation.SuspendAndFocus)
         {
-            return ElevatedCloseExitCode.NotFound;
+            return SuspendAndFocus(request, system);
         }
 
-        if (status != OpenStatus.Opened || opened is null)
+        ElevatedCloseExitCode opening = Open(request, system, out ITargetProcess? opened);
+        if (opened is null)
         {
-            opened?.Dispose();
-            return ElevatedCloseExitCode.NotInspectable;
+            return opening;
         }
 
         using ITargetProcess target = opened;
@@ -95,6 +94,71 @@ internal static class ElevatedCloseRules
             _ => target.RequestClose(),
         };
         return acted ? ElevatedCloseExitCode.Done : ElevatedCloseExitCode.ActionFailed;
+    }
+
+    /// <summary>
+    /// <c>suspend-focus</c> (section 8): the rules of <c>suspend</c> for the game and of <c>focus</c> for
+    /// the app, both before anything is frozen. The app's window is the one thing looked at after the
+    /// freeze: it may still be opening. A game frozen here stays in the app's record, which undoes it.
+    /// </summary>
+    private static ElevatedCloseExitCode SuspendAndFocus(ElevatedCloseRequest request, IElevatedProcessSystem system)
+    {
+        ElevatedCloseExitCode opening = Open(request, system, out ITargetProcess? openedGame);
+        if (openedGame is null)
+        {
+            return opening;
+        }
+
+        using ITargetProcess game = openedGame;
+        ElevatedCloseExitCode refusal = Check(request, game, system);
+        if (refusal != ElevatedCloseExitCode.Done)
+        {
+            return refusal;
+        }
+
+        var front = new ElevatedCloseRequest(ElevatedCloseOperation.Focus, request.AppProcessId, request.AppStartTime);
+        opening = Open(front, system, out ITargetProcess? openedApp);
+        if (openedApp is null)
+        {
+            return opening;
+        }
+
+        using ITargetProcess app = openedApp;
+        refusal = CheckApp(front, app);
+        if (refusal != ElevatedCloseExitCode.Done)
+        {
+            return refusal;
+        }
+
+        if (!game.Freeze())
+        {
+            return ElevatedCloseExitCode.ActionFailed;
+        }
+
+        return app.WaitForSingleTopmostWindow() && app.BringTopmostWindowToFront()
+            ? ElevatedCloseExitCode.Done
+            : ElevatedCloseExitCode.FrozenNotInFront;
+    }
+
+    /// <summary>Opens the request's process; <paramref name="target"/> is null when it could not be, and
+    /// the code says why.</summary>
+    private static ElevatedCloseExitCode Open(ElevatedCloseRequest request, IElevatedProcessSystem system, out ITargetProcess? target)
+    {
+        target = null;
+        OpenStatus status = system.Open(request.ProcessId, request.Operation, out ITargetProcess? opened);
+        if (status == OpenStatus.NotFound)
+        {
+            return ElevatedCloseExitCode.NotFound;
+        }
+
+        if (status != OpenStatus.Opened || opened is null)
+        {
+            opened?.Dispose();
+            return ElevatedCloseExitCode.NotInspectable;
+        }
+
+        target = opened;
+        return ElevatedCloseExitCode.Done;
     }
 
     /// <summary>Whether <paramref name="name"/> is on the fixed list, with or without <c>.exe</c>.</summary>
@@ -197,6 +261,15 @@ internal static class ElevatedCloseRules
     /// </summary>
     private static ElevatedCloseExitCode CheckFocus(ElevatedCloseRequest request, ITargetProcess target)
     {
+        ElevatedCloseExitCode refusal = CheckApp(request, target);
+        return refusal != ElevatedCloseExitCode.Done ? refusal
+            : target.HasSingleTopmostWindow ? ElevatedCloseExitCode.Done
+            : ElevatedCloseExitCode.NoVisibleWindow;
+    }
+
+    /// <summary>The rules of <c>focus</c> about who the process is, without its window.</summary>
+    private static ElevatedCloseExitCode CheckApp(ElevatedCloseRequest request, ITargetProcess target)
+    {
         ProcessNode node = target.Node;
         if (node.ProcessId != request.ProcessId || node.StartTime != request.StartTime)
         {
@@ -224,11 +297,6 @@ internal static class ElevatedCloseRules
         if (!target.BelongsToCaller)
         {
             return ElevatedCloseExitCode.OtherUser;
-        }
-
-        if (!target.HasSingleTopmostWindow)
-        {
-            return ElevatedCloseExitCode.NoVisibleWindow;
         }
 
         return ElevatedCloseExitCode.Done;

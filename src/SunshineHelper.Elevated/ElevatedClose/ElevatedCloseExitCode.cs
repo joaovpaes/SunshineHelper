@@ -48,6 +48,10 @@ internal enum ElevatedCloseExitCode
     /// <summary>Every rule passed, but Windows refused the action.</summary>
     ActionFailed = 20,
 
+    /// <summary><c>suspend-focus</c> only: the game is frozen, but the app's overlay did not come to the
+    /// front.</summary>
+    FrozenNotInFront = 21,
+
     /// <summary>Something unexpected went wrong; nothing more was done.</summary>
     UnexpectedError = 30,
 }

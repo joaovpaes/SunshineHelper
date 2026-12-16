@@ -22,6 +22,7 @@ public enum ElevatedCloseReason
     NoVisibleWindow = 18,
     NotTheApp = 19,
     ActionFailed = 20,
+    FrozenNotInFront = 21,
     UnexpectedError = 30,
 }
 
@@ -42,6 +43,7 @@ public static class ElevatedCloseReasons
         ElevatedCloseReason.NoVisibleWindow => "the process has no visible window (for focus: not exactly one always-on-top window)",
         ElevatedCloseReason.NotTheApp => "the process is not this app running without administrator",
         ElevatedCloseReason.ActionFailed => "Windows refused the action",
+        ElevatedCloseReason.FrozenNotInFront => "the game is frozen, but the overlay did not come to the front",
         ElevatedCloseReason.UnexpectedError => "something unexpected went wrong in the auxiliary",
         _ => Unknown(exitCode),
     };

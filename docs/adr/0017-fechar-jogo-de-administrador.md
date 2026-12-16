@@ -218,6 +218,23 @@ devolve o jogo. Um auxiliar instalado antes do P1 responde "pedido malformado" e
 launcher fechou perde o caminho até o Sunshine e é recusado. O PR de diagnóstico mostra no log onde a família quebra.
 Qualquer mudança na regra 5 fica para depois dessa leitura, em adendo próprio.
 
+### 8. Adendo (2026-12-16, João, opção A): congelar o jogo e trazer o overlay numa só rodada
+
+Com o jogo de administrador, o app chamava a tarefa duas vezes seguidas (`suspend` e depois `focus`), e a segunda
+esperava até 1,1 s (o Windows guarda a hora da última execução em segundos inteiros). Medido no AP4 (2026-12-16,
+5 aberturas, `v0.2.0-preview.4`): o overlay só pegava a frente entre 0,8 e 1,1 s depois do combo, com a animação de
+entrada já terminada.
+
+- Operação nova, `suspend-focus`: `elevated-close suspend-focus <pid do jogo>:<pid do app> <início do jogo>:<início do app>`.
+  São os mesmos três valores de antes, então a definição da tarefa não muda (o auxiliar copiado em `Program Files`
+  muda: o botão "Atualizar", com um UAC). Um auxiliar antigo responde `BadArguments` e não faz nada.
+- Antes de congelar, o jogo passa por todas as regras da seção 3 e o app pelas regras do `focus` sobre quem ele é
+  (nome, não elevado, mesmo usuário e sessão, PID e horário de início). Uma falha e nada é feito.
+- Depois de congelar, o auxiliar espera até 500 ms a única janela sempre por cima do app (o app a abre enquanto a
+  tarefa começa) e a traz para a frente como no `focus`. Se não der, o jogo **fica congelado** e o código de saída é o
+  novo `FrozenNotInFront` (21); quem desfaz é o registro `paused.json` do app, como em qualquer congelamento (P2).
+- O alcance não cresce: são o `suspend` e o `focus` que já existiam, com as mesmas regras, numa rodada só.
+
 ## Riscos aceitos
 
 - **Qualquer programa rodando como o usuário pode disparar a tarefa.** O Windows não deixa restringir isso só ao app. O
