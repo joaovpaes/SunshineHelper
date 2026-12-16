@@ -117,7 +117,21 @@ try {
     $app = Start-FrozenStream 'fatal'
     $game = Get-Game
     Assert-That ($null -ne $game) 'the fake game is running'
-    Assert-That ($app.WaitForExit(20000)) 'fatal: the app went down within 20 s'
+    $exitWatch = [System.Diagnostics.Stopwatch]::StartNew()
+    $wentDown = $app.WaitForExit(20000)
+    if (-not $wentDown) {
+        # D-CI-FATAL-NAO-SAI-20S: the log said the PC was put back, yet the process stayed. Say what holds it
+        # and how long it really takes, so the next failure explains itself (the limit stays at 20 s).
+        $app.Refresh()
+        $others = @(Get-Process WerFault, WerFaultSecure, dotnet -ErrorAction SilentlyContinue | ForEach-Object { "$($_.ProcessName)#$($_.Id)" })
+        Write-Host "fatal: still alive after 20 s; threads=$($app.Threads.Count); responding=$($app.Responding); others=[$($others -join ', ')]"
+        $late = $app.WaitForExit(60000)
+        Write-Host "fatal: left after $([int]$exitWatch.Elapsed.TotalSeconds) s (late exit: $late)"
+    }
+    else {
+        Write-Host "fatal: left after $([int]$exitWatch.Elapsed.TotalSeconds) s"
+    }
+    Assert-That $wentDown 'fatal: the app went down within 20 s'
     Assert-That ($app.ExitCode -ne 0) "fatal: the app exited with an error code ($($app.ExitCode))"
     Assert-That (Test-Running $game) 'fatal: the game runs again'
     Assert-That (-not (Test-Path $snapshot)) 'fatal: the session was undone (no snapshot left)'
