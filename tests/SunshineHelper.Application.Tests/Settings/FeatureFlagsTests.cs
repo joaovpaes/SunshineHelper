@@ -38,8 +38,8 @@ public class FeatureFlagsTests
             empty.With(feature.Key, false).IsEnabled(feature.Key).ShouldBeFalse();
         }
 
-        // 0.1.0 candidate (decision of 2026-12-09): six proven switches on, "Mark problem" off.
-        FeatureCatalog.All.Count(f => f.OnByDefault).ShouldBe(8);
+        // 0.1.0 candidate (decision of 2026-12-09): nine switches on (window mode added 2026-12-16, D-MODO-JANELA-NAO-CORTA-TRANSMISSAO), "Mark problem" off.
+        FeatureCatalog.All.Count(f => f.OnByDefault).ShouldBe(9);
         empty.IsEnabled(FeatureCatalog.MarkProblemKey).ShouldBeFalse();
     }
 

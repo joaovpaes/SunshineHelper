@@ -144,7 +144,7 @@ public static class FeatureCatalog
         new FeatureDefinition(ReactivatePlayniteKey, "Feature.ReactivatePlaynite"),
         new FeatureDefinition(QuietPlayniteKey, "Feature.QuietPlaynite"),
         new FeatureDefinition(HoldStickComboKey, "Feature.HoldStickCombo"),
-        new FeatureDefinition(RestartDesktopPlayniteKey, "Feature.RestartDesktopPlaynite"),
+        new FeatureDefinition(RestartDesktopPlayniteKey, "Feature.RestartDesktopPlaynite", OnByDefault: true),
         new FeatureDefinition(ControllerNoticeKey, "Feature.ControllerNotice"),
         new FeatureDefinition(RtssOsdToggleKey, "Feature.RtssOsd"),
     ];

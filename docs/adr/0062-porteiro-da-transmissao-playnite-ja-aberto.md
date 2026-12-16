@@ -186,6 +186,13 @@ Sunshine encerrou o resto do grupo, modo janela incluído: o PC terminou sem o P
 da transmissão (P3). Reserva, só se o AP4 mostrar a necessidade: o módulo também reabre quando o modo janela some até
 alguns segundos depois do `AlreadyOpen`.
 
+**Nota (2026-12-16, D-MODO-JANELA-NAO-CORTA-TRANSMISSAO, opção A do João, "pode seguir"):** o interruptor
+`launcher.restartDesktopPlaynite` passa a vir **ligado** (a transmissão deve ser como um console, sem o Windows à
+vista); a prova no AP4 é a dos adendos 10 e 11. Na mesma correção, o porteiro passa a usar o **padrão do catálogo**
+quando o `settings.json` existe e não cita a chave, como o app já faz (o app só grava o que o usuário mudou). Antes o
+porteiro tratava como desligado, e o `launcher.restartOpenPlaynite` (ligado por padrão) não valia em instalação nova.
+Arquivo ausente, ilegível ou malformado continua desligado.
+
 ## Alternativas consideradas
 
 - **B. O Trigger fecha o Playnite já aberto antes da transmissão.** Descartada: fecha algo que o usuário tinha aberto,

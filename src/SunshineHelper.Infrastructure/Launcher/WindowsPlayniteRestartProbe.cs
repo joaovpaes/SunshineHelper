@@ -30,17 +30,29 @@ public sealed class WindowsPlayniteRestartProbe(string program, string settingsP
 
     public bool DesktopSwitchOn() => ReadSwitch(settingsPath, FeatureCatalog.RestartDesktopPlayniteKey);
 
-    /// <summary>Whether <paramref name="key"/> is on in <c>features.flags</c>. A missing or unreadable file is off.</summary>
+    /// <summary>Whether <paramref name="key"/> is on: the value in <c>features.flags</c>, or the catalog default when the
+    /// file is readable but does not mention it (the app writes only the keys the person changed). A missing or
+    /// unreadable file is off.</summary>
     internal static bool ReadSwitch(string settingsPath, string key)
     {
         try
         {
             using JsonDocument document = JsonDocument.Parse(File.ReadAllText(settingsPath).TrimStart('\uFEFF'));
-            return document.RootElement.TryGetProperty("features", out JsonElement features)
+            if (document.RootElement.ValueKind != JsonValueKind.Object)
+            {
+                return false;
+            }
+
+            if (document.RootElement.TryGetProperty("features", out JsonElement features)
+                && features.ValueKind == JsonValueKind.Object
                 && features.TryGetProperty("flags", out JsonElement flags)
                 && flags.ValueKind == JsonValueKind.Object
-                && flags.TryGetProperty(key, out JsonElement on)
-                && on.ValueKind == JsonValueKind.True;
+                && flags.TryGetProperty(key, out JsonElement on))
+            {
+                return on.ValueKind == JsonValueKind.True;
+            }
+
+            return FeatureCatalog.IsOnByDefault(key);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException or InvalidOperationException)
         {

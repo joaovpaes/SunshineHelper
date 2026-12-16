@@ -33,7 +33,9 @@ function Assert-That([bool]$Condition, [string]$Message) {
 
 function Set-Switch([bool]$On) {
     New-Item -ItemType Directory -Path $data -Force | Out-Null
-    $json = @{ schemaVersion = 2; features = @{ flags = @{ 'launcher.restartOpenPlaynite' = $On } } } | ConvertTo-Json -Depth 5
+    # The window-mode switch is on by default: written off here, so "desktop Playnite open" means nothing is closed.
+    $flags = @{ 'launcher.restartOpenPlaynite' = $On; 'launcher.restartDesktopPlaynite' = $false }
+    $json = @{ schemaVersion = 2; features = @{ flags = $flags } } | ConvertTo-Json -Depth 5
     Set-Content $settingsPath $json -Encoding utf8
 }
 
