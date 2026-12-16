@@ -12,14 +12,27 @@ public sealed class WindowsPlayniteRestartProbeTests : IDisposable
     [Theory]
     [InlineData("{\"features\":{\"flags\":{\"launcher.restartOpenPlaynite\":true}}}", true)]
     [InlineData("{\"features\":{\"flags\":{\"launcher.restartOpenPlaynite\":false}}}", false)]
-    [InlineData("{\"features\":{\"flags\":{}}}", false)]
-    [InlineData("{\"schemaVersion\":2}", false)]
+    [InlineData("{\"features\":{\"flags\":{}}}", true)]
+    [InlineData("{\"schemaVersion\":2}", true)]
+    [InlineData("[]", false)]
     [InlineData("not json", false)]
     public void ReadsTheSwitchAndTreatsAnythingElseAsOff(string settings, bool expected)
     {
         File.WriteAllText(Path.Combine(_folder, "settings.json"), settings);
 
         Probe().SwitchOn().ShouldBe(expected);
+    }
+
+    [Theory]
+    [InlineData("{\"features\":{\"flags\":{}}}", true)]
+    [InlineData("{\"schemaVersion\":2}", true)]
+    [InlineData("{\"features\":{\"flags\":{\"launcher.restartDesktopPlaynite\":false}}}", false)]
+    [InlineData("not json", false)]
+    public void WindowModeSwitchTakesTheCatalogDefaultWhenTheFileDoesNotMentionIt(string settings, bool expected)
+    {
+        File.WriteAllText(Path.Combine(_folder, "settings.json"), settings);
+
+        Probe().DesktopSwitchOn().ShouldBe(expected);
     }
 
     [Fact]
