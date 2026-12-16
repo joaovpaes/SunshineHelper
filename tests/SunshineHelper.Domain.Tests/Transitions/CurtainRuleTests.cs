@@ -44,7 +44,7 @@ public class CurtainRuleTests
 
         step.Actions.ShouldBe(CurtainActions.UpdateContent);
         step.State.Kind.ShouldBe(CurtainKind.GameEnded);
-        step.State.Deadline.ShouldBe(_t0.AddSeconds(3) + _timings.Close);
+        step.State.Deadline.ShouldBe(_t0.AddSeconds(3) + _timings.GameEnded);
     }
 
     [Fact]
@@ -56,6 +56,25 @@ public class CurtainRuleTests
 
         step.Actions.ShouldBe(CurtainActions.None);
         step.State.ShouldBe(closing);
+    }
+
+    [Fact]
+    public void Jogo_que_sumiu_da_a_um_limite_maior_que_o_do_fechamento()
+    {
+        // The process can live ~30 s after its window is gone (D-JOGO-PRESO-APOS-SAIR).
+        _timings.GameEnded.ShouldBeGreaterThan(TimeSpan.FromSeconds(30));
+        _timings.LimitOf(CurtainKind.GameEnded).ShouldBe(_timings.GameEnded);
+    }
+
+    [Fact]
+    public void Aviso_de_jogo_parou_depois_da_janela_sumir_nao_muda_nada()
+    {
+        var ended = Open(CurtainKind.GameEnded);
+
+        var step = CurtainRule.Open(ended, CurtainKind.GameEnded, _t0.AddSeconds(10), _timings);
+
+        step.Actions.ShouldBe(CurtainActions.None);
+        step.State.ShouldBe(ended);
     }
 
     [Fact]

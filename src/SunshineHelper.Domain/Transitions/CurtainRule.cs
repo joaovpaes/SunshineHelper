@@ -12,7 +12,8 @@ public enum CurtainKind
     /// <summary>The person asked to close the game (overlay or View + Y).</summary>
     Close,
 
-    /// <summary>Playnite said "game stopped" without a close request (the game closed by itself).</summary>
+    /// <summary>The game's window went, or Playnite said "game stopped", without a close request (the game closed by itself,
+    /// or the person left from its own menu: D-CORTINA-SAIDA-PELO-JOGO).</summary>
     GameEnded,
 
     /// <summary>The start was cancelled or no game window came: the curtain takes the person back to Playnite.</summary>
@@ -89,6 +90,7 @@ public enum CurtainActions
 }
 
 /// <summary>The limits of the curtain. <see cref="Default"/> holds the values of ADR 0034.</summary>
+/// <param name="GameEnded">The game's window went and Playnite has not said it stopped yet; the process can live ~30 s more.</param>
 /// <param name="LauncherQuiet">A game that has not shown up after this long, with a store minimized, gets the question too.</param>
 /// <param name="ConfirmReads">Readings in a row with the target in front before the curtain leaves.</param>
 /// <param name="LauncherAttention">How long a launcher may keep coming back to the front before the notice.</param>
@@ -98,6 +100,7 @@ public sealed record CurtainTimings(
     TimeSpan Launch,
     TimeSpan Close,
     TimeSpan BackToPlaynite,
+    TimeSpan GameEnded,
     TimeSpan LauncherAttention,
     TimeSpan LauncherGone,
     TimeSpan LauncherQuiet,
@@ -108,6 +111,7 @@ public sealed record CurtainTimings(
         Launch: TimeSpan.FromSeconds(60),
         Close: TimeSpan.FromSeconds(15),
         BackToPlaynite: TimeSpan.FromSeconds(15),
+        GameEnded: TimeSpan.FromSeconds(45),
         LauncherAttention: TimeSpan.FromSeconds(8),
         LauncherGone: TimeSpan.FromSeconds(2),
         LauncherQuiet: TimeSpan.FromSeconds(20),
@@ -118,6 +122,7 @@ public sealed record CurtainTimings(
         CurtainKind.Connect => Connect,
         CurtainKind.Launch => Launch,
         CurtainKind.BackToPlaynite => BackToPlaynite,
+        CurtainKind.GameEnded => GameEnded,
         _ => Close,
     };
 }
@@ -158,7 +163,8 @@ public static class CurtainRule
             return new(Covering(kind, now, timings), CurtainActions.Show);
         }
 
-        if (kind == CurtainKind.GameEnded && state.Kind == CurtainKind.Close)
+        // The notice that follows a close request or a vanished window changes nothing: the curtain is already up for it.
+        if (kind == CurtainKind.GameEnded && state.Kind is CurtainKind.Close or CurtainKind.GameEnded)
         {
             return new(state, CurtainActions.None);
         }

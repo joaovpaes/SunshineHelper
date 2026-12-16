@@ -31,7 +31,7 @@ internal sealed class CurtainHost : ICurtainSurface, IDisposable
         _host = host;
         _dispatcher = dispatcher;
         _noticeTimeout = noticeTimeout;
-        _service = host.CreateCurtain(this, out var notices);
+        _service = host.CreateCurtain(this, action => _dispatcher.InvokeAsync(() => Run(_ => action())), out var notices);
         _timer.Tick += (_, _) => Run(service => service.Tick());
         _padTimer.Tick += (_, _) => Run(service => service.Buttons(_pad!.Read(_clock.Elapsed)));
 

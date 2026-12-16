@@ -17,7 +17,7 @@ using Xunit;
 
 namespace SunshineHelper.Application.Tests.Transitions;
 
-public class CurtainServiceTests : ICurtainSurface, IPlayniteNoticeSource, IWindowCoverage, ICurtainWindows, ICurtainCovers
+public class CurtainServiceTests : ICurtainSurface, IPlayniteNoticeSource, IWindowCoverage, ICurtainWindows, ICurtainCovers, IGameWindowWatch
 {
     private static readonly DateTimeOffset _start = new(2026, 12, 12, 20, 0, 0, TimeSpan.Zero);
 
@@ -39,6 +39,8 @@ public class CurtainServiceTests : ICurtainSurface, IPlayniteNoticeSource, IWind
     private readonly List<string> _asked = [];
     private readonly List<string> _kept = [];
     private readonly ListDiagnosticLog _log = new();
+    private readonly List<string> _watches = [];
+    private Action? _windowGone;
 
     public CurtainServiceTests()
     {
@@ -54,7 +56,8 @@ public class CurtainServiceTests : ICurtainSurface, IPlayniteNoticeSource, IWind
             this,
             this,
             _time,
-            _log);
+            _log,
+            this);
         _playnite = _env.Start(100, "Playnite.FullscreenApp", _start);
         _game = _env.Start(200, "Charlie", _start);
     }
@@ -647,6 +650,121 @@ public class CurtainServiceTests : ICurtainSurface, IPlayniteNoticeSource, IWind
         Notice("stopped");
 
         LauncherLines().ShouldBe(["game from 'Steam'; launcher window in front: not watched"]);
+    }
+
+    [Fact]
+    public void The_game_window_is_watched_once_the_curtain_of_its_start_leaves()
+    {
+        GameInFrontAfterStart();
+
+        _watches.ShouldBe(["watch:Charlie:2000"]);
+    }
+
+    [Fact]
+    public void A_game_window_that_goes_with_Playnite_in_front_covers_until_Playnite_says_it_stopped()
+    {
+        GameInFrontAfterStart();
+        _env.Focus(_playnite);
+
+        _windowGone!();
+
+        _view!.Kind.ShouldBe(CurtainKind.GameEnded);
+        _screen[^1].ShouldBe("show");
+        _service.Tick();
+        _service.Tick();
+        _service.IsActive.ShouldBeTrue("Playnite still shows the game as running");
+
+        Notice("stopped");
+        _service.Tick();
+        _service.Tick();
+        _service.IsActive.ShouldBeTrue("its running screen is still fading out");
+
+        _time.Now += CurtainService.RunningScreenFade;
+        _service.Tick();
+        _service.Tick();
+
+        _screen[^1].ShouldBe("hide");
+        _log.Entries.ShouldContain(entry => entry.Message.StartsWith("game window gone", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void The_notice_that_comes_after_the_window_does_not_draw_the_curtain_again()
+    {
+        GameInFrontAfterStart();
+        _env.Focus(_playnite);
+        _windowGone!();
+        int drawn = _screen.Count;
+
+        Notice("stopped");
+
+        _screen.Count.ShouldBe(drawn);
+    }
+
+    [Fact]
+    public void A_window_that_goes_while_the_game_is_still_in_front_is_not_the_end()
+    {
+        GameInFrontAfterStart();
+
+        _windowGone!();
+
+        _screen[^1].ShouldBe("hide");
+        _service.IsActive.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void Asking_to_close_the_game_stops_watching_its_window()
+    {
+        GameInFrontAfterStart();
+
+        _service.CloseStarted("Delta");
+
+        _watches.ShouldBe(["watch:Charlie:2000", "stop"]);
+    }
+
+    [Fact]
+    public void The_end_of_the_stream_stops_watching_the_window()
+    {
+        GameInFrontAfterStart();
+
+        _service.StreamEnded();
+
+        _watches.ShouldBe(["watch:Charlie:2000", "stop"]);
+    }
+
+    [Fact]
+    public void With_the_switch_off_the_window_that_goes_covers_nothing()
+    {
+        GameInFrontAfterStart();
+        _env.Focus(_playnite);
+        _settings.Current = Settings(on: false);
+
+        _windowGone!();
+
+        _screen[^1].ShouldBe("hide");
+    }
+
+    /// <summary>A game started by Playnite whose window is in front: the curtain of its start left and the window is watched.</summary>
+    private void GameInFrontAfterStart()
+    {
+        StreamingWithoutCurtain();
+        _fakes.Search.InFolder.Add(new FoundProcess(_game, 1, Elevated: false));
+        Notice("starting");
+        _env.Focus(_game);
+        _service.Tick();
+        _service.Tick();
+        _screen[^1].ShouldBe("hide");
+    }
+
+    IDisposable IGameWindowWatch.Watch(ProcessIdentity process, nint window, Action gone)
+    {
+        _watches.Add($"watch:{process.Name}:{window}");
+        _windowGone = gone;
+        return new Stop(() => _watches.Add("stop"));
+    }
+
+    private sealed class Stop(Action action) : IDisposable
+    {
+        public void Dispose() => action();
     }
 
     private List<string> LauncherLines() =>

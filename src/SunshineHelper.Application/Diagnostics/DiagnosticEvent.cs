@@ -222,6 +222,9 @@ public static class DiagnosticEvents
     /// <summary>A notice from Playnite reached the app: used or ignored, and why (never the game's name).</summary>
     public static DiagnosticEvent CurtainNotice { get; } = new(6306, "curtain-notice");
 
+    /// <summary>The watched game's window went: what was in front and how long the game had been in front (D-CORTINA-SAIDA-PELO-JOGO).</summary>
+    public static DiagnosticEvent CurtainGameGone { get; } = new(6307, "curtain-game-gone");
+
     /// <summary>The taskbar's "automatically hide" turned on for the session or back off (E25a).</summary>
     public static DiagnosticEvent TaskbarChanged { get; } = new(6501, "taskbar-changed");
 
@@ -382,6 +385,7 @@ public static class DiagnosticEvents
         CurtainTimedOut,
         CurtainLauncher,
         CurtainCover,
+        CurtainGameGone,
         TaskbarChanged,
         TaskbarNotRestored,
         BackdropChanged,
