@@ -94,6 +94,7 @@ public sealed class CurtainService
     private readonly ICurtainCovers _covers;
     private readonly TimeProvider _time;
     private readonly IDiagnosticLog _log;
+    private readonly IGameWindowWatch _gameWatch;
     private readonly FeatureFlags _flags;
     private readonly CurtainTimings _timings = CurtainTimings.Default;
 
@@ -121,6 +122,9 @@ public sealed class CurtainService
     private (nint Window, CurtainLauncher? Launcher)? _minimized;
     private GamepadButtons? _heldBefore;
     private LauncherGameReport? _report;
+    private (ProcessIdentity Process, nint Window)? _gameFront;
+    private ProcessIdentity? _watchedGame;
+    private IDisposable? _watching;
 
     public CurtainService(
         ICurtainSurface surface,
@@ -134,7 +138,8 @@ public sealed class CurtainService
         IPlayniteNoticeSource notices,
         ICurtainCovers covers,
         TimeProvider time,
-        IDiagnosticLog log)
+        IDiagnosticLog log,
+        IGameWindowWatch gameWatch)
     {
         _surface = surface;
         _coverage = coverage;
@@ -148,6 +153,7 @@ public sealed class CurtainService
         _covers = covers;
         _time = time;
         _log = log;
+        _gameWatch = gameWatch;
         _flags = new FeatureFlags(settings);
     }
 
@@ -184,6 +190,7 @@ public sealed class CurtainService
 
     public void StreamStarting(string device, ClientProfile profile, DesiredEnvironment desired)
     {
+        StopWatchingGame();
         _streaming = true;
         _applied = false;
         _device = device;
@@ -225,6 +232,7 @@ public sealed class CurtainService
 
     public void StreamEnded()
     {
+        StopWatchingGame();
         _streaming = false;
         _playniteRunsGame = false;
         LogLauncherReport();
@@ -256,6 +264,7 @@ public sealed class CurtainService
 
         LogNotice("notice: " + notice.Kind + (!_streaming ? " (no stream)" : On ? string.Empty : " (curtain off)"));
         _lastNotice = notice;
+        StopWatchingGame();
         _playniteRunsGame = notice.Kind == PlayniteNoticeKind.Starting;
         if (notice.Kind == PlayniteNoticeKind.Stopped)
         {
@@ -313,6 +322,7 @@ public sealed class CurtainService
             return;
         }
 
+        StopWatchingGame();
         _game = game;
         IReadOnlyList<ProcessIdentity> running = processName is null ? [] : _processes.FindByNames([processName]);
         ChooseCover(running.Count > 0 ? running[0].Id : 0);
@@ -353,6 +363,7 @@ public sealed class CurtainService
 
         ForegroundWindow seen = _windows.GetForeground();
         _front = seen;
+        _gameFront = null;
         CurtainLauncher? previous = _frontLauncher;
         _frontLauncher = seen.Process is { } process ? KnownLaunchers.Of(process.Name) : null;
         if (_frontLauncher is { } launcher && launcher != previous)
@@ -375,7 +386,57 @@ public sealed class CurtainService
         string why = front == CurtainFront.Question ? "a window asks something (" + FrontName() + ")"
             : _state.Kind == CurtainKind.Connect && !PlayniteInFront(seen) ? "the running game is in front"
             : "the target is in front";
+        CurtainKind kind = _state.Kind;
+        CurtainPhase phase = _state.Phase;
         Do(CurtainRule.Tick(_state, front, _time.GetUtcNow(), _timings), why);
+
+        // The curtain of a start (or of resuming) just left with the game in front: from now on its window is watched.
+        if (phase != CurtainPhase.Hidden && _state.Phase == CurtainPhase.Hidden && front == CurtainFront.Target
+            && kind is CurtainKind.Launch or CurtainKind.Connect && _gameFront is { } onScreen)
+        {
+            WatchGame(onScreen.Process, onScreen.Window);
+        }
+    }
+
+    private void WatchGame(ProcessIdentity process, nint window)
+    {
+        StopWatchingGame();
+        if (!On || window == 0)
+        {
+            return;
+        }
+
+        _watchedGame = process;
+        _watching = _gameWatch.Watch(process, window, GameWindowGone);
+    }
+
+    private void StopWatchingGame()
+    {
+        _watchedGame = null;
+        _watching?.Dispose();
+        _watching = null;
+    }
+
+    /// <summary>The window of the game went. Only the end of the game when something else is in front: a game that hides a
+    /// window and keeps another one in front is still running.</summary>
+    public void GameWindowGone()
+    {
+        if (!_streaming || !On || _watchedGame is not { } game)
+        {
+            return;
+        }
+
+        ForegroundWindow seen = _windows.GetForeground();
+        if (seen.Process?.Id == game.Id)
+        {
+            return;
+        }
+
+        _front = seen;
+        StopWatchingGame();
+        _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.CurtainGameGone, "game window gone; in front: " + FrontName());
+        ChooseCover(processId: 0);
+        Open(CurtainKind.GameEnded);
     }
 
     /// <summary>One picture per transition: a curtain that is up never swaps the card of the game it shows.</summary>
@@ -550,7 +611,7 @@ public sealed class CurtainService
             }
 
             // Closing: Playnite is in front but may still say the game is running (seen on the tablet, E23c).
-            if (_state.Kind == CurtainKind.Close && (_playniteRunsGame || _time.GetUtcNow() - _stopped < RunningScreenFade))
+            if (_state.Kind is CurtainKind.Close or CurtainKind.GameEnded && (_playniteRunsGame || _time.GetUtcNow() - _stopped < RunningScreenFade))
             {
                 return false;
             }
@@ -575,6 +636,7 @@ public sealed class CurtainService
 
         if (_coverage.CoversItsMonitor(window))
         {
+            _gameFront = (process, window);
             return true;
         }
 
@@ -583,7 +645,9 @@ public sealed class CurtainService
             _windowed = (process.Id, _time.GetUtcNow());
         }
 
-        return _time.GetUtcNow() - _windowed.Value.Since >= WindowedGameGrace;
+        bool stayed = _time.GetUtcNow() - _windowed.Value.Since >= WindowedGameGrace;
+        _gameFront = stayed ? (process, window) : null;
+        return stayed;
     }
 
     /// <summary>The notice's folder first; then what the extension's record says about the running game.</summary>

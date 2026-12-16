@@ -59,3 +59,4 @@
 2026-12-14 | I32 | aceita | usuario | 0.2 | Overlay: linha 'Telemetria do RTSS' no Inicio liga e desliga o OSD pelo SetFlags do RTSSHooks; volta como estava no fim (opcao A, pode seguir) | I32
 2026-12-14 | I32 | aceita | usuario | 0.2 | Revisao visual: a linha 'Telemetria do RTSS' vai para a aba Atalhos, como o primeiro atalho (Joao) | I32
 2026-12-15 | I35 | nova | usuario | - | Limpar a memoria do PC pelo overlay (como o 'Aumentar' do Microsoft PC Manager), com recurso proprio; ativada pela pessoa, nao e gatilho automatico | -
+2026-12-15 | I36 | nova | usuario | 0.3 | Configurar o HDR do Windows (ativar/desativar, HDR automático, brilho do conteúdo SDR) também pelo overlay; só depois do marco 0.2 (pedido do João, 2026-12-15; print da tela Sistema > Tela > HDR) | -

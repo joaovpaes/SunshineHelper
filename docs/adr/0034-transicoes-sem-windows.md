@@ -201,6 +201,24 @@ A parte do Playnite por sessão foi feita no E12 (adendos do ADR 0035). Launcher
   alvo (mesma regra do início de jogo: tela cheia na hora; em janela, depois de 5 s; loja conhecida nunca conta).
 - **Registro:** `curtain#6302` diz "the running game is in front".
 
+### Adendo D-CORTINA-SAIDA-PELO-JOGO (sair pelo menu do jogo, 2026-12-15, decisão do autor: opção A)
+- **Problema (`app.log` de 2026-12-15; teste no AP4, caso 15, JR1, JR3, JR4 e JR6):** sair pelo menu do próprio jogo não
+  mostrava a cortina. A janela do jogo some, o Windows põe o Playnite à frente (tela "em execução") e só depois o Playnite
+  manda "jogo parou"; com o Playnite já à frente, a regra do E23c ("jogo parou com o Playnite já à frente: não entra
+  cortina") nunca deixava a cortina entrar.
+- **Decisão:** o app ouve a janela do jogo sumir (esconder ou destruir) por um gancho de eventos do Windows
+  (`IGameWindowWatch`, só leitura, custo zero enquanto a janela fica; P13). O gancho é armado quando a cortina de iniciar
+  (ou de retomada) sai com o jogo à frente, e desarmado ao pedir para fechar, em qualquer aviso do Playnite e no fim da
+  transmissão. Quando a janela some **e outra janela está à frente** (um jogo que esconde uma janela e mantém outra à
+  frente continua rodando), entra a cortina "jogo parou".
+- **Saída:** igual à de fechar: Playnite em tela cheia à frente, **depois** do aviso "jogo parou" mais 1,5 s (antes disso
+  ele ainda mostra "em execução"). O aviso que chega depois da janela não redesenha a cortina. Limite próprio de 45 s
+  (`CurtainTimings.GameEnded`): o processo ainda pode viver uns 30 s (D-JOGO-PRESO-APOS-SAIR); estourou, sai com aviso.
+- **Registro:** `curtain#6307` "game window gone; in front: <programa>".
+- **Limite conhecido:** jogo que já estava aberto quando a transmissão começou e nunca passou pela cortina de iniciar ou de
+  retomada não tem a janela vigiada (segue o comportamento anterior). Jogo de administrador: o gancho de um programa sem
+  administrador pode não receber o evento; **provar no AP4 com o JR2**.
+
 ### Nota do spike S1 (2026-12-09)
 Cortina × JR1 a JR4 feito pelo teste automatizado no AP4 (`docs/plano/s1-resultado.md`): nenhum dos 4 usa tela cheia
 exclusiva (só sem borda); a cortina sem ativação e sem clique nunca tomou o foco (755 amostras) e o jogo chegou à frente;

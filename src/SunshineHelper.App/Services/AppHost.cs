@@ -240,7 +240,7 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
 
     /// <summary>The curtain service over the real windows and processes; <paramref name="notices"/> is Playnite's
     /// notice file, for the caller to watch.</summary>
-    internal CurtainService CreateCurtain(ICurtainSurface surface, out IPlayniteNoticeSource notices)
+    internal CurtainService CreateCurtain(ICurtainSurface surface, Action<Action> post, out IPlayniteNoticeSource notices)
     {
         var covers = new CurtainCoverStore(
             CoverFolder(SettingsFile),
@@ -259,7 +259,8 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
             notices,
             covers,
             TimeProvider.System,
-            _diagnosticLog);
+            _diagnosticLog,
+            new WindowsGameWindowWatch(post));
     }
 
     /// <summary>The same request, from the "Open overlay" button of the Dashboard.</summary>
