@@ -91,6 +91,7 @@ public enum CurtainActions
 
 /// <summary>The limits of the curtain. <see cref="Default"/> holds the values of ADR 0034.</summary>
 /// <param name="GameEnded">The game's window went and Playnite has not said it stopped yet; the process can live ~30 s more.</param>
+/// <param name="CloseLinger">The most a close request stays covered when the game has not left by the end of the polite wait.</param>
 /// <param name="LauncherQuiet">A game that has not shown up after this long, with a store minimized, gets the question too.</param>
 /// <param name="ConfirmReads">Readings in a row with the target in front before the curtain leaves.</param>
 /// <param name="LauncherAttention">How long a launcher may keep coming back to the front before the notice.</param>
@@ -101,6 +102,7 @@ public sealed record CurtainTimings(
     TimeSpan Close,
     TimeSpan BackToPlaynite,
     TimeSpan GameEnded,
+    TimeSpan CloseLinger,
     TimeSpan LauncherAttention,
     TimeSpan LauncherGone,
     TimeSpan LauncherQuiet,
@@ -112,6 +114,7 @@ public sealed record CurtainTimings(
         Close: TimeSpan.FromSeconds(15),
         BackToPlaynite: TimeSpan.FromSeconds(15),
         GameEnded: TimeSpan.FromSeconds(45),
+        CloseLinger: TimeSpan.FromSeconds(45),
         LauncherAttention: TimeSpan.FromSeconds(8),
         LauncherGone: TimeSpan.FromSeconds(2),
         LauncherQuiet: TimeSpan.FromSeconds(20),
@@ -181,6 +184,16 @@ public static class CurtainRule
 
         return new(Covering(kind, now, timings), actions);
     }
+
+    /// <summary>A game that is going away is covered at once: its window can be gone before a fade ends, and
+    /// Playnite would show through it (D-CORTINA-SAIDA-APARECE-PLAYNITE).</summary>
+    public static bool EntersAtOnce(CurtainKind kind) => kind is CurtainKind.Close or CurtainKind.GameEnded;
+
+    /// <summary>The curtain of a close request lasts <see cref="CurtainTimings.CloseLinger"/> from the request.</summary>
+    public static CurtainState Linger(CurtainState state, CurtainTimings timings) =>
+        state.Phase != CurtainPhase.Hidden && state.Kind == CurtainKind.Close
+            ? state with { Deadline = state.Deadline - timings.Close + timings.CloseLinger }
+            : state;
 
     public static CurtainStep Cancelled(CurtainState state, DateTimeOffset now, CurtainTimings timings)
     {

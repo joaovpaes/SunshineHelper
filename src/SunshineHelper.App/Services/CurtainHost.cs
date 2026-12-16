@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Windows.Threading;
+using SunshineHelper.Application.CloseGame;
 using SunshineHelper.Application.Controller;
 using SunshineHelper.Application.Transitions;
 using SunshineHelper.Domain.Transitions;
@@ -42,7 +43,9 @@ internal sealed class CurtainHost : ICurtainSurface, IDisposable
         {
             // Waits for the curtain: the game must not be asked to close before it is up.
             closeGame.Closing += process => _dispatcher.Invoke(() => Run(service => service.CloseStarted(host.GameNames.Display(process), process)));
-            closeGame.Closed += gone => Post(service => service.CloseSettled(gone));
+            closeGame.Closed += result => Post(service => service.CloseSettled(
+                result is CloseGameResult.Closed or CloseGameResult.Forced,
+                stillClosing: result == CloseGameResult.AwaitingConfirmation));
         }
 
         _watch = notices.Watch(() => Post(service => service.NoticeChanged()));
@@ -52,7 +55,7 @@ internal sealed class CurtainHost : ICurtainSurface, IDisposable
     {
         _window ??= new CurtainWindow();
         _window.Render(view);
-        _window.Open(atOnce: view.Kind == CurtainKind.Close);
+        _window.Open(atOnce: CurtainRule.EntersAtOnce(view.Kind));
     }
 
     public void Update(CurtainView view) => _window?.Render(view);

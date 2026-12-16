@@ -131,6 +131,14 @@ public partial class CloseGameAlertWindow : Window
                 RenderResult(view.Result, name, view.FromOverlay);
                 break;
         }
+
+        // The curtain stays up while the game is still closing and came after this card: what asks for a second hold
+        // has to be read over it (D-CORTINA-FECHAR-DEMORADO). Setting Topmost again raises without activating.
+        if (view.Kind == CloseGameAlertKind.Result && view.Result == CloseGameResult.AwaitingConfirmation)
+        {
+            Topmost = false;
+            Topmost = true;
+        }
     }
 
     /// <summary>The card's background, line, corners, padding, shadow and width (the controller's icon takes them off).</summary>

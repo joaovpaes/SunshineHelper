@@ -95,22 +95,22 @@ public sealed partial class CloseGameService
     /// <summary>A game is about to be asked to close, or ended (the process name): the curtain goes up (E23).</summary>
     public event Action<string>? Closing;
 
-    /// <summary>The round that raised <see cref="Closing"/> ended; true when the game is gone.</summary>
-    public event Action<bool>? Closed;
+    /// <summary>The round that raised <see cref="Closing"/> ended, with how it ended.</summary>
+    public event Action<CloseGameResult>? Closed;
 
     private async Task<CloseGameOutcome> AnnounceAsync(Target target, Func<Task<CloseGameOutcome>> close)
     {
         Closing?.Invoke(target.Process.Name);
-        bool gone = false;
+        CloseGameResult result = CloseGameResult.ForceFailed; // What stands when the round throws.
         try
         {
             CloseGameOutcome outcome = await close().ConfigureAwait(false);
-            gone = outcome.Result is CloseGameResult.Closed or CloseGameResult.Forced;
+            result = outcome.Result;
             return outcome;
         }
         finally
         {
-            Closed?.Invoke(gone);
+            Closed?.Invoke(result);
         }
     }
 
