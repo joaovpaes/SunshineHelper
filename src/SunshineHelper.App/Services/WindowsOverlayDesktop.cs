@@ -25,6 +25,20 @@ internal sealed class WindowsOverlayDesktop : IOverlayDesktop
 
     public IReadOnlyList<Resolution> ScreenResolutions() => WindowsScreenResolutions.List();
 
+    public Resolution? CurrentResolution()
+    {
+        try
+        {
+            var mode = WindowsDisplayModeAccess.Instance.ReadCurrent();
+            return new Resolution(mode.Width, mode.Height);
+        }
+        catch (InvalidOperationException)
+        {
+            // Unreadable: nothing to compare, so the overlay covers nothing.
+            return null;
+        }
+    }
+
     public string ProgramName(int processId)
     {
         if (processId <= 0)

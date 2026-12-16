@@ -1101,6 +1101,8 @@ public sealed partial class OverlaySession
         _noteKind = OverlayNoteKind.Info;
         Render();
         int frontBefore = _desktop.GetForegroundProcessId();
+        bool gameFrozen = _host.Pause.IsPaused;
+        Resolution? screenBefore = _desktop.CurrentResolution();
 
         SessionChangeResult? result = null;
         string? error = null;
@@ -1116,6 +1118,15 @@ public sealed partial class OverlaySession
         _busy = false;
         bool succeeded = result is { Status: SessionChangeStatus.Changed };
         _model.ChangeFinished(succeeded);
+        // A frozen game cannot redraw at a new resolution: it stays at the old size and the rest of
+        // the screen would show what is under it (D-OVERLAY-RESOLUCAO-CONGELADO). Judged by the screen
+        // itself, so a resolution the driver refused covers nothing.
+        if (gameFrozen && _desktop.CurrentResolution() != screenBefore)
+        {
+            _window?.CoverBehind();
+            _host.Log(DiagnosticLevel.Info, "overlay", "the resolution changed with the game frozen: covering what is behind the overlay");
+        }
+
         QuietPlaynite("after the change");
         FollowFrontAfterChangeAsync(frontBefore).Observe(_fireLog, "overlay", "follow front after change");
         TraceFrontAsync("after the change").Observe(_fireLog, "overlay", "trace front");

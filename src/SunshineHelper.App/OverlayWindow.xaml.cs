@@ -85,7 +85,12 @@ public partial class OverlayWindow : Window, IOverlaySurface
         FooterHost.BorderThickness = (Thickness)FindResource("Line.Top");
         ConfirmLayer.Background = Br("Brush.SurfaceOverlay");
 
-        // The main screen, in device-independent units.
+        FitToScreen();
+    }
+
+    /// <summary>Takes the whole main screen, in device-independent units.</summary>
+    private void FitToScreen()
+    {
         Left = 0;
         Top = 0;
         Width = SystemParameters.PrimaryScreenWidth;
@@ -110,6 +115,14 @@ public partial class OverlayWindow : Window, IOverlaySurface
     void IOverlaySurface.Render(OverlayModel model, OverlayView view) => Render(model, view);
 
     void IOverlaySurface.Close() => Dismiss();
+
+    /// <summary>A frozen game stays at the old size after the resolution changes: the window takes the
+    /// new screen and the scrim stops letting through (D-OVERLAY-RESOLUCAO-CONGELADO).</summary>
+    void IOverlaySurface.CoverBehind()
+    {
+        FitToScreen();
+        Scrim.Opacity = 1;
+    }
 
     /// <summary>Told the frame count of each slide (D-OVERLAY-FLUIDEZ-60FPS); null measures nothing.</summary>
     internal Action<string>? CadenceLog { get; set; }

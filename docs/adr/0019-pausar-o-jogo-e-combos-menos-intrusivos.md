@@ -142,3 +142,13 @@ registrado para a Fase 4, opcional.
 - Combos com gatilhos reduzem o incômodo, mas nenhum combo é invisível para o jogo até a Fase 4.
 - Áudio pode dar um estalo curto ao congelar ou soltar, e um jogo pode estranhar a mudança de resolução feita enquanto
   estava congelado. Só o teste no PC diz; o roteiro do I1 confere os dois.
+
+## Adendo (2026-12-16): troca de resolução com o jogo congelado (D-OVERLAY-RESOLUCAO-CONGELADO)
+
+Um jogo congelado não se redesenha: depois de trocar a resolução pelo overlay ele fica do tamanho antigo e o resto da
+tela mostra o que está atrás dele. O João escolheu (opção B) **manter o jogo congelado e cobrir o fundo de preto** até o
+overlay fechar; o jogo se ajusta ao fechar. A alternativa (soltar o jogo por uns segundos e congelar de novo) foi
+recusada: sairia um pouco de som e o controle poderia chegar ao jogo. A janela do overlay também passa a ocupar a tela
+nova. Só vale quando a resolução da tela muda de fato (lida antes e depois da troca; uma recusa do driver não cobre) e o
+jogo está congelado; HDR e FPS não cobrem. Sem interruptor: é correção
+de defeito e só muda o desenho do overlay.

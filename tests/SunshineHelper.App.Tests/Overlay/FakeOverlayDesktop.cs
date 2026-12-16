@@ -43,6 +43,11 @@ internal sealed class FakeOverlayDesktop(List<string> journal, FakeGameEnvironme
         return false;
     }
 
+    /// <summary>What the screen is in; a test changes it as the change of the session would.</summary>
+    public Resolution Screen { get; set; } = new(3840, 2160);
+
+    public Resolution? CurrentResolution() => Screen;
+
     public IReadOnlyList<Resolution> ScreenResolutions() => [new Resolution(1920, 1080), new Resolution(3840, 2160)];
 
     public string ProgramName(int processId) => env.Running.Find(process => process.Id == processId)?.Name ?? "-";
@@ -80,6 +85,8 @@ internal sealed class FakeOverlaySurface(List<string> journal) : IOverlaySurface
         Model = model;
         View = view;
     }
+
+    public void CoverBehind() => journal.Add("surface:cover");
 
     public void Close() => journal.Add("surface:close");
 }

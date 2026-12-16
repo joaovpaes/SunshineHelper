@@ -26,6 +26,9 @@ public interface IOverlayDesktop
     /// <summary>The resolutions the screen offers.</summary>
     IReadOnlyList<Resolution> ScreenResolutions();
 
+    /// <summary>The resolution the main screen is in right now.</summary>
+    Resolution? CurrentResolution();
+
     /// <summary>The program's name, or "-" when there is none or it is already gone.</summary>
     string ProgramName(int processId);
 
@@ -48,6 +51,10 @@ public interface IOverlaySurface
     void Open(bool takeFocus);
 
     void Render(OverlayModel model, OverlayView view);
+
+    /// <summary>Fits the window to the screen as it is now and hides everything behind it until it
+    /// closes (D-OVERLAY-RESOLUCAO-CONGELADO).</summary>
+    void CoverBehind();
 
     void Close();
 }
