@@ -1,7 +1,7 @@
 ﻿# End-to-end test of the whole stream experience on the test tablet (AP4), with a timer per case and a PASS/FAIL report.
 # Drives the tablet with tablet_adb.ps1 (virtual controller, Moonlight) and judges on the PC (tablet_pc_state.ps1).
 # The person must leave the PC, the tablet and every other controller alone while it runs.
-# It takes about 30 minutes: run it only after a preview is published, when the person asks. It never starts by itself: a window on
+# It takes about 45 minutes: run it only after a preview is published, when the person asks. It never starts by itself: a window on
 # the PC asks first (default "No"). To cancel: hold Ctrl+Shift+Q for 1 s on the PC's keyboard, or create the file
 # %TEMP%\sunshinehelper-tablet\e2e-cancel; the script then ends the session, puts the PC back and reports what ran.
 #
@@ -11,7 +11,11 @@
 #   animacao  the overlay slides in and out on Playnite's list (measured with tablet_watch.ps1)
 #   lista   overlay on Playnite's list, the Adjust screen and every overlay function, with no game
 #   sessao  pause, resume, quit and reconnect, with no game
-#   JR1..   one reference game each: launch, adjust, pause, back to Playnite, close
+#   JR1..   one reference game each: launch, adjust, pause, back to Playnite, close, and leaving from inside the game
+#   janela  Playnite's "switch to window mode" must end the stream and leave window mode open
+# A game may also tell how to leave it from its own menu, for case 15: "quit":{"bar":[[39,39],[56,40]],
+# "press":["down","down","a"],"confirm":["a"]}: "bar" are points (of the 96x54 screen print) that are white only on that
+# menu; "a" is pressed only while they are not, so that a saved game is never loaded by one press too many.
 # Needs %TEMP%\sunshinehelper-tablet\jr-map.json ({"JR1":{"right":2},"listReset":{"press":["ls","a"]},
 # "rescueMenu":{"press":["view","down","a"]}}: presses of "right" from the list's first game; the buttons that pick
 # another filter preset and back, which puts Playnite's selection on the first game (it remembers the last one) and
@@ -19,7 +23,7 @@
 # Optional list-view.txt, same folder: the print (Get-ScreenPrint, numbers separated by spaces) of the list right
 # after listReset, to notice that B switched the view (row or grid) and switch it back.
 # and %LOCALAPPDATA%\SunshineHelper\matriz-local.json (program -> JRn). Game names never enter the repository.
-param([string[]]$Only = @('controle', 'animacao', 'lista', 'sessao', 'JR1', 'JR2', 'JR3', 'JR4'), [switch]$List, [switch]$DesktopFirst)
+param([string[]]$Only = @('controle', 'animacao', 'lista', 'sessao', 'janela', 'JR1', 'JR2', 'JR3', 'JR4', 'JR5', 'JR6'), [switch]$List, [switch]$DesktopFirst)
 
 $Only = @($Only | ForEach-Object { $_ -split ',' })
 if ($List) { "blocks: $($Only -join ', ')"; return }
@@ -56,7 +60,7 @@ while (Get-Process -Id $PID -ErrorAction SilentlyContinue) {
 
 function Request-Authorization {
     Add-Type -AssemblyName System.Windows.Forms
-    $text = "Iniciar o teste automático no tablet?`n`nBlocos: $($Only -join ', ')`nTeste completo: cerca de 30 min (reserve 45).`n" +
+    $text = "Iniciar o teste automático no tablet?`n`nBlocos: $($Only -join ', ')`nPrevisto: $([int][Math]::Ceiling(($plan.Values | Measure-Object -Sum).Sum)) min (reserve mais 15).`n" +
         "Não use o PC, o tablet nem outro controle.`n`nPara cancelar: segure Ctrl + Shift + Q por 1 segundo."
     $owner = New-Object System.Windows.Forms.Form -Property @{ TopMost = $true }
     try { return [System.Windows.Forms.MessageBox]::Show($owner, $text, 'SunshineHelper · teste no tablet', 'YesNo', 'Warning', 'Button2') -eq 'Yes' }
@@ -84,8 +88,9 @@ if ($Only -contains 'controle') { $plan += [ordered]@{ '13' = 2.5 } }
 if ($Only -contains 'animacao') { $plan += [ordered]@{ '14' = 1 } }
 if ($Only -contains 'lista') { $plan += [ordered]@{ '01' = 1; '06' = 1; '07' = 0.5; '10a' = 1; '10b' = 0.5; '10c' = 0.5; '10d' = 0.5 } }
 if ($Only -contains 'sessao') { $plan += [ordered]@{ '03' = 1; '04' = 0.5; '05' = 1 } }
+if ($Only -contains 'janela') { $plan += [ordered]@{ '16' = 2 } }
 foreach ($jr in $Only | Where-Object { $_ -match '^JR\d$' }) {
-    foreach ($step in @(@('02', 2), @('12', 0.5), @('08', 1.5), @('10', 0.5), @('03', 1), @('09', 0.5), @('04', 0.5))) { $plan["$($step[0])-$jr"] = $step[1] }
+    foreach ($step in @(@('02', 2), @('12', 0.5), @('08', 1.5), @('10', 0.5), @('03', 1), @('09', 0.5), @('15', 1.5), @('04', 0.5))) { $plan["$($step[0])-$jr"] = $step[1] }
 }
 $statusFile = Join-Path $stateDir 'e2e-status.json'
 
@@ -121,9 +126,9 @@ function Test-Case([string]$Id, [string]$Title, [scriptblock]$Body) {
             try { if (Test-StreamShown) { Press b; Press b } } catch { }   # out of a half-open overlay
         }
     }
-    # Only the cases "02" open a game: in the others, one that started took a press meant for the overlay.
+    # Only the cases "02" and "15" open a game: in the others, one that started took a press meant for the overlay.
     $gameAfter = Get-LastGameStart
-    if ($Id -notlike '02*' -and $gameAfter -and $gameAfter -ne $gameBefore) {
+    if ($Id -notlike '02*' -and $Id -notlike '15*' -and $gameAfter -and $gameAfter -ne $gameBefore) {
         Check 'no game started by itself' $false 'a press with the overlay open reached Playnite (D-OVERLAY-PLAYNITE-ENTRADA)'
         # In the list block, a new session puts things back for the next cases (quitting asks the game to close).
         if ($Id -notlike '*-*') {
@@ -634,6 +639,113 @@ function Invoke-SessionBlock {
     }
 }
 
+# Picks the game on Playnite's list and waits for it to take the front by itself (D-JOGO-ATRAS-DO-PLAYNITE).
+function Open-Game([string]$Jr, [int]$Right, [string[]]$Programs) {
+    $mark = Get-LogMark
+    Reset-PlayniteList
+    # On another view (or on Playnite's "game running" screen), "right N times" would open some other game.
+    $view = Join-Path $stateDir 'list-view.txt'
+    if ((Test-Path $view) -and (Compare-ScreenPrint ([int[]](-split (Get-Content $view -Raw))) (Get-ScreenPrint)) -gt 25) {
+        Check "Playnite's list on screen to open $Jr" $false 'nothing was pressed'
+        return $false
+    }
+    Press right -Times $Right; Start-Sleep 1
+    Press a; Start-Sleep 2; Press a
+    $ok = Wait-Until { $Programs -contains (Get-ForegroundName) } 120
+    $behind = @(Get-Process -Name $Programs -ErrorAction SilentlyContinue).Count -gt 0
+    Check "$Jr is in front" $ok $(if (-not $ok) { "in front: $(Get-ForegroundName); $(if ($behind) { 'the game is running behind' } else { 'the game is not running' })" })
+    Check "the curtain did not give up waiting for $Jr" ((Get-LogSince $mark) -notmatch 'gave up waiting')
+    # Left running behind, it would spoil the next blocks.
+    if (-not $ok -and $behind) { Stop-Process -Name $Programs -Force -ErrorAction SilentlyContinue }
+    return $ok
+}
+
+# The game's own menu is on screen: its points are white in two looks.
+function Test-QuitMenu($Bar) {
+    foreach ($look in 1, 2) {
+        $print = Get-ScreenPrint
+        foreach ($point in $Bar) { if ($print[$point[1] * 96 + $point[0]] -lt 190) { return $false } }
+        Start-Sleep -Milliseconds 700
+    }
+    return $true
+}
+
+# Leaves by the game's own menu, as the person does. False when the menu never showed.
+function Invoke-QuitByMenu([string]$Jr, $Quit) {
+    # A change of HDR with the game open came before the game that stayed stuck (D-JOGO-PRESO-APOS-SAIR).
+    Open-Tab 2; Press down
+    Step-Row 'HDR changed before leaving' 'right' 1
+    Step-Row 'HDR back before leaving' 'left' 1
+    Close-Tab
+    $found = $false
+    foreach ($try in 1..12) {
+        if (Test-QuitMenu $Quit.bar) { $found = $true; break }
+        Press a; Start-Sleep 10
+    }
+    if (-not $found) { Note "${Jr}: its menu was never recognized; left by closing the window instead"; return $false }
+    foreach ($button in $Quit.press) { Press $button; Start-Sleep -Milliseconds 700 }
+    Start-Sleep 2
+    Keep-Shot "quit-$Jr"
+    foreach ($button in $Quit.confirm) { Press $button }
+    return $true
+}
+
+# Leaving from inside the game, by its menu when jr-map.json tells how; otherwise the PC closes the window, as the
+# game's own "quit" does (the app is not asked either way).
+function Test-QuitFromInside([string]$Jr, [string]$Game) {
+    $mark = Get-LogMark
+    $byMenu = $jrMap.$Jr.quit -and (Invoke-QuitByMenu $Jr $jrMap.$Jr.quit)
+    $script:gone = $false
+    $looks = @(Watch-Screen "inside-$Jr" {
+            if (-not $byMenu) {
+                Get-Process -Name $Game -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne 0 } | ForEach-Object { $_.CloseMainWindow() }
+            }
+            # The PC cannot close an administrator game's window: nothing to judge then.
+            $script:deaf = -not $byMenu -and -not (Wait-Until { -not (Get-Process -Name $Game -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne 0 }) } 10)
+            if ($script:deaf) { return }
+            $asked = [System.Diagnostics.Stopwatch]::StartNew()
+            $script:gone = Wait-Until { -not (Get-Process -Name $Game -ErrorAction SilentlyContinue) } 90
+            $script:goneSeconds = [int]$asked.Elapsed.TotalSeconds
+            Start-Sleep 8
+        })
+    if ($script:deaf) { Note "${Jr}: it did not obey the window close (administrator game?); needs its menu in jr-map.json"; return }
+    Check "$Jr process ends after leaving from inside" $script:gone "$($script:goneSeconds) s; known: D-JOGO-PRESO-APOS-SAIR"
+    if (-not $script:gone) { Stop-Process -Name $Game -Force -ErrorAction SilentlyContinue; Start-Sleep 5 }
+    Check "curtain shown when $Jr is left from inside" ((Get-LogSince $mark) -match 'curtain#\d+: shown \((Close|GameEnded)\)') 'known: D-CORTINA-SAIDA-PELO-JOGO'
+    Test-NoConsole $looks "while $Jr was left from inside"
+    Check 'Playnite back in front' (Wait-Until { (Get-ForegroundName) -match 'Playnite' } 20) (Get-ForegroundName)
+}
+
+# ---- Window mode (D-MODO-JANELA-NAO-ENCERRA) ----------------------------------------------------------------------------
+
+function Invoke-DesktopModeBlock {
+    Test-Case '16' 'Mudar para o modo janela encerra a transmissao' {
+        Start-Stream
+        # Asked from the PC, which Playnite handles as its menu item: that item sits next to "shut down the system",
+        # one press too many away.
+        $exe = Join-Path $env:LOCALAPPDATA 'Playnite\Playnite.DesktopApp.exe'
+        Start-Process $exe
+        Check 'Playnite window mode opened' (Wait-Until { Get-Process Playnite.DesktopApp -ErrorAction SilentlyContinue } 40)
+        $ended = Wait-Until { -not (Get-Session) } 40
+        Check 'the stream ended by itself' $ended 'known: D-MODO-JANELA-NAO-ENCERRA'
+        if (-not $ended) {
+            # Over window mode the overlay must not treat Playnite as the game (D-OVERLAY-CONGELA-MODO-JANELA).
+            $mark = Get-LogMark
+            try { Open-Overlay; Start-Sleep 1; Close-Overlay } catch { Note 'the overlay did not open over window mode' }
+            Check 'window mode is not frozen by the overlay' ((Get-LogSince $mark) -notmatch "paused (the launcher )?'Playnite\.DesktopApp'")
+            Invoke-Quit | Out-Null
+        }
+        Test-Restored 'after switching to window mode'
+        Start-Sleep 10   # Sunshine ends what is left 5 s after it asks
+        Check 'window mode stays open afterwards' ([bool](Get-Process Playnite.DesktopApp -ErrorAction SilentlyContinue)) 'D-MODO-JANELA-FECHADO-NO-FIM'
+        # The next block needs Playnite closed (or window mode open, with -DesktopFirst).
+        if (-not $DesktopFirst) {
+            Start-Process $exe -ArgumentList '--shutdown'
+            Check 'Playnite closed for the next block' (Wait-Until { -not (Get-Process Playnite.* -ErrorAction SilentlyContinue) } 30)
+        }
+    }
+}
+
 function Invoke-GameBlock([string]$Jr) {
     $right = $jrMap.$Jr.right
     $programs = @($games.PSObject.Properties | Where-Object Value -eq $Jr | ForEach-Object { $_.Name -replace '\.exe$' })
@@ -643,11 +755,7 @@ function Invoke-GameBlock([string]$Jr) {
         if ($null -eq $right -or -not $programs) { throw "$Jr is not in jr-map.json and matriz-local.json." }
         $mark = Get-LogMark
         Start-Stream
-        Reset-PlayniteList
-        Press right -Times $right; Start-Sleep 1
-        Press a; Start-Sleep 2; Press a
-        $ok = Wait-Until { $programs -contains (Get-ForegroundName) } 120
-        Check "$Jr is in front" $ok
+        $ok = Open-Game $Jr $right $programs
         if (-not $ok) { throw 'without the game the other cases of this block mean nothing.' }
         $script:game = Get-ForegroundName
         Start-Sleep 25   # menus and loading
@@ -688,6 +796,12 @@ function Invoke-GameBlock([string]$Jr) {
         Check 'Playnite back in front' ((Get-ForegroundName) -match 'Playnite') (Get-ForegroundName)
         Test-PlayniteSound 'audible' "after $Jr closed"
         Test-PlayniteResponds 'after leaving the game'
+    }
+    Test-Case "15-$Jr" "${Jr}: sair por dentro do jogo mostra a cortina" {
+        if (-not (Open-Game $Jr $right $programs)) { return }
+        $inside = Get-ForegroundName
+        Start-Sleep 25
+        Test-QuitFromInside $Jr $inside
     }
     Test-Case "04-$Jr" "${Jr}: Sair do Jogo pelo Moonlight" { Stop-Session "after $Jr" }
 }
@@ -753,6 +867,7 @@ try {
     if ($Only -contains 'animacao') { Invoke-Block { Invoke-AnimationBlock } }
     if ($Only -contains 'lista') { Invoke-Block { Invoke-ListBlock } }
     if ($Only -contains 'sessao') { Invoke-Block { Invoke-SessionBlock } }
+    if ($Only -contains 'janela') { Invoke-Block { Invoke-DesktopModeBlock } }
     foreach ($jr in $Only | Where-Object { $_ -match '^JR\d$' }) { Invoke-Block { Invoke-GameBlock $jr } }
     Invoke-LauncherCheck
 } catch {
@@ -764,6 +879,8 @@ try {
         try { if (Test-StreamShown) { Press b -Times 2 } } catch { }   # an overlay left open
         Invoke-Cleanup
         Test-Restored 'at the end'
+        $left = @($games.PSObject.Properties | ForEach-Object { $_.Name -replace '\.exe$' } | Where-Object { Get-Process -Name $_ -ErrorAction SilentlyContinue })
+        Check 'no game process left behind' ($left.Count -eq 0) ($left -join ', ')
         $log = Get-LogSince $startMark
         $errors = @($log -split "`n" | Where-Object { $_ -match '\[(ERROR|FATAL)\]' })
         # A resolution the video driver refuses is logged as an error, but the app handles it (see Test-Applied).

@@ -173,6 +173,9 @@ public static class DiagnosticEvents
 
     public static DiagnosticEvent LaunchDesktopNotRecorded { get; } = new(6011, "launch-desktop-not-recorded");
 
+    /// <summary>The person switched to window mode during the stream (addendum 11 of ADR 0062).</summary>
+    public static DiagnosticEvent LaunchModeSwitch { get; } = new(6012, "launch-mode-switch");
+
     public static DiagnosticEvent GameNameResolved { get; } = new(6101, "game-name-resolved");
 
     /// <summary>Playnite in front told it is the active program, or why not (D-PLAYNITE-CONTROLE-SAIDA).</summary>
@@ -366,6 +369,8 @@ public static class DiagnosticEvents
         LaunchUnexpected,
         LaunchSafeStartCleared,
         LaunchSafeStartNotCleared,
+        LaunchDesktopNotRecorded,
+        LaunchModeSwitch,
         GameNameResolved,
         PlayniteRescueRequested,
         PlayniteRescueIgnored,

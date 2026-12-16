@@ -252,6 +252,84 @@ public sealed class LaunchWaitServiceTests
         _log.Lines[1].ShouldStartWith("launchWait: started ");
     }
 
+    // Addendum 11 (D-MODO-JANELA-NAO-ENCERRA): the person switches to window mode during the stream.
+    [Fact]
+    public async Task EndsTheStreamWhenThePersonSwitchesToWindowMode()
+    {
+        var target = new FakeTarget(openBefore: false, true, false, false);
+        var probe = new FakeProbe { DesktopOn = true, TakesOverFrom = target, DesktopClosesAfterShutdown = true };
+
+        await RunAsync(target, probe);
+
+        probe.ShutdownRequests.ShouldBe(1);
+        probe.Marks.ShouldBe(0); // Window mode was not open before: it stays closed (P2).
+        _log.Lines[1].ShouldStartWith("launchWait: desktop Playnite took over from 'Playnite.FullscreenApp.exe'; it closed in ");
+        _log.Lines[2].ShouldBe("launchWait: ending ('Playnite.FullscreenApp.exe'): closed");
+    }
+
+    [Fact]
+    public async Task WaitsBrieflyForWindowModeToAppear()
+    {
+        var target = new FakeTarget(openBefore: false, true, false, false);
+        var probe = new FakeProbe { DesktopOn = true, TakesOverFrom = target, GapReadings = 4, DesktopClosesAfterShutdown = true };
+
+        await RunAsync(target, probe);
+
+        probe.ShutdownRequests.ShouldBe(1);
+    }
+
+    [Fact]
+    public async Task EndsAsBeforeWhenWindowModeDoesNotAppear()
+    {
+        var target = new FakeTarget(openBefore: false, true, false, false);
+        var probe = new FakeProbe { DesktopOn = true };
+
+        await RunAsync(target, probe);
+
+        probe.ShutdownRequests.ShouldBe(0);
+        _log.Lines.Count.ShouldBe(2);
+        _log.Lines[1].ShouldBe("launchWait: ending ('Playnite.FullscreenApp.exe'): closed");
+    }
+
+    [Theory]
+    [InlineData(false, false, "SwitchOff")]
+    [InlineData(true, true, "GameRunning")]
+    public async Task LeavesWindowModeOpenWhenAConditionFails(bool on, bool game, string reason)
+    {
+        var target = new FakeTarget(openBefore: false, true, false, false);
+        var probe = new FakeProbe { DesktopOn = on, Game = game, TakesOverFrom = target };
+
+        await RunAsync(target, probe);
+
+        probe.ShutdownRequests.ShouldBe(0);
+        _log.Lines[1].ShouldBe($"launchWait: leaving desktop Playnite open after 'Playnite.FullscreenApp.exe' closed: {reason}");
+    }
+
+    [Fact]
+    public async Task NeverKillsWindowModeWhenItDoesNotCloseInTime()
+    {
+        var target = new FakeTarget(openBefore: false, true, false, false);
+        var probe = new FakeProbe { DesktopOn = true, TakesOverFrom = target };
+
+        await RunAsync(target, probe);
+
+        probe.ShutdownRequests.ShouldBe(1);
+        _log.Lines[1].ShouldBe("launchWait: desktop Playnite took over from 'Playnite.FullscreenApp.exe'; it did not close within 15 s");
+        _log.Lines[2].ShouldEndWith("closed");
+    }
+
+    [Fact]
+    public async Task EndsAnywayWhenTheWindowModeShutdownRequestFails()
+    {
+        var target = new FakeTarget(openBefore: false, true, false, false);
+        var probe = new FakeProbe { DesktopOn = true, TakesOverFrom = target, ShutdownFailure = "boom" };
+
+        await RunAsync(target, probe);
+
+        _log.Lines[1].ShouldBe("launchWait: desktop Playnite took over from 'Playnite.FullscreenApp.exe'; shutdown request failed (boom)");
+        _log.Lines[2].ShouldEndWith("closed");
+    }
+
     private Task RunAsync(FakeTarget target, IPlayniteRestartProbe? probe = null, FakeSafeStart? safeStart = null)
     {
         if (safeStart is not null)
@@ -283,6 +361,9 @@ public sealed class LaunchWaitServiceTests
         public int Readings { get; private set; }
 
         public bool Started => _started;
+
+        /// <summary>Every scripted reading was taken: the program has closed.</summary>
+        public bool Closed => _started && Readings >= readings.Length;
 
         public string? Start()
         {
@@ -348,7 +429,39 @@ public sealed class LaunchWaitServiceTests
 
         public bool DesktopSwitchOn() => DesktopOn;
 
-        public bool DesktopOpen() => Desktop && !(DesktopClosesAfterShutdown && ShutdownRequests > 0);
+        /// <summary>Desktop Playnite shows up once this program has closed, as after a switch to window mode.</summary>
+        public FakeTarget? TakesOverFrom { get; init; }
+
+        /// <summary>How many looks, after the program closed, still find no desktop Playnite.</summary>
+        public int GapReadings { get; init; }
+
+        private int _gap;
+
+        public bool DesktopOpen()
+        {
+            if (DesktopClosesAfterShutdown && ShutdownRequests > 0)
+            {
+                return false;
+            }
+
+            if (Desktop)
+            {
+                return true;
+            }
+
+            if (TakesOverFrom is not { Closed: true })
+            {
+                return false;
+            }
+
+            if (_gap < GapReadings)
+            {
+                _gap++;
+                return false;
+            }
+
+            return true;
+        }
 
         public bool GameRunning() => Game;
 
