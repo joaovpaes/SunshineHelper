@@ -199,3 +199,4 @@
 2026-12-16 | D-CORTINA-SAIDA-APARECE-PLAYNITE | resolvido | 2 | Mesclado (#493) e provado no AP4 | -
 2026-12-16 | D-CORTINA-FECHAR-DEMORADO | resolvido | 2 | Mesclado (#493) e provado no AP4 | -
 2026-12-16 | D-OVERLAY-RESOLUCAO-CONGELADO | aberto | 1 | Provado no AP4 com o build do ramo (PR #494): troca para 2816x1584 cobre o fundo e o overlay ocupa a tela nova; 2000x1200 recusada pelo driver nao cobre; PC devolvido a preview.4 | app.log 2026-12-16 18:57:41 e 18:57:47
+2026-12-16 | D-OVERLAY-RESOLUCAO-CONGELADO | resolvido | 1 | Mesclado (#494) e provado no AP4 | -
