@@ -11,6 +11,10 @@ namespace SunshineHelper.App.Services;
 /// <see cref="OverlayHost"/> called directly before (ROADMAP PC2a).</summary>
 internal sealed class WindowsOverlayDesktop : IOverlayDesktop
 {
+    private readonly Action<string>? _cadenceLog;
+
+    public WindowsOverlayDesktop(Action<string>? cadenceLog = null) => _cadenceLog = cadenceLog;
+
     public nint GetForeground() => WindowsForegroundFocus.GetForeground();
 
     public int GetForegroundProcessId() => WindowsForegroundFocus.GetForegroundProcessId();
@@ -47,7 +51,7 @@ internal sealed class WindowsOverlayDesktop : IOverlayDesktop
         System.Windows.Application.Current.TryFindResource(key) as string ?? key;
 
     public IOverlaySurface CreateSurface(Func<string?, string> displayName) =>
-        new OverlayWindow { DisplayName = displayName };
+        new OverlayWindow { DisplayName = displayName, CadenceLog = _cadenceLog };
 
     public Task<CreatedPackage> CreatePackageAsync() =>
         // Event logs and the other programs' files take a while: off the overlay's thread.

@@ -292,6 +292,9 @@ public static class DiagnosticEvents
 
     public static DiagnosticEvent ProblemMarkNotSaved { get; } = new(9004, "problem-mark-not-saved");
 
+    /// <summary>Frames drawn while the overlay slides in or out, and the longest wait between two (D-OVERLAY-FLUIDEZ-60FPS).</summary>
+    public static DiagnosticEvent OverlayAnimationCadence { get; } = new(2006, "overlay-animation-cadence");
+
     public static DiagnosticEvent ProblemMarked { get; } = new(9005, "problem-marked");
 
     public static DiagnosticEvent CostSample { get; } = new(9001, "cost-sample");
@@ -305,6 +308,7 @@ public static class DiagnosticEvents
         OverlayWarmUp,
         RtssOsdChanged,
         RtssOsdRefused,
+        OverlayAnimationCadence,
         PauseApplied,
         PauseSkipped,
         PauseTarget,

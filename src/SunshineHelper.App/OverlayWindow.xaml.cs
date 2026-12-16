@@ -111,6 +111,9 @@ public partial class OverlayWindow : Window, IOverlaySurface
 
     void IOverlaySurface.Close() => Dismiss();
 
+    /// <summary>Told the frame count of each slide (D-OVERLAY-FLUIDEZ-60FPS); null measures nothing.</summary>
+    internal Action<string>? CadenceLog { get; set; }
+
     /// <summary>False when Windows is set to reduce animations.</summary>
     internal bool Animates { get; set; } = SystemParameters.ClientAreaAnimation;
 
@@ -132,7 +135,7 @@ public partial class OverlayWindow : Window, IOverlaySurface
         Show();
 
         // The way in (Motion.Overlay), unless Windows is set to reduce animations.
-        slide?.BeginAnimation(System.Windows.Media.TranslateTransform.XProperty, Motion(slide.X, 0));
+        slide?.BeginAnimation(System.Windows.Media.TranslateTransform.XProperty, Motion(slide.X, 0, "slide in"));
     }
 
     /// <summary>
@@ -163,12 +166,12 @@ public partial class OverlayWindow : Window, IOverlaySurface
 
         var fade = Motion(1, 0);
         fade.Completed += (_, _) => Close();
-        slide.BeginAnimation(System.Windows.Media.TranslateTransform.XProperty, Motion(slide.X, -PanelBorder.Width));
+        slide.BeginAnimation(System.Windows.Media.TranslateTransform.XProperty, Motion(slide.X, -PanelBorder.Width, "slide out"));
         Root.BeginAnimation(OpacityProperty, fade);
     }
 
     /// <summary>A move of the panel: Motion.Overlay and Motion.Curve, at the refresh rate of the screen.</summary>
-    private DoubleAnimationUsingKeyFrames Motion(double from, double to)
+    private DoubleAnimationUsingKeyFrames Motion(double from, double to, string? measure = null)
     {
         var animation = new DoubleAnimationUsingKeyFrames
         {
@@ -179,8 +182,40 @@ public partial class OverlayWindow : Window, IOverlaySurface
             },
             Duration = (Duration)FindResource("Motion.Overlay"),
         };
-        Timeline.SetDesiredFrameRate(animation, Math.Max(60, WindowsScreenResolutions.RefreshRate()));
+        int asked = Math.Max(60, WindowsScreenResolutions.RefreshRate());
+        Timeline.SetDesiredFrameRate(animation, asked);
+        if (measure is not null)
+        {
+            Measure(animation, measure, asked);
+        }
+
         return animation;
+    }
+
+    /// <summary>Counts the frames WPF draws while <paramref name="animation"/> runs and tells the log
+    /// (D-OVERLAY-FLUIDEZ-60FPS). Listening costs only for the length of the slide.</summary>
+    private void Measure(Timeline animation, string what, int asked)
+    {
+        if (CadenceLog is not { } log)
+        {
+            return;
+        }
+
+        var cadence = new FrameCadence();
+        void OnRendering(object? sender, EventArgs e)
+        {
+            if (e is System.Windows.Media.RenderingEventArgs rendering)
+            {
+                cadence.Tick(rendering.RenderingTime);
+            }
+        }
+
+        System.Windows.Media.CompositionTarget.Rendering += OnRendering;
+        animation.Completed += (_, _) =>
+        {
+            System.Windows.Media.CompositionTarget.Rendering -= OnRendering;
+            log(cadence.Describe(what, asked));
+        };
     }
 
     /// <summary>Draws the screen on show and the question from the model.</summary>
