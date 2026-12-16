@@ -17,6 +17,17 @@ public sealed partial class OverlaySession
 {
     private bool CloseGameOn => new FeatureFlags(_host.Settings).IsEnabled(FeatureCatalog.CloseGameFromOverlayKey);
 
+    /// <summary>The launcher is back in front after the close: Playnite must not stay "not active" (D-PLAYNITE-PRESO-EM-EXECUCAO).
+    /// Off the UI thread: finding its window reads the process list.</summary>
+    private void LauncherReturned()
+    {
+        var quiet = _host.PlayniteQuiet;
+        if (quiet is not null)
+        {
+            Task.Run(quiet.LauncherReturned).Observe(_fireLog, "overlay", "launcher returned");
+        }
+    }
+
     private async Task CloseGameAsync()
     {
         CloseGameService? closeGame = _host.CloseGame;
@@ -54,10 +65,16 @@ public sealed partial class OverlaySession
             CloseGameOutcome outcome = await closeGame.HandleOverlayAsync(targets, CancellationToken.None);
             _host.Log(DiagnosticLevel.Info, "overlay", "close the game: " + outcome.Result);
             alert?.Completed(outcome with { ProcessName = outcome.ProcessName is null ? null : _host.GameNames.Display(outcome.ProcessName) });
+            if (outcome.Result is CloseGameResult.Closed or CloseGameResult.Forced)
+            {
+                LauncherReturned();
+            }
+
             if (outcome.Result == CloseGameResult.AwaitingConfirmation
                 && await closeGame.WatchLateExitAsync(CancellationToken.None) is { } late)
             {
                 alert?.ClosedLate(_host.GameNames.Display(late));
+                LauncherReturned();
             }
         }
         catch (Exception ex) when (ex is not OperationCanceledException)

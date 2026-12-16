@@ -105,6 +105,49 @@ public class PlayniteOverlayQuietTests
     }
 
     [Fact]
+    public void Fechar_o_jogo_pelo_overlay_devolve_o_Playnite_a_ativo_quando_ele_volta_a_frente()
+    {
+        // D-PLAYNITE-PRESO-EM-EXECUCAO: the overlay closes first (a window of this app in front), then the game is
+        // closed and Playnite is brought to the front; it must not stay "not active" (stuck on "running").
+        var quiet = NewQuiet();
+        quiet.Begin();
+        quiet.Quiet("overlay opened");
+        _front = "SunshineHelper";
+        quiet.Release();
+
+        quiet.LauncherReturned();
+
+        _activation.Calls.ShouldBe(["off:" + PlayniteWindow, "on:" + PlayniteWindow]);
+    }
+
+    [Fact]
+    public void Devolver_o_launcher_so_ativa_uma_vez_e_so_quando_ficou_inativo()
+    {
+        var quiet = NewQuiet();
+        quiet.Begin();
+        quiet.Quiet("overlay opened");
+        _front = "SunshineHelper";
+        quiet.Release();
+
+        quiet.LauncherReturned();
+        quiet.LauncherReturned();
+
+        _activation.Calls.Count(c => c.StartsWith("on:", StringComparison.Ordinal)).ShouldBe(1);
+    }
+
+    [Fact]
+    public void Devolver_o_launcher_sem_ter_silenciado_nao_envia_nada()
+    {
+        var quiet = NewQuiet();
+        quiet.Begin();
+        quiet.Release();
+
+        quiet.LauncherReturned();
+
+        _activation.Calls.ShouldBeEmpty();
+    }
+
+    [Fact]
     public void Aviso_atrasado_depois_de_fechar_nao_desativa_o_Playnite()
     {
         var quiet = NewQuiet();
