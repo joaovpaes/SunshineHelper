@@ -34,6 +34,7 @@ public sealed class PlayniteOverlayQuiet
     private readonly object _gate = new();
     private bool _open;
     private bool _quieted;
+    private bool _leftInactive;
     private nint _window;
 
     public PlayniteOverlayQuiet(
@@ -60,7 +61,33 @@ public sealed class PlayniteOverlayQuiet
         {
             _open = _flags.IsEnabled(FeatureCatalog.QuietPlayniteKey);
             _quieted = false;
+            _leftInactive = false;
             _window = 0;
+        }
+    }
+
+    /// <summary>The game was closed from the overlay and the launcher was brought to the front. When the overlay's
+    /// close left Playnite "not active" (the game, or this app, was in front then), it is told it is active again:
+    /// otherwise it stays on "running", mute and deaf to the controller (D-PLAYNITE-PRESO-EM-EXECUCAO). Once only;
+    /// does nothing when Playnite was not told anything.</summary>
+    public void LauncherReturned()
+    {
+        lock (_gate)
+        {
+            if (!_leftInactive)
+            {
+                return;
+            }
+
+            _leftInactive = false;
+            nint window = _finder.MainWindow(PlayniteProcess.Names(_settings.Current));
+            if (window == 0)
+            {
+                return;
+            }
+
+            bool sent = _activation.Activate(window);
+            _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.PlayniteQuiet, "game closed from the overlay" + (sent ? ": told Playnite it is active" : ": Windows did not deliver the message"));
         }
     }
 
@@ -131,6 +158,7 @@ public sealed class PlayniteOverlayQuiet
             // The program name only (never the title, which can carry the user's name).
             if (front.Process is not { } process || !PlayniteProcess.Is(_settings.Current, process.Name))
             {
+                _leftInactive = true;
                 _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.PlayniteQuiet, "overlay closed: Playnite stays not active; in front: " + (front.Process?.Name ?? "none"));
                 return;
             }
