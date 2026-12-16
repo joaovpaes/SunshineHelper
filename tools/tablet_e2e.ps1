@@ -760,7 +760,10 @@ function Invoke-DesktopModeBlock {
         }
         Test-Restored 'after switching to window mode'
         Start-Sleep 10   # Sunshine ends what is left 5 s after it asks
-        Check 'window mode stays open afterwards' ([bool](Get-Process Playnite.DesktopApp -ErrorAction SilentlyContinue)) 'D-MODO-JANELA-FECHADO-NO-FIM'
+        # Open before the stream: it comes back. Otherwise Playnite ends closed, as it was (ADR 0062, addendum 11).
+        $desktopOpen = [bool](Get-Process Playnite.DesktopApp -ErrorAction SilentlyContinue)
+        if ($DesktopFirst) { Check 'window mode stays open afterwards' $desktopOpen 'D-MODO-JANELA-FECHADO-NO-FIM' }
+        else { Check 'window mode ends closed, as before the stream' (-not $desktopOpen) }
         # The next block needs Playnite closed (or window mode open, with -DesktopFirst).
         if (-not $DesktopFirst) {
             Start-Process $exe -ArgumentList '--shutdown'
