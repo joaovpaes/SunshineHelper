@@ -1,3 +1,4 @@
+using SunshineHelper.Application.Diagnostics;
 using SunshineHelper.Application.Overlay;
 
 namespace SunshineHelper.App.Services;
@@ -15,7 +16,7 @@ internal sealed class OverlayHost
 
     public OverlayHost(IOverlayServices host)
     {
-        _session = new OverlaySession(host, new WindowsOverlayDesktop(), new DispatcherOverlayClock(TimeProvider.System));
+        _session = new OverlaySession(host, new WindowsOverlayDesktop(line => host.Log(DiagnosticLevel.Info, "overlay", DiagnosticEvents.OverlayAnimationCadence, line)), new DispatcherOverlayClock(TimeProvider.System));
     }
 
     /// <summary>True while the overlay window is on screen, or while it is closing.</summary>

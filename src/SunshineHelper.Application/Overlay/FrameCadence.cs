@@ -1,0 +1,68 @@
+using System.Globalization;
+
+namespace SunshineHelper.Application.Overlay;
+
+/// <summary>What was counted: frames, how long they took, how often per second and the longest wait between two.</summary>
+public readonly record struct FrameCadenceResult(int Frames, int SpanMs, int PerSecond, int LongestGapMs);
+
+/// <summary>
+/// Counts the frames drawn while the overlay slides in or out (D-OVERLAY-FLUIDEZ-60FPS): the app only
+/// asks for a rate, and nothing told whether the screen got it. Fed with the instant of each frame; the
+/// same instant twice counts once. It touches no clock and no window, so it is tested with plain numbers.
+/// </summary>
+public sealed class FrameCadence
+{
+    private TimeSpan? _first;
+    private TimeSpan? _last;
+    private int _frames;
+    private TimeSpan _longestGap;
+
+    /// <summary>Notes a frame drawn at <paramref name="instant"/> (any clock that only goes forward).</summary>
+    public void Tick(TimeSpan instant)
+    {
+        if (_last is { } last)
+        {
+            if (instant == last)
+            {
+                return;
+            }
+
+            TimeSpan gap = instant - last;
+            if (gap > _longestGap)
+            {
+                _longestGap = gap;
+            }
+        }
+        else
+        {
+            _first = instant;
+        }
+
+        _last = instant;
+        _frames++;
+    }
+
+    public FrameCadenceResult Result
+    {
+        get
+        {
+            if (_first is not { } first || _last is not { } last)
+            {
+                return default;
+            }
+
+            double span = (last - first).TotalMilliseconds;
+            int perSecond = span <= 0 ? 0 : (int)Math.Round((_frames - 1) * 1000 / span);
+            return new FrameCadenceResult(_frames, (int)Math.Round(span), perSecond, (int)Math.Round(_longestGap.TotalMilliseconds));
+        }
+    }
+
+    /// <summary>The line for the log: what moved, the count, and the rate the animation asked for.</summary>
+    public string Describe(string what, int askedPerSecond)
+    {
+        var result = Result;
+        return string.Create(
+            CultureInfo.InvariantCulture,
+            $"{what}: {result.Frames} frames in {result.SpanMs} ms ({result.PerSecond} per second), longest gap {result.LongestGapMs} ms; asked for {askedPerSecond} per second");
+    }
+}
