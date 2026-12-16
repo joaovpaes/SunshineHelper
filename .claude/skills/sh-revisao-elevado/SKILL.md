@@ -19,8 +19,8 @@ não confia em nada que recebe e, na dúvida, **recusa**.
 - [ ] Linha de comando elevada só montada com caminho absoluto validado, sem aspas, e SID só com `S`, dígitos e hífens
 
 ## Lista fixa de operações
-- [ ] A tarefa só alcança `elevated-close` com `close`, `kill`, `suspend`, `resume` e `focus`, mais PID e horário de
-      início; `install` e remoção só pelo UAC
+- [ ] A tarefa só alcança `elevated-close` com `close`, `kill`, `suspend`, `resume`, `focus` e `suspend-focus`, mais PID
+      e horário de início (`suspend-focus`: `jogo:app` nos dois lugares); `install` e remoção só pelo UAC
 - [ ] Argumentos exatos: a mais, a menos, texto ou aspas são recusados
 - [ ] Não aceita caminho, nome ou comando como argumento; não inicia processos; não encerra árvores
 - [ ] Operação nova exige ADR ou adendo e código de saída próprio (as listas do app e do auxiliar continuam iguais, com
@@ -37,6 +37,8 @@ não confia em nada que recebe e, na dúvida, **recusa**.
       instaladores) e não é processo crítico
 - [ ] `focus`: só o próprio `SunshineHelper`, não elevado, com **uma única** janela visível, habilitada e sempre por
       cima; só a tecla `0xE8`, uma vez
+- [ ] `suspend-focus` (adendo 8 do ADR 0017): todas as regras de `suspend` no jogo e as de `focus` no app (o app aberto
+      sem direito de congelar) antes de congelar; só a janela do app é olhada depois, por até 0,5 s
 
 ## Ambiente do processo elevado
 - [ ] Só o auxiliar **NativeAOT** roda elevado: .NET comum obedece **variáveis que carregam DLLs**
