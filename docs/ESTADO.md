@@ -43,6 +43,7 @@
 - **D-OVERLAY-PLAYNITE-ENTRADA, combo LS+RS (2026-12-16, João, opção A):** a extensão 1.4.0 segura o aperto de LS e RS por até 150 ms na sessão e o combo não chega ao Playnite (adendo 3 do ADR 0035; chave `playnite.holdStickCombo` desligada). **PR #486; provado no AP4** com o build do ramo (chave ligada: lista normal depois do combo; desligada: painel de filtros aberto). PC devolvido (extensão 1.3.1, sem a chave). **Mesclado (#486, abb7c81).** Limites: botões fixos LS e RS; um analógico sozinho age 150 ms depois. Nota: os logs das extensões do Playnite ficam em `%APPDATA%\Playnite\extensions.log`, não em `playnite.log`
 - **D-OVERLAY-FLUIDEZ-60FPS (2026-12-16, João, opção A):** medido, não é defeito do lado do PC (79 a 105 quadros/s, intervalo máx. 28 ms); ramo `fix/d-overlay-fluidez-60fps` só acrescenta o registro `overlay#2006` (teste `FrameCadenceTests`), sem mudar comportamento. Fechado como "não é defeito do PC" (João, opção A); PR #487 espera CI verde e "pode mesclar". Próximo: a decidir pelo João
 - **D-MODO-JANELA-NAO-CORTA-TRANSMISSAO (2026-12-16, João, opção A):** o PC roda a `preview.3` (sem o #481) e o porteiro tratava chave ausente como desligada; agora usa o padrão do catálogo e `launcher.restartDesktopPlaynite` vem ligada (nota no adendo 11 do ADR 0062). Ramo `fix/d-modo-janela-nao-corta-transmissao`; **provado no AP4** (2026-12-16, `-Only janela` com e sem `-DesktopFirst`, sem a chave; **mesclado (#490, e7e4108)**). #489 também
+- **`v0.2.0-preview.4` publicada** (2026-12-16, "pode publicar"; #481 a #490). Falta o João atualizar o PC e usar; relato no próximo chat (registrar no `problemas.log` antes de corrigir). D-DEFENDER-AUXILIAR segue aberto (avisado nas notas)
 
 ## Último teste no PC
 - 2026-12-16 07:33–08:27 (João fora, autorizado no chat): `main` (73bb151) no AP4, teste completo sem `-DesktopFirst`: 398 casos, 5 falhas, todas conhecidas: D-OVERLAY-PLAYNITE-ENTRADA (tela de lista e depois de reconectar), modo janela (2, com `launcher.restartDesktopPlaynite` desligada) e 1ª abertura do overlay em 154 ms (limite 150). "Playnite responde ao controle" passou em todos os fechamentos. PC devolvido à `preview.3`
@@ -71,8 +72,8 @@
 - (nenhum)
 
 ## Versões
-- Estável: **`v0.1.0`** (2026-12-09, commit 8b08e67) · Candidata: (nenhuma) · Preview: **`v0.2.0-preview.3`** (2026-12-14)
-- No GitHub existem a `v0.1.0` , a `v0.2.0-preview.1`, a `v0.2.0-preview.2` e a `v0.2.0-preview.3`: as previews e rc do 0.1 não estão mais lá. Números antigos continuam sem reuso (lista em `docs/releases/`)
+- Estável: **`v0.1.0`** (2026-12-09, commit 8b08e67) · Candidata: (nenhuma) · Preview: **`v0.2.0-preview.4`** (2026-12-16, #492; issue de teste #491)
+- No GitHub existem a `v0.1.0` , a `v0.2.0-preview.1`, a `v0.2.0-preview.2`, a `v0.2.0-preview.3` e a `v0.2.0-preview.4`: as previews e rc do 0.1 não estão mais lá. Números antigos continuam sem reuso (lista em `docs/releases/`)
 
 ## Histórico
 `docs/historico/` (não ler na rotina): `ESTADO-ate-2026-12-09.md` traz o marco 0.1 inteiro
