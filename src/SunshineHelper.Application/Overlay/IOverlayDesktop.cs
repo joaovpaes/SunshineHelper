@@ -49,5 +49,9 @@ public interface IOverlaySurface
 
     void Render(OverlayModel model, OverlayView view);
 
+    /// <summary>Fits the window to the screen as it is now and hides everything behind it until it
+    /// closes (D-OVERLAY-RESOLUCAO-CONGELADO).</summary>
+    void CoverBehind();
+
     void Close();
 }

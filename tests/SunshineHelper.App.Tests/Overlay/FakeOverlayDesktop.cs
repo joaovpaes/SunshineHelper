@@ -81,5 +81,7 @@ internal sealed class FakeOverlaySurface(List<string> journal) : IOverlaySurface
         View = view;
     }
 
+    public void CoverBehind() => journal.Add("surface:cover");
+
     public void Close() => journal.Add("surface:close");
 }

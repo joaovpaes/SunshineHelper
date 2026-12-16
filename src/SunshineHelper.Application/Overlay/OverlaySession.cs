@@ -1101,6 +1101,8 @@ public sealed partial class OverlaySession
         _noteKind = OverlayNoteKind.Info;
         Render();
         int frontBefore = _desktop.GetForegroundProcessId();
+        DesiredEnvironment? before = _model.Adjust?.Active.Environment;
+        bool gameFrozen = _host.Pause.IsPaused;
 
         SessionChangeResult? result = null;
         string? error = null;
@@ -1116,6 +1118,12 @@ public sealed partial class OverlaySession
         _busy = false;
         bool succeeded = result is { Status: SessionChangeStatus.Changed };
         _model.ChangeFinished(succeeded);
+        if (succeeded && FrozenScreenCover.Needed(gameFrozen, before, change.Environment))
+        {
+            _window?.CoverBehind();
+            _host.Log(DiagnosticLevel.Info, "overlay", "the resolution changed with the game frozen: covering what is behind the overlay");
+        }
+
         QuietPlaynite("after the change");
         FollowFrontAfterChangeAsync(frontBefore).Observe(_fireLog, "overlay", "follow front after change");
         TraceFrontAsync("after the change").Observe(_fireLog, "overlay", "trace front");
