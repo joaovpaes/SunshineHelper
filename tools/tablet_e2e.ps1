@@ -718,6 +718,28 @@ function Test-QuitFromInside([string]$Jr, [string]$Game) {
 
 # ---- Window mode (D-MODO-JANELA-NAO-ENCERRA) ----------------------------------------------------------------------------
 
+# Whether Playnite's question to switch to window mode is on the screen (D-E2E-DIALOGO-MODO-JANELA). Playnite shows no
+# controls to Windows (UI Automation sees an empty window), so it is told by colour in the print of the screen, whose
+# layout is fixed: the white "Yes" button (focused) and the dark "No" button next to it, on the 96x54 print.
+function Test-PlayniteQuestion {
+    if (-not (Get-Process Playnite.FullscreenApp -ErrorAction SilentlyContinue)) { return $false }
+    $p = Get-ScreenPrint
+    ($p[29 * 96 + 30] -gt 180) -and ($p[29 * 96 + 35] -gt 180) -and ($p[29 * 96 + 43] -lt 80)
+}
+
+# Asked to switch to window mode while a task runs in the background (such as the library update right after Playnite
+# opens), Playnite first asks whether to cancel it, with "Yes" focused. A answers it, as the person would; Enter on the
+# PC only if A did not, so the test never hangs on it.
+function Confirm-WindowModeQuestion {
+    Wait-Until { (Test-PlayniteQuestion) -or -not (Get-Process Playnite.FullscreenApp -ErrorAction SilentlyContinue) } 15 | Out-Null
+    if (-not (Test-PlayniteQuestion)) { return }
+    Note 'Playnite asked to cancel a background task before switching to window mode'
+    Press a
+    $answered = Wait-Until { -not (Test-PlayniteQuestion) } 5
+    Check "Playnite's question answered with A" $answered
+    if (-not $answered) { Add-Type -AssemblyName System.Windows.Forms; [System.Windows.Forms.SendKeys]::SendWait('{ENTER}') }
+}
+
 function Invoke-DesktopModeBlock {
     Test-Case '16' 'Mudar para o modo janela encerra a transmissao' {
         Start-Stream
@@ -725,6 +747,7 @@ function Invoke-DesktopModeBlock {
         # one press too many away.
         $exe = Join-Path $env:LOCALAPPDATA 'Playnite\Playnite.DesktopApp.exe'
         Start-Process $exe
+        Confirm-WindowModeQuestion
         Check 'Playnite window mode opened' (Wait-Until { Get-Process Playnite.DesktopApp -ErrorAction SilentlyContinue } 40)
         $ended = Wait-Until { -not (Get-Session) } 40
         Check 'the stream ended by itself' $ended 'known: D-MODO-JANELA-NAO-ENCERRA'
