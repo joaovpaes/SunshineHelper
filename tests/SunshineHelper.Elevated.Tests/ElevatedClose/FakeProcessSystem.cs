@@ -9,6 +9,9 @@ internal sealed class FakeProcessSystem : IElevatedProcessSystem
 
     public FakeTarget? Target { get; set; }
 
+    /// <summary>Targets by process id, for the operation with two of them; checked before <see cref="Target"/>.</summary>
+    public Dictionary<int, FakeTarget> Targets { get; } = [];
+
     public OpenStatus OpenResult { get; set; } = OpenStatus.Opened;
 
     public ElevatedCloseOperation? OpenedFor { get; private set; }
@@ -24,12 +27,13 @@ internal sealed class FakeProcessSystem : IElevatedProcessSystem
             return OpenResult;
         }
 
-        if (Target is null || Target.Node.ProcessId != processId)
+        FakeTarget? target = Targets.GetValueOrDefault(processId) ?? Target;
+        if (target is null || target.Node.ProcessId != processId)
         {
             return OpenStatus.NotFound;
         }
 
-        process = Target;
+        process = target;
         return OpenStatus.Opened;
     }
 
@@ -81,6 +85,12 @@ internal sealed class FakeTarget(ProcessNode node) : ITargetProcess
     {
         Actions.Add("resume");
         return ActionSucceeds;
+    }
+
+    public bool WaitForSingleTopmostWindow()
+    {
+        Actions.Add("wait-window");
+        return HasSingleTopmostWindow;
     }
 
     public bool BringTopmostWindowToFront()

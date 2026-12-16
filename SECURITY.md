@@ -50,7 +50,8 @@ where a vulnerability matters most:
   front when an elevated game keeps the app from doing it: the target must be a process whose file is named
   `SunshineHelper`, not elevated and not critical, of the same user and session, with exactly one visible,
   enabled, always-on-top window, and the only input it sends is one press of an unassigned key (`0xE8`) to
-  whatever window is in front. It writes nothing and
+  whatever window is in front. `suspend-focus` is those two in one run: it pauses the game under the rules
+  above and then does `focus` on the app, after checking both; it reaches nothing more. It writes nothing and
   reads no settings. Anything that makes it act on another process or window, send other input, run other
   code elevated, or that lets the installed copy be replaced without administrator, is in scope. Known and
   accepted: any program running as you can start the task and close or pause such a game; it can also name
@@ -122,8 +123,9 @@ importam principalmente:
   app para a frente quando um jogo elevado impede o app de fazer isso: o alvo tem de ser um processo cujo
   arquivo se chama `SunshineHelper`, sem administrador e não crítico, do mesmo usuário e sessão, com
   exatamente uma janela visível, habilitada e "sempre por cima", e a única entrada que ele envia é um toque
-  numa tecla sem uso (`0xE8`) para a janela que estiver na frente. Não grava nada nem lê
-  configurações. Qualquer forma de fazê-lo agir em outro processo ou janela, enviar outra entrada, rodar
+  numa tecla sem uso (`0xE8`) para a janela que estiver na frente. `suspend-focus` são as duas numa rodada só:
+  pausa o jogo pelas regras acima e depois faz o `focus` no app, após conferir os dois; não alcança nada a mais.
+  Não grava nada nem lê configurações. Qualquer forma de fazê-lo agir em outro processo ou janela, enviar outra entrada, rodar
   outro código como administrador, ou de trocar a cópia instalada sem administrador, está no escopo.
   Conhecido e aceito: qualquer programa rodando como você pode disparar a tarefa e fechar ou pausar um jogo
   assim; pode também se chamar `SunshineHelper` (em qualquer pasta) e usar `focus` para tirar o foco do

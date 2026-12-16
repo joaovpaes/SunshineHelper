@@ -78,6 +78,10 @@ internal interface ITargetProcess : IDisposable
     /// <summary>Unfreezes this process; false when Windows refused.</summary>
     bool Unfreeze();
 
+    /// <summary>Looks for up to half a second for <see cref="HasSingleTopmostWindow"/> to become true: in
+    /// <c>suspend-focus</c> the app opens its window while this run is already going.</summary>
+    bool WaitForSingleTopmostWindow();
+
     /// <summary>Brings the one window of <see cref="HasSingleTopmostWindow"/> to the front and checks
     /// that it got there; false when it did not.</summary>
     bool BringTopmostWindowToFront();

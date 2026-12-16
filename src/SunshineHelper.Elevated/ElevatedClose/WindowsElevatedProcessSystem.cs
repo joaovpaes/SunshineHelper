@@ -33,7 +33,7 @@ internal sealed partial class WindowsElevatedProcessSystem : IElevatedProcessSys
         uint extra = operation switch
         {
             ElevatedCloseOperation.Kill => ProcessTerminate,
-            ElevatedCloseOperation.Suspend or ElevatedCloseOperation.Resume => ProcessSuspendResume,
+            ElevatedCloseOperation.Suspend or ElevatedCloseOperation.Resume or ElevatedCloseOperation.SuspendAndFocus => ProcessSuspendResume,
 
             // Close and focus only look at the process; both act through its windows.
             _ => 0u,
@@ -107,6 +107,8 @@ internal sealed partial class WindowsElevatedProcessSystem : IElevatedProcessSys
         public bool HasVisibleWindow => NativeMethods.TopLevelWindowsOf(Node.ProcessId).Count > 0;
 
         public bool HasSingleTopmostWindow => NativeMethods.SingleTopmostWindowOf(Node.ProcessId) != 0;
+
+        public bool WaitForSingleTopmostWindow() => NativeMethods.WaitSingleTopmostWindow(Node.ProcessId);
 
         public bool RequestClose()
         {
@@ -311,6 +313,25 @@ internal sealed partial class WindowsElevatedProcessSystem : IElevatedProcessSys
         {
             List<nint> windows = FindWindows(processId, topmostOnly: true);
             return windows.Count == 1 ? windows[0] : 0;
+        }
+
+        /// <summary>Looks up to <see cref="FrontWaitMs"/> for the one always-on-top window to show.</summary>
+        public static bool WaitSingleTopmostWindow(int processId)
+        {
+            for (int waited = 0; ; waited += FrontStepMs)
+            {
+                if (SingleTopmostWindowOf(processId) != 0)
+                {
+                    return true;
+                }
+
+                if (waited >= FrontWaitMs)
+                {
+                    return false;
+                }
+
+                Thread.Sleep(FrontStepMs);
+            }
         }
 
         public static bool IsInFront(nint window) => GetForegroundWindow() == window;
