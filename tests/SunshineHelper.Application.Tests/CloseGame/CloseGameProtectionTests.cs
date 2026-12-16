@@ -29,6 +29,16 @@ public class CloseGameProtectionTests
         CloseGameProtection.CheckName(name, _settings).ShouldBe(expected);
     }
 
+    [Theory]
+    [InlineData("Playnite.DesktopApp")]
+    [InlineData("playnite.desktopapp.exe")]
+    public void O_modo_janela_do_playnite_e_launcher_mesmo_sem_estar_na_lista(string name)
+    {
+        AppSettings withoutLaunchers = AppSettings.CreateDefault();
+
+        CloseGameProtection.CheckName(name, withoutLaunchers).ShouldBe(CloseGameProtectionReason.Launcher);
+    }
+
     [Fact]
     public void Inicio_um_segundo_antes_da_sessao_ainda_vale()
     {

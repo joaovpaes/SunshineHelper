@@ -40,6 +40,14 @@ public static class CloseGameProtection
         "ApplicationFrameHost",
     };
 
+    /// <summary>Launchers the app knows without the user naming them: Playnite's window mode, which the
+    /// person can switch to in the middle of a stream and which is never the game
+    /// (docs/adr/0062, adendo 11).</summary>
+    public static IReadOnlySet<string> EmbeddedLauncherNames { get; } = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+    {
+        "Playnite.DesktopApp",
+    };
+
     /// <summary>Whether <paramref name="process"/> may be closed, given the settings in use
     /// and when the session began.</summary>
     public static CloseGameProtectionReason Check(ProcessIdentity process, DateTimeOffset sessionStartedAt, AppSettings settings)
@@ -75,7 +83,7 @@ public static class CloseGameProtection
             return CloseGameProtectionReason.Fixed;
         }
 
-        if (Matches(settings.Launcher.ProcessNames, name))
+        if (EmbeddedLauncherNames.Contains(name) || Matches(settings.Launcher.ProcessNames, name))
         {
             return CloseGameProtectionReason.Launcher;
         }
