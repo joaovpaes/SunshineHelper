@@ -253,6 +253,20 @@ public sealed class PauseTargetResolverTests
     }
 
     [Fact]
+    public void O_modo_janela_do_playnite_e_recusado_como_launcher_mesmo_sem_lista()
+    {
+        _settings = AppSettings.CreateDefault();
+        _source.Text = Record();
+        _lookup.Running[4321] = "Playnite.DesktopApp";
+        _search.ById[4321] = Game(4321, "Playnite.DesktopApp");
+
+        PauseTargetResult? result = _resolver.Resolve(_settings);
+
+        result!.Game.ShouldBeNull();
+        result.Refused.ShouldBe(new PauseOutcome(PauseResult.Protected, "the launcher"));
+    }
+
+    [Fact]
     public void Jogo_de_administrador_chega_marcado_como_elevado()
     {
         _source.Text = Record();
