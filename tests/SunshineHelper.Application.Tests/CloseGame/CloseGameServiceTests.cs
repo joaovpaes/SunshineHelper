@@ -66,23 +66,23 @@ public class CloseGameServiceTests
     {
         List<string> events = [];
         _service.Closing += name => events.Add("closing:" + name);
-        _service.Closed += gone => events.Add("closed:" + gone);
+        _service.Closed += result => events.Add("closed:" + result);
         _env.ClosesPolitely.Add(_game.Id);
 
         await HoldAsync();
 
-        events.ShouldBe(["closing:Charlie", "closed:True"]);
+        events.ShouldBe(["closing:Charlie", "closed:Closed"]);
     }
 
     [Fact]
     public async Task Avisa_que_o_jogo_continuou_aberto()
     {
-        List<bool> gone = [];
-        _service.Closed += gone.Add;
+        List<CloseGameResult> results = [];
+        _service.Closed += results.Add;
 
         await HoldAsync();
 
-        gone.ShouldBe([false]);
+        results.ShouldBe([CloseGameResult.AwaitingConfirmation], "asked, and it may still be closing");
     }
 
     [Fact]

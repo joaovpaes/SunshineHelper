@@ -511,4 +511,12 @@ public class CurtainRuleTests
         CurtainRule.Tick(Hidden(), CurtainFront.Other, _t0 + _timings.LauncherQuiet, _timings).State;
 
     private static CurtainState Retracted() => CurtainRule.PressA(LauncherFor(_timings.LauncherAttention), _t0.AddSeconds(10)).State;
+
+    [Theory]
+    [InlineData(CurtainKind.Close, true)]
+    [InlineData(CurtainKind.GameEnded, true)]
+    [InlineData(CurtainKind.Launch, false)]
+    [InlineData(CurtainKind.Connect, false)]
+    public void Only_a_game_that_is_going_away_is_covered_without_a_fade(CurtainKind kind, bool atOnce) =>
+        CurtainRule.EntersAtOnce(kind).ShouldBe(atOnce);
 }

@@ -429,6 +429,26 @@ public class CurtainServiceTests : ICurtainSurface, IPlayniteNoticeSource, IWind
     }
 
     [Fact]
+    public void A_game_still_closing_after_the_wait_stays_covered_up_to_the_limit()
+    {
+        StreamingWithoutCurtain();
+        _env.Focus(_game);
+        _service.CloseStarted("Delta");
+
+        _time.Now += TimeSpan.FromSeconds(5);
+        _service.CloseSettled(false, stillClosing: true);
+        _time.Now += TimeSpan.FromSeconds(30);
+        _service.Tick();
+
+        _screen.ShouldBe(["show"]);
+
+        _time.Now += TimeSpan.FromSeconds(10);
+        _service.Tick();
+
+        _screen[^1].ShouldBe("hide");
+    }
+
+    [Fact]
     public void The_end_of_the_stream_takes_it_away_at_once()
     {
         Connect();

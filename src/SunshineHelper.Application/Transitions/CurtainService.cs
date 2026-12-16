@@ -329,9 +329,11 @@ public sealed class CurtainService
         Open(CurtainKind.Close);
     }
 
-    /// <summary>The close round is over. A game that stayed open may be asking something ("save?"), so the curtain
-    /// gets out of the way at once.</summary>
-    public void CloseSettled(bool gone)
+    /// <summary>The close round is over. A game that was asked and has not left yet (<paramref name="stillClosing"/>)
+    /// can take ~30 s more, so it stays covered up to <see cref="CurtainTimings.CloseLinger"/> and a window that asks
+    /// something still takes the curtain away (D-CORTINA-FECHAR-DEMORADO). Any other game that stayed open is uncovered
+    /// at once.</summary>
+    public void CloseSettled(bool gone, bool stillClosing = false)
     {
         if (!IsActive || _state.Kind != CurtainKind.Close)
         {
@@ -341,6 +343,10 @@ public sealed class CurtainService
         if (gone)
         {
             FocusPlaynite();
+        }
+        else if (stillClosing)
+        {
+            _state = CurtainRule.Linger(_state, _timings);
         }
         else
         {

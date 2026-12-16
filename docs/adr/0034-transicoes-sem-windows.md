@@ -219,6 +219,16 @@ A parte do Playnite por sessão foi feita no E12 (adendos do ADR 0035). Launcher
   retomada não tem a janela vigiada (segue o comportamento anterior). Jogo de administrador: o gancho de um programa sem
   administrador pode não receber o evento; **provar no AP4 com o JR2**.
 
+### Adendo D-CORTINA-FECHAR-DEMORADO (jogo que demora a sair, 2026-12-16, decisão do autor: opção A)
+- **Problema (`app.log` de 2026-12-16):** o Khazan sai cerca de 30 s depois do pedido; a cortina de fechar saía aos 5 s
+  ("o jogo não fechou") e voltava como "jogo parou", já com o Playnite à vista.
+- **Decisão:** pedido feito e jogo ainda aberto: a cortina fica até o jogo sair, no máximo 45 s desde o pedido
+  (`CurtainTimings.CloseLinger`), e sai antes se uma caixa de pergunta do Windows vier à frente. O aviso "segure de novo
+  para encerrar" é levado para cima da cortina. Pedido recusado ou encerramento que falhou: sai na hora, como antes.
+- **Risco aceito:** uma pergunta desenhada dentro do jogo fica coberta até o limite.
+- **Também (D-CORTINA-SAIDA-APARECE-PLAYNITE):** a cortina "jogo parou" entra de uma vez, sem transição, como a de
+  fechar: com o esmaecer de 320 ms o Playnite aparecia através dela.
+
 ### Nota do spike S1 (2026-12-09)
 Cortina × JR1 a JR4 feito pelo teste automatizado no AP4 (`docs/plano/s1-resultado.md`): nenhum dos 4 usa tela cheia
 exclusiva (só sem borda); a cortina sem ativação e sem clique nunca tomou o foco (755 amostras) e o jogo chegou à frente;
