@@ -149,5 +149,6 @@ Um jogo congelado não se redesenha: depois de trocar a resolução pelo overlay
 tela mostra o que está atrás dele. O João escolheu (opção B) **manter o jogo congelado e cobrir o fundo de preto** até o
 overlay fechar; o jogo se ajusta ao fechar. A alternativa (soltar o jogo por uns segundos e congelar de novo) foi
 recusada: sairia um pouco de som e o controle poderia chegar ao jogo. A janela do overlay também passa a ocupar a tela
-nova. Só vale quando a resolução pedida muda e o jogo está congelado; HDR e FPS não cobrem. Sem interruptor: é correção
+nova. Só vale quando a resolução da tela muda de fato (lida antes e depois da troca; uma recusa do driver não cobre) e o
+jogo está congelado; HDR e FPS não cobrem. Sem interruptor: é correção
 de defeito e só muda o desenho do overlay.

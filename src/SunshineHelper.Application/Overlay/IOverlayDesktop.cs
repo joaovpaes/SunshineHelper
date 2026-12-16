@@ -26,6 +26,9 @@ public interface IOverlayDesktop
     /// <summary>The resolutions the screen offers.</summary>
     IReadOnlyList<Resolution> ScreenResolutions();
 
+    /// <summary>The resolution the main screen is in right now.</summary>
+    Resolution? CurrentResolution();
+
     /// <summary>The program's name, or "-" when there is none or it is already gone.</summary>
     string ProgramName(int processId);
 

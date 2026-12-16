@@ -146,9 +146,12 @@ internal sealed class FakeOverlayServices : IOverlayServices, IDisposable
         return Task.FromResult(new ChannelResponse { Ok = true });
     }
 
+    public Action? OnChange { get; set; }
+
     public Task<SessionChangeResult> ChangeEnvironmentAsync(string sessionId, ActiveEnvironment active, CancellationToken cancellationToken)
     {
         _journal.Add("app:change:" + active.ProfileId);
+        OnChange?.Invoke();
         return Task.FromResult(new SessionChangeResult { Status = SessionChangeStatus.Changed, Elapsed = TimeSpan.Zero });
     }
 
