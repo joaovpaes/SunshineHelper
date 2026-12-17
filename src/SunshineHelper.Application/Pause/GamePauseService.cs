@@ -60,7 +60,11 @@ public enum PauseResult
 /// <param name="Detail">Why, when the program was protected.</param>
 /// <param name="Source">Where the target was found (<see cref="PauseTargetSources"/>); null when the
 /// switch <c>overlay.freezeFirst</c> is off, which keeps the line of each opening as it always was.</param>
-public sealed record PauseOutcome(PauseResult Result, string? Detail = null, string? Source = null);
+public sealed record PauseOutcome(PauseResult Result, string? Detail = null, string? Source = null)
+{
+    /// <summary>The same run of the administrator task that froze the game also brought the overlay to the front.</summary>
+    public bool FrontTaken { get; init; }
+}
 
 /// <summary>What one request to unfreeze did.</summary>
 public enum ResumeResult
@@ -115,6 +119,8 @@ public sealed class GamePauseService : IDisposable
     private readonly SemaphoreSlim _gate = new(1, 1);
     private volatile ProcessIdentity? _paused;
     private volatile bool _throughTask;
+    private ProcessIdentity? _bringToFront;
+    private bool _frontTaken;
 
     public GamePauseService(
         IGameWindowController windows,
@@ -184,7 +190,19 @@ public sealed class GamePauseService : IDisposable
 
     /// <summary>Same as <see cref="PauseAsync"/>, with the reason of a refusal by protection (for the
     /// diagnostic line of each opening of the overlay).</summary>
-    public async Task<PauseOutcome> PauseWithDetailAsync(ForegroundWindow foreground, CancellationToken cancellationToken)
+    public Task<PauseOutcome> PauseWithDetailAsync(ForegroundWindow foreground, CancellationToken cancellationToken) =>
+        PauseCoreAsync(foreground, bringToFront: null, cancellationToken);
+
+    /// <summary>Same, and, when the freeze goes through the administrator task, the same run brings the window of
+    /// <paramref name="app"/> to the front (section 8 of docs/adr/0017-fechar-jogo-de-administrador.md).
+    /// <see cref="PauseOutcome.FrontTaken"/> says whether it did.</summary>
+    public Task<PauseOutcome> PauseAndBringForwardAsync(ForegroundWindow foreground, ProcessIdentity app, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(app);
+        return PauseCoreAsync(foreground, app, cancellationToken);
+    }
+
+    private async Task<PauseOutcome> PauseCoreAsync(ForegroundWindow foreground, ProcessIdentity? bringToFront, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(foreground);
 
@@ -201,6 +219,8 @@ public sealed class GamePauseService : IDisposable
         try
         {
             _throughTask = false;
+            _bringToFront = bringToFront;
+            _frontTaken = false;
 
             // A pause that could not be undone earlier comes first: never two frozen games.
             if (await ResumeCoreAsync("before a new pause", cancellationToken).ConfigureAwait(false) == ResumeResult.Failed)
@@ -244,7 +264,8 @@ public sealed class GamePauseService : IDisposable
                 return new PauseOutcome(PauseResult.Elevated);
             }
 
-            return new PauseOutcome(await FreezeAsync(game, cancellationToken).ConfigureAwait(false), Source: source);
+            PauseResult frozen = await FreezeAsync(game, cancellationToken).ConfigureAwait(false);
+            return new PauseOutcome(frozen, Source: source) { FrontTaken = _frontTaken };
         }
         finally
         {
@@ -439,7 +460,7 @@ public sealed class GamePauseService : IDisposable
                 }
             }
 
-            (result, bool allowed) = await RunTaskAsync(ElevatedCloseOperation.Suspend, game.Process, cancellationToken).ConfigureAwait(false);
+            (result, bool allowed) = await FreezeThroughTaskAsync(game.Process, cancellationToken).ConfigureAwait(false);
             if (!allowed)
             {
                 await ForgetAsync(cancellationToken).ConfigureAwait(false);
@@ -597,6 +618,44 @@ public sealed class GamePauseService : IDisposable
         }
 
         ElevatedCloseAttempt attempt = await _elevated.RunAsync(operation, process, cancellationToken).ConfigureAwait(false);
+        return Interpret(operation, process, attempt);
+    }
+
+    /// <summary>Freezes through the task, together with bringing the overlay forward when asked. Any answer of
+    /// that one run that does not say what happened to the game (an older auxiliary, a refusal) falls back to
+    /// the freeze alone, as before.</summary>
+    private async Task<(ProcessPauseResult Result, bool Allowed)> FreezeThroughTaskAsync(ProcessIdentity game, CancellationToken cancellationToken)
+    {
+        if (_bringToFront is not { } app || _elevated is null)
+        {
+            return await RunTaskAsync(ElevatedCloseOperation.Suspend, game, cancellationToken).ConfigureAwait(false);
+        }
+
+        ElevatedCloseAttempt attempt = await _elevated.SuspendAndFocusAsync(game, app, cancellationToken).ConfigureAwait(false);
+        if (attempt.Status != ElevatedCloseStatus.Finished)
+        {
+            return Interpret(ElevatedCloseOperation.Suspend, game, attempt);
+        }
+
+        int code = attempt.ExitCode ?? -1;
+        switch ((ElevatedCloseReason)code)
+        {
+            case ElevatedCloseReason.Done:
+                _frontTaken = true;
+                return (ProcessPauseResult.Done, true);
+            case ElevatedCloseReason.FrozenNotInFront:
+                _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.PauseAdminGame, "'" + game.Name + "' is paused, but the same run did not bring the overlay to the front");
+                return (ProcessPauseResult.Done, true);
+            case ElevatedCloseReason.NotFound:
+                return (ProcessPauseResult.Gone, true);
+            default:
+                _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.PauseAdminGame, "the scheduled task did not pause and bring the overlay forward in one run (" + ElevatedCloseReasons.Describe(code, attempt.Detail) + "); pausing alone");
+                return await RunTaskAsync(ElevatedCloseOperation.Suspend, game, cancellationToken).ConfigureAwait(false);
+        }
+    }
+
+    private (ProcessPauseResult Result, bool Allowed) Interpret(ElevatedCloseOperation operation, ProcessIdentity process, ElevatedCloseAttempt attempt)
+    {
         switch (attempt.Status)
         {
             case ElevatedCloseStatus.NotAllowed:

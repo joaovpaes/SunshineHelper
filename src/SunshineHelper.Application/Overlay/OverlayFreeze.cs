@@ -1,6 +1,7 @@
 using SunshineHelper.Application.CloseGame;
 using SunshineHelper.Application.Controller;
 using SunshineHelper.Application.Diagnostics;
+using SunshineHelper.Application.Launcher;
 using SunshineHelper.Application.Pause;
 
 namespace SunshineHelper.Application.Overlay;
@@ -57,11 +58,15 @@ public sealed class OverlayFreeze
     /// <summary>Pauses the game that was in front when the overlay opened (the service decides
     /// whether it may, and logs why not). The text of how it went goes to <paramref name="report"/>.</summary>
     /// <returns>What the service answered; null when it failed with an error.</returns>
-    public async Task<PauseOutcome?> PauseAsync(ForegroundWindow target, TaskCompletionSource<string> report)
+    /// <param name="bringForward">This app's process when the same run of the administrator task should also
+    /// bring the overlay to the front; null otherwise.</param>
+    public async Task<PauseOutcome?> PauseAsync(ForegroundWindow target, TaskCompletionSource<string> report, ProcessIdentity? bringForward = null)
     {
         try
         {
-            PauseOutcome outcome = await _host.Pause.PauseWithDetailAsync(target, CancellationToken.None);
+            PauseOutcome outcome = bringForward is null
+                ? await _host.Pause.PauseWithDetailAsync(target, CancellationToken.None)
+                : await _host.Pause.PauseAndBringForwardAsync(target, bringForward, CancellationToken.None);
             report.TrySetResult(OverlayOpenReport.PauseText(outcome));
             if (outcome.Result == PauseResult.Paused)
             {

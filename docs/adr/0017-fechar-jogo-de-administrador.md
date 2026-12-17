@@ -235,6 +235,11 @@ entrada já terminada.
   novo `FrozenNotInFront` (21); quem desfaz é o registro `paused.json` do app, como em qualquer congelamento (P2).
 - O alcance não cresce: são o `suspend` e o `focus` que já existiam, com as mesmas regras, numa rodada só.
 
+**No app (PR 2), atrás de `overlay.freezeAndFrontInOneRun` (desligada):** vale com o overlay pegando o foco, a
+pausa obrigatória (`overlay.freezeFirst`) e jogo de administrador à frente. A janela abre sem nada para ver e sem
+ativar, e o painel entra quando a tarefa responde, ou aos 1,5 s. Enquanto está assim, os botões do controle não
+escolhem nada. Sem a frente, o app a pede à parte, como antes; auxiliar antigo ou recusa caem no `suspend` sozinho.
+
 ## Riscos aceitos
 
 - **Qualquer programa rodando como o usuário pode disparar a tarefa.** O Windows não deixa restringir isso só ao app. O

@@ -209,6 +209,12 @@ internal sealed class FakeGameEnvironment : IGameWindowController, IProcessContr
         return Task.FromResult(new ElevatedCloseAttempt(ElevatedCloseStatus.Finished, TaskExitCode));
     }
 
+    public Task<ElevatedCloseAttempt> SuspendAndFocusAsync(ProcessIdentity game, ProcessIdentity app, CancellationToken cancellationToken)
+    {
+        Calls.Add($"task:suspend-focus:{game.Id}:{app.Id}");
+        return Task.FromResult(new ElevatedCloseAttempt(ElevatedCloseStatus.NotAllowed));
+    }
+
     async Task<bool> IElevatedGameCloser.WaitForExitAsync(ProcessIdentity process, TimeSpan timeout, CancellationToken cancellationToken)
     {
         Calls.Add($"waitElevated:{process.Id}:{(int)timeout.TotalMilliseconds}");

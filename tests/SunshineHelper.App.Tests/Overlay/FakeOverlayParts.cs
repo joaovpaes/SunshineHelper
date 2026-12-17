@@ -43,6 +43,20 @@ internal sealed class JournalElevatedTask(List<string> journal) : IElevatedGameC
         return new ElevatedCloseAttempt(ElevatedCloseStatus.Finished, 0);
     }
 
+    /// <summary>What the one run that freezes and brings forward answers.</summary>
+    public ElevatedCloseReason OneRunAnswer { get; set; } = ElevatedCloseReason.Done;
+
+    public async Task<ElevatedCloseAttempt> SuspendAndFocusAsync(ProcessIdentity game, ProcessIdentity app, CancellationToken cancellationToken)
+    {
+        journal.Add("task:SuspendAndFocus:" + game.Id.ToString(CultureInfo.InvariantCulture) + ":" + app.Id.ToString(CultureInfo.InvariantCulture));
+        if (Hold is { } hold)
+        {
+            await hold.Task;
+        }
+
+        return new ElevatedCloseAttempt(ElevatedCloseStatus.Finished, (int)OneRunAnswer);
+    }
+
     public Task<bool> WaitForExitAsync(ProcessIdentity process, TimeSpan timeout, CancellationToken cancellationToken) =>
         Task.FromResult(true);
 }

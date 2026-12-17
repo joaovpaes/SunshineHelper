@@ -106,6 +106,7 @@ public sealed partial class OverlaySession
         _note = null;
         _noteKind = OverlayNoteKind.None;
         _timeoutNote = null;
+        _hidden = false;
         _statusText = Text("Overlay.Status.Streaming");
         _statusIdle = false;
         _nowPlaying = null;
@@ -154,6 +155,12 @@ public sealed partial class OverlaySession
 
         if (_freeze.Requested && FreezeFirstOn)
         {
+            if (AppForOneRun(pauseTarget) is { } app)
+            {
+                OpenWithOneRun(openStarted, pauseTarget, frontBefore, app);
+                return;
+            }
+
             _opening = true;
             _openCancelled = new TaskCompletionSource();
             FreezeThenShowAsync(openStarted, pauseTarget, frontBefore).Observe(_fireLog, "overlay", "freeze then show");
@@ -166,16 +173,24 @@ public sealed partial class OverlaySession
     /// <summary>Puts the window on screen and starts what follows. <paramref name="early"/> is set
     /// when the game was frozen before this (<see cref="FreezeThenShowAsync"/>), and then the pause
     /// is not asked for again.</summary>
-    private void Show(TimeSpan openStarted, bool holding, ForegroundWindow pauseTarget, int frontBefore, EarlyFreeze? early)
+    private void Show(TimeSpan openStarted, bool holding, ForegroundWindow pauseTarget, int frontBefore, EarlyFreeze? early, OneRun? oneRun = null)
     {
         // D-OVERLAY-ABRIR-ADMIN: which program is in front right after the game was frozen.
         int frontAtShow = early is not null ? _desktop.GetForegroundProcessId() : frontBefore;
         _window = _desktop.CreateSurface(_host.GameNames.Display);
-        _window.Open(_takeFocus);
+        _hidden = oneRun is not null;
+        if (_hidden)
+        {
+            _window.OpenHidden();
+        }
+        else
+        {
+            _window.Open(_takeFocus);
+        }
 
         ForegroundWindow? elevatedFront = null;
         string focus = "off";
-        if (_takeFocus)
+        if (_takeFocus && oneRun is null)
         {
             // Over a program that runs as administrator every request of the app fails, after ~400 ms
             // of tries (D-OVERLAY-ABRIR-ADMIN): ask the task at once instead. The game was read
@@ -224,6 +239,12 @@ public sealed partial class OverlaySession
         _lastTick = null;
         _timer.Start();
         int openMs = (int)(_clock.Elapsed - openStarted).TotalMilliseconds;
+        if (oneRun is not null)
+        {
+            RevealAfterOneRunAsync(_window, pauseTarget, _desktop.ProgramName(frontBefore), openStarted, openMs, oneRun).Observe(_fireLog, "overlay", "reveal after one run");
+            return;
+        }
+
         if (_takeFocus && FreezeFirstOn)
         {
             ConfirmFocusAsync(_window).Observe(_fireLog, "overlay", "confirm focus");
@@ -460,6 +481,13 @@ public sealed partial class OverlaySession
         }
 
         var held = _input.Read(now);
+        if (_hidden)
+        {
+            // Nothing to see yet: a button pressed now is not a choice in the overlay.
+            _input.Rearm(held);
+            return;
+        }
+
         bool changed = false;
         if (_model.ControlSuspendsCombos)
         {

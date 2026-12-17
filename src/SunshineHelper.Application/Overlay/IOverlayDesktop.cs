@@ -50,6 +50,13 @@ public interface IOverlaySurface
     /// <summary>Shows the window; with <paramref name="takeFocus"/> false, without activating it.</summary>
     void Open(bool takeFocus);
 
+    /// <summary>Shows the window with nothing to see and without activating it, so the administrator task can
+    /// give it the front (D-OVERLAY-ADMIN-FLUIDEZ); <see cref="Reveal"/> brings it in.</summary>
+    void OpenHidden();
+
+    /// <summary>The way in of a window opened with <see cref="OpenHidden"/>.</summary>
+    void Reveal();
+
     void Render(OverlayModel model, OverlayView view);
 
     /// <summary>Fits the window to the screen as it is now and hides everything behind it until it

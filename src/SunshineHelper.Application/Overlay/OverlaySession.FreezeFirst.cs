@@ -1,6 +1,8 @@
 using SunshineHelper.Application.CloseGame;
+using SunshineHelper.Application.Controller;
 using SunshineHelper.Application.Diagnostics;
 using SunshineHelper.Application.Features;
+using SunshineHelper.Application.Launcher;
 using SunshineHelper.Application.Pause;
 using SunshineHelper.Domain.Features;
 
@@ -28,7 +30,92 @@ public sealed partial class OverlaySession
     /// <param name="Pause">The pause itself, which may still be running.</param>
     private sealed record EarlyFreeze(Task<string> Report, string Freeze, Task<PauseOutcome?> Pause);
 
+    /// <summary>The window is on screen with nothing to see (one run of the task is still going).</summary>
+    private bool _hidden;
+
+    /// <summary>The pause that also brings the overlay forward, asked before the window exists.</summary>
+    private sealed record OneRun(Task<PauseOutcome?> Pause, Task<string> Report, TimeSpan Started);
+
     private bool FreezeFirstOn => new FeatureFlags(_host.Settings).IsEnabled(FeatureCatalog.FreezeFirstKey);
+
+    /// <summary>This app's process when the freeze and the front go in one run of the administrator task: the
+    /// switch is on, the overlay takes the focus and the game in front runs as administrator. Null otherwise.</summary>
+    private ProcessIdentity? AppForOneRun(ForegroundWindow pauseTarget) =>
+        _takeFocus
+        && new FeatureFlags(_host.Settings).IsEnabled(FeatureCatalog.FreezeAndFrontKey)
+        && OverlayFrontService.NeedsTask(_host.OverlayFront.Classify(pauseTarget))
+            ? _host.OverlayFront.Self()
+            : null;
+
+    /// <summary>The run starts first and the window opens right behind it, unseen: the task waits for that window
+    /// after it froze the game (section 8 of docs/adr/0017-fechar-jogo-de-administrador.md).</summary>
+    private void OpenWithOneRun(TimeSpan openStarted, ForegroundWindow pauseTarget, int frontBefore, ProcessIdentity app)
+    {
+        TimeSpan started = _clock.Elapsed;
+        var report = new TaskCompletionSource<string>();
+        Task<PauseOutcome?> pause = _freeze.PauseAsync(pauseTarget, report, app);
+        Show(openStarted, holding: false, pauseTarget, frontBefore, early: null, new OneRun(pause, report.Task, started));
+    }
+
+    /// <summary>Brings the window in when the run answered, or after 1.5 s whatever happened; then asks the task for
+    /// the front on its own when that run did not get it.</summary>
+    private async Task RevealAfterOneRunAsync(IOverlaySurface window, ForegroundWindow pauseTarget, string before, TimeSpan openStarted, int openMs, OneRun run)
+    {
+        bool done = false;
+        PauseOutcome? outcome = null;
+        try
+        {
+            done = await Task.WhenAny(run.Pause, _clock.Delay(_freezeLimitThroughTask)) == run.Pause;
+            outcome = done ? await run.Pause : null;
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            _host.Log(DiagnosticLevel.Warning, "overlay", "could not wait for the pause: " + ex.Message);
+        }
+
+        // Closed meanwhile: closing already lets the game run again.
+        if (!ReferenceEquals(_window, window))
+        {
+            return;
+        }
+
+        string token = !done ? "timeout" : Token(outcome);
+        NoteFailedPause(token, outcome);
+        _hidden = false;
+        window.Reveal();
+
+        var culture = System.Globalization.CultureInfo.InvariantCulture;
+        string freeze = "freeze-ms=" + ((int)(_clock.Elapsed - run.Started).TotalMilliseconds).ToString(culture)
+            + "; freeze-before-show=" + token
+            + "; reveal-ms=" + ((int)(_clock.Elapsed - openStarted).TotalMilliseconds).ToString(culture);
+        LogOpenReportAsync(window, outcome?.FrontTaken == true ? "taken-with-freeze" : "asked-with-freeze", before, run.Report, openMs, freeze).Observe(_fireLog, "overlay", "log open report");
+
+        await AfterFreezeFirstAsync(new EarlyFreeze(run.Report, freeze, run.Pause));
+        if (!done)
+        {
+            outcome = await run.Pause;
+        }
+
+        if (!ReferenceEquals(_window, window))
+        {
+            return;
+        }
+
+        if (outcome?.FrontTaken != true)
+        {
+            await TakeFrontThroughTaskAsync(_host.OverlayFront.Classify(pauseTarget), "when it opened");
+        }
+
+        await ConfirmFocusAsync(window);
+    }
+
+    private void NoteFailedPause(string token, PauseOutcome? outcome)
+    {
+        if (token is "timeout" or "failed")
+        {
+            _timeoutNote = Text(token == "timeout" ? "Overlay.Note.NotPausedSlow" : outcome?.Result == PauseResult.Elevated ? "Overlay.Note.NotPausedElevated" : "Overlay.Note.NotPausedFailed");
+        }
+    }
 
     /// <summary>Asks for the pause, waits for it within the limit, then shows the window (or, when the
     /// overlay was closed meanwhile, lets the game run again and shows nothing).</summary>
@@ -55,11 +142,7 @@ public sealed partial class OverlaySession
             PauseOutcome? outcome = done ? await pause : null;
             string token = !done ? "timeout" : Token(outcome);
             string freeze = "freeze-ms=" + freezeMs.ToString(System.Globalization.CultureInfo.InvariantCulture) + "; freeze-before-show=" + token;
-            if (token is "timeout" or "failed")
-            {
-                _timeoutNote = Text(token == "timeout" ? "Overlay.Note.NotPausedSlow" : outcome?.Result == PauseResult.Elevated ? "Overlay.Note.NotPausedElevated" : "Overlay.Note.NotPausedFailed");
-            }
-
+            NoteFailedPause(token, outcome);
             _opening = false;
             Show(openStarted, holding: false, pauseTarget, frontBefore, new EarlyFreeze(report.Task, freeze, pause));
         }

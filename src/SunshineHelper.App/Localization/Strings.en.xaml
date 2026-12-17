@@ -737,6 +737,8 @@
     <sys:String x:Key="Overlay.RtssOsd.Failed">RTSS did not answer. The telemetry stayed as it was.</sys:String>
     <sys:String x:Key="Overlay.Hint.TurnOn">Turn on</sys:String>
     <sys:String x:Key="Overlay.Hint.TurnOff">Turn off</sys:String>
+    <sys:String x:Key="Feature.FreezeAndFront.Name">Smoother overlay over administrator games</sys:String>
+    <sys:String x:Key="Feature.FreezeAndFront.Hint">With a game running as administrator, the app pauses the game and brings the overlay forward in one step, and the panel only slides in once it is ready. Needs the permission for administrator games; if the Update button shows on the General screen, click it.</sys:String>
     <sys:String x:Key="Feature.RtssOsd.Name">RTSS telemetry on the overlay</sys:String>
     <sys:String x:Key="Feature.RtssOsd.Hint">Every stream starts with RTSS's performance numbers hidden. The first row of the overlay's Shortcuts tab turns them on and off. When the stream ends, they go back to how they were before.</sys:String>
     <sys:String x:Key="Feature.RtssWarning.Name">Closed RTSS warning on the overlay</sys:String>
