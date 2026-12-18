@@ -51,7 +51,7 @@ public sealed class OverlayHostOpenCloseTests : OverlayHostTest
 
         Host.Open();
 
-        Journal.ShouldBe(["surface:open:focus", "focus:overlay", "read:game-front"]);
+        Journal.ShouldBe(["read:game-front", "surface:open:focus", "focus:overlay", "read:game-front"]);
         Logged("Windows kept the game in front").ShouldBeTrue();
         Host.IsOpen.ShouldBeTrue();
     }
@@ -68,6 +68,20 @@ public sealed class OverlayHostOpenCloseTests : OverlayHostTest
         // D-OVERLAY-ABRIR-ADMIN: no own request over a game that runs as administrator (it always
         // fails); the task is asked for the front at once.
         Journal.ShouldBe(["read:game-front", "surface:open:focus", "read:game-front", "task:Suspend:200", "task:Focus:777"]);
+    }
+
+    [Fact]
+    public void Sem_pausa_o_jogo_de_administrador_e_lido_antes_da_janela_e_a_frente_vai_direto_a_tarefa()
+    {
+        // D-OVERLAY-ADMIN-SEM-PAUSA: without the pause the game was not read, so the app asked for the
+        // focus itself (~400 ms of failed tries) before the task.
+        Start(pauseGame: false);
+        Env.FocusElevated(Game);
+        Desktop.Refused.Add(FakeOverlayDesktop.OverlayHandle);
+
+        Host.Open();
+
+        Journal.ShouldBe(["read:game-front", "surface:open:focus", "read:game-front", "task:Focus:777"]);
     }
 
     [Fact]
