@@ -1,4 +1,4 @@
-﻿using Shouldly;
+using Shouldly;
 using SunshineHelper.Application.Controller;
 using SunshineHelper.Domain.Gamepad;
 using Xunit;
