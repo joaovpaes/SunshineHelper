@@ -48,6 +48,9 @@ public sealed class PauseTargetResolver
         _search = search;
     }
 
+    /// <summary>Keeps the name Playnite gave a game for its program (see <see cref="GameNameResolver.Remember"/>).</summary>
+    public void RememberName(string processName, string gameName) => _names.Remember(processName, gameName);
+
     /// <summary>The target Playnite points at, or null when it does not know the game.</summary>
     public PauseTargetResult? Resolve(AppSettings settings)
     {
