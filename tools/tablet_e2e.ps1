@@ -90,7 +90,7 @@ if ($Only -contains 'lista') { $plan += [ordered]@{ '01' = 1; '06' = 1; '07' = 0
 if ($Only -contains 'sessao') { $plan += [ordered]@{ '03' = 1; '04' = 0.5; '05' = 1 } }
 if ($Only -contains 'janela') { $plan += [ordered]@{ '16' = 2 } }
 foreach ($jr in $Only | Where-Object { $_ -match '^JR\d$' }) {
-    foreach ($step in @(@('02', 2), @('12', 0.5), @('08', 1.5), @('10', 0.5), @('03', 1), @('09', 0.5), @('15', 1.5), @('04', 0.5))) { $plan["$($step[0])-$jr"] = $step[1] }
+    foreach ($step in @(@('02', 2), @('17', 0.3), @('12', 0.5), @('08', 1.5), @('10', 0.5), @('03', 1), @('09', 0.5), @('15', 1.5), @('04', 0.5))) { $plan["$($step[0])-$jr"] = $step[1] }
 }
 $statusFile = Join-Path $stateDir 'e2e-status.json'
 
@@ -789,6 +789,17 @@ function Invoke-GameBlock([string]$Jr) {
         Check 'curtain shown and gone' ((Get-LogSince $mark) -match 'curtain#\d+: shown' -and (Get-LogSince $mark) -match 'curtain#\d+: left')
     }
     if (-not $script:game) { try { Invoke-Cleanup } catch { }; return }
+    Test-Case "17-$Jr" "${Jr}: aviso falso de 'parou' com o jogo à frente não cobre" {
+        $notice = Join-Path $appData 'playnite-event.json'
+        $mark = Get-LogMark
+        $json = '{ "schemaVersion": 1, "event": "stopped", "name": "E2E false stop", "source": "", "installDirectory": "", "coverPath": "", "at": "' + [DateTimeOffset]::UtcNow.ToString('O') + '" }'
+        [IO.File]::WriteAllText($notice, $json)
+        Start-Sleep 8
+        $log = Get-LogSince $mark
+        Check "${Jr}: aviso 'parou' ignorado com o jogo à frente" ($log -match 'stopped ignored')
+        Check "${Jr}: cortina não abriu" (-not ($log -match 'curtain#\d+: shown \(GameEnded\)'))
+        Check "$Jr ainda à frente" ((Get-ForegroundName) -eq $script:game) (Get-ForegroundName)
+    }
     Test-Case "12-$Jr" "${Jr}: tempo para abrir o overlay" {
         $looks = @(Watch-Screen "openings-$Jr" { Test-OverlayOpening })
         Test-NoConsole $looks "while the overlay opened and closed over $Jr"
