@@ -152,7 +152,7 @@ public static class FeatureCatalog
         new FeatureDefinition(RestartDesktopPlayniteKey, "Feature.RestartDesktopPlaynite", OnByDefault: true),
         new FeatureDefinition(ControllerNoticeKey, "Feature.ControllerNotice"),
         new FeatureDefinition(RtssOsdToggleKey, "Feature.RtssOsd"),
-        new FeatureDefinition(FreezeAndFrontKey, "Feature.FreezeAndFront"),
+        new FeatureDefinition(FreezeAndFrontKey, "Feature.FreezeAndFront", OnByDefault: true),
     ];
 
     /// <summary>The state of a key the file does not mention: the catalog default; unknown keys are off.</summary>
