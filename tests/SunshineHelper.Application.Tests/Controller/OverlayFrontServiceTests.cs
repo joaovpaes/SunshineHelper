@@ -199,6 +199,9 @@ public sealed class OverlayFrontServiceTests
     /// <summary>The scheduled task, answering whatever the test sets.</summary>
     private sealed class FakeFocusTask : IElevatedGameCloser
     {
+        public Task<ElevatedCloseAttempt> SuspendAndFocusAsync(ProcessIdentity game, ProcessIdentity app, CancellationToken cancellationToken) =>
+            throw new NotSupportedException();
+
         public ElevatedCloseAttempt Answer { get; set; } = new(ElevatedCloseStatus.Finished, 0);
 
         public List<(ElevatedCloseOperation Operation, ProcessIdentity Process)> Calls { get; } = [];

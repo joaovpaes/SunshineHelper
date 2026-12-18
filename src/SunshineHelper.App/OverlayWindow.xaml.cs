@@ -135,21 +135,55 @@ public partial class OverlayWindow : Window, IOverlaySurface
     internal void Open(bool takeFocus)
     {
         ShowActivated = takeFocus;
+        var slide = MoveAway();
+        Show();
+        SlideIn(slide);
+    }
 
-        // The panel leaves the screen before Show, which draws a first frame at once: set after it, the
-        // overlay showed whole for an instant and only then slid in.
-        System.Windows.Media.TranslateTransform? slide = null;
-        if (Animates)
+    /// <summary>Set between opening unseen and coming in (<see cref="IOverlaySurface.Reveal"/>).</summary>
+    private bool _hidden;
+
+    private System.Windows.Media.TranslateTransform? _waiting;
+
+    void IOverlaySurface.OpenHidden()
+    {
+        // Seen by Windows (the administrator task looks for a visible topmost window), not by the person.
+        _hidden = true;
+        ShowActivated = false;
+        Root.Opacity = 0;
+        _waiting = MoveAway();
+        Show();
+    }
+
+    void IOverlaySurface.Reveal()
+    {
+        if (!_hidden)
         {
-            slide = new System.Windows.Media.TranslateTransform(-PanelBorder.Width, 0);
-            PanelBorder.RenderTransform = slide;
+            return;
         }
 
-        Show();
-
-        // The way in (Motion.Overlay), unless Windows is set to reduce animations.
-        slide?.BeginAnimation(System.Windows.Media.TranslateTransform.XProperty, Motion(slide.X, 0, "slide in"));
+        _hidden = false;
+        Root.Opacity = 1;
+        SlideIn(_waiting);
     }
+
+    private System.Windows.Media.TranslateTransform? MoveAway()
+    {
+        // The panel leaves the screen before Show, which draws a first frame at once: set after it, the
+        // overlay showed whole for an instant and only then slid in.
+        if (!Animates)
+        {
+            return null;
+        }
+
+        var slide = new System.Windows.Media.TranslateTransform(-PanelBorder.Width, 0);
+        PanelBorder.RenderTransform = slide;
+        return slide;
+    }
+
+    /// <summary>The way in (Motion.Overlay); nothing to do when Windows is set to reduce animations.</summary>
+    private void SlideIn(System.Windows.Media.TranslateTransform? slide) =>
+        slide?.BeginAnimation(System.Windows.Media.TranslateTransform.XProperty, Motion(slide.X, 0, "slide in"));
 
     /// <summary>
     /// The way out: the panel slides back to the left while the window fades, then it closes. It does not
@@ -163,7 +197,7 @@ public partial class OverlayWindow : Window, IOverlaySurface
             return;
         }
 
-        if (!Animates || !IsVisible)
+        if (!Animates || !IsVisible || _hidden)
         {
             Close();
             return;

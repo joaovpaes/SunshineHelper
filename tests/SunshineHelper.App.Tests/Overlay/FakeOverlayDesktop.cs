@@ -80,6 +80,10 @@ internal sealed class FakeOverlaySurface(List<string> journal) : IOverlaySurface
 
     public void Open(bool takeFocus) => journal.Add(takeFocus ? "surface:open:focus" : "surface:open:nofocus");
 
+    public void OpenHidden() => journal.Add("surface:open:hidden");
+
+    public void Reveal() => journal.Add("surface:reveal");
+
     public void Render(OverlayModel model, OverlayView view)
     {
         Model = model;

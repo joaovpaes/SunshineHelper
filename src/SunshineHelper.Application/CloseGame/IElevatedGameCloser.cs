@@ -24,7 +24,7 @@ public enum ElevatedCloseOperation
     Focus,
 
     /// <summary>Freeze the game and bring the app's overlay to the front in one run (section 8). It names
-    /// two processes, so <see cref="IElevatedGameCloser.RunAsync"/> does not take it.</summary>
+    /// two processes, so <see cref="IElevatedGameCloser.SuspendAndFocusAsync"/> asks for it.</summary>
     SuspendAndFocus,
 }
 
@@ -71,6 +71,10 @@ public interface IElevatedGameCloser
     /// <summary>Starts the task for <paramref name="process"/> and waits for its answer.</summary>
     Task<ElevatedCloseAttempt> RunAsync(ElevatedCloseOperation operation, ProcessIdentity process, CancellationToken cancellationToken);
 
+    /// <summary><see cref="ElevatedCloseOperation.SuspendAndFocus"/>: freezes <paramref name="game"/> and brings
+    /// the window of <paramref name="app"/> (this app's overlay) to the front.</summary>
+    Task<ElevatedCloseAttempt> SuspendAndFocusAsync(ProcessIdentity game, ProcessIdentity app, CancellationToken cancellationToken);
+
     /// <summary>Waits until <paramref name="process"/> (same PID and start time) is gone, for at
     /// most <paramref name="timeout"/>. Works for a process this app cannot open. True when it
     /// is gone.</summary>
@@ -83,6 +87,9 @@ internal sealed class NoElevatedGameCloser : IElevatedGameCloser
     public static NoElevatedGameCloser Instance { get; } = new();
 
     public Task<ElevatedCloseAttempt> RunAsync(ElevatedCloseOperation operation, ProcessIdentity process, CancellationToken cancellationToken) =>
+        Task.FromResult(new ElevatedCloseAttempt(ElevatedCloseStatus.NotAllowed));
+
+    public Task<ElevatedCloseAttempt> SuspendAndFocusAsync(ProcessIdentity game, ProcessIdentity app, CancellationToken cancellationToken) =>
         Task.FromResult(new ElevatedCloseAttempt(ElevatedCloseStatus.NotAllowed));
 
     public Task<bool> WaitForExitAsync(ProcessIdentity process, TimeSpan timeout, CancellationToken cancellationToken) =>

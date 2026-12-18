@@ -84,6 +84,9 @@ public sealed class OverlayFrontService
     /// that runs as administrator blocks the app's own request in a way the task gets around.</summary>
     public static bool NeedsTask(ForegroundWindow? front) => front is { Status: ForegroundStatus.Elevated };
 
+    /// <summary>This app's own process, the target of a request for the front; null when it cannot be read.</summary>
+    public ProcessIdentity? Self() => _self();
+
     /// <summary>Asks the task to bring the overlay over <paramref name="front"/> and logs how it
     /// went. <paramref name="moment"/> says when, for the log ("when it opened").</summary>
     public async Task<OverlayFrontResult> BringForwardAsync(ForegroundWindow front, string moment, CancellationToken cancellationToken)

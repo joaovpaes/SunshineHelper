@@ -120,6 +120,11 @@ public static class FeatureCatalog
     /// were when the stream ends (I32, addendum I32 of docs/adr/0015-overlay-pelo-controle.md).</summary>
     public const string RtssOsdToggleKey = "overlay.rtssOsd";
 
+    /// <summary>Over a game that runs as administrator, one run of the task freezes it and brings the overlay to the
+    /// front; the window opens unseen and slides in when that run answered (D-OVERLAY-ADMIN-FLUIDEZ, section 8 of
+    /// docs/adr/0017-fechar-jogo-de-administrador.md).</summary>
+    public const string FreezeAndFrontKey = "overlay.freezeAndFrontInOneRun";
+
     public static IReadOnlyList<FeatureDefinition> All { get; } =
     [
         new FeatureDefinition(FreezeFirstKey, "Feature.FreezeFirst", OnByDefault: true),
@@ -147,6 +152,7 @@ public static class FeatureCatalog
         new FeatureDefinition(RestartDesktopPlayniteKey, "Feature.RestartDesktopPlaynite", OnByDefault: true),
         new FeatureDefinition(ControllerNoticeKey, "Feature.ControllerNotice"),
         new FeatureDefinition(RtssOsdToggleKey, "Feature.RtssOsd"),
+        new FeatureDefinition(FreezeAndFrontKey, "Feature.FreezeAndFront"),
     ];
 
     /// <summary>The state of a key the file does not mention: the catalog default; unknown keys are off.</summary>

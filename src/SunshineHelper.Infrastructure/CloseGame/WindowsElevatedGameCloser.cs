@@ -64,7 +64,7 @@ public sealed class WindowsElevatedGameCloser : IElevatedGameCloser
         }
     }
 
-    public async Task<ElevatedCloseAttempt> RunAsync(ElevatedCloseOperation operation, ProcessIdentity process, CancellationToken cancellationToken)
+    public Task<ElevatedCloseAttempt> RunAsync(ElevatedCloseOperation operation, ProcessIdentity process, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(process);
         if (operation == ElevatedCloseOperation.SuspendAndFocus)
@@ -72,8 +72,9 @@ public sealed class WindowsElevatedGameCloser : IElevatedGameCloser
             throw new ArgumentOutOfRangeException(nameof(operation), operation, "it names two processes");
         }
 
-        string[] values =
-        [
+        return StartAsync(
+            process,
+            [
             operation switch
             {
                 ElevatedCloseOperation.Kill => "kill",
@@ -84,8 +85,30 @@ public sealed class WindowsElevatedGameCloser : IElevatedGameCloser
             },
             process.Id.ToString(CultureInfo.InvariantCulture),
             process.StartedAt.ToFileTime().ToString(CultureInfo.InvariantCulture),
-        ];
+            ],
+            cancellationToken);
+    }
 
+    public Task<ElevatedCloseAttempt> SuspendAndFocusAsync(ProcessIdentity game, ProcessIdentity app, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(game);
+        ArgumentNullException.ThrowIfNull(app);
+
+        // The same three values as every other request: game and app go side by side.
+        return StartAsync(
+            game,
+            [
+                "suspend-focus",
+                string.Create(CultureInfo.InvariantCulture, $"{game.Id}:{app.Id}"),
+                string.Create(CultureInfo.InvariantCulture, $"{game.StartedAt.ToFileTime()}:{app.StartedAt.ToFileTime()}"),
+            ],
+            cancellationToken);
+    }
+
+    /// <summary>Starts the task with <paramref name="values"/> and reads its answer;
+    /// <paramref name="process"/> is the one acted on, described when it was refused.</summary>
+    private async Task<ElevatedCloseAttempt> StartAsync(ProcessIdentity process, string[] values, CancellationToken cancellationToken)
+    {
         dynamic? service = null;
         try
         {
