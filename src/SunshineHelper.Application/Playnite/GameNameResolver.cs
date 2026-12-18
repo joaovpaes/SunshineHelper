@@ -84,6 +84,24 @@ public sealed class GameNameResolver
         }
     }
 
+    /// <summary>Remembers that the program <paramref name="processName"/> is the game <paramref name="gameName"/>, as
+    /// Playnite said when it started it. For a game whose program cannot be read (a game of the Xbox store lives in
+    /// WindowsApps) and whose name differs from the program's, which nothing else could link (D-CORTINA-FECHAR-SOZINHA).
+    /// A name found from the record still wins.</summary>
+    public void Remember(string? processName, string? gameName)
+    {
+        string key = Normalize(processName);
+        if (key.Length == 0 || string.IsNullOrWhiteSpace(gameName))
+        {
+            return;
+        }
+
+        lock (_gate)
+        {
+            _known.TryAdd(key, gameName.Trim());
+        }
+    }
+
     /// <summary>The game's name when known, else the process name as given (for text shown to the person).</summary>
     public string Display(string? processName) => Resolve(processName) ?? processName ?? string.Empty;
 

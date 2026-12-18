@@ -264,13 +264,22 @@ public sealed class CurtainService
 
         LogNotice("notice: " + notice.Kind + (!_streaming ? " (no stream)" : On ? string.Empty : " (curtain off)"));
         _lastNotice = notice;
-        StopWatchingGame();
         _playniteRunsGame = notice.Kind == PlayniteNoticeKind.Starting;
         if (notice.Kind == PlayniteNoticeKind.Stopped)
         {
             _stopped = _time.GetUtcNow();
         }
 
+        // Playnite can say "stopped" while a game of the Xbox store still runs (D-CORTINA-FECHAR-SOZINHA): with that
+        // game in front there is nothing to cover, and its window keeps being watched for the real end.
+        if (_streaming && notice.Kind == PlayniteNoticeKind.Stopped && _watchedGame is { } watched
+            && _windows.GetForeground().Process?.Id == watched.Id)
+        {
+            LogNotice("stopped ignored: the game is still in front");
+            return;
+        }
+
+        StopWatchingGame();
         if (!_streaming)
         {
             return;
@@ -401,6 +410,10 @@ public sealed class CurtainService
             && kind is CurtainKind.Launch or CurtainKind.Connect && _gameFront is { } onScreen)
         {
             WatchGame(onScreen.Process, onScreen.Window);
+            if (kind == CurtainKind.Launch && _game is { Length: > 0 } name)
+            {
+                _targets.RememberName(onScreen.Process.Name, name);
+            }
         }
     }
 

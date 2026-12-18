@@ -41,9 +41,11 @@ public class CurtainServiceTests : ICurtainSurface, IPlayniteNoticeSource, IWind
     private readonly ListDiagnosticLog _log = new();
     private readonly List<string> _watches = [];
     private Action? _windowGone;
+    private readonly GameNameResolver _names;
 
     public CurtainServiceTests()
     {
+        _names = new GameNameResolver(_fakes.Source, new QuitFakes.FakeLookup());
         _service = new CurtainService(
             this,
             this,
@@ -51,7 +53,7 @@ public class CurtainServiceTests : ICurtainSurface, IPlayniteNoticeSource, IWind
             _env,
             _env,
             _fakes.Search,
-            new PauseTargetResolver(new GameNameResolver(_fakes.Source, new QuitFakes.FakeLookup()), _fakes.Search),
+            new PauseTargetResolver(_names, _fakes.Search),
             _settings,
             this,
             this,
@@ -708,6 +710,30 @@ public class CurtainServiceTests : ICurtainSurface, IPlayniteNoticeSource, IWind
     }
 
     [Fact]
+    public void A_stopped_notice_with_the_watched_game_still_in_front_covers_nothing_and_keeps_watching()
+    {
+        GameInFrontAfterStart();
+        int drawn = _screen.Count;
+
+        Notice("stopped");
+        _service.Tick();
+
+        _screen.Count.ShouldBe(drawn);
+        _service.IsActive.ShouldBeFalse();
+        _watches.ShouldBe(["watch:Charlie:2000"]);
+
+        // The game really ends later: the watched window goes with Playnite in front, and the curtain covers.
+        _time.Now += CurtainService.RunningScreenFade;
+        _env.Focus(_playnite);
+        _windowGone!();
+
+        _view!.Kind.ShouldBe(CurtainKind.GameEnded);
+        _service.Tick();
+        _service.Tick();
+        _screen[^1].ShouldBe("hide");
+    }
+
+    [Fact]
     public void The_notice_that_comes_after_the_window_does_not_draw_the_curtain_again()
     {
         GameInFrontAfterStart();
@@ -729,6 +755,14 @@ public class CurtainServiceTests : ICurtainSurface, IPlayniteNoticeSource, IWind
 
         _screen[^1].ShouldBe("hide");
         _service.IsActive.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void The_name_Playnite_gave_the_game_is_kept_for_the_program_that_shows_up_in_front()
+    {
+        GameInFrontAfterStart();
+
+        _names.Resolve("Charlie").ShouldBe("Delta");
     }
 
     [Fact]
