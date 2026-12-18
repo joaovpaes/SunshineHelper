@@ -66,6 +66,32 @@ public sealed class WindowsElevatedGameCloserTests
     }
 
     [Fact]
+    public async Task Congelar_e_trazer_a_frente_sem_a_tarefa_registrada_nao_inicia_nada()
+    {
+        Assert.SkipWhen(ElevatedCloseTaskReader.Read().Registered, "The elevated task is registered on this PC; the CI runner never has it.");
+        ProcessIdentity self = Self();
+
+        ElevatedCloseAttempt attempt = await _closer.SuspendAndFocusAsync(self, self with { Id = self.Id + 1 }, TestContext.Current.CancellationToken);
+
+        attempt.Status.ShouldBe(ElevatedCloseStatus.NotAllowed);
+    }
+
+    [Fact]
+    public async Task Congelar_e_trazer_a_frente_nao_aceita_processo_ausente()
+    {
+        ProcessIdentity self = Self();
+
+        await Should.ThrowAsync<ArgumentNullException>(() => _closer.SuspendAndFocusAsync(null!, self, TestContext.Current.CancellationToken));
+        await Should.ThrowAsync<ArgumentNullException>(() => _closer.SuspendAndFocusAsync(self, null!, TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
+    public async Task O_pedido_com_dois_processos_nao_passa_pelo_RunAsync()
+    {
+        await Should.ThrowAsync<ArgumentOutOfRangeException>(() => _closer.RunAsync(ElevatedCloseOperation.SuspendAndFocus, Self(), TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
     public async Task A_espera_pelo_fim_usa_o_relogio_injetado_e_nao_o_do_sistema()
     {
         // The test process never exits; the stepping clock jumps over each wait, so a 30 s timeout
