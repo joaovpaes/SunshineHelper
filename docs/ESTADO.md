@@ -50,6 +50,8 @@
 - **`v0.2.0-preview.5` publicada** (2026-12-18, "pode publicar"; #493 a #499; notas #501; issue de teste #500). Falta o João atualizar o PC (Geral › Atualizar, 1 UAC) e usar; relato no próximo chat (registrar no `problemas.log` antes de corrigir). **Teste livre do João (2026-12-18): no celular, tudo ok** (AP4 sem teste nesta versão). D-DEFENDER-AUXILIAR segue aberto (avisado nas notas)
 
 ## Último teste no PC
+- 2026-12-18/19 (autorizado no chat): `v0.2.0-preview.5` no AP4: 60 casos, 11 falhas, causadas pelo roteiro (atalho errado com a linha de telemetria do RTSS; corrigido no #502). Repetição: `lista` 8/8; `sessao`, `janela` e JR1 13/14, só o caso 15 falha (D-E2E-LISTA-NAO-VOLTA). Caso 15 sem prova em JR1, JR2, JR3 e JR5. PC devolvido
+- **D-E2E-LISTA-NAO-VOLTA (João, 2026-12-19, opção A):** corrigido no #503 (o caso 15 começa uma transmissão nova). **Provado no AP4** (2026-12-19, 37 casos, 1 falha: 3ª abertura do overlay no JR1 em 153 ms, limite 150): caso 15 passa em JR1, JR3 e JR5; o JR2 (administrador) só abre o jogo, falta o menu dele no `jr-map.json`. PC devolvido. **Próximo:** a decidir pelo João
 - 2026-12-16 07:33–08:27 (João fora, autorizado no chat): `main` (73bb151) no AP4, teste completo sem `-DesktopFirst`: 398 casos, 5 falhas, todas conhecidas: D-OVERLAY-PLAYNITE-ENTRADA (tela de lista e depois de reconectar), modo janela (2, com `launcher.restartDesktopPlaynite` desligada) e 1ª abertura do overlay em 154 ms (limite 150). "Playnite responde ao controle" passou em todos os fechamentos. PC devolvido à `preview.3`
 - 2026-12-15 00:20–01:18: `v0.2.0-preview.3` no AP4 (autorizado no chat), com casos novos (sair por dentro do jogo, modo janela, JR5 e JR6): 62 casos, 12 com falha (2 do próprio roteiro, já corrigidas). Reproduzidos: cortina na saída pelo jogo, modo janela não encerra e é fechado no fim, D-OVERLAY-PLAYNITE-ENTRADA; novo: D-PLAYNITE-PRESO-EM-EXECUCAO; não reproduzidos: jogo atrás do Playnite e jogo preso ao sair. PC devolvido. Ramo `test/e2e-manual-reports-preview3` (commit local, vai no 1º PR de correção)
 - 2026-12-14 22:34–22:44: `main` (3030477) no AP4: #477, #478 e #472 passaram. O #472 foi provado com um jogo de mentira que demora 8 s (aviso "não fechou" vira "fechado", Playnite volta); o PRAGMATA fechou em 4 s e não usa esse caminho. LS+RS ainda abre o painel de filtros (D-OVERLAY-PLAYNITE-ENTRADA). PC devolvido à `preview.2`
@@ -73,7 +75,7 @@
 - ISSUE-4432 · depois de uma versão com a correção, comentar na issue do Playnite (causa, passos e link; texto aprovado antes) · DECISÃO · não bloqueia
 
 ## Ajustes de processo pendentes (máx. 5 linhas; levar no próximo PR de trabalho)
-- D-CORTINA-FECHAR-SOZINHA: **mesclado (#497, c2d68b6)**, provado no AP4 (aviso "parou" falso com o jogo à frente, caso 17) · marcar "feito" no `problemas.log`; jogo real da loja Xbox sem prova; "Playnite diz que o jogo está aberto" não explicado (sem mexer) · caso 15 do roteiro falha: lista do Playnite não bate com `list-view.txt`
+- D-CORTINA-FECHAR-SOZINHA: jogo real da loja Xbox sem prova; "Playnite diz que o jogo está aberto" não explicado (sem mexer)
 
 ## Versões
 - Estável: **`v0.1.0`** (2026-12-09, commit 8b08e67) · Candidata: (nenhuma) · Preview: **`v0.2.0-preview.5`** (2026-12-18, #501; issue de teste #500)

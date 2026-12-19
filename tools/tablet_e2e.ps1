@@ -850,6 +850,10 @@ function Invoke-GameBlock([string]$Jr) {
         Test-PlayniteResponds 'after leaving the game'
     }
     Test-Case "15-$Jr" "${Jr}: sair por dentro do jogo mostra a cortina" {
+        # After a game Playnite may keep it selected, and "right N times" counts from the first one: only a new stream
+        # is sure to open the list afresh (D-E2E-LISTA-NAO-VOLTA).
+        Stop-Session "before leaving $Jr from inside"
+        Start-Stream
         if (-not (Open-Game $Jr $right $programs)) { return }
         $inside = Get-ForegroundName
         Start-Sleep 25
