@@ -284,13 +284,16 @@ jobs:
           retention-days: 7
 
       # PF3 (ADR 0043): the app runs idle for 60 s and measures itself; it fails above the idle budget
-      # (CPU < 0.2%, memory < 120 MB). The first 15 s (start-up) are not counted.
+      # (CPU < 0.2%, memory < 120 MB). The first 15 s (start-up) are not counted. It measures the app published with the
+      # options of build-package.yml, as people get it: the plain build hid 95 MB of the package (PF0). Built apart
+      # (--artifacts-path), so the next steps still find the plain build.
       - name: Performance smoke test (idle budget)
         shell: pwsh
         run: |
-          $exe = Get-ChildItem -Path src/SunshineHelper.App/bin/Release -Recurse -Filter SunshineHelper.exe |
-            Select-Object -First 1
-          if (-not $exe) { throw 'SunshineHelper.exe (Release) not found.' }
+          $published = Join-Path $env:RUNNER_TEMP 'perf-smoke-app'
+          dotnet publish src/SunshineHelper.App/SunshineHelper.App.csproj --configuration Release --runtime win-x64 --self-contained true --artifacts-path (Join-Path $env:RUNNER_TEMP 'perf-smoke-build') --output $published -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=none -p:DebugSymbols=false -v q
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $exe = Get-Item (Join-Path $published 'SunshineHelper.exe')
           $result = Join-Path $env:LOCALAPPDATA 'SunshineHelper\diagnosticos\perf-smoke.json'
           Remove-Item $result -ErrorAction SilentlyContinue
           $run = Start-Process $exe.FullName -ArgumentList '--minimized', '--perf-smoke', '60' -PassThru
@@ -527,7 +530,7 @@ jobs:
         run: |
           $version = "0.0.0-pr.$env:PR_NUMBER.$env:RUN_NUMBER"
           $stage = "dist/SunshineHelper-pr$env:PR_NUMBER-win-x64"
-          dotnet publish src/SunshineHelper.App/SunshineHelper.App.csproj --configuration Release --runtime win-x64 --self-contained true --output publish/app -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=none -p:DebugSymbols=false "-p:Version=$version" -v q
+          dotnet publish src/SunshineHelper.App/SunshineHelper.App.csproj --configuration Release --runtime win-x64 --self-contained true --output publish/app -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=none -p:DebugSymbols=false "-p:Version=$version" -v q
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           dotnet publish src/SunshineHelper.Trigger/SunshineHelper.Trigger.csproj --configuration Release --runtime win-x64 --output publish/trigger "-p:Version=$version" -v q
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

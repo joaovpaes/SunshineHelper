@@ -56,3 +56,17 @@ Sessão de 12:19 a 12:34, com o overlay aberto 10 vezes nos últimos minutos. 28
 
 Na sessão toda: threads 23 em média (máximo 33), identificadores 892 (máximo 1931), alocação do .NET cerca de 106 KB/s
 (pico 1,6 MB/s), memória do coletor do .NET 18 a 19 MB. O `app.log` não teve aviso nem erro no período.
+
+## Para onde vai a memória (2026-12-19, PC do autor, 2560x1440)
+
+Medidor temporário com as janelas reais do app, depois da 1ª sessão simulada (janela principal, cortina e 6 aberturas do
+overlay). Duas rodadas por formato, com diferença de até 2 MB.
+
+| Formato do programa | Recém-aberto | Depois da sessão | Arquivo no disco | ZIP |
+|---|---|---|---|---|
+| Publicado com compactação (até a `v0.2.0-preview.5`) | 155 MB | 305 MB | 72 MB | 67 MB |
+| Publicado sem compactação | 61 MB | 212 MB | 167 MB | 66 MB |
+
+- Não são a causa: a janela principal escondida (fechá-la libera cerca de 4 MB), o overlay (nenhuma das 40 janelas ficou
+  viva) e a troca de resolução (no `app.log`, a memória não sobe com ela).
+- O `app.log` do app real chega a 500 a 600 MB; a diferença para o medidor ainda não foi explicada.
