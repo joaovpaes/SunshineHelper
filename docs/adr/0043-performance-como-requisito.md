@@ -45,6 +45,18 @@ O orçamento de 120 MB **ainda não é cumprido depois de uma sessão**: ao dese
 da placa de vídeo e não devolve. Desenhar sem a placa baixa para cerca de 125 MB, mas a saída do overlay cai para 30
 quadros por segundo: descartado. O restante, até os 518 MB, segue em investigação (PF0 no `problemas.log`).
 
+## Adendo 2 (2026-12-19, aceito pelo autor): `TieredPGO` desligado
+
+**Problema:** sem a compactação, o medidor ainda fica em cerca de 215 MB depois de uma sessão (tabela em
+`docs/desempenho/linha-de-base.md`). O `TieredPGO` do .NET guarda dados de uso para otimizar o código enquanto o app roda.
+
+**Decisão:** desligar essa opção no `SunshineHelper.App.csproj`. No medidor, em três comparações, a memória caiu de 9 a
+15 MB; a abertura do overlay e os quadros por segundo ficaram iguais, dentro da variação entre rodadas.
+
+**Limites:** vale ao iniciar o programa, então não há interruptor de recurso. O orçamento de 120 MB depois de uma sessão
+**continua sem ser cumprido**; o limite será revisto com o número do app real na próxima preview. Descartados por pouco
+ganho: coletor econômico, sem segundo plano e com geração 0 menor (0 a 11 MB).
+
 ## Alternativas consideradas
 
 - **Medir só quando alguém reclamar:** o custo aparece tarde e é difícil de atribuir.

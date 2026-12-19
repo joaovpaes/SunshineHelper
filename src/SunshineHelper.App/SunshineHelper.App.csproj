@@ -9,6 +9,8 @@
     <RootNamespace>SunshineHelper.App</RootNamespace>
     <AssemblyName>SunshineHelper</AssemblyName>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
+    <!-- Saves 9 to 15 MB; the overlay opens and moves the same without it (PF0, addendum 2 of ADR 0043). -->
+    <TieredPGO>false</TieredPGO>
   </PropertyGroup>
 
   <ItemGroup>
