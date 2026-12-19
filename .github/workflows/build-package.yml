@@ -100,6 +100,8 @@ jobs:
           global-json-file: global.json
 
       - name: Publish the app (self-contained, single file)
+        # No EnableCompressionInSingleFile: it unpacks the whole app in memory (about 95 MB more) and the zip stays the
+        # same size (ADR 0043, addendum). The smoke test in ci.yml publishes with these same options: keep them equal.
         run: >
           dotnet publish src/SunshineHelper.App/SunshineHelper.App.csproj
           --configuration Release
@@ -108,7 +110,6 @@ jobs:
           --output publish/app
           -p:PublishSingleFile=true
           -p:IncludeNativeLibrariesForSelfExtract=true
-          -p:EnableCompressionInSingleFile=true
           -p:DebugType=none
           -p:DebugSymbols=false
           -p:Version=${{ env.VERSION }}

@@ -30,6 +30,21 @@ passar do orçamento.
 
 A candidata (rc) só é promovida com a performance dentro do orçamento.
 
+## Adendo (2026-12-19, aceito pelo autor): o pacote publicado sem compactação, e medido pela CI
+
+**Problema:** o app parado chegou a 518 MB no PC do autor (orçamento: 120 MB). A versão publicada usava
+`EnableCompressionInSingleFile`, que descompacta o programa inteiro na memória. Com um medidor temporário (janelas reais,
+três sessões simuladas, 2560x1440): 305 MB com a compactação, 210 MB sem ela. A CI não via, porque media a compilação
+comum, e não o arquivo publicado.
+
+**Decisão:** publicar sem essa opção e fazer o teste de consumo da CI (PF3) medir o app publicado com as mesmas opções
+do pacote.
+
+**Riscos e limites:** o `SunshineHelper.exe` passa de cerca de 72 para 167 MB no disco; o ZIP fica igual (cerca de 66 MB).
+O orçamento de 120 MB **ainda não é cumprido depois de uma sessão**: ao desenhar janelas, o WPF reserva de 80 a 130 MB
+da placa de vídeo e não devolve. Desenhar sem a placa baixa para cerca de 125 MB, mas a saída do overlay cai para 30
+quadros por segundo: descartado. O restante, até os 518 MB, segue em investigação (PF0 no `problemas.log`).
+
 ## Alternativas consideradas
 
 - **Medir só quando alguém reclamar:** o custo aparece tarde e é difícil de atribuir.

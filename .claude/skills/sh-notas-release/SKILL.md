@@ -50,6 +50,8 @@ GitHub (Actions › Run workflow); os nomes dos campos desse workflow **a confir
 - [ ] Issue "Teste da <etiqueta>" criada (modelo `teste-semana.yml`; candidata usa `teste-candidata.yml`) com uma
       caixa por roteiro do que mudou
 - [ ] Recurso novo atrás de interruptor, **desligado** (na candidata: no estado decidido para a estável)
+- [ ] Versão que muda o `SunshineHelper.Elevated.exe`: instalação (Remover e Permitir) e JR2 provados sem exceção do
+      Defender, com o arquivo da CI; sem mudança, não repetir o aviso antigo do Defender nas notas
 - [ ] Nenhum problema bloqueante aberto da versão anterior (ou justificativa no corpo)
 Só publique depois do **"pode publicar"** do usuário. Candidata e estável exigem **"pode promover"**.
 
