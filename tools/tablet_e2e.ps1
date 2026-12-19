@@ -529,11 +529,26 @@ function Test-LookOnlyTabs {
     }
 }
 
+# With "overlay.rtssOsd" on and RTSS open, the Shortcuts screen has the RTSS telemetry row first and opens on it (I32), so
+# every shortcut is one "down" further. Counting rows blindly sent Alt + F4 for Alt + Tab and ended the stream.
+function Get-ShortcutRowOffset {
+    $flags = (Read-Shared $settingsFile | ConvertFrom-Json).features.flags
+    if (-not $flags.'overlay.rtssOsd') { return 0 }
+    if (Get-Process -Name RTSS -ErrorAction SilentlyContinue) { return 1 } else { return 0 }
+}
+
 function Test-Shortcuts {
-    Open-Tab 4; Press down -Times 2; Press a   # "Desktop" (Win+D)
+    $offset = Get-ShortcutRowOffset
+    $mark = Get-LogMark
+    Open-Tab 4; Press down -Times (2 + $offset); Press a   # "Desktop" (Win+D)
+    $sent = Wait-Until { (Get-LogSince $mark) -match "shortcut: sent '[^']*' \(Win \+ D\)" } 6
+    Check 'the app sent Win+D (the right row was chosen)' $sent
+    if (-not $sent) { return }   # another row was sent: do not press more shortcuts blind (Alt + F4 closes Playnite)
     Check 'shortcut Win+D leaves Playnite' (Wait-Until { (Get-ForegroundName) -notmatch 'Playnite' } 6) (Get-ForegroundName)
     Start-Sleep 1
-    Open-Tab 4; Press down; Press a            # "Switch window" (Alt+Tab)
+    $mark = Get-LogMark
+    Open-Tab 4; Press down -Times (1 + $offset); Press a   # "Switch window" (Alt+Tab)
+    Check 'the app sent Alt+Tab (the right row was chosen)' (Wait-Until { (Get-LogSince $mark) -match "shortcut: sent '[^']*' \(Alt \+ Tab\)" } 6)
     Check 'shortcut Alt+Tab returns to Playnite' (Wait-Until { (Get-ForegroundName) -match 'Playnite' } 6) (Get-ForegroundName)
 }
 
