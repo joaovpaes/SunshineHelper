@@ -21,7 +21,8 @@
 # another filter preset and back, which puts Playnite's selection on the first game (it remembers the last one) and
 # leaves the person's preset chosen; and the buttons to "Restore the PC" in Playnite's menu)
 # Optional list-view.txt, same folder: the print (Get-ScreenPrint, numbers separated by spaces) of the list right
-# after listReset, to notice that B switched the view (row or grid) and switch it back.
+# after listReset, to notice that B switched the view (row or grid) and switch it back. When listReset leaves the game
+# just played selected, case 15 opens it from there (D-E2E-LISTA-NAO-VOLTA).
 # and %LOCALAPPDATA%\SunshineHelper\matriz-local.json (program -> JRn). Game names never enter the repository.
 param([string[]]$Only = @('controle', 'animacao', 'lista', 'sessao', 'janela', 'JR1', 'JR2', 'JR3', 'JR4', 'JR5', 'JR6'), [switch]$List, [switch]$DesktopFirst)
 
@@ -172,24 +173,34 @@ function Test-PlayniteSound([string]$Wanted, [string]$When) {
 function Get-LastGameStart {
     @((Read-Shared (Join-Path $env:APPDATA 'Playnite\playnite.log')) -split "`n" -match '\|GamesEditor:Starting ')[-1]
 }
-function Reset-PlayniteList {
+function Reset-PlayniteList([int[]]$Picked) {
     foreach ($button in $jrMap.listReset.press) { Press $button; Start-Sleep -Milliseconds 900 }
     Start-Sleep 2
-    Restore-ListView
+    Restore-ListView $Picked
+}
+
+# What the list shows: 'first' (as list-view.txt, the selection on the first game), 'picked' (as when the game about to
+# be opened was last selected: Playnite may keep it there after a game, D-E2E-LISTA-NAO-VOLTA) or 'other'. The pick is
+# held to a much closer match, so that another game's art never passes for it.
+function Get-ListState([int[]]$Wanted, [int[]]$Picked) {
+    $print = Get-ScreenPrint
+    $left = Compare-ScreenPrint $Wanted $print
+    $state = if ($left -le 25) { 'first' } elseif ($Picked -and (Compare-ScreenPrint $Picked $print) -le 10) { 'picked' } else { 'other' }
+    [pscustomobject]@{ State = $state; Different = $left }
 }
 
 # B switches Playnite's list between a row and a grid in some themes, and "right N times" only means one thing in
 # one of them. list-view.txt (next to jr-map.json) is the screen print of the right view just after the reset.
-function Restore-ListView {
+function Restore-ListView([int[]]$Picked) {
     $file = Join-Path $stateDir 'list-view.txt'
     if (-not (Test-Path $file)) { return }
     [int[]]$wanted = -split (Get-Content $file -Raw)
-    if ((Compare-ScreenPrint $wanted (Get-ScreenPrint)) -le 25) { return }
+    if ((Get-ListState $wanted $Picked).State -ne 'other') { return }
     Press b; Start-Sleep 2
-    $left = Compare-ScreenPrint $wanted (Get-ScreenPrint)
-    if ($left -le 25) { Note "Playnite's list was in the other view; put back with B"; return }
+    $now = Get-ListState $wanted $Picked
+    if ($now.State -ne 'other') { Note "Playnite's list was in the other view; put back with B"; return }
     Press b; Start-Sleep 2
-    Note "Playnite's list does not look like list-view.txt ($left% different)"
+    Note "Playnite's list does not look like list-view.txt ($($now.Different)% different)"
 }
 
 # ---- Controller and overlay -------------------------------------------------------------------------------------------
@@ -654,17 +665,25 @@ function Invoke-SessionBlock {
     }
 }
 
+$script:picks = @{}   # JRn -> the screen print of the list with that game selected
+
 # Picks the game on Playnite's list and waits for it to take the front by itself (D-JOGO-ATRAS-DO-PLAYNITE).
 function Open-Game([string]$Jr, [int]$Right, [string[]]$Programs) {
     $mark = Get-LogMark
-    Reset-PlayniteList
+    $picked = $script:picks[$Jr]
+    Reset-PlayniteList $picked
     # On another view (or on Playnite's "game running" screen), "right N times" would open some other game.
     $view = Join-Path $stateDir 'list-view.txt'
-    if ((Test-Path $view) -and (Compare-ScreenPrint ([int[]](-split (Get-Content $view -Raw))) (Get-ScreenPrint)) -gt 25) {
+    $state = 'first'
+    if (Test-Path $view) { $state = (Get-ListState ([int[]](-split (Get-Content $view -Raw))) $picked).State }
+    if ($state -eq 'other') {
         Check "Playnite's list on screen to open $Jr" $false 'nothing was pressed'
         return $false
     }
-    Press right -Times $Right; Start-Sleep 1
+    if ($state -eq 'first') {
+        Press right -Times $Right; Start-Sleep 1
+        $script:picks[$Jr] = Get-ScreenPrint
+    } else { Note "Playnite kept $Jr selected; opened from there" }
     Press a; Start-Sleep 2; Press a
     $ok = Wait-Until { $Programs -contains (Get-ForegroundName) } 120
     $behind = @(Get-Process -Name $Programs -ErrorAction SilentlyContinue).Count -gt 0
