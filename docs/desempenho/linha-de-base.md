@@ -69,4 +69,24 @@ overlay). Duas rodadas por formato, com diferença de até 2 MB.
 
 - Não são a causa: a janela principal escondida (fechá-la libera cerca de 4 MB), o overlay (nenhuma das 40 janelas ficou
   viva) e a troca de resolução (no `app.log`, a memória não sobe com ela).
-- O `app.log` do app real chega a 500 a 600 MB; a diferença para o medidor ainda não foi explicada.
+- O `app.log` do app real chega a 500 a 600 MB; a diferença para o medidor está explicada abaixo.
+
+### O app real, por tipo de memória (2026-12-19)
+
+`v0.2.0-preview.5` (compactada), aberta havia 14 horas e com muitas sessões, comparada ao medidor depois de 8 sessões
+simuladas. Memória residente, lida de fora do processo, página por página.
+
+| Tipo | App real | Medidor compactado | Medidor sem compactação |
+|---|---|---|---|
+| Cópias dos programas em memória (duas por arquivo, com a compactação) | 190 MB | 130 MB | cerca de 35 MB |
+| Memória privada (o coletor do .NET reserva 35 MB no app real) | 138 MB | 84 MB | 84 MB |
+| Driver de vídeo | 86 MB | 33 MB | 33 MB |
+| Arquivos do Windows, código gerado e outros | 129 MB | 73 MB | 73 MB |
+| **Total** | **543 MB** | **320 MB** | **225 MB** |
+
+- O app real carrega mais arquivos que o medidor (102 contra 66), e a compactação cobrava em dobro por cada um. Sem ela,
+  a estimativa para o app real é de cerca de 400 MB; **falta confirmar** na próxima preview.
+- Não cresce por sessão: no medidor, 227 MB depois de 1 sessão e 225 MB depois de 8.
+- Ajustes do .NET testados no medidor (216 MB sem nenhum): `TieredPGO` desligado tira de 9 a 15 MB, sem piorar a abertura
+  nem os quadros do overlay; coletor econômico, sem segundo plano ou com geração 0 menor: de 0 a 11 MB.
+- Sem explicação: por que o driver de vídeo guarda 86 MB no app real e 33 MB no medidor.
