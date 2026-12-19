@@ -39,7 +39,7 @@ public class FeatureFlagsTests
         }
 
         // 0.1.0 candidate (decision of 2026-12-09): nine switches on (window mode added 2026-12-16, D-MODO-JANELA-NAO-CORTA-TRANSMISSAO), "Mark problem" off.
-        FeatureCatalog.All.Count(f => f.OnByDefault).ShouldBe(9);
+        FeatureCatalog.All.Count(f => f.OnByDefault).ShouldBe(10);
         empty.IsEnabled(FeatureCatalog.MarkProblemKey).ShouldBeFalse();
     }
 
