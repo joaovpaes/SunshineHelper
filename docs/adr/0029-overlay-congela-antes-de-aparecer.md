@@ -70,3 +70,14 @@ Com `overlay.warmUpWindow` ligada (desligada por padrão), na primeira transmiss
 uma vez fora de todos os monitores, sem foco, e fechada após 100 ms (`overlay#2008`). Custo: ~200 ms da linha da interface
 nesse momento, e a memória da janela passa a ser gasta também quando o overlay não é aberto na transmissão. O autor
 decidiu rever a memória à parte (ADR 0043). A 1ª pausa do jogo (~27 ms a mais) fica fora.
+
+**Medido no AP4 (2026-12-20, jogo JR1, 4 rodadas com o app recém-aberto, alternando a opção):**
+
+| Opção | 1ª abertura (`open-ms`) | Mostrar (`show-ms`) | Aberturas seguintes | Memória na transmissão, antes de abrir | Depois de 3 aberturas |
+|---|---|---|---|---|---|
+| desligada | 211 e 193 ms | 89 e 69 ms | 103 a 114 ms | 196 e 198 MB | 281 e 279 MB |
+| ligada | 163 e 165 ms | 56 e 57 ms | 100 a 106 ms | 248 e 248 MB | 281 e 279 MB |
+
+O ganho no aparelho é de ~38 ms na 1ª abertura, menor que o do programa separado, e ela continua acima da meta de 150 ms: a
+pausa (~87 ms) é a maior parte. O preparo levou 69 e 71 ms. A cortina não mostrou parada maior com a opção ligada. Sem
+explicação: nas duas rodadas ligadas o programa que fotografava a tela leu ~30% menos quadros depois do preparo.
