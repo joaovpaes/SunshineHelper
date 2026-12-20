@@ -18,6 +18,7 @@ import argparse, os, re, subprocess, sys
 RAIZ = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 DIARIO = "docs/progresso/diario.log"
 ROADMAP = os.path.join(RAIZ, "docs", "plano", "ROADMAP.md")
+HISTORICO = os.path.join(RAIZ, "docs", "historico")
 MODELO = os.path.join(RAIZ, "docs", "releases", "_modelo.md")
 MARCA = "TODO(E49)"
 PRONTO = ("feito", "mesclado", "testado no pc")
@@ -48,6 +49,16 @@ def descricoes(roadmap):
         c = [p.strip() for p in linha.strip().strip("|").split("|")]
         if len(c) >= 2 and re.match(r"^[A-Z][A-Za-z0-9-]*$", c[0]) and not c[0].startswith("ID"):
             d[c[0]] = c[1]
+    return d
+
+
+def descricoes_de_todos():
+    """As do ROADMAP e as dos itens feitos, que saem dele para docs/historico/ROADMAP-*.md; vale a do ROADMAP."""
+    d = {}
+    antigos = sorted(n for n in os.listdir(HISTORICO) if n.startswith("ROADMAP-"))
+    for caminho in [*(os.path.join(HISTORICO, n) for n in antigos), ROADMAP]:
+        with open(caminho, encoding="utf-8-sig") as f:
+            d.update(descricoes(f.read()))
     return d
 
 
@@ -113,8 +124,7 @@ def main(argv):
     desde = linhas_na_etiqueta(base) if base else 0
     with open(os.path.join(RAIZ, DIARIO), encoding="utf-8-sig") as f:
         diario = f.read()
-    with open(ROADMAP, encoding="utf-8-sig") as f:
-        mapa = descricoes(f.read())
+    mapa = descricoes_de_todos()
     itens = itens_do_ciclo(diario, desde)
     txt = rascunho(a.etiqueta, itens, mapa)
     if a.stdout:

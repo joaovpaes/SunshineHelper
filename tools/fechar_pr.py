@@ -35,6 +35,8 @@ O ciclo é lido de docs/ESTADO.md (linha "Ciclo: C1 ..."). Nada é lido além di
 """
 import argparse, datetime, json, os, re, subprocess, sys
 
+import gerar_abertos
+
 RAIZ = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 ROADMAP = os.path.join(RAIZ, "docs", "plano", "ROADMAP.md")
 ESTADO = os.path.join(RAIZ, "docs", "ESTADO.md")
@@ -242,7 +244,8 @@ def main(argv):
         ap.add_argument("tentativas", type=int); ap.add_argument("resumo"); ap.add_argument("--evidencia", default="-")
         a = ap.parse_args(argv[1:])
         anexa(PROBLEMAS, " | ".join([HOJE, limpa(a.id), a.situacao, str(a.tentativas), limpa(a.resumo), limpa(a.evidencia)]))
-        print(f"problemas.log: {a.id} {a.situacao}")
+        gerar_abertos.gravar()
+        print(f"problemas.log: {a.id} {a.situacao} · ABERTOS.md gerado")
         return 0
     if argv and argv[0] == "inicio":
         ap = argparse.ArgumentParser(prog="fechar_pr.py inicio")

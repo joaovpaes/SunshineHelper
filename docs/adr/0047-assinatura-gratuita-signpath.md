@@ -28,6 +28,26 @@ O aviso "O Windows protegeu o computador" aparece porque os pacotes não são as
 
 - Sem aprovação da SignPath, o projeto segue sem assinatura.
 
+## Adendo (2026-12-20, aceito pelo autor): alerta do Defender no auxiliar de administrador
+
+**Problema:** em 2026-12-14 o Microsoft Defender marcou como `Behavior:Win32/Execution.A!ml` uma cópia do
+`SunshineHelper.Elevated.exe` **compilada no PC do autor** e a apagou (D-DEFENDER-AUXILIAR). Em 2026-12-19, sem a exceção do
+Defender, o auxiliar gerado pela CI (`preview.5`) foi instalado e usado em duas rodadas no AP4, sem alerta (nenhum evento
+1116 ou 1117).
+
+**Decisão:**
+- O caso está encerrado e não bloqueia a publicação. Sem contorno e sem exceção no projeto.
+- A cada versão **que mudar o auxiliar**, repetir a prova com o arquivo da CI e sem exceção no PC.
+- **Só se o Defender alertar:** reabrir o problema, enviar o arquivo da CI ao WDSI e pôr nas notas uma seção "Aviso conhecido"
+  com a explicação e o SHA-256, sem orientar a desligar a proteção.
+- Não instalar auxiliar compilado no PC: foi essa a cópia que gerou o alerta.
+
+**Alternativa descartada:** aviso nas notas e envio ao WDSI em toda versão (revisão 40 do plano). Assustaria o usuário por um
+alerta que não se repetiu.
+
+**Risco:** outra máquina pode receber o alerta, porque o programa continua sem assinatura. O efeito fica restrito ao recurso
+opcional de administrador (ADR 0061).
+
 ## Alternativas consideradas
 
 - **Certificado comercial:** pago; fora pela regra de custo zero.

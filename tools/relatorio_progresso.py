@@ -10,7 +10,7 @@ Lê apenas arquivos que o projeto já mantém:
     docs/ESTADO.md                 seção "Agora"
     docs/plano/ROADMAP.md          coluna Status de cada ID
     docs/progresso/diario.log      1 linha por PR/sessão (o Claude acrescenta)
-    docs/progresso/cota.log        1 linha por PR com modelo, esforço, tipo e cota antes/depois (fechar_pr.py)
+    docs/progresso/cota.log        (opcional) 1 linha por PR com modelo, esforço, tipo e cota antes/depois (fechar_pr.py)
     docs/progresso/problemas.log   1 linha por problema/tentativa (o Claude acrescenta)
     docs/progresso/ideias.log      1 linha por ideia ou mudança de status (o Claude acrescenta)
     docs/testes/INDICE.md          roteiros pendentes de teste no PC
@@ -151,10 +151,8 @@ def main():
                     L.append(f"  {ci}: {n} | {li // n} | {fa / n:.1f} | {gr} | {rv}")
 
     cota = ler("docs/progresso/cota.log")
-    L.append("[CUSTO POR PR]  custo = pontos da janela de 5 h (1 ponto da semana ~ 8 da janela)")
-    if cota is None:
-        avisos.append("docs/progresso/cota.log ausente")
-    else:
+    if cota is not None:  # opcional: o estudo de cota acabou (ADR 0055, adendo 3) e o arquivo só volta se alguém medir
+        L.append("[CUSTO POR PR]  custo = pontos da janela de 5 h (1 ponto da semana ~ 8 da janela)")
         regs = [campos(l) for l in cota if l.strip() and not l.startswith("#")]
         regs = [c for c in regs if len(c) >= 14]
         if not regs:

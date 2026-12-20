@@ -34,7 +34,7 @@ Camadas: Domain ← Application ← Infrastructure/App; Trigger (NativeAOT) e Pr
 1. `docs/ESTADO.md` — marco, ciclo, próxima tarefa, bloqueios, resultado do teste no PC. Sempre.
 2. Índices — `docs/plano/ROADMAP.md` (IDs M/Q/E e status), `docs/adr/README.md` (índice das decisões, já existe),
    `docs/MAPA-DO-CODIGO.md`.
-3. Sob demanda — regras do tema (`docs/regras/`), ADR completo, `docs/testes/<id>.md`, `.claude/skills/`, só os arquivos
+3. Sob demanda — regras do tema (`docs/regras/`), ADR completo, `docs/progresso/ABERTOS.md` (problemas em aberto, gerado), `docs/testes/<id>.md`, `.claude/skills/`, só os arquivos
    de código da área no MAPA.
 4. Na adaptação (A1 a A10): o briefing do PR, `docs/plano/briefings/PR_<ID>.md` (pasta local, fora do git; nunca
    versionar). Leia só ele; seções citadas ficam em `docs/plano/briefings/secoes/`.
@@ -65,7 +65,7 @@ uma linha nesta tabela), **nunca direto aqui**. Este arquivo tem **teto de 220 l
 - **Ciclo fecha por objetivo** (adendo do ADR 0055, 2026-12-08): o usuário define no começo o que entra; pronto, fecha mesmo que sobre cota (a sobra é folga para correções do dia a dia). Se a cota for o limite, a reserva de fechamento é ~8% (fecha a partir de ~92%; valor a recalibrar com a medição do próximo fechamento).
 - Ciclo semanal (a cota reinicia toda sexta às 17h; ADR 0055): **construção** → **fechamento** (notas, issue
   de teste e **preview publicada quando o objetivo estiver pronto**) → **teste** (o usuário usa no dia a dia).
-- Você **não vê** a cota (`/usage` é do usuário). **Não peça `/usage` nem rode `fechar_pr.py inicio`** a cada PR: o estudo de cota por PR foi encerrado (adendo 3 do ADR 0055). A cota só é registrada quando o João informar (`--cota`, ou `--semana/--janela`, opcionais); `fechar_pr.py` e `cota.log` ficam como recurso opcional e registro histórico. O fechamento a partir de ~92% só vale quando o João avisar que a cota está perto do limite (ou objetivo pronto, ou "fechar o ciclo"): sem PR novo; faça o fechamento.
+- Você **não vê** a cota (`/usage` é do usuário). **Não peça `/usage` nem rode `fechar_pr.py inicio`** a cada PR: o estudo de cota por PR foi encerrado (adendo 3 do ADR 0055). A cota só é registrada quando o João informar (`--cota`, ou `--semana/--janela`, opcionais); a medição do `fechar_pr.py` fica como recurso opcional (o `cota.log` foi apagado; o histórico está no git). O fechamento a partir de ~92% só vale quando o João avisar que a cota está perto do limite (ou objetivo pronto, ou "fechar o ciclo"): sem PR novo; faça o fechamento.
 - Uma sessão nova por PR e uma a cada sexta; uma sessão local por vez; **não usar** Projetos (beta), threads nem agentes
   em nuvem (exceção: sessão na nuvem só para documentação, sem compilar, a pedido do João).
 
