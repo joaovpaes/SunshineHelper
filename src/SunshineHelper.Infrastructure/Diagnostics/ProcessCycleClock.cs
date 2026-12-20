@@ -14,7 +14,7 @@ public sealed partial class ProcessCycleClock
 {
     private const int CalibrationRounds = 5;
 
-    private static readonly TimeSpan CalibrationRound = TimeSpan.FromMilliseconds(50);
+    private static readonly TimeSpan _calibrationRound = TimeSpan.FromMilliseconds(50);
 
     private readonly double _cyclesPerSecond;
 
@@ -28,7 +28,7 @@ public sealed partial class ProcessCycleClock
         {
             ulong start = ThreadCycles();
             var watch = Stopwatch.StartNew();
-            while (watch.Elapsed < CalibrationRound)
+            while (watch.Elapsed < _calibrationRound)
             {
                 // Busy on purpose.
             }
