@@ -7,7 +7,7 @@
 - PV2, PR 1 (fechar sem travar, D-OVERLAY-FECHAR-TRAVA): mesclado (#519)
 - Fluidez (D-OVERLAY-PAUSA-QUADROS, #520, `overlay.smoothWindow` desligado) medida no AP4: saída e tela sem jogo
   melhoram muito; a entrada com jogo quase não muda (causa ainda não provada); HDR e resolução sem falha
-- Em PR: PV2, PR 2: achar o jogo enquanto o combo é segurado (`overlay.prepareWhileHeld`, desligado); falta medir no AP4
+- Em PR: PV2, PR 2: achar o jogo enquanto o combo é segurado (`overlay.prepareWhileHeld`, desligado; #521); no AP4 a pausa caiu de ~34 para ~17 ms
 - Depois: adendos aos ADRs 0042, 0058 e 0025 e o ADR do tema; DOC3 e DOC6
 - Problemas em aberto: `docs/progresso/ABERTOS.md` (gerado)
 - PV2, relato do João: às vezes uma travada na entrada (1 vez); números no `problemas.log`

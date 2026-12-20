@@ -97,4 +97,10 @@ descarta a resposta. A resposta vale uma abertura só, e só a abertura do overl
 continuam buscando). O log diz `found while the combo was held`.
 - **Recusado:** guardar a resposta durante a sessão inteira (o jogo pode trocar de processo; a conferência por número
   e hora de início fica barata só com uma resposta recente).
-- **Falta medir** no AP4: a pausa (`pause-ms` do `overlay#2007`) com a opção desligada e ligada.
+- **Medido no AP4** (2026-12-20, JR1, uma rodada por modo, mesma versão, 0 falhas): o jogo foi achado ao segurar o
+  combo em todas as aberturas.
+
+| Opção | Pausa (`freeze-ms`): 1ª e seguintes | Abertura (`open-ms`): 3 primeiras |
+|---|---|---|
+| desligada | 57 e 33 a 38 ms | 168, 94 e 90 ms |
+| ligada | 37 e 16 a 18 ms | 139, 56 e 51 ms |
