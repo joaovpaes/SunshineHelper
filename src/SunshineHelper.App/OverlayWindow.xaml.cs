@@ -167,6 +167,15 @@ public partial class OverlayWindow : Window, IOverlaySurface
         SlideIn(_waiting);
     }
 
+    void IOverlaySurface.OpenOffScreen()
+    {
+        // The panel stays in its place and opaque: what is not drawn would still be paid for by the first opening.
+        _hidden = true;
+        ShowActivated = false;
+        Left = SystemParameters.VirtualScreenLeft - (2 * Width);
+        Show();
+    }
+
     private System.Windows.Media.TranslateTransform? MoveAway()
     {
         // The panel leaves the screen before Show, which draws a first frame at once: set after it, the

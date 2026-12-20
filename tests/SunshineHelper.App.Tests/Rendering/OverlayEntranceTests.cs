@@ -1,5 +1,7 @@
+using System.Windows;
 using System.Windows.Media;
 using Shouldly;
+using SunshineHelper.Application.Overlay;
 using Xunit;
 
 namespace SunshineHelper.App.Tests.Rendering;
@@ -26,5 +28,25 @@ public sealed class OverlayEntranceTests
 
         // With Windows' "reduce animations" the panel is simply in its place.
         start.ShouldBe(animates ? -width : 0);
+    }
+
+    /// <summary>D-OVERLAY-PRIMEIRA-ABERTURA: the window that only gets things ready is never seen nor activated.</summary>
+    [Fact]
+    public void The_warm_up_window_stays_outside_every_monitor_and_closes_at_once()
+    {
+        var (right, active, stillVisible) = Sta.Run(() =>
+        {
+            var window = OverlayLayout.Open("Home");
+            IOverlaySurface surface = window;
+            surface.OpenOffScreen();
+            double edge = window.Left + window.ActualWidth;
+            bool activated = window.IsActive;
+            surface.Close();
+            return (edge, activated, window.IsVisible);
+        });
+
+        right.ShouldBeLessThan(SystemParameters.VirtualScreenLeft);
+        active.ShouldBeFalse();
+        stillVisible.ShouldBeFalse();
     }
 }

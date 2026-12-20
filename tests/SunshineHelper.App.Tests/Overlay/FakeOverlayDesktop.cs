@@ -95,6 +95,8 @@ internal sealed class FakeOverlaySurface(List<string> journal) : IOverlaySurface
 
     public void OpenHidden() => journal.Add("surface:open:hidden");
 
+    public void OpenOffScreen() => journal.Add("surface:open:offscreen");
+
     public void Reveal() => journal.Add("surface:reveal");
 
     public void Render(OverlayModel model, OverlayView view)

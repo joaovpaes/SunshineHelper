@@ -33,6 +33,9 @@ public static class DiagnosticEvents
     /// <summary>RTSS did not take a change of its statistics, from the overlay or at the session's end (I32).</summary>
     public static DiagnosticEvent RtssOsdRefused { get; } = new(2005, "rtss-osd-refused");
 
+    /// <summary>The overlay window was shown once outside the screen, ahead of the first opening (D-OVERLAY-PRIMEIRA-ABERTURA).</summary>
+    public static DiagnosticEvent OverlayWindowWarmUp { get; } = new(2008, "overlay-window-warm-up");
+
     public static DiagnosticEvent PauseApplied { get; } = new(3001, "pause-applied");
 
     public static DiagnosticEvent PauseSkipped { get; } = new(3002, "pause-skipped");
@@ -309,6 +312,7 @@ public static class DiagnosticEvents
         OverlayOpenReport,
         OverlaySlowFrame,
         OverlayWarmUp,
+        OverlayWindowWarmUp,
         RtssOsdChanged,
         RtssOsdRefused,
         OverlayAnimationCadence,
