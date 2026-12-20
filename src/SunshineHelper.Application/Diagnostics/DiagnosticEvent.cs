@@ -295,6 +295,9 @@ public static class DiagnosticEvents
     /// <summary>Frames drawn while the overlay slides in or out, and the longest wait between two (D-OVERLAY-FLUIDEZ-60FPS).</summary>
     public static DiagnosticEvent OverlayAnimationCadence { get; } = new(2006, "overlay-animation-cadence");
 
+    /// <summary>How long each step of an opening of the overlay took, and each request for the focus.</summary>
+    public static DiagnosticEvent OverlayOpenSteps { get; } = new(2007, "overlay-open-steps");
+
     public static DiagnosticEvent ProblemMarked { get; } = new(9005, "problem-marked");
 
     public static DiagnosticEvent CostSample { get; } = new(9001, "cost-sample");
@@ -309,6 +312,7 @@ public static class DiagnosticEvents
         RtssOsdChanged,
         RtssOsdRefused,
         OverlayAnimationCadence,
+        OverlayOpenSteps,
         PauseApplied,
         PauseSkipped,
         PauseTarget,

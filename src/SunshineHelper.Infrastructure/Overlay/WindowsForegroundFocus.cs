@@ -44,7 +44,22 @@ public static class WindowsForegroundFocus
     }
 
     /// <summary>Asks Windows to bring <paramref name="window"/> to the front and says how it went.</summary>
-    public static FocusOutcome Focus(nint window)
+    /// <param name="window">The window to bring.</param>
+    /// <param name="log">Told how long each request took; null measures nothing.</param>
+    public static FocusOutcome Focus(nint window, Action<string>? log = null)
+    {
+        long started = System.Diagnostics.Stopwatch.GetTimestamp();
+        var steps = new StepTimes(() => System.Diagnostics.Stopwatch.GetElapsedTime(started));
+        FocusOutcome outcome = Request(window, steps);
+        if (outcome != FocusOutcome.AlreadyInFront)
+        {
+            log?.Invoke(steps.Describe("focus steps"));
+        }
+
+        return outcome;
+    }
+
+    private static FocusOutcome Request(nint window, StepTimes steps)
     {
         if (window == 0)
         {
@@ -57,23 +72,32 @@ public static class WindowsForegroundFocus
             return FocusOutcome.AlreadyInFront;
         }
 
-        if (PInvoke.SetForegroundWindow(target) && IsInFront(target))
+        bool done = PInvoke.SetForegroundWindow(target) && IsInFront(target);
+        steps.Mark("first");
+        if (done)
         {
             return FocusOutcome.Direct;
         }
 
         _ = new WindowsKeyboardSender().Send(_unlockKey);
-        if (PInvoke.SetForegroundWindow(target) && IsInFront(target))
+        steps.Mark("key");
+        done = PInvoke.SetForegroundWindow(target) && IsInFront(target);
+        steps.Mark("after-key");
+        if (done)
         {
             return FocusOutcome.AfterInput;
         }
 
-        if (WithAttachedInput(target) && IsInFront(target))
+        done = WithAttachedInput(target) && IsInFront(target);
+        steps.Mark("attached");
+        if (done)
         {
             return FocusOutcome.AttachedInput;
         }
 
-        return WaitInFront(target) ? FocusOutcome.Delayed : FocusOutcome.Refused;
+        done = WaitInFront(target);
+        steps.Mark("wait");
+        return done ? FocusOutcome.Delayed : FocusOutcome.Refused;
     }
 
     private static bool IsInFront(HWND window) => PInvoke.GetForegroundWindow().Value == window.Value;

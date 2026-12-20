@@ -24,6 +24,9 @@ public sealed partial class OverlaySession
 
     private string? _timeoutNote;
 
+    /// <summary>The steps of the opening under way (D-OVERLAY-PRIMEIRA-ABERTURA).</summary>
+    private StepTimes? _steps;
+
     /// <summary>What the opening learned while it waited for the pause.</summary>
     /// <param name="Report">The pause part of the open report line; ends when the pause does.</param>
     /// <param name="Freeze">The <c>freeze-ms=</c> and <c>freeze-before-show=</c> part of the line.</param>

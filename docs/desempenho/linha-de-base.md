@@ -90,3 +90,9 @@ simuladas. Memória residente, lida de fora do processo, página por página.
 - Ajustes do .NET testados no medidor (216 MB sem nenhum): `TieredPGO` desligado tira de 9 a 15 MB, sem piorar a abertura
   nem os quadros do overlay; coletor econômico, sem segundo plano ou com geração 0 menor: de 0 a 11 MB.
 - Sem explicação: por que o driver de vídeo guarda 86 MB no app real e 33 MB no medidor.
+
+### App real sem compactação (2026-12-20, `v0.2.0-preview.6`)
+
+Bloco JR1 do teste no tablet (2 transmissões, 1 jogo), memória lida a cada 10 s: 216 MB recém-aberto, pico de 342 MB
+(privada 396 MB) e **281 MB** parado no fim (privada 277 MB). Não é a mesma condição dos 440 a 524 MB da
+`v0.2.0-preview.5` (14 horas aberta, muitas sessões): falta a leitura depois de um dia de uso.

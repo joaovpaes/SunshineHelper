@@ -97,6 +97,7 @@ public sealed partial class OverlaySession
         }
 
         TimeSpan openStarted = _clock.Elapsed;
+        _steps = new StepTimes(() => _clock.Elapsed);
         var settings = _host.Settings.Current.Controller.Overlay;
         _takeFocus = settings.TakeFocus;
         _model = new OverlayModel();
@@ -155,6 +156,7 @@ public sealed partial class OverlaySession
 
         int frontBefore = _desktop.GetForegroundProcessId();
         _previousForeground = _takeFocus ? _desktop.GetForeground() : 0;
+        _steps.Mark("prepare");
 
         if (_freeze.Requested && FreezeFirstOn)
         {
@@ -178,9 +180,15 @@ public sealed partial class OverlaySession
     /// is not asked for again.</summary>
     private void Show(TimeSpan openStarted, bool holding, ForegroundWindow pauseTarget, int frontBefore, EarlyFreeze? early, OneRun? oneRun = null)
     {
+        if (early is not null)
+        {
+            _steps?.Mark("freeze");
+        }
+
         // D-OVERLAY-ABRIR-ADMIN: which program is in front right after the game was frozen.
         int frontAtShow = early is not null ? _desktop.GetForegroundProcessId() : frontBefore;
         _window = _desktop.CreateSurface(_host.GameNames.Display);
+        _steps?.Mark("create");
         _hidden = oneRun is not null;
         if (_hidden)
         {
@@ -191,6 +199,7 @@ public sealed partial class OverlaySession
             _window.Open(_takeFocus);
         }
 
+        _steps?.Mark("show");
         ForegroundWindow? elevatedFront = null;
         string focus = "off";
         if (_takeFocus && oneRun is null)
@@ -228,6 +237,8 @@ public sealed partial class OverlaySession
             {
                 _host.Log(DiagnosticLevel.Info, "overlay", "took the focus (" + FocusText(outcome) + "); a game that reads the controller in the background may still get the buttons");
             }
+
+            _steps?.Mark("focus");
         }
 
         _input.Start();
@@ -242,6 +253,12 @@ public sealed partial class OverlaySession
         _lastTick = null;
         _timer.Start();
         int openMs = (int)(_clock.Elapsed - openStarted).TotalMilliseconds;
+        if (_steps is { } steps)
+        {
+            steps.Mark("draw");
+            _host.Log(DiagnosticLevel.Info, "overlay", DiagnosticEvents.OverlayOpenSteps, steps.Describe("open steps"));
+        }
+
         if (oneRun is not null)
         {
             RevealAfterOneRunAsync(_window, pauseTarget, _desktop.ProgramName(frontBefore), openStarted, openMs, oneRun).Observe(_fireLog, "overlay", "reveal after one run");

@@ -16,7 +16,10 @@ internal sealed class OverlayHost
 
     public OverlayHost(IOverlayServices host)
     {
-        _session = new OverlaySession(host, new WindowsOverlayDesktop(line => host.Log(DiagnosticLevel.Info, "overlay", DiagnosticEvents.OverlayAnimationCadence, line)), new DispatcherOverlayClock(TimeProvider.System));
+        var desktop = new WindowsOverlayDesktop(
+            line => host.Log(DiagnosticLevel.Info, "overlay", DiagnosticEvents.OverlayAnimationCadence, line),
+            line => host.Log(DiagnosticLevel.Info, "overlay", DiagnosticEvents.OverlayOpenSteps, line));
+        _session = new OverlaySession(host, desktop, new DispatcherOverlayClock(TimeProvider.System));
     }
 
     /// <summary>True while the overlay window is on screen, or while it is closing.</summary>

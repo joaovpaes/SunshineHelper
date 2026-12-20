@@ -12,14 +12,19 @@ namespace SunshineHelper.App.Services;
 internal sealed class WindowsOverlayDesktop : IOverlayDesktop
 {
     private readonly Action<string>? _cadenceLog;
+    private readonly Action<string>? _focusLog;
 
-    public WindowsOverlayDesktop(Action<string>? cadenceLog = null) => _cadenceLog = cadenceLog;
+    public WindowsOverlayDesktop(Action<string>? cadenceLog = null, Action<string>? focusLog = null)
+    {
+        _cadenceLog = cadenceLog;
+        _focusLog = focusLog;
+    }
 
     public nint GetForeground() => WindowsForegroundFocus.GetForeground();
 
     public int GetForegroundProcessId() => WindowsForegroundFocus.GetForegroundProcessId();
 
-    public FocusOutcome Focus(nint window) => WindowsForegroundFocus.Focus(window);
+    public FocusOutcome Focus(nint window) => WindowsForegroundFocus.Focus(window, _focusLog);
 
     public bool Restore(nint window) => WindowsDesktopWindowList.Restore(window);
 
