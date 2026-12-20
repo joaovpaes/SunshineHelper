@@ -200,8 +200,10 @@ public partial class App : System.Windows.Application
     /// verdict to <c>diagnosticos\perf-smoke.json</c> and exits 0 (inside the budget) or 1.</summary>
     private async Task RunPerfSmokeAsync(TimeSpan duration)
     {
+        // Cycles, not the 15.6 ms timer: an idle app is too small for it (D-CI-CONSUMO-LIMITE).
+        var cycles = ProcessCycleClock.Calibrate();
         PerfSmokeResult result = await PerfSmokeRunner.RunAsync(
-            AppHost.ReadOwnProcess,
+            cycles.Read,
             Task.Delay,
             TimeProvider.System,
             Environment.ProcessorCount,

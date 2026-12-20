@@ -57,9 +57,23 @@ quadros por segundo: descartado. O restante, até os 518 MB, segue em investiga�
 **continua sem ser cumprido**; o limite será revisto com o número do app real na próxima preview. Descartados por pouco
 ganho: coletor econômico, sem segundo plano e com geração 0 menor (0 a 11 MB).
 
+## Adendo 3 (2026-12-19, aceito pelo autor): o consumo ocioso é medido em ciclos
+
+**Problema:** o teste da CI (PF3) falhava de vez em quando sem mudança no app. O Windows cobra o tempo de processador de
+um programa em passos de 15,6 ms; em 45 s num computador de 4 núcleos, o limite de 0,2% são cerca de 23 passos, e a média
+de 78 execuções foi de 14,8. Um ou dois passos a mais, por sorte, reprovavam (2 falhas, 0,208% e 0,217%).
+
+**Decisão:** o teste conta ciclos do processador (`QueryProcessCycleTime`) e os converte em tempo por uma calibração feita
+antes da medição. O número antigo continua no resultado (`timerCpuPercent`), só para comparar. O limite de 0,2% não muda.
+
+**Limites:** num PC do autor, por 3 minutos, a variação entre leituras caiu de 7,8 para 0,7 ms, mas os ciclos somaram mais
+uso (186 contra 94 ms): o número novo pode ser maior que o antigo. A linha de custo das sessões (`cost sample`) segue no
+contador antigo.
+
 ## Alternativas consideradas
 
 - **Medir só quando alguém reclamar:** o custo aparece tarde e é difícil de atribuir.
+- **Manter o contador antigo e medir por 3 minutos:** o acaso pesa menos, mas cada verificação demora 2 minutos a mais.
 
 ## Consequências
 
