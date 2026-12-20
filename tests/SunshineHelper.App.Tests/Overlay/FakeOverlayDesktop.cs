@@ -19,6 +19,9 @@ internal sealed class FakeOverlayDesktop(List<string> journal, FakeGameEnvironme
     /// <summary>Windows Windows refuses to bring to the front.</summary>
     public HashSet<nint> Refused { get; } = [];
 
+    /// <summary>What happens while Windows answers a request for the focus (a slow answer moves the clock).</summary>
+    public Action? OnFocus { get; set; }
+
     public FakeOverlaySurface? Surface { get; private set; }
 
     public nint GetForeground() => Foreground;
@@ -28,6 +31,7 @@ internal sealed class FakeOverlayDesktop(List<string> journal, FakeGameEnvironme
     public FocusOutcome Focus(nint window)
     {
         journal.Add("focus:" + Name(window));
+        OnFocus?.Invoke();
         if (Refused.Contains(window))
         {
             return FocusOutcome.Refused;
