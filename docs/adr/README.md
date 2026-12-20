@@ -51,7 +51,7 @@ Formato e modelo: `0000-template.md`. Um ADR por arquivo; quando um deles for tr
 | 0044 | Persistência de dados e regras de log (adendo 2026-12-09: código de evento e resumo da sessão, M19) | aceita | — |
 | 0045 | Recuperação após desligamento e queda de energia, antes do login (R1 a R3) | aceita | — |
 | 0046 | Faixa de correção no meio do ciclo | aceita | — |
-| 0047 | Assinatura gratuita (SignPath Foundation) contra o SmartScreen; WDSI por versão estável | aceita | — |
+| 0047 | Assinatura gratuita (SignPath Foundation) contra o SmartScreen; WDSI por versão estável; adendo 2026-12-20: alerta do Defender no auxiliar encerrado, envio e aviso só se alertar | aceita | — |
 | 0048 | Testes automatizados de UI/UX sem tokens (L1 a L4; aprovação visual pelo autor) | aceita | — |
 | 0049 | Plugins e MCP no Claude: dotnet, dotnet-diag, dotnet-advanced e Microsoft Learn; conferência automática; regra de permanência; adendo: analisador de C# em pré-versão no plugin `dotnet` | aceita | 2026-12-05 |
 | 0050 | Vários monitores: monitor de transmissão por ID estável; perfis Exclusivo, Principal e Preservar, sempre escolhidos pelo usuário; topologia temporária no snapshot | proposta | — |

@@ -33,6 +33,9 @@ class GerarRascunho(unittest.TestCase):
         d = g.descricoes(ROADMAP)
         self.assertEqual(d["F-11"], "Sair do Jogo depois do Voltar fecha o jogo")
 
+    def test_item_feito_que_saiu_do_roadmap_ainda_tem_descricao(self):
+        self.assertIn("F-11", g.descricoes_de_todos())
+
     def test_tipo_pelo_id(self):
         self.assertEqual(g.tipo("F-11"), "Fixed")
         self.assertEqual(g.tipo("D-MUDO"), "Fixed")

@@ -3,7 +3,7 @@
 Fonte da verdade de status (camada 2). Status possíveis: **a fazer · em andamento · feito · testado no PC**.
 Tipo: **M** melhoria, **Q** correção do overlay, **E** épico ou entrega; "—" para os demais prefixos (T, PF, S e outros).
 As referências "seção N" apontam para o documento da adaptação. Decisões: `docs/adr/README.md`.
-**Itens feitos** (C1, C3, C5, E48/TA0–TA7 e demais): `docs/historico/ROADMAP-feitos-ate-2026-12-08.md` (mesmas colunas; dependências que citam esses IDs se resolvem lá). Aqui ficam só os itens a fazer, em andamento ou bloqueados.
+**Itens feitos, marco 0.1 e lista M1 a M24:** `docs/historico/ROADMAP-feitos-ate-2026-12-08.md` e `ROADMAP-feitos-ate-2026-12-20.md` (mesmas colunas; dependências que citam esses IDs se resolvem lá). Aqui ficam só os itens a fazer, em andamento ou bloqueados.
 
 ## Objetivos (ADR 0065)
 
@@ -14,77 +14,82 @@ As referências "seção N" apontam para o documento da adaptação. Decisões: 
 | 3. Chegar aos usuários | Relatos de 2 ou 3 testadores de fora | E36 (e `docs/validacao/`) |
 | 4. Confiança e colaboração | SmartScreen sem aviso; primeiro colaborador externo | SS0, SS4, E42 (e `CONTRIBUTING.md`) |
 
-## Marco 0.1 — Estável (só comportamento; o visual não muda)
+## Marco 0.2 — Transições (uma preview ao fim de cada bloco; versão estável `0.2.0`)
 
-**Épicos do marco** (agrupam os itens abaixo): **E1** Overlay controlado (Q0 a Q5) · **E2** Settings seguros (Q6) ·
-**E3** Qualidade e observabilidade (M13, M19, Q7).
+Plano da revisão 40, ajustado pelo João em 2026-12-20. Ordem: **Fase 0** (documentação e evidência) → **Fase 1** (defeitos e
+funções que faltam, em previews) → **Refino** (sobre a última preview da Fase 1, que é a linha de base) → `v0.2.0-rc.1` →
+`v0.2.0` (o mesmo commit da candidata). Itens feitos do marco: `docs/historico/ROADMAP-feitos-ate-2026-12-20.md`.
 
-| ID | Título | Tipo | Marco | Ciclo | Status | Dependências | ADR | Issue |
-|---|---|---|---|---|---|---|---|---|
-| E1 | Overlay controlado (Q0 a Q5) | E | 0.1 | — | a fazer | Q0 a Q5 | — | — |
-| E2 | Settings seguros (Q6) | E | 0.1 | — | a fazer | Q6 | — | — |
-| E3 | Qualidade e observabilidade (M13, M19, Q7) | E | 0.1 | — | a fazer | M13, M19, Q7 | — | — |
-| T10 | **Aparelhos de referência AP1 a AP6 e a matriz** (`docs/matriz-dispositivos.md`, criada no A5): bateria BT-A e BT-B **só no AP4** (tablet Redmi; adendo 2 do ADR 0053); os outros aparelhos são uso do dia a dia e complementam a matriz (seção 31) | — | 0.1 | C1 a C5 | em andamento | — | 0053 | — |
-| PF7 | **Comparação com e sem o app** por aparelho (mesma resolução, HDR e FPS; Prep Command desligado): prova de que o app não piora a latência nem a fluidez (P13); feita no AP4 (adendo 2 do ADR 0053) | — | 0.1 | C1 | em andamento | — | 0043 | — |
-| CQ1 | Medição de cota sem tokens: o usuário roda `npx ccusage@latest claude weekly --json` e `npx ccusage@latest blocks --json` no PC e envia ao Copilot com o `relatorio-progresso.log`; aumentar `cleanupPeriodDays` (padrão 30 dias) (seção 28) | — | 0.1 | C1 | em andamento | — | 0055 | — |
-| CQ2 | Experimento de horário: nos dias úteis das 13h às 19h (pico relatado, Brasília), preferir tarefas leves (ESTADO, plano, revisão, ADR) e deixar a implementação para depois; manter só se o ccusage mostrar ganho (seções 28 e 33) | — | 0.1 | C1–C2 | a fazer | — | — | — |
-| PF1 | Orçamento de performance oficial (tabela do ADR 0043) registrado no ADR e na skill `sh-padroes-codigo` | — | 0.1 | Adaptação · A6 | feito | — | 0043 | — |
-| S4 | Teste dos controles do autor (Xbox Series e Elite 2): todos os botões, traseiros, Share, vibração e resposta, pelo ViGEmBus como Xbox 360; resultado na matriz. **Estendido (ADR 0053):** o caminho do controle no AP4; AP1 e AP3 viram uso do dia a dia (adendo 2); e o possível conflito dos combos com **View** com o Menu rápido do Moonlight Xbox (seção 31.7). **Só teste, sem código** (ADR 0042) | — | 0.1 | C1 | em andamento | — | 0042, 0053 | — |
-| AMB2 | MCP Microsoft Learn instalado pelo usuário, numa semana sem outra mudança de ambiente (seção 27) | — | 0.1 | C2 | a fazer | — | 0049 | — |
-| SS4 | Revisar as políticas da SignPath quando o workflow mudar (contínuo; depende do SS0) (E42) | — | 0.1 | contínuo | a fazer | SS0 | 0047 | — |
-| M29 | Testes sem espera real: trocar os 14 `Task.Delay`/`Thread.Sleep` de testes por `FakeTimeProvider` ou sinais (`SunshineLogFileSourceTests`, `WindowsProcessPauserTests`, `ControllerWatcherTests`, `WindowsElevatedProcessSystemTests`, `SunshineProcessWatchdogTests`) | M | 0.1 | C4 | feito | — | — | — |
-| M30 | `TimeProvider` no `WindowsElevatedGameCloser` (hoje `DateTime.Now`/`UtcNow` nos laços de espera) | M | 0.1 | C4 | feito | — | — | — |
-| Q5 | Regra única de botões soltos no Domain; leitura do controle em thread própria; tempo testável com `TimeProvider`/`FakeTimeProvider` (M6, M8) | Q | 0.1 | C4 | feito | — | — | — |
-| Q7 | Matriz de compatibilidade **por jogo e por aparelho** gerada pela autoverificação e checklist de regressão de 15 min (cobre as quatro categorias de JR1 a JR4; **anticheat e multiplayer online: adiados (ADR 0057); GOG, EA, Ubisoft, Epic e Battle.net: previstos, não testados**; **portão da candidata:** só o AP4, sem `bloqueante` (adendo 2 do ADR 0053)). Em três PRs (decisão do João, 2026-12-09): **Q7a** matriz gerada do log · **Q7b** checklist de 15 min · **Q7c** portão da candidata no `checar_publicacao.py` | Q | 0.1 | C6 | feito | — | 0037, 0053 | — |
-| E41 | Verificador de publicação aceita a candidata: tirar a mensagem desatualizada sobre `-rc.N` do `tools/checar_publicacao.py` (o `preview-release.yml` já aceita) (ideia I1); conferir número repetido também pelas etiquetas do git, no verificador e no workflow, não só pelas releases (ideia I2) | E | 0.1 | C6 | feito | — | 0040 | — |
-| A11 | Workflow `promover` (rascunho da estável do mesmo commit da candidata aprovada; L6) e primeira candidata `0.1.0-rc.1`. Em dois PRs: **A11a** `promover` · E51 · **A11b** notas e publicação da rc.1. Sem release-please (adendos de 2026-12-09 aos ADRs 0036 e 0040; decisão A do João); **SS1** de fora: a SignPath recusou | — | 0.1 | C6 | feito | SS0 (só para o SS1) | 0040, 0047 | — |
-| M19 | Log estruturado com código de evento e resumo por sessão | M | 0.1 | C6 | feito | — | — | — |
-| E43 | Pacote de diagnóstico: o resumo traz os dados da sessão (aparelho, perfil, duração, se aplicou e reverteu bem), junto do M19; os itens do painel de saúde entram quando a tela existir (E5, 0.3) (ideia I4; limite do ADR 0038) | E | 0.1 | C6 | feito | M19 | 0038 | — |
-| PF4 | Microbenchmarks (BenchmarkDotNet) dos caminhos quentes, no fluxo semanal; aviso se piorar mais de 10% | — | 0.1 | C6 | feito | — | 0043 | — |
-| PF5 | Seção PERFORMANCE no relatório semanal (tendência e o que passou do orçamento); a candidata só é promovida dentro do orçamento | — | 0.1 | C6 | feito | — | 0043 | — |
-| E48 | **Cobertura automatizada** (decisão do João, 2026-12-07; `docs/plano/revisao-testes-2026-12-07.md`): só chega ao João o que não dá para automatizar; o resto dos roteiros vira teste. Vem **antes** do C3/C4. Meta: Domain e Application ≥ 90%, Infrastructure ≥ 75%, App ≥ 50% | E | 0.1 | C1–C2 | em andamento | TA0 a TA7, S-ADB | — | — |
-| S-ADB | Spike do tablet AP4 pelo cabo USB (E47 antecipado): abrir a transmissão no Moonlight, print, toque nos controles na tela, encerrar; **tela bloqueada**: o script desbloqueia com a senha guardada no Gerenciador de Credenciais do Windows (nunca no repositório, P11) e bloqueia de novo no fim; risco: opção extra de depuração da Xiaomi | — | 0.1 | C2 | feito | TA0 | — | — |
-| E49 | Script que gera o rascunho das notas de versão a partir de `docs/progresso/diario.log` (o Claude só revisa; skill `sh-notas-release`) | E | 0.1 | — | feito | — | 0055 | — |
-| E50 | Agrupar tarefas pequenas da mesma área num único PR (regra do plano, para gastar menos cota por PR) | E | 0.1 | — | a fazer | — | 0055 | — |
-| E48a | Cobertura do App aparece como 0% na catraca (`scripts/coverage-baseline.json`) mesmo com `--ui-test` e FlaUI na CI: medir, corrigir a coleta ou o piso. Fila 1, depois do S-ADB | E | 0.1 | — | feito | S-ADB | — | — |
-| E48b | Teste instável `ci-smoke-launchwait.ps1` (TA4b: "Playnite was started a second time", passou ao reexecutar): achar a causa e estabilizar. Fila 1 | E | 0.1 | — | feito | S-ADB | — | — |
-| E48c | Corte dos 61 roteiros "a automatizar" em `docs/testes/INDICE.md`: propor quais são essenciais para o 0.1 e quais viram melhoria contínua; **a decisão do corte é do João**. Fila 1 | E | 0.1 | — | feito | S-ADB | — | — |
-| E48d | Conferir os 25 roteiros do grupo 1 do corte (`docs/plano/e48c-corte-roteiros.md`) contra os testes que já existem (`--ui-test`, FlaUI, TA2, TA3) e passar a "automatizado"; passo sem cobertura vai para E48e a E48g ou para "melhoria contínua". Só documentação e índice. Fila 1 | E | 0.1 | — | feito | E48c | — | — |
-| E48e | Testes de restauração (P2): snapshot pendente em disco → abrir o app → desfaz (pr-9b-bandeja-2, f2) e erro fatal no meio da transmissão desfaz (m25, passos 2 a 5); o app reaberto solta o jogo de administrador que ficou pausado (i2-pausa-admin-1, passo 3; sobra da E48d) | E | 0.1 | — | feito | E48c | — | — |
-| E48f | Testes de pausa e Playnite: pausa com launcher, fim e queda (i1-2, i1-3), pausa obrigatória (q2c), congelar o Playnite (q3b), foco recusado pelo Windows (adendo do ADR 0021) | E | 0.1 | — | feito | E48c | — | — |
-| E48g | Testes de administrador e overlay: confirmação e proteções do fechar (d-2), frente sobre jogo de administrador (p2), pausa de administrador (i2-2), overlay restaurar e fim (f-2), q0 (passos 2 a 4), preview15-3; sobras da E48f: Select + Y solta o jogo pausado antes de fechar (i1-pausa-2, passo 4) e o log sem "did not bring" sobre jogo de administrador (adendo do ADR 0021, janelas-2, passo 2) | E | 0.1 | — | feito | E48c | 0017, 0019 | — |
-| F-9 | Correção (ADR 0046) de D-MUDO-ARQUIVO-VELHO: `playnite-game.json` deixado por um Playnite que já fechou (Sair do Jogo, queda) não conta como jogo aberto, e o Playnite não fica mudo no menu (`PlayniteGameFileRule`); provar no Q4 passo 5 no AP4 antes da `preview.25` | — | 0.1 | C1 | feito | — | 0063 | — |
-| S-ADB4 | Log do Moonlight do tablet (AP4) para diagnóstico: comando `logcat` no `tools/tablet_adb.ps1` grava só o log do Moonlight da sessão, com IPs, MACs, uniqueid e usuário ocultos (P11; regras do `LogRedactor`); entra no roteiro de defeitos da skill `sh-diagnostico` e no Q4 de novo. Ferramenta de desenvolvimento, fora do app. Decisão do João (2026-12-08): no 0.1, depois do F-9 (ideia I11) | — | 0.1 | C1 | feito | F-9 | — | — |
-| F-10 | Correção (ADR 0046) de D-MUDO-SEM-RECUPERAR: depois de o app cair com o jogo aberto, o mudo do Playnite não sai quando o Playnite volta a tocar. `PlayniteAudioSessionWatcher` chama `GetSessionEnumerator` antes de `RegisterSessionNotification` e o log diz se o vigia iniciou e se o aviso chegou; provar no Q4 passo 5 no AP4 antes da `preview.25`. Decisão do João (2026-12-08): agora | — | 0.1 | C1 | testado no PC | F-9 | 0063 | — |
-| F-11 | Correção (ADR 0046) do M35: o Voltar já encerra a sessão por `disconnect`, então o Sair do Jogo chegava sem snapshot e não fechava o jogo. `ChooseQuitGameAsync` usa a origem guardada pelo `disconnect` (`_disconnected`); provar no roteiro m35 passo 1 no AP4 | — | 0.1 | C1 | feito | M35 | 0016 | — |
-| F-12 | Correção (ADR 0046) de D-M35-QUIT-JANELA: o Playnite registra o iniciador sem janela (`jr4-launcher` do JR4) e o Sair do Jogo desistia. `PauseTargetResolver` procura pela pasta e pelos filhos quando o processo informado não tem janela (vale também para a pausa) | — | 0.1 | C1 | feito | F-11 | 0016 | — |
-| M35 | D-SAIR-JOGO-ABERTO: no "Sair do Jogo" do Moonlight o Sunshine fecha só o Playnite e o jogo da Steam fica aberto. Fechar o jogo no fim da transmissão com pedido educado (sem forçar, para não perder progresso), atrás de interruptor desligado (`session.closeGameOnQuit`); **adendo 9 ao ADR 0016** (aceito em 2026-12-09). Era "M31" (ID já usado; renumerado). Decisão do João (2026-12-08): próximo ciclo | M | 0.1 | C4 | feito | F-9 | 0016 | — |
-| E51 | **Revisão final de limpeza de código e scripts sem uso** (antes da versão estável). Feito: removidos `tools/phase0/` e os roteiros `manual-tests` já automatizados (display, rtss, trigger-channel; fica o hdr-module, ainda usado no dia a dia); `make-icon.py` fica (gera o ícone) e `checar_semanal.py` fica (o `semanal.yml` usa); IDE0005, IDE0051, IDE0052 e IDE0060 viraram erro no build (79 `using` e 1 parâmetro removidos); medição por PR segue como recurso opcional. Lista levantada: `tools/make-icon.py`, `tools/phase0/`, `tools/checar_semanal.py`, `tools/manual-tests/` já automatizados, analisadores IDE0051, IDE0052, IDE0060 e IDE0005; avaliar se o recurso opcional de medição por PR (`fechar_pr.py inicio`, `cota.log`) ainda é útil. Manter o código Legacy do Trigger | E | 0.1 | antes de A11 | feito | — | 0055 | — |
-
-Os ciclos são estimativas: recalibre depois de C1 e C2 com a quantidade real de PRs por ciclo.
-
-## Marco 0.2 — Transições (cerca de 11 ciclos; uma preview ao fim de cada bloco; versão estável `0.2.0`)
-
-**Critério de pronto do `0.2.0`:** os blocos A a C com a preview testada no PC; L1 e L2 (UX1 e E37) são checks obrigatórios da CI; o overlay mede abaixo de 150 ms (UX3/UX4); sem bloqueante aberto; notas com os pré-requisitos (ADR 0051).
+**Portão da `v0.2.0-rc.1`:** nenhum defeito alto aberto, e os médios só com decisão registrada; dois testes completos
+seguidos no AP4 sem falha do app; overlay com p95 < 150 ms (jogo comum e de administrador); nenhum quadro > 250 ms nas
+telas do overlay, **sem contar os quadros durante uma troca de tela (resolução, HDR)**; interruptores no estado final (PV0);
+L1 e L2 obrigatórios e nenhum teste novo em quarentena; depois do refino, o teste completo igual ao da linha de base e tempos
+não piores que 10%; PF4 no orçamento; 15 min de uso livre do João; notas com os pré-requisitos (ADR 0051).
 
 As linhas estão na ordem de execução.
 
 | ID | Título | Tipo | Marco | Ciclo | Status | Dependências | ADR | Issue |
 |---|---|---|---|---|---|---|---|---|
-| S3 | Spike de risco dos launchers: testa o **Steam e o app Xbox** e monta o **modelo de previsão** dos demais (GOG, EA, Ubisoft, Epic e Battle.net; seção 34; fichas em `docs/matriz-launchers.md`) | — | 0.2 | Ciclo 0 | feito | — | — | — |
-| S8 | Spike de risco da topologia de monitores, **parte com um monitor**: `output_name` do Sunshine recebe o `device_id`, que o app calcula sozinho (EDID + ID de instância, regra da libdisplaydevice; `docs/plano/s8-resultado.md`). A parte com vários monitores virou o S8b (0.4, decisão do João, adendo do ADR 0050). S1, S2 e UX-S1 feitos: #383, `docs/plano/s1-resultado.md`, nota no ADR 0034 | — | 0.2 | Ciclo 0 | feito | — | 0050 | — |
-| E37 | **Testes de UI/UX (UX2):** modo `--ui-test` com dados falsos, harness do L2 (telas renderizadas fora da tela, nos dois temas e em 100%/150%) e referências das telas **atuais**, antes da remodelação (seção 24) | E | 0.2 | Bloco A | feito | UX-S1 | 0048 | — |
-| E18 | Sunrise DS · temas e controles base (seção 10.3); as mudanças aparecem como diferenças visuais aprovadas pelo autor; **ícone do app e da bandeja, marca unificada, editor de perfil e o campo `curtain` do perfil (seção 38)**; corrigir as 3 exceções do L1 (`docs/progresso/problemas.log`, A7) | E | 0.2 | Bloco A | em andamento | E37 | 0033, 0060 | — |
-| E12 | **Extensão do Playnite em C#** (antecipada: o Playnite 11 remove as extensões PowerShell). Avisos "jogo iniciando", "início cancelado" e "jogo parou" com origem, pasta, **caminho da capa** (seção 38.3) e PID; ajustes de sessão do Playnite com reversão; abrir o resgate pelo Playnite (M10, M11; ADR 0035) | E | 0.2 | Bloco A | feito | — | 0035 | — |
-| E23 | **Cortina de transição**: conectar, iniciar, fechar e forçar fechamento sem o Windows aparecer; launcher pedindo atenção; início cancelado ou sem janela → "Voltar ao Playnite" (seção 11.1); **cartões com 4 fontes de capa e cache (seção 38.3)** | E | 0.2 | Bloco B | em andamento | E12, S1 | 0034, 0060 | — |
-| E24 | **Launchers silenciosos**: detecção pelo próprio app e abertura silenciosa por launcher no início da sessão; fechamento gracioso e com atraso no fim; **só o Steam liga por padrão** (testado); os previstos (GOG, EA, Ubisoft, Epic, Battle.net) ficam desligados e etiquetados em Geral › Launchers; o app Xbox só tem a cortina (seções 11.1 e 34) | E | 0.2 | Bloco B | em andamento | S3 | 0034, 0057 | — |
-| E25 | **Ambiente de sessão**: barra de tarefas oculta, janela de fundo preta do app, Não perturbe se o spike confirmar (seção 11.1) (**Could**: a parte "Não perturbe" sai primeiro se a capacidade apertar) | E | 0.2 | Bloco B | feito | — | 0034 | — |
-| E19 | Sunrise DS · overlay no estilo do Guia do Xbox (seção 10.3); E19a visual, E19b abas LB/RB, chips e Início, E19c-1 Voltar ao Playnite, E19c-2 Fechar o jogo | E | 0.2 | Bloco C | feito | — | 0033, 0015, 0016, 0021 | — |
-| E27 | Overlay Início com o jogo atual (capa vinda do E12, tempo de sessão) e avisos com ação ("RTSS fechado · A para abrir") | E | 0.2 | Bloco C | feito | E12 | — | — |
-| UX3, UX4 | Fluxos e métricas de UX (L3/L4) com o overlay e a cortina; L1 e L2 viram checks obrigatórios antes da `0.2.0` (#442; a cortina fica coberta pelo L2 e por "reduzir animações", sem fluxo de ponta a ponta) | — | 0.2 | Bloco C | feito | E19, E23 | 0048 | — |
-| E6 | Rotina de assinatura por versão e WDSI (SS3; a assinatura em si já começou no 0.1) (M20) | E | 0.2 | Bloco C | a fazer | — | 0047 | — |
-| E47 | Teste automático da transmissão em celular e tablet Android pela depuração do Android (adb): abre o Moonlight, confere a conexão, guarda o log do Moonlight (logcat, dados ocultos; começa no S-ADB4) e encerra; requisito extra só neste teste, opcional (ideia I11) (spike antecipado no 0.1 como S-ADB, épico E48) | E | 0.2 | Bloco C | feito | T2 | — | — |
-| I33 | Cartão "Aguardando conexão com o Controle…" no começo da transmissão (igual ao aviso de fechar o jogo, com círculo de 30 s), depois ícone de controle desconectado até o controle chegar; log `controller#2108` com os tempos; interruptor `session.controllerNotice` (ideia I33) | E | 0.2 | — | testado no PC | — | 0015 | — |
+| DOC1 | Dieta do `docs/ESTADO.md` (até 3 KB; texto antigo em `docs/historico/`) | — | 0.2 | Fase 0 | feito | — | — | — |
+| DOC2 | `docs/progresso/ABERTOS.md` gerado do `problemas.log` (`tools/gerar_abertos.py`, com teste) | — | 0.2 | Fase 0 | feito | — | — | — |
+| DOC4 | ROADMAP só com itens abertos; marco publicado em `docs/historico/`; lista "não agora" (NB6) | — | 0.2 | Fase 0 | feito | — | — | — |
+| DOC9 | Apagar o `cota.log` (os scripts aceitam a falta dele) | — | 0.2 | Fase 0 | feito | — | 0055 | — |
+| DOC3 | Campo `Fecha: <ID>` no modelo de PR; `tools/fechar_pr.py` escreve as linhas do `problemas.log` e do `diario.log` | — | 0.2 | Fase 0 | a fazer | — | — | — |
+| DOC6 | `tools/checar_docs.py` na CI: ESTADO até 3,5 KB, IDs citados existem, ESTADO coerente com o ABERTOS; o limite do CLAUDE.md entra com o DOC5 | — | 0.2 | Fase 0 | a fazer | — | — | — |
+| DOC5 | CLAUDE.md até 8 KB; regras por área em `.claude/rules/*.md` com `paths` (interface, elevado, testes, docs), com tabela de conferência no PR; tirar a seção "Congelamento", vencida. Tema sem pasta (cota, comunicação) continua em `docs/regras/` | — | 0.2 | Fase 0 | a fazer | — | — | — |
+| CI1 | Quarentena: teste instável com ID no `problemas.log` roda em job separado, que não bloqueia; sai depois de 20 execuções verdes | — | 0.2 | Fase 0 | a fazer | — | 0036 | — |
+| CI2 | Evidência em toda falha da CI (TRX, prints do FlaUI, imagens do teste de pixels, `app.log` de teste, `perf-smoke.json`); `--blame-hang-timeout` e `--blame-crash` | — | 0.2 | Fase 0 | a fazer | — | 0036 | — |
+| EV1 | Pacote por execução do `tools/tablet_e2e.ps1`: `results.json` (caso, resultado, tempos, commit, versão), trecho do `app.log` por caso, logcat com dados ocultos, prints só na falha. Formato interno da bancada, sem promessa de compatibilidade | — | 0.2 | Fase 0 | a fazer | — | — | — |
+| EV2 | Resumo de até 3 KB com a diferença contra a execução anterior (novo, consertado, persistente) | — | 0.2 | Fase 0 | a fazer | EV1 | — | — |
+| EV6 | Métricas no resumo: abertura do overlay (1ª e seguintes; comum e administrador; mediana e p95) e quadros > 100 ms por tela, com as trocas de tela à parte | — | 0.2 | Fase 0 | a fazer | EV1 | — | — |
+| PV0 | **Decisão do João antes da `preview.8`:** estado de fábrica dos 28 interruptores (16 desligados em 2026-12-20). Inclui `playnite.quietUnderOverlay` e `playnite.holdStickCombo`, que corrigem o D-OVERLAY-PLAYNITE-ENTRADA (PV1) e ainda vêm desligados | — | 0.2 | Fase 1 | a fazer | — | — | — |
+| PV2 | Abertura do overlay com jogo (D-OVERLAY-PRIMEIRA-ABERTURA): preparar enquanto o combo é segurado (proposta); fechar sem travar a animação (D-OVERLAY-FECHAR-TRAVA) | — | 0.2 | Fase 1 | em andamento | — | 0029 | — |
+| PV3 | Telas Ajustes e Perfis do overlay com quadros longos (D-OVERLAY-AJUSTES-TRAVA): medir por tela e corrigir o mais lento | — | 0.2 | Fase 1 | a fazer | EV6 | — | — |
+| PV6 | E23-AVISO-INICIO: fechar ou reproduzir com o log novo | — | 0.2 | Fase 1 | a fazer | — | — | — |
+| PV8 | Triagem com o João: D-MUSICA-TELA, D-SAIR-JOGO-ABERTO, D-DIAG-SETTINGS-BOM e A7 (fechar, adiar com motivo ou corrigir) | — | 0.2 | Fase 1 | a fazer | — | — | — |
+| PV9 | Relógio do Playnite atrás do cartão de espera do controle: decisão do João | — | 0.2 | Fase 1 | a fazer | — | — | — |
+| PV10 | I29, aviso quando um item do perfil falha no começo da transmissão: decisão do João | — | 0.2 | Fase 1 | a fazer | — | — | — |
+| PV11 | CT1: autoverificação, pacote de diagnóstico e aviso em linguagem simples quando o Sunshine não usa `gamepad_driver = vigembus` com `gamepad = x360`, ou o ViGEmBus não está instalado | — | 0.2 | Fase 1 | a fazer | — | 0042 | — |
+| PV12 | Playnite em modo janela antes da transmissão: a tela cheia às vezes fecha e abre de novo no começo; reproduzir no AP4 com `-DesktopFirst`; corrigir ou documentar | — | 0.2 | Fase 1 | a fazer | — | 0062 | — |
+| E18 | Sunrise DS · temas e controles base (seção 10.3); as mudanças aparecem como diferenças visuais aprovadas pelo autor; **ícone do app e da bandeja, marca unificada, editor de perfil e o campo `curtain` do perfil (seção 38)**; corrigir as 3 exceções do L1 (`docs/progresso/problemas.log`, A7) | E | 0.2 | Fase 1 | em andamento | E37 | 0033, 0060 | — |
+| E23 | **Cortina de transição**: conectar, iniciar, fechar e forçar fechamento sem o Windows aparecer; launcher pedindo atenção; início cancelado ou sem janela → "Voltar ao Playnite" (seção 11.1); **cartões com 4 fontes de capa e cache (seção 38.3)** | E | 0.2 | Fase 1 | em andamento | E12, S1 | 0034, 0060 | — |
+| E24 | **Launchers silenciosos**: detecção pelo próprio app e abertura silenciosa por launcher no início da sessão; fechamento gracioso e com atraso no fim; **só o Steam liga por padrão** (testado); os previstos (GOG, EA, Ubisoft, Epic, Battle.net) ficam desligados e etiquetados em Geral › Launchers; o app Xbox só tem a cortina (seções 11.1 e 34) | E | 0.2 | Fase 1 | em andamento | S3 | 0034, 0057 | — |
+| E6 | Rotina por versão (SS3; M20): conferir a assinatura, quando houver; WDSI e aviso nas notas **só se o Defender alertar** (adendo do ADR 0047, 2026-12-20) | E | 0.2 | Fase 1 | a fazer | — | 0047 | — |
+| I34 | = REF2. Avaliar separar o `OverlaySession.cs` (1.402 linhas; 2.147 com as partes) por função | — | 0.2 | Refino | a fazer | — | — | — |
+| REF1 | Testes de caracterização da OverlaySession (abas, voltar, fechar, restaurar, congelar, controle, fim da sessão), sem mudar nada | — | 0.2 | Refino | a fazer | — | — | — |
+| REF2 | Separar a OverlaySession por função, um PR por fatia; nenhum arquivo acima de ~500 linhas; desenho com Opus | — | 0.2 | Refino | a fazer | REF1 | — | — |
+| REF3 | `catch (Exception)` da OverlaySession e do SessionOrchestrator: nenhum sem registro ou justificativa | — | 0.2 | Refino | a fazer | — | — | — |
+| REF4 | `_ = ...Async()` pelo SafeFire e `Thread.Sleep` fora da thread da tela (contar de novo antes) | — | 0.2 | Refino | a fazer | — | — | — |
+| REF5 | Avaliar OverlayWindow.xaml.cs e AppHost.cs: separar só com risco baixo; decisão registrada (M15 e M16 não mudam) | — | 0.2 | Refino | a fazer | — | — | — |
+| REF7 | `/code-review` local uma vez sobre o refino; achados tratados ou descartados com motivo | — | 0.2 | Refino | a fazer | — | — | — |
+| T10 | **Aparelhos de referência AP1 a AP6 e a matriz** (`docs/matriz-dispositivos.md`, criada no A5): bateria BT-A e BT-B **só no AP4** (tablet Redmi; adendo 2 do ADR 0053); os outros aparelhos são uso do dia a dia e complementam a matriz (seção 31) | — | 0.2 | contínuo | em andamento | — | 0053 | — |
+| PF7 | **Comparação com e sem o app** por aparelho (mesma resolução, HDR e FPS; Prep Command desligado): prova de que o app não piora a latência nem a fluidez (P13); feita no AP4 (adendo 2 do ADR 0053) | — | 0.2 | contínuo | em andamento | — | 0043 | — |
+| S4 | Teste dos controles do autor (Xbox Series e Elite 2): todos os botões, traseiros, Share, vibração e resposta, pelo ViGEmBus como Xbox 360; resultado na matriz. **Estendido (ADR 0053):** o caminho do controle no AP4; AP1 e AP3 viram uso do dia a dia (adendo 2); e o possível conflito dos combos com **View** com o Menu rápido do Moonlight Xbox (seção 31.7). **Só teste, sem código** (ADR 0042) | — | 0.2 | contínuo | em andamento | — | 0042, 0053 | — |
+| AMB2 | MCP Microsoft Learn instalado pelo usuário, numa semana sem outra mudança de ambiente (seção 27) | — | 0.2 | contínuo | a fazer | — | 0049 | — |
+| SS4 | Revisar as políticas da SignPath quando o workflow mudar (contínuo; depende do SS0) (E42) | — | 0.2 | contínuo | a fazer | SS0 | 0047 | — |
+| E48 | **Cobertura automatizada** (decisão do João, 2026-12-07; `docs/plano/revisao-testes-2026-12-07.md`): só chega ao João o que não dá para automatizar; o resto dos roteiros vira teste. Vem **antes** do C3/C4. Meta: Domain e Application ≥ 90%, Infrastructure ≥ 75%, App ≥ 50% | E | 0.2 | contínuo | em andamento | TA0 a TA7, S-ADB | — | — |
+| E50 | Agrupar tarefas pequenas da mesma área num único PR (regra do plano, para gastar menos cota por PR) | E | 0.2 | contínuo | a fazer | — | 0055 | — |
+
+**Sob demanda** (revisão 40; só entram quando um defeito ou o portão pedir, decisão do João em 2026-12-20):
+
+| ID | O quê | Entra quando |
+|---|---|---|
+| DOC7, DOC8 | MAPA gerado por script; subagente que lê a evidência e devolve um resumo | o mapa ou o contexto atrapalhar |
+| EV3, EV4 | Perfis `smoke`, `completo` e `repetir`; mapa caso → área | o teste curto ou a repetição fizer falta (hoje: `-Only`) |
+| EV5 | Painel de filtros do Playnite pela automação de UI (o AP4 já provou a correção, #486) | o defeito voltar |
+| EV7, EV8 | uiautomator2 no Moonlight; vídeo com scrcpy | falhas de navegação se repetirem, ou uma falha não se explicar pelos prints |
+| EV9, EV11, EV13 | Conferência por imagem; estatísticas do Moonlight; relatório visual | a experiência da Fase 1 pedir |
+| EV10 | PresentMon (ritmo de quadros; tarefa elevada só na bancada) | o ritmo de quadros do jogo virar defeito ou critério |
+| EV12, EV14 | Queda de Wi-Fi repetida; saúde do tablet no começo e no fim | medir "20 de 20 quedas"; falha suspeita de aparelho quente ou Wi-Fi fraco |
+| CI3, NB8 | Taxa semanal de testes instáveis; downloads por versão no relatório | houver quarentena; houver divulgação |
+| REF6 | Stryker.NET semanal | depois do refino |
+
+Feitos ou vencidos da revisão 40: CI4 (#506) e CI5 (a CI já pula o job do Windows em PR só de documentação e cancela a execução
+antiga); PV1 (#454, #486), PV4, PV5 e PV7 (fechados no `problemas.log`).
+
+**Não agora (NB6):** vários usuários e usar o PC durante a transmissão; área de transferência, arquivos, microfone e USB; HDR
+dinâmico no codificador; biblioteca no cliente; PC Linux; jogos como itens no Moonlight; claude-code-action;
+Microsoft.Testing.Platform; Appium e Perfetto.
 
 ## Marco 0.3 — Confiança (cerca de 10 ciclos; versão estável `0.3.0`)
 
@@ -109,6 +114,22 @@ As linhas estão na ordem de execução.
 | E54 | **A validar com usuários · Importar configuração de derivados por tradução com relatório:** importa encoder, bitrate, rede e apps (sem duplicar); não importa tela, resolução nem HDR; lista e ignora chaves só do fork; marca para revisão comandos de preparação que chamem ferramentas do fork; nunca importa pareamento, credenciais nem o arquivo de estado. Só lê arquivos (testável com arquivos de exemplo) | E | 0.3 | Bloco B | a fazer | E53 | 0027 | — |
 | E55 | **A validar após o teste do João · Recomendar limites de FPS pela frequência e pelo VRR do monitor:** detectar a frequência e o VRR e sugerir limites que dividam a frequência quando não houver VRR (ADR 0024, adendo; teste do monitor de 180 Hz com FreeSync ligado × desligado em 60, 90 e 120). **Não implementar antes do teste** | E | 0.3 | Bloco B | a fazer | teste do João | 0024 | — |
 | S-VALOR-AMD | Anotação: o João ajustou um valor do Sunshine em placa AMD e vai abrir o `sunshine.conf` para identificar qual; **valor ainda não registrado, não inventar** | — | 0.3 | Bloco B | a fazer | João | 0027 | — |
+
+### Acréscimos da revisão 40 no 0.3
+
+Ordem proposta: S5 → E4, T8, E21 → E52, E5, E40 → E22, E13 → E20, E26 → E7 → E53, E54, E55, S-VALOR-AMD → E36.
+
+| ID | O quê | Junto de |
+|---|---|---|
+| CT2 | O assistente instala o ViGEmBus 1.22.0 (SHA-256 conferido) e fixa `gamepad_driver = vigembus` e `gamepad = x360` (ADR 0042) | E5, E22 |
+| CT3 | Detectar ViGEmBus anterior à 1.22 e o atualizador com endereço antigo; orientar a atualizar | E5 |
+| T-PCL, T-PCL2 | Teste do PC limpo no Windows Sandbox; no tablet, "primeira transmissão depois do assistente" | E5, E22 |
+| EXT1, EXT2 | Pacote de diagnóstico pedido no modelo de issue; guia de 10 minutos para testadores | E36 |
+| MK2 | Guia de HDR e linha no painel de saúde; o app não mexe no codificador | E5 |
+| MK3 | O assistente lê antes de mudar, muda o mínimo, mostra a diferença e desfaz (diferença para o Sunshine-AIO) | E52 |
+| NB9 | Terceiros: baixar do release oficial com SHA-256 em vez de embutir; conferir licença; THIRD_PARTY_LICENSES | E21 |
+| TM5 | O assistente oferece o tema, só se o tema existir (adiado, ver "Tema do Playnite") | E22 |
+| E55+, E5+ | E55 com o PresentMon (EV10); painel de saúde com as medidas do EV6 | E55, E5 |
 
 ### Por que esta divisão e esta ordem (0.2 e 0.3)
 
@@ -148,6 +169,10 @@ ADRs: 0033, 0034, 0035, 0048 e 0050 no 0.2; 0027 e 0028 no 0.3; 0051 já na adap
 
 Se o S9 não aprovar nenhum driver, o marco fecha com o E10 e o E28 e o monitor virtual continua "Planejado" (o PC continua exigindo monitor ligado). *Adendo de 2026-12-08 (ADR 0026):* o monitor virtual é **escolha do usuário, implantada sem prioridade**, depois da experiência sólida com monitor físico + RTSS; o S9 não será antecipado e o bloco não sai "por causa da cota". **Nenhuma fase com monitor virtual é liberada sem o E35 aprovado.**
 
+**Acréscimos da revisão 40 no 0.4.** Ordem proposta: E28 → M16 → S7, E35 → E8 (S9), S8b → E38, E39 → E9, E10, E11. M16 com
+testes de caracterização e linha de base; E28 com o caso "PC suspenso → acorda pela rede → a transmissão abre"; S9 com os
+critérios C9 a C12 do ADR 0058, medidos contra o monitor físico; E38 com casos de topologia no tablet.
+
 ## Marco 0.5 — Continuidade
 
 | ID | Título | Tipo | Marco | Ciclo | Status | Dependências | ADR | Issue |
@@ -160,6 +185,10 @@ Se o S9 não aprovar nenhum driver, o marco fecha com o E10 e o E28 e o monitor 
 | E31 | Teclado virtual pelo controle | E | 0.5 | — | a fazer | — | — | — |
 | E32 | App e assistente navegáveis pelo controle; tamanho do texto do overlay por perfil | E | 0.5 | — | a fazer | — | — | — |
 
+**Acréscimos da revisão 40 no 0.5.** Ordem proposta: S6 → E29, E30 → E14, E34 → E31, E32. S6 usa as quedas do EV12; E30 ganha a
+troca de aparelho semiautomática (**EV15**: tablet automatizado, celular à mão); E32 com a navegação pelo controle testada no
+FlaUI; **CT4**, só com o E14: comparar o que o overlay e três jogos veem com o ViGEmBus e com o Virtual HID.
+
 ## Marco 1.0 — Pública
 
 - **Reavaliação de anticheat e multiplayer online (ADR 0057, seção 34.4):** decisão do autor; sem épico próprio até lá.
@@ -170,37 +199,35 @@ Se o S9 não aprovar nenhum driver, o marco fecha com o E10 e o E28 e o monitor 
 | E16 | Suporte | E | 1.0 | — | a fazer | — | — | — |
 | E17 | Formatos congelados | E | 1.0 | — | a fazer | — | — | — |
 
-## Pontos de melhoria (M1 a M24)
+**Acréscimos da revisão 40 na 1.0.** E15 gerada da wiki e das capturas do `--ui-test`; E16 com modelos de issue e o pacote EXT1;
+E17 congela settings, pipe v1, `playnite-*.json` e o pacote de diagnóstico, com teste de compatibilidade (o `results.json` da
+bancada fica de fora: é interno). **Portão da 1.0:** assinatura resolvida ou aviso documentado; 2 ou 3 testadores com relato;
+matriz AP1 a AP6 coberta; nenhum interruptor vencido; E14 feito ou ViGEmBus ainda aceito pelo Sunshine.
 
-Origem: Parte III do Documento de Planejamento. Prioridade: P0 bloqueia o objetivo do marco; P1 importante no marco;
-P2 desejável. O status é acompanhado nas tabelas dos marcos, no item que entrega cada ponto.
+## Todos os marcos (revisão 40)
 
-| ID | Título curto | Prioridade | Marco |
-|---|---|---|---|
-| M1 | Congelar o jogo antes de mostrar o overlay, com limite de espera | P0 | 0.1 |
-| M2 | Pausa obrigatória na sessão, só com lista de exceções por jogo | P0 | 0.1 |
-| M3 | Alvo da pausa pela extensão do Playnite e pela árvore de processos | P0 | 0.1 |
-| M4 | Congelar o Playnite com o overlay aberto | P0 | 0.1 |
-| M5 | XInput compartilhado: o congelamento é a garantia (HidHide como spike) | P0 | 0.1 |
-| M6 | Ler o controle do overlay numa thread própria | P1 | 0.1 |
-| M7 | Confirmar o foco em 100 e 300 ms e registrar | P0 | 0.1 |
-| M8 | Regra única de botões soltos no Domain | P1 | 0.1 |
-| M9 | Módulo de áudio: silenciar o Playnite, com reversão pelo snapshot | P0 | 0.1 |
-| M10 | Extensão do Playnite em C#, com testes e canal de eventos | P0 | 0.2 (E12) |
-| M11 | `playnite-game.json` com schemaVersion, PID, pasta, origem e horário | P0 | 0.1 · C3 |
-| M12 | Extrair OverlaySession do `OverlayHost.cs` para a Application | P0 | 0.1 |
-| M13 | Disparo assíncrono seguro (fim do `async void` e das tarefas sem observação) | P1 | 0.1 |
-| M14 | Padronizar o `catch (Exception)` | P2 | 0.3 |
-| M15 | Injeção de dependência no lugar da criação manual no AppHost | P2 | 0.3 |
-| M16 | Dividir o SessionOrchestrator | P2 | 0.4 |
-| M17 | Settings: subir o schemaVersion, cópia .bak e preservar campos desconhecidos | P0 | 0.1 |
-| M18 | Testes da OverlaySession e da interface (FlaUI) | P1 | 0.1–0.3 |
-| M19 | Log estruturado com código de evento e resumo por sessão | P1 | 0.1 |
-| M20 | Assinatura gratuita (SignPath), instalador assinado e WDSI | P0 | 0.1 |
-| M21 | Uma versão de teste por semana com checklist de 15 min | P1 | 0.1 |
-| M22 | Smart wizard no lugar da configuração manual | P0 | 0.3 |
-| M23 | Controle além do XInput (Windows.Gaming.Input ou HID) | P2 | 0.5 |
-| M24 | Reduzir a memória ociosa | P2 | 0.3 |
+- **U1, revisão do que mudou fora, a cada marco:** o que Sunshine, Moonlight ou Playnite passarem a resolver é desligado ou
+  removido aqui. U1-CT: o Sunshine ainda aceita o ViGEmBus? U1-VD: ele já cria o monitor virtual? U1-XM (MK1): o modo Xbox
+  mudou? U1-TM: versões do tema Solaris.
+- Arquivo grande só se divide com o método do refino: testes de caracterização primeiro, uma fatia por PR.
+
+### Mercado e divulgação
+
+| ID | O quê | Quando |
+|---|---|---|
+| NB1 | Números de corte de `docs/validacao/hipotese-e-criterios.md` (decisão do João) | antes da `v0.2.0` pública |
+| NB4 | Uso do nome "Sunshine": conferir a orientação de marca. O repositório oficial aparece hoje como `SunshineStream/Sunshine`; descobrir de quem é a regra (decisão do João) | antes da `v0.2.0` pública |
+| NB5 | Frase de valor do README no que só o app faz | antes da `v0.2.0` pública |
+| NB3 | `v0.2.0` → divulgação → nova tentativa na SignPath. Contradição aberta com o RV2 (3 a 5 testadores antes da `v0.2.0`): falta dizer de onde viriam | depois da `v0.2.0` |
+| NB2, NB7 | Avisar "não suportado, pode funcionar" em Apollo, Vibepollo ou Foundation; 3 a 5 "good first issues" reais | depois da `v0.2.0` |
+| MK4 | Trazer o E28 do 0.4 para o 0.3? (decisão do João; o mesmo vale para o E14, do 0.5) | na revisão do 0.3 |
+| MK5 | Jogos como itens no Moonlight ficam fora | adendo do ADR 0025, no PR das decisões da revisão 40 |
+
+### Tema do Playnite (fork do Solaris): adiado
+
+Decisão do João em 2026-12-20: só o **TM0** (conversa com o autor do tema: colaboração, fork e nome) pode seguir. TM1
+(repositório do fork), TM2 (cores e medidas do Sunrise DS), TM3 (uso só com o controle), TM4 (complementos) e TM5 esperam
+haver usuários.
 
 ## Riscos de dependência
 

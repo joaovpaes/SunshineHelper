@@ -289,3 +289,11 @@
 2026-12-20 | - | D-OVERLAY-PRIMEIRA-ABERTURA | feito | #511 | - | janela mostrada uma vez fora da tela no comeco da transmissao, interruptor overlay.warmUpWindow desligado; AP4 (JR1): 1a abertura de ~202 para ~164 ms, ~50 MB a mais ate a 1a abertura; meta 150 nao atingida | 119 | 0 | nao
 2026-12-20 | - | D-OVERLAY-PRIMEIRA-ABERTURA | feito | #514 | - | busca do jogo numa so varredura; AP4 (JR1): pausa de ~70 para ~32 ms, 1a abertura de ~202 para ~149 ms | 125 | 0 | nao
 2026-12-20 | - | D-OVERLAY-PRIMEIRA-ABERTURA | feito | #515 | - | as duas opcoes da 1a abertura ligadas por padrao; limite de memoria ociosa 350 MB (ADR 0043, adendo 4) | 46 | 0 | nao
+2026-12-20 | - | DOC1 | em andamento | - | - | PR 1 da revisao 40; falta CI e pode mesclar | - | - | -
+2026-12-20 | - | DOC2 | em andamento | - | - | PR 1 da revisao 40; falta CI e pode mesclar | - | - | -
+2026-12-20 | - | DOC4 | em andamento | - | - | PR 1 da revisao 40; falta CI e pode mesclar | - | - | -
+2026-12-20 | - | DOC9 | em andamento | - | - | PR 1 da revisao 40; falta CI e pode mesclar | - | - | -
+2026-12-20 | - | DOC1 | feito | #518 | - | revisao 40, PR 1 | 761 | 0 | nao
+2026-12-20 | - | DOC2 | feito | #518 | - | revisao 40, PR 1 | 761 | 0 | nao
+2026-12-20 | - | DOC4 | feito | #518 | - | revisao 40, PR 1 | 761 | 0 | nao
+2026-12-20 | - | DOC9 | feito | #518 | - | revisao 40, PR 1 | 761 | 0 | nao

@@ -20,8 +20,12 @@ Cada roteiro tem de 1 a 5 passos (lista numerada ou, sem ela, linhas de tabela "
 Índice de ADRs (docs/adr/README.md): escrito à mão, só conferido. Cada docs/adr/NNNN-*.md (menos o 0000) tem o
 cabeçalho padrão ("# NNNN. Título", "- Status: ...", "- Data: ...") e uma linha na tabela do índice, e vice-versa;
 a primeira palavra do status no arquivo e no índice é a mesma.
+
+Problemas em aberto (docs/progresso/ABERTOS.md): gerado do problemas.log por tools/gerar_abertos.py.
 """
 import os, re, sys
+
+import gerar_abertos
 
 RAIZ = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 TESTES = os.path.join(RAIZ, "docs", "testes")
@@ -147,18 +151,22 @@ def main(argv):
         print("ERRO:", erro)
     if erros:
         return 1
-    rel = os.path.relpath(caminho, RAIZ).replace(os.sep, "/")
-    atual = ler(caminho) if os.path.exists(caminho) else None
-    if conferir:
-        if atual != texto:
+    velhos = 0
+    for caminho, texto in ((caminho, texto), (gerar_abertos.ABERTOS, gerar_abertos.texto(gerar_abertos.ler_log()))):
+        rel = os.path.relpath(caminho, RAIZ).replace(os.sep, "/")
+        atual = ler(caminho) if os.path.exists(caminho) else None
+        if not conferir:
+            with open(caminho, "w", encoding="utf-8", newline="\n") as f:
+                f.write(texto)
+            print("Gerado:", rel)
+        elif atual != texto:
             print(f"ERRO: {rel} está desatualizado; rode: python tools/gerar_indices.py")
-            return 1
-        print(f"OK: {rel} em dia; docs/adr/README.md confere com os arquivos.")
-        return 0
-    with open(caminho, "w", encoding="utf-8", newline="\n") as f:
-        f.write(texto)
-    print("Gerado:", rel)
-    return 0
+            velhos += 1
+        else:
+            print(f"OK: {rel} em dia.")
+    if conferir and not velhos:
+        print("OK: docs/adr/README.md confere com os arquivos.")
+    return 1 if velhos else 0
 
 
 if __name__ == "__main__":
