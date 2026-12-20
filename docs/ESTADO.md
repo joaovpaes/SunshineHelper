@@ -4,8 +4,10 @@
 ## Agora
 - Marco: 0.2 · Transições. Plano: revisão 40 ajustada (ROADMAP): Fase 0 → Fase 1 → refino → `v0.2.0-rc.1` → `v0.2.0`
 - Feito: DOC1, DOC2, DOC4, DOC9 e o adendo do Defender no ADR 0047 (#518)
-- Próximo (proposto ao João, sem objeção): PV2, overlay com jogo: preparar a janela e achar o jogo enquanto o combo é segurado, e
-  corrigir a travada ao fechar (D-OVERLAY-FECHAR-TRAVA). Plano curto e "pode seguir" antes do código
+- Próximo: PV2, opção A do João (2026-12-20). PR 1: fechar sem travar (D-OVERLAY-FECHAR-TRAVA), em PR. PR 2: achar o jogo
+  enquanto o combo é segurado, com interruptor novo desligado e conferência do jogo ao abrir
+- Fluidez é o que mais incomoda o João (regularidade, "1% low"): animações a ~67 e ~77 quadros/s de 180 pedidos
+  (D-OVERLAY-PAUSA-QUADROS); propor a investigação depois do PV2
 - Depois: adendos aos ADRs 0042, 0058 e 0025 e o ADR do tema; DOC3 e DOC6
 - Problemas em aberto: `docs/progresso/ABERTOS.md` (gerado)
 - PV2, relato do João: às vezes uma travada na entrada (1 vez); números no `problemas.log`

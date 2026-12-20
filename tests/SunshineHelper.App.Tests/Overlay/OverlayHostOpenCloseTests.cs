@@ -110,6 +110,26 @@ public sealed class OverlayHostOpenCloseTests : OverlayHostTest
     }
 
     [Fact]
+    public void Fechar_nao_segura_a_animacao_enquanto_o_Windows_devolve_o_foco()
+    {
+        OpenReady();
+        Desktop.SlowFocus = new TaskCompletionSource();
+
+        // Press returns although Windows has not answered: the thread that draws the way out is free.
+        Press(GamepadButtons.B);
+
+        Journal.ShouldBe(["surface:close", "unfreeze:200", "focus-async:asked"]);
+        Host.IsOpen.ShouldBeTrue();
+        Logged("gave the focus back").ShouldBeFalse();
+
+        Desktop.SlowFocus.SetResult();
+
+        Journal.ShouldBe(["surface:close", "unfreeze:200", "focus-async:asked", "focus:2000"]);
+        Logged("gave the focus back to the game").ShouldBeTrue();
+        Host.IsOpen.ShouldBeFalse();
+    }
+
+    [Fact]
     public void Fechar_espera_o_botao_soltar_antes_de_retomar()
     {
         OpenReady();

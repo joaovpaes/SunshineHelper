@@ -26,6 +26,8 @@ internal sealed class WindowsOverlayDesktop : IOverlayDesktop
 
     public FocusOutcome Focus(nint window) => WindowsForegroundFocus.Focus(window, _focusLog);
 
+    public Task<FocusOutcome> FocusAsync(nint window) => Task.Run(() => Focus(window));
+
     public void UnlockFocus() => WindowsForegroundFocus.SendUnlockKey();
 
     public bool Restore(nint window) => WindowsDesktopWindowList.Restore(window);
