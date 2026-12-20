@@ -5,17 +5,18 @@
 - Marco: 0.2 · Transições. Plano: revisão 40 ajustada (ROADMAP): Fase 0 → Fase 1 → refino → `v0.2.0-rc.1` → `v0.2.0`
 - Feito: DOC1, DOC2, DOC4, DOC9 e o adendo do Defender no ADR 0047 (#518)
 - PV2, PR 1 (fechar sem travar, D-OVERLAY-FECHAR-TRAVA): mesclado (#519)
-- Em PR: fluidez (D-OVERLAY-PAUSA-QUADROS), interruptor `overlay.smoothWindow` desligado; falta medir no AP4 com jogo,
-  HDR e troca de resolução
-- Próximo: PV2, PR 2: achar o jogo enquanto o combo é segurado, com interruptor novo desligado e conferência do jogo ao abrir
+- Fluidez (D-OVERLAY-PAUSA-QUADROS, #520, `overlay.smoothWindow` desligado) medida no AP4: saída e tela sem jogo
+  melhoram muito; a entrada com jogo quase não muda (causa ainda não provada); HDR e resolução sem falha
+- Em PR: PV2, PR 2: achar o jogo enquanto o combo é segurado (`overlay.prepareWhileHeld`, desligado); falta medir no AP4
 - Depois: adendos aos ADRs 0042, 0058 e 0025 e o ADR do tema; DOC3 e DOC6
 - Problemas em aberto: `docs/progresso/ABERTOS.md` (gerado)
 - PV2, relato do João: às vezes uma travada na entrada (1 vez); números no `problemas.log`
-- Interruptores: 29, dos quais 17 vêm desligados; o estado de fábrica (PV0) se decide antes da `preview.8`
+- Interruptores: 30, dos quais 18 vêm desligados; o estado de fábrica (PV0) se decide antes da `preview.8`
 - Toda sexta, antes das 17h: resumo da semana (`docs/regras/ciclo-e-cota.md`)
 - Bloqueios: nenhum
 
 ## Último teste no PC
+- 2026-12-20 · `main` (#520) no AP4, JR1, interruptor desligado e ligado: 0 falhas nas duas rodadas; números no `problemas.log`
 - 2026-12-20 · `preview.7`, uso livre do João no celular: sem defeito aparente; a 1ª abertura do overlay com jogo ainda
   incomoda. Falta uso mais longo. Issues #508 e #516 fechadas
 - 2026-12-20 · #514 no AP4 (JR1, 4 rodadas): 0 falhas. O JR2 segue sem prova do caso 15 (falta o menu dele no `jr-map.json`)

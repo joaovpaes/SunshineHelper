@@ -21,7 +21,8 @@ public static class PauseTargetSources
 /// <param name="Game">The program to pause; null when <paramref name="Refused"/> says why not.</param>
 /// <param name="Refused">Why nothing is paused (protection, or more than one candidate).</param>
 /// <param name="Source">One of <see cref="PauseTargetSources"/>.</param>
-public sealed record PauseTargetResult(GameCandidate? Game, PauseOutcome? Refused, string Source);
+/// <param name="Prepared">Found while the overlay combo was held and only checked when it opened (PV2).</param>
+public sealed record PauseTargetResult(GameCandidate? Game, PauseOutcome? Refused, string Source, bool Prepared = false);
 
 /// <summary>
 /// Finds the game to pause from what Playnite says about it, so the app does not depend on which
@@ -36,32 +37,83 @@ public sealed record PauseTargetResult(GameCandidate? Game, PauseOutcome? Refuse
 /// this app, the launcher, the user's list and known anti-cheat programs are still refused.</remarks>
 public sealed class PauseTargetResolver
 {
+    /// <summary>How long a game found while the combo was held stays good: the longest hold plus some margin.</summary>
+    public static readonly TimeSpan PreparedFor = TimeSpan.FromSeconds(5);
+
     private readonly GameNameResolver _names;
     private readonly IGameProcessSearch _search;
+    private readonly TimeProvider _time;
 
-    public PauseTargetResolver(GameNameResolver names, IGameProcessSearch search)
+    /// <summary>What <see cref="Prepare"/> found; read and replaced from different threads, so swapped whole.</summary>
+    private Prepared? _prepared;
+
+    private sealed record Prepared(PlayniteTargetHint Hint, PauseTargetResult Result, DateTimeOffset At);
+
+    public PauseTargetResolver(GameNameResolver names, IGameProcessSearch search, TimeProvider? time = null)
     {
         ArgumentNullException.ThrowIfNull(names);
         ArgumentNullException.ThrowIfNull(search);
 
         _names = names;
         _search = search;
+        _time = time ?? TimeProvider.System;
     }
+
+    /// <summary>
+    /// PV2 (D-OVERLAY-PRIMEIRA-ABERTURA, switch <c>overlay.prepareWhileHeld</c>): finds the game while the overlay
+    /// combo is held, so the opening only checks it (<see cref="Resolve(AppSettings, bool)"/> with
+    /// <c>usePrepared</c>). Only a game that may be paused is kept; a refusal is decided again at the opening.
+    /// </summary>
+    public void Prepare(AppSettings settings)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+
+        PlayniteTargetHint? hint = _names.TargetHint();
+        PauseTargetResult? result = hint is null ? null : Resolve(hint, settings);
+        Interlocked.Exchange(ref _prepared, result?.Game is null ? null : new Prepared(hint!, result, _time.GetUtcNow()));
+    }
+
+    /// <summary>The combo was let go before it fired: what <see cref="Prepare"/> found is dropped.</summary>
+    public void Forget() => Interlocked.Exchange(ref _prepared, null);
 
     /// <summary>Keeps the name Playnite gave a game for its program (see <see cref="GameNameResolver.Remember"/>).</summary>
     public void RememberName(string processName, string gameName) => _names.Remember(processName, gameName);
 
     /// <summary>The target Playnite points at, or null when it does not know the game.</summary>
-    public PauseTargetResult? Resolve(AppSettings settings)
+    /// <param name="settings">The settings in effect.</param>
+    /// <param name="usePrepared">Only the opening of the overlay: takes what <see cref="Prepare"/> found when it is
+    /// recent, Playnite still says the same and the program is still the same one with a window (or as
+    /// administrator); otherwise searches again, as before.</param>
+    public PauseTargetResult? Resolve(AppSettings settings, bool usePrepared = false)
     {
         ArgumentNullException.ThrowIfNull(settings);
 
+        Prepared? prepared = usePrepared ? Interlocked.Exchange(ref _prepared, null) : null;
         PlayniteTargetHint? hint = _names.TargetHint();
         if (hint is null)
         {
             return null;
         }
 
+        return Confirmed(prepared, hint) ?? Resolve(hint, settings);
+    }
+
+    private PauseTargetResult? Confirmed(Prepared? prepared, PlayniteTargetHint hint)
+    {
+        if (prepared is null || prepared.Hint != hint || _time.GetUtcNow() - prepared.At > PreparedFor
+            || prepared.Result.Game is not { } game)
+        {
+            return null;
+        }
+
+        FoundProcess? now = _search.Find(game.Process.Id);
+        return now is not null && now.Process == game.Process && (now.Window != 0 || now.Elevated)
+            ? prepared.Result with { Game = new GameCandidate(now.Process, now.Window, now.Elevated), Prepared = true }
+            : null;
+    }
+
+    private PauseTargetResult? Resolve(PlayniteTargetHint hint, AppSettings settings)
+    {
         FoundProcess? reported = hint.ConfirmedProcessId > 0 ? _search.Find(hint.ConfirmedProcessId) : null;
         if (reported is not null && (reported.Window != 0 || reported.Elevated))
         {

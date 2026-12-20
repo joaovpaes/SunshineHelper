@@ -857,12 +857,22 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
                 string? inFront = GetGameForeground().Process?.Name;
                 CloseGameAlert.HoldStarted(inFront is null ? null : GameNames.Display(inFront), combo.Hold, combo.Buttons);
             }
+            else if (string.Equals(combo.Id, ControllerSettings.OverlayComboId, StringComparison.Ordinal)
+                && new FeatureFlags(Settings).IsEnabled(FeatureCatalog.PrepareWhileHeldKey))
+            {
+                // PV2: the game is found while the combo is held; the opening only checks it (off the watcher's loop).
+                Task.Run(() => GameTargets.Prepare(Settings.Current), CancellationToken.None).Observe(_diagnosticLog, "overlay", "find the game while the combo is held");
+            }
         };
         watcher.ComboHoldCancelled += (combo, slot) =>
         {
             if (string.Equals(combo.Id, ControllerSettings.CloseGameComboId, StringComparison.Ordinal))
             {
                 CloseGameAlert.HoldCancelled();
+            }
+            else if (string.Equals(combo.Id, ControllerSettings.OverlayComboId, StringComparison.Ordinal))
+            {
+                GameTargets.Forget();
             }
         };
         watcher.ComboFired += (combo, slot) =>

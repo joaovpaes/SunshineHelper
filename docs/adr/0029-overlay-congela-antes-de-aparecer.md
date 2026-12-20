@@ -84,3 +84,17 @@ explicação: nas duas rodadas ligadas o programa que fotografava a tela leu ~30
 
 **Depois da busca do jogo numa só varredura (#514; AP4, 2026-12-20, JR1, 4 rodadas):** 1ª abertura de ~149 ms com a opção
 desligada e ~133 ms com ela ligada, dentro da meta de 150 ms.
+
+### 4. Adendo (2026-12-20, PV2 PR 2, D-OVERLAY-PRIMEIRA-ABERTURA): achar o jogo enquanto o combo é segurado
+
+Depois dos adendos 2 e 3, achar o jogo pela pasta de instalação ainda custa ~45 a 57 ms de cada abertura (16 ms quando a
+extensão informa o processo), e o combo é segurado por ~1,5 s antes de abrir. Com `overlay.prepareWhileHeld` (desligada
+na primeira preview), quando o combo do overlay começa a ser segurado o app procura o jogo fora da linha do controle e
+guarda a resposta. Ao abrir, ele só a usa se: tem no máximo 5 s; o registro do Playnite é o mesmo; o programa ainda existe
+com o mesmo número **e** a mesma hora de início; e tem janela (ou roda como administrador). Qualquer diferença faz a busca
+de antes. Recusas (ambíguo, protegido) não são guardadas: são decididas de novo ao abrir. Soltar o combo antes da hora
+descarta a resposta. A resposta vale uma abertura só, e só a abertura do overlay a usa (a cortina e o "Fechar jogo"
+continuam buscando). O log diz `found while the combo was held`.
+- **Recusado:** guardar a resposta durante a sessão inteira (o jogo pode trocar de processo; a conferência por número
+  e hora de início fica barata só com uma resposta recente).
+- **Falta medir** no AP4: a pausa (`pause-ms` do `overlay#2007`) com a opção desligada e ligada.

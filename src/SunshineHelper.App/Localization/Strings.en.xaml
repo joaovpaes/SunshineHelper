@@ -745,6 +745,8 @@
     <sys:String x:Key="Feature.WarmUpWindow.Hint">The first opening of the overlay is usually slower than the others. With this option, the app gets the overlay ready when the stream starts, without showing anything on screen. It uses a little more memory in streams where you do not open the overlay.</sys:String>
     <sys:String x:Key="Feature.SmoothWindow.Name">Smoother overlay animation</sys:String>
     <sys:String x:Key="Feature.SmoothWindow.Hint">The overlay panel slides in and out with more frames per second. It looks the same. If the background turns black or shows wrong colors, turn it off.</sys:String>
+    <sys:String x:Key="Feature.PrepareWhileHeld.Name">Faster overlay opening over a game</sys:String>
+    <sys:String x:Key="Feature.PrepareWhileHeld.Hint">While you hold the overlay buttons, the app already looks for the game, so the overlay opens sooner. If the overlay pauses the wrong program, turn it off.</sys:String>
     <sys:String x:Key="Feature.RtssOsd.Name">RTSS telemetry on the overlay</sys:String>
     <sys:String x:Key="Feature.RtssOsd.Hint">Every stream starts with RTSS's performance numbers hidden. The first row of the overlay's Shortcuts tab turns them on and off. When the stream ends, they go back to how they were before.</sys:String>
     <sys:String x:Key="Feature.RtssWarning.Name">Closed RTSS warning on the overlay</sys:String>
