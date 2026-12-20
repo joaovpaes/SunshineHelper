@@ -280,10 +280,18 @@ public partial class OverlayWindow : Window, IOverlaySurface
         }
 
         var cadence = new FrameCadence();
+        // D-OVERLAY-PAUSA-QUADROS: frames come on this thread, so work right after the slide was asked delays the first one.
+        long slideAsked = System.Diagnostics.Stopwatch.GetTimestamp();
+        int firstFrameMs = -1;
         void OnRendering(object? sender, EventArgs e)
         {
             if (e is System.Windows.Media.RenderingEventArgs rendering)
             {
+                if (firstFrameMs < 0)
+                {
+                    firstFrameMs = (int)System.Diagnostics.Stopwatch.GetElapsedTime(slideAsked).TotalMilliseconds;
+                }
+
                 cadence.Tick(rendering.RenderingTime);
             }
         }
@@ -292,7 +300,9 @@ public partial class OverlayWindow : Window, IOverlaySurface
         animation.Completed += (_, _) =>
         {
             System.Windows.Media.CompositionTarget.Rendering -= OnRendering;
-            log(cadence.Describe(what, asked) + (BlendedByWindows ? "; mixed by Windows" : "; mixed by WPF"));
+            log(cadence.Describe(what, asked)
+                + string.Create(CultureInfo.InvariantCulture, $"; first frame {firstFrameMs} ms after asked")
+                + (BlendedByWindows ? "; mixed by Windows" : "; mixed by WPF"));
         };
     }
 

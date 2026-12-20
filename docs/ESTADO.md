@@ -7,7 +7,10 @@
 - PV2, PR 1 (fechar sem travar, D-OVERLAY-FECHAR-TRAVA): mesclado (#519)
 - Fluidez (D-OVERLAY-PAUSA-QUADROS, #520, `overlay.smoothWindow` desligado) medida no AP4: saída e tela sem jogo
   melhoram muito; a entrada com jogo quase não muda (causa ainda não provada); HDR e resolução sem falha
-- Em PR: PV2, PR 2: achar o jogo enquanto o combo é segurado (`overlay.prepareWhileHeld`, desligado; #521); no AP4 a pausa caiu de ~34 para ~17 ms
+- PV2, PR 2 (achar o jogo ao segurar o combo, `overlay.prepareWhileHeld` desligado): mesclado (#521); AP4: pausa ~34 → ~17 ms
+- PV2 decidido (João, 2026-12-20): investigar a entrada lenta com jogo (medir, depois corrigir); a 1ª vez da janela
+  (~88 ms a mais, já dentro da meta) vai para o refino
+- PV2, PR 3 (só registro, overlay#2006 diz quando os quadros atrasam): aberto; próximo: medir no AP4 com jogo e sobre o Playnite
 - Depois: adendos aos ADRs 0042, 0058 e 0025 e o ADR do tema; DOC3 e DOC6
 - Problemas em aberto: `docs/progresso/ABERTOS.md` (gerado)
 - PV2, relato do João: às vezes uma travada na entrada (1 vez); números no `problemas.log`
@@ -29,7 +32,7 @@
 - D-MUSICA-TELA e ISSUE-4432 · licença para escrever ao Playnite · DECISÃO · não bloqueia
 
 ## Ajustes de processo pendentes (máx. 5 linhas; levar no próximo PR de trabalho)
-- (nenhum)
+- (vazio: o diário do #521 e a seção Agora foram no PR 3 do PV2)
 
 ## Histórico
 `docs/historico/ESTADO-ate-2026-12-20.md` tem o texto inteiro até esta data (não ler na rotina)

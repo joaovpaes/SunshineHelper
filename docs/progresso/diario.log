@@ -297,3 +297,4 @@
 2026-12-20 | - | DOC2 | feito | #518 | - | revisao 40, PR 1 | 761 | 0 | nao
 2026-12-20 | - | DOC4 | feito | #518 | - | revisao 40, PR 1 | 761 | 0 | nao
 2026-12-20 | - | DOC9 | feito | #518 | - | revisao 40, PR 1 | 761 | 0 | nao
+2026-12-20 | - | PV2 | em andamento | #521 | - | PR 2: jogo achado ao segurar o combo (overlay.prepareWhileHeld, desligado); AP4: pausa ~34 -> ~17 ms | 141 | 0 | nao

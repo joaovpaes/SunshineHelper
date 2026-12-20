@@ -4,7 +4,8 @@ using Xunit;
 
 namespace SunshineHelper.Application.Tests.Overlay;
 
-/// <summary>D-OVERLAY-FLUIDEZ-60FPS: the count of frames drawn while the overlay slides, told in the log.</summary>
+/// <summary>D-OVERLAY-FLUIDEZ-60FPS and D-OVERLAY-PAUSA-QUADROS: the count of frames drawn while the overlay slides,
+/// and when the slow ones came, told in the log.</summary>
 public class FrameCadenceTests
 {
     private static TimeSpan Ms(double ms) => TimeSpan.FromMilliseconds(ms);
@@ -70,6 +71,35 @@ public class FrameCadenceTests
 
         string line = cadence.Describe("slide in", 120);
 
-        line.ShouldBe("slide in: 11 frames in 100 ms (100 per second), longest gap 10 ms; asked for 120 per second");
+        line.ShouldBe("slide in: 11 frames in 100 ms (100 per second), longest gap 10 ms; asked for 120 per second; median gap 10 ms; 0 slow over 13 ms");
+    }
+
+    [Fact]
+    public void Um_tranco_so_aparece_com_o_momento_em_que_comecou()
+    {
+        // D-OVERLAY-PAUSA-QUADROS: one stall (the app busy) and an even slowness (the screen) look alike in the rate.
+        var cadence = new FrameCadence();
+        foreach (double t in new double[] { 0, 8, 16, 66, 74, 82 })
+        {
+            cadence.Tick(Ms(t));
+        }
+
+        string line = cadence.Describe("slide in", 120);
+
+        line.ShouldEndWith("; median gap 8 ms; 1 slow over 13 ms; worst at 16 ms (50)");
+    }
+
+    [Fact]
+    public void Lento_por_igual_mostra_a_mediana_alta_e_os_tres_piores()
+    {
+        var cadence = new FrameCadence();
+        foreach (double t in new double[] { 0, 15, 30, 50, 65, 80 })
+        {
+            cadence.Tick(Ms(t));
+        }
+
+        string line = cadence.Describe("slide in", 120);
+
+        line.ShouldEndWith("; median gap 15 ms; 5 slow over 13 ms; worst at 30 ms (20), 0 ms (15), 15 ms (15)");
     }
 }
