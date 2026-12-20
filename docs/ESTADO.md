@@ -3,10 +3,12 @@
 
 ## Agora
 - Marco: 0.2 · Transições. Plano: revisão 40 ajustada (ROADMAP): Fase 0 → Fase 1 → refino → `v0.2.0-rc.1` → `v0.2.0`
-- Em andamento: DOC1, DOC2, DOC4 e DOC9 (ramo `docs/rev40-plan-and-diet`), com o adendo do Defender (ADR 0047)
-- Próximo: adendos aos ADRs 0042, 0058 e 0025 e o ADR do tema; depois DOC3 e DOC6
+- Feito: DOC1, DOC2, DOC4, DOC9 e o adendo do Defender no ADR 0047 (#518)
+- Próximo (proposto ao João, sem objeção): PV2, overlay com jogo: preparar a janela e achar o jogo enquanto o combo é segurado, e
+  corrigir a travada ao fechar (D-OVERLAY-FECHAR-TRAVA). Plano curto e "pode seguir" antes do código
+- Depois: adendos aos ADRs 0042, 0058 e 0025 e o ADR do tema; DOC3 e DOC6
 - Problemas em aberto: `docs/progresso/ABERTOS.md` (gerado)
-- Overlay com jogo (PV2): causas medidas na `preview.7`; a solução espera a escolha do João
+- PV2, relato do João: às vezes uma travada na entrada (1 vez); números no `problemas.log`
 - Interruptores: 28, dos quais 16 vêm desligados; o estado de fábrica (PV0) se decide antes da `preview.8`
 - Toda sexta, antes das 17h: resumo da semana (`docs/regras/ciclo-e-cota.md`)
 - Bloqueios: nenhum
