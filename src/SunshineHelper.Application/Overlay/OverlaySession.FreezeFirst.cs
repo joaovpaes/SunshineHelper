@@ -41,6 +41,13 @@ public sealed partial class OverlaySession
 
     private bool FreezeFirstOn => new FeatureFlags(_host.Settings).IsEnabled(FeatureCatalog.FreezeFirstKey);
 
+    /// <summary>True when the key that lets the app take the front goes out before the game is frozen
+    /// (D-OVERLAY-PRIMEIRA-ABERTURA). Over an administrator game the task asks for the front instead.</summary>
+    private bool UnlocksBeforeFreeze(ForegroundWindow pauseTarget) =>
+        _takeFocus
+        && new FeatureFlags(_host.Settings).IsEnabled(FeatureCatalog.UnlockBeforeFreezeKey)
+        && !OverlayFrontService.NeedsTask(_host.OverlayFront.Classify(pauseTarget));
+
     /// <summary>This app's process when the freeze and the front go in one run of the administrator task: the
     /// switch is on, the overlay takes the focus and the game in front runs as administrator. Null otherwise.</summary>
     private ProcessIdentity? AppForOneRun(ForegroundWindow pauseTarget) =>

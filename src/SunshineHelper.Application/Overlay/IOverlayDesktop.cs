@@ -20,6 +20,9 @@ public interface IOverlayDesktop
     /// <summary>Asks Windows to bring <paramref name="window"/> to the front.</summary>
     FocusOutcome Focus(nint window);
 
+    /// <summary>Sends the key no program uses, which lets this app take the front a moment later.</summary>
+    void UnlockFocus();
+
     /// <summary>Restores a minimized window; true when it was minimized.</summary>
     bool Restore(nint window);
 

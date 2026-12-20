@@ -22,6 +22,9 @@ internal sealed class FakeOverlayDesktop(List<string> journal, FakeGameEnvironme
     /// <summary>What happens while Windows answers a request for the focus (a slow answer moves the clock).</summary>
     public Action? OnFocus { get; set; }
 
+    /// <summary>What happens while the unlock key is sent.</summary>
+    public Action? OnUnlock { get; set; }
+
     public FakeOverlaySurface? Surface { get; private set; }
 
     public nint GetForeground() => Foreground;
@@ -39,6 +42,12 @@ internal sealed class FakeOverlayDesktop(List<string> journal, FakeGameEnvironme
 
         Foreground = window;
         return FocusOutcome.Direct;
+    }
+
+    public void UnlockFocus()
+    {
+        journal.Add("unlock-key");
+        OnUnlock?.Invoke();
     }
 
     public bool Restore(nint window)

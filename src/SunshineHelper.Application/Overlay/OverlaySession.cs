@@ -166,6 +166,12 @@ public sealed partial class OverlaySession
                 return;
             }
 
+            if (UnlocksBeforeFreeze(pauseTarget))
+            {
+                _desktop.UnlockFocus();
+                _steps.Mark("unlock");
+            }
+
             _opening = true;
             _openCancelled = new TaskCompletionSource();
             FreezeThenShowAsync(openStarted, pauseTarget, frontBefore).Observe(_fireLog, "overlay", "freeze then show");
