@@ -2,12 +2,13 @@ using Shouldly;
 using SunshineHelper.Application.Launcher;
 using SunshineHelper.Application.Pause;
 using SunshineHelper.Application.Playnite;
+using SunshineHelper.Application.Tests.Settings;
 using SunshineHelper.Domain.Settings;
 using Xunit;
 
 namespace SunshineHelper.Application.Tests.Pause;
 
-public sealed class PauseTargetResolverTests
+public sealed partial class PauseTargetResolverTests
 {
     private static readonly DateTimeOffset _startedAt = new(2026, 12, 6, 20, 0, 0, TimeSpan.Zero);
     private const string Folder = @"D:\Games\Alpha";
@@ -15,6 +16,7 @@ public sealed class PauseTargetResolverTests
     private readonly FakeSource _source = new();
     private readonly FakeLookup _lookup = new();
     private readonly FakeSearch _search = new();
+    private readonly FakeTimeProvider _time = new(_startedAt);
     private readonly PauseTargetResolver _resolver;
     private AppSettings _settings = AppSettings.CreateDefault() with
     {
@@ -23,7 +25,7 @@ public sealed class PauseTargetResolverTests
 
     public PauseTargetResolverTests()
     {
-        _resolver = new PauseTargetResolver(new GameNameResolver(_source, _lookup), _search);
+        _resolver = new PauseTargetResolver(new GameNameResolver(_source, _lookup), _search, _time);
     }
 
     private static string Record(int processId = 4321, string folder = Folder) =>
@@ -312,9 +314,15 @@ public sealed class PauseTargetResolverTests
 
         public Dictionary<int, IReadOnlyList<FoundProcess>> Descendants { get; } = [];
 
+        public int FolderSearches { get; private set; }
+
         public FoundProcess? Find(int processId) => ById.GetValueOrDefault(processId);
 
-        public IReadOnlyList<FoundProcess> WindowedInFolder(string folder) => folder == Folder ? InFolder : [];
+        public IReadOnlyList<FoundProcess> WindowedInFolder(string folder)
+        {
+            FolderSearches++;
+            return folder == Folder ? InFolder : [];
+        }
 
         public IReadOnlyList<FoundProcess> WindowedDescendantsOf(int processId) =>
             Descendants.TryGetValue(processId, out IReadOnlyList<FoundProcess>? list) ? list : [];

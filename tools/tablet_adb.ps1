@@ -279,6 +279,7 @@ function Invoke-Stream {
     Open-AppList
     $node = Find-AppTile $App
     if (-not $node) { throw "stream: no app '$App' in Moonlight's list." }
+    $script:streamTappedAt = Get-Date
     Invoke-TapNode $node
     Write-Host "stream: tapped '$App' in Moonlight's list"
     Wait-StreamShown
@@ -305,6 +306,7 @@ function Invoke-Resume {
     Invoke-TapNode $running   # opens the app's menu
     $back = Find-UiNode '^(Retornar ao Jogo|Resume Session|Resume Game)\|'
     if (-not $back) { throw 'resume: no "Resume game" in the app menu.' }
+    $script:streamTappedAt = Get-Date
     Invoke-TapNode $back
     Write-Host 'resume: Moonlight > the running app > Resume game'
     Wait-StreamShown
@@ -401,7 +403,19 @@ function Test-PadDropped {
     $log = Join-Path $SunshineConfig 'sunshine.log'
     if (-not (Test-Path $log)) { return $false }
     $state = ''
-    foreach ($line in (Get-Content $log -Tail 4000)) {
+    # Sunshine writes its log late: until this stream's CLIENT CONNECTED is in it, the last lines are the previous
+    # session's, whose pad may have gone at its end; that is no answer about this one (it ended a run on 2026-12-20).
+    $lines = @(Get-Content $log -Tail 4000)
+    if ($script:streamTappedAt) {
+        $since = $script:streamTappedAt.AddSeconds(-2).ToString('yyyy-MM-dd HH:mm:ss.fff')
+        $first = -1
+        for ($i = 0; $i -lt $lines.Count; $i++) {
+            if ($lines[$i] -match '^\[([\d\- :.]{23})\]: Info: CLIENT CONNECTED' -and $Matches[1] -ge $since) { $first = $i; break }
+        }
+        if ($first -lt 0) { return $false }
+        $lines = $lines[$first..($lines.Count - 1)]
+    }
+    foreach ($line in $lines) {
         # The pad also goes when the client leaves; Sunshine writes its log late, so that may be the last thing in it.
         if ($line -match 'CLIENT (DIS)?CONNECTED') { $state = '' }
         elseif ($line -match 'Connecting to ViGEmBus') { $state = 'alive' }

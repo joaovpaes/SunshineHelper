@@ -351,7 +351,8 @@ public sealed class GamePauseService : IDisposable
     private (GameCandidate? Game, PauseOutcome Refused, string Source) FindTarget(
         ForegroundWindow foreground, DateTimeOffset sessionStartedAt, AppSettings settings, PauseTargetResolver targets)
     {
-        PauseTargetResult? fromPlaynite = targets.Resolve(settings);
+        // A game found while the overlay combo was held is only checked here (PV2; empty when the switch is off).
+        PauseTargetResult? fromPlaynite = targets.Resolve(settings, usePrepared: true);
         if (fromPlaynite is null)
         {
             (GameCandidate? front, PauseOutcome frontOutcome) = FindGame(foreground, sessionStartedAt, settings);
@@ -365,7 +366,8 @@ public sealed class GamePauseService : IDisposable
         }
         else
         {
-            _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.PauseTarget, "target: " + fromPlaynite.Source + " ('" + fromPlaynite.Game.Process.Name + "')");
+            _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.PauseTarget, "target: " + fromPlaynite.Source + " ('" + fromPlaynite.Game.Process.Name + "')"
+                + (fromPlaynite.Prepared ? "; found while the combo was held" : string.Empty));
         }
 
         return (fromPlaynite.Game, outcome, fromPlaynite.Source);

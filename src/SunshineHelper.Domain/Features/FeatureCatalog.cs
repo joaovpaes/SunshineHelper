@@ -138,6 +138,10 @@ public static class FeatureCatalog
     /// docs/adr/0015-overlay-pelo-controle.md).</summary>
     public const string SmoothWindowKey = "overlay.smoothWindow";
 
+    /// <summary>The game is found while the overlay combo is held, and the opening only checks that it is still the
+    /// same program (PV2, D-OVERLAY-PRIMEIRA-ABERTURA, addendum 4 of docs/adr/0029).</summary>
+    public const string PrepareWhileHeldKey = "overlay.prepareWhileHeld";
+
     public static IReadOnlyList<FeatureDefinition> All { get; } =
     [
         new FeatureDefinition(FreezeFirstKey, "Feature.FreezeFirst", OnByDefault: true),
@@ -169,6 +173,7 @@ public static class FeatureCatalog
         new FeatureDefinition(UnlockBeforeFreezeKey, "Feature.UnlockBeforeFreeze", OnByDefault: true),
         new FeatureDefinition(WarmUpWindowKey, "Feature.WarmUpWindow", OnByDefault: true),
         new FeatureDefinition(SmoothWindowKey, "Feature.SmoothWindow"),
+        new FeatureDefinition(PrepareWhileHeldKey, "Feature.PrepareWhileHeld"),
     ];
 
     /// <summary>The state of a key the file does not mention: the catalog default; unknown keys are off.</summary>

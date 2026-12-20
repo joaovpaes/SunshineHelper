@@ -745,6 +745,8 @@
     <sys:String x:Key="Feature.WarmUpWindow.Hint">A primeira abertura do overlay costuma ser mais lenta que as outras. Com esta opção, o app prepara o overlay quando a transmissão começa, sem mostrar nada na tela. Usa um pouco mais de memória nas transmissões em que você não abre o overlay.</sys:String>
     <sys:String x:Key="Feature.SmoothWindow.Name">Animação do overlay mais fluida</sys:String>
     <sys:String x:Key="Feature.SmoothWindow.Hint">O painel do overlay entra e sai da tela com mais quadros por segundo. O visual é o mesmo. Se o fundo ficar preto ou com cores erradas, desligue.</sys:String>
+    <sys:String x:Key="Feature.PrepareWhileHeld.Name">Abrir o overlay mais rápido sobre o jogo</sys:String>
+    <sys:String x:Key="Feature.PrepareWhileHeld.Hint">Enquanto você segura os botões do overlay, o app já procura o jogo, e o overlay abre mais cedo. Se o overlay pausar o programa errado, desligue.</sys:String>
     <sys:String x:Key="Feature.RtssOsd.Name">Telemetria do RTSS no overlay</sys:String>
     <sys:String x:Key="Feature.RtssOsd.Hint">Cada transmissão começa com os números de desempenho do RTSS escondidos. A primeira linha da aba Atalhos do overlay liga e desliga. Quando a transmissão acaba, eles voltam a ficar como estavam antes.</sys:String>
     <sys:String x:Key="Feature.RtssWarning.Name">Aviso do RTSS fechado no overlay</sys:String>
