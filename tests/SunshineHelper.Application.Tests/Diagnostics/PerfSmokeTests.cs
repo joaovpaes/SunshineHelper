@@ -160,4 +160,36 @@ public class PerfSmokeTests
 
         result.Passed.ShouldBeTrue();
     }
+
+    [Fact]
+    public async Task Runner_julga_pelos_ciclos_e_mostra_o_numero_do_relogio_ao_lado()
+    {
+        var time = new FakeTimeProvider(new DateTimeOffset(2026, 12, 19, 12, 0, 0, TimeSpan.Zero));
+        double cycleSeconds = 0;
+        double timerSeconds = 0;
+
+        Task Wait(TimeSpan span, CancellationToken token)
+        {
+            time.Now = time.Now.Add(span);
+            cycleSeconds += 0.004 * span.TotalSeconds; // 0.1% of 4 cores
+            timerSeconds += 0.012 * span.TotalSeconds; // 0.3%: the timer's luck must not fail the run
+            return Task.CompletedTask;
+        }
+
+        PerfSmokeResult result = await PerfSmokeRunner.RunAsync(
+            () => new ProcessReading(TimeSpan.FromSeconds(cycleSeconds), 70L * 1024 * 1024)
+            {
+                TimerCpuTime = TimeSpan.FromSeconds(timerSeconds),
+            },
+            Wait,
+            time,
+            cores: 4,
+            duration: PerfSmokeRequest.DefaultDuration,
+            CancellationToken.None);
+
+        result.Passed.ShouldBeTrue();
+        result.AverageCpuPercent.ShouldBe(0.1, 0.001);
+        result.TimerCpuPercent.ShouldNotBeNull().ShouldBe(0.3, 0.001);
+        result.ToJson().ShouldContain("\"timerCpuPercent\":0.300");
+    }
 }

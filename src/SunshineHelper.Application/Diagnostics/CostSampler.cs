@@ -3,7 +3,12 @@ using System.Globalization;
 namespace SunshineHelper.Application.Diagnostics;
 
 /// <summary>One reading of this process: the CPU time used so far and the memory in use.</summary>
-public readonly record struct ProcessReading(TimeSpan CpuTime, long WorkingSetBytes);
+public readonly record struct ProcessReading(TimeSpan CpuTime, long WorkingSetBytes)
+{
+    /// <summary>The CPU time as the Windows timer charges it, when <see cref="CpuTime"/> comes from a finer
+    /// source (the smoke test counts cycles). Only shown beside the result.</summary>
+    public TimeSpan? TimerCpuTime { get; init; }
+}
 
 /// <summary>
 /// Cost of the app during a session (ROADMAP PF2, ADR 0043): every <see cref="Interval"/> it logs the

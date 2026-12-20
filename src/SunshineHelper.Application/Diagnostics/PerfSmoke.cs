@@ -26,6 +26,9 @@ public sealed record PerfSmokeResult(
     /// (D-CI-CONSUMO-LIMITE). Diagnostic only; the verdict uses the average.</summary>
     public IReadOnlyList<double> WindowCpuPercents { get; init; } = [];
 
+    /// <summary>The same average by the Windows timer (15.6 ms steps), to compare; null when not read.</summary>
+    public double? TimerCpuPercent { get; init; }
+
     /// <summary>Budget check. No sample at all fails: a test that measured nothing proves nothing.</summary>
     public static PerfSmokeResult Evaluate(double averageCpu, double peakCpu, double peakMemoryMb, int samples)
     {
@@ -53,9 +56,10 @@ public sealed record PerfSmokeResult(
     {
         string failures = string.Join(",", Failures.Select(f => "\"" + f.Replace("\\", "\\\\", StringComparison.Ordinal).Replace("\"", "\\\"", StringComparison.Ordinal) + "\""));
         string windows = string.Join(",", WindowCpuPercents.Select(w => w.ToString("F3", CultureInfo.InvariantCulture)));
+        string timer = TimerCpuPercent is { } t ? string.Create(CultureInfo.InvariantCulture, $"\"timerCpuPercent\":{t:F3},") : string.Empty;
         return string.Create(
             CultureInfo.InvariantCulture,
-            $"{{\"passed\":{(Passed ? "true" : "false")},\"avgCpuPercent\":{AverageCpuPercent:F3},\"peakCpuPercent\":{PeakCpuPercent:F3},\"peakMemoryMb\":{PeakMemoryMb:F1},\"samples\":{Samples},\"windowCpuPercent\":[{windows}],\"budget\":{{\"cpuPercent\":{PerfBudget.IdleCpuPercent:F1},\"memoryMb\":{PerfBudget.IdleMemoryMb:F0}}},\"failures\":[{failures}]}}");
+            $"{{\"passed\":{(Passed ? "true" : "false")},\"avgCpuPercent\":{AverageCpuPercent:F3},\"peakCpuPercent\":{PeakCpuPercent:F3},\"peakMemoryMb\":{PeakMemoryMb:F1},\"samples\":{Samples},{timer}\"windowCpuPercent\":[{windows}],\"budget\":{{\"cpuPercent\":{PerfBudget.IdleCpuPercent:F1},\"memoryMb\":{PerfBudget.IdleMemoryMb:F0}}},\"failures\":[{failures}]}}");
     }
 }
 
@@ -145,6 +149,13 @@ public static class PerfSmokeRunner
 
         double average = CostSampler.CpuPercent(previous.CpuTime - first.CpuTime, clock.GetElapsedTime(firstAt, previousAt), cores);
         double peakCpu = windows.Count > 0 ? windows.Max() : 0;
-        return PerfSmokeResult.Evaluate(average, peakCpu, peakMemory, windows.Count) with { WindowCpuPercents = windows };
+        double? byTimer = first.TimerCpuTime is { } start && previous.TimerCpuTime is { } end
+            ? CostSampler.CpuPercent(end - start, clock.GetElapsedTime(firstAt, previousAt), cores)
+            : null;
+        return PerfSmokeResult.Evaluate(average, peakCpu, peakMemory, windows.Count) with
+        {
+            WindowCpuPercents = windows,
+            TimerCpuPercent = byTimer,
+        };
     }
 }
