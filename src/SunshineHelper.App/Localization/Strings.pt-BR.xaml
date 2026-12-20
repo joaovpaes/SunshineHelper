@@ -739,6 +739,8 @@
     <sys:String x:Key="Overlay.Hint.TurnOff">Desligar</sys:String>
     <sys:String x:Key="Feature.FreezeAndFront.Name">Overlay mais suave em jogo de administrador</sys:String>
     <sys:String x:Key="Feature.FreezeAndFront.Hint">Com um jogo aberto como administrador, o app pausa o jogo e traz o overlay de uma vez só, e o painel só entra quando está pronto. Precisa da permissão para jogos de administrador; se o botão Atualizar aparecer na tela Geral, clique nele.</sys:String>
+    <sys:String x:Key="Feature.UnlockBeforeFreeze.Name">Overlay mais rápido na primeira abertura do jogo</sys:String>
+    <sys:String x:Key="Feature.UnlockBeforeFreeze.Hint">Em alguns jogos, a primeira abertura do overlay demora mais de meio segundo. Com esta opção, o app se prepara antes de pausar o jogo. Se o jogo trocar os botões do controle por teclas na tela, desligue.</sys:String>
     <sys:String x:Key="Feature.RtssOsd.Name">Telemetria do RTSS no overlay</sys:String>
     <sys:String x:Key="Feature.RtssOsd.Hint">Cada transmissão começa com os números de desempenho do RTSS escondidos. A primeira linha da aba Atalhos do overlay liga e desliga. Quando a transmissão acaba, eles voltam a ficar como estavam antes.</sys:String>
     <sys:String x:Key="Feature.RtssWarning.Name">Aviso do RTSS fechado no overlay</sys:String>

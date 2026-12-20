@@ -125,6 +125,10 @@ public static class FeatureCatalog
     /// docs/adr/0017-fechar-jogo-de-administrador.md).</summary>
     public const string FreezeAndFrontKey = "overlay.freezeAndFrontInOneRun";
 
+    /// <summary>The key that lets the overlay take the front is sent before the game is frozen: some games,
+    /// frozen, held it for ~630 ms (D-OVERLAY-PRIMEIRA-ABERTURA, addendum of docs/adr/0029).</summary>
+    public const string UnlockBeforeFreezeKey = "overlay.unlockBeforeFreeze";
+
     public static IReadOnlyList<FeatureDefinition> All { get; } =
     [
         new FeatureDefinition(FreezeFirstKey, "Feature.FreezeFirst", OnByDefault: true),
@@ -153,6 +157,7 @@ public static class FeatureCatalog
         new FeatureDefinition(ControllerNoticeKey, "Feature.ControllerNotice"),
         new FeatureDefinition(RtssOsdToggleKey, "Feature.RtssOsd"),
         new FeatureDefinition(FreezeAndFrontKey, "Feature.FreezeAndFront", OnByDefault: true),
+        new FeatureDefinition(UnlockBeforeFreezeKey, "Feature.UnlockBeforeFreeze"),
     ];
 
     /// <summary>The state of a key the file does not mention: the catalog default; unknown keys are off.</summary>

@@ -59,6 +59,11 @@ public static class WindowsForegroundFocus
         return outcome;
     }
 
+    /// <summary>Sends the unassigned key, so the next request for the front counts as coming from the program of
+    /// the last input. With the program in front frozen, Windows was measured to hold this call for ~630 ms
+    /// (D-OVERLAY-PRIMEIRA-ABERTURA): send it before the freeze.</summary>
+    public static void SendUnlockKey() => _ = new WindowsKeyboardSender().Send(_unlockKey);
+
     private static FocusOutcome Request(nint window, StepTimes steps)
     {
         if (window == 0)
@@ -79,7 +84,7 @@ public static class WindowsForegroundFocus
             return FocusOutcome.Direct;
         }
 
-        _ = new WindowsKeyboardSender().Send(_unlockKey);
+        SendUnlockKey();
         steps.Mark("key");
         done = PInvoke.SetForegroundWindow(target) && IsInFront(target);
         steps.Mark("after-key");

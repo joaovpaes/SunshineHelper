@@ -44,3 +44,12 @@ Descartada a alternativa de reaproveitar a lista de proteção do fechar-jogo (`
 fechar o jogo. O campo novo subiu o `schemaVersion` para 2 (migração `AddPauseExceptionsMigration`). As proteções
 (Windows, Sunshine, o app, lista do usuário, anticheat) continuam valendo e nunca relaxam.
 
+### 2. Adendo (2026-12-20, D-OVERLAY-PRIMEIRA-ABERTURA, opção A do autor): tecla neutra antes de congelar
+
+Medido no AP4 (`overlay#2007`): no Beast of Reincarnation, 627 dos 737 ms da primeira abertura são o `SendInput` da tecla
+neutra, chamado com o jogo já congelado. Explicação provável, não provada: o jogo tem um gancho de teclado e, congelado,
+não responde; o Windows espera o limite dele para apertar e para soltar.
+
+Com `overlay.unlockBeforeFreeze` ligada (desligada por padrão), a tecla sai antes da pausa, quando o overlay vai tirar o
+foco e o jogo não é de administrador. Se o Windows ainda recusar a frente, valem as tentativas de antes. Custo: a tecla
+passa a ser enviada em toda abertura, com o jogo rodando, e um jogo pode trocar os botões do controle por teclas na tela.
