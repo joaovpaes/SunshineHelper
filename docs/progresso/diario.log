@@ -286,3 +286,4 @@
 2026-12-14 | - | D-OVERLAY-FICA-APOS-RESTAURAR | feito | #478 | - | overlay fecha no fim da transmissao depois do Restaurar agora; falta provar no AP4 | 40 | 0 | nao
 2026-12-20 | - | D-OVERLAY-PRIMEIRA-ABERTURA | feito | #509 | - | registro do tempo de cada etapa (overlay#2007), sem mudar comportamento; medido no AP4; falta corrigir | 121 | 0 | nao
 2026-12-20 | - | D-OVERLAY-PRIMEIRA-ABERTURA | feito | #510 | - | tecla neutra antes de congelar, interruptor overlay.unlockBeforeFreeze desligado; provado no AP4 (Beast 790 para 183 ms) | 48 | 0 | nao
+2026-12-20 | - | D-OVERLAY-PRIMEIRA-ABERTURA | feito | #511 | - | janela mostrada uma vez fora da tela no comeco da transmissao, interruptor overlay.warmUpWindow desligado; AP4 (JR1): 1a abertura de ~202 para ~164 ms, ~50 MB a mais ate a 1a abertura; meta 150 nao atingida | 119 | 0 | nao

@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Runtime.InteropServices;
 using Shouldly;
 using SunshineHelper.Infrastructure.Pause;
 using Xunit;
@@ -64,4 +65,96 @@ public sealed class WindowsGameProcessSearchTests
             child.WaitForExit();
         }
     }
+
+    [Fact]
+    public void Um_programa_com_janela_visivel_e_achado_pela_pasta_com_a_mesma_janela_que_o_NET_aponta()
+    {
+        nint window = CreateTestWindow(visible: true);
+        try
+        {
+            nint expected = Process.GetCurrentProcess().MainWindowHandle;
+            expected.ShouldNotBe(0);
+
+            var found = _search.WindowedInFolder(OwnFolder()).Where(item => item.Process.Id == Environment.ProcessId).ToList();
+
+            found.ShouldHaveSingleItem().Window.ShouldBe(expected);
+            found[0].Elevated.ShouldBeFalse();
+        }
+        finally
+        {
+            DestroyWindow(window);
+        }
+    }
+
+    [Fact]
+    public void Um_programa_so_com_janela_escondida_nao_e_achado_pela_pasta()
+    {
+        nint window = CreateTestWindow(visible: false);
+        try
+        {
+            Process.GetCurrentProcess().MainWindowHandle.ShouldBe(0);
+            _search.WindowedInFolder(OwnFolder()).ShouldNotContain(item => item.Process.Id == Environment.ProcessId);
+        }
+        finally
+        {
+            DestroyWindow(window);
+        }
+    }
+
+    [Fact]
+    public void Um_programa_com_janela_e_achado_entre_os_descendentes_de_quem_o_abriu()
+    {
+        int parent = ParentOf(Environment.ProcessId);
+        nint window = CreateTestWindow(visible: true);
+        try
+        {
+            _search.WindowedDescendantsOf(parent).ShouldContain(item => item.Process.Id == Environment.ProcessId && item.Window != 0);
+        }
+        finally
+        {
+            DestroyWindow(window);
+        }
+    }
+
+    private static string OwnFolder() => Path.GetDirectoryName(Environment.ProcessPath)!;
+
+    /// <summary>A window far outside the monitors that takes no focus.</summary>
+    private static nint CreateTestWindow(bool visible)
+    {
+        const uint noActivateToolWindow = 0x08000080;
+        const uint popup = 0x80000000;
+        const uint visibleStyle = 0x10000000;
+        nint window = CreateWindowEx(noActivateToolWindow, "STATIC", null, popup | (visible ? visibleStyle : 0), -32000, -32000, 10, 10, 0, 0, 0, 0);
+        window.ShouldNotBe(0);
+        return window;
+    }
+
+    private static int ParentOf(int processId)
+    {
+        using var process = Process.GetProcessById(processId);
+        NtQueryInformationProcess(process.Handle, 0, out BasicInformation information, Marshal.SizeOf<BasicInformation>(), out _).ShouldBe(0);
+        return (int)information.ParentId;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct BasicInformation
+    {
+        public nint ExitStatus;
+        public nint Peb;
+        public nint Affinity;
+        public nint Priority;
+        public nint Id;
+        public nint ParentId;
+    }
+
+    [DllImport("ntdll.dll")]
+    private static extern int NtQueryInformationProcess(nint process, int kind, out BasicInformation information, int length, out int returned);
+
+    [DllImport("user32.dll", EntryPoint = "CreateWindowExW", CharSet = CharSet.Unicode)]
+    private static extern nint CreateWindowEx(
+        uint exStyle, string className, string? title, uint style, int x, int y, int width, int height, nint parent, nint menu, nint instance, nint param);
+
+    [DllImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool DestroyWindow(nint window);
 }

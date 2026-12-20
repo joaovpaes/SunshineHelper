@@ -46,6 +46,9 @@ ShowWindow
 SetWindowPos
 SetThreadDpiAwarenessContext
 
+// Pause/MainWindows.cs (the main window of every program, in one pass)
+EnumWindows
+
 // Playnite/WindowsPlayniteActivation.cs (tell Playnite in front that it is the active program)
 EnumThreadWindows
 SendNotifyMessage
