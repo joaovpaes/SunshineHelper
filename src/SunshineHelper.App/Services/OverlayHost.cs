@@ -1,5 +1,7 @@
 using SunshineHelper.Application.Diagnostics;
+using SunshineHelper.Application.Features;
 using SunshineHelper.Application.Overlay;
+using SunshineHelper.Domain.Features;
 
 namespace SunshineHelper.App.Services;
 
@@ -18,7 +20,8 @@ internal sealed class OverlayHost
     {
         var desktop = new WindowsOverlayDesktop(
             line => host.Log(DiagnosticLevel.Info, "overlay", DiagnosticEvents.OverlayAnimationCadence, line),
-            line => host.Log(DiagnosticLevel.Info, "overlay", DiagnosticEvents.OverlayOpenSteps, line));
+            line => host.Log(DiagnosticLevel.Info, "overlay", DiagnosticEvents.OverlayOpenSteps, line),
+            () => new FeatureFlags(host.Settings).IsEnabled(FeatureCatalog.SmoothWindowKey));
         _session = new OverlaySession(host, desktop, new DispatcherOverlayClock(TimeProvider.System));
     }
 

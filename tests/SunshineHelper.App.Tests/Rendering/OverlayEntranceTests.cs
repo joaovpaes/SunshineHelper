@@ -1,6 +1,8 @@
 using System.Windows;
+using System.Windows.Interop;
 using System.Windows.Media;
 using Shouldly;
+using SunshineHelper.App.Services;
 using SunshineHelper.Application.Overlay;
 using Xunit;
 
@@ -48,5 +50,31 @@ public sealed class OverlayEntranceTests
         right.ShouldBeLessThan(SystemParameters.VirtualScreenLeft);
         active.ShouldBeFalse();
         stillVisible.ShouldBeFalse();
+    }
+
+    /// <summary>D-OVERLAY-PAUSA-QUADROS: with <c>overlay.smoothWindow</c> the window is not a WPF layered window (the
+    /// style WPF copies every frame for) and its background is clear; without it, all is as before.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Windows_mixes_the_overlay_only_with_the_switch_on(bool smooth)
+    {
+        var (layered, alpha, log) = Sta.Run(() =>
+        {
+            Sta.UseTheme("Dark");
+            Sta.UseTexts(longer: false);
+            var lines = new List<string>();
+            var desktop = new WindowsOverlayDesktop(lines.Add, null, () => smooth);
+            var window = (OverlayWindow)desktop.CreateSurface(name => name ?? string.Empty);
+            var target = HwndSource.FromHwnd(window.Handle)!.CompositionTarget!;
+            bool perPixel = target.UsesPerPixelOpacity;
+            byte clear = target.BackgroundColor.A;
+            window.Close();
+            return (perPixel, clear, lines);
+        });
+
+        layered.ShouldBe(!smooth);
+        alpha.ShouldBe((byte)0);
+        log.ShouldBeEmpty();
     }
 }

@@ -13,11 +13,13 @@ internal sealed class WindowsOverlayDesktop : IOverlayDesktop
 {
     private readonly Action<string>? _cadenceLog;
     private readonly Action<string>? _focusLog;
+    private readonly Func<bool>? _smoothWindow;
 
-    public WindowsOverlayDesktop(Action<string>? cadenceLog = null, Action<string>? focusLog = null)
+    public WindowsOverlayDesktop(Action<string>? cadenceLog = null, Action<string>? focusLog = null, Func<bool>? smoothWindow = null)
     {
         _cadenceLog = cadenceLog;
         _focusLog = focusLog;
+        _smoothWindow = smoothWindow;
     }
 
     public nint GetForeground() => WindowsForegroundFocus.GetForeground();
@@ -74,7 +76,7 @@ internal sealed class WindowsOverlayDesktop : IOverlayDesktop
         System.Windows.Application.Current.TryFindResource(key) as string ?? key;
 
     public IOverlaySurface CreateSurface(Func<string?, string> displayName) =>
-        new OverlayWindow { DisplayName = displayName, CadenceLog = _cadenceLog };
+        new OverlayWindow { DisplayName = displayName, CadenceLog = _cadenceLog, BlendedByWindows = _smoothWindow?.Invoke() == true };
 
     public Task<CreatedPackage> CreatePackageAsync() =>
         // Event logs and the other programs' files take a while: off the overlay's thread.
