@@ -129,6 +129,10 @@ public static class FeatureCatalog
     /// frozen, held it for ~630 ms (D-OVERLAY-PRIMEIRA-ABERTURA, addendum of docs/adr/0029).</summary>
     public const string UnlockBeforeFreezeKey = "overlay.unlockBeforeFreeze";
 
+    /// <summary>When a stream starts, the overlay window is shown once outside the screen, so the first opening
+    /// over a game does not pay for it (D-OVERLAY-PRIMEIRA-ABERTURA, addendum 3 of docs/adr/0029).</summary>
+    public const string WarmUpWindowKey = "overlay.warmUpWindow";
+
     public static IReadOnlyList<FeatureDefinition> All { get; } =
     [
         new FeatureDefinition(FreezeFirstKey, "Feature.FreezeFirst", OnByDefault: true),
@@ -158,6 +162,7 @@ public static class FeatureCatalog
         new FeatureDefinition(RtssOsdToggleKey, "Feature.RtssOsd"),
         new FeatureDefinition(FreezeAndFrontKey, "Feature.FreezeAndFront", OnByDefault: true),
         new FeatureDefinition(UnlockBeforeFreezeKey, "Feature.UnlockBeforeFreeze"),
+        new FeatureDefinition(WarmUpWindowKey, "Feature.WarmUpWindow"),
     ];
 
     /// <summary>The state of a key the file does not mention: the catalog default; unknown keys are off.</summary>

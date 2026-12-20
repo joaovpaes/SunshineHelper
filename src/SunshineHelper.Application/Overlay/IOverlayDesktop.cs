@@ -60,6 +60,10 @@ public interface IOverlaySurface
     /// <summary>The way in of a window opened with <see cref="OpenHidden"/>.</summary>
     void Reveal();
 
+    /// <summary>Shows the window outside the screen and without activating it, only so that the next one
+    /// opens faster (D-OVERLAY-PRIMEIRA-ABERTURA); it is closed right after.</summary>
+    void OpenOffScreen();
+
     void Render(OverlayModel model, OverlayView view);
 
     /// <summary>Fits the window to the screen as it is now and hides everything behind it until it

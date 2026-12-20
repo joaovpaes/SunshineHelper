@@ -194,6 +194,7 @@ public sealed partial class OverlaySession
         // D-OVERLAY-ABRIR-ADMIN: which program is in front right after the game was frozen.
         int frontAtShow = early is not null ? _desktop.GetForegroundProcessId() : frontBefore;
         _window = _desktop.CreateSurface(_host.GameNames.Display);
+        _windowWarm = true;
         _steps?.Mark("create");
         _hidden = oneRun is not null;
         if (_hidden)

@@ -129,6 +129,7 @@ public partial class App : System.Windows.Application
         _overlay = overlay;
         overlay.PackageCreated += package => _window?.ShowPackage(package);
         _host.OverlayRequested += () => Dispatcher.InvokeAsync(overlay.Open);
+        _host.StreamApplied += _ => Dispatcher.InvokeAsync(() => _host?.Fire(overlay.WarmUpAsync(), "overlay", "warm up the window"));
         WireCrashTest(CrashTestModes.Parse(e.Args), _host);
         _closeAlert = new CloseGameAlertHost(_host.CloseGameAlert, Dispatcher);
         if (uiTestGame is null)

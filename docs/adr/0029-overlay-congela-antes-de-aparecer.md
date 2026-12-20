@@ -53,3 +53,20 @@ não responde; o Windows espera o limite dele para apertar e para soltar.
 Com `overlay.unlockBeforeFreeze` ligada (desligada por padrão), a tecla sai antes da pausa, quando o overlay vai tirar o
 foco e o jogo não é de administrador. Se o Windows ainda recusar a frente, valem as tentativas de antes. Custo: a tecla
 passa a ser enviada em toda abertura, com o jogo rodando, e um jogo pode trocar os botões do controle por teclas na tela.
+
+### 3. Adendo (2026-12-20, D-OVERLAY-PRIMEIRA-ABERTURA, opção A do autor): janela preparada no começo da transmissão
+
+Na primeira abertura depois de abrir o app, mostrar a janela custa 55 a 87 ms; nas seguintes, 25 a 35 ms (AP4). Medido no
+PC com um programa separado, publicado como o app (criar + mostrar + desenhar, 4 rodadas por variante):
+
+| Preparo | 1ª abertura | Memória no fim, com 3 aberturas |
+|---|---|---|
+| nenhum | 188 a 198 ms (seguintes: ~58) | 229 a 250 MB |
+| montar sem mostrar | 79 a 82 ms | 215 a 242 MB |
+| mostrar com opacidade zero | 75 a 77 ms | 207 a 238 MB |
+| mostrar fora da tela | 61 a 68 ms | 218 a 249 MB |
+
+Com `overlay.warmUpWindow` ligada (desligada por padrão), na primeira transmissão desde que o app abriu a janela é mostrada
+uma vez fora de todos os monitores, sem foco, e fechada após 100 ms (`overlay#2008`). Custo: ~200 ms da linha da interface
+nesse momento, e a memória da janela passa a ser gasta também quando o overlay não é aberto na transmissão. O autor
+decidiu rever a memória à parte (ADR 0043). A 1ª pausa do jogo (~27 ms a mais) fica fora.

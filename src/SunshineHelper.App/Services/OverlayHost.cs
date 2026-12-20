@@ -38,6 +38,9 @@ internal sealed class OverlayHost
     /// <summary>Opens the overlay. Does nothing when it is already open.</summary>
     public void Open() => _session.Open();
 
+    /// <summary>Gets the window ready for the first opening (D-OVERLAY-PRIMEIRA-ABERTURA).</summary>
+    public Task WarmUpAsync() => _session.WarmUpAsync();
+
     /// <summary>Closes the overlay.</summary>
     public void Close() => _session.Close();
 }
