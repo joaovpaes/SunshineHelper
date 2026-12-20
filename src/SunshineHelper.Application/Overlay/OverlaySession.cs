@@ -410,7 +410,8 @@ public sealed partial class OverlaySession
 
             if (takeFocus && previous != 0)
             {
-                var outcome = _desktop.Focus(previous);
+                // Not on this thread: it is drawing the way out, and Windows may take long to answer.
+                var outcome = await _desktop.FocusAsync(previous);
                 _host.Log(
                     DiagnosticLevel.Info,
                     "overlay",

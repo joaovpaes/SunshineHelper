@@ -44,6 +44,20 @@ internal sealed class FakeOverlayDesktop(List<string> journal, FakeGameEnvironme
         return FocusOutcome.Direct;
     }
 
+    /// <summary>Set by a test to hold the answer of <see cref="FocusAsync"/> until it ends.</summary>
+    public TaskCompletionSource? SlowFocus { get; set; }
+
+    public async Task<FocusOutcome> FocusAsync(nint window)
+    {
+        if (SlowFocus is { } slow)
+        {
+            journal.Add("focus-async:asked");
+            await slow.Task;
+        }
+
+        return Focus(window);
+    }
+
     public void UnlockFocus()
     {
         journal.Add("unlock-key");
