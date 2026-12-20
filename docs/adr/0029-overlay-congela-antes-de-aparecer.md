@@ -50,7 +50,7 @@ Medido no AP4 (`overlay#2007`): no Beast of Reincarnation, 627 dos 737 ms da pri
 neutra, chamado com o jogo já congelado. Explicação provável, não provada: o jogo tem um gancho de teclado e, congelado,
 não responde; o Windows espera o limite dele para apertar e para soltar.
 
-Com `overlay.unlockBeforeFreeze` ligada (desligada por padrão), a tecla sai antes da pausa, quando o overlay vai tirar o
+Com `overlay.unlockBeforeFreeze` ligada (ligada por padrão desde 2026-12-20, decisão do autor, opção A), a tecla sai antes da pausa, quando o overlay vai tirar o
 foco e o jogo não é de administrador. Se o Windows ainda recusar a frente, valem as tentativas de antes. Custo: a tecla
 passa a ser enviada em toda abertura, com o jogo rodando, e um jogo pode trocar os botões do controle por teclas na tela.
 
@@ -66,7 +66,7 @@ PC com um programa separado, publicado como o app (criar + mostrar + desenhar, 4
 | mostrar com opacidade zero | 75 a 77 ms | 207 a 238 MB |
 | mostrar fora da tela | 61 a 68 ms | 218 a 249 MB |
 
-Com `overlay.warmUpWindow` ligada (desligada por padrão), na primeira transmissão desde que o app abriu a janela é mostrada
+Com `overlay.warmUpWindow` ligada (ligada por padrão desde 2026-12-20, decisão do autor, opção A), na primeira transmissão desde que o app abriu a janela é mostrada
 uma vez fora de todos os monitores, sem foco, e fechada após 100 ms (`overlay#2008`). Custo: ~200 ms da linha da interface
 nesse momento, e a memória da janela passa a ser gasta também quando o overlay não é aberto na transmissão. O autor
 decidiu rever a memória à parte (ADR 0043). A 1ª pausa do jogo (~27 ms a mais) fica fora.
@@ -81,3 +81,6 @@ decidiu rever a memória à parte (ADR 0043). A 1ª pausa do jogo (~27 ms a mais
 O ganho no aparelho é de ~38 ms na 1ª abertura, menor que o do programa separado, e ela continua acima da meta de 150 ms: a
 pausa (~87 ms) é a maior parte. O preparo levou 69 e 71 ms. A cortina não mostrou parada maior com a opção ligada. Sem
 explicação: nas duas rodadas ligadas o programa que fotografava a tela leu ~30% menos quadros depois do preparo.
+
+**Depois da busca do jogo numa só varredura (#514; AP4, 2026-12-20, JR1, 4 rodadas):** 1ª abertura de ~149 ms com a opção
+desligada e ~133 ms com ela ligada, dentro da meta de 150 ms.

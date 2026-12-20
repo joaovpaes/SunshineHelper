@@ -6,7 +6,7 @@ Abra este arquivo antes de mexer em código de sessão, leitura do controle, ove
 - Durante a sessão, com o overlay fechado: CPU média do app abaixo de 0,5% (pico abaixo de 2%), GPU 0%, nada de laço
   ocupado; leitura do controle em thread própria a cada 16 ms, sem alocação; log assíncrono em lote.
 - Abrir o overlay em menos de 150 ms; aplicar o perfil em menos de 10 s. Ocioso: CPU abaixo de 0,2% e memória abaixo
-  de 120 MB.
+  de 350 MB (adendo 4 do ADR 0043); recém-aberto, a CI exige menos de 120 MB.
 - Todo PR que toca código de sessão registra o custo medido na auto-revisão. O teste de fumaça de performance da CI
   (PF3) precisa passar. Ele mede o app **publicado**: as opções do `dotnet publish` em `ci.yml` e `build-package.yml` ficam
   iguais, sem `EnableCompressionInSingleFile` (custa cerca de 95 MB de memória; adendo do ADR 0043).

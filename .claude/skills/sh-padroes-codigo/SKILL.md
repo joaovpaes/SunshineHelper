@@ -60,7 +60,7 @@ modo professor): **Bloqueio** (ID) · **Pergunta** objetiva · **Opções** A e 
   "o principal" nem `\\.\DISPLAYn` fixo; mudança de topologia só temporária e pelo snapshot; taxa de atualização nunca
   muda.
 - **Orçamento de performance (P13, ADR 0043; tabela completa em `docs/regras/desempenho-e-dados.md`):** ocioso
-  CPU < 0,2% e memória < 120 MB; sessão com overlay fechado CPU < 0,5% (pico < 2%) e GPU 0%; controle em thread própria
+  CPU < 0,2% e memória < 350 MB (na CI, recém-aberto, < 120 MB); sessão com overlay fechado CPU < 0,5% (pico < 2%) e GPU 0%; controle em thread própria
   a cada 16 ms sem alocação por leitura; log assíncrono em lote; abrir o overlay < 150 ms; aplicar o perfil < 10 s (teto
   55 s); monitorar processos por evento (consulta periódica só a cada ≥ 2 s). Recurso que estoura não entra.
 - **Tamanho:** PR com até cerca de 400 linhas alteradas fora de testes. Se passar, divida: primeiro a estrutura sem

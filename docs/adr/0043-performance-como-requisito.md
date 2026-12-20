@@ -16,7 +16,7 @@ sentido.
 
 | Momento | Métrica | Orçamento |
 |---|---|---|
-| Ocioso | CPU / memória | < 0,2% / < 120 MB |
+| Ocioso | CPU / memória | < 0,2% / < 350 MB (adendo 4; eram 120 MB) |
 | Sessão, overlay fechado | CPU / GPU do app | < 0,5% (pico < 2%) / 0% |
 | Sessão | Controle | Thread própria, 16 ms, sem alocação por leitura |
 | Sessão | Log | Assíncrono, em lote |
@@ -69,6 +69,19 @@ antes da medição. O número antigo continua no resultado (`timerCpuPercent`), 
 **Limites:** num PC do autor, por 3 minutos, a variação entre leituras caiu de 7,8 para 0,7 ms, mas os ciclos somaram mais
 uso (186 contra 94 ms): o número novo pode ser maior que o antigo. A linha de custo das sessões (`cost sample`) segue no
 contador antigo.
+
+## Adendo 4 (2026-12-20, aceito pelo autor): limite de memória ocioso sobe para 350 MB
+
+**Problema:** o limite de 120 MB não é cumprido depois de uma transmissão, mesmo com os adendos 1 e 2. A única leitura da
+`v0.2.0-preview.6` depois de transmitir foi de 281 MB (teste no tablet, 2 transmissões). Sem transmissão, 116 a 122 MB.
+
+**Decisão:** o limite do app ocioso passa a 350 MB, para não travar o marco 0.2. O autor revê o número em outro marco.
+
+**O que não muda:** o teste de fumaça da CI (PF3) mede o app publicado e recém-aberto, sem transmissão (cerca de 94 MB),
+e continua em 120 MB (`PerfBudget.IdleMemoryMb`). Com 350 MB ele deixaria passar, por exemplo, a volta da compactação.
+
+**Limites:** falta a leitura depois de um dia de uso com transmissões. O pico de 342 MB durante o teste fica perto do
+limite, mas o limite vale para o app parado.
 
 ## Alternativas consideradas
 

@@ -161,8 +161,8 @@ public static class FeatureCatalog
         new FeatureDefinition(ControllerNoticeKey, "Feature.ControllerNotice"),
         new FeatureDefinition(RtssOsdToggleKey, "Feature.RtssOsd"),
         new FeatureDefinition(FreezeAndFrontKey, "Feature.FreezeAndFront", OnByDefault: true),
-        new FeatureDefinition(UnlockBeforeFreezeKey, "Feature.UnlockBeforeFreeze"),
-        new FeatureDefinition(WarmUpWindowKey, "Feature.WarmUpWindow"),
+        new FeatureDefinition(UnlockBeforeFreezeKey, "Feature.UnlockBeforeFreeze", OnByDefault: true),
+        new FeatureDefinition(WarmUpWindowKey, "Feature.WarmUpWindow", OnByDefault: true),
     ];
 
     /// <summary>The state of a key the file does not mention: the catalog default; unknown keys are off.</summary>
