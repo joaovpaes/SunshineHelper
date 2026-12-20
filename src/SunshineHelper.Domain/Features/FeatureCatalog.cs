@@ -133,6 +133,11 @@ public static class FeatureCatalog
     /// over a game does not pay for it (D-OVERLAY-PRIMEIRA-ABERTURA, addendum 3 of docs/adr/0029).</summary>
     public const string WarmUpWindowKey = "overlay.warmUpWindow";
 
+    /// <summary>Windows, not WPF, mixes the overlay with the game behind it, so its frames are not copied back from the
+    /// graphics card and the slides keep up with the screen (D-OVERLAY-PAUSA-QUADROS, addendum of
+    /// docs/adr/0015-overlay-pelo-controle.md).</summary>
+    public const string SmoothWindowKey = "overlay.smoothWindow";
+
     public static IReadOnlyList<FeatureDefinition> All { get; } =
     [
         new FeatureDefinition(FreezeFirstKey, "Feature.FreezeFirst", OnByDefault: true),
@@ -163,6 +168,7 @@ public static class FeatureCatalog
         new FeatureDefinition(FreezeAndFrontKey, "Feature.FreezeAndFront", OnByDefault: true),
         new FeatureDefinition(UnlockBeforeFreezeKey, "Feature.UnlockBeforeFreeze", OnByDefault: true),
         new FeatureDefinition(WarmUpWindowKey, "Feature.WarmUpWindow", OnByDefault: true),
+        new FeatureDefinition(SmoothWindowKey, "Feature.SmoothWindow"),
     ];
 
     /// <summary>The state of a key the file does not mention: the catalog default; unknown keys are off.</summary>

@@ -7,6 +7,7 @@ using System.Windows.Shapes;
 using SunshineHelper.Application.Controller;
 using SunshineHelper.Application.Overlay;
 using SunshineHelper.Infrastructure.Display;
+using SunshineHelper.Infrastructure.Overlay;
 using Brush = System.Windows.Media.Brush;
 
 namespace SunshineHelper.App;
@@ -86,6 +87,27 @@ public partial class OverlayWindow : Window, IOverlaySurface
         ConfirmLayer.Background = Br("Brush.SurfaceOverlay");
 
         FitToScreen();
+    }
+
+    /// <summary>Windows mixes the window with the game, instead of WPF copying every frame back from the graphics card
+    /// (D-OVERLAY-PAUSA-QUADROS). Set before the window has a handle.</summary>
+    internal bool BlendedByWindows
+    {
+        get => !AllowsTransparency;
+        init => AllowsTransparency = !value;
+    }
+
+    protected override void OnSourceInitialized(EventArgs e)
+    {
+        base.OnSourceInitialized(e);
+        if (BlendedByWindows && HwndSource.FromHwnd(new WindowInteropHelper(this).Handle) is { CompositionTarget: { } target } source)
+        {
+            target.BackgroundColor = System.Windows.Media.Colors.Transparent;
+            if (!GlassWindow.Apply(source.Handle))
+            {
+                CadenceLog?.Invoke("Windows refused to mix the overlay with the game: the background is black");
+            }
+        }
     }
 
     /// <summary>Takes the whole main screen, in device-independent units.</summary>
@@ -270,7 +292,7 @@ public partial class OverlayWindow : Window, IOverlaySurface
         animation.Completed += (_, _) =>
         {
             System.Windows.Media.CompositionTarget.Rendering -= OnRendering;
-            log(cadence.Describe(what, asked));
+            log(cadence.Describe(what, asked) + (BlendedByWindows ? "; mixed by Windows" : "; mixed by WPF"));
         };
     }
 

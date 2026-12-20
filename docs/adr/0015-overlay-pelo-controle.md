@@ -315,3 +315,27 @@ causa do atraso agora (Sunshine e Moonlight, P5), mas deixando o log pronto para
 `Application/Overlay/OverlaySession.RtssOsd.cs`, `Infrastructure/Fps/RtssOsd.cs` (+ `RtssHooks.GetFlags/SetFlags`);
 linha e seleção em `Application/Controller/ShortcutsModel.cs` e `App/OverlayWindow.xaml.cs` (`BuildRtssOsdRow`);
 testes em `OverlayModelRtssOsdTests`, `RtssOsdModuleTests` e `OverlayRtssOsdTests`.
+
+## Adendo D-OVERLAY-PAUSA-QUADROS (2026-12-20): o Windows mistura o overlay com o jogo
+
+- **Problema (autor):** a animação do overlay não é regular. No `app.log` (`overlay#2006`, 2560 × 1440, 180 pedidos por
+  segundo): entrada com mediana de 67 quadros por segundo em 391 medidas, saída com mediana de 77 em 390.
+- **Causa medida:** a janela cobre a tela toda e usa `AllowsTransparency` do WPF, que traz cada quadro de volta da placa
+  de vídeo para entregá-lo ao Windows. A cortina (ADR 0034), que não usa isso, chega a 180 no mesmo monitor.
+- **Medida à parte** (programa separado, mesma animação, PC sem jogo nem transmissão, 8 rodadas alternadas; medianas):
+
+| Janela | Entrada | Saída |
+|---|---|---|
+| `AllowsTransparency` (a de antes) | ~145 por segundo | ~90 por segundo |
+| misturada pelo Windows | ~167 por segundo | ~172 por segundo |
+
+- **Com a janela do próprio app** (mesmo PC parado, 6 rodadas alternadas; medianas): entrada de ~136 para ~168 e saída de ~96
+  para ~174 por segundo. A maior parada de cada animação quase não mudou (~17 ms nos dois modos).
+
+- **Decisão:** com `overlay.smoothWindow`, a janela abre sem `AllowsTransparency`, com fundo transparente e a moldura do
+  DWM estendida à janela inteira (`GlassWindow`). As cores lidas na tela foram as mesmas nos dois modos.
+- **Recusado:** separar o fundo escuro e o painel em duas janelas (mais peças para alinhar e para dar o foco).
+- **Em aberto:** com jogo e transmissão a entrada é bem mais lenta que no programa separado; quanto disso vem da cópia só
+  o aparelho de teste mostra. HDR e troca de resolução com o overlay aberto também faltam conferir.
+- **Log:** `overlay#2006` termina com `mixed by Windows` ou `mixed by WPF`.
+- Desligado na primeira preview (`docs/interruptores.md`).
