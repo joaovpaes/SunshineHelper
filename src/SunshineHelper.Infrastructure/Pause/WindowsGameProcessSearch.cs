@@ -36,34 +36,21 @@ public sealed class WindowsGameProcessSearch : IGameProcessSearch
     {
         string prefix = folder.TrimEnd('\\', '/') + "\\";
         var found = new List<FoundProcess>();
-        Process[] all;
-        try
+        foreach (int id in MainWindows.ByProcess().Keys)
         {
-            all = Process.GetProcesses();
-        }
-        catch (Exception ex) when (ex is InvalidOperationException or Win32Exception)
-        {
-            return found;
-        }
-
-        foreach (Process process in all)
-        {
-            using (process)
+            try
             {
-                try
+                using Process process = Process.GetProcessById(id);
+                if (process.MainModule?.FileName is { } path
+                    && path.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)
+                    && Describe(process, system: null) is { } described)
                 {
-                    if (process.MainWindowHandle != 0
-                        && process.MainModule?.FileName is { } path
-                        && path.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)
-                        && Describe(process, system: null) is { } described)
-                    {
-                        found.Add(described);
-                    }
+                    found.Add(described);
                 }
-                catch (Exception ex) when (ex is InvalidOperationException or Win32Exception or NotSupportedException)
-                {
-                    // Runs as administrator or is gone: not found by folder.
-                }
+            }
+            catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or Win32Exception or NotSupportedException)
+            {
+                // Runs as administrator or is gone: not found by folder.
             }
         }
 
@@ -78,13 +65,13 @@ public sealed class WindowsGameProcessSearch : IGameProcessSearch
             return found;
         }
 
-        IReadOnlyList<SystemProcess> system = SystemProcessList.Read();
-        foreach (int id in ProcessTree.DescendantsOf(processId))
+        IReadOnlyDictionary<int, nint> windows = MainWindows.ByProcess();
+        foreach (int id in ProcessTree.DescendantsOf(processId).Where(windows.ContainsKey))
         {
             try
             {
                 using Process child = Process.GetProcessById(id);
-                if (child.MainWindowHandle != 0 && Describe(child, system) is { } described)
+                if (Describe(child, system: null) is { } described)
                 {
                     found.Add(described);
                 }
@@ -101,36 +88,20 @@ public sealed class WindowsGameProcessSearch : IGameProcessSearch
     public IReadOnlyList<FoundProcess> ByName(IReadOnlyList<string> processNames)
     {
         var found = new List<FoundProcess>();
-        IReadOnlyList<SystemProcess>? system = null;
-        foreach (string name in processNames)
+        IReadOnlyList<SystemProcess> system = SystemProcessList.Read();
+        foreach (SystemProcess listed in system.Where(entry => processNames.Contains(entry.Name, StringComparer.OrdinalIgnoreCase)))
         {
-            Process[] matches;
             try
             {
-                matches = Process.GetProcessesByName(name);
-            }
-            catch (Exception ex) when (ex is InvalidOperationException or Win32Exception)
-            {
-                continue;
-            }
-
-            foreach (Process process in matches)
-            {
-                using (process)
+                using Process process = Process.GetProcessById(listed.Id);
+                if (Describe(process, system) is { } described)
                 {
-                    try
-                    {
-                        system ??= SystemProcessList.Read();
-                        if (Describe(process, system) is { } described)
-                        {
-                            found.Add(described);
-                        }
-                    }
-                    catch (Exception ex) when (ex is InvalidOperationException or Win32Exception)
-                    {
-                        // Ended since the list: not found.
-                    }
+                    found.Add(described);
                 }
+            }
+            catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or Win32Exception)
+            {
+                // Ended since the list: not found.
             }
         }
 
