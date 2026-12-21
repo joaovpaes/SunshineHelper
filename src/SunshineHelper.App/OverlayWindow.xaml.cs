@@ -359,6 +359,7 @@ public partial class OverlayWindow : Window, IOverlaySurface
         FooterHost.Child = null;
         _tabHintsOn = !model.Confirming
             && !model.ConfirmingCloseGame
+            && model.NewProfile is null
             && model.Windows?.Confirming is null
             && model.Adjust?.SavePlan is null
             && !(model.Screen == OverlayScreen.Control && model.Control?.Recording is not null);
@@ -466,7 +467,7 @@ public partial class OverlayWindow : Window, IOverlaySurface
         AddHeader(Text("Overlay.Profiles.Title"), view);
 
         var entries = profiles.Entries;
-        if (entries.Count == 0)
+        if (entries.Count == 0 && profiles.NewProfileDevice is null)
         {
             PanelHost.Children.Add(BuildNote(Text("Overlay.Profiles.None"), OverlayNoteKind.Info));
         }
@@ -476,12 +477,21 @@ public partial class OverlayWindow : Window, IOverlaySurface
             PanelHost.Children.Add(BuildProfileRow(entries[i], i == profiles.SelectedIndex));
         }
 
+        if (profiles.NewProfileDevice is { } device)
+        {
+            PanelHost.Children.Add(BuildNewProfileRow(device, profiles.IsCreateSelected));
+        }
+
         AddNote(view);
 
         var hints = Hints();
         if (!view.Busy)
         {
-            if (entries.Count > 0)
+            if (profiles.IsCreateSelected)
+            {
+                hints.Children.Add(Hint("A", _ok, Text("Overlay.Hint.CreateProfile")));
+            }
+            else if (entries.Count > 0)
             {
                 hints.Children.Add(Hint("A", _ok, Text("Overlay.Hint.Apply")));
             }
@@ -611,7 +621,7 @@ public partial class OverlayWindow : Window, IOverlaySurface
             hints.Children.Add(Hint("Y", _warn, Text("Overlay.Hint.BackToProfile")));
 
             // X is dimmed while it cannot work; pressing it says why.
-            var save = Hint("X", _info, Text("Overlay.Hint.SaveProfile"));
+            var save = Hint("X", _info, Text(adjust.CreatesProfile ? "Overlay.Hint.CreateProfile" : "Overlay.Hint.SaveProfile"));
             if (adjust.SaveBlock != AdjustSaveBlock.None)
             {
                 save.Opacity = 0.35;
@@ -975,7 +985,7 @@ public partial class OverlayWindow : Window, IOverlaySurface
 
     private void RenderConfirm(OverlayModel model)
     {
-        if (RenderWindowsConfirm(model) || RenderSaveConfirm(model))
+        if (RenderWindowsConfirm(model) || RenderSaveConfirm(model) || RenderNewProfileConfirm(model))
         {
             return;
         }

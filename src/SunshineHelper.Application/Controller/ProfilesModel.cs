@@ -19,6 +19,9 @@ public enum ProfilesRequest
 
     /// <summary>Put <see cref="ProfilesModel.Change"/> in place now.</summary>
     Apply,
+
+    /// <summary>Ask whether to make a profile for this device (I42).</summary>
+    Create,
 }
 
 /// <summary>
@@ -30,7 +33,8 @@ public sealed class ProfilesModel
 {
     private IReadOnlyList<ClientProfile> _profiles;
     private readonly ClientRequest? _client;
-    private readonly string? _deviceProfileId;
+    private string? _deviceProfileId;
+    private bool _offersNewProfile;
     private string? _activeProfileId;
 
     public ProfilesModel(
@@ -50,6 +54,19 @@ public sealed class ProfilesModel
 
     public int SelectedIndex { get; private set; }
 
+    /// <summary>The device the last row offers to make a profile for (I42); null when there is no such row: the
+    /// switch is off, the device has a profile already or did not say its name.</summary>
+    public string? NewProfileDevice =>
+        _offersNewProfile && DeviceProfileRule.CanCreate(_profiles, _client) ? _client?.Name?.Trim() : null;
+
+    /// <summary>The row that makes a profile is the one selected.</summary>
+    public bool IsCreateSelected => NewProfileDevice is not null && SelectedIndex == _profiles.Count;
+
+    private int LastIndex => Math.Max(0, _profiles.Count - (NewProfileDevice is null ? 1 : 0));
+
+    /// <summary>Draws the row that makes a profile for a device without one. Called only with the switch on.</summary>
+    public void OfferNewProfile() => _offersNewProfile = true;
+
     /// <summary>What <see cref="ProfilesRequest.Apply"/> asked for; null otherwise.</summary>
     public ActiveEnvironment? Change { get; private set; }
 
@@ -58,13 +75,15 @@ public sealed class ProfilesModel
     {
         get
         {
+            // With the row that makes one on screen, the default profile is not "of this device".
+            string? deviceProfileId = NewProfileDevice is null ? _deviceProfileId : null;
             var entries = new List<ProfileEntry>(_profiles.Count);
             foreach (var profile in _profiles)
             {
                 entries.Add(new ProfileEntry(
                     profile,
                     string.Equals(profile.Id, _activeProfileId, StringComparison.Ordinal),
-                    string.Equals(profile.Id, _deviceProfileId, StringComparison.Ordinal)));
+                    string.Equals(profile.Id, deviceProfileId, StringComparison.Ordinal)));
             }
 
             return entries;
@@ -81,10 +100,12 @@ public sealed class ProfilesModel
                 SelectedIndex = Math.Max(0, SelectedIndex - 1);
                 return ProfilesRequest.None;
             case NavInput.Down:
-                SelectedIndex = Math.Max(0, Math.Min(_profiles.Count - 1, SelectedIndex + 1));
+                SelectedIndex = Math.Min(LastIndex, SelectedIndex + 1);
                 return ProfilesRequest.None;
             case NavInput.Back:
                 return ProfilesRequest.Back;
+            case NavInput.Confirm when IsCreateSelected:
+                return ProfilesRequest.Create;
             case NavInput.Confirm when _profiles.Count > 0:
                 Change = ActiveEnvironment.FromProfile(_profiles[SelectedIndex], _client);
                 return ProfilesRequest.Apply;
@@ -108,7 +129,16 @@ public sealed class ProfilesModel
         ArgumentNullException.ThrowIfNull(profiles);
 
         _profiles = profiles;
-        SelectedIndex = Math.Clamp(SelectedIndex, 0, Math.Max(0, profiles.Count - 1));
+        SelectedIndex = Math.Clamp(SelectedIndex, 0, LastIndex);
+    }
+
+    /// <summary>Called once this device got a profile (I42): it is the one of this device from now on.</summary>
+    public void MarkDeviceProfile()
+    {
+        if (ClientProfileSelector.FindByClientName(_profiles, _client?.Name) is { } own)
+        {
+            _deviceProfileId = own.Id;
+        }
     }
 
     private int IndexOf(string? profileId)

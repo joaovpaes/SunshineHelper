@@ -266,6 +266,9 @@ limite de FPS ao que eram antes da transmissão **sem encerrar a transmissão** 
 combos só voltam na próxima transmissão). **Perfis** troca de perfil na hora (**A** aplica, sem pergunta) e **Ajustes**
 muda a resolução, o HDR e o limite de FPS (esquerda e direita mudam o valor, **A** aplica tudo junto, **Y** volta aos
 valores do perfil, **X** salva no perfil, **B** sai sem aplicar). Em qualquer linha, **Original** é como estava antes da transmissão.
+**Criar perfil para este aparelho** (com "Criar perfil pelo overlay" ligado em Geral): num aparelho sem perfil próprio, a
+última linha de **Perfis** cria o perfil dele com o que está em uso, e o perfil padrão não muda. Com o perfil padrão em uso,
+o **X** de Ajustes e recursos faz o mesmo. Ele pergunta antes (A cria, B cancela).
 **Salvar no perfil:** depois de aplicar com **A**, o **X** grava no perfil em uso só o que você mudou à
 mão, para valer nas próximas transmissões. Ele pergunta antes, mostrando cada mudança (A confirma, B cancela). O resto do
 perfil não muda, inclusive o que segue o aparelho. "Original" vira "Deixar como está", e "Sem limite" de FPS fica de fora,

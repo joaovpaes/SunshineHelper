@@ -78,7 +78,7 @@ Uma linha: `adjust: saved to profile 'Celular': resolution 2560x1440, hdr off`.
 |---|---|---|
 | M1 | Application: a regra que compara e monta o perfil novo (pura, testada), o estado de confirmação no modelo da tela Ajustes, a gravação pelo caminho de sempre; a tela no overlay, a recarga da tela Perfis, textos em pt-BR e en, README, guia e roteiro de teste | Sonnet · médio |
 
-## Adendo (2026-12-21, proposto): criar o perfil do aparelho pelo overlay (I42)
+## Adendo (2026-12-21, aceito pelo autor): criar o perfil do aparelho pelo overlay (I42)
 
 **Problema.** Um aparelho sem perfil próprio usa o perfil padrão. No overlay não há como criar o perfil dele, e o X da
 aba Ajustes e recursos grava **no perfil padrão**, o que muda também os outros aparelhos que o usam. O pedido é do
@@ -90,7 +90,8 @@ Perfis do app").
 1. **Quando aparece:** há sessão, o aparelho informou o nome e nenhum perfil tem esse nome
    (`ClientProfileSelector.FindByClientName`). Sem nome, a criação continua só no PC.
 2. **Onde:** última linha da aba Perfis, "Criar perfil para este aparelho", com o nome do aparelho embaixo. A abre a
-   pergunta. A lista e o foco são os de hoje; nenhuma tela nova.
+   pergunta. A lista e o foco são os de hoje; nenhuma tela nova. Enquanto a linha
+   aparece, nenhum perfil leva a etiqueta "Deste aparelho".
 3. **Ajustes e recursos:** nesse aparelho, com o perfil padrão em uso, o X passa a ser "Criar perfil" e abre a mesma
    pergunta. Com mudança pendente, continua apagado ("aplique antes com A"). Com outro perfil em uso, escolhido à mão,
    o X continua salvando nele.

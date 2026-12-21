@@ -36,6 +36,12 @@ public static class DiagnosticEvents
     /// <summary>The overlay window was shown once outside the screen, ahead of the first opening (D-OVERLAY-PRIMEIRA-ABERTURA).</summary>
     public static DiagnosticEvent OverlayWindowWarmUp { get; } = new(2008, "overlay-window-warm-up");
 
+    /// <summary>The overlay made a profile for the device of the session (I42).</summary>
+    public static DiagnosticEvent ProfileCreated { get; } = new(2009, "profile-created");
+
+    /// <summary>The overlay could not make a profile for the device (I42).</summary>
+    public static DiagnosticEvent ProfileNotCreated { get; } = new(2010, "profile-not-created");
+
     public static DiagnosticEvent PauseApplied { get; } = new(3001, "pause-applied");
 
     public static DiagnosticEvent PauseSkipped { get; } = new(3002, "pause-skipped");
@@ -409,6 +415,8 @@ public static class DiagnosticEvents
         GameDoNotDisturbRead,
         CursorChanged,
         CursorNotRestored,
+        ProfileCreated,
+        ProfileNotCreated,
         WatchdogCheckFailed,
         WatchdogSunshineGone,
         WatchdogNoProcess,

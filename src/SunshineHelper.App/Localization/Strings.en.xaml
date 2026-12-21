@@ -588,6 +588,18 @@
     <sys:String x:Key="Overlay.Adjust.Save.Follow">Follow the device</sys:String>
     <sys:String x:Key="Overlay.Adjust.Save.Leave">Leave as it is</sys:String>
     <sys:String x:Key="Overlay.Adjust.Save.NoLimitSkipped">"No limit" for FPS is left out: a profile cannot hold that value.</sys:String>
+    <sys:String x:Key="Overlay.Hint.CreateProfile">Create profile</sys:String>
+    <sys:String x:Key="Overlay.NewProfile.Row">Create a profile for this device</sys:String>
+    <sys:String x:Key="Overlay.NewProfile.Title">Create profile {0}?</sys:String>
+    <sys:String x:Key="Overlay.NewProfile.Text">The profile is only for this device. You can change its name and icon in the app on the PC.</sys:String>
+    <sys:String x:Key="Overlay.NewProfile.TextWithBase">The profile is only for this device, and profile {0} does not change. You can change its name and icon in the app on the PC.</sys:String>
+    <sys:String x:Key="Overlay.NewProfile.Confirm">Create</sys:String>
+    <sys:String x:Key="Overlay.NewProfile.Creating">Creating the profile…</sys:String>
+    <sys:String x:Key="Overlay.NewProfile.Created">Profile {0} created and in use.</sys:String>
+    <sys:String x:Key="Overlay.NewProfile.CreatedForNext">Profile {0} created. It applies from the next stream on; the current one stays as it is.</sys:String>
+    <sys:String x:Key="Overlay.NewProfile.Exists">This device already has a profile. Nothing was created.</sys:String>
+    <sys:String x:Key="Overlay.NewProfile.BaseGone">Not created: the profile in use no longer exists. Pick another one in the list and try again.</sys:String>
+    <sys:String x:Key="Overlay.NewProfile.Failed">Could not create the profile: {0} The other profiles stay as they were.</sys:String>
     <sys:String x:Key="Overlay.Item.Control">Controller</sys:String>
     <sys:String x:Key="Overlay.Item.Control.Description">Combos to open the overlay and close the game</sys:String>
     <sys:String x:Key="Overlay.Item.Package">Generate report</sys:String>
@@ -762,6 +774,8 @@
     <sys:String x:Key="Feature.CoverGame.Hint">With the game paused, the overlay shows a picture of it behind the panel. The screen then no longer follows the pace of the stopped game, and the panel slides in and out with more frames per second. If the colors behind the panel look wrong, turn it off.</sys:String>
     <sys:String x:Key="Feature.HideCursor.Name">Hide the mouse during the stream</sys:String>
     <sys:String x:Key="Feature.HideCursor.Hint">The mouse pointer disappears while the stream lasts, on the PC and on the device, and comes back as it was at the end. If the app closes with an error, it comes back when the app opens again or when you restart the PC. To show the mouse during the stream, use the "Mouse" row on the overlay's Settings and features tab.</sys:String>
+    <sys:String x:Key="Feature.CreateProfile.Name">Create a profile from the overlay</sys:String>
+    <sys:String x:Key="Feature.CreateProfile.Hint">When a device without its own profile streams with the default profile, the overlay's Profiles tab lets you create one with the controller. On the Settings and features tab, X also creates the device's profile instead of changing the default one.</sys:String>
     <sys:String x:Key="Feature.RtssOsd.Name">RTSS telemetry on the overlay</sys:String>
     <sys:String x:Key="Feature.RtssOsd.Hint">Every stream starts with RTSS's performance numbers hidden. The "RTSS telemetry" row, on the overlay's Settings and features tab, turns them on and off. When the stream ends, they go back to how they were before.</sys:String>
     <sys:String x:Key="Feature.RtssWarning.Name">Closed RTSS warning on the overlay</sys:String>

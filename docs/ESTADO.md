@@ -17,12 +17,12 @@
 - I41b mesclado (#528): aba do overlay "Ajustes e recursos" (Tela + Recursos: "Telemetria do RTSS" saiu de Atalhos; linha "Mouse", só com `transitions.hideCursor`). **Falta o teste no aparelho**: mouse some, a linha mostra e esconde, volta no fim
 - Revisão 40, decisões: adendos aos ADRs 0042, 0058 e 0025 e ADR 0067 (tema adiado), mesclado (#529). SudoVDA, a reserva do monitor virtual, hoje não cumpre C3 nem C12 (o S9 decide)
 - E18, cartão do perfil: ícone "Monitor" virou "TV Stick" (id salvo continua `monitor`); mesclado (#530)
-- **Próximo:** I42, criar perfil pelo overlay para aparelho no perfil padrão (João, 2026-12-21: entra no 0.2): adendo ao ADR 0023 **proposto** no ramo local `feat/i42-create-profile-from-overlay`, à espera do João; código depois. Em seguida: DOC3 e DOC6
+- **Próximo:** I42, criar perfil pelo overlay para aparelho no perfil padrão (João, 2026-12-21: entra no 0.2): adendo ao ADR 0023 aceito (opção A: o X também cria); código no ramo local `feat/i42-create-profile-from-overlay`, à espera da aprovação visual. Em seguida: DOC3 e DOC6
 - Problemas em aberto: `docs/progresso/ABERTOS.md` (gerado)
 - PV2, relato do João: às vezes uma travada na entrada (1 vez); números no `problemas.log`
 - Interruptores: 31, dos quais 19 vêm desligados; o estado de fábrica (PV0) se decide antes da `preview.8`
 - Toda sexta, antes das 17h: resumo da semana (`docs/regras/ciclo-e-cota.md`)
-- App de uso do João (`C:\Projetos\Preview`): build da `main` (#530) posto em 2026-12-21; a preview.7 e o `settings.json` de antes estão em `volta-preview7`
+- App de uso do João (`C:\Projetos\Preview`): build da `main` (#530) posto em 2026-12-21; o João ficou com ela (a pasta `volta-preview7` pode ser apagada)
 - Bloqueios: nenhum
 
 ## Último teste no PC

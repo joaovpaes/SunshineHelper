@@ -28,12 +28,13 @@ public sealed class OverlayTaskTests : OverlayHostTest
     [InlineData("switch-profile")]
     [InlineData("restore-now")]
     [InlineData("save-to-profile")]
+    [InlineData("create-profile")]
     public void The_task_ends_within_its_actions(string id)
     {
         UxTask task = Read().Single(t => t.Id == id);
         task.Steps.Length.ShouldBeLessThanOrEqualTo(task.Max);
 
-        Start(fpsLimit: id == "save-to-profile" ? 60 : null);
+        Start(fpsLimit: id == "save-to-profile" ? 60 : null, createProfile: id == "create-profile", clientName: id == "create-profile" ? "Fire TV" : "Sala");
         Host.Open();
         Step();
         Journal.Clear();
@@ -53,6 +54,9 @@ public sealed class OverlayTaskTests : OverlayHostTest
                 break;
             case "restore-now":
                 Journal.ShouldContain("app:restore");
+                break;
+            case "create-profile":
+                Journal.ShouldContain("app:change:fire-tv");
                 break;
             default:
                 Services.Settings.Current.Profiles[0].Display.FpsLimit

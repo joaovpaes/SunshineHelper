@@ -560,6 +560,9 @@ public sealed partial class OverlaySession
                     case OverlayRequest.SaveProfile:
                         SaveToProfileAsync().Observe(_fireLog, "overlay", "save to profile");
                         break;
+                    case OverlayRequest.CreateProfile:
+                        CreateProfileAsync().Observe(_fireLog, "overlay", "create profile");
+                        break;
                     case OverlayRequest.ToggleRtssOsd:
                         ToggleRtssOsdAsync().Observe(_fireLog, "overlay", "toggle RTSS statistics");
                         break;
@@ -742,6 +745,7 @@ public sealed partial class OverlaySession
         _model.Configure(
             new ProfilesModel(settings.Profiles, client, active.ProfileId, deviceProfile),
             new AdjustModel(active, settings.Profiles, client, _desktop.ScreenResolutions()));
+        OfferNewProfile(settings);
     }
 
     /// <summary>After a reading fed to a recording: keeps the watcher's combos suspended (or not)

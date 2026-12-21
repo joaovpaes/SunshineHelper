@@ -16,7 +16,7 @@ namespace SunshineHelper.App.Tests.Rendering;
 /// (a panel 768 wide on a 1080 high screen, scale 1 whatever the screen of the machine), never shown.</summary>
 internal static class OverlayLayout
 {
-    public static readonly string[] ScreenNames = ["Home", "Profiles", "Adjust", "Windows", "Shortcuts", "Problem", "Control", "ControlCloseGame", "ControlScope"];
+    public static readonly string[] ScreenNames = ["Home", "Profiles", "ProfilesCreate", "Adjust", "Windows", "Shortcuts", "Problem", "Control", "ControlCloseGame", "ControlScope"];
 
     private static readonly Size _screen = new(1920, 1080);
 
@@ -74,6 +74,14 @@ internal static class OverlayLayout
         model.Configure(
             new ProfilesModel(profiles, null, "tv-4k", "tv-4k"),
             new AdjustModel(ActiveEnvironment.FromProfile(profiles[0], null), profiles, null, [new Resolution(1920, 1080), new Resolution(3840, 2160)]));
+        if (screenName == "ProfilesCreate")
+        {
+            model.Configure(
+                new ProfilesModel(profiles, new ClientRequest { Name = "Fire TV" }, "tv-4k", "tv-4k"),
+                new AdjustModel(ActiveEnvironment.FromProfile(profiles[0], null), profiles, new ClientRequest { Name = "Fire TV" }, [new Resolution(3840, 2160)]));
+            model.ConfigureNewProfile("tv-4k");
+        }
+
         model.ConfigureShortcuts(new ShortcutsModel(ShortcutsSettings.FactoryDefaults));
         model.ConfigurePackage();
         model.ConfigureMarkProblem();
@@ -101,6 +109,7 @@ internal static class OverlayLayout
         {
             "Home" => ([], OverlayScreen.Home),
             "Profiles" => ([NavInput.NextTab], OverlayScreen.Profiles),
+            "ProfilesCreate" => ([NavInput.NextTab, NavInput.Down, NavInput.Down], OverlayScreen.Profiles),
             "Adjust" => ([NavInput.NextTab, NavInput.NextTab], OverlayScreen.Adjust),
             "Windows" => ([NavInput.NextTab, NavInput.NextTab, NavInput.NextTab], OverlayScreen.Windows),
             "Shortcuts" => ([NavInput.NextTab, NavInput.NextTab, NavInput.NextTab, NavInput.NextTab], OverlayScreen.Shortcuts),

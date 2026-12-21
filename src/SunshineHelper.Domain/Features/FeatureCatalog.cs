@@ -151,6 +151,10 @@ public static class FeatureCatalog
     /// pointers come back at the end (I41, docs/adr/0066-ocultar-o-mouse-na-transmissao.md).</summary>
     public const string HideCursorKey = "transitions.hideCursor";
 
+    /// <summary>"Create profile" on the overlay for a device that has none and streams with the default profile (I42,
+    /// addendum of docs/adr/0023-salvar-no-perfil-pelo-overlay.md).</summary>
+    public const string CreateProfileKey = "overlay.createProfile";
+
     public static IReadOnlyList<FeatureDefinition> All { get; } =
     [
         new FeatureDefinition(FreezeFirstKey, "Feature.FreezeFirst", OnByDefault: true),
@@ -185,6 +189,7 @@ public static class FeatureCatalog
         new FeatureDefinition(PrepareWhileHeldKey, "Feature.PrepareWhileHeld"),
         new FeatureDefinition(CoverGameKey, "Feature.CoverGame"),
         new FeatureDefinition(HideCursorKey, "Feature.HideCursor"),
+        new FeatureDefinition(CreateProfileKey, "Feature.CreateProfile"),
     ];
 
     /// <summary>The state of a key the file does not mention: the catalog default; unknown keys are off.</summary>

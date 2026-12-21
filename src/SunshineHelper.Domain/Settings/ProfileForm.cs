@@ -136,7 +136,7 @@ public static class ProfileForm
         };
 
         // The id never changes once a profile exists: defaultProfileId points at it.
-        string id = existing?.Id ?? UniqueId(Slugify(name), otherProfileIds);
+        string id = existing?.Id ?? NewId(name, otherProfileIds);
 
         // A picture card with no picture would not pass the validator.
         var card = input.Card.Kind == CurtainCardKind.Image && string.IsNullOrWhiteSpace(input.Card.ImageFile)
@@ -258,6 +258,14 @@ public static class ProfileForm
 
         return builder.Length == 0 ? "profile" : builder.ToString();
     }
+
+    /// <summary>A new profile's id: <see cref="Slugify"/>, with a number when it is taken.</summary>
+    public static string NewId(string name, IEnumerable<string> taken) => UniqueId(Slugify(name), taken);
+
+    /// <summary>The profile <see cref="NewForDevice"/> gives when saved as it is.</summary>
+    public static ClientProfile BlankForDevice(string deviceName) =>
+        Build(NewForDevice(deviceName), existing: null, []).Profile
+            ?? throw new ArgumentException("The device needs a name.", nameof(deviceName));
 
     private static string UniqueId(string baseId, IEnumerable<string> taken)
     {

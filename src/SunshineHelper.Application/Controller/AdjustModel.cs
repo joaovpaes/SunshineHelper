@@ -33,6 +33,10 @@ public enum AdjustRequest
     /// (docs/adr/0023-salvar-no-perfil-pelo-overlay.md).</summary>
     Save,
 
+    /// <summary>X for a device without a profile that streams with the default one: ask whether to make it a
+    /// profile, instead of changing the default (I42).</summary>
+    CreateProfile,
+
     /// <summary>A on the RTSS telemetry row: show the statistics if hidden, hide them if shown (I32).</summary>
     ToggleRtssOsd,
 
@@ -84,6 +88,8 @@ public sealed class AdjustModel
     private readonly bool[] _featureAvailable = new bool[2];
     private ActiveEnvironment _active;
     private AdjustSaveBlock _refusal;
+    private bool _offersNewProfile;
+    private string? _defaultProfileId;
 
     public AdjustModel(
         ActiveEnvironment active,
@@ -146,6 +152,24 @@ public sealed class AdjustModel
     /// no question is on screen.</summary>
     public ProfileSavePlan? SavePlan { get; private set; }
 
+    /// <summary>X makes a profile for this device instead of saving (I42): the switch is on, the device has no
+    /// profile and the default one (or none) is in use.</summary>
+    public bool CreatesProfile =>
+        _offersNewProfile
+        && DeviceProfileRule.CanCreate(_profiles, _client)
+        && (FindProfile(_active.ProfileId) is not { } inUse || string.Equals(inUse.Id, _defaultProfileId, StringComparison.Ordinal));
+
+    /// <summary>Lets X make a profile. Called only with the switch on.</summary>
+    public void OfferNewProfile(string? defaultProfileId)
+    {
+        _offersNewProfile = true;
+        _defaultProfileId = defaultProfileId;
+    }
+
+    /// <summary>The profile this device would get from what is in effect now; null when it has one already.</summary>
+    public DeviceProfilePlan? PlanNewProfile() =>
+        DeviceProfileRule.Build(_profiles, _client, _active.Environment, _active.ProfileId);
+
     /// <summary>Why X does nothing right now, or <see cref="AdjustSaveBlock.None"/> when it works.</summary>
     public AdjustSaveBlock SaveBlock
     {
@@ -154,6 +178,11 @@ public sealed class AdjustModel
             if (HasPending)
             {
                 return AdjustSaveBlock.Pending;
+            }
+
+            if (CreatesProfile)
+            {
+                return AdjustSaveBlock.None;
             }
 
             if (FindProfile(_active.ProfileId) is not { } profile)
@@ -275,6 +304,8 @@ public sealed class AdjustModel
 
         switch (input)
         {
+            case NavInput.X when CreatesProfile && !HasPending:
+                return AdjustRequest.CreateProfile;
             case NavInput.X:
                 AskToSave();
                 return AdjustRequest.None;
