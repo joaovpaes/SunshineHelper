@@ -12,7 +12,7 @@ namespace SunshineHelper.UiTests;
 /// what lands in settings.json, not the wording.
 /// </summary>
 [Collection(AppDefinition.Name)]
-public class ScreenTests(AppFixture app)
+public class ScreenTests(AppFixture app) : PicturedTest
 {
     private static void RequireDesktop() =>
         Assert.SkipUnless(AppFixture.Enabled, "Mexe no settings.json de verdade; só roda onde " + AppFixture.EnableVariable + "=1.");

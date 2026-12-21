@@ -29,6 +29,11 @@ Abra este arquivo antes de planejar qualquer código novo que exija teste.
   administrador, de tela e de FlaUI pulam) no mesmo PR. Nunca baixe um valor sem explicar no corpo do PR.
 - Mínimo fixo de 80% em Domain e Application continua (portão da fase 1, item 5).
 
+## Falhou na CI: onde olhar (CI2, adendo do ADR 0036)
+- Primeiro o "Resumo de erros" da execução. Depois `gh run download <run> -n evidencias` (job `rapido`:
+  `evidencias-rapido`): `testes/` (TRX), `telas/` (foto do FlaUI), `ui-diff/`, `app/` (`app.log` e medições). Dura 7 dias.
+- "TRAVOU OU DERRUBOU O PROCESSO" no resumo: o teste ficou 5 min calado ou o processo caiu com ele aberto.
+
 ## Teste instável: quarentena (CI1, adendo do ADR 0036)
 - Falhou na CI sem relação com o PR: registre o problema (`fechar_pr.py problema`). Corrigir vem primeiro; a quarentena é
   para quando a causa não está provada, e **só com a concordância do João** (o teste deixa de travar PR).

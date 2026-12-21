@@ -27,6 +27,12 @@ Ideias surgiam no meio dos PRs e ficavam só em "Sugestões" no corpo do PR, ou 
 - **Visibilidade:** "Ideias sem triagem: N" no `ESTADO.md`; seção `[IDEIAS - sem triagem: N]` no relatório.
 - **Correção não é ideia:** defeito vai para `problema`.
 
+## Adendo (2026-12-21, a pedido do autor): só ideias não implantadas
+
+O `ideias.log` guarda só o que ainda não foi implantado. Ideia implantada sai com todas as suas linhas para
+`docs/historico/ideias-feitas.log`. O `fechar_pr.py ideia` conta os dois arquivos: número usado não volta. No resto, o
+log continua só com acréscimo.
+
 ## Alternativas consideradas
 
 - **Só issues no GitHub:** gasta cota para ler; o log é lido por script.

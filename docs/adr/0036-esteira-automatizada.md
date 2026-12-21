@@ -53,6 +53,18 @@ mudanças, do `tools/gerar_rascunho_notas.py` (E49). O risco C11 deixa de existi
 **Risco:** enquanto durar, um defeito real nesses dois casos (fechar o overlay com a pausa em andamento) só gera aviso.
 Os outros testes da classe e a volta depois de queda (E48e) seguem obrigatórios.
 
+## Adendo (2026-12-21, aceito pelo autor): evidência em toda falha (CI2)
+
+**Problema:** os projetos de teste gravavam o resultado no mesmo arquivo e só o último sobrava (execução
+50880047323); `app.log` e medições não eram guardados; um teste travado só parava no limite do job, sem nome.
+
+**Decisão:**
+- Falhou, a CI guarda por 7 dias o artefato `evidencias` (no job `rapido`, `evidencias-rapido`): um TRX por projeto,
+  foto da tela do teste de FlaUI que falhou, `ui-diff`, `app.log`, `perf-smoke.json` e `ui-test.json`.
+- Teste calado por 5 min (3 no FlaUI) é encerrado; o nome dele, ou o do que derrubou o processo, abre o resumo de erros.
+- **Sem cópia da memória** (`--blame-crash` fica fora): é pesada, e artefato de repositório público é público.
+- `dotnet test` roda pelo `scripts/ci-test.sh`: o processo preso sobrevive e seguraria um `| tee` até o limite do job.
+
 ## Riscos aceitos
 
 | # | Risco | Como o plano evita |
