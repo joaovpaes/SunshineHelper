@@ -13,6 +13,7 @@ namespace SunshineHelper.Infrastructure.Tests.CloseGame;
 /// <c>cmd</c> that starts a <c>ping</c>). Nothing else on the machine is touched. What
 /// depends on a desktop (which window is in the foreground, bringing a window to the front)
 /// is only checked for not throwing: a CI runner has no one at the screen.</summary>
+[Collection("Visible windows of the test process")]
 public sealed class WindowsGameWindowControllerTests : IDisposable
 {
     private const uint PopupStyle = 0x80000000;

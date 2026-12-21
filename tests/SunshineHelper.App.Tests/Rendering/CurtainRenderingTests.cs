@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
@@ -19,6 +20,9 @@ namespace SunshineHelper.App.Tests.Rendering;
 [Collection(Sta.Collection)]
 public sealed class CurtainRenderingTests
 {
+    private const int ExtendedStyleIndex = -20;
+    private const int TopmostStyle = 0x00000008;
+
     private static readonly Size _screen = new(1920, 1080);
 
     public static TheoryData<string, string> Matrix()
@@ -93,6 +97,21 @@ public sealed class CurtainRenderingTests
     }
 
     [Fact]
+    public void The_window_is_born_on_top_so_Windows_never_ignores_raising_it()
+    {
+        int style = Sta.Run(() =>
+        {
+            Sta.UseTheme("Dark");
+            var window = new CurtainWindow();
+            int result = GetWindowLong(window.PrepareHandle(), ExtendedStyleIndex);
+            window.Close();
+            return result;
+        });
+
+        (style & TopmostStyle).ShouldBe(TopmostStyle);
+    }
+
+    [Fact]
     public void The_preview_takes_the_focus_and_the_clicks()
     {
         bool interactive = Sta.Run(() =>
@@ -107,6 +126,9 @@ public sealed class CurtainRenderingTests
 
         interactive.ShouldBeTrue();
     }
+
+    [DllImport("user32.dll", EntryPoint = "GetWindowLongW")]
+    private static extern int GetWindowLong(nint window, int index);
 
     private static RenderTargetBitmap Draw(string scene, string theme)
     {
