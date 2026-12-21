@@ -36,6 +36,35 @@ controlado pelo SunshineHelper (`VirtualDisplayModule`).
 **Candidatos (o S9 escolhe, nesta ordem de teste):** Virtual-Display-Driver (VirtualDrivers, MIT, pacotes assinados);
 se não der o controle necessário, o driver do Vibepollo ou o SudoVDA, só com o consentimento do C4.
 
+## Adendo (2026-12-21, revisão 40): candidatos do S9, critérios C9 a C12 e o caminho do Sunshine
+
+O monitor virtual continua opcional, sem prioridade, no fim do 0.4; o S9 não é antecipado e nada começa antes do E35 (C7).
+
+**Candidatos** (substitui a lista acima; situação conferida em 2026-12-21):
+
+| Driver | Papel | Situação |
+|---|---|---|
+| Virtual Display Driver (VirtualDrivers) | Principal | MIT; 26.12.3 de 2026-12-03; pacotes assinados pela SignPath Foundation |
+| SudoVDA (SudoMaker) | Reserva, **se cumprir as condições** | MIT/CC0 no README; tem relógio de guarda; **nenhuma versão publicada** e sem mudanças desde 2025-04-14: hoje não cumpre C3 nem C12 |
+| libvirtualdisplay (LizardByte) | Só acompanhar (U1-VD) | MIT; sem versão publicada |
+
+**Excluídos:** o driver do Vibepollo (experimental, de um fork), parsec-vdd e usbmmidd (fechados) e IddSampleDriver
+(superado). O método de implantação do Vibepollo continua sendo a referência; o driver dele, não.
+
+**Critérios novos do S9** (somam-se a C1 a C8):
+- **C9 · Volta sozinho:** monitor temporário ou relógio de guarda; o monitor físico volta com o app encerrado à força e
+  com corte de energia, em 20 de 20 tentativas.
+- **C10 · Controle em uso:** criar, trocar e remover o monitor 50 vezes, sem reiniciar o PC e sem falha.
+- **C11 · Fluidez:** captura pelo Sunshine oficial com ritmo de quadros igual ou melhor que o do monitor físico, medido
+  com o PresentMon a 60, 90 e 120 fps.
+- **C12 · Projeto vivo:** versão estável nos últimos 6 meses, assinatura confiável e licença aberta.
+
+**U1-VD (a cada marco):** se o Sunshine oficial passar a criar o monitor virtual, o app não instala driver nenhum; só
+configura e prova o recurso do Sunshine, e o E9, o E10 e o E11 encolhem.
+
+**Ponto em aberto para o S9:** o C6 exige uma reserva testada, e hoje nenhuma cumpre as condições. Se continuar assim, o
+S9 leva ao João a escolha entre seguir sem reserva (mudando o C6) ou ficar sem monitor virtual.
+
 ## Alternativas consideradas
 
 - **Adaptador HDMI:** o autor não tem; nenhum texto pode pedir hardware (E33 e V0 retirados).
