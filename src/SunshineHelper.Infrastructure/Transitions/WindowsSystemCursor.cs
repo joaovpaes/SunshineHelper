@@ -15,7 +15,7 @@ public sealed partial class WindowsSystemCursor : ISystemCursor
 
     /// <summary>The OCR_* ids of every pointer Windows shows (winuser.h): normal, text, busy, cross, up arrow, the four
     /// resize arrows, move, unavailable, link, working in background, help, location and person.</summary>
-    private static readonly uint[] PointerIds =
+    private static readonly uint[] _pointerIds =
         [32512, 32513, 32514, 32515, 32516, 32642, 32643, 32644, 32645, 32646, 32648, 32649, 32650, 32651, 32671, 32672];
 
     public bool Hide()
@@ -25,7 +25,7 @@ public sealed partial class WindowsSystemCursor : ISystemCursor
         Array.Fill(andMask, (byte)0xFF);
         byte[] xorMask = new byte[Size * Size / 8];
 
-        foreach (uint id in PointerIds)
+        foreach (uint id in _pointerIds)
         {
             // SetSystemCursor takes the handle over, so each pointer needs a cursor of its own.
             nint blank = CreateCursor(0, 0, 0, Size, Size, andMask, xorMask);
