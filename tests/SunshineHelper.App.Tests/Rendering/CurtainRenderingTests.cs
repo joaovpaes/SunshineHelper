@@ -24,7 +24,7 @@ public sealed class CurtainRenderingTests
     public static TheoryData<string, string> Matrix()
     {
         var data = new TheoryData<string, string>();
-        foreach (string scene in new[] { "Connect", "Launch", "Close", "Attention", "Cover", "Icon", "DeviceIcon", "DeviceImage", "Preview" })
+        foreach (string scene in new[] { "Connect", "Launch", "Close", "Attention", "Cover", "Icon", "DeviceIcon", "DeviceImage", "Preview", "EndSession" })
         {
             data.Add(scene, "Dark");
             data.Add(scene, "Light");
@@ -186,6 +186,12 @@ public sealed class CurtainRenderingTests
             new(FpsLimit, Done, "60"),
             new(PlayniteFullScreen, Running),
         ]),
+        "EndSession" => new(CurtainKind.EndSession, "Tablet", null, null, null,
+        [
+            new(GameClosed, Done),
+            new(ClosingPlaynite, Running),
+            new(EndingStream, Pending),
+        ], Card: new("phone", 3, null)),
         "Attention" => View("Launch") with { Attention = CurtainLauncher.Steam },
         "Launch" => new(CurtainKind.Launch, "Tablet", null, "Ashen Keep", "Steam",
         [

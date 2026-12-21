@@ -311,3 +311,5 @@
 2026-12-21 | - | I42 | em andamento | #531 | - | criar perfil do aparelho pelo overlay (overlay.createProfile desligado); visual aprovado | 515 | 0 | nao
 2026-12-21 | - | I42 | feito | #531 | - | mesclado; falta teste no aparelho sem perfil proprio | 516 | 0 | nao
 2026-12-21 | - | I42 | testado no PC | #531 | - | Fire TV ok (2026-12-21, app.log 11:56:14 perfil criado; 11:58:30 reconectou no perfil fire-tv) | 516 | 0 | nao
+2026-12-21 | - | I43a | feito | #532 | - | mesclado; falta a prova num aparelho, com e sem jogo | 726 | 0 | nao
+2026-12-21 | - | I43a | testado no PC | #532 | - | Celular ok (2026-12-21): 5 encerramentos pelo overlay, 4 com jogo e 1 sem; do A ao fim 6 a 16 s; Desktop (linha apagada) nao testado | 726 | 0 | nao

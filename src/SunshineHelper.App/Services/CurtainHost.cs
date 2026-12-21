@@ -48,6 +48,14 @@ internal sealed class CurtainHost : ICurtainSurface, IDisposable
                 stillClosing: result == CloseGameResult.AwaitingConfirmation));
         }
 
+        if (host.EndSession is { } endSession)
+        {
+            // Waits for the curtain, for the same reason.
+            endSession.StageChanged += stage => _dispatcher.Invoke(() => Run(service => service.EndSessionStage(stage)));
+            endSession.Finished += result => Post(service => service.EndSessionFinished(result));
+            host.CurtainReady = () => _service.CoversEndSession;
+        }
+
         _watch = notices.Watch(() => Post(service => service.NoticeChanged()));
     }
 

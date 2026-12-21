@@ -36,6 +36,8 @@ public sealed class WindowsEndSessionPlaynite : IEndSessionPlaynite
         }
     }
 
+    public bool ReleaseGate() => LaunchWaitRelease.Signal();
+
     /// <summary>The program file of the Playnite open in this Windows session.</summary>
     private static string? RunningProgram()
     {

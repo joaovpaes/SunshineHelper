@@ -130,6 +130,10 @@ public sealed class CurtainService
     private string? _goneGame;
     private IDisposable? _watching;
 
+    /// <summary>How far ending the session is (I43b); null when it is not running.</summary>
+    private EndSessionStage? _ending;
+    private bool _endingGame;
+
     public CurtainService(
         ICurtainSurface surface,
         IWindowCoverage coverage,
@@ -197,6 +201,7 @@ public sealed class CurtainService
         StopWatchingGame();
         _streaming = true;
         _applied = false;
+        _ending = null;
         _device = device;
         _profile = profile.Name;
         _desired = desired;
@@ -241,7 +246,43 @@ public sealed class CurtainService
         _playniteRunsGame = false;
         _goneGame = null;
         LogLauncherReport();
-        Do(CurtainRule.End(_state), "the stream ended");
+        Do(CurtainRule.StreamEnded(_state, _time.GetUtcNow(), _timings), "the stream ended");
+    }
+
+    /// <summary>Whether ending the session now would be covered; otherwise the small card says it (I43b, ADR 0068).</summary>
+    public bool CoversEndSession => _streaming && On;
+
+    /// <summary>Ending the session reached <paramref name="stage"/>: the first one brings the curtain, the others only
+    /// change its lines. One that left meanwhile (a question in front) does not come back.</summary>
+    public void EndSessionStage(EndSessionStage stage)
+    {
+        if (!_streaming)
+        {
+            return;
+        }
+
+        bool first = _ending is null;
+        _ending = stage;
+        if (first)
+        {
+            StopWatchingGame();
+            _endingGame = stage == CloseGame.EndSessionStage.ClosingGame;
+            Open(CurtainKind.EndSession);
+        }
+        else if (IsActive && _state.Kind == CurtainKind.EndSession)
+        {
+            _surface.Update(View());
+        }
+    }
+
+    /// <summary>Ending the session finished. When it stopped halfway the stream goes on: the person must see why.</summary>
+    public void EndSessionFinished(EndSessionResult result)
+    {
+        _ending = null;
+        if (result != EndSessionResult.Ended && _state.Kind == CurtainKind.EndSession)
+        {
+            Do(CurtainRule.End(_state), "ending the session stopped");
+        }
     }
 
     /// <summary>The extension wrote its notice file.</summary>
@@ -649,7 +690,7 @@ public sealed class CurtainService
 
     private bool TargetInFront(CurtainTarget target, ForegroundWindow front)
     {
-        if (front.Process is not { } process)
+        if (target == CurtainTarget.None || front.Process is not { } process)
         {
             return false;
         }
@@ -725,7 +766,12 @@ public sealed class CurtainService
         }
     }
 
-    private CurtainView View() => new(_state.Kind, _device, _profile, _game, _source, Steps(), _asking, _state.Kind == CurtainKind.Connect ? null : _cover, _state.Kind == CurtainKind.Connect ? _card : null);
+    private CurtainView View()
+    {
+        // The session comes and goes with the device's card; everything between them is about a game.
+        bool device = _state.Kind is CurtainKind.Connect or CurtainKind.EndSession;
+        return new(_state.Kind, _device, _profile, _game, _source, Steps(), _asking, device ? null : _cover, device ? _card : null);
+    }
 
     private List<CurtainStepView> Steps()
     {
@@ -755,8 +801,30 @@ public sealed class CurtainService
                     Step(CurtainStepText.GameClosed, CurtainStepState.Done),
                     Step(CurtainStepText.PlayniteInFront, CurtainStepState.Running),
                 ];
+            case CurtainKind.EndSession:
+                return EndSessionSteps(_ending ?? CloseGame.EndSessionStage.EndingStream, _endingGame);
             default:
                 return [Step(CurtainStepText.PlayniteInFront, CurtainStepState.Running)];
         }
+    }
+
+    private static List<CurtainStepView> EndSessionSteps(EndSessionStage stage, bool withGame)
+    {
+        List<CurtainStepView> steps = [];
+        if (withGame)
+        {
+            steps.Add(stage == CloseGame.EndSessionStage.ClosingGame
+                ? new(CurtainStepText.ClosingGame, CurtainStepState.Running)
+                : new(CurtainStepText.GameClosed, CurtainStepState.Done));
+        }
+
+        steps.Add(stage switch
+        {
+            CloseGame.EndSessionStage.ClosingGame => new(CurtainStepText.ClosingPlaynite, CurtainStepState.Pending),
+            CloseGame.EndSessionStage.ClosingPlaynite => new(CurtainStepText.ClosingPlaynite, CurtainStepState.Running),
+            _ => new(CurtainStepText.PlayniteClosed, CurtainStepState.Done),
+        });
+        steps.Add(new(CurtainStepText.EndingStream, stage == CloseGame.EndSessionStage.EndingStream ? CurtainStepState.Running : CurtainStepState.Pending));
+        return steps;
     }
 }

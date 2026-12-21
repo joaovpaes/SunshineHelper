@@ -416,6 +416,17 @@ public class CloseGameAlertModelTests
     }
 
     [Fact]
+    public void Com_a_cortina_o_cartao_de_encerrando_nao_aparece_mas_o_motivo_da_parada_sim()
+    {
+        _model.EndSessionStarted(covered: true);
+        _model.Snapshot().Kind.ShouldBe(CloseGameAlertKind.Hidden);
+
+        _model.EndSessionCompleted(new EndSessionOutcome(EndSessionResult.GameStillOpen, "Game"));
+
+        _model.Snapshot().Kind.ShouldBe(CloseGameAlertKind.EndSessionStopped);
+    }
+
+    [Fact]
     public void Do_combo_sem_alvo_continua_sem_aparecer()
     {
         HoldUntilDone();

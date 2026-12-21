@@ -489,6 +489,64 @@ public class CurtainRuleTests
         step.State.ShouldBe(CurtainState.Hidden);
     }
 
+    // I43b (ADR 0068): one curtain from the A to the end of the stream.
+    [Fact]
+    public void Encerrar_sessao_nao_espera_janela_nenhuma() =>
+        CurtainRule.TargetOf(CurtainKind.EndSession).ShouldBe(CurtainTarget.None);
+
+    [Theory]
+    [InlineData(CurtainKind.GameEnded)]
+    [InlineData(CurtainKind.Close)]
+    [InlineData(CurtainKind.Launch)]
+    public void Avisos_do_jogo_nao_trocam_a_cortina_de_encerrar(CurtainKind kind)
+    {
+        var ending = Open(CurtainKind.EndSession);
+
+        var step = CurtainRule.Open(ending, kind, _t0.AddSeconds(3), _timings);
+
+        step.ShouldBe(new CurtainStep(ending, CurtainActions.None));
+    }
+
+    [Fact]
+    public void Uma_transmissao_nova_toma_o_lugar_da_cortina_de_encerrar() =>
+        CurtainRule.Open(Open(CurtainKind.EndSession), CurtainKind.Connect, _t0.AddSeconds(3), _timings).State.Kind.ShouldBe(CurtainKind.Connect);
+
+    [Fact]
+    public void Encerrando_a_loja_so_e_minimizada_e_nunca_vira_pergunta()
+    {
+        var state = Open(CurtainKind.EndSession);
+        for (int second = 1; second <= 20; second++)
+        {
+            var step = CurtainRule.Tick(state, CurtainFront.KnownLauncher, _t0.AddSeconds(second), _timings);
+            step.Actions.ShouldBe(CurtainActions.MinimizeFront);
+            state = step.State;
+        }
+    }
+
+    [Fact]
+    public void Encerrando_uma_pergunta_na_frente_tira_a_cortina() =>
+        CurtainRule.Tick(Open(CurtainKind.EndSession), CurtainFront.Question, _t0.AddSeconds(2), _timings).Actions.ShouldBe(CurtainActions.Hide);
+
+    [Fact]
+    public void Fim_da_transmissao_segura_a_cortina_de_encerrar_mais_um_pouco_e_ela_sai_sem_aviso()
+    {
+        var ended = _t0.AddSeconds(10);
+        var step = CurtainRule.StreamEnded(Open(CurtainKind.EndSession), ended, _timings);
+        step.Actions.ShouldBe(CurtainActions.None);
+
+        CurtainRule.Tick(step.State, CurtainFront.Other, ended + _timings.EndTail - TimeSpan.FromMilliseconds(1), _timings).Actions.ShouldBe(CurtainActions.None);
+        CurtainRule.Tick(step.State, CurtainFront.Other, ended + _timings.EndTail, _timings).Actions.ShouldBe(CurtainActions.Hide);
+    }
+
+    [Fact]
+    public void Fim_da_transmissao_tira_as_outras_cortinas_na_hora() =>
+        CurtainRule.StreamEnded(Open(CurtainKind.GameEnded), _t0.AddSeconds(1), _timings).Actions.ShouldBe(CurtainActions.Hide);
+
+    [Fact]
+    public void Encerrar_que_nunca_termina_sai_no_limite_com_aviso() =>
+        CurtainRule.Tick(Open(CurtainKind.EndSession), CurtainFront.Other, _t0 + _timings.EndSession, _timings)
+            .Actions.ShouldBe(CurtainActions.Hide | CurtainActions.NoticeTimeout);
+
     private static CurtainState Open(CurtainKind kind) => CurtainRule.Open(CurtainState.Hidden, kind, _t0, _timings).State;
 
     private static CurtainState LauncherFor(TimeSpan duration)
@@ -515,6 +573,7 @@ public class CurtainRuleTests
     [Theory]
     [InlineData(CurtainKind.Close, true)]
     [InlineData(CurtainKind.GameEnded, true)]
+    [InlineData(CurtainKind.EndSession, true)]
     [InlineData(CurtainKind.Launch, false)]
     [InlineData(CurtainKind.Connect, false)]
     public void Only_a_game_that_is_going_away_is_covered_without_a_fade(CurtainKind kind, bool atOnce) =>

@@ -60,6 +60,14 @@ public interface IPlayniteSafeStart
     SafeStartClearResult Clear();
 }
 
+/// <summary>The app's notice that it closed Playnite to end the session
+/// (addendum 12 of docs/adr/0062-porteiro-da-transmissao-playnite-ja-aberto.md).</summary>
+public interface ILaunchWaitRelease
+{
+    /// <summary>Waits up to <paramref name="timeout"/>; true as soon as the app gave the notice.</summary>
+    Task<bool> WaitAsync(TimeSpan timeout, CancellationToken cancellationToken);
+}
+
 /// <summary>
 /// The launch-wait gate (docs/adr/0062-porteiro-da-transmissao-playnite-ja-aberto.md): Sunshine runs
 /// it as the app's command, so the stream lasts exactly as long as the program does, even when a
@@ -71,7 +79,8 @@ public sealed class LaunchWaitService(
     TimeProvider time,
     Func<TimeSpan, CancellationToken, Task> delay,
     IPlayniteRestartProbe? restart = null,
-    IPlayniteSafeStart? safeStart = null)
+    IPlayniteSafeStart? safeStart = null,
+    ILaunchWaitRelease? release = null)
 {
     private const string Area = "launchWait";
 
@@ -109,9 +118,19 @@ public sealed class LaunchWaitService(
 
         long started = time.GetTimestamp();
         LaunchWaitState state = LaunchWaitState.Initial;
+        bool released = false;
         while (true)
         {
-            LaunchWaitStep step = LaunchWaitRule.Next(state, target.IsRunning(), time.GetElapsedTime(started));
+            bool running = target.IsRunning();
+
+            // The notice only saves the waiting to be sure: with any Playnite open it counts for nothing.
+            if (released && !running && restart?.DesktopOpen() != true)
+            {
+                End(DiagnosticLevel.Info, "closed by the app");
+                return;
+            }
+
+            LaunchWaitStep step = LaunchWaitRule.Next(state, running, time.GetElapsedTime(started));
             switch (step.Decision)
             {
                 case LaunchWaitDecision.Closed:
@@ -128,7 +147,14 @@ public sealed class LaunchWaitService(
             }
 
             state = step.State;
-            await delay(LaunchWaitRule.ReadingInterval, cancellationToken).ConfigureAwait(false);
+            if (release is null)
+            {
+                await delay(LaunchWaitRule.ReadingInterval, cancellationToken).ConfigureAwait(false);
+            }
+            else
+            {
+                released = await release.WaitAsync(LaunchWaitRule.ReadingInterval, cancellationToken).ConfigureAwait(false);
+            }
         }
     }
 

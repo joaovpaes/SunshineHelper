@@ -33,7 +33,7 @@
 - **Cortina de jogo:** usa a primeira fonte que existir, nesta ordem: (1) capa do Playnite; (2) arte do launcher já
   baixada no PC; (3) ícone do programa do jogo sobre uma cor estável (sai do nome); (4) cartão gerado: iniciais sobre
   degradê estável. Nunca vazio e **nunca baixa imagem da internet**.
-- **Cortina de conexão:** cartão do aparelho, definido no perfil: ícone Fluent sobre uma das 6 cores do DS, ou uma imagem
+- **Cortina de conexão e de encerrar a sessão:** cartão do aparelho, definido no perfil: ícone Fluent sobre uma das 6 cores do DS, ou uma imagem
   escolhida pelo usuário. Título = nome do aparelho.
 - Imagem pronta **antes** de a cortina aparecer; se passar de 150 ms, usar a fonte 4 e não trocar depois (sem piscar).
   Cópia reduzida (480 × 640 px, JPEG) em cache descartável.

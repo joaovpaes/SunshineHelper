@@ -18,6 +18,21 @@ public interface IEndSessionPlaynite
     /// <summary>Asks Playnite to quit by its own <c>--shutdown</c> option. Null on success, or an exception's type
     /// name (the message would carry the path, which holds the user's name).</summary>
     string? RequestShutdown();
+
+    /// <summary>Tells the gate that Playnite is closed, so it lets go of the stream at once instead of waiting to be sure
+    /// (addendum 12 of ADR 0062). False when no gate is listening: it then finds out by itself.</summary>
+    bool ReleaseGate();
+}
+
+/// <summary>How far "End session" is, for the curtain (I43b).</summary>
+public enum EndSessionStage
+{
+    /// <summary>Only when there is a game to close.</summary>
+    ClosingGame,
+    ClosingPlaynite,
+
+    /// <summary>Playnite closed: the gate and Sunshine do the rest.</summary>
+    EndingStream,
 }
 
 /// <summary>How "End session" went.</summary>
@@ -79,6 +94,13 @@ public sealed class EndSessionService(
 
     private int _busy;
 
+    /// <summary>Raised on the caller's thread before each stage starts; the service waits for the handlers, so the
+    /// curtain is up before anything closes.</summary>
+    public event Action<EndSessionStage>? StageChanged;
+
+    /// <summary>Raised once per request that ran, whatever the end.</summary>
+    public event Action<EndSessionResult>? Finished;
+
     /// <summary>Whether ending the session can work now. Reads the process list: call it off the UI thread.</summary>
     public bool Available() => playnite.GateRunning();
 
@@ -89,13 +111,18 @@ public sealed class EndSessionService(
             return Stop(EndSessionResult.Busy);
         }
 
+        // What an exception leaves behind: the stream goes on.
+        EndSessionResult result = EndSessionResult.PlayniteStillOpen;
         try
         {
-            return await RunAsync(cancellationToken).ConfigureAwait(false);
+            EndSessionOutcome outcome = await RunAsync(cancellationToken).ConfigureAwait(false);
+            result = outcome.Result;
+            return outcome;
         }
         finally
         {
             Volatile.Write(ref _busy, 0);
+            Finished?.Invoke(result);
         }
     }
 
@@ -123,6 +150,7 @@ public sealed class EndSessionService(
 
         if (choice.Game is { } game)
         {
+            StageChanged?.Invoke(EndSessionStage.ClosingGame);
             QuitCloseResult closed = await games.CloseAsync(game, GameTimeout, cancellationToken).ConfigureAwait(false);
             if (closed != QuitCloseResult.Closed)
             {
@@ -151,6 +179,7 @@ public sealed class EndSessionService(
 
     private async Task<EndSessionOutcome> ClosePlayniteAsync(CancellationToken cancellationToken)
     {
+        StageChanged?.Invoke(EndSessionStage.ClosingPlaynite);
         long asked = time.GetTimestamp();
         if (playnite.PlayniteRunning())
         {
@@ -167,7 +196,9 @@ public sealed class EndSessionService(
         }
 
         int ms = (int)time.GetElapsedTime(asked).TotalMilliseconds;
-        log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.EndSessionDone, string.Create(CultureInfo.InvariantCulture, $"Playnite closed in {ms} ms; the gate ends the stream"));
+        string gate = playnite.ReleaseGate() ? "the gate was told" : "the gate was not told and waits by itself";
+        StageChanged?.Invoke(EndSessionStage.EndingStream);
+        log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.EndSessionDone, string.Create(CultureInfo.InvariantCulture, $"Playnite closed in {ms} ms; {gate}"));
         return new EndSessionOutcome(EndSessionResult.Ended);
     }
 

@@ -946,6 +946,96 @@ public class CurtainServiceTests : ICurtainSurface, IPlayniteNoticeSource, IWind
         NoticeLines().ShouldBe(["notice: Starting (curtain off)"]);
     }
 
+    // I43b (ADR 0068): one curtain from the A to the end of the stream.
+    [Fact]
+    public void Ending_the_session_keeps_one_curtain_until_after_the_stream_ends()
+    {
+        StreamingWithoutCurtain();
+        _env.Focus(_game);
+
+        _service.CoversEndSession.ShouldBeTrue();
+        _service.EndSessionStage(EndSessionStage.ClosingGame);
+        _view!.Kind.ShouldBe(CurtainKind.EndSession);
+        _view.Card.ShouldNotBeNull();
+        _view.Cover.ShouldBeNull();
+        Steps().ShouldBe(["ClosingGame:Running", "ClosingPlaynite:Pending", "EndingStream:Pending"]);
+
+        Notice("stopped");
+        _time.Now += TimeSpan.FromSeconds(3);
+        _env.Focus(_playnite);
+        _service.Tick();
+        _service.Tick();
+        _service.IsActive.ShouldBeTrue("Playnite in front is not the end");
+
+        _service.EndSessionStage(EndSessionStage.ClosingPlaynite);
+        Steps().ShouldBe(["GameClosed:Done", "ClosingPlaynite:Running", "EndingStream:Pending"]);
+        _service.EndSessionStage(EndSessionStage.EndingStream);
+        Steps().ShouldBe(["GameClosed:Done", "PlayniteClosed:Done", "EndingStream:Running"]);
+        _service.EndSessionFinished(EndSessionResult.Ended);
+
+        _service.StreamEnded();
+        _service.Tick();
+        _service.IsActive.ShouldBeTrue("the picture still reaches the device for a moment");
+        _time.Now += CurtainTimings.Default.EndTail;
+        _service.Tick();
+
+        _screen.ShouldBe(["show", "update", "update", "hide"]);
+    }
+
+    [Fact]
+    public void Ending_without_a_game_does_not_speak_of_one()
+    {
+        StreamingWithoutCurtain();
+
+        _service.EndSessionStage(EndSessionStage.ClosingPlaynite);
+
+        Steps().ShouldBe(["ClosingPlaynite:Running", "EndingStream:Pending"]);
+    }
+
+    [Theory]
+    [InlineData(EndSessionResult.GameStillOpen)]
+    [InlineData(EndSessionResult.PlayniteStillOpen)]
+    [InlineData(EndSessionResult.NoSession)]
+    public void Ending_that_stopped_takes_the_curtain_away_at_once(EndSessionResult result)
+    {
+        StreamingWithoutCurtain();
+        _service.EndSessionStage(EndSessionStage.ClosingGame);
+
+        _service.EndSessionFinished(result);
+
+        _screen.ShouldBe(["show", "hide"]);
+    }
+
+    [Fact]
+    public void A_later_stage_does_not_bring_back_a_curtain_that_left_for_a_question()
+    {
+        StreamingWithoutCurtain();
+        _service.EndSessionStage(EndSessionStage.ClosingGame);
+        _env.Focus(_game);
+        _question = true;
+        _service.Tick();
+
+        _service.EndSessionStage(EndSessionStage.ClosingPlaynite);
+
+        _screen.ShouldBe(["show", "hide"]);
+    }
+
+    [Fact]
+    public void With_the_curtain_off_or_no_stream_ending_is_not_covered()
+    {
+        _service.CoversEndSession.ShouldBeFalse();
+        _service.EndSessionStage(EndSessionStage.ClosingPlaynite);
+
+        _settings.Current = Settings(on: false);
+        Connect();
+        _service.CoversEndSession.ShouldBeFalse();
+        _service.EndSessionStage(EndSessionStage.ClosingPlaynite);
+
+        _screen.ShouldBeEmpty();
+    }
+
+    private string[] Steps() => [.. _view!.Steps.Select(step => step.Text + ":" + step.State)];
+
     private void Draw(string what, CurtainView view)
     {
         _screen.Add(what);

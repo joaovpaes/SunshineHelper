@@ -46,7 +46,7 @@ public sealed partial class OverlaySession
         await CloseAsync();
 
         var alert = _host.CloseGameAlert;
-        alert?.EndSessionStarted();
+        alert?.EndSessionStarted(_host.CurtainCoversEndSession);
         try
         {
             EndSessionOutcome outcome = await _host.EndSessionAsync(CancellationToken.None);

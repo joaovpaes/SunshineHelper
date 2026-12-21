@@ -330,7 +330,56 @@ public sealed class LaunchWaitServiceTests
         _log.Lines[2].ShouldEndWith("closed");
     }
 
-    private Task RunAsync(FakeTarget target, IPlayniteRestartProbe? probe = null, FakeSafeStart? safeStart = null)
+    // Addendum 12 (I43b): the app closed Playnite itself and says so.
+    [Fact]
+    public async Task EndsAtOnceWhenTheAppSaysPlayniteIsClosed()
+    {
+        var target = new FakeTarget(openBefore: false, true, true, false);
+        DateTimeOffset started = _time.Now;
+
+        await RunAsync(target, new FakeProbe { DesktopOn = true }, release: new FakeRelease(_time, saysAfter: 2));
+
+        target.Readings.ShouldBe(3);
+        (_time.Now - started).ShouldBeLessThan(TimeSpan.FromSeconds(2));
+        _log.Lines[^1].ShouldBe("launchWait: ending ('Playnite.FullscreenApp.exe'): closed by the app");
+    }
+
+    [Fact]
+    public async Task KeepsWaitingWhenPlayniteIsOpenDespiteTheNotice()
+    {
+        var target = new FakeTarget(openBefore: false, true, true, true, true, false, false);
+
+        await RunAsync(target, release: new FakeRelease(_time, saysAfter: 1));
+
+        target.Readings.ShouldBe(6);
+        _log.Lines[^1].ShouldEndWith("closed");
+    }
+
+    [Fact]
+    public async Task KeepsWaitingWhenWindowModeIsOpenDespiteTheNotice()
+    {
+        var target = new FakeTarget(openBefore: false, true, false);
+        var probe = new FakeProbe { DesktopOn = true, TakesOverFrom = target };
+
+        await RunAsync(target, probe, release: new FakeRelease(_time, saysAfter: 1));
+
+        _log.Lines[^1].ShouldNotEndWith("closed by the app");
+    }
+
+    /// <summary>The app's notice arrives during the wait number <paramref name="saysAfter"/>.</summary>
+    private sealed class FakeRelease(FakeTimeProvider time, int saysAfter) : ILaunchWaitRelease
+    {
+        private int _waits;
+
+        public Task<bool> WaitAsync(TimeSpan timeout, CancellationToken cancellationToken)
+        {
+            bool says = ++_waits == saysAfter;
+            time.Now += says ? TimeSpan.FromMilliseconds(100) : timeout;
+            return Task.FromResult(says);
+        }
+    }
+
+    private Task RunAsync(FakeTarget target, IPlayniteRestartProbe? probe = null, FakeSafeStart? safeStart = null, ILaunchWaitRelease? release = null)
     {
         if (safeStart is not null)
         {
@@ -341,7 +390,7 @@ public sealed class LaunchWaitServiceTests
         {
             _time.Now += delay;
             return Task.CompletedTask;
-        }, probe, safeStart);
+        }, probe, safeStart, release);
 
         return service.RunAsync(TestContext.Current.CancellationToken);
     }

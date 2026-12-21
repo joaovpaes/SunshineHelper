@@ -811,6 +811,7 @@
     <sys:String x:Key="Curtain.Close.Title">Fechando {0}</sys:String>
     <sys:String x:Key="Curtain.Close.Lead">Voltando ao Playnite</sys:String>
     <sys:String x:Key="Curtain.Back.Title">Voltando ao Playnite</sys:String>
+    <sys:String x:Key="Curtain.EndSession.Title">Encerrando a sessão</sys:String>
     <sys:String x:Key="Curtain.Game.Unknown">o jogo</sys:String>
     <sys:String x:Key="Curtain.Timeout.Title">A cortina saiu</sys:String>
     <sys:String x:Key="Curtain.Timeout.Text">A tela demorou mais que o esperado. A transmissão continua normalmente.</sys:String>
@@ -826,6 +827,10 @@
     <sys:String x:Key="Curtain.Step.CloseRequested">Pedido de fechar enviado</sys:String>
     <sys:String x:Key="Curtain.Step.GameClosed">Jogo encerrado</sys:String>
     <sys:String x:Key="Curtain.Step.PlayniteInFront">Playnite à frente, com foco</sys:String>
+    <sys:String x:Key="Curtain.Step.ClosingGame">Fechando o jogo</sys:String>
+    <sys:String x:Key="Curtain.Step.ClosingPlaynite">Fechando o Playnite</sys:String>
+    <sys:String x:Key="Curtain.Step.PlayniteClosed">Playnite fechado</sys:String>
+    <sys:String x:Key="Curtain.Step.EndingStream">Encerrando a transmissão</sys:String>
     <sys:String x:Key="Curtain.Attention.Title">{0} precisa de atenção</sys:String>
     <sys:String x:Key="Curtain.Attention.Lead.Launch">Atualização ou login pendente antes de abrir o jogo.</sys:String>
     <sys:String x:Key="Curtain.Attention.Lead">Atualização ou login pendente.</sys:String>

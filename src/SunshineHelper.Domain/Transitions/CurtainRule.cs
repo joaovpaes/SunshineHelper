@@ -18,6 +18,10 @@ public enum CurtainKind
 
     /// <summary>The start was cancelled or no game window came: the curtain takes the person back to Playnite.</summary>
     BackToPlaynite,
+
+    /// <summary>The person ended the session from the overlay (I43b, docs/adr/0068-encerrar-sessao-pelo-overlay.md): it
+    /// waits for no window and stays until the stream is over.</summary>
+    EndSession,
 }
 
 /// <summary>The window the curtain waits for before it leaves.</summary>
@@ -25,6 +29,9 @@ public enum CurtainTarget
 {
     Playnite,
     Game,
+
+    /// <summary>No window ends the wait.</summary>
+    None,
 }
 
 /// <summary>What is in front at one reading, as the service classifies it.</summary>
@@ -93,6 +100,8 @@ public enum CurtainActions
 /// <param name="GameEnded">The game's window went and Playnite has not said it stopped yet; the process can live ~30 s more.</param>
 /// <param name="CloseLinger">The most a close request stays covered when the game has not left by the end of the polite wait.</param>
 /// <param name="LauncherQuiet">A game that has not shown up after this long, with a store minimized, gets the question too.</param>
+/// <param name="EndSession">Longer than all the limits of ending the session together.</param>
+/// <param name="EndTail">The device still shows the screen for ~1 s after the app put the PC back (measured: up to 1.0 s).</param>
 /// <param name="ConfirmReads">Readings in a row with the target in front before the curtain leaves.</param>
 /// <param name="LauncherAttention">How long a launcher may keep coming back to the front before the notice.</param>
 /// <param name="LauncherGone">A launcher not seen for this long starts the count again.</param>
@@ -106,6 +115,8 @@ public sealed record CurtainTimings(
     TimeSpan LauncherAttention,
     TimeSpan LauncherGone,
     TimeSpan LauncherQuiet,
+    TimeSpan EndSession,
+    TimeSpan EndTail,
     int ConfirmReads)
 {
     public static CurtainTimings Default { get; } = new(
@@ -118,6 +129,8 @@ public sealed record CurtainTimings(
         LauncherAttention: TimeSpan.FromSeconds(8),
         LauncherGone: TimeSpan.FromSeconds(2),
         LauncherQuiet: TimeSpan.FromSeconds(20),
+        EndSession: TimeSpan.FromSeconds(60),
+        EndTail: TimeSpan.FromSeconds(2),
         ConfirmReads: 2);
 
     public TimeSpan LimitOf(CurtainKind kind) => kind switch
@@ -126,6 +139,7 @@ public sealed record CurtainTimings(
         CurtainKind.Launch => Launch,
         CurtainKind.BackToPlaynite => BackToPlaynite,
         CurtainKind.GameEnded => GameEnded,
+        CurtainKind.EndSession => EndSession,
         _ => Close,
     };
 }
@@ -134,6 +148,7 @@ public sealed record CurtainTimings(
 /// <param name="AttentionAsked">The person already answered B: do not ask again in this transition.</param>
 /// <param name="LauncherHidden">A store window was minimized in this transition and is out of sight.</param>
 /// <param name="QuietAsk">The question on screen is about that hidden store: it stays without a store in front.</param>
+/// <param name="StreamOver">The stream ended under the curtain of an ending session: the deadline is its normal way out.</param>
 public sealed record CurtainState(
     CurtainPhase Phase,
     CurtainKind Kind,
@@ -143,7 +158,8 @@ public sealed record CurtainState(
     DateTimeOffset? LauncherLastSeen,
     bool AttentionAsked,
     bool LauncherHidden = false,
-    bool QuietAsk = false)
+    bool QuietAsk = false,
+    bool StreamOver = false)
 {
     public static CurtainState Hidden { get; } = new(CurtainPhase.Hidden, CurtainKind.Connect, DateTimeOffset.MinValue, 0, null, null, false);
 }
@@ -157,7 +173,12 @@ public readonly record struct CurtainStep(CurtainState State, CurtainActions Act
 /// </summary>
 public static class CurtainRule
 {
-    public static CurtainTarget TargetOf(CurtainKind kind) => kind == CurtainKind.Launch ? CurtainTarget.Game : CurtainTarget.Playnite;
+    public static CurtainTarget TargetOf(CurtainKind kind) => kind switch
+    {
+        CurtainKind.Launch => CurtainTarget.Game,
+        CurtainKind.EndSession => CurtainTarget.None,
+        _ => CurtainTarget.Playnite,
+    };
 
     public static CurtainStep Open(CurtainState state, CurtainKind kind, DateTimeOffset now, CurtainTimings timings)
     {
@@ -168,6 +189,12 @@ public static class CurtainRule
 
         // The notice that follows a close request or a vanished window changes nothing: the curtain is already up for it.
         if (kind == CurtainKind.GameEnded && state.Kind is CurtainKind.Close or CurtainKind.GameEnded)
+        {
+            return new(state, CurtainActions.None);
+        }
+
+        // The game and Playnite go away one after the other: only a new stream takes the place of this curtain.
+        if (state.Kind == CurtainKind.EndSession && kind != CurtainKind.Connect)
         {
             return new(state, CurtainActions.None);
         }
@@ -187,7 +214,7 @@ public static class CurtainRule
 
     /// <summary>A game that is going away is covered at once: its window can be gone before a fade ends, and
     /// Playnite would show through it (D-CORTINA-SAIDA-APARECE-PLAYNITE).</summary>
-    public static bool EntersAtOnce(CurtainKind kind) => kind is CurtainKind.Close or CurtainKind.GameEnded;
+    public static bool EntersAtOnce(CurtainKind kind) => kind is CurtainKind.Close or CurtainKind.GameEnded or CurtainKind.EndSession;
 
     /// <summary>The curtain of a close request lasts <see cref="CurtainTimings.CloseLinger"/> from the request.</summary>
     public static CurtainState Linger(CurtainState state, CurtainTimings timings) =>
@@ -289,7 +316,14 @@ public static class CurtainRule
             ? new(state with { Phase = CurtainPhase.Covering, AttentionAsked = true, LauncherSince = null, LauncherLastSeen = null, QuietAsk = false }, CurtainActions.HideAttention)
             : new(state, CurtainActions.None);
 
-    /// <summary>The stream ended or the switch was turned off: away at once, without a notice.</summary>
+    /// <summary>The stream ended: away at once, except the curtain of an ending session, which stays for
+    /// <see cref="CurtainTimings.EndTail"/> so the desktop does not show on the device's last pictures.</summary>
+    public static CurtainStep StreamEnded(CurtainState state, DateTimeOffset now, CurtainTimings timings) =>
+        state.Phase != CurtainPhase.Hidden && state.Kind == CurtainKind.EndSession
+            ? new(state with { Deadline = now + timings.EndTail, StreamOver = true }, CurtainActions.None)
+            : End(state);
+
+    /// <summary>The transition is over or the switch was turned off: away at once, without a notice.</summary>
     public static CurtainStep End(CurtainState state) => state.Phase switch
     {
         CurtainPhase.Hidden => new(state, CurtainActions.None),
@@ -303,6 +337,11 @@ public static class CurtainRule
 
     private static CurtainStep TimedOut(CurtainState state, DateTimeOffset now, CurtainTimings timings)
     {
+        if (state.StreamOver)
+        {
+            return End(state);
+        }
+
         CurtainActions attention = state.Phase == CurtainPhase.Attention ? CurtainActions.HideAttention : CurtainActions.None;
         if (state.Kind == CurtainKind.Launch)
         {
@@ -321,7 +360,8 @@ public static class CurtainRule
             : now;
         state = state with { LauncherSince = since, LauncherLastSeen = now };
 
-        return !state.AttentionAsked && now - since >= timings.LauncherAttention
+        // Ending the session never asks: the store is on its way out or stays behind, and the stream ends anyway.
+        return state.Kind != CurtainKind.EndSession && !state.AttentionAsked && now - since >= timings.LauncherAttention
             ? new(state with { Phase = CurtainPhase.Attention }, CurtainActions.ShowAttention)
             : new(state with { LauncherHidden = true }, CurtainActions.MinimizeFront);
     }

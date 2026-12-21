@@ -160,6 +160,7 @@ public partial class CurtainWindow : Window
             CurtainKind.Connect => (Format("Curtain.Connect.Eyebrow", view.Device), Format("Curtain.Connect.Title", view.Device), Format("Curtain.Connect.Lead", view.Profile ?? string.Empty)),
             CurtainKind.Launch => (view.Source ?? "Playnite", Format("Curtain.Launch.Title", game), Text("Curtain.Launch.Lead")),
             CurtainKind.Close or CurtainKind.GameEnded => (game, Format("Curtain.Close.Title", game), Text("Curtain.Close.Lead")),
+            CurtainKind.EndSession => (Format("Curtain.Connect.Eyebrow", view.Device), Text("Curtain.EndSession.Title"), Text("Curtain.Launch.Lead")),
             _ => ("Playnite", Text("Curtain.Back.Title"), Text("Curtain.Launch.Lead")),
         };
         Eyebrow.Text = eyebrow.ToUpper(CultureInfo.CurrentUICulture);
@@ -201,11 +202,11 @@ public partial class CurtainWindow : Window
         ControllerGlyphs.Show(WaitKey, [GamepadButtons.B], _ => Text("Button.B"), compact: true);
     }
 
-    /// <summary>The device's card when connecting (the profile's icon over its colour, or its picture). For a game: Playnite's cover, or the
+    /// <summary>The device's card when connecting and when ending the session (the profile's icon over its colour, or its picture). For a game: Playnite's cover, or the
     /// program's icon or the initials over a colour of the name.</summary>
     private void RenderCover(CurtainView view, string game)
     {
-        if (view.Kind == CurtainKind.Connect)
+        if (view.Kind is CurtainKind.Connect or CurtainKind.EndSession)
         {
             Card.ShowDevice(
                 view.Card?.IconId ?? ProfileCurtainSettings.DefaultIconId,
