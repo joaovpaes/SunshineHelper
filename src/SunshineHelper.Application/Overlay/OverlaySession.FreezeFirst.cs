@@ -31,7 +31,30 @@ public sealed partial class OverlaySession
     /// <param name="Report">The pause part of the open report line; ends when the pause does.</param>
     /// <param name="Freeze">The <c>freeze-ms=</c> and <c>freeze-before-show=</c> part of the line.</param>
     /// <param name="Pause">The pause itself, which may still be running.</param>
-    private sealed record EarlyFreeze(Task<string> Report, string Freeze, Task<PauseOutcome?> Pause);
+    /// <param name="Frozen">The game was frozen within the limit, before the window shows.</param>
+    private sealed record EarlyFreeze(Task<string> Report, string Freeze, Task<PauseOutcome?> Pause, bool Frozen = false);
+
+    private bool CoverGameOn => new FeatureFlags(_host.Settings).IsEnabled(FeatureCatalog.CoverGameKey);
+
+    /// <summary>PV2 (D-OVERLAY-PAUSA-QUADROS, <c>overlay.coverGame</c>): the picture of the frozen game the window shows
+    /// under its veil, so with FreeSync the screen no longer follows the stopped game. Only when the game was frozen
+    /// before the window shows; null otherwise, or when Windows refused, and the window is the one of today.</summary>
+    private ScreenPicture? CoverFor(EarlyFreeze? early)
+    {
+        if (early is not { Frozen: true } || !CoverGameOn)
+        {
+            return null;
+        }
+
+        ScreenPicture? picture = _desktop.TakeScreenPicture();
+        _steps?.Mark("picture");
+        if (picture is null)
+        {
+            _host.Log(DiagnosticLevel.Warning, "overlay", "could not take the picture of the frozen game: the overlay shows the game behind it as before");
+        }
+
+        return picture;
+    }
 
     /// <summary>The window is on screen with nothing to see (one run of the task is still going).</summary>
     private bool _hidden;
@@ -154,7 +177,7 @@ public sealed partial class OverlaySession
             string freeze = "freeze-ms=" + freezeMs.ToString(System.Globalization.CultureInfo.InvariantCulture) + "; freeze-before-show=" + token;
             NoteFailedPause(token, outcome);
             _opening = false;
-            Show(openStarted, holding: false, pauseTarget, frontBefore, new EarlyFreeze(report.Task, freeze, pause));
+            Show(openStarted, holding: false, pauseTarget, frontBefore, new EarlyFreeze(report.Task, freeze, pause, Frozen: token == "yes"));
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {

@@ -339,3 +339,33 @@ testes em `OverlayModelRtssOsdTests`, `RtssOsdModuleTests` e `OverlayRtssOsdTest
   o aparelho de teste mostra. HDR e troca de resolução com o overlay aberto também faltam conferir.
 - **Log:** `overlay#2006` termina com `mixed by Windows` ou `mixed by WPF`.
 - Desligado na primeira preview (`docs/interruptores.md`).
+
+## Adendo 2 D-OVERLAY-PAUSA-QUADROS (2026-12-20): o overlay cobre o jogo congelado com a foto dele
+
+- **Causa provada (AP4, #522):** com o jogo de tela cheia congelado por baixo, a entrada fica em ~67 quadros por segundo
+  nos dois modos da janela, mesmo com o jogo parado. Com o FreeSync desligado chega a ~170: a tela segue o ritmo do jogo
+  parado, não do overlay. Não é tranco do app.
+- **Medida à parte** (VrrProbe: programa separado, PC sem transmissão, FreeSync ligado, Bloodborne, 8 rodadas; o jogo roda
+  2 s, congela e a janela aparece; medianas, entrada · parado):
+
+| Janela | Entrada | Parado |
+|---|---|---|
+| transparente (como hoje) | ~79 por segundo | ~81 por segundo |
+| opaca, com a foto do jogo sob o véu | ~152 por segundo | 180 por segundo |
+| opaca lisa | ~156 por segundo | 180 por segundo |
+
+- **Decisão (autor, opção A):** com `overlay.coverGame`, quando o jogo foi congelado **antes** de a janela aparecer, o app
+  copia a tela principal por GDI (o quadro parado) e a janela abre opaca, com a foto num `Image` por baixo do véu. Mesmo
+  visual. Tem precedência sobre `overlay.smoothWindow`.
+- **Quando não vale:** pausa que falhou ou passou do limite, programa que não se pausa (Playnite, exceção), overlay sem
+  congelar antes, jogo de administrador com `overlay.freezeAndFrontInOneRun` (a janela abre antes de o jogo congelar) e
+  foto recusada pelo Windows (linha de aviso no log). Nesses casos a janela é a de antes.
+- **Saída:** a foto fica fora do painel que desaparece aos poucos; o jogo só volta depois de os botões serem soltos, com a
+  janela já saindo. Por um instante a foto parada pode ficar sobre o jogo vivo, até a janela fechar.
+- **Riscos a medir no aparelho:** com HDR a foto por GDI sai em cores SDR; o tempo da foto em 4K entra no orçamento da
+  abertura (ADR 0043).
+- **Log:** `overlay#2007` ganha `picture-ms`; `overlay#2006` termina com `over the picture of the game`.
+- **Código:** `Infrastructure/Overlay/GdiScreenCopy.cs`, `Application/Overlay/ScreenPicture.cs`,
+  `OverlaySession.FreezeFirst.cs` (`CoverFor`), `App/OverlayWindow.xaml.cs` (`GamePicture`), `WindowsOverlayDesktop`;
+  testes em `OverlayCoverGameTests` e `OverlayEntranceTests`.
+- Desligado na primeira preview (`docs/interruptores.md`).

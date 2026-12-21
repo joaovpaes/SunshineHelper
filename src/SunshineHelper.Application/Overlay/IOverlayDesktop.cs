@@ -42,8 +42,12 @@ public interface IOverlayDesktop
     /// <summary>The text of a key in the current language (the key itself when missing).</summary>
     string Text(string key);
 
-    /// <summary>A new overlay window, not shown yet.</summary>
-    IOverlaySurface CreateSurface(Func<string?, string> displayName);
+    /// <summary>A new overlay window, not shown yet. With a <paramref name="cover"/> the window is opaque and shows it
+    /// under its veil instead of the screen behind it (PV2, <c>overlay.coverGame</c>).</summary>
+    IOverlaySurface CreateSurface(Func<string?, string> displayName, ScreenPicture? cover);
+
+    /// <summary>A picture of the main screen as it is now; null when Windows refused (PV2, <c>overlay.coverGame</c>).</summary>
+    ScreenPicture? TakeScreenPicture();
 
     /// <summary>Makes a diagnostic package from the overlay (ADR 0038).</summary>
     Task<CreatedPackage> CreatePackageAsync();

@@ -142,6 +142,11 @@ public static class FeatureCatalog
     /// same program (PV2, D-OVERLAY-PRIMEIRA-ABERTURA, addendum 4 of docs/adr/0029).</summary>
     public const string PrepareWhileHeldKey = "overlay.prepareWhileHeld";
 
+    /// <summary>Over a game frozen before the overlay shows, the overlay window is opaque and shows a picture of the frozen
+    /// game under its veil: with FreeSync the screen no longer follows the stopped game, so the slides keep up with the
+    /// screen (PV2, D-OVERLAY-PAUSA-QUADROS, addendum 2 of docs/adr/0015-overlay-pelo-controle.md).</summary>
+    public const string CoverGameKey = "overlay.coverGame";
+
     public static IReadOnlyList<FeatureDefinition> All { get; } =
     [
         new FeatureDefinition(FreezeFirstKey, "Feature.FreezeFirst", OnByDefault: true),
@@ -174,6 +179,7 @@ public static class FeatureCatalog
         new FeatureDefinition(WarmUpWindowKey, "Feature.WarmUpWindow", OnByDefault: true),
         new FeatureDefinition(SmoothWindowKey, "Feature.SmoothWindow"),
         new FeatureDefinition(PrepareWhileHeldKey, "Feature.PrepareWhileHeld"),
+        new FeatureDefinition(CoverGameKey, "Feature.CoverGame"),
     ];
 
     /// <summary>The state of a key the file does not mention: the catalog default; unknown keys are off.</summary>

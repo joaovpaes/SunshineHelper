@@ -85,10 +85,27 @@ internal sealed class FakeOverlayDesktop(List<string> journal, FakeGameEnvironme
 
     public string Text(string key) => Texts.GetValueOrDefault(key, key);
 
-    public IOverlaySurface CreateSurface(Func<string?, string> displayName)
+    public IOverlaySurface CreateSurface(Func<string?, string> displayName, ScreenPicture? cover)
     {
+        Cover = cover;
         Surface = new FakeOverlaySurface(journal);
         return Surface;
+    }
+
+    /// <summary>The picture the last window was made with.</summary>
+    public ScreenPicture? Cover { get; private set; }
+
+    /// <summary>False: Windows refuses the picture.</summary>
+    public bool PictureWorks { get; set; } = true;
+
+    /// <summary>What happens while the picture is taken (a slow one moves the clock).</summary>
+    public Action? OnPicture { get; set; }
+
+    public ScreenPicture? TakeScreenPicture()
+    {
+        journal.Add("picture");
+        OnPicture?.Invoke();
+        return PictureWorks ? new ScreenPicture(new object(), Screen.Width, Screen.Height) : null;
     }
 
     public Task<CreatedPackage> CreatePackageAsync() => throw new NotSupportedException();
