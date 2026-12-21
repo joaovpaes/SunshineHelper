@@ -91,7 +91,7 @@ modo professor): **Bloqueio** (ID) · **Pergunta** objetiva · **Opções** A e 
 - [ ] Custo medido dentro do orçamento de performance (P13), se tocou sessão, controle, overlay ou log
 - [ ] Nenhum pré-requisito novo (P14), nenhum código para Windows legado; se mudou requisito, README atualizado
 - [ ] Nada que configure jogos ou escolha ajuste por jogo/aparelho (ADR 0052)
-- [ ] Li as regras do tema em `docs/regras/` (Mapa de regras do `CLAUDE.md`), ou não se aplica
+- [ ] Li as regras do tema em `.claude/rules/` e `docs/regras/` (Mapa de regras do `CLAUDE.md`), ou não se aplica
 - [ ] UI: checklist da `sunrise-ds` (se tocou tela)
 - [ ] Até ~400 linhas fora de testes (ou motivo no PR)
 - [ ] `verificar_rapido.ps1` verde

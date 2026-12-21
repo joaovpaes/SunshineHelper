@@ -5,8 +5,8 @@ description: Protocolo de sessão do SunshineHelper. Use ao começar uma sessão
 
 # Sessão · SunshineHelper
 
-O resumo está no `CLAUDE.md` ("Protocolo de sessão", "AVISO DE SESSÃO", "Como falar com o usuário"). Cota e ciclo:
-`docs/regras/ciclo-e-cota.md`. Scripts que ainda não existem: tabela "Scripts por PR" do `CLAUDE.md`.
+O resumo está no `CLAUDE.md` ("Sessão", "AVISO DE SESSÃO", "Como falar com o usuário"). Cota, ciclo e gatilhos do aviso:
+`docs/regras/ciclo-e-cota.md`.
 
 ## Abertura
 1. Aviso de modelo e esforço; aviso de sessão só se a sessão já teve outra tarefa.
@@ -22,9 +22,19 @@ O resumo está no `CLAUDE.md` ("Protocolo de sessão", "AVISO DE SESSÃO", "Como
 4. Resposta ao João: resumo curto, **um** cartão e o aviso de sessão com a primeira mensagem pronta.
 5. Cota: só quando o João informar (cartão **DADO** opcional); não pedir `/usage` por PR (adendo 3 do ADR 0055). Se informar, `fechar_pr.py ID feito --cota "..."`.
 
+Antes de pedir 🆕, tudo salvo: itens 1 a 3 feitos e nada pendente no PC. Faltou algo: faça primeiro e diga.
+
+## Status por script (sem ler os arquivos)
+- Outro status: `python tools/fechar_pr.py ID STATUS --pr N --obs "..."` (atualiza o ROADMAP e o diário; `--cota` ou
+  `--semana/--janela` só se o João informar).
+- Travamento, CI falhando 2 vezes ou teste do PC falhando:
+  `python tools/fechar_pr.py problema ID aberto N "resumo" --evidencia "..."`.
+- Ideias: `fechar_pr.py ideia|ideias|ideia-status` (`docs/regras/git-e-releases.md`). Índices: `python tools/gerar_indices.py`.
+- Relatório: fluxo semanal do GitHub ou `python tools/relatorio_progresso.py`.
+
 ## Aviso de sessão (ADR 0054)
 O Claude diz **quando**; quem abre é o usuário. Nasce de eventos: PR concluído, pedido de pausa, assunto novo, sinais de
-contexto pesado, pergunta do usuário. Na dúvida, pedir `/context` (valor inicial de alerta: cerca de 150 mil tokens).
+contexto pesado, pergunta do usuário. O Claude não vê o medidor de contexto nem o relógio; na dúvida, pedir `/context` (valor inicial de alerta: cerca de 150 mil tokens).
 
 > **🆕 ABRIR SESSÃO NOVA** — Motivo: ... Tudo salvo (ESTADO.md, PR #N). **Como:** VS Code: Ctrl+Shift+P › Claude Code ›
 > nova sessão (ou /clear); aba Code: </> › Criar (mesma pasta). **Modelo sugerido:** Sonnet · médio. **Primeira

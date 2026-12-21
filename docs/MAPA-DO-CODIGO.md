@@ -7,7 +7,7 @@ Camadas: `Domain` ← `Application` ← `Infrastructure` / `App`; `Trigger` e `E
 Caminhos abreviados: `D/` = `src/SunshineHelper.Domain/` · `A/` = `src/SunshineHelper.Application/` ·
 `I/` = `src/SunshineHelper.Infrastructure/` · `App/` = `src/SunshineHelper.App/` ·
 `Tr/` = `src/SunshineHelper.Trigger/` · `LW/` = `src/SunshineHelper.LaunchWait/` · `El/` = `src/SunshineHelper.Elevated/` · `P/` = `src/SunshineHelper.Protocol/`. Nos testes, `D.T/`, `A.T/`, `I.T/` e
-`El.T/` são os projetos em `tests/` de cada camada. ADRs: `docs/adr/`. Regras: `docs/regras/`. Skills: `.claude/skills/`.
+`El.T/` são os projetos em `tests/` de cada camada. ADRs: `docs/adr/`. Regras: `.claude/rules/` (por pasta) e `docs/regras/` (por tema). Skills: `.claude/skills/`.
 
 ## Áreas
 

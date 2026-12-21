@@ -24,6 +24,22 @@ gastando cota antes de qualquer trabalho. Regras, decisões e mapa do código es
   `problemas.log` e `ideias.log` (nunca lê na rotina); `tools/relatorio_progresso.py` monta o relatório no PC do autor
   ou no fluxo semanal.
 
+## Adendo (2026-12-21, item DOC5 da revisão 40 do plano): CLAUDE.md até 8 KB e regras por pasta
+
+**Problema:** o `CLAUDE.md` chegou a 19 KB, lidos em toda sessão, e repetia o que já estava em `docs/regras/` e nas skills.
+
+**Decisão:**
+- O teto do `CLAUDE.md` passa de 220 linhas para **8 KB**, conferido na CI por `tools/checar_docs.py`. Ficam nele os
+  pilares, o protocolo, os avisos obrigatórios e o mapa de regras.
+- Regra ligada a uma pasta vai para `.claude/rules/*.md` com `paths`: o Claude Code a carrega ao abrir um arquivo da pasta.
+  Tema sem pasta (cota, comunicação) continua em `docs/regras/`.
+- O teto do `docs/ESTADO.md` é de 3,5 KB (DOC6).
+- A tabela "Scripts por PR" e a seção "Congelamento" saíram, vencidas. ADRs que citam seções antigas do `CLAUDE.md` ficam
+  como estão; o texto delas está em `docs/historico/CLAUDE-ate-2026-12-21.md`.
+
+**Risco:** criar um arquivo sem abrir outro da mesma pasta não carrega a regra. Por isso o mapa do `CLAUDE.md` também
+aponta para ela.
+
 ## Alternativas consideradas
 
 - **Um arquivo de estado único e grande:** custo alto por sessão e mais contradições.

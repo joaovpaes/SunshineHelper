@@ -22,6 +22,12 @@ Abra este arquivo ao criar ramo, commit, PR, mesclar, publicar versão, abrir co
   Depois de funcionalidade grande, conferir README e guia contra o código (PR de docs pequeno).
 - Ações do GitHub fixadas por SHA; `permissions:` mínimo por job.
 
+## Conferir antes de configurar
+- Antes de criar ou ajustar qualquer coisa (configuração do GitHub, rótulos, modelos de issue, rulesets, hooks,
+  `.claude/settings.json`, ambiente do PC), leia o estado atual com comandos só de leitura e mexa **só no que falta ou está
+  diferente**. O que já estava certo vira uma linha "já estava pronto" no PR; nunca recriar nem duplicar. Os passos de
+  configuração precisam ser idempotentes.
+
 
 ## Correções no meio do ciclo (ADR 0046)
 - **Bloqueante:**
