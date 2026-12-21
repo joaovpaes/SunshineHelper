@@ -383,3 +383,16 @@ testes em `OverlayModelRtssOsdTests`, `RtssOsdModuleTests` e `OverlayRtssOsdTest
 - **A provar no aparelho:** que a janela sem o vidro solta a tela do ritmo do jogo parado como a janela criada opaca.
 - **Código:** `OverlaySession.FreezeFirst.cs` (`CoverLate`), `OverlayWindow.xaml.cs` (`CoverWith`), `GlassWindow.Remove`;
   testes em `OverlayCoverGameTests` e `OverlayEntranceTests`.
+
+## Adendo 4 D-OVERLAY-FOTO-ZOOM (2026-12-20): a foto em pixels reais
+
+- **Visto no Xbox (4K 60, HDR, #524):** ao abrir o overlay a foto do jogo aparecia com zoom.
+- **Causa provável (a confirmar pelo log):** o app não declara escala por monitor; o WPF guarda a escala do Windows do
+  momento do login. Quando a sessão muda a resolução e o Windows muda a escala, `GetSystemMetrics` mostra ao app uma tela
+  menor, e a cópia GDI pegava só o canto superior esquerdo, esticado na janela toda.
+- **Correção:** só durante a cópia a thread passa a ver os pixels reais (`SetThreadDpiAwarenessContext`, por monitor v2)
+  e volta à escala de antes logo depois. A janela continua como está (o Windows a estica para a tela; a foto pode ficar
+  um pouco menos nítida, sem zoom).
+- **Log:** `overlay: picture of the frozen game: LxA (the app sees the screen as LxA)`; tamanhos diferentes confirmam a causa.
+- **Código:** `GdiScreenCopy.cs`, `ScreenPicture.Describe`, `OverlaySession.FreezeFirst.cs` (`TakePicture`); testes em
+  `GdiScreenCopyTests` e `OverlayCoverGameTests`.

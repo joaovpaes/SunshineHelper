@@ -9,8 +9,9 @@
   custo da foto 38 a 58 ms (abertura ~40 → ~80 a 134 ms; 1ª do app 155). Decidido (João, 2026-12-20, opção A): manter atrás do interruptor (padrão no PV0)
 - PV2, prova real no celular (2026-12-20): as 3 primeiras lentas eram o vigia de tela do roteiro (sem ele ~150/s); no celular
   ainda há microtravadas que no monitor quase somem (suspeita: transmissão, a medir com as estatísticas do Moonlight)
-- **PV2, PR 5 (em PR):** a foto também no jogo de administrador (Wonder, `taken-with-freeze`), atrás de `coverGame`;
-  falta o teste no celular. Mario Kart isolado para depois do 0.2 (D-OVERLAY-JOGO-SEM-FOCO; vira grave se outro jogo repetir)
+- PV2, PR 5 (#524): Xbox 4K, 20 min: "fantástico", abertura imperceptível; Wonder com foto 128 a 168/s. Mario Kart isolado
+  para depois do 0.2 (D-OVERLAY-JOGO-SEM-FOCO; vira grave se outro jogo repetir)
+- **PV2, PR 6 (em PR):** zoom da foto no Xbox 4K (D-OVERLAY-FOTO-ZOOM): cópia em pixels reais e tamanho no log; falta teste no Xbox
 - Depois: adendos aos ADRs 0042, 0058 e 0025 e o ADR do tema; DOC3 e DOC6
 - Problemas em aberto: `docs/progresso/ABERTOS.md` (gerado)
 - PV2, relato do João: às vezes uma travada na entrada (1 vez); números no `problemas.log`

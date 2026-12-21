@@ -46,11 +46,22 @@ public sealed partial class OverlaySession
             return null;
         }
 
-        ScreenPicture? picture = _desktop.TakeScreenPicture();
+        ScreenPicture? picture = TakePicture();
         _steps?.Mark("picture");
+        return picture;
+    }
+
+    /// <summary>Takes the picture and tells its size (D-OVERLAY-FOTO-ZOOM), or that Windows refused it.</summary>
+    private ScreenPicture? TakePicture()
+    {
+        ScreenPicture? picture = _desktop.TakeScreenPicture();
         if (picture is null)
         {
             _host.Log(DiagnosticLevel.Warning, "overlay", "could not take the picture of the frozen game: the overlay shows the game behind it as before");
+        }
+        else
+        {
+            _host.Log(DiagnosticLevel.Info, "overlay", "picture of the frozen game: " + picture.Describe());
         }
 
         return picture;
@@ -65,12 +76,7 @@ public sealed partial class OverlaySession
             return;
         }
 
-        ScreenPicture? picture = _desktop.TakeScreenPicture();
-        if (picture is null)
-        {
-            _host.Log(DiagnosticLevel.Warning, "overlay", "could not take the picture of the frozen game: the overlay shows the game behind it as before");
-        }
-        else if (!window.CoverWith(picture))
+        if (TakePicture() is { } picture && !window.CoverWith(picture))
         {
             _host.Log(DiagnosticLevel.Info, "overlay", "the picture of the frozen game needs the window mixed by Windows (overlay.smoothWindow): the overlay shows the game behind it as before");
         }

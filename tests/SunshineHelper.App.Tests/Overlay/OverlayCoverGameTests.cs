@@ -144,6 +144,21 @@ public sealed class OverlayCoverGameTests : OverlayHostTest
     }
 
     [Fact]
+    public void O_tamanho_da_foto_vai_ao_log_nos_dois_caminhos()
+    {
+        // D-OVERLAY-FOTO-ZOOM: a picture smaller than the screen shows as a zoom; the log tells the size.
+        Start(freezeFirst: true, coverGame: true);
+        Host.Open();
+        Logged("picture of the frozen game: ").ShouldBeTrue();
+        Host.Close();
+        Clock.Advance(TimeSpan.FromSeconds(1));
+
+        Start(freezeFirst: true, oneRun: true, coverGame: true);
+        OpenOverAdministrator();
+        Logged("picture of the frozen game: ").ShouldBeTrue();
+    }
+
+    [Fact]
     public void O_tempo_da_foto_tem_passo_proprio_no_log()
     {
         Start(freezeFirst: true, coverGame: true);

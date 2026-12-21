@@ -300,3 +300,4 @@
 2026-12-20 | - | PV2 | em andamento | #521 | - | PR 2: jogo achado ao segurar o combo (overlay.prepareWhileHeld, desligado); AP4: pausa ~34 -> ~17 ms | 141 | 0 | nao
 2026-12-20 | - | PV2 | em andamento | #522 | - | PR 3: registro de quando os quadros da entrada atrasam (overlay#2006); falta medir no AP4 com jogo e sobre o Playnite | 61 | 0 | nao
 2026-12-20 | - | PV2 | em andamento | #523 | - | PR 4: foto do jogo congelado sob o véu (overlay.coverGame, desligado); falta teste no AP4 | 302 | 0 | nao
+2026-12-20 | - | PV2 | em andamento | #524 | - | PR 5: foto tambem no jogo de administrador (coverGame); falta teste no celular com o Wonder | 126 | 0 | nao

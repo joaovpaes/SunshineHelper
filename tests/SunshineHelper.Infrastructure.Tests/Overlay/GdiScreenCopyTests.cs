@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using Shouldly;
 using SunshineHelper.Infrastructure.Overlay;
 using Xunit;
@@ -26,6 +27,30 @@ public class GdiScreenCopyTests
         seen.ShouldNotBe(0);
         size.ShouldNotStartWith("0x");
     }
+
+    [Fact]
+    public void Copia_em_pixels_reais_e_devolve_a_escala_da_thread()
+    {
+        // D-OVERLAY-FOTO-ZOOM: during the copy the thread sees the real pixels; after it, the scale of before.
+        nint before = GetThreadDpiAwarenessContext();
+
+        int? inside = GdiScreenCopy.Copy<object>((_, _, _) => GetAwarenessFromDpiAwarenessContext(GetThreadDpiAwarenessContext())) as int?;
+
+        inside.ShouldBe(PerMonitorAware);
+        AreDpiAwarenessContextsEqual(before, GetThreadDpiAwarenessContext()).ShouldBeTrue();
+    }
+
+    private const int PerMonitorAware = 2;
+
+    [DllImport("user32.dll")]
+    private static extern nint GetThreadDpiAwarenessContext();
+
+    [DllImport("user32.dll")]
+    private static extern int GetAwarenessFromDpiAwarenessContext(nint context);
+
+    [DllImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool AreDpiAwarenessContextsEqual(nint first, nint second);
 
     [Fact]
     public void Erro_de_quem_usa_a_copia_sobe_e_a_proxima_copia_funciona()
