@@ -18,7 +18,7 @@ public sealed record ProfileCurtainSettings
     /// <summary>The theme's green card (<c>Brush.Card1</c>).</summary>
     public const int DefaultColorId = 1;
 
-    /// <summary>The six icons of the card.</summary>
+    /// <summary>The six icons of the card. "monitor" is the saved id of the TV stick (it was a monitor before).</summary>
     public static IReadOnlyList<string> IconIds { get; } = [DefaultIconId, "phone", "laptop", "pc", "controller", "monitor"];
 
     /// <summary>False: this profile's device gets no curtain at all.</summary>

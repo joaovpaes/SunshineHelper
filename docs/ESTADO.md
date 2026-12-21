@@ -15,7 +15,8 @@
 - Mesclado (#526): cortina sai quando o jogo reinicia sozinho e volta (D-CORTINA-JOGO-REINICIA, Bloodborne); aprovado no teste do João (2026-12-21)
 - I41 (ADR 0066, opção A do João, 2026-12-21): I41a mesclado (#527): ponteiros do Windows transparentes pelo snapshot (`session-cursor`, `transitions.hideCursor` desligado); o Sunshine não tem meio oficial (só o atalho no aparelho)
 - I41b mesclado (#528): aba do overlay "Ajustes e recursos" (Tela + Recursos: "Telemetria do RTSS" saiu de Atalhos; linha "Mouse", só com `transitions.hideCursor`). **Falta o teste no aparelho**: mouse some, a linha mostra e esconde, volta no fim
-- Revisão 40, decisões: adendos aos ADRs 0042, 0058 e 0025 e ADR 0067 (tema adiado), PR aberto. SudoVDA, a reserva do monitor virtual, hoje não cumpre C3 nem C12 (o S9 decide)
+- Revisão 40, decisões: adendos aos ADRs 0042, 0058 e 0025 e ADR 0067 (tema adiado), mesclado (#529). SudoVDA, a reserva do monitor virtual, hoje não cumpre C3 nem C12 (o S9 decide)
+- E18, cartão do perfil: ícone "Monitor" virou "TV Stick" (id salvo continua `monitor`); visual aprovado pelo João (2026-12-21)
 - **Próximo:** DOC3 e DOC6
 - Problemas em aberto: `docs/progresso/ABERTOS.md` (gerado)
 - PV2, relato do João: às vezes uma travada na entrada (1 vez); números no `problemas.log`

@@ -379,7 +379,7 @@
     <sys:String x:Key="Profiles.Card.Icon.laptop">Laptop</sys:String>
     <sys:String x:Key="Profiles.Card.Icon.pc">PC</sys:String>
     <sys:String x:Key="Profiles.Card.Icon.controller">Controller</sys:String>
-    <sys:String x:Key="Profiles.Card.Icon.monitor">Monitor</sys:String>
+    <sys:String x:Key="Profiles.Card.Icon.monitor">TV stick</sys:String>
     <sys:String x:Key="Profiles.Card.Color.1">Green</sys:String>
     <sys:String x:Key="Profiles.Card.Color.2">Blue</sys:String>
     <sys:String x:Key="Profiles.Card.Color.3">Purple</sys:String>

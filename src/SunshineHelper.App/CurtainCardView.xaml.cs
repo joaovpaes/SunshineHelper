@@ -21,7 +21,7 @@ public partial class CurtainCardView : UserControl
         "laptop" => "Icon.Laptop",
         "pc" => "Icon.DesktopTower",
         "controller" => "Icon.Controller",
-        "monitor" => "Icon.Monitor",
+        "monitor" => "Icon.Stick", // The saved id stays: an older version refuses a settings file with an unknown icon.
         _ => "Icon.Tv",
     };
 
