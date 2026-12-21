@@ -149,6 +149,13 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
 
     public Task<bool?> SetRtssOsdAsync(bool visible) => Task.Run(() => _rtssOsd.Change(visible));
 
+    /// <summary>The mouse pointer, for the overlay's "Mouse" row and the session's snapshot (I41).</summary>
+    private static readonly SessionCursor _sessionCursor = new(new WindowsSystemCursor());
+
+    public bool? CursorHidden => _sessionCursor.State;
+
+    public Task<bool?> SetCursorHiddenAsync(bool hidden) => Task.Run(() => _sessionCursor.Change(hidden));
+
     /// <summary>The user's own pictures for the profiles' cards: not a cache, never deleted by the app's limits.</summary>
     private static string CardFolder(string settingsFile) =>
         Path.Combine(Path.GetDirectoryName(settingsFile) ?? string.Empty, "cartoes");
@@ -542,7 +549,7 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
                         : [new SessionBackdropModule(backdrop, new FeatureFlags(settings), diagnosticLog)]),
                     playniteInput,
                     new RtssOsdModule(_rtssOsd, new FeatureFlags(settings), diagnosticLog),
-                    new HideCursorModule(new WindowsSystemCursor(), new FeatureFlags(settings), diagnosticLog),
+                    new HideCursorModule(_sessionCursor, new FeatureFlags(settings), diagnosticLog),
                 ],
             store,
             new UptimeBootIdentityProvider(),

@@ -68,4 +68,5 @@ Curva `cubic-bezier(.2,0,0,1)`. Com "reduzir animações": 0 ms e sem escala.
 | Proteção / administrador | shield-checkmark | Silenciar | speaker-mute |
 | Playnite / biblioteca | library | Assistente | wand |
 | Monitor virtual | desktop tracejado | Fechar jogo | power |
+| Mouse | cursor | | |
 Glifos do controle Xbox: círculo escuro de 28 px (44 px grande; 20 px dentro de texto, 22 px dentro de botão) com letra colorida: A, B, X, Y. Neutros: View (dois retângulos), Menu (três linhas), LB/RB (forma de gatilho, 22 px de altura), LS/RS (círculo com anel interno), direcional (cruz). Na interface usar os nomes Xbox: View (Select), Menu (Start), LS (L3), RS (R3).

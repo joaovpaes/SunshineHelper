@@ -77,6 +77,23 @@ internal sealed class FakeOverlayServices : IOverlayServices, IDisposable
         return Task.FromResult(RtssOsd);
     }
 
+    /// <summary>The mouse pointer (I41b); null = no session that can undo a change.</summary>
+    public bool? CursorHidden { get; set; }
+
+    /// <summary>False: Windows keeps the pointer as it is.</summary>
+    public bool CursorAccepts { get; set; } = true;
+
+    public Task<bool?> SetCursorHiddenAsync(bool hidden)
+    {
+        _journal.Add("app:cursor " + (hidden ? "hide" : "show"));
+        if (CursorAccepts && CursorHidden is not null)
+        {
+            CursorHidden = hidden;
+        }
+
+        return Task.FromResult(CursorHidden);
+    }
+
     public Task<bool> OpenRtssAsync()
     {
         _journal.Add("app:open-rtss");

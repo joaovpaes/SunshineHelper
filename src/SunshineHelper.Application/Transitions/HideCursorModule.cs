@@ -21,11 +21,11 @@ public sealed class HideCursorModule : IEnvironmentModule
     private const string HideField = "hide";
     private const string LogArea = "cursor";
 
-    private readonly ISystemCursor _cursor;
+    private readonly SessionCursor _cursor;
     private readonly IFeatureFlags _flags;
     private readonly IDiagnosticLog _log;
 
-    public HideCursorModule(ISystemCursor cursor, IFeatureFlags flags, IDiagnosticLog log)
+    public HideCursorModule(SessionCursor cursor, IFeatureFlags flags, IDiagnosticLog log)
     {
         _cursor = cursor;
         _flags = flags;
@@ -40,13 +40,21 @@ public sealed class HideCursorModule : IEnvironmentModule
     public bool SurvivesReboot => false;
 
     /// <summary>Nothing to read from Windows (the person's pointers stay saved in their profile): it notes whether this
-    /// session will hide the pointer.</summary>
-    public Task<ModuleSnapshot> CaptureAsync(CancellationToken cancellationToken) =>
-        Task.FromResult(new ModuleSnapshot
+    /// session will hide the pointer, and then the overlay's "Mouse" row works until the revert (I41b).</summary>
+    public Task<ModuleSnapshot> CaptureAsync(CancellationToken cancellationToken)
+    {
+        bool hide = _flags.IsEnabled(FeatureCatalog.HideCursorKey);
+        if (hide)
+        {
+            _cursor.Arm();
+        }
+
+        return Task.FromResult(new ModuleSnapshot
         {
             PayloadVersion = CurrentPayloadVersion,
-            Payload = new JsonObject { [HideField] = _flags.IsEnabled(FeatureCatalog.HideCursorKey) },
+            Payload = new JsonObject { [HideField] = hide },
         });
+    }
 
     public Task<ApplyOutcome> ApplyAsync(DesiredEnvironment desired, CancellationToken cancellationToken)
     {
@@ -77,6 +85,7 @@ public sealed class HideCursorModule : IEnvironmentModule
                 + $"que esta versão do app não lê (esperado {CurrentPayloadVersion})."));
         }
 
+        _cursor.Disarm();
         if (snapshot.Payload?[HideField]?.GetValue<bool>() is not true)
         {
             return Task.FromResult(RevertOutcome.Success()); // This session never hid it.

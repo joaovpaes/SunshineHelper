@@ -3,12 +3,19 @@ using SunshineHelper.Domain.Settings;
 
 namespace SunshineHelper.Application.Controller;
 
-/// <summary>The three rows of the overlay's Adjust screen.</summary>
+/// <summary>The rows of the overlay's "Settings and features" tab: the three of the Screen part, then the Resources
+/// part (I41b), each drawn only with its switch on.</summary>
 public enum AdjustField
 {
     Resolution,
     Hdr,
     FpsLimit,
+
+    /// <summary>RTSS telemetry (I32): A shows or hides RTSS's statistics at once.</summary>
+    RtssOsd,
+
+    /// <summary>The mouse pointer (I41b): A shows or hides it at once, for this session only.</summary>
+    Mouse,
 }
 
 /// <summary>What the window must do after a press on the Adjust screen.</summary>
@@ -25,6 +32,12 @@ public enum AdjustRequest
     /// <summary>The user confirmed "Save to profile": write it to the profile in use now
     /// (docs/adr/0023-salvar-no-perfil-pelo-overlay.md).</summary>
     Save,
+
+    /// <summary>A on the RTSS telemetry row: show the statistics if hidden, hide them if shown (I32).</summary>
+    ToggleRtssOsd,
+
+    /// <summary>A on the Mouse row: show the pointer if hidden, hide it if shown (I41b).</summary>
+    ToggleMouse,
 }
 
 /// <summary>Why "Save to profile" does not work right now (the button is dimmed and X says why).</summary>
@@ -53,7 +66,8 @@ public enum AdjustSaveBlock
 /// order; Y puts the values of the profile in use back as pending; X asks to save what was changed
 /// by hand into the profile in use (a question with A Confirm and B Cancel, ADR 0023); B leaves and
 /// drops what was not applied. The first option of every row is "Original": leave it as it was before the stream.
-/// Pure, so every press is tested without a window.
+/// Under them, the Resources rows (I41b) switch at once with A and ignore the arrows, X and Y; a greyed-out one
+/// (nothing would undo the change) cannot be reached. Pure, so every press is tested without a window.
 /// </summary>
 public sealed class AdjustModel
 {
@@ -66,6 +80,8 @@ public sealed class AdjustModel
     private readonly List<int?> _fps;
     private readonly int[] _current = new int[3];
     private readonly int[] _pending = new int[3];
+    private readonly bool[] _hasFeature = new bool[2];
+    private readonly bool[] _featureAvailable = new bool[2];
     private ActiveEnvironment _active;
     private AdjustSaveBlock _refusal;
 
@@ -182,10 +198,44 @@ public sealed class AdjustModel
     /// <summary>The value in effect now, apart from what is pending.</summary>
     public ActiveEnvironment Active => _active;
 
-    /// <summary>The row differs from what is in effect.</summary>
-    public bool IsPending(AdjustField field) => _pending[(int)field] != _current[(int)field];
+    /// <summary>The row differs from what is in effect; a Resources row never waits.</summary>
+    public bool IsPending(AdjustField field) => !IsFeature(field) && _pending[(int)field] != _current[(int)field];
 
     public bool HasPending => IsPending(AdjustField.Resolution) || IsPending(AdjustField.Hdr) || IsPending(AdjustField.FpsLimit);
+
+    /// <summary>True for the rows of the Resources part.</summary>
+    public static bool IsFeature(AdjustField field) => field >= AdjustField.RtssOsd;
+
+    /// <summary>Whether the row is drawn: the Screen rows always, a Resources row only with its switch on.</summary>
+    public bool Has(AdjustField field) => !IsFeature(field) || _hasFeature[FeatureSlot(field)];
+
+    /// <summary>Whether the row can be chosen: a Resources row only while a change can be undone.</summary>
+    public bool IsAvailable(AdjustField field) => !IsFeature(field) || (Has(field) && _featureAvailable[FeatureSlot(field)]);
+
+    /// <summary>Draws a Resources row, greyed out until <see cref="SetAvailable"/>.</summary>
+    public void AddFeature(AdjustField field)
+    {
+        if (IsFeature(field))
+        {
+            _hasFeature[FeatureSlot(field)] = true;
+        }
+    }
+
+    /// <summary>Lights a Resources row up or greys it out; a row greyed out under the selection gives it to the last
+    /// Screen row.</summary>
+    public void SetAvailable(AdjustField field, bool available)
+    {
+        if (!IsFeature(field))
+        {
+            return;
+        }
+
+        _featureAvailable[FeatureSlot(field)] = available;
+        if (!available && Selected == field)
+        {
+            Selected = AdjustField.FpsLimit;
+        }
+    }
 
     public AdjustRequest Handle(NavInput input)
     {
@@ -199,14 +249,34 @@ public sealed class AdjustModel
 
         switch (input)
         {
-            case NavInput.X:
-                AskToSave();
-                return AdjustRequest.None;
             case NavInput.Up:
-                Selected = (AdjustField)Math.Max(0, (int)Selected - 1);
+                Move(-1);
                 return AdjustRequest.None;
             case NavInput.Down:
-                Selected = (AdjustField)Math.Min(2, (int)Selected + 1);
+                Move(1);
+                return AdjustRequest.None;
+            case NavInput.Back:
+                Array.Copy(_current, _pending, _current.Length);
+                return AdjustRequest.Back;
+            case NavInput.Confirm when Selected == AdjustField.RtssOsd:
+                return AdjustRequest.ToggleRtssOsd;
+            case NavInput.Confirm when Selected == AdjustField.Mouse:
+                return AdjustRequest.ToggleMouse;
+            case NavInput.Confirm when HasPending:
+                Change = BuildChange();
+                return AdjustRequest.Apply;
+        }
+
+        if (IsFeature(Selected))
+        {
+            // The arrows, X and Y are about the Screen rows; the footer does not offer them here.
+            return AdjustRequest.None;
+        }
+
+        switch (input)
+        {
+            case NavInput.X:
+                AskToSave();
                 return AdjustRequest.None;
             case NavInput.Left:
                 Step(-1);
@@ -217,12 +287,6 @@ public sealed class AdjustModel
             case NavInput.Y:
                 BackToProfile();
                 return AdjustRequest.None;
-            case NavInput.Back:
-                Array.Copy(_current, _pending, _current.Length);
-                return AdjustRequest.Back;
-            case NavInput.Confirm when HasPending:
-                Change = BuildChange();
-                return AdjustRequest.Apply;
             default:
                 return AdjustRequest.None;
         }
@@ -314,6 +378,11 @@ public sealed class AdjustModel
     /// window can dim the arrow at the end of the row.</summary>
     public bool CanStep(AdjustField field, int step)
     {
+        if (IsFeature(field))
+        {
+            return false;
+        }
+
         int row = (int)field;
         int next = _pending[row] + step;
         return next >= 0 && next < Count(row);
@@ -330,6 +399,21 @@ public sealed class AdjustModel
     {
         int row = (int)Selected;
         _pending[row] = Math.Clamp(_pending[row] + step, 0, Count(row) - 1);
+    }
+
+    private static int FeatureSlot(AdjustField field) => (int)field - (int)AdjustField.RtssOsd;
+
+    /// <summary>Up and down: to the next row that is drawn and can be chosen; they stop at the ends.</summary>
+    private void Move(int step)
+    {
+        for (var next = Selected + step; next >= AdjustField.Resolution && next <= AdjustField.Mouse; next += step)
+        {
+            if (IsAvailable(next))
+            {
+                Selected = next;
+                return;
+            }
+        }
     }
 
     private void BackToProfile()

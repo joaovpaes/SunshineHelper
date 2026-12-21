@@ -81,6 +81,8 @@ internal static class OverlayLayout
         model.ConfigureCloseGame();
         model.ConfigureRtssOsd();
         model.ShowRtssOsd(true);
+        model.ConfigureMouse();
+        model.ShowCursor(true);
         model.ConfigureWindows(Windows());
 
         // The Controle tab only where it is drawn: configured, it also lights up its icon in the row.
