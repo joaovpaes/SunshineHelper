@@ -50,7 +50,8 @@ Abra este arquivo antes de planejar qualquer código novo que exija teste.
   `%TEMP%\sunshinehelper-tablet`). O roteiro encerra a sessão, devolve o PC e relata o que rodou.
 - Na tela do PC aparece a caixa "Teste automatizado em execução" (`tools/tablet_status.ps1`): progresso, tempo, falhas e
   como cancelar. Não rouba o foco e não sai nas capturas. Sem o Claude: dois cliques em `tools/testar_tablet.cmd`.
-- **Pacote da execução (EV1):** `%TEMP%\sunshinehelper-tablet\e2e-<data>-<hora>`. Comece pelo `results.json` (casos,
+- **Pacote da execução (EV1, EV2):** `%TEMP%\sunshinehelper-tablet\e2e-<data>-<hora>`. Comece pelo `summary.md` (até
+  3 KB): contagem e o que é falha nova, persistente ou consertada contra a execução anterior deste PC. Depois o `results.json` (casos,
   resultado, tempos, commit do roteiro, versão e commit do app, casos que não rodaram); depois `cases/<id>/` só do caso que
   falhou: `app.log`, `moonlight.log` e fotos. Caso que passou não guarda foto, salvo a que só uma pessoa pode julgar.
   Formato interno, pode mudar. O pacote fica no PC: o `app.log` pode ter nome de jogo.

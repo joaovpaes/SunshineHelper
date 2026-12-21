@@ -8,8 +8,9 @@
 - CI1 mesclado (#539): teste instável roda no job `quarentena`, que não trava PR; contagem em `python tools/quarentena.py contar`
 - CI2 mesclado (#540): falha na CI deixa o artefato `evidencias`, e teste travado é encerrado e aparece pelo nome
 - `ideias.log` só com ideias não implantadas (João); as feitas, em `docs/historico/ideias-feitas.log`
-- EV1 feito: cada teste no tablet deixa `results.json` e uma pasta por caso (`docs/regras/testes-automatizados.md`)
-- **Próximo:** EV2 (resumo com a diferença contra a execução anterior)
+- EV1 mesclado (#541): cada teste no tablet deixa `results.json` e uma pasta por caso (`docs/regras/testes-automatizados.md`)
+- EV2 em PR: cada execução no tablet deixa `summary.md` (até 3 KB) com falhas novas, persistentes e consertadas
+- **Próximo:** EV6 (métricas no resumo), depois do merge do EV2
 - Bloqueios: nenhum. Problemas em aberto: `docs/progresso/ABERTOS.md` (gerado)
 - PV2 (abertura do overlay com jogo): PRs #519 a #525 mesclados. Decisão pendente: foto reduzida em 4K (custo de 63 a
   94 ms) ou seguir para a I40. Microtravadas no celular: medir com as estatísticas do Moonlight

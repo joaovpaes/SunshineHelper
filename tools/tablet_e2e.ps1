@@ -35,6 +35,7 @@ if ($List) { "blocks: $($Only -join ', ')"; return }
 . (Join-Path $PSScriptRoot 'tablet_results.ps1')
 
 $runDir = Join-Path $stateDir ('e2e-' + (Get-Date -Format 'yyyyMMdd-HHmmss'))
+$previous = Find-PreviousRun $stateDir $runDir   # summary.md compares this run with it (EV2)
 New-Item -ItemType Directory -Force $runDir | Out-Null
 $settingsFile = Join-Path $appData 'settings.json'
 $clock = [System.Diagnostics.Stopwatch]::StartNew()
@@ -190,7 +191,9 @@ function Save-Report {
     $utf8 = [System.Text.UTF8Encoding]::new($false)
     $run.Seconds = $clock.Elapsed.TotalSeconds
     $hide = { param($text) Hide-Games (Hide-Private $text) $games }
-    [System.IO.File]::WriteAllText((Join-Path $runDir 'results.json'), (ConvertTo-RunJson $run $results @($plan.Keys) $hide), $utf8)
+    $json = ConvertTo-RunJson $run $results @($plan.Keys) $hide
+    [System.IO.File]::WriteAllText((Join-Path $runDir 'results.json'), $json, $utf8)
+    [System.IO.File]::WriteAllText((Join-Path $runDir 'summary.md'), (ConvertTo-RunSummary ($json | ConvertFrom-Json) $previous), $utf8)
     $failed = @($results | Where-Object { (Get-CaseResult $_.Checks) -eq 'fail' })
     $lines = @("# Teste no tablet (AP4) · $(Get-Date -Format 'yyyy-MM-dd HH:mm')", '',
         ("Tempo total: {0:hh\:mm\:ss} · casos: {1} · com falha: {2}" -f $clock.Elapsed, $results.Count, $failed.Count), '')
@@ -1003,5 +1006,5 @@ try {
     Start-Sleep -Seconds 20   # the box shows the result, then closes itself
     Stop-Process -Id $watcher.Id -ErrorAction SilentlyContinue
     Remove-Item $cancelFile -ErrorAction SilentlyContinue
-    Write-Host ("total: {0:hh\:mm\:ss} · report: {1}" -f $clock.Elapsed, (Join-Path $runDir 'report.md'))
+    Write-Host ("total: {0:hh\:mm\:ss} · summary: {1}" -f $clock.Elapsed, (Join-Path $runDir 'summary.md'))
 }
