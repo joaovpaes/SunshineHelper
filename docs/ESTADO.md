@@ -18,7 +18,7 @@
 - Revisão 40, decisões: adendos aos ADRs 0042, 0058 e 0025 e ADR 0067 (tema adiado), mesclado (#529). SudoVDA, a reserva do monitor virtual, hoje não cumpre C3 nem C12 (o S9 decide)
 - E18, cartão do perfil: ícone "Monitor" virou "TV Stick" (id salvo continua `monitor`); mesclado (#530)
 - I42 mesclado (#531): criar o perfil do aparelho pelo overlay (linha na aba Perfis e X em Ajustes e recursos; `overlay.createProfile` desligado; adendo ao ADR 0023). Teste do João no Fire TV: ok (2026-12-21); criou, reconectou e usou o perfil novo
-- **Em andamento:** I43a, "Encerrar sessão" no Início do overlay, ramo `feat/i43a-end-session-from-overlay` (só no PC): ADR 0068 aceito (João, 2026-12-21: linha apagada sem o porteiro); código e testes prontos atrás de `overlay.endSession` (desligado). Falta: aprovação visual, imagens de referência do Início, PR e prova num aparelho (com e sem jogo)
+- **Em andamento:** I43a, "Encerrar sessão" no Início do overlay, ramo `feat/i43a-end-session-from-overlay`: ADR 0068 aceito (João, 2026-12-21: linha apagada sem o porteiro); código e testes prontos atrás de `overlay.endSession` (desligado). visual aprovado (2026-12-21). Falta: CI, "pode mesclar" e prova num aparelho (com e sem jogo)
 - **Próximo:** I43b (cortina de saída, desenho aprovado antes). Em seguida: DOC3 e DOC6
 - Problemas em aberto: `docs/progresso/ABERTOS.md` (gerado)
 - PV2, relato do João: às vezes uma travada na entrada (1 vez); números no `problemas.log`
@@ -42,7 +42,7 @@
 - D-MUSICA-TELA e ISSUE-4432 · licença para escrever ao Playnite · DECISÃO · não bloqueia
 
 ## Ajustes de processo pendentes (máx. 5 linhas; levar no próximo PR de trabalho)
-- `ESTADO.md`, `ROADMAP.md`, `ABERTOS.md` e os `.log` do progresso: fechamento do #531, I43 e D-MOUSE-ESCONDE-DE-NOVO, na `main` local, sem commit; levar no próximo PR
+- Nenhum
 
 ## Histórico
 `docs/historico/ESTADO-ate-2026-12-20.md` tem o texto inteiro até esta data (não ler na rotina)
