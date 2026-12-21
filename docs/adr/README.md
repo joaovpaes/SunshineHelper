@@ -27,7 +27,7 @@ Formato e modelo: `0000-template.md`. Um ADR por arquivo; quando um deles for tr
 | 0020 | Combos por perfil (com o global como padrão) e gravação dos combos pelo overlay, com confirmação para não ficar trancado fora | aceita | 2026-11-29 |
 | 0021 | Tela Janelas do overlay: lista como o Alt+Tab, trazer à frente, fechar (quase todas) e finalizar (regras do fechar o jogo), com confirmação; adendo 8: "Voltar ao Playnite" mantém o jogo congelado | aceita | 2026-11-29 |
 | 0022 | Nome do jogo nos avisos, contado por uma extensão do Playnite (o banco do Playnite fica trancado com ele aberto); adendo 6: a música que volta é da opção "Silenciar quando em segundo plano" | aceita | 2026-11-29 |
-| 0023 | Salvar no perfil pelo overlay: só o perfil em uso, só os itens mudados à mão, com confirmação | aceita | 2026-11-30 |
+| 0023 | Salvar no perfil pelo overlay: só o perfil em uso, só os itens mudados à mão, com confirmação; adendo I42: criar o perfil do aparelho que usa o padrão | aceita | 2026-11-30 |
 | 0024 | RTSS como único limitador de FPS (exceção consciente ao código aberto) | aceita | 2026-12-01 |
 | 0025 | Escopo exclusivo Playnite; adendo: jogos como itens no Moonlight ficam fora (MK5) | aceita | — |
 | 0026 | Monitor virtual como complemento opcional por provedor (Nenhum e Driver; sem hardware) | planejada | — |
