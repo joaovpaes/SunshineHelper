@@ -16,7 +16,7 @@ O resumo está no `CLAUDE.md` ("Protocolo de sessão", "AVISO DE SESSÃO", "Como
 
 ## Fim de cada PR
 1. Corpo do PR completo (modelo abaixo).
-2. `docs/ESTADO.md` atualizado (máx. ~3 KB; excedente em `docs/historico/`) e, depois do merge, `python tools/fechar_pr.py
+2. `docs/ESTADO.md` atualizado (até 3,5 KB, conferido por `python tools/checar_docs.py`; excedente em `docs/historico/`) e, depois do merge, `python tools/fechar_pr.py
    mesclado N` (lê o campo `Fecha:` do PR; nenhuma linha de status à mão).
 3. Ramo enviado e `git status` limpo.
 4. Resposta ao João: resumo curto, **um** cartão e o aviso de sessão com a primeira mensagem pronta.

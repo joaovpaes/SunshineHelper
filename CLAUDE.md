@@ -84,7 +84,7 @@ depois disso).
 ## Protocolo de sessão
 - Início: aviso de modelo/esforço e aviso de sessão → ler ESTADO → localizar o ID no ROADMAP → consultar o índice de ADRs (`docs/adr/README.md`) e o MAPA → plano curto.
 - Fim (passagem de bastão, no corpo do PR): feito · decisões · pendente · próximo passo · arquivos tocados · roteiro.
-  Atualizar a seção Agora do ESTADO.md (máx. ~3 KB; excedente para docs/historico/). **Fechar com o aviso de sessão.**
+  Atualizar a seção Agora do ESTADO.md (até 3,5 KB, conferido por `python tools/checar_docs.py`; excedente para docs/historico/). **Fechar com o aviso de sessão.**
 - Todo PR preenche `**Fecha:** <IDs>` ou `nada`; depois do merge, `python tools/fechar_pr.py mesclado N` escreve ROADMAP, diário e `problemas.log` (nunca à mão).
 - Outro status, por script, sem ler os arquivos: `python tools/fechar_pr.py ID STATUS --pr N --obs "..."` (`--cota` ou `--semana/--janela` só se o João informar)
   (atualiza o ROADMAP e acrescenta a linha do diário); travamento, CI falhando 2x ou teste do PC falhando:
@@ -156,7 +156,7 @@ Quando escrever:
   contradição com decisão anterior). A lista completa e o limite de tokens do `/context` estão em
   `docs/regras/ciclo-e-cota.md`.
 - **Quando o usuário perguntar** ("preciso abrir sessão nova?"), responda com um dos blocos.
-Antes de pedir 🆕, deixe tudo salvo: `fechar_pr.py` rodado, `ESTADO.md` atualizado (máx. ~3 KB), passagem de bastão no PR,
+Antes de pedir 🆕, deixe tudo salvo: `fechar_pr.py` rodado, `ESTADO.md` atualizado (até 3,5 KB), passagem de bastão no PR,
 ramo enviado e nada pendente no PC (`git status` limpo). Se algo faltar, faça primeiro e diga.
 Se o usuário disser "continue aqui": continue, avise o custo em uma frase e registre "sessão mantida a pedido" na
 passagem de bastão. Nunca comece o PR seguinte na mesma sessão depois de um 🆕 sem esse "continue aqui".
