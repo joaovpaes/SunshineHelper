@@ -14,7 +14,7 @@ namespace SunshineHelper.Infrastructure.Overlay;
 public static class GdiScreenCopy
 {
     /// <summary>DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2 (-4 in WinUser.h): the thread sees the real pixels.</summary>
-    private static readonly DPI_AWARENESS_CONTEXT PerMonitorAwareV2 = new(-4);
+    private static readonly DPI_AWARENESS_CONTEXT _perMonitorAwareV2 = new(-4);
 
     /// <summary>Copies the screen and hands the bitmap to <paramref name="use"/>, which must make its own copy: the bitmap
     /// is deleted right after. Null when Windows refused a step.</summary>
@@ -32,7 +32,7 @@ public static class GdiScreenCopy
             return CopyInRealPixels(use);
         }
 
-        DPI_AWARENESS_CONTEXT before = PInvoke.SetThreadDpiAwarenessContext(PerMonitorAwareV2);
+        DPI_AWARENESS_CONTEXT before = PInvoke.SetThreadDpiAwarenessContext(_perMonitorAwareV2);
         try
         {
             return CopyInRealPixels(use);
