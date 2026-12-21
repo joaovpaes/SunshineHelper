@@ -19,4 +19,12 @@ public static class GlassWindow
         var margins = new MARGINS { cxLeftWidth = -1, cxRightWidth = -1, cyTopHeight = -1, cyBottomHeight = -1 };
         return PInvoke.DwmExtendFrameIntoClientArea((HWND)window, in margins).Succeeded;
     }
+
+    /// <summary>Undoes <see cref="Apply"/>: the window is drawn opaque again (PV2, the picture of the frozen game).
+    /// False when Windows refused.</summary>
+    public static bool Remove(nint window)
+    {
+        var margins = default(MARGINS);
+        return PInvoke.DwmExtendFrameIntoClientArea((HWND)window, in margins).Succeeded;
+    }
 }

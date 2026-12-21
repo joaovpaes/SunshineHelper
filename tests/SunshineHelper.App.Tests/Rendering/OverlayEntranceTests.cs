@@ -104,6 +104,34 @@ public sealed class OverlayEntranceTests
         shown.ShouldBeTrue();
     }
 
+    /// <summary>PV2: the window opened unseen before the game froze (administrator game) takes the picture later only
+    /// when Windows mixes it; one mixed by WPF stays see-through and says no.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void The_hidden_window_takes_the_picture_later_only_when_Windows_mixes_it(bool smooth)
+    {
+        var (taken, shown, log) = Sta.Run(() =>
+        {
+            Sta.UseTheme("Dark");
+            Sta.UseTexts(longer: false);
+            var lines = new List<string>();
+            var desktop = new WindowsOverlayDesktop(lines.Add, null, () => smooth);
+            var window = (OverlayWindow)desktop.CreateSurface(name => name ?? string.Empty, cover: null);
+            IOverlaySurface surface = window;
+            surface.OpenHidden();
+            var picture = new ScreenPicture(Picture(), 4, 4);
+            bool took = surface.CoverWith(picture);
+            bool covers = window.Covers;
+            window.Close();
+            return (took, covers, lines);
+        });
+
+        taken.ShouldBe(smooth);
+        shown.ShouldBe(smooth);
+        log.ShouldBeEmpty();
+    }
+
     /// <summary>PV2: the panel still slides in over the picture, and the way out closes the window.</summary>
     [Fact]
     public void Over_the_picture_the_panel_slides_in_and_out()

@@ -3,20 +3,14 @@
 
 ## Agora
 - Marco: 0.2 · Transições. Plano: revisão 40 ajustada (ROADMAP): Fase 0 → Fase 1 → refino → `v0.2.0-rc.1` → `v0.2.0`
-- Feito: DOC1, DOC2, DOC4, DOC9 e o adendo do Defender no ADR 0047 (#518)
-- PV2, PR 1 (fechar sem travar, D-OVERLAY-FECHAR-TRAVA): mesclado (#519)
-- Fluidez (D-OVERLAY-PAUSA-QUADROS, #520, `overlay.smoothWindow` desligado) medida no AP4: saída e tela sem jogo
-  melhoram muito; a entrada com jogo quase não muda (causa ainda não provada); HDR e resolução sem falha
-- PV2, PR 2 (achar o jogo ao segurar o combo, `overlay.prepareWhileHeld` desligado): mesclado (#521); AP4: pausa ~34 → ~17 ms
-- PV2 decidido (João, 2026-12-20): investigar a entrada lenta com jogo (medir, depois corrigir); a 1ª vez da janela
-  (~88 ms a mais, já dentro da meta) vai para o refino
-- PV2, PR 3 (só registro, overlay#2006 diz quando os quadros atrasam): mesclado (#522)
-- PV2 medido no AP4 (#522, 2026-12-20): entrada com jogo ~67/s nos dois modos, lenta por igual (não é tranco do app),
-  mesmo com o jogo congelado. **Causa provada: FreeSync** (desligado: ~170/s com jogo). Novo: D-OVERLAY-FECHAR-JOGO-2O-A (1 vez)
-- PV2 decidido (João, 2026-12-20, opção A): cobrir o jogo congelado com a foto dele (overlay opaco). Medido em programa
-  separado com FreeSync: entrada ~79 → ~152/s (`problemas.log`)
-- PV2, PR 4 (foto do jogo congelado sob o véu, `overlay.coverGame` desligado): em PR, falta o teste no AP4
-  (FreeSync ligado, interruptor ligado × desligado, HDR, `picture-ms` e `open-ms`)
+- PV2: PRs 1 a 3 mesclados (#519, #521, #522); causa da entrada lenta com jogo provada: FreeSync (detalhe no histórico)
+- PV2, PR 4 (foto do jogo congelado sob o véu, `overlay.coverGame` desligado): mesclado (#523). AP4 (FreeSync ligado,
+  0 falhas): entrada com jogo ~67 → ~130/s, menos nas 3 primeiras aberturas seguidas (~66 a 81, sem explicação);
+  custo da foto 38 a 58 ms (abertura ~40 → ~80 a 134 ms; 1ª do app 155). Decidido (João, 2026-12-20, opção A): manter atrás do interruptor (padrão no PV0)
+- PV2, prova real no celular (2026-12-20): as 3 primeiras lentas eram o vigia de tela do roteiro (sem ele ~150/s); no celular
+  ainda há microtravadas que no monitor quase somem (suspeita: transmissão, a medir com as estatísticas do Moonlight)
+- **PV2, PR 5 (em PR):** a foto também no jogo de administrador (Wonder, `taken-with-freeze`), atrás de `coverGame`;
+  falta o teste no celular. Mario Kart isolado para depois do 0.2 (D-OVERLAY-JOGO-SEM-FOCO; vira grave se outro jogo repetir)
 - Depois: adendos aos ADRs 0042, 0058 e 0025 e o ADR do tema; DOC3 e DOC6
 - Problemas em aberto: `docs/progresso/ABERTOS.md` (gerado)
 - PV2, relato do João: às vezes uma travada na entrada (1 vez); números no `problemas.log`
@@ -25,12 +19,12 @@
 - Bloqueios: nenhum
 
 ## Último teste no PC
+- 2026-12-20 · `main` (#523) no AP4, JR1, FreeSync ligado, `coverGame` desligado e ligado: 0 falhas nas duas rodadas;
+  números no `problemas.log`
 - 2026-12-20 · `main` (#522) no AP4, JR1, `smoothWindow` desligada e ligada: 0 falhas; com FreeSync desligado: 1 falha
   (2º A do "Fechar o jogo?"); números no `problemas.log`
-- 2026-12-20 · `main` (#520) no AP4, JR1, interruptor desligado e ligado: 0 falhas nas duas rodadas; números no `problemas.log`
 - 2026-12-20 · `preview.7`, uso livre do João no celular: sem defeito aparente; a 1ª abertura do overlay com jogo ainda
   incomoda. Falta uso mais longo. Issues #508 e #516 fechadas
-- 2026-12-20 · #514 no AP4 (JR1, 4 rodadas): 0 falhas. O JR2 segue sem prova do caso 15 (falta o menu dele no `jr-map.json`)
 
 ## Aguardando o João (máx. 5 linhas: ID · o quê · tipo · bloqueia?)
 - PV0, PV8, PV9, PV10 e E18-CONTROLE · decisões da Fase 1 · DECISÃO · PV0 bloqueia a `preview.8`
