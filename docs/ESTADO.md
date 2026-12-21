@@ -16,12 +16,13 @@
 - I41 (ADR 0066, opção A do João, 2026-12-21): I41a mesclado (#527): ponteiros do Windows transparentes pelo snapshot (`session-cursor`, `transitions.hideCursor` desligado); o Sunshine não tem meio oficial (só o atalho no aparelho)
 - I41b mesclado (#528): aba do overlay "Ajustes e recursos" (Tela + Recursos: "Telemetria do RTSS" saiu de Atalhos; linha "Mouse", só com `transitions.hideCursor`). **Falta o teste no aparelho**: mouse some, a linha mostra e esconde, volta no fim
 - Revisão 40, decisões: adendos aos ADRs 0042, 0058 e 0025 e ADR 0067 (tema adiado), mesclado (#529). SudoVDA, a reserva do monitor virtual, hoje não cumpre C3 nem C12 (o S9 decide)
-- E18, cartão do perfil: ícone "Monitor" virou "TV Stick" (id salvo continua `monitor`); visual aprovado pelo João (2026-12-21)
-- **Próximo:** DOC3 e DOC6
+- E18, cartão do perfil: ícone "Monitor" virou "TV Stick" (id salvo continua `monitor`); mesclado (#530)
+- **Próximo:** I42, criar perfil pelo overlay para aparelho no perfil padrão (João, 2026-12-21: entra no 0.2): adendo ao ADR 0023 aceito (opção A: o X também cria); visual aprovado; PR #531 (`overlay.createProfile`, desligado). **Falta o teste no aparelho** (Fire TV ou notebook). Em seguida: DOC3 e DOC6
 - Problemas em aberto: `docs/progresso/ABERTOS.md` (gerado)
 - PV2, relato do João: às vezes uma travada na entrada (1 vez); números no `problemas.log`
-- Interruptores: 31, dos quais 19 vêm desligados; o estado de fábrica (PV0) se decide antes da `preview.8`
+- Interruptores: 33, dos quais 21 vêm desligados; o estado de fábrica (PV0) se decide antes da `preview.8`
 - Toda sexta, antes das 17h: resumo da semana (`docs/regras/ciclo-e-cota.md`)
+- App de uso do João (`C:\Projetos\Preview`): build da `main` (#530) posto em 2026-12-21; o João ficou com ela (a pasta `volta-preview7` pode ser apagada)
 - Bloqueios: nenhum
 
 ## Último teste no PC
@@ -34,8 +35,7 @@
 
 ## Aguardando o João (máx. 5 linhas: ID · o quê · tipo · bloqueia?)
 - PV0, PV8, PV9, PV10 e E18-CONTROLE · decisões da Fase 1 · DECISÃO · PV0 bloqueia a `preview.8`
-- RV1, RV2, RV3 e RV5 · recomendações da revisão 40 (RV4 aceito: tema adiado) · DECISÃO · não bloqueia
-- NB1 e NB4 · números de validação e uso do nome · DECISÃO · antes da `v0.2.0` pública
+- RV1, RV2, RV3, RV5, NB1 e NB4 · recomendações da revisão 40, números de validação e uso do nome · DECISÃO · NB1 e NB4 antes da `v0.2.0` pública
 - SS0, ADR 0050 e limpeza pós-0.1 (LIMP) · assinatura, proposta a revisar e restos da limpeza · DECISÃO · não bloqueia
 - D-MUSICA-TELA e ISSUE-4432 · licença para escrever ao Playnite · DECISÃO · não bloqueia
 

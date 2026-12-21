@@ -165,15 +165,26 @@ internal sealed class FakeOverlayServices : IOverlayServices, IDisposable
 
     public Action? OnChange { get; set; }
 
+    /// <summary>What the session answers to a change.</summary>
+    public SessionChangeStatus ChangeStatus { get; set; } = SessionChangeStatus.Changed;
+
+    /// <summary>When set, the settings file cannot be written.</summary>
+    public Exception? SaveError { get; set; }
+
     public Task<SessionChangeResult> ChangeEnvironmentAsync(string sessionId, ActiveEnvironment active, CancellationToken cancellationToken)
     {
         _journal.Add("app:change:" + active.ProfileId);
         OnChange?.Invoke();
-        return Task.FromResult(new SessionChangeResult { Status = SessionChangeStatus.Changed, Elapsed = TimeSpan.Zero });
+        return Task.FromResult(new SessionChangeResult { Status = ChangeStatus, Elapsed = TimeSpan.Zero });
     }
 
     public Task UpdateSettingsAsync(Func<AppSettings, AppSettings> change, CancellationToken cancellationToken)
     {
+        if (SaveError is { } error)
+        {
+            return Task.FromException(error);
+        }
+
         Settings.Publish(change(Settings.Current));
         return Task.CompletedTask;
     }

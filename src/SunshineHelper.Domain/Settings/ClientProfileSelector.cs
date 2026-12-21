@@ -57,6 +57,13 @@ public static class ClientProfileSelector
     public static ClientProfile? FindByClientName(AppSettings settings, string? name)
     {
         ArgumentNullException.ThrowIfNull(settings);
+        return FindByClientName(settings.Profiles, name);
+    }
+
+    /// <summary>The same, over a list of profiles.</summary>
+    public static ClientProfile? FindByClientName(IReadOnlyList<ClientProfile> profiles, string? name)
+    {
+        ArgumentNullException.ThrowIfNull(profiles);
 
         string clean = name?.Trim() ?? string.Empty;
         if (clean.Length == 0)
@@ -64,7 +71,7 @@ public static class ClientProfileSelector
             return null;
         }
 
-        foreach (var profile in settings.Profiles)
+        foreach (var profile in profiles)
         {
             if (MatchesName(profile.Match, clean))
             {

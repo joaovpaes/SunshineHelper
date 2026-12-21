@@ -59,6 +59,9 @@ public enum OverlayRequest
     /// docs/adr/0023-salvar-no-perfil-pelo-overlay.md).</summary>
     SaveProfile,
 
+    /// <summary>Make the profile of <see cref="OverlayModel.NewProfile"/> (confirmed on screen, I42).</summary>
+    CreateProfile,
+
     /// <summary>Ask <see cref="OverlayModel.PendingWindow"/> to close (confirmed on screen).</summary>
     CloseWindow,
 
@@ -188,6 +191,9 @@ public sealed class OverlayModel
     /// <summary>The Adjust screen; null while the session is not known.</summary>
     public AdjustModel? Adjust { get; private set; }
 
+    /// <summary>The "Create the profile?" question on screen (I42): what is about to be made. Null when it is not.</summary>
+    public DeviceProfilePlan? NewProfile { get; private set; }
+
     /// <summary>The Shortcuts screen; null until <see cref="ConfigureShortcuts"/>.</summary>
     public ShortcutsModel? Shortcuts { get; private set; }
 
@@ -302,6 +308,28 @@ public sealed class OverlayModel
         Adjust = adjust;
         ConfigureFeatures();
         Selected = FirstAvailable();
+    }
+
+    /// <summary>Lets a device without a profile get one, from the Profiles tab and from X on the "Settings and
+    /// features" tab (I42). Called after <see cref="Configure"/>, only with the switch on.</summary>
+    public void ConfigureNewProfile(string? defaultProfileId)
+    {
+        Profiles?.OfferNewProfile();
+        Adjust?.OfferNewProfile(defaultProfileId);
+    }
+
+    /// <summary>Called by the window once the device has a profile, or once it turned out not to be possible: both
+    /// screens show the profiles now in the settings.</summary>
+    /// <param name="inUse">What the session uses now; null when it kept the profile it had.</param>
+    public void ProfileCreated(IReadOnlyList<ClientProfile> profiles, ActiveEnvironment? inUse)
+    {
+        ProfileSaved(profiles);
+        Profiles?.MarkDeviceProfile();
+        if (inUse is not null)
+        {
+            Profiles?.MarkApplied(inUse);
+            Adjust?.MarkApplied(inUse);
+        }
     }
 
     /// <summary>Gives the Shortcuts screen its list, which makes it available. Unlike Profiles
@@ -445,6 +473,16 @@ public sealed class OverlayModel
             return OverlayRequest.None;
         }
 
+        if (NewProfile is not null)
+        {
+            if (input is NavInput.Confirm or NavInput.Back)
+            {
+                NewProfile = null;
+            }
+
+            return input == NavInput.Confirm ? OverlayRequest.CreateProfile : OverlayRequest.None;
+        }
+
         if (Screen == OverlayScreen.Shortcuts && Shortcuts is { } shortcuts)
         {
             switch (shortcuts.Handle(input))
@@ -487,6 +525,7 @@ public sealed class OverlayModel
             {
                 ProfilesRequest.Back => GoHome(),
                 ProfilesRequest.Apply => StartChange(profiles.Change),
+                ProfilesRequest.Create => AskNewProfile(),
                 _ => OverlayRequest.None,
             };
         }
@@ -498,6 +537,7 @@ public sealed class OverlayModel
                 AdjustRequest.Back => GoHome(),
                 AdjustRequest.Apply => StartChange(adjust.Change),
                 AdjustRequest.Save => OverlayRequest.SaveProfile,
+                AdjustRequest.CreateProfile => AskNewProfile(),
                 AdjustRequest.ToggleRtssOsd => OverlayRequest.ToggleRtssOsd,
                 AdjustRequest.ToggleMouse => OverlayRequest.ToggleMouse,
                 _ => OverlayRequest.None,
@@ -568,6 +608,7 @@ public sealed class OverlayModel
     {
         Restored = true;
         Confirming = false;
+        NewProfile = null;
         Adjust?.SetAvailable(AdjustField.RtssOsd, false);
         Adjust?.SetAvailable(AdjustField.Mouse, false);
         if (Screen is not (OverlayScreen.Shortcuts or OverlayScreen.Windows or OverlayScreen.Problem))
@@ -583,6 +624,7 @@ public sealed class OverlayModel
     private bool HasQuestionOpen =>
         Confirming
         || ConfirmingCloseGame
+        || NewProfile is not null
         || Windows?.Confirming is not null
         || Adjust?.SavePlan is not null;
 
@@ -638,6 +680,12 @@ public sealed class OverlayModel
     {
         Screen = OverlayScreen.Home;
         Selected = FirstAvailable();
+        return OverlayRequest.None;
+    }
+
+    private OverlayRequest AskNewProfile()
+    {
+        NewProfile = Adjust?.PlanNewProfile();
         return OverlayRequest.None;
     }
 

@@ -588,6 +588,18 @@
     <sys:String x:Key="Overlay.Adjust.Save.Follow">Seguir o aparelho</sys:String>
     <sys:String x:Key="Overlay.Adjust.Save.Leave">Deixar como está</sys:String>
     <sys:String x:Key="Overlay.Adjust.Save.NoLimitSkipped">"Sem limite" de FPS fica de fora: o perfil não guarda esse valor.</sys:String>
+    <sys:String x:Key="Overlay.Hint.CreateProfile">Criar perfil</sys:String>
+    <sys:String x:Key="Overlay.NewProfile.Row">Criar perfil para este aparelho</sys:String>
+    <sys:String x:Key="Overlay.NewProfile.Title">Criar o perfil {0}?</sys:String>
+    <sys:String x:Key="Overlay.NewProfile.Text">O perfil vale só para este aparelho. O nome e o ícone podem ser trocados no app do PC.</sys:String>
+    <sys:String x:Key="Overlay.NewProfile.TextWithBase">O perfil vale só para este aparelho, e o perfil {0} não muda. O nome e o ícone podem ser trocados no app do PC.</sys:String>
+    <sys:String x:Key="Overlay.NewProfile.Confirm">Criar</sys:String>
+    <sys:String x:Key="Overlay.NewProfile.Creating">Criando o perfil…</sys:String>
+    <sys:String x:Key="Overlay.NewProfile.Created">Perfil {0} criado e em uso.</sys:String>
+    <sys:String x:Key="Overlay.NewProfile.CreatedForNext">Perfil {0} criado. Ele vale a partir da próxima transmissão; a de agora continua como está.</sys:String>
+    <sys:String x:Key="Overlay.NewProfile.Exists">Este aparelho já tem um perfil. Nada foi criado.</sys:String>
+    <sys:String x:Key="Overlay.NewProfile.BaseGone">Não criou: o perfil em uso não existe mais. Escolha outro na lista e tente de novo.</sys:String>
+    <sys:String x:Key="Overlay.NewProfile.Failed">Não criou o perfil: {0} Os outros perfis continuam como eram.</sys:String>
     <sys:String x:Key="Overlay.Item.Control">Controle</sys:String>
     <sys:String x:Key="Overlay.Item.Control.Description">Combos de abrir o overlay e de fechar o jogo</sys:String>
     <sys:String x:Key="Overlay.Item.Package">Gerar relatório</sys:String>
@@ -762,6 +774,8 @@
     <sys:String x:Key="Feature.CoverGame.Hint">Com o jogo pausado, o overlay mostra uma foto dele por trás do painel. Assim a tela não fica presa ao ritmo do jogo parado, e o painel entra e sai com mais quadros por segundo. Se as cores atrás do painel ficarem estranhas, desligue.</sys:String>
     <sys:String x:Key="Feature.HideCursor.Name">Esconder o mouse na transmissão</sys:String>
     <sys:String x:Key="Feature.HideCursor.Hint">O ponteiro do mouse some enquanto a transmissão dura, no PC e no aparelho, e volta como era no fim. Se o app fechar com erro, ele volta quando o app abrir de novo ou quando você reiniciar o PC. Para mostrar o mouse no meio da transmissão, use a linha "Mouse", na aba Ajustes e recursos do overlay.</sys:String>
+    <sys:String x:Key="Feature.CreateProfile.Name">Criar perfil pelo overlay</sys:String>
+    <sys:String x:Key="Feature.CreateProfile.Hint">Quando um aparelho sem perfil próprio transmite com o perfil padrão, a aba Perfis do overlay deixa criar o perfil dele com o controle. Na aba Ajustes e recursos, o X também cria o perfil do aparelho, em vez de mudar o perfil padrão.</sys:String>
     <sys:String x:Key="Feature.RtssOsd.Name">Telemetria do RTSS no overlay</sys:String>
     <sys:String x:Key="Feature.RtssOsd.Hint">Cada transmissão começa com os números de desempenho do RTSS escondidos. A linha "Telemetria do RTSS", na aba Ajustes e recursos do overlay, liga e desliga. Quando a transmissão acaba, eles voltam a ficar como estavam antes.</sys:String>
     <sys:String x:Key="Feature.RtssWarning.Name">Aviso do RTSS fechado no overlay</sys:String>

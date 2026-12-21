@@ -76,14 +76,14 @@ public abstract class OverlayHostTest : IDisposable
     internal FakeTicker HoldTimer => Clock.Tickers[1];
 
     /// <summary>Makes the host, not open yet.</summary>
-    internal void Start(bool pauseGame = true, bool takeFocus = true, bool freezeFirst = false, bool markProblem = false, bool inputThread = false, bool backToPlaynite = false, bool closeGame = false, bool nowPlaying = false, bool rtssWarning = false, int? fpsLimit = null, bool rtssOsd = false, bool oneRun = false, bool unlockBeforeFreeze = false, bool warmUpWindow = false, bool coverGame = false, bool hideCursor = false)
+    internal void Start(bool pauseGame = true, bool takeFocus = true, bool freezeFirst = false, bool markProblem = false, bool inputThread = false, bool backToPlaynite = false, bool closeGame = false, bool nowPlaying = false, bool rtssWarning = false, int? fpsLimit = null, bool rtssOsd = false, bool oneRun = false, bool unlockBeforeFreeze = false, bool warmUpWindow = false, bool coverGame = false, bool hideCursor = false, bool createProfile = false, string clientName = "Sala")
     {
-        if (rtssWarning || fpsLimit is not null)
+        if (rtssWarning || fpsLimit is not null || clientName != "Sala")
         {
-            var request = TestProfiles.Request();
+            var request = TestProfiles.Request() with { Name = clientName };
             ActiveEnvironment active = ActiveEnvironment.FromProfile(TestProfiles.FollowClient(), request);
             SessionStore.Content = SessionSnapshotSerializer.Serialize(
-                SessionSnapshot.Create("sessao-1", BootIdentity.Unknown, _sessionStart, [], "tv-4k", "Sala")
+                SessionSnapshot.Create("sessao-1", BootIdentity.Unknown, _sessionStart, [], "tv-4k", clientName)
                     .WithState(SessionState.Applied)
                     .WithActive(active with { Environment = active.Environment with { FpsLimit = fpsLimit } }));
         }
@@ -95,7 +95,7 @@ public abstract class OverlayHostTest : IDisposable
             // With a name of their own: the factory names are read from the app's resources,
             // which ShortcutNames still asks WPF for directly.
             Shortcuts = new ShortcutsSettings { Items = [.. new ShortcutsSettings().Effective().Select(shortcut => shortcut with { Name = shortcut.Id })] },
-            Features = new FeatureSettings().With(FeatureCatalog.FreezeFirstKey, freezeFirst).With(FeatureCatalog.MarkProblemKey, markProblem).With(FeatureCatalog.InputThreadKey, inputThread).With(FeatureCatalog.BackToPlayniteKey, backToPlaynite).With(FeatureCatalog.CloseGameFromOverlayKey, closeGame).With(FeatureCatalog.NowPlayingKey, nowPlaying).With(FeatureCatalog.RtssWarningKey, rtssWarning).With(FeatureCatalog.RtssOsdToggleKey, rtssOsd).With(FeatureCatalog.FreezeAndFrontKey, oneRun).With(FeatureCatalog.UnlockBeforeFreezeKey, unlockBeforeFreeze).With(FeatureCatalog.WarmUpWindowKey, warmUpWindow).With(FeatureCatalog.CoverGameKey, coverGame).With(FeatureCatalog.HideCursorKey, hideCursor),
+            Features = new FeatureSettings().With(FeatureCatalog.FreezeFirstKey, freezeFirst).With(FeatureCatalog.MarkProblemKey, markProblem).With(FeatureCatalog.InputThreadKey, inputThread).With(FeatureCatalog.BackToPlayniteKey, backToPlaynite).With(FeatureCatalog.CloseGameFromOverlayKey, closeGame).With(FeatureCatalog.NowPlayingKey, nowPlaying).With(FeatureCatalog.RtssWarningKey, rtssWarning).With(FeatureCatalog.RtssOsdToggleKey, rtssOsd).With(FeatureCatalog.FreezeAndFrontKey, oneRun).With(FeatureCatalog.UnlockBeforeFreezeKey, unlockBeforeFreeze).With(FeatureCatalog.WarmUpWindowKey, warmUpWindow).With(FeatureCatalog.CoverGameKey, coverGame).With(FeatureCatalog.HideCursorKey, hideCursor).With(FeatureCatalog.CreateProfileKey, createProfile),
             Launcher = backToPlaynite ? new LauncherSettings { ProcessNames = ["Playnite.FullscreenApp"] } : new LauncherSettings(),
             Controller = new ControllerSettings { Overlay = new OverlaySettings { PauseGame = pauseGame, TakeFocus = takeFocus } },
         };
