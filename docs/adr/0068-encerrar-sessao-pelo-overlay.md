@@ -1,0 +1,71 @@
+# 0068. Encerrar a sessão pelo overlay
+
+- Status: proposta
+- Data: 2026-12-21
+- Pilares: P1 (experiência de transmissão), P2 (estado anterior), P4 (privilégio mínimo), P5 (orquestrador), P11 (segredos)
+- Plano: I43a (o botão, este ADR); I43b (a cortina de saída, com desenho aprovado antes)
+
+## Contexto
+
+Sair da transmissão depende do aparelho: no Android e no Fire TV exige um gesto ou um menu do Moonlight; no Xbox há um
+atalho. Falta a saída pelo controle, igual em todos, como num console.
+
+O Sunshine encerra a transmissão quando o comando do app termina. Com o porteiro (ADR 0062), isso acontece quando o
+Playnite fecha. Evidência no PC do autor:
+- 2026-12-21, fechando o Playnite à mão: 11:50:14.636 o porteiro termina; 11:50:14.784 `App exited with code [0]`;
+  11:50:15.418 `Process terminated`. Menos de 1 s entre o porteiro sair e o Sunshine acabar.
+- 2026-12-20: o `--shutdown` (opção oficial do Playnite, já usada pelo porteiro) fechou a tela cheia em 1,4 a 3,6 s,
+  sem jogo rodando.
+- Falta provar num aparelho a sequência inteira, saindo do overlay e com um jogo aberto (P10).
+
+## Decisão
+
+1. **Linha "Encerrar sessão" na aba Início**, a última, depois de "Fechar o jogo", atrás do interruptor
+   `overlay.endSession`, **desligado** na primeira preview. Pergunta antes: **A** encerra, **B** cancela.
+2. **A sequência**, depois do A:
+   1. o overlay espera soltar o A, descongela o jogo e o Playnite (programa congelado não responde) e fecha;
+   2. o app pede para o jogo fechar, como clicar no X dele, e espera até 15 s;
+   3. espera o Playnite registrar o fim do jogo (até 5 s), para não perder o tempo de jogo;
+   4. pede ao Playnite que saia pelo `--shutdown` e espera até 15 s;
+   5. o porteiro termina, o Sunshine encerra a transmissão e o fim normal da sessão devolve o PC (P2). O app não
+      desfaz nada por conta própria.
+3. **Nada é encerrado à força**, nem com "encerrar sem confirmar" ligado, nem com uma confirmação pendente do "Fechar o
+   jogo". Por isso a base é o pedido do "Sair do Jogo" (`QuitGameCloser`, ADR 0016, adendo 9), que só pede, e não a
+   rodada do "Fechar o jogo", que pode forçar.
+4. **Os casos difíceis:**
+
+   | Caso | O que acontece |
+   |---|---|
+   | Nenhum jogo aberto | Vai direto ao Playnite |
+   | O jogo não fecha em 15 s (por exemplo, pergunta se quer salvar) | Para ali: Playnite e transmissão continuam, e um aviso diz que o jogo ainda está aberto |
+   | Mais de um candidato, ou jogo de administrador sem a permissão (ADR 0017) | Para ali, com aviso. O app não adivinha e não abre UAC (P4) |
+   | O jogo já estava aberto antes da transmissão, ou está na lista de protegidos do usuário | O jogo fica aberto no PC e a sessão encerra |
+   | Playnite em tela cheia aberto antes da transmissão | Fecha e não volta, igual a sair pelo menu do Playnite |
+   | Playnite em modo janela aberto antes da transmissão | O modo janela volta no fim, pela marca que já existe (ADR 0062, adendo 10) |
+   | O Playnite não fecha em 15 s | A transmissão continua, e um aviso manda sair pelo Moonlight |
+   | Transmissão sem o porteiro (app Desktop, ou Playnite direto no Sunshine) | A linha não funciona: ver o item 5 |
+
+5. **Só com o porteiro rodando:** sem ele, fechar o Playnite não garante o fim da transmissão, e no Desktop não há o que
+   fechar. A linha **aparece apagada**, com o motivo: "Só quando a transmissão abre o Playnite pelo Sunshine Helper. Saia
+   pelo Moonlight".
+6. **Registro:** uma linha no `app.log` por etapa, com o tempo e o motivo quando parar, sem caminhos (P11).
+7. **Testes:** a decisão de cada caso e a sequência com interfaces falsas, inclusive "nunca força"; depois, a prova num
+   aparelho, com e sem jogo, antes de ligar o interruptor.
+
+## Alternativas consideradas
+
+- **API do Sunshine para encerrar.** Serviria também ao Desktop, mas exige guardar a senha do Sunshine (P11; já
+  descartada no ADR 0062).
+- **Encerrar o porteiro ou o Sunshine.** Descartada: o Playnite e o jogo seriam cortados sem aviso, ou o serviço cairia
+  para todos (P5).
+- **Forçar o jogo que não fecha.** Descartada pelo autor (opção A de 2026-12-21): pode perder o progresso. "Fechar o
+  jogo", escolhido de novo, continua sendo o caminho para isso.
+- **Esconder a linha quando não há porteiro.** O Início fica mais curto, mas a pessoa não descobre por que a linha some.
+
+## Consequências
+
+- Sair fica igual em todos os aparelhos, sem senha e sem permissão nova.
+- O fim leva alguns segundos (jogo, registro e Playnite), com o Playnite ou a área de trabalho à vista por instantes. A
+  I43b cobre isso com a cortina.
+- Se o Playnite mudar o `--shutdown`, a linha para no aviso e a transmissão segue.
+- O protótipo não tem esta linha: os textos e os prints passam pela aprovação do autor no PR.
