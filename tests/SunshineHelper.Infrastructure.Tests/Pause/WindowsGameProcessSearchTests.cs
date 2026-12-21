@@ -7,6 +7,8 @@ using Xunit;
 namespace SunshineHelper.Infrastructure.Tests.Pause;
 
 /// <summary>Light integration: the search only reads, so it looks at the test's own process.</summary>
+// Not at the same time as the other class that shows windows: one test needs this process to have none.
+[Collection("Visible windows of the test process")]
 public sealed class WindowsGameProcessSearchTests
 {
     private const int MissingProcessId = 0x7FFF_FFFC;
