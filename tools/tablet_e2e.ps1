@@ -191,7 +191,8 @@ function Save-Report {
     $utf8 = [System.Text.UTF8Encoding]::new($false)
     $run.Seconds = $clock.Elapsed.TotalSeconds
     $hide = { param($text) Hide-Games (Hide-Private $text) $games }
-    $json = ConvertTo-RunJson $run $results @($plan.Keys) $hide
+    $metrics = Measure-AppLogs @(Read-CaseLogs $runDir $results)   # EV6: the cases' app.log, already with no private data
+    $json = ConvertTo-RunJson $run $results @($plan.Keys) $hide $metrics
     [System.IO.File]::WriteAllText((Join-Path $runDir 'results.json'), $json, $utf8)
     [System.IO.File]::WriteAllText((Join-Path $runDir 'summary.md'), (ConvertTo-RunSummary ($json | ConvertFrom-Json) $previous), $utf8)
     $failed = @($results | Where-Object { (Get-CaseResult $_.Checks) -eq 'fail' })

@@ -165,6 +165,94 @@ class Resumo(unittest.TestCase):
             self.assertEqual(rodar(f"$null -eq (Find-PreviousRun '{pasta}' '{pasta}/e2e-20260101-080000')"), "True")
 
 
+def linha(texto):
+    return f"2026-01-02 10:00:00.000 [Info] {texto}"
+
+
+SESSAO = linha("session: op 'session-start', ok True")
+
+
+def abertura(ms, foco="taken"):
+    return linha(f"overlay: open report: focus={foco}; before='x'; 100ms=overlay; 300ms=overlay; got-front=yes; pause=off; open-ms={ms}")
+
+
+def quadros(texto):
+    return linha(f"overlay: frames by screen (frames, over 100 ms, longest ms): {texto}")
+
+
+def medir(logs):
+    """Measure-AppLogs sobre os app.log dos casos, na ordem."""
+    with tempfile.TemporaryDirectory() as pasta:
+        for i, texto in enumerate(logs):
+            pathlib.Path(pasta, f"{i}.log").write_text(texto, encoding="utf-8")
+        lista = ",".join(f"(Get-Content -Raw -Encoding UTF8 '{pasta}/{i}.log')" for i in range(len(logs)))
+        return json.loads(rodar(f"ConvertTo-Json -Depth 6 (Measure-AppLogs @({lista}))"))
+
+
+@unittest.skipUnless(SHELL, "sem PowerShell")
+class Metricas(unittest.TestCase):
+    """EV6: abertura do overlay (1ª da sessão e seguintes; comum e administrador; mediana e p95) e quadros > 100 ms por
+    tela, com as trocas de tela à parte, tirados dos app.log dos casos."""
+
+    def test_abertura_primeira_da_sessao_e_seguintes(self):
+        m = medir(["\n".join([SESSAO, abertura(300), abertura(100), abertura(120)]),
+                   "\n".join([abertura(90), SESSAO, abertura(280), abertura(140, "refused-asked-task")])])
+        comum = m["openings"]["normal"]
+        self.assertEqual(comum["first"], {"values": [300, 280], "count": 2, "median": 290, "p95": 300})
+        self.assertEqual(comum["next"], {"values": [100, 120, 90], "count": 3, "median": 100, "p95": 120})
+        self.assertEqual(m["openings"]["admin"]["next"]["values"], [140])
+        self.assertEqual(m["openings"]["admin"]["first"]["count"], 0)
+
+    def test_administrador_pela_tarefa(self):
+        m = medir(["\n".join([SESSAO, abertura(400, "taken-with-freeze"), abertura(200, "asked-with-freeze"),
+                              abertura(150, "refused-asked-task")])])
+        self.assertEqual(m["openings"]["admin"]["first"]["values"], [400])
+        self.assertEqual(m["openings"]["admin"]["next"]["values"], [200, 150])
+        self.assertEqual(m["openings"]["normal"]["next"]["count"], 0)
+
+    def test_p95_pelo_posto_mais_proximo(self):
+        m = medir(["\n".join([SESSAO, abertura(999)] + [abertura(ms) for ms in range(1, 21)])])
+        self.assertEqual((m["openings"]["normal"]["next"]["median"], m["openings"]["normal"]["next"]["p95"]), (10, 19))
+
+    def test_abertura_antes_de_qualquer_sessao_conta_como_seguinte(self):
+        m = medir([abertura(130)])
+        self.assertEqual(m["openings"]["normal"]["next"]["values"], [130])
+
+    def test_quadros_somados_por_tela_e_trocas_a_parte(self):
+        m = medir([quadros("Home 10 0 33; Adjust 20 2 180; screen changes 3 1 140"),
+                   quadros("Adjust 5 1 240; Profiles 4 0 50; screen changes 1 0 60")])
+        self.assertEqual(m["frames"]["Adjust"], {"frames": 25, "slow": 3, "longestMs": 240})
+        self.assertEqual(m["frames"]["Home"], {"frames": 10, "slow": 0, "longestMs": 33})
+        self.assertNotIn("screen changes", m["frames"])
+        self.assertEqual(m["screenChanges"], {"frames": 4, "slow": 1, "longestMs": 140})
+
+    def test_sem_nada_nos_logs(self):
+        m = medir(["", "nada aqui"])
+        self.assertEqual((m["frames"], m["screenChanges"]["frames"], m["openings"]["normal"]["next"]["count"]), ({}, 0, 0))
+
+    def test_resumo_mostra_as_metricas_e_a_mediana_anterior(self):
+        atual = execucao([("01", "pass", [])])
+        atual["metrics"] = medir(["\n".join([SESSAO, abertura(300), abertura(100), abertura(120),
+                                             quadros("Adjust 20 2 180; Home 10 0 33; screen changes 3 1 140")])])
+        anterior = execucao([("01", "pass", [])])
+        anterior["metrics"] = medir(["\n".join([SESSAO, abertura(310), abertura(90)])])
+        texto = resumo(atual, anterior)
+        self.assertIn("## Métricas", texto)
+        self.assertIn("Abertura, jogo comum: 1ª 300 ms (1; antes 310) · seguintes mediana 110, p95 120 ms (2; antes 90)", texto)
+        self.assertIn("Abertura, administrador: sem medida", texto)
+        self.assertIn("Quadros > 100 ms: Ajustes 2 de 20 (máx. 180 ms) · Início 0 de 10 (máx. 33 ms)", texto)
+        self.assertIn("Trocas de tela: 1 de 3 acima de 100 ms (máx. 140 ms)", texto)
+        self.assertLess(texto.index("## Métricas"), texto.index("Nada mudou"))
+
+    def test_resumo_sem_metricas(self):
+        self.assertNotIn("Métricas", resumo(execucao([("01", "pass", [])]), None))
+
+    def test_metricas_entram_no_results_json(self):
+        dados = json.loads(rodar(EXEMPLO.replace("ConvertTo-RunJson $run @($ok, $bad) @('01', '02-JR1', '04-JR1') $hide",
+                                                 "ConvertTo-RunJson $run @($ok) @('01') $hide (Measure-AppLogs @('x'))")))
+        self.assertEqual(dados["metrics"]["frames"], {})
+
+
 @unittest.skipUnless(SHELL, "sem PowerShell")
 class Roteiro(unittest.TestCase):
     def test_os_arquivos_do_teste_no_tablet_nao_tem_erro_de_sintaxe(self):

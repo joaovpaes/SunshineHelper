@@ -6,8 +6,8 @@
 #                      per case: result (pass, fail, cancelled, not-judged), start, seconds, checks and files
 # <run>\report.md      the same, to be read by a person
 # <run>\cases\<id>\    app.log and moonlight.log of that case only (private data hidden); pictures only when it failed
-# <run>\summary.md     up to 3 KB, the first thing to read (EV2): counts, and what is new, fixed and still failing
-#                      against the newest earlier run of this PC
+# <run>\summary.md     up to 3 KB, the first thing to read (EV2): counts, the metrics (EV6), and what is new, fixed
+#                      and still failing against the newest earlier run of this PC
 
 function New-Check([string]$Verdict, [string]$Name, [string]$Detail = '') {
     [pscustomobject]@{ Verdict = $Verdict; Name = $Name; Detail = $Detail }
@@ -60,9 +60,90 @@ function Remove-UnneededShots($Case, [string]$RunDir) {
     }
 }
 
+# ---- Metrics (EV6) ----------------------------------------------------------------------------------------------------
+# From the app.log of the cases, in order: how long the overlay took to open ("open-ms" of the "open report:" lines), the
+# first of each session apart from the next ones, over a common game apart from one run as administrator (the app asked
+# the administrator task for the front); and the overlay's frames over 100 ms by screen, with the changes of screen apart
+# (the "frames by screen" line the app writes when the overlay closes).
+
+$script:adminFocus = 'refused-asked-task', 'taken-with-freeze', 'asked-with-freeze'
+
+# Count, median and p95 (nearest rank) of a list of milliseconds, in the order they came.
+function Measure-Times([int[]]$Values) {
+    $sorted = @($Values | Sort-Object)
+    $n = $sorted.Count
+    $median = if (-not $n) { $null } elseif ($n % 2) { $sorted[($n - 1) / 2] } else { [int][Math]::Floor(($sorted[$n / 2 - 1] + $sorted[$n / 2]) / 2) }
+    [ordered]@{ values = @($Values); count = $n; median = $median; p95 = $(if ($n) { $sorted[[int][Math]::Ceiling(0.95 * $n) - 1] }) }
+}
+
+function Measure-AppLogs([string[]]$Logs) {
+    $open = @{}
+    foreach ($key in 'normal-first', 'normal-next', 'admin-first', 'admin-next') { $open[$key] = New-Object System.Collections.Generic.List[int] }
+    $frames = [ordered]@{}
+    $changes = [ordered]@{ frames = 0; slow = 0; longestMs = 0 }
+    $firstPending = $false
+    foreach ($line in @($Logs | Where-Object { $_ }) -split "`r?`n") {
+        if ($line -match "op 'session-start', ok True") { $firstPending = $true; continue }
+        if ($line -match 'open report: focus=([^;]*);.*open-ms=(\d+)') {
+            $kind = if ($script:adminFocus -contains $Matches[1]) { 'admin' } else { 'normal' }
+            $open["$kind-$(if ($firstPending) { 'first' } else { 'next' })"].Add([int]$Matches[2])
+            $firstPending = $false
+            continue
+        }
+        if ($line -notmatch 'frames by screen \([^)]*\): (.+)$') { continue }
+        foreach ($part in $Matches[1] -split '; ') {
+            if ($part -notmatch '^(.+) (\d+) (\d+) (\d+)\s*$') { continue }
+            $slot = if ($Matches[1] -eq 'screen changes') { $changes } else {
+                if (-not $frames.Contains($Matches[1])) { $frames[$Matches[1]] = [ordered]@{ frames = 0; slow = 0; longestMs = 0 } }
+                $frames[$Matches[1]]
+            }
+            $slot.frames += [int]$Matches[2]; $slot.slow += [int]$Matches[3]
+            $slot.longestMs = [Math]::Max($slot.longestMs, [int]$Matches[4])
+        }
+    }
+    $openings = [ordered]@{}
+    foreach ($kind in 'normal', 'admin') {
+        $openings[$kind] = [ordered]@{ first = Measure-Times $open["$kind-first"].ToArray(); next = Measure-Times $open["$kind-next"].ToArray() }
+    }
+    [ordered]@{ openings = $openings; frames = $frames; screenChanges = $changes }
+}
+
+# The app.log of each case of $Cases that left one, in order.
+function Read-CaseLogs([string]$RunDir, $Cases) {
+    foreach ($case in $Cases) {
+        $file = Join-Path $RunDir "cases/$($case.Id)/app.log"
+        if (Test-Path -LiteralPath $file) { [System.IO.File]::ReadAllText($file) }
+    }
+}
+
+# The lines of the summary's "Métricas" section; none when the run measured nothing.
+function Format-RunMetrics($Metrics, $Before) {
+    if (-not $Metrics) { return @() }
+    $group = {
+        param($now, $was)
+        if (-not $now.count) { return 'sem medida' }
+        $text = if ($now.count -eq 1) { "$($now.median) ms" } else { "mediana $($now.median), p95 $($now.p95) ms" }
+        $text + " ($($now.count)" + $(if ($was.count) { "; antes $($was.median)" }) + ')'
+    }
+    $lines = New-Object System.Collections.Generic.List[string]
+    foreach ($kind in @(@('normal', 'jogo comum'), @('admin', 'administrador'))) {
+        $now = $Metrics.openings.($kind[0]); $was = $Before.openings.($kind[0])
+        if (-not ($now.first.count + $now.next.count)) { $lines.Add("- Abertura, $($kind[1]): sem medida"); continue }
+        $lines.Add("- Abertura, $($kind[1]): 1ª $(& $group $now.first $was.first) · seguintes $(& $group $now.next $was.next)")
+    }
+    $names = @{ Home = 'Início'; Profiles = 'Perfis'; Adjust = 'Ajustes'; Shortcuts = 'Atalhos'; Control = 'Controle'; Windows = 'Janelas'; Problem = 'Problema' }
+    $screens = @($Metrics.frames.PSObject.Properties | Sort-Object { $_.Value.slow }, { $_.Value.frames } -Descending | ForEach-Object {
+            $name = if ($names.ContainsKey($_.Name)) { $names[$_.Name] } else { $_.Name }
+            "$name $($_.Value.slow) de $($_.Value.frames) (máx. $($_.Value.longestMs) ms)" })
+    $lines.Add('- Quadros > 100 ms: ' + $(if ($screens) { $screens -join ' · ' } else { 'sem medida' }))
+    $c = $Metrics.screenChanges
+    if ($c.frames) { $lines.Add("- Trocas de tela: $($c.slow) de $($c.frames) acima de 100 ms (máx. $($c.longestMs) ms)") }
+    return $lines.ToArray()
+}
+
 # $Planned: ids of the cases this run should have; the ones with no result go to "notRun".
-# $Hide: takes a text and returns it with no private data.
-function ConvertTo-RunJson($Run, $Cases, [string[]]$Planned, [scriptblock]$Hide) {
+# $Hide: takes a text and returns it with no private data. $Metrics: Measure-AppLogs's answer, when there is one.
+function ConvertTo-RunJson($Run, $Cases, [string[]]$Planned, [scriptblock]$Hide, $Metrics = $null) {
     $done = @($Cases | ForEach-Object { $_.Id })
     $list = foreach ($case in $Cases) {
         $checks = foreach ($check in $case.Checks) {
@@ -74,12 +155,14 @@ function ConvertTo-RunJson($Run, $Cases, [string[]]$Planned, [scriptblock]$Hide)
             checks = @($checks); files = @($case.Files.ToArray())
         }
     }
-    ConvertTo-Json -Depth 6 ([ordered]@{
-            schema = 1; state = $Run.State; started = $Run.Started.ToString('o'); seconds = [Math]::Round($Run.Seconds, 1)
-            script = [ordered]@{ commit = $Run.Script.Commit; dirty = $Run.Script.Dirty }
-            app = $Run.App; blocks = @($Run.Blocks); cases = @($list)
-            notRun = @($Planned | Where-Object { $_ -and $done -notcontains $_ })
-        })
+    $data = [ordered]@{
+        schema = 1; state = $Run.State; started = $Run.Started.ToString('o'); seconds = [Math]::Round($Run.Seconds, 1)
+        script = [ordered]@{ commit = $Run.Script.Commit; dirty = $Run.Script.Dirty }
+        app = $Run.App; blocks = @($Run.Blocks); cases = @($list)
+        notRun = @($Planned | Where-Object { $_ -and $done -notcontains $_ })
+    }
+    if ($Metrics) { $data.metrics = $Metrics }
+    ConvertTo-Json -Depth 8 $data
 }
 
 # The newest run of this PC before $RunDir with a results.json of this schema and at least one case; $null when there
@@ -145,6 +228,8 @@ function ConvertTo-RunSummary($Current, $Previous, [int]$MaxBytes = 3072) {
         $was = $Previous.Data.app
         $lines.Add("Comparado com $($Previous.Name) (app $($was.version)" + $(if ($was.commit) { ", $($was.commit)" }) + ')')
     } else { $lines.Add('Comparado com: sem execução anterior neste PC; toda falha conta como nova') }
+    $metrics = @(Format-RunMetrics $Current.metrics $(if ($Previous) { $Previous.Data.metrics }))
+    if ($metrics) { $lines.Add(''); $lines.Add('## Métricas'); foreach ($line in $metrics) { $lines.Add($line) } }
     if (-not ($new.Count + $still.Count + $fixed.Count + $unknown.Count)) { $lines.Add(''); $lines.Add('Nada mudou contra a execução anterior.') }
     foreach ($section in @(@('Novas falhas', $new), @('Persistentes', $still), @('Falharam antes, sem resultado agora', $unknown),
             @('Consertados', $fixed), @('Não rodaram', @($notRun | ForEach-Object { "- $_" })))) {
