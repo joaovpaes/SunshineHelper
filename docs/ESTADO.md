@@ -1,5 +1,5 @@
 # Estado do projeto
-Última atualização: 2026-12-20 · estável `v0.1.0` · preview `v0.2.0-preview.7` (#517)
+Última atualização: 2026-12-21 · estável `v0.1.0` · preview `v0.2.0-preview.7` (#517)
 
 ## Agora
 - Marco: 0.2 · Transições. Plano: revisão 40 ajustada (ROADMAP): Fase 0 → Fase 1 → refino → `v0.2.0-rc.1` → `v0.2.0`
@@ -12,7 +12,9 @@
 - PV2, PR 5 (#524): Xbox 4K, 20 min: "fantástico", abertura imperceptível; Wonder com foto 128 a 168/s. Mario Kart isolado
   para depois do 0.2 (D-OVERLAY-JOGO-SEM-FOCO; vira grave se outro jogo repetir)
 - PV2, PR 6 (#525): zoom resolvido no Xbox (foto 3840x2160; app vê 2560x1440). Custo da foto 4K 63 a 94 ms (abertura até 139); decisão pendente: foto reduzida em 4K ou seguir para a I40
-- **Em PR:** cortina sai quando o jogo reinicia sozinho e volta (D-CORTINA-JOGO-REINICIA, Bloodborne); falta teste no Xbox
+- Mesclado (#526): cortina sai quando o jogo reinicia sozinho e volta (D-CORTINA-JOGO-REINICIA, Bloodborne); aprovado no teste do João (2026-12-21)
+- I41 (ADR 0066, opção A do João, 2026-12-21): I41a no PR atual: ponteiros do Windows transparentes pelo snapshot (`session-cursor`, `transitions.hideCursor` desligado); o Sunshine não tem meio oficial (só o atalho no aparelho)
+- **Próximo: I41b**: aba do overlay "Ajustes e recursos" (Tela: resolução, FPS, HDR, Hz no futuro; Recursos: "Habilitar o RTSS" sai de Atalhos + chave "Mouse"); o protótipo não mostra: pedir aprovação visual
 - Depois: adendos aos ADRs 0042, 0058 e 0025 e o ADR do tema; DOC3 e DOC6
 - Problemas em aberto: `docs/progresso/ABERTOS.md` (gerado)
 - PV2, relato do João: às vezes uma travada na entrada (1 vez); números no `problemas.log`
@@ -36,7 +38,7 @@
 - D-MUSICA-TELA e ISSUE-4432 · licença para escrever ao Playnite · DECISÃO · não bloqueia
 
 ## Ajustes de processo pendentes (máx. 5 linhas; levar no próximo PR de trabalho)
-- nenhum
+- (nenhum: os registros do #526 e da I41 vão no PR da I41a)
 
 ## Histórico
 `docs/historico/ESTADO-ate-2026-12-20.md` tem o texto inteiro até esta data (não ler na rotina)

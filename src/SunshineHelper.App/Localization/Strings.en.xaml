@@ -749,6 +749,8 @@
     <sys:String x:Key="Feature.PrepareWhileHeld.Hint">While you hold the overlay buttons, the app already looks for the game, so the overlay opens sooner. If the overlay pauses the wrong program, turn it off.</sys:String>
     <sys:String x:Key="Feature.CoverGame.Name">Smooth overlay with FreeSync</sys:String>
     <sys:String x:Key="Feature.CoverGame.Hint">With the game paused, the overlay shows a picture of it behind the panel. The screen then no longer follows the pace of the stopped game, and the panel slides in and out with more frames per second. If the colors behind the panel look wrong, turn it off.</sys:String>
+    <sys:String x:Key="Feature.HideCursor.Name">Hide the mouse during the stream</sys:String>
+    <sys:String x:Key="Feature.HideCursor.Hint">The mouse pointer disappears while the stream lasts, on the PC and on the device, and comes back as it was at the end. If the app closes with an error, it comes back when the app opens again or when you restart the PC.</sys:String>
     <sys:String x:Key="Feature.RtssOsd.Name">RTSS telemetry on the overlay</sys:String>
     <sys:String x:Key="Feature.RtssOsd.Hint">Every stream starts with RTSS's performance numbers hidden. The first row of the overlay's Shortcuts tab turns them on and off. When the stream ends, they go back to how they were before.</sys:String>
     <sys:String x:Key="Feature.RtssWarning.Name">Closed RTSS warning on the overlay</sys:String>

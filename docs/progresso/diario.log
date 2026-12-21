@@ -302,3 +302,4 @@
 2026-12-20 | - | PV2 | em andamento | #523 | - | PR 4: foto do jogo congelado sob o véu (overlay.coverGame, desligado); falta teste no AP4 | 302 | 0 | nao
 2026-12-20 | - | PV2 | em andamento | #524 | - | PR 5: foto tambem no jogo de administrador (coverGame); falta teste no celular com o Wonder | 126 | 0 | nao
 2026-12-20 | - | PV2 | em andamento | #525 | - | PR 6: foto em pixels reais e tamanho no log (D-OVERLAY-FOTO-ZOOM); falta teste no Xbox | 98 | 0 | nao
+2026-12-21 | - | PV2 | em andamento | #526 | - | correcao da cortina: jogo que reinicia sozinho (D-CORTINA-JOGO-REINICIA); falta teste no Xbox | 46 | 0 | nao

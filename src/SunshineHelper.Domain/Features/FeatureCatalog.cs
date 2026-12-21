@@ -147,6 +147,10 @@ public static class FeatureCatalog
     /// screen (PV2, D-OVERLAY-PAUSA-QUADROS, addendum 2 of docs/adr/0015-overlay-pelo-controle.md).</summary>
     public const string CoverGameKey = "overlay.coverGame";
 
+    /// <summary>The mouse pointer is hidden during the stream session, on the PC and in the stream, and the person's
+    /// pointers come back at the end (I41, docs/adr/0066-ocultar-o-mouse-na-transmissao.md).</summary>
+    public const string HideCursorKey = "transitions.hideCursor";
+
     public static IReadOnlyList<FeatureDefinition> All { get; } =
     [
         new FeatureDefinition(FreezeFirstKey, "Feature.FreezeFirst", OnByDefault: true),
@@ -180,6 +184,7 @@ public static class FeatureCatalog
         new FeatureDefinition(SmoothWindowKey, "Feature.SmoothWindow"),
         new FeatureDefinition(PrepareWhileHeldKey, "Feature.PrepareWhileHeld"),
         new FeatureDefinition(CoverGameKey, "Feature.CoverGame"),
+        new FeatureDefinition(HideCursorKey, "Feature.HideCursor"),
     ];
 
     /// <summary>The state of a key the file does not mention: the catalog default; unknown keys are off.</summary>

@@ -749,6 +749,8 @@
     <sys:String x:Key="Feature.PrepareWhileHeld.Hint">Enquanto você segura os botões do overlay, o app já procura o jogo, e o overlay abre mais cedo. Se o overlay pausar o programa errado, desligue.</sys:String>
     <sys:String x:Key="Feature.CoverGame.Name">Overlay fluido com FreeSync</sys:String>
     <sys:String x:Key="Feature.CoverGame.Hint">Com o jogo pausado, o overlay mostra uma foto dele por trás do painel. Assim a tela não fica presa ao ritmo do jogo parado, e o painel entra e sai com mais quadros por segundo. Se as cores atrás do painel ficarem estranhas, desligue.</sys:String>
+    <sys:String x:Key="Feature.HideCursor.Name">Esconder o mouse na transmissão</sys:String>
+    <sys:String x:Key="Feature.HideCursor.Hint">O ponteiro do mouse some enquanto a transmissão dura, no PC e no aparelho, e volta como era no fim. Se o app fechar com erro, ele volta quando o app abrir de novo ou quando você reiniciar o PC.</sys:String>
     <sys:String x:Key="Feature.RtssOsd.Name">Telemetria do RTSS no overlay</sys:String>
     <sys:String x:Key="Feature.RtssOsd.Hint">Cada transmissão começa com os números de desempenho do RTSS escondidos. A primeira linha da aba Atalhos do overlay liga e desliga. Quando a transmissão acaba, eles voltam a ficar como estavam antes.</sys:String>
     <sys:String x:Key="Feature.RtssWarning.Name">Aviso do RTSS fechado no overlay</sys:String>
