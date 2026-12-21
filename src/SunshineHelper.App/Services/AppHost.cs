@@ -157,6 +157,11 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
     /// <summary>"End session" of the overlay (I43a, ADR 0068); null in the offline host.</summary>
     internal EndSessionService? EndSession { get; init; }
 
+    /// <summary>Set by <see cref="CurtainHost"/>: whether the curtain is there to cover the end of the session (I43b).</summary>
+    internal Func<bool>? CurtainReady { get; set; }
+
+    public bool CurtainCoversEndSession => CurtainReady?.Invoke() == true;
+
     public Task<bool> CanEndSessionAsync() =>
         EndSession is { } service ? Task.Run(service.Available) : Task.FromResult(false);
 

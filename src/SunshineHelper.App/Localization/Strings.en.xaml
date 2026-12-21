@@ -811,6 +811,7 @@
     <sys:String x:Key="Curtain.Close.Title">Closing {0}</sys:String>
     <sys:String x:Key="Curtain.Close.Lead">Going back to Playnite</sys:String>
     <sys:String x:Key="Curtain.Back.Title">Going back to Playnite</sys:String>
+    <sys:String x:Key="Curtain.EndSession.Title">Ending the session</sys:String>
     <sys:String x:Key="Curtain.Game.Unknown">the game</sys:String>
     <sys:String x:Key="Curtain.Timeout.Title">The curtain left</sys:String>
     <sys:String x:Key="Curtain.Timeout.Text">The screen took longer than expected. The stream goes on as usual.</sys:String>
@@ -826,6 +827,10 @@
     <sys:String x:Key="Curtain.Step.CloseRequested">Close request sent</sys:String>
     <sys:String x:Key="Curtain.Step.GameClosed">Game closed</sys:String>
     <sys:String x:Key="Curtain.Step.PlayniteInFront">Playnite in front, with focus</sys:String>
+    <sys:String x:Key="Curtain.Step.ClosingGame">Closing the game</sys:String>
+    <sys:String x:Key="Curtain.Step.ClosingPlaynite">Closing Playnite</sys:String>
+    <sys:String x:Key="Curtain.Step.PlayniteClosed">Playnite closed</sys:String>
+    <sys:String x:Key="Curtain.Step.EndingStream">Ending the stream</sys:String>
     <sys:String x:Key="Curtain.Attention.Title">{0} needs your attention</sys:String>
     <sys:String x:Key="Curtain.Attention.Lead.Launch">An update or a sign-in is waiting before the game can open.</sys:String>
     <sys:String x:Key="Curtain.Attention.Lead">An update or a sign-in is waiting.</sys:String>

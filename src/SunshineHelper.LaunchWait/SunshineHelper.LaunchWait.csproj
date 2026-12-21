@@ -19,6 +19,7 @@
        this small program has no use for. -->
   <ItemGroup>
     <Compile Include="..\SunshineHelper.Infrastructure\Diagnostics\FileDiagnosticLog.cs" Link="Linked\FileDiagnosticLog.cs" />
+    <Compile Include="..\SunshineHelper.Infrastructure\Launcher\LaunchWaitRelease.cs" Link="Linked\LaunchWaitRelease.cs" />
     <Compile Include="..\SunshineHelper.Infrastructure\Launcher\WindowsLaunchWaitTarget.cs" Link="Linked\WindowsLaunchWaitTarget.cs" />
     <Compile Include="..\SunshineHelper.Infrastructure\Launcher\WindowsPlayniteRestartProbe.cs" Link="Linked\WindowsPlayniteRestartProbe.cs" />
     <Compile Include="..\SunshineHelper.Infrastructure\Launcher\WindowsPlayniteSafeStart.cs" Link="Linked\WindowsPlayniteSafeStart.cs" />

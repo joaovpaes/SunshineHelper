@@ -240,6 +240,60 @@ public sealed class EndSessionServiceTests
         _log.Entries.ShouldContain(entry => entry.Message.Contains("Win32Exception", StringComparison.Ordinal));
     }
 
+    // I43b: the curtain follows the stages, and the gate is told only once Playnite is gone.
+    [Fact]
+    public async Task Com_jogo_diz_cada_etapa_e_avisa_o_porteiro_no_fim()
+    {
+        _env.ClosesPolitely.Add(OpenGame().Id);
+        List<string> told = Listen();
+
+        await EndAsync();
+
+        told.ShouldBe(["ClosingGame", "ClosingPlaynite", "EndingStream", "end:Ended"]);
+        _playnite.Released.ShouldBe(1);
+        _playnite.ReleasedWhileRunning.ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task Sem_jogo_comeca_pelo_playnite()
+    {
+        List<string> told = Listen();
+
+        await EndAsync();
+
+        told.ShouldBe(["ClosingPlaynite", "EndingStream", "end:Ended"]);
+    }
+
+    [Fact]
+    public async Task Jogo_que_nao_fecha_diz_o_fim_e_nao_avisa_o_porteiro()
+    {
+        OpenGame();
+        List<string> told = Listen();
+
+        await EndAsync();
+
+        told.ShouldBe(["ClosingGame", "end:GameStillOpen"]);
+        _playnite.Released.ShouldBe(0);
+    }
+
+    [Fact]
+    public async Task Porteiro_que_nao_ouve_o_aviso_nao_muda_o_resultado()
+    {
+        _playnite.HearsRelease = false;
+
+        (await EndAsync()).Result.ShouldBe(EndSessionResult.Ended);
+
+        _log.Entries.ShouldContain(entry => entry.Message.EndsWith("the gate was not told and waits by itself", StringComparison.Ordinal));
+    }
+
+    private List<string> Listen()
+    {
+        List<string> told = [];
+        _service.StageChanged += stage => told.Add(stage.ToString());
+        _service.Finished += result => told.Add("end:" + result);
+        return told;
+    }
+
     [Fact]
     public async Task Segundo_pedido_enquanto_o_primeiro_roda_e_recusado()
     {
@@ -265,6 +319,19 @@ public sealed class EndSessionServiceTests
         public string? Failure { get; set; }
 
         public int Asked { get; private set; }
+
+        public bool HearsRelease { get; set; } = true;
+
+        public int Released { get; private set; }
+
+        public bool ReleasedWhileRunning { get; private set; }
+
+        public bool ReleaseGate()
+        {
+            Released++;
+            ReleasedWhileRunning |= _running;
+            return HearsRelease;
+        }
 
         public bool GateRunning() => Gate;
 

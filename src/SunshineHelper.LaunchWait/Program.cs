@@ -27,7 +27,8 @@ try
     IPlayniteSafeStart? safeStart = playnite
         ? new WindowsPlayniteSafeStart(args[0], WindowsPlayniteRestartProbe.DefaultSettingsPath, WindowsPlayniteSafeStart.DefaultAppDataFolder)
         : null;
-    await new LaunchWaitService(target, log, TimeProvider.System, Task.Delay, restart, safeStart)
+    using LaunchWaitRelease? release = playnite ? LaunchWaitRelease.TryCreate() : null;
+    await new LaunchWaitService(target, log, TimeProvider.System, Task.Delay, restart, safeStart, release)
         .RunAsync(CancellationToken.None)
         .ConfigureAwait(false);
 }

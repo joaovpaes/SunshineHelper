@@ -97,6 +97,7 @@ public sealed class CloseGameAlertModel
     private bool _fromOverlay;
     private GamepadButtons _combo;
     private EndSessionResult _endSession;
+    private bool _covered;
 
     public CloseGameAlertModel(TimeProvider? timeProvider = null)
     {
@@ -140,12 +141,14 @@ public sealed class CloseGameAlertModel
         Changed?.Invoke();
     }
 
-    /// <summary>"End session" was confirmed on the overlay (I43a).</summary>
-    public void EndSessionStarted()
+    /// <summary>"End session" was confirmed on the overlay (I43a). <paramref name="covered"/>: the curtain says it is
+    /// under way (I43b), so this card stays away until there is a reason to give.</summary>
+    public void EndSessionStarted(bool covered = false)
     {
         lock (_gate)
         {
             _phase = Phase.EndingSession;
+            _covered = covered;
             _since = _time.GetTimestamp();
             _gameName = null;
         }
@@ -320,7 +323,7 @@ public sealed class CloseGameAlertModel
                     return Expire(elapsed, ResultFor, new CloseGameAlertView(CloseGameAlertKind.Result, _gameName, 1, _result, _fromOverlay));
 
                 case Phase.EndingSession:
-                    return Expire(elapsed, EndingFor, new CloseGameAlertView(CloseGameAlertKind.EndingSession, Progress: 1));
+                    return Expire(elapsed, EndingFor, _covered ? CloseGameAlertView.Hidden : new CloseGameAlertView(CloseGameAlertKind.EndingSession, Progress: 1));
 
                 case Phase.EndSessionStopped:
                     return Expire(elapsed, EndSessionStoppedFor, new CloseGameAlertView(CloseGameAlertKind.EndSessionStopped, _gameName, EndSession: _endSession));

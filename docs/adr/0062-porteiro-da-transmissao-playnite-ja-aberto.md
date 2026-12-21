@@ -193,6 +193,20 @@ quando o `settings.json` existe e não cita a chave, como o app já faz (o app s
 porteiro tratava como desligado, e o `launcher.restartOpenPlaynite` (ligado por padrão) não valia em instalação nova.
 Arquivo ausente, ilegível ou malformado continua desligado.
 
+### 12. Adendo (2026-12-21, aceito pelo autor): o app avisa o porteiro que fechou o Playnite (I43b)
+
+**Problema:** no "Encerrar sessão" (ADR 0068), o porteiro ainda esperava de 4,4 a 4,9 s depois de o Playnite fechar: duas
+leituras (seção 2) e a folga de 3 s do adendo 11. Essas esperas existem para não confundir um Playnite que reinicia ou
+troca de modo com um que fechou; ali o app já sabe que ele fechou, porque pediu e conferiu.
+
+**Decisão:**
+1. O porteiro cria um evento do Windows com nome, só na sessão do usuário (`Local\SunshineHelper.LaunchWait.Release`), e o
+   app o sinaliza depois de ver que não há mais nenhum Playnite. O evento não leva dado nenhum.
+2. **O aviso não manda, só adianta:** o porteiro acorda, confere ele mesmo que não há Playnite em tela cheia nem em modo
+   janela e sai. Com algum aberto, o aviso é esquecido e valem as regras de sempre.
+3. Sem o aviso (porteiro de versão antiga, Windows que recusa o evento), nada muda: o porteiro espera como antes.
+4. **Registro:** `ending (...): closed by the app`; no app, `the gate was told` ou `was not told and waits by itself`.
+
 ## Alternativas consideradas
 
 - **B. O Trigger fecha o Playnite já aberto antes da transmissão.** Descartada: fecha algo que o usuário tinha aberto,

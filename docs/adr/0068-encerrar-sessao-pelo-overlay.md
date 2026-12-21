@@ -3,7 +3,7 @@
 - Status: aceita (2026-12-21, pelo autor: linha apagada sem o porteiro)
 - Data: 2026-12-21
 - Pilares: P1 (experiência de transmissão), P2 (estado anterior), P4 (privilégio mínimo), P5 (orquestrador), P11 (segredos)
-- Plano: I43a (o botão, este ADR); I43b (a cortina de saída, com desenho aprovado antes)
+- Plano: I43a (o botão, este ADR); I43b (a cortina de saída, adendo abaixo)
 
 ## Contexto
 
@@ -52,6 +52,28 @@ Playnite fecha. Evidência no PC do autor:
 7. **Testes:** a decisão de cada caso e a sequência com interfaces falsas, inclusive "nunca força"; depois, a prova num
    aparelho, com e sem jogo, antes de ligar o interruptor.
 
+### Adendo I43b (cortina de saída, 2026-12-21, aceito pelo autor: opção A)
+
+**Problema (`app.log` de 2026-12-21, 5 encerramentos no celular):** com jogo, a cortina "jogo parou" saía quando o
+Playnite vinha à frente (12:48:30.0), o Playnite só fechava em 12:48:34.4, o porteiro terminava em 12:48:39.2 e a
+transmissão acabava em 12:48:40.8: uns 9 a 11 s de Playnite ou área de trabalho à vista.
+
+**Decisão:**
+1. **Uma cortina só, do A ao fim** (`CurtainKind.EndSession`), com o cartão do aparelho, o mesmo da entrada, com ou sem
+   jogo. Entra de uma vez, antes de pedir qualquer coisa ao jogo ou ao Playnite, e não espera janela nenhuma.
+2. **Enquanto ela está na tela**, os avisos do jogo ("jogo parou", janela que some) não a trocam; só uma transmissão nova
+   troca. Loja conhecida à frente é minimizada, sem a pergunta A/B.
+3. **Sai antes da hora** se o encerramento parar (a pessoa precisa ver o motivo, no aviso que já existe) ou se uma caixa
+   de pergunta do Windows vier à frente. Nesse caso não volta. Limite: 60 s, com aviso.
+4. **Depois do fim da sessão fica mais 2 s:** o aparelho ainda recebeu a tela por até 1,0 s depois de o app devolver o PC.
+5. **O cartão "Encerrando a sessão…"** não aparece quando a cortina cobre; sem a cortina (interruptor, perfil), aparece
+   como antes.
+6. **O app avisa o porteiro** que o Playnite fechou (ADR 0062, adendo 12), para não esperar de 4,4 a 4,9 s à toa.
+7. **Interruptores:** o mesmo `overlay.endSession` (desligado) e o `transitions.curtain`, que já valem.
+
+**Risco aceito:** uma pergunta desenhada dentro do próprio jogo (salvar?) fica coberta por até 15 s; depois a cortina sai
+com o aviso.
+
 ## Alternativas consideradas
 
 - **API do Sunshine para encerrar.** Serviria também ao Desktop, mas exige guardar a senha do Sunshine (P11; já
@@ -60,6 +82,8 @@ Playnite fecha. Evidência no PC do autor:
   para todos (P5).
 - **Forçar o jogo que não fecha.** Descartada pelo autor (opção A de 2026-12-21): pode perder o progresso. "Fechar o
   jogo", escolhido de novo, continua sendo o caminho para isso.
+- **Capa do jogo na cortina de saída (I43b).** Descartada pelo autor: o cartão do aparelho fecha a sessão como ela abriu e
+  serve também sem jogo.
 - **Esconder a linha quando não há porteiro.** O Início fica mais curto, mas a pessoa não descobre por que a linha some.
 
 ## Consequências

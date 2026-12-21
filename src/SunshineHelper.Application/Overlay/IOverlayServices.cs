@@ -77,6 +77,10 @@ public interface IOverlayServices
     /// overlay went (E19c-2); null when the host shows none.</summary>
     CloseGameAlertModel? CloseGameAlert => null;
 
+    /// <summary>Whether the curtain covers "End session" from start to end (I43b), so the alert does not say it too.
+    /// Read on the UI thread.</summary>
+    bool CurtainCoversEndSession => false;
+
     IGamepadReader GamepadReader { get; }
 
     IKeyboardSender KeyboardSender { get; }
