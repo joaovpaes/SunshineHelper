@@ -172,6 +172,26 @@ public partial class OverlayWindow : Window, IOverlaySurface
         Scrim.Opacity = 1;
     }
 
+    /// <summary>PV2: the window opened unseen before the game froze takes the picture now. Only a window mixed by
+    /// Windows can: one mixed by WPF stays see-through for good once it has a handle. The glass goes away, so Windows
+    /// sees an opaque window over the game, as with <see cref="GamePicture"/>.</summary>
+    bool IOverlaySurface.CoverWith(ScreenPicture picture)
+    {
+        if (AllowsTransparency || picture.Image is not System.Windows.Media.ImageSource image)
+        {
+            return false;
+        }
+
+        Picture.Source = image;
+        Background = _ground;
+        if (HwndSource.FromHwnd(new WindowInteropHelper(this).Handle) is { } source && !GlassWindow.Remove(source.Handle))
+        {
+            CadenceLog?.Invoke("Windows refused to stop mixing the overlay with the game: the picture shows, the game stays behind it");
+        }
+
+        return true;
+    }
+
     /// <summary>Told the frame count of each slide (D-OVERLAY-FLUIDEZ-60FPS); null measures nothing.</summary>
     internal Action<string>? CadenceLog { get; set; }
 

@@ -56,6 +56,26 @@ public sealed partial class OverlaySession
         return picture;
     }
 
+    /// <summary>The same picture for the window opened unseen before the game froze (one run of the administrator task):
+    /// taken once the run answered that the game is frozen, right before the window comes in.</summary>
+    private void CoverLate(IOverlaySurface window)
+    {
+        if (!CoverGameOn)
+        {
+            return;
+        }
+
+        ScreenPicture? picture = _desktop.TakeScreenPicture();
+        if (picture is null)
+        {
+            _host.Log(DiagnosticLevel.Warning, "overlay", "could not take the picture of the frozen game: the overlay shows the game behind it as before");
+        }
+        else if (!window.CoverWith(picture))
+        {
+            _host.Log(DiagnosticLevel.Info, "overlay", "the picture of the frozen game needs the window mixed by Windows (overlay.smoothWindow): the overlay shows the game behind it as before");
+        }
+    }
+
     /// <summary>The window is on screen with nothing to see (one run of the task is still going).</summary>
     private bool _hidden;
 
@@ -114,6 +134,11 @@ public sealed partial class OverlaySession
 
         string token = !done ? "timeout" : Token(outcome);
         NoteFailedPause(token, outcome);
+        if (token == "yes")
+        {
+            CoverLate(window);
+        }
+
         _hidden = false;
         window.Reveal();
 

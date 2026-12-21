@@ -88,12 +88,15 @@ internal sealed class FakeOverlayDesktop(List<string> journal, FakeGameEnvironme
     public IOverlaySurface CreateSurface(Func<string?, string> displayName, ScreenPicture? cover)
     {
         Cover = cover;
-        Surface = new FakeOverlaySurface(journal);
+        Surface = new FakeOverlaySurface(journal) { CoverWorks = SurfaceCovers };
         return Surface;
     }
 
     /// <summary>The picture the last window was made with.</summary>
     public ScreenPicture? Cover { get; private set; }
+
+    /// <summary>False: a window already on screen cannot take the picture (mixed by WPF).</summary>
+    public bool SurfaceCovers { get; set; } = true;
 
     /// <summary>False: Windows refuses the picture.</summary>
     public bool PictureWorks { get; set; } = true;
@@ -137,6 +140,14 @@ internal sealed class FakeOverlaySurface(List<string> journal) : IOverlaySurface
     }
 
     public void CoverBehind() => journal.Add("surface:cover");
+
+    public bool CoverWorks { get; init; } = true;
+
+    public bool CoverWith(ScreenPicture picture)
+    {
+        journal.Add(CoverWorks ? "surface:cover-with" : "surface:cover-with:refused");
+        return CoverWorks;
+    }
 
     public void Close() => journal.Add("surface:close");
 }

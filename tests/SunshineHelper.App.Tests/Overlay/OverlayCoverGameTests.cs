@@ -81,6 +81,68 @@ public sealed class OverlayCoverGameTests : OverlayHostTest
         Logged("could not take the picture of the frozen game").ShouldBeTrue();
     }
 
+    // Over a game that runs as administrator (one run of the task), the window is already on screen, unseen, when the
+    // game freezes: the picture goes into it after the answer and before it comes in.
+    private void OpenOverAdministrator()
+    {
+        Env.FocusElevated(Game);
+        Host.Open();
+        SpinWait.SpinUntil(() => Journal.Contains("surface:reveal"), TimeSpan.FromSeconds(2)).ShouldBeTrue();
+    }
+
+    [Fact]
+    public void Jogo_de_administrador_recebe_a_foto_depois_de_congelar_e_antes_de_aparecer()
+    {
+        Start(freezeFirst: true, oneRun: true, coverGame: true);
+
+        OpenOverAdministrator();
+
+        Journal.IndexOf("task:SuspendAndFocus:200:777").ShouldBeLessThan(Journal.IndexOf("picture"));
+        Journal.IndexOf("surface:open:hidden").ShouldBeLessThan(Journal.IndexOf("picture"));
+        Journal.IndexOf("picture").ShouldBeLessThan(Journal.IndexOf("surface:cover-with"));
+        Journal.IndexOf("surface:cover-with").ShouldBeLessThan(Journal.IndexOf("surface:reveal"));
+        Desktop.Cover.ShouldBeNull();
+    }
+
+    [Fact]
+    public void Jogo_de_administrador_com_a_chave_desligada_aparece_como_hoje()
+    {
+        Start(freezeFirst: true, oneRun: true);
+
+        OpenOverAdministrator();
+
+        Journal.ShouldNotContain("picture");
+        Journal.ShouldNotContain("surface:cover-with");
+    }
+
+    [Fact]
+    public void Jogo_de_administrador_sem_resposta_nao_tira_foto()
+    {
+        // Past 1.5 s the game may still run behind: a picture would hide it.
+        Start(freezeFirst: true, oneRun: true, coverGame: true);
+        Services.AdminTask.Hold = new TaskCompletionSource();
+
+        Env.FocusElevated(Game);
+        Host.Open();
+        Clock.Advance(TimeSpan.FromMilliseconds(1500));
+
+        Journal.ShouldContain("surface:reveal");
+        Journal.ShouldNotContain("picture");
+    }
+
+    [Fact]
+    public void Janela_que_nao_aceita_a_foto_aparece_como_hoje_e_avisa_no_log()
+    {
+        Start(freezeFirst: true, oneRun: true, coverGame: true);
+        Desktop.SurfaceCovers = false;
+
+        OpenOverAdministrator();
+
+        Journal.ShouldContain("surface:cover-with:refused");
+        Journal.ShouldContain("surface:reveal");
+        Logged("the picture of the frozen game needs the window mixed by Windows").ShouldBeTrue();
+    }
+
     [Fact]
     public void O_tempo_da_foto_tem_passo_proprio_no_log()
     {

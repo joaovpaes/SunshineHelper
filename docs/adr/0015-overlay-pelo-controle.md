@@ -369,3 +369,17 @@ testes em `OverlayModelRtssOsdTests`, `RtssOsdModuleTests` e `OverlayRtssOsdTest
   `OverlaySession.FreezeFirst.cs` (`CoverFor`), `App/OverlayWindow.xaml.cs` (`GamePicture`), `WindowsOverlayDesktop`;
   testes em `OverlayCoverGameTests` e `OverlayEntranceTests`.
 - Desligado na primeira preview (`docs/interruptores.md`).
+
+## Adendo 3 D-OVERLAY-PAUSA-QUADROS (2026-12-20): a foto também no jogo de administrador (uma só rodada da tarefa)
+
+- **Visto no celular (main #523, sem o roteiro de teste):** no Wonder a entrada seguiu em ~80 a 100 quadros por segundo;
+  o log dizia `taken-with-freeze` e `mixed by Windows`, sem foto. Nesse caminho a janela abre invisível **antes** de o
+  jogo congelar (a tarefa precisa achá-la), então a regra do adendo 2 não se aplicava.
+- **Decisão (autor, 2026-12-20):** com `overlay.coverGame`, quando a rodada responde que o jogo congelou (`yes`), o app tira
+  a foto logo antes de a janela aparecer e a põe na janela que já existe (`IOverlaySurface.CoverWith`): fundo opaco e o
+  vidro do Windows desfeito (`GlassWindow.Remove`), para o Windows ver uma janela opaca sobre o jogo.
+- **Limite:** só a janela misturada pelo Windows (`overlay.smoothWindow`) aceita; a misturada pelo WPF fica transparente
+  para sempre depois de criada e segue como antes (linha no log). Sem resposta em 1,5 s ou pausa que falhou: sem foto.
+- **A provar no aparelho:** que a janela sem o vidro solta a tela do ritmo do jogo parado como a janela criada opaca.
+- **Código:** `OverlaySession.FreezeFirst.cs` (`CoverLate`), `OverlayWindow.xaml.cs` (`CoverWith`), `GlassWindow.Remove`;
+  testes em `OverlayCoverGameTests` e `OverlayEntranceTests`.

@@ -3,7 +3,7 @@
 Gerado do `problemas.log` por `python tools/gerar_indices.py`: não edite à mão. Aqui vai só o último registro de
 cada ID; a história inteira está no log.
 
-**Em aberto: 21**
+**Em aberto: 22**
 
 | ID | Aberto desde | Último registro | Registros | Resumo | Evidência |
 |---|---|---|---|---|---|
@@ -24,7 +24,8 @@ cada ID; a história inteira está no log.
 | D-OVERLAY-FLUIDEZ-60HZ | 2026-12-15 | 2026-12-15 | 1 | Joao sentiu a abertura e o fechamento do overlay pouco fluidos na TV (Xbox, 60 quadros); pode ser a taxa da tela; sem medida de quadros no log | relato do teste manual da v0.2.0-preview.3 |
 | D-CI-FATAL-NAO-SAI-20S | 2026-12-16 | 2026-12-16 | 2 | Causa vista pelo diagnostico do #488: WerFault (relatorio de erros do Windows) segurou o processo; saiu em 34 s, PC devolvido antes. Proximo passo: desligar o WER no runner ou medir sem ele (sem alar… | run do PR #490, job windows: threads=28, others=WerFault#4528, left after 34 s |
 | D-CORTINA-FECHAR-APOS-RETOMADA | 2026-12-16 | 2026-12-16 | 1 | Menor: depois de retomar, com o jogo atras da tela 'em execucao' do Playnite, fechar pelo combo faz a cortina sair em 0,5 s (o app esqueceu que o Playnite esta rodando o jogo); o jogo fica atras, sem… | app.log 2026-12-16 17:45:41 a 17:45:42 |
-| D-OVERLAY-PAUSA-QUADROS | 2026-12-16 | 2026-12-20 | 8 | Correcao testada (PV2, opcao A, programa separado VrrProbe, PC sem transmissao, FreeSync ligado, Bloodborne, 8 rodadas; jogo roda 2 s, congela, janela aparece): janela transparente como hoje entrada… | vrrprobe 2026-12-20 21:23 e 21:28 (scratchpad da sessao) |
+| D-OVERLAY-PAUSA-QUADROS | 2026-12-16 | 2026-12-20 | 10 | Prova real sem o roteiro (main #523, celular, FreeSync ligado, smoothWindow, prepareWhileHeld e coverGame ligados, 2 sessoes). As 3 primeiras lentas do teste eram o vigia de tela do roteiro (CopyFrom… | app.log 2026-12-20 22:35:44 a 22:44:17 |
 | CI-UITEST-TEMPO-ABERTURA | 2026-12-20 | 2026-12-20 | 1 | CI do PR 511: overlay-open-time mediana 159 ms (limite 150), 1a abertura 653; freeze-ms 119, 224 e 5 no jogo falso. 9 execucoes anteriores com a medida: 39 a 62 ms, uma com o mesmo codigo de src (50)… | run 50625188202, job 156211533668 |
 | D-OVERLAY-FECHAR-JOGO-2O-A | 2026-12-20 | 2026-12-20 | 1 | AP4, JR1, sobre o Playnite com o jogo congelado: Fechar o jogo pelo overlay abriu a pergunta, mas o 2o A (confirmar) nao foi aceito; o overlay ficou na pergunta ate a sessao acabar (80 s). Antes: qua… | app.log 2026-12-20 21:11:28 a 21:12:51 (overlay#2002); e2e-20261220-210643 001-fail.png |
 | D-OVERLAY-FECHAR-TRAVA | 2026-12-20 | 2026-12-20 | 2 | PV2, PR 1: o pedido de foco ao fechar saiu da linha que desenha a animacao de saida (FocusAsync). Em 292 saidas medidas, 3 pararam mais de 100 ms (128, 152 e 183); na de 183, ~173 foram esse pedido.… | app.log overlay#2006 e overlay#2007, 2026-12-16 a 2026-12-20 |
+| D-OVERLAY-JOGO-SEM-FOCO | 2026-12-20 | 2026-12-20 | 1 | Isolado para depois do marco 0.2 (Joao, 2026-12-20): Mario Kart World (recompilacao) segue com entrada ~75 a 78 quadros/s mesmo com a foto do jogo (saida ~145) e muitas vezes nem vem para o foco; Joa… | app.log 2026-12-20 22:41:07 a 22:41:16 (mkw, over the picture of the game) |

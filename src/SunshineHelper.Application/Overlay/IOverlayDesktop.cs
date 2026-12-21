@@ -78,5 +78,10 @@ public interface IOverlaySurface
     /// closes (D-OVERLAY-RESOLUCAO-CONGELADO).</summary>
     void CoverBehind();
 
+    /// <summary>PV2 (D-OVERLAY-PAUSA-QUADROS, <c>overlay.coverGame</c>): puts the picture of the frozen game under the
+    /// veil of a window already on screen and makes the window opaque, for the window opened with
+    /// <see cref="OpenHidden"/> before the game froze. False when this window cannot become opaque (mixed by WPF).</summary>
+    bool CoverWith(ScreenPicture picture);
+
     void Close();
 }

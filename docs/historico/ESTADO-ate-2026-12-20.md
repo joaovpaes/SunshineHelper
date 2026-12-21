@@ -95,3 +95,21 @@
 
 ## Histórico
 `docs/historico/` (não ler na rotina): `ESTADO-ate-2026-12-09.md` traz o marco 0.1 inteiro
+
+## Último teste no PC (movido em 2026-12-20)
+- 2026-12-20 · `main` (#520) no AP4, JR1, interruptor desligado e ligado: 0 falhas nas duas rodadas; números no `problemas.log`
+- 2026-12-20 · #514 no AP4 (JR1, 4 rodadas): 0 falhas. O JR2 segue sem prova do caso 15 (falta o menu dele no `jr-map.json`)
+
+## Tirado do Agora em 2026-12-20 (PV2, PR 5)
+- Feito: DOC1, DOC2, DOC4, DOC9 e o adendo do Defender no ADR 0047 (#518)
+- PV2, PR 1 (fechar sem travar, D-OVERLAY-FECHAR-TRAVA): mesclado (#519)
+- Fluidez (D-OVERLAY-PAUSA-QUADROS, #520, `overlay.smoothWindow` desligado) medida no AP4: saída e tela sem jogo
+  melhoram muito; a entrada com jogo quase não muda (causa ainda não provada); HDR e resolução sem falha
+- PV2, PR 2 (achar o jogo ao segurar o combo, `overlay.prepareWhileHeld` desligado): mesclado (#521); AP4: pausa ~34 → ~17 ms
+- PV2 decidido (João, 2026-12-20): investigar a entrada lenta com jogo (medir, depois corrigir); a 1ª vez da janela
+  (~88 ms a mais, já dentro da meta) vai para o refino
+- PV2, PR 3 (só registro, overlay#2006 diz quando os quadros atrasam): mesclado (#522)
+- PV2 medido no AP4 (#522, 2026-12-20): entrada com jogo ~67/s nos dois modos, lenta por igual (não é tranco do app),
+  mesmo com o jogo congelado. **Causa provada: FreeSync** (desligado: ~170/s com jogo). Novo: D-OVERLAY-FECHAR-JOGO-2O-A (1 vez)
+- PV2 decidido (João, 2026-12-20, opção A): cobrir o jogo congelado com a foto dele (overlay opaco). Medido em programa
+  separado com FreeSync: entrada ~79 → ~152/s (`problemas.log`)
