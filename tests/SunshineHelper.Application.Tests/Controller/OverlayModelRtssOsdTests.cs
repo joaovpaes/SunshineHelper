@@ -188,7 +188,7 @@ public sealed class OverlayModelRtssOsdTests
     [Fact]
     public void The_home_screen_has_no_row_for_them()
     {
-        OverlayModel.ItemsOf(OverlayScreen.Home).ShouldBe([OverlayItem.OpenRtss, OverlayItem.BackToPlaynite, OverlayItem.CloseGame]);
+        OverlayModel.ItemsOf(OverlayScreen.Home).ShouldBe([OverlayItem.OpenRtss, OverlayItem.BackToPlaynite, OverlayItem.CloseGame, OverlayItem.EndSession]);
     }
 
     [Fact]

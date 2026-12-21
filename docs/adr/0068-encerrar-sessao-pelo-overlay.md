@@ -1,6 +1,6 @@
 # 0068. Encerrar a sessão pelo overlay
 
-- Status: proposta
+- Status: aceita (2026-12-21, pelo autor: linha apagada sem o porteiro)
 - Data: 2026-12-21
 - Pilares: P1 (experiência de transmissão), P2 (estado anterior), P4 (privilégio mínimo), P5 (orquestrador), P11 (segredos)
 - Plano: I43a (o botão, este ADR); I43b (a cortina de saída, com desenho aprovado antes)

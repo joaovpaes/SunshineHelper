@@ -142,6 +142,15 @@ public static class DiagnosticEvents
 
     public static DiagnosticEvent QuitNoSession { get; } = new(4027, "quit-no-session");
 
+    /// <summary>"End session" (ADR 0068): whether Playnite recorded the end of the game.</summary>
+    public static DiagnosticEvent EndSessionGame { get; } = new(4031, "end-session-game");
+
+    /// <summary>"End session" stopped halfway, and why; the stream goes on.</summary>
+    public static DiagnosticEvent EndSessionStopped { get; } = new(4032, "end-session-stopped");
+
+    /// <summary>"End session" closed Playnite.</summary>
+    public static DiagnosticEvent EndSessionDone { get; } = new(4033, "end-session-done");
+
     public static DiagnosticEvent CloseGameFailed { get; } = new(4028, "close-failed");
 
     public static DiagnosticEvent AudioRecovery { get; } = new(5001, "audio-recovery");
@@ -376,6 +385,9 @@ public static class DiagnosticEvents
         FrontTaskNotStarted,
         QuitAfterDisconnect,
         QuitNoSession,
+        EndSessionGame,
+        EndSessionStopped,
+        EndSessionDone,
         CloseGameFailed,
         AudioRecovery,
         AudioAdjustFailed,

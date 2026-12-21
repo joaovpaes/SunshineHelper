@@ -154,6 +154,17 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
 
     public bool? CursorHidden => _sessionCursor.State;
 
+    /// <summary>"End session" of the overlay (I43a, ADR 0068); null in the offline host.</summary>
+    internal EndSessionService? EndSession { get; init; }
+
+    public Task<bool> CanEndSessionAsync() =>
+        EndSession is { } service ? Task.Run(service.Available) : Task.FromResult(false);
+
+    public Task<EndSessionOutcome> EndSessionAsync(CancellationToken cancellationToken) =>
+        EndSession is { } service
+            ? Task.Run(() => service.EndAsync(cancellationToken), cancellationToken)
+            : Task.FromResult(new EndSessionOutcome(EndSessionResult.NoGate));
+
     public Task<bool?> SetCursorHiddenAsync(bool hidden) => Task.Run(() => _sessionCursor.Change(hidden));
 
     /// <summary>The user's own pictures for the profiles' cards: not a cache, never deleted by the app's limits.</summary>
@@ -612,6 +623,16 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
             SettingsNotices = settingsNotices,
             RestoreNotices = restore.Notices,
             PlayniteMuteNote = muteNote,
+            EndSession = offline
+                ? null
+                : new EndSessionService(
+                    quitCloser,
+                    new WindowsEndSessionPlaynite(),
+                    new FilePlayniteGameSignal(log: diagnosticLog),
+                    status,
+                    TimeProvider.System,
+                    Task.Delay,
+                    diagnosticLog),
             NowPlaying = new NowPlayingReader(
                 new FilePlayniteGameSource(),
                 new FilePlayniteGameSignal(log: diagnosticLog),

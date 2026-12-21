@@ -52,6 +52,13 @@ public interface IOverlayServices
     /// <summary>Hides or shows the mouse pointer and returns the state afterwards (I41b).</summary>
     Task<bool?> SetCursorHiddenAsync(bool hidden) => Task.FromResult<bool?>(null);
 
+    /// <summary>Whether "End session" can work: the launch-wait gate runs (I43a, ADR 0068).</summary>
+    Task<bool> CanEndSessionAsync() => Task.FromResult(false);
+
+    /// <summary>Asks the game and then Playnite to close, so that the stream ends (I43a).</summary>
+    Task<EndSessionOutcome> EndSessionAsync(CancellationToken cancellationToken) =>
+        Task.FromResult(new EndSessionOutcome(EndSessionResult.NoGate));
+
     WindowActionService WindowActions { get; }
 
     OverlayFrontService OverlayFront { get; }

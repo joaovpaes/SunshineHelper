@@ -30,6 +30,45 @@ public class CloseGameAlertModelTests
     }
 
     [Fact]
+    public void Encerrar_a_sessao_mostra_que_esta_fechando_e_some_quando_da_certo()
+    {
+        _model.EndSessionStarted();
+        Wait(35_000);
+        _model.Snapshot().Kind.ShouldBe(CloseGameAlertKind.EndingSession);
+
+        _model.EndSessionCompleted(new EndSessionOutcome(EndSessionResult.Ended));
+
+        _model.Snapshot().Kind.ShouldBe(CloseGameAlertKind.Hidden);
+    }
+
+    [Fact]
+    public void Encerrar_a_sessao_que_para_no_meio_diz_por_que_durante_8_segundos()
+    {
+        _model.EndSessionStarted();
+
+        _model.EndSessionCompleted(new EndSessionOutcome(EndSessionResult.GameStillOpen, "Game"));
+
+        var view = _model.Snapshot();
+        view.Kind.ShouldBe(CloseGameAlertKind.EndSessionStopped);
+        view.EndSession.ShouldBe(EndSessionResult.GameStillOpen);
+        view.GameName.ShouldBe("Game");
+        Wait(8000);
+        _model.Snapshot().Kind.ShouldBe(CloseGameAlertKind.Hidden);
+    }
+
+    [Fact]
+    public void Combo_segurado_enquanto_a_sessao_encerra_fica_com_o_aviso()
+    {
+        _model.EndSessionStarted();
+        _model.HoldStarted("Game", _hold);
+        Wait(600);
+
+        _model.EndSessionCompleted(new EndSessionOutcome(EndSessionResult.PlayniteStillOpen));
+
+        _model.Snapshot().Kind.ShouldBe(CloseGameAlertKind.Holding);
+    }
+
+    [Fact]
     public void O_aviso_segurando_traz_os_botoes_do_combo_para_desenhar_os_glifos()
     {
         var combo = GamepadButtons.Back | GamepadButtons.Y;

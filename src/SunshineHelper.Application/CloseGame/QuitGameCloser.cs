@@ -17,7 +17,32 @@ public enum QuitCloseResult
 
     /// <summary>The game is still open: it was only asked, never ended.</summary>
     StillOpen,
+
+    /// <summary>The game runs as administrator and could not even be asked.</summary>
+    AdministratorRefused,
 }
+
+/// <summary>Why <see cref="QuitGameCloser.Examine"/> chose a game or none.</summary>
+public enum QuitChoiceReason
+{
+    /// <summary>There is a game to ask.</summary>
+    Chosen,
+
+    /// <summary>Playnite reports no game with a window.</summary>
+    NoGame,
+
+    /// <summary>More than one program could be the game.</summary>
+    Ambiguous,
+
+    /// <summary>It is protected, or was open before the stream: it stays open on purpose.</summary>
+    StaysOpen,
+
+    /// <summary>It runs, but has no window to ask.</summary>
+    NoWindow,
+}
+
+/// <summary>The game to ask to close, or why there is none.</summary>
+public sealed record QuitChoice(GameCandidate? Game, QuitChoiceReason Reason, string? ProcessName = null);
 
 /// <summary>
 /// Asks the game Playnite opened during the stream to close when the stream ends with "Quit" in
@@ -81,23 +106,27 @@ public sealed class QuitGameCloser
 
     /// <summary>The game to ask to close, or null (the reason goes to the log).</summary>
     /// <param name="streamStartedAt">When the stream began (<c>streamStartedAt ?? capturedAt</c>).</param>
-    public GameCandidate? Choose(DateTimeOffset streamStartedAt)
+    public GameCandidate? Choose(DateTimeOffset streamStartedAt) => Examine(streamStartedAt).Game;
+
+    /// <summary>Like <see cref="Choose"/>, and says why when there is no game to ask.</summary>
+    public QuitChoice Examine(DateTimeOffset streamStartedAt)
     {
         AppSettings settings = _settings.Current;
         PauseTargetResult? found = _resolver.Resolve(settings);
         if (found is null)
         {
             _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.QuitSkipped, "quit: Playnite reports no game with a window; nothing to close");
-            return null;
+            return new QuitChoice(null, QuitChoiceReason.NoGame);
         }
 
         if (found.Game is not { } game)
         {
-            string why = found.Refused?.Result == PauseResult.AmbiguousTarget
+            bool ambiguous = found.Refused?.Result == PauseResult.AmbiguousTarget;
+            string why = ambiguous
                 ? "more than one program could be the game, and the app does not guess"
                 : "the game is protected (" + (found.Refused?.Detail ?? "protected") + ")";
             _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.QuitSkipped, "quit: " + why + "; nothing was closed");
-            return null;
+            return new QuitChoice(null, ambiguous ? QuitChoiceReason.Ambiguous : QuitChoiceReason.StaysOpen);
         }
 
         CloseGameProtectionReason reason = CloseGameProtection.Check(game.Process, streamStartedAt, settings);
@@ -107,17 +136,17 @@ public sealed class QuitGameCloser
                 ? "it was open before the stream began"
                 : "it is protected";
             _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.QuitSkipped, "quit: '" + game.Process.Name + "' stays open (" + why + ")");
-            return null;
+            return new QuitChoice(null, QuitChoiceReason.StaysOpen, game.Process.Name);
         }
 
         if (!game.Elevated && game.Window == 0)
         {
             _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.QuitSkipped, "quit: '" + game.Process.Name + "' has no window to ask; nothing was closed");
-            return null;
+            return new QuitChoice(null, QuitChoiceReason.NoWindow, game.Process.Name);
         }
 
         _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.QuitAsked, "quit: will ask '" + game.Process.Name + "' to close (source " + found.Source + ")");
-        return game;
+        return new QuitChoice(game, QuitChoiceReason.Chosen, game.Process.Name);
     }
 
     /// <summary>Starts asking <paramref name="game"/> to close, off the caller's thread; a failure only
@@ -131,12 +160,15 @@ public sealed class QuitGameCloser
     }
 
     /// <summary>Asks <paramref name="game"/> to close and waits for it; never ends it.</summary>
-    public async Task<QuitCloseResult> CloseAsync(GameCandidate game, CancellationToken cancellationToken)
+    public Task<QuitCloseResult> CloseAsync(GameCandidate game, CancellationToken cancellationToken) =>
+        CloseAsync(game, TimeSpan.FromMilliseconds(_settings.Current.Controller.CloseGame.PoliteTimeoutMs), cancellationToken);
+
+    /// <summary>Asks <paramref name="game"/> to close and waits up to <paramref name="timeout"/>; never ends it.</summary>
+    public async Task<QuitCloseResult> CloseAsync(GameCandidate game, TimeSpan timeout, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(game);
 
         ProcessIdentity process = game.Process;
-        TimeSpan timeout = TimeSpan.FromMilliseconds(_settings.Current.Controller.CloseGame.PoliteTimeoutMs);
         bool elevated = game.Elevated;
         if (!elevated)
         {
@@ -152,7 +184,8 @@ public sealed class QuitGameCloser
 
         if (elevated && !await AskThroughTaskAsync(process, cancellationToken).ConfigureAwait(false))
         {
-            return StillOpen(process);
+            StillOpen(process);
+            return QuitCloseResult.AdministratorRefused;
         }
 
         string timeoutText = ((int)timeout.TotalMilliseconds).ToString(CultureInfo.InvariantCulture);

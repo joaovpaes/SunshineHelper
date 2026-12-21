@@ -269,6 +269,10 @@ valores do perfil, **X** salva no perfil, **B** sai sem aplicar). Em qualquer li
 **Criar perfil para este aparelho** (com "Criar perfil pelo overlay" ligado em Geral): num aparelho sem perfil próprio, a
 última linha de **Perfis** cria o perfil dele com o que está em uso, e o perfil padrão não muda. Com o perfil padrão em uso,
 o **X** de Ajustes e recursos faz o mesmo. Ele pergunta antes (A cria, B cancela).
+**Encerrar sessão** (com "Encerrar sessão pelo overlay" ligado em Geral): a última linha do **Início** pede para o jogo e o
+Playnite fecharem e a transmissão termina, sem o menu do Moonlight. Ela pergunta antes (A encerra, B cancela). Nada é fechado
+à força: se o jogo não fechar em 15 segundos, a transmissão continua e um aviso explica. A linha fica apagada quando a
+transmissão não abriu o Playnite pelo Sunshine Helper (por exemplo, no app Desktop).
 **Salvar no perfil:** depois de aplicar com **A**, o **X** grava no perfil em uso só o que você mudou à
 mão, para valer nas próximas transmissões. Ele pergunta antes, mostrando cada mudança (A confirma, B cancela). O resto do
 perfil não muda, inclusive o que segue o aparelho. "Original" vira "Deixar como está", e "Sem limite" de FPS fica de fora,

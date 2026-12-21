@@ -359,6 +359,7 @@ public partial class OverlayWindow : Window, IOverlaySurface
         FooterHost.Child = null;
         _tabHintsOn = !model.Confirming
             && !model.ConfirmingCloseGame
+            && !model.ConfirmingEndSession
             && model.NewProfile is null
             && model.Windows?.Confirming is null
             && model.Adjust?.SavePlan is null
@@ -847,11 +848,11 @@ public partial class OverlayWindow : Window, IOverlaySurface
 
         var texts = new StackPanel();
         texts.Children.Add(Block(Text("Overlay.Item." + item), FS.Item, _text, bold: true));
-        texts.Children.Add(Block(Description(item, view), FS.Body, _dim));
+        texts.Children.Add(Block(Description(item, model, view), FS.Body, _dim));
 
         var content = new DockPanel();
-        // Restore is only unavailable once it was done: it is not something to come.
-        if (!available && item != OverlayItem.Restore)
+        // Restore is only unavailable once it was done, and End session says why under its name: neither is something to come.
+        if (!available && item is not (OverlayItem.Restore or OverlayItem.EndSession))
         {
             var badge = Badge(Text("Overlay.Soon"), _info, new Thickness(0));
             DockPanel.SetDock(badge, Dock.Right);
@@ -860,19 +861,23 @@ public partial class OverlayWindow : Window, IOverlaySurface
 
         content.Children.Add(texts);
 
-        return RowCard(content, selected, available, ItemIcon(item), danger: item is OverlayItem.CloseGame or OverlayItem.Restore);
+        return RowCard(content, selected, available, ItemIcon(item), danger: item is OverlayItem.CloseGame or OverlayItem.EndSession or OverlayItem.Restore);
     }
 
-    /// <summary>"Close the game" says which game when the overlay knows it.</summary>
-    private string Description(OverlayItem item, OverlayView view) =>
-        item == OverlayItem.CloseGame && view.NowPlaying?.Game is { Name: var game }
-            ? game
-            : Text("Overlay.Item." + item + ".Description");
+    /// <summary>"Close the game" says which game when the overlay knows it; "End session" says why it cannot work.</summary>
+    private string Description(OverlayItem item, OverlayModel model, OverlayView view) => item switch
+    {
+        OverlayItem.CloseGame when view.NowPlaying?.Game is { Name: var game } => game,
+        OverlayItem.EndSession when model.Restored => Text("Overlay.Item.EndSession.Restored"),
+        OverlayItem.EndSession when model.CanEndSession == false => Text("Overlay.Item.EndSession.Unavailable"),
+        _ => Text("Overlay.Item." + item + ".Description"),
+    };
 
     private static string ItemIcon(OverlayItem item) => item switch
     {
         OverlayItem.BackToPlaynite => "Icon.Library",
         OverlayItem.CloseGame => "Icon.Power",
+        OverlayItem.EndSession => "Icon.Tv",
         OverlayItem.Package => "Icon.Log",
         OverlayItem.MarkProblem => "Icon.Shield",
         _ => "Icon.History",
@@ -946,7 +951,7 @@ public partial class OverlayWindow : Window, IOverlaySurface
     private WrapPanel BuildFooter(OverlayModel model, OverlayView view)
     {
         var hints = Hints();
-        if (model.Confirming || model.ConfirmingCloseGame || view.Busy)
+        if (model.Confirming || model.ConfirmingCloseGame || model.ConfirmingEndSession || view.Busy)
         {
             return hints;
         }
@@ -993,6 +998,12 @@ public partial class OverlayWindow : Window, IOverlaySurface
         if (model.ConfirmingCloseGame)
         {
             ShowConfirm("Icon.Power", Br("Brush.DangerTint"), _danger, Text("Overlay.CloseGame.Confirm.Title"), Text("Overlay.CloseGame.Confirm.Text"), null, Text("Overlay.CloseGame.Confirm.Ok"), Text("Overlay.Confirm.Cancel"));
+            return;
+        }
+
+        if (model.ConfirmingEndSession)
+        {
+            ShowConfirm("Icon.Tv", Br("Brush.DangerTint"), _danger, Text("Overlay.EndSession.Confirm.Title"), Text("Overlay.EndSession.Confirm.Text"), null, Text("Overlay.EndSession.Confirm.Ok"), Text("Overlay.Confirm.Cancel"));
             return;
         }
 

@@ -19,6 +19,12 @@ public enum CloseGameAlertKind
 
     /// <summary>How the round ended, shown for a few seconds.</summary>
     Result,
+
+    /// <summary>"End session" is closing the game and Playnite (I43a).</summary>
+    EndingSession,
+
+    /// <summary>Why "End session" stopped halfway, shown for a few seconds.</summary>
+    EndSessionStopped,
 }
 
 /// <summary>One picture of the alert for the window to draw.</summary>
@@ -30,6 +36,7 @@ public enum CloseGameAlertKind
 /// the overlay and not of the combo.</param>
 /// <param name="Combo">The buttons of the combo being held, to draw their glyphs in the hint.</param>
 /// <param name="Remaining">How long the hold still takes, so the bar can move on its own up to the end.</param>
+/// <param name="EndSession">Why ending the session stopped (<see cref="CloseGameAlertKind.EndSessionStopped"/>).</param>
 public sealed record CloseGameAlertView(
     CloseGameAlertKind Kind,
     string? GameName = null,
@@ -37,7 +44,8 @@ public sealed record CloseGameAlertView(
     CloseGameResult Result = CloseGameResult.Disabled,
     bool FromOverlay = false,
     GamepadButtons Combo = GamepadButtons.None,
-    TimeSpan Remaining = default)
+    TimeSpan Remaining = default,
+    EndSessionResult EndSession = EndSessionResult.Ended)
 {
     public static CloseGameAlertView Hidden { get; } = new(CloseGameAlertKind.Hidden);
 }
@@ -72,6 +80,12 @@ public sealed class CloseGameAlertModel
     /// round has its own timeouts; this only keeps a lost answer from leaving it on screen).</summary>
     public static readonly TimeSpan WorkingFor = TimeSpan.FromSeconds(30);
 
+    /// <summary>The same for "End session": longer than all its own limits together.</summary>
+    public static readonly TimeSpan EndingFor = EndSessionService.GameTimeout + EndSessionService.RecordTimeout + EndSessionService.PlayniteTimeout + TimeSpan.FromSeconds(10);
+
+    /// <summary>How long the reason "End session" stopped stays: two sentences to read from the couch.</summary>
+    public static readonly TimeSpan EndSessionStoppedFor = TimeSpan.FromSeconds(8);
+
     private readonly TimeProvider _time;
     private readonly Lock _gate = new();
 
@@ -82,6 +96,7 @@ public sealed class CloseGameAlertModel
     private CloseGameResult _result;
     private bool _fromOverlay;
     private GamepadButtons _combo;
+    private EndSessionResult _endSession;
 
     public CloseGameAlertModel(TimeProvider? timeProvider = null)
     {
@@ -120,6 +135,41 @@ public sealed class CloseGameAlertModel
             _since = _time.GetTimestamp();
             _gameName = gameName;
             _fromOverlay = true;
+        }
+
+        Changed?.Invoke();
+    }
+
+    /// <summary>"End session" was confirmed on the overlay (I43a).</summary>
+    public void EndSessionStarted()
+    {
+        lock (_gate)
+        {
+            _phase = Phase.EndingSession;
+            _since = _time.GetTimestamp();
+            _gameName = null;
+        }
+
+        Changed?.Invoke();
+    }
+
+    /// <summary>"End session" finished: only a stop that leaves the stream on is worth saying. A combo held meanwhile
+    /// keeps the card.</summary>
+    public void EndSessionCompleted(EndSessionOutcome outcome)
+    {
+        ArgumentNullException.ThrowIfNull(outcome);
+
+        lock (_gate)
+        {
+            if (_phase != Phase.EndingSession)
+            {
+                return;
+            }
+
+            _phase = outcome.Result is EndSessionResult.Ended or EndSessionResult.NoSession ? Phase.Hidden : Phase.EndSessionStopped;
+            _since = _time.GetTimestamp();
+            _gameName = outcome.ProcessName;
+            _endSession = outcome.Result;
         }
 
         Changed?.Invoke();
@@ -196,7 +246,7 @@ public sealed class CloseGameAlertModel
     {
         lock (_gate)
         {
-            if (_phase is Phase.Holding or Phase.Working)
+            if (_phase is Phase.Holding or Phase.Working or Phase.EndingSession)
             {
                 return;
             }
@@ -269,6 +319,12 @@ public sealed class CloseGameAlertModel
                 case Phase.Result:
                     return Expire(elapsed, ResultFor, new CloseGameAlertView(CloseGameAlertKind.Result, _gameName, 1, _result, _fromOverlay));
 
+                case Phase.EndingSession:
+                    return Expire(elapsed, EndingFor, new CloseGameAlertView(CloseGameAlertKind.EndingSession, Progress: 1));
+
+                case Phase.EndSessionStopped:
+                    return Expire(elapsed, EndSessionStoppedFor, new CloseGameAlertView(CloseGameAlertKind.EndSessionStopped, _gameName, EndSession: _endSession));
+
                 default:
                     return CloseGameAlertView.Hidden;
             }
@@ -309,5 +365,7 @@ public sealed class CloseGameAlertModel
         Cancelled,
         Working,
         Result,
+        EndingSession,
+        EndSessionStopped,
     }
 }

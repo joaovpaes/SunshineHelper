@@ -1,0 +1,197 @@
+using System.Globalization;
+using SunshineHelper.Application.Audio;
+using SunshineHelper.Application.Diagnostics;
+using SunshineHelper.Application.Session;
+
+namespace SunshineHelper.Application.CloseGame;
+
+/// <summary>What ending the session needs from Playnite and from the launch-wait gate.</summary>
+public interface IEndSessionPlaynite
+{
+    /// <summary>Whether the gate (<c>SunshineHelper.LaunchWait</c>) runs in this Windows session: only then does
+    /// closing Playnite end the stream.</summary>
+    bool GateRunning();
+
+    /// <summary>Whether any Playnite, fullscreen or desktop, runs in this Windows session.</summary>
+    bool PlayniteRunning();
+
+    /// <summary>Asks Playnite to quit by its own <c>--shutdown</c> option. Null on success, or an exception's type
+    /// name (the message would carry the path, which holds the user's name).</summary>
+    string? RequestShutdown();
+}
+
+/// <summary>How "End session" went.</summary>
+public enum EndSessionResult
+{
+    /// <summary>Playnite closed: the gate and Sunshine end the stream.</summary>
+    Ended,
+
+    /// <summary>The game did not close; the stream goes on.</summary>
+    GameStillOpen,
+
+    /// <summary>The game runs as administrator and could not be asked; the stream goes on.</summary>
+    GameNeedsAdministrator,
+
+    /// <summary>More than one program could be the game; the stream goes on.</summary>
+    AmbiguousGame,
+
+    /// <summary>Playnite did not close; the stream goes on.</summary>
+    PlayniteStillOpen,
+
+    /// <summary>There is no gate, so closing Playnite would not end the stream; nothing was closed.</summary>
+    NoGate,
+
+    /// <summary>The stream ended, or another one began, meanwhile; nothing more was closed.</summary>
+    NoSession,
+
+    /// <summary>A previous request is still running.</summary>
+    Busy,
+}
+
+public sealed record EndSessionOutcome(EndSessionResult Result, string? ProcessName = null);
+
+/// <summary>
+/// "End session" on the overlay's home screen (I43a, docs/adr/0068-encerrar-sessao-pelo-overlay.md): asks the game to
+/// close, then Playnite, and the launch-wait gate ends the stream. Never ends a program by force and undoes nothing by
+/// itself: the normal end of the stream does it.
+/// </summary>
+public sealed class EndSessionService(
+    QuitGameCloser games,
+    IEndSessionPlaynite playnite,
+    IPlayniteGameSignal gameSignal,
+    SessionStatusReader status,
+    TimeProvider time,
+    Func<TimeSpan, CancellationToken, Task> delay,
+    IDiagnosticLog log)
+{
+    private const string Area = "endSession";
+
+    /// <summary>How long the game has to close after it was asked.</summary>
+    public static TimeSpan GameTimeout { get; } = TimeSpan.FromSeconds(15);
+
+    /// <summary>How long Playnite has to record the end of the game, so the play time is not lost.</summary>
+    public static TimeSpan RecordTimeout { get; } = TimeSpan.FromSeconds(5);
+
+    /// <summary>How long Playnite has to quit; it is never killed.</summary>
+    public static TimeSpan PlayniteTimeout { get; } = TimeSpan.FromSeconds(15);
+
+    private static readonly TimeSpan _reading = TimeSpan.FromMilliseconds(250);
+
+    private int _busy;
+
+    /// <summary>Whether ending the session can work now. Reads the process list: call it off the UI thread.</summary>
+    public bool Available() => playnite.GateRunning();
+
+    public async Task<EndSessionOutcome> EndAsync(CancellationToken cancellationToken)
+    {
+        if (Interlocked.CompareExchange(ref _busy, 1, 0) != 0)
+        {
+            return Stop(EndSessionResult.Busy);
+        }
+
+        try
+        {
+            return await RunAsync(cancellationToken).ConfigureAwait(false);
+        }
+        finally
+        {
+            Volatile.Write(ref _busy, 0);
+        }
+    }
+
+    private async Task<EndSessionOutcome> RunAsync(CancellationToken cancellationToken)
+    {
+        if (!playnite.GateRunning())
+        {
+            return Stop(EndSessionResult.NoGate);
+        }
+
+        SessionStatus session = await status.ReadAsync(cancellationToken).ConfigureAwait(false);
+        if (session.Kind != SessionStatusKind.Active || session.Since is not { } startedAt)
+        {
+            return Stop(EndSessionResult.NoSession);
+        }
+
+        QuitChoice choice = games.Examine(startedAt);
+        switch (choice.Reason)
+        {
+            case QuitChoiceReason.Ambiguous:
+                return Stop(EndSessionResult.AmbiguousGame);
+            case QuitChoiceReason.NoWindow:
+                return Stop(EndSessionResult.GameStillOpen, choice.ProcessName);
+        }
+
+        if (choice.Game is { } game)
+        {
+            QuitCloseResult closed = await games.CloseAsync(game, GameTimeout, cancellationToken).ConfigureAwait(false);
+            if (closed != QuitCloseResult.Closed)
+            {
+                return Stop(
+                    closed == QuitCloseResult.AdministratorRefused ? EndSessionResult.GameNeedsAdministrator : EndSessionResult.GameStillOpen,
+                    game.Process.Name);
+            }
+
+            bool recorded = await WaitAsync(() => !gameSignal.GameIsOpen(), RecordTimeout, cancellationToken).ConfigureAwait(false);
+            log.Write(
+                recorded ? DiagnosticLevel.Info : DiagnosticLevel.Warning,
+                Area,
+                DiagnosticEvents.EndSessionGame,
+                recorded ? "Playnite recorded the end of the game" : "Playnite did not record the end of the game in time; going on");
+        }
+
+        // The wait may have been long: the person may have left by Moonlight, and then Playnite is not ours to close.
+        SessionStatus now = await status.ReadAsync(cancellationToken).ConfigureAwait(false);
+        if (now.Kind != SessionStatusKind.Active || now.SessionId != session.SessionId)
+        {
+            return Stop(EndSessionResult.NoSession);
+        }
+
+        return await ClosePlayniteAsync(cancellationToken).ConfigureAwait(false);
+    }
+
+    private async Task<EndSessionOutcome> ClosePlayniteAsync(CancellationToken cancellationToken)
+    {
+        long asked = time.GetTimestamp();
+        if (playnite.PlayniteRunning())
+        {
+            if (playnite.RequestShutdown() is { } failure)
+            {
+                log.Write(DiagnosticLevel.Warning, Area, DiagnosticEvents.EndSessionStopped, $"the shutdown request to Playnite failed ({failure})");
+                return Stop(EndSessionResult.PlayniteStillOpen);
+            }
+
+            if (!await WaitAsync(() => !playnite.PlayniteRunning(), PlayniteTimeout, cancellationToken).ConfigureAwait(false))
+            {
+                return Stop(EndSessionResult.PlayniteStillOpen);
+            }
+        }
+
+        int ms = (int)time.GetElapsedTime(asked).TotalMilliseconds;
+        log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.EndSessionDone, string.Create(CultureInfo.InvariantCulture, $"Playnite closed in {ms} ms; the gate ends the stream"));
+        return new EndSessionOutcome(EndSessionResult.Ended);
+    }
+
+    /// <summary>True as soon as <paramref name="done"/> holds; false when <paramref name="limit"/> passes first.</summary>
+    private async Task<bool> WaitAsync(Func<bool> done, TimeSpan limit, CancellationToken cancellationToken)
+    {
+        long started = time.GetTimestamp();
+        while (!done())
+        {
+            if (time.GetElapsedTime(started) >= limit)
+            {
+                return false;
+            }
+
+            await delay(_reading, cancellationToken).ConfigureAwait(false);
+        }
+
+        return true;
+    }
+
+    private EndSessionOutcome Stop(EndSessionResult result, string? processName = null)
+    {
+        string which = processName is null ? string.Empty : $" ('{processName}')";
+        log.Write(DiagnosticLevel.Warning, Area, DiagnosticEvents.EndSessionStopped, $"stopped: {result}{which}; nothing was ended by force");
+        return new EndSessionOutcome(result, processName);
+    }
+}
