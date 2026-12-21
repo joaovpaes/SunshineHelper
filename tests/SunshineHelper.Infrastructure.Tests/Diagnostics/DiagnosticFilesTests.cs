@@ -11,6 +11,17 @@ public sealed class DiagnosticFilesTests : IDisposable
     public DiagnosticFilesTests() => Directory.CreateDirectory(_directory);
 
     [Fact]
+    public void ReadText_tira_a_marca_BOM_do_comeco_do_arquivo()
+    {
+        string path = Path.Combine(_directory, "settings.json");
+        File.WriteAllBytes(path, [0xEF, 0xBB, 0xBF, .. "{\"a\":1}"u8.ToArray()]);
+
+        string? text = DiagnosticFiles.ReadText(path);
+
+        text.ShouldBe("{\"a\":1}");
+    }
+
+    [Fact]
     public void ReadLastLines_devolve_o_fim_do_arquivo_na_ordem_original()
     {
         string path = Write("a.log", "one\r\ntwo\r\n\r\nthree\r\nfour\r\n");

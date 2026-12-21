@@ -328,3 +328,5 @@
 2026-12-21 | - | D-OVERLAY-AJUSTES-TRAVA | feito | #544 | - | perf(overlay): Count frames during a resolution or HDR change apart (PV3) | 97 | 0 | nao
 2026-12-21 | - | PV11 | feito | #545 | - | feat(gamepad): Warn when Sunshine would not create the controller the overlay reads (PV11) | 367 | 0 | nao
 2026-12-21 | - | PV12 | feito | #546 | - | docs(adr): Explain the Playnite restart seen at stream start with window mode open (PV12) | 20 | 0 | nao
+2026-12-21 | - | PV6 | feito | #547 | - | docs(state): Close E23-AVISO-INICIO with the start notices matched (PV6) | 14 | 0 | nao
+2026-12-21 | - | E23-AVISO-INICIO | feito | #547 | - | docs(state): Close E23-AVISO-INICIO with the start notices matched (PV6) | 14 | 0 | nao

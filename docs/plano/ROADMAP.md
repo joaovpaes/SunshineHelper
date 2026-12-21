@@ -45,7 +45,7 @@ As linhas estão na ordem de execução.
 | PV0 | **Decisão do João antes da `preview.8`:** estado de fábrica dos 28 interruptores (16 desligados em 2026-12-20). Inclui `playnite.quietUnderOverlay` e `playnite.holdStickCombo`, que corrigem o D-OVERLAY-PLAYNITE-ENTRADA (PV1) e ainda vêm desligados | — | 0.2 | Fase 1 | a fazer | — | — | — |
 | PV2 | Abertura do overlay com jogo (D-OVERLAY-PRIMEIRA-ABERTURA): preparar enquanto o combo é segurado (proposta); fechar sem travar a animação (D-OVERLAY-FECHAR-TRAVA) | — | 0.2 | Fase 1 | em andamento | — | 0029 | — |
 | PV3 | Telas Ajustes e Perfis do overlay com quadros longos (D-OVERLAY-AJUSTES-TRAVA): medir por tela e corrigir o mais lento | — | 0.2 | Fase 1 | feito | EV6 | — | — |
-| PV6 | E23-AVISO-INICIO: fechar ou reproduzir com o log novo | — | 0.2 | Fase 1 | a fazer | — | — | — |
+| PV6 | E23-AVISO-INICIO: fechar ou reproduzir com o log novo | — | 0.2 | Fase 1 | feito | — | — | — |
 | PV8 | Triagem com o João: D-MUSICA-TELA, D-SAIR-JOGO-ABERTO, D-DIAG-SETTINGS-BOM e A7 (fechar, adiar com motivo ou corrigir) | — | 0.2 | Fase 1 | a fazer | — | — | — |
 | PV9 | Relógio do Playnite atrás do cartão de espera do controle: decisão do João | — | 0.2 | Fase 1 | a fazer | — | — | — |
 | PV10 | I29, aviso quando um item do perfil falha no começo da transmissão: decisão do João | — | 0.2 | Fase 1 | a fazer | — | — | — |

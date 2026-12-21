@@ -62,3 +62,9 @@
 - EV2 mesclado (#542): cada execução no tablet deixa `summary.md` (até 3 KB) com falhas novas, persistentes e consertadas
 - EV6 mesclado (#543), fecha a Fase 0: `summary.md` e `results.json` com a abertura do overlay (1ª e seguintes, comum e administrador,
   mediana e p95) e os quadros > 100 ms por tela; o app escreve a linha `frames by screen` ao fechar o overlay
+- PV3 mesclado (#544): os quadros lentos de Ajustes e Perfis (até ~1 s) são da troca de resolução ou HDR do Windows;
+  a medição agora os separa
+- PV11 mesclado (#545): o app confere ViGEmBus, `gamepad_driver = vigembus` e `gamepad = x360` a cada 30 s e avisa
+  na bandeja e no Painel; a conferência entra no `relatorio-sessao.md` e no pacote. Só detecta (P8), sem interruptor
+- PV12 mesclado (#546, só documentação): a "tela cheia que fecha e abre" é o modo janela fechando pelo porteiro
+  (adendo 10 do ADR 0062); nada a corrigir
