@@ -3,7 +3,7 @@
 Gerado do `problemas.log` por `python tools/gerar_indices.py`: não edite à mão. Aqui vai só o último registro de
 cada ID; a história inteira está no log.
 
-**Em aberto: 25**
+**Em aberto: 24**
 
 | ID | Aberto desde | Último registro | Registros | Resumo | Evidência |
 |---|---|---|---|---|---|
@@ -20,7 +20,6 @@ cada ID; a história inteira está no log.
 | D-E2E-PLAYNITE-SAFEMODE | 2026-12-15 | 2026-12-15 | 1 | Queda de energia deixou o Playnite com a pergunta de modo seguro aberta: ele ignora --shutdown e o roteiro falha com sintomas enganosos (controle recusado, PC fora da lista). O roteiro deveria avisar… | app.log 2026-12-15 21:39:30 e 21:41:47 not reopening ... did not close within 15 s; janela Startup… |
 | D-FECHAR-NO-LIMITE | 2026-12-15 | 2026-12-15 | 1 | O JR5 leva ~5 s para fechar, o limite: a cortina sai como 'nao fechou' e 4 ms depois o app ve que fechou (achado no log) | app.log 2026-12-14 23:36:16.133 closeGame#4006; 23:36:16.137 closeGame#4012 |
 | D-MODO-JANELA-NAO-VOLTA-NO-SAIR | 2026-12-15 | 2026-12-15 | 1 | Visto 1 vez, nao reproduzido: sessao manual curta (16 s) com Sair do Jogo pelo cleanup; o app marcou KeepForLater duas vezes (disconnect e Quit com a tela cheia ainda viva) e o modo janela nao voltou | app.log 2026-12-15 18:36:45 e 18:37:01 playnite#6205 KeepForLater |
-| D-OVERLAY-AJUSTES-TRAVA | 2026-12-15 | 2026-12-15 | 1 | A tela Ajustes do overlay para por ~0,8 s enquanto a troca (HDR) acontece (achado no log) | app.log 2026-12-14 23:21:25 842 ms, 23:21:56 850 ms, 23:41:27 778 ms overlay#2002 |
 | D-OVERLAY-FLUIDEZ-60HZ | 2026-12-15 | 2026-12-15 | 1 | Joao sentiu a abertura e o fechamento do overlay pouco fluidos na TV (Xbox, 60 quadros); pode ser a taxa da tela; sem medida de quadros no log | relato do teste manual da v0.2.0-preview.3 |
 | D-CI-FATAL-NAO-SAI-20S | 2026-12-16 | 2026-12-16 | 2 | Causa vista pelo diagnostico do #488: WerFault (relatorio de erros do Windows) segurou o processo; saiu em 34 s, PC devolvido antes. Proximo passo: desligar o WER no runner ou medir sem ele (sem alar… | run do PR #490, job windows: threads=28, others=WerFault#4528, left after 34 s |
 | D-CORTINA-FECHAR-APOS-RETOMADA | 2026-12-16 | 2026-12-16 | 1 | Menor: depois de retomar, com o jogo atras da tela 'em execucao' do Playnite, fechar pelo combo faz a cortina sair em 0,5 s (o app esqueceu que o Playnite esta rodando o jogo); o jogo fica atras, sem… | app.log 2026-12-16 17:45:41 a 17:45:42 |

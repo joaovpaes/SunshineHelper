@@ -15,7 +15,8 @@ public sealed record SessionTotals(
     IReadOnlyDictionary<string, int> Pauses,
     int Warnings,
     int Errors,
-    SessionCostTotals? Cost = null);
+    SessionCostTotals? Cost = null,
+    string? VirtualGamepad = null);
 
 /// <summary>What the session cost (ROADMAP PF2): the samples of <see cref="CostSampler"/>, the
 /// time to open the overlay and the time to apply the profile. Null when nothing was measured.</summary>
@@ -40,6 +41,7 @@ public static class SessionReport
 
     private const string OpenPrefix = "open report:";
     private const string StartAnswered = "request answered: op 'session-start'";
+    private const string VirtualGamepadPrefix = "virtual controller: ";
 
     // ADR 0043: the budget the report compares with.
     private const double CpuAverageBudget = 0.5;
@@ -59,9 +61,21 @@ public static class SessionReport
         double cpuSum = 0, cpuPeak = 0, memoryPeak = 0;
         long openSum = 0;
         int? applyMs = null;
+        string? virtualGamepad = null;
 
         foreach (var entry in appEntries)
         {
+            // CT1: the check logs only when its answer changes, so the one in force may be from
+            // before the session started.
+            if (entry.Time <= end
+                && (entry.EventId == DiagnosticEvents.VirtualGamepadOk.Id || entry.EventId == DiagnosticEvents.VirtualGamepadProblem.Id))
+            {
+                virtualGamepad = entry.Message.StartsWith(VirtualGamepadPrefix, StringComparison.Ordinal)
+                    ? entry.Message[VirtualGamepadPrefix.Length..]
+                    : entry.Message;
+                continue;
+            }
+
             if (entry.Time < span.Start || entry.Time > end)
             {
                 continue;
@@ -127,7 +141,7 @@ public static class SessionReport
                 openMax,
                 applyMs);
 
-        return new SessionTotals(end - span.Start, opens, front, notFront, unknown, pauses, warnings, errors, cost);
+        return new SessionTotals(end - span.Start, opens, front, notFront, unknown, pauses, warnings, errors, cost, virtualGamepad);
     }
 
     public static string ToMarkdown(SessionTotals totals, SessionSpan span)
@@ -151,6 +165,12 @@ public static class SessionReport
         }
 
         text.AppendLine(inv, $"- Avisos: {totals.Warnings} · Erros: {totals.Errors}");
+        text.AppendLine(totals.VirtualGamepad switch
+        {
+            null => "- Controle virtual: não conferido",
+            { } line when line.EndsWith(" · ok", StringComparison.Ordinal) => "- Controle virtual: ok",
+            { } line => "- Controle virtual: problema (" + line + ")",
+        });
         if (totals.Cost is { } cost)
         {
             AppendCost(text, cost);

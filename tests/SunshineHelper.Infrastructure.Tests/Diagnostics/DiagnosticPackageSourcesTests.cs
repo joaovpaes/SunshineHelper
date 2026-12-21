@@ -57,6 +57,18 @@ public sealed class DiagnosticPackageSourcesTests : IDisposable
     }
 
     [Fact]
+    public async Task SunshineSource_traz_a_conferencia_do_controle_virtual()
+    {
+        string log = Write("sunshine.log", string.Empty);
+        Write("sunshine.conf", "gamepad = auto\n");
+
+        var result = await new SunshineSource(log, () => false).CollectAsync(_window, CancellationToken.None);
+
+        result.Environment.ShouldContain(
+            "virtual controller check: ViGEmBus not installed · gamepad_driver (default) · gamepad auto · problems: DriverMissing, DriverOptionNotViGEm, GamepadNotX360");
+    }
+
+    [Fact]
     public async Task SunshineSource_sem_caminho_configurado_so_avisa()
     {
         var result = await new SunshineSource(null).CollectAsync(_window, CancellationToken.None);

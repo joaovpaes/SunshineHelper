@@ -68,6 +68,7 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
     private Task? _watchdogTask;
     private Task? _silentLaunchersTask;
     private Task? _triggerWatchTask;
+    private Task? _gamepadCheckTask;
     private Task? _controllerTask;
     private PlayniteAudioSessionWatcher? _audioWatcher;
     private IDisposable? _rescueWatch;
@@ -100,6 +101,7 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
         Pause = pause;
         _gameWindows = gameWindows;
         MissingTrigger = new MissingTriggerWatch(new TriggerFiles(), settings, TimeProvider.System, diagnosticLog);
+        VirtualGamepad = new VirtualGamepadCheck(new TriggerFiles(), new WindowsSystemFactsReader(), settings, TimeProvider.System, diagnosticLog);
         GameNames = gameNames;
         GameTargets = gameTargets;
     }
@@ -121,6 +123,9 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
     /// <summary>Whether the Trigger Sunshine runs is still there
     /// (docs/adr/0061-auxiliar-elevado-separado-do-trigger.md, section 3).</summary>
     public MissingTriggerWatch MissingTrigger { get; }
+
+    /// <summary>Whether Sunshine creates the controller the overlay reads (ADR 0042, CT1).</summary>
+    public VirtualGamepadCheck VirtualGamepad { get; }
 
     /// <summary>Pauses the game while the overlay is open and makes sure it runs again
     /// (docs/adr/0019-pausar-o-jogo-e-combos-menos-intrusivos.md).</summary>
@@ -789,6 +794,11 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
             await _triggerWatchTask.ConfigureAwait(false);
         }
 
+        if (_gamepadCheckTask is not null)
+        {
+            await _gamepadCheckTask.ConfigureAwait(false);
+        }
+
         if (_controllerTask is not null)
         {
             await _controllerTask.ConfigureAwait(false);
@@ -828,6 +838,7 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
     {
         var token = _stopping.Token;
         _triggerWatchTask = Task.Run(() => MissingTrigger.RunAsync(MissingTriggerWatch.DefaultInterval, token), CancellationToken.None);
+        _gamepadCheckTask = Task.Run(() => VirtualGamepad.RunAsync(VirtualGamepadCheck.DefaultInterval, token), CancellationToken.None);
     }
 
     /// <summary>Stops every combo from firing until the returned handle is disposed (the overlay

@@ -324,3 +324,5 @@
 2026-12-21 | - | EV1 | feito | #541 | - | test(e2e): Leave a package with results.json per tablet run (EV1) | 342 | 0 | nao
 2026-12-21 | - | EV2 | feito | #542 | - | test(e2e): Summarize each tablet run against the previous one (EV2) | 197 | 0 | nao
 2026-12-21 | - | EV6 | feito | #543 | - | test(e2e): Add overlay opening and slow-frame metrics to the tablet summary (EV6) | 300 | 0 | nao
+2026-12-21 | - | PV3 | feito | #544 | - | perf(overlay): Count frames during a resolution or HDR change apart (PV3) | 97 | 0 | nao
+2026-12-21 | - | D-OVERLAY-AJUSTES-TRAVA | feito | #544 | - | perf(overlay): Count frames during a resolution or HDR change apart (PV3) | 97 | 0 | nao
