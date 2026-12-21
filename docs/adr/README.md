@@ -29,7 +29,7 @@ Formato e modelo: `0000-template.md`. Um ADR por arquivo; quando um deles for tr
 | 0022 | Nome do jogo nos avisos, contado por uma extensão do Playnite (o banco do Playnite fica trancado com ele aberto); adendo 6: a música que volta é da opção "Silenciar quando em segundo plano" | aceita | 2026-11-29 |
 | 0023 | Salvar no perfil pelo overlay: só o perfil em uso, só os itens mudados à mão, com confirmação | aceita | 2026-11-30 |
 | 0024 | RTSS como único limitador de FPS (exceção consciente ao código aberto) | aceita | 2026-12-01 |
-| 0025 | Escopo exclusivo Playnite | aceita | — |
+| 0025 | Escopo exclusivo Playnite; adendo: jogos como itens no Moonlight ficam fora (MK5) | aceita | — |
 | 0026 | Monitor virtual como complemento opcional por provedor (Nenhum e Driver; sem hardware) | planejada | — |
 | 0027 | Instalação completa e smart wizard (dependências, apps do Sunshine, Playnite, modo resgate) | planejada | — |
 | 0028 | Instalador e atualização com Velopack | planejada | — |
@@ -46,7 +46,7 @@ Formato e modelo: `0000-template.md`. Um ADR por arquivo; quando um deles for tr
 | 0039 | Processo de código: receitas e exemplos de referência, teste antes do código, interruptor de recurso, PR pequeno, auto-revisão e métricas por PR | aceita | — |
 | 0040 | Regra de lançamento: degraus preview, candidata e estável; critérios, gravidade, volta atrás e correção urgente | aceita | — |
 | 0041 | Dependências só originais e estáveis; host = Sunshine oficial; clientes Moonlight oficiais (o do Xbox, da comunidade, é testado sem promessa de suporte: 0053); critério de "fork que virou a linha principal"; exceções RTSS, ViGEmBus e monitor virtual | aceita | — |
-| 0042 | Controle virtual: ViGEmBus Xbox 360 como padrão; DualShock 4 só depois do E14 (E34); driver pago excluído; escolha única para o PC | aceita | — |
+| 0042 | Controle virtual: ViGEmBus Xbox 360 como padrão; DualShock 4 só depois do E14 (E34); driver pago excluído; escolha única para o PC; adendo: ViGEmBus 1.22.0 é o contorno até existir caminho oficial gratuito (CT1 a CT4, U1-CT) | aceita | — |
 | 0043 | Performance como requisito: orçamento de custo, medição automática, teste de fumaça na CI e relatório | aceita | — |
 | 0044 | Persistência de dados e regras de log (adendo 2026-12-09: código de evento e resumo da sessão, M19) | aceita | — |
 | 0045 | Recuperação após desligamento e queda de energia, antes do login (R1 a R3) | aceita | — |
@@ -62,7 +62,7 @@ Formato e modelo: `0000-template.md`. Um ADR por arquivo; quando um deles for tr
 | 0055 | Ciclo guiado pela cota (construção, fechamento, teste), janela de 5 horas e limite de falhas flexível | aceita | 2026-12-03 |
 | 0056 | Registro e triagem de ideias (`ideias.log`, issue "Ideia", triagem na abertura do ciclo) | aceita | 2026-12-03 |
 | 0057 | Cobertura de teste: launchers testados (Steam, app Xbox) e previstos por modelo; anticheat e multiplayer online adiados | aceita | 2026-12-03 |
-| 0058 | Monitor virtual por driver existente no método do Vibepollo; exceção ao 0041 só para este item, com condições C1 a C8; sem adaptador HDMI | aceita (direção; o driver sai do S9) | 2026-12-04 |
+| 0058 | Monitor virtual por driver existente no método do Vibepollo; exceção ao 0041 só para este item, com condições C1 a C8; sem adaptador HDMI; adendo: candidatos do S9 revistos, critérios C9 a C12 e U1-VD | aceita (direção; o driver sai do S9) | 2026-12-04 |
 | 0059 | Cartão de pedido: um por mensagem, no fim, quatro tipos com resposta fixa; palavras exatas para mesclar, publicar e apagar; "Aguardando o João" | aceita | 2026-12-04 |
 | 0060 | Identidade visual: ícone do app (desenho óptico por tamanho e 4 estados de bandeja) e cartões da cortina (4 fontes de capa, sem baixar imagens; cartão do aparelho no perfil) | aceita | — |
 | 0061 | Auxiliar elevado separado do Trigger (`SunshineHelper.Elevated.exe`): a quarentena do recurso de administrador não derruba a transmissão; sem burlar o antivírus (adendo 2026-12-14: sem janela de console) | aceita | 2026-12-05 |
@@ -71,6 +71,7 @@ Formato e modelo: `0000-template.md`. Um ADR por arquivo; quando um deles for tr
 | 0064 | Fila por bloco com autorização única de merge ("pode mesclar a fila"): 3 a 5 itens do ROADMAP, um PR por vez a partir da `main` atualizada; perde a validade em escopo, 2 falhas, Elevated/Trigger, UI, dependência, interruptor, publicar, apagar, regra/ADR (ajusta a regra de não empilhar) | aceita | 2026-12-08 |
 | 0065 | Visão e objetivos até a primeira versão estável: camada de console para quem fica no Sunshine e no Moonlight oficiais, no Windows; 4 objetivos com critérios; como o escopo evolui com evidência de uso | aceita | 2026-12-08 |
 | 0066 | Ocultar o mouse na transmissão (I41): ponteiros do Windows transparentes durante a sessão e recarregados no fim, módulo `session-cursor` do snapshot, interruptor desligado; chave na aba "Ajustes e recursos" do overlay no PR seguinte | aceita | 2026-12-21 |
+| 0067 | Tema do Playnite: base no Solaris, em repositório próprio (recomendação) e adiado até haver usuários; só a conversa com o autor (TM0) pode seguir | aceita (adiamento) | 2026-12-21 |
 
 Os ADRs 0024 a 0060 vêm do plano da adaptação e foram escritos no PR A6. Data "—": ainda sem data de decisão
 registrada. Status "planejada": só o registro, com o contexto; a decisão é tomada no marco do item.

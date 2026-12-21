@@ -305,3 +305,4 @@
 2026-12-21 | - | PV2 | em andamento | #526 | - | correcao da cortina: jogo que reinicia sozinho (D-CORTINA-JOGO-REINICIA); falta teste no Xbox | 46 | 0 | nao
 2026-12-21 | - | I41 | em andamento | #527 | - | I41a mesclado: mouse escondido pelo snapshot, transitions.hideCursor desligado; falta I41b (aba Ajustes e recursos + chave Mouse) | 275 | 1 | nao
 2026-12-21 | - | I41 | em andamento | #528 | - | I41b: aba Ajustes e recursos (Tela + Recursos: telemetria do RTSS e Mouse); visual aprovado | 588 | 0 | nao
+2026-12-21 | - | I41 | feito | #528 | - | I41b mesclado; falta teste no aparelho (linha Mouse) | 589 | 0 | nao

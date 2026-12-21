@@ -51,7 +51,7 @@ As linhas estão na ordem de execução.
 | PV10 | I29, aviso quando um item do perfil falha no começo da transmissão: decisão do João | — | 0.2 | Fase 1 | a fazer | — | — | — |
 | PV11 | CT1: autoverificação, pacote de diagnóstico e aviso em linguagem simples quando o Sunshine não usa `gamepad_driver = vigembus` com `gamepad = x360`, ou o ViGEmBus não está instalado | — | 0.2 | Fase 1 | a fazer | — | 0042 | — |
 | PV12 | Playnite em modo janela antes da transmissão: a tela cheia às vezes fecha e abre de novo no começo; reproduzir no AP4 com `-DesktopFirst`; corrigir ou documentar | — | 0.2 | Fase 1 | a fazer | — | 0062 | — |
-| I41 | Ocultar o mouse na transmissão: I41a ponteiros transparentes pelo snapshot (`session-cursor`, `transitions.hideCursor` desligado); I41b aba "Ajustes e recursos" do overlay (Tela; Recursos: RTSS sai de Atalhos e entra a chave "Mouse"), com protótipo e aprovação visual | — | 0.2 | Fase 1 | em andamento | — | 0066 | — |
+| I41 | Ocultar o mouse na transmissão: I41a ponteiros transparentes pelo snapshot (`session-cursor`, `transitions.hideCursor` desligado); I41b aba "Ajustes e recursos" do overlay (Tela; Recursos: RTSS sai de Atalhos e entra a chave "Mouse"), com protótipo e aprovação visual | — | 0.2 | Fase 1 | feito | — | 0066 | — |
 | E18 | Sunrise DS · temas e controles base (seção 10.3); as mudanças aparecem como diferenças visuais aprovadas pelo autor; **ícone do app e da bandeja, marca unificada, editor de perfil e o campo `curtain` do perfil (seção 38)**; corrigir as 3 exceções do L1 (`docs/progresso/problemas.log`, A7) | E | 0.2 | Fase 1 | em andamento | E37 | 0033, 0060 | — |
 | E23 | **Cortina de transição**: conectar, iniciar, fechar e forçar fechamento sem o Windows aparecer; launcher pedindo atenção; início cancelado ou sem janela → "Voltar ao Playnite" (seção 11.1); **cartões com 4 fontes de capa e cache (seção 38.3)** | E | 0.2 | Fase 1 | em andamento | E12, S1 | 0034, 0060 | — |
 | E24 | **Launchers silenciosos**: detecção pelo próprio app e abertura silenciosa por launcher no início da sessão; fechamento gracioso e com atraso no fim; **só o Steam liga por padrão** (testado); os previstos (GOG, EA, Ubisoft, Epic, Battle.net) ficam desligados e etiquetados em Geral › Launchers; o app Xbox só tem a cortina (seções 11.1 e 34) | E | 0.2 | Fase 1 | em andamento | S3 | 0034, 0057 | — |
@@ -222,11 +222,11 @@ matriz AP1 a AP6 coberta; nenhum interruptor vencido; E14 feito ou ViGEmBus aind
 | NB3 | `v0.2.0` → divulgação → nova tentativa na SignPath. Contradição aberta com o RV2 (3 a 5 testadores antes da `v0.2.0`): falta dizer de onde viriam | depois da `v0.2.0` |
 | NB2, NB7 | Avisar "não suportado, pode funcionar" em Apollo, Vibepollo ou Foundation; 3 a 5 "good first issues" reais | depois da `v0.2.0` |
 | MK4 | Trazer o E28 do 0.4 para o 0.3? (decisão do João; o mesmo vale para o E14, do 0.5) | na revisão do 0.3 |
-| MK5 | Jogos como itens no Moonlight ficam fora | adendo do ADR 0025, no PR das decisões da revisão 40 |
+| MK5 | Jogos como itens no Moonlight ficam fora | decidido: adendo do ADR 0025 (2026-12-21) |
 
 ### Tema do Playnite (fork do Solaris): adiado
 
-Decisão do João em 2026-12-20: só o **TM0** (conversa com o autor do tema: colaboração, fork e nome) pode seguir. TM1
+Decisão do João em 2026-12-20 (ADR 0067): só o **TM0** (conversa com o autor do tema: colaboração, fork e nome) pode seguir. TM1
 (repositório do fork), TM2 (cores e medidas do Sunrise DS), TM3 (uso só com o controle), TM4 (complementos) e TM5 esperam
 haver usuários.
 
