@@ -3,7 +3,7 @@
 Gerado do `problemas.log` por `python tools/gerar_indices.py`: não edite à mão. Aqui vai só o último registro de
 cada ID; a história inteira está no log.
 
-**Em aberto: 23**
+**Em aberto: 24**
 
 | ID | Aberto desde | Último registro | Registros | Resumo | Evidência |
 |---|---|---|---|---|---|
@@ -28,5 +28,6 @@ cada ID; a história inteira está no log.
 | CI-UITEST-TEMPO-ABERTURA | 2026-12-20 | 2026-12-20 | 1 | CI do PR 511: overlay-open-time mediana 159 ms (limite 150), 1a abertura 653; freeze-ms 119, 224 e 5 no jogo falso. 9 execucoes anteriores com a medida: 39 a 62 ms, uma com o mesmo codigo de src (50)… | run 50625188202, job 156211533668 |
 | D-OVERLAY-FECHAR-JOGO-2O-A | 2026-12-20 | 2026-12-20 | 1 | AP4, JR1, sobre o Playnite com o jogo congelado: Fechar o jogo pelo overlay abriu a pergunta, mas o 2o A (confirmar) nao foi aceito; o overlay ficou na pergunta ate a sessao acabar (80 s). Antes: qua… | app.log 2026-12-20 21:11:28 a 21:12:51 (overlay#2002); e2e-20261220-210643 001-fail.png |
 | D-OVERLAY-FECHAR-TRAVA | 2026-12-20 | 2026-12-20 | 2 | PV2, PR 1: o pedido de foco ao fechar saiu da linha que desenha a animacao de saida (FocusAsync). Em 292 saidas medidas, 3 pararam mais de 100 ms (128, 152 e 183); na de 183, ~173 foram esse pedido.… | app.log overlay#2006 e overlay#2007, 2026-12-16 a 2026-12-20 |
-| D-OVERLAY-FOTO-ZOOM | 2026-12-20 | 2026-12-20 | 1 | Xbox (4K 60, HDR, main #524, coverGame ligado): ao abrir o overlay a foto do jogo aparece com zoom. Suspeita nao provada: o app nao declara DPI por monitor (WPF sem manifesto = DPI do sistema, 96 no… | app.log 2026-12-20 23:12:42 a 23:32:57 (perfil xbox 3840x2160; display: requested 3840x2160) |
 | D-OVERLAY-JOGO-SEM-FOCO | 2026-12-20 | 2026-12-20 | 1 | Isolado para depois do marco 0.2 (Joao, 2026-12-20): Mario Kart World (recompilacao) segue com entrada ~75 a 78 quadros/s mesmo com a foto do jogo (saida ~145) e muitas vezes nem vem para o foco; Joa… | app.log 2026-12-20 22:41:07 a 22:41:16 (mkw, over the picture of the game) |
+| D-CORTINA-JOGO-REINICIA | 2026-12-21 | 2026-12-21 | 1 | Xbox, Bloodborne pediu para reiniciar ao mudar o grafico: a janela sumiu, a cortina cobriu (GameEnded) e o jogo voltou, mas a cortina ficou ate o limite de 45 s (gave up waiting; in front: bb-probe).… | app.log 2026-12-21 00:01:26 a 00:02:12 e 00:06:45 a 00:07:03 |
+| D-PLAYNITE-PRESO-EM-EXECUCAO | 2026-12-21 | 2026-12-21 | 1 | Xbox, Bloodborne: o Playnite ficou mostrando o jogo em execucao, sem motivo claro (relato do Joao). Provavel: o jogo reiniciou como processo novo e o Playnite seguiu o antigo. O app nao mexe no Playn… | relato do Joao 2026-12-21; app.log 00:06:41 notice Stopped ignorado com o jogo a frente |

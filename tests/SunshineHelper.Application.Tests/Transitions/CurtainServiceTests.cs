@@ -734,6 +734,41 @@ public class CurtainServiceTests : ICurtainSurface, IPlayniteNoticeSource, IWind
     }
 
     [Fact]
+    public void A_game_that_restarts_itself_takes_the_curtain_away_when_it_comes_back()
+    {
+        // D-CORTINA-JOGO-REINICIA: a game restarts to apply its settings (Bloodborne): its window goes, Playnite shows
+        // for a moment, and the same game comes back as a new process. The curtain leaves and watches the new window.
+        GameInFrontAfterStart();
+        _env.Focus(_playnite);
+        _windowGone!();
+        _view!.Kind.ShouldBe(CurtainKind.GameEnded);
+
+        _env.Focus(_env.Start(201, "Charlie", _start));
+        _service.Tick();
+        _service.Tick();
+
+        _screen[^1].ShouldBe("hide");
+        _service.IsActive.ShouldBeFalse();
+        _watches[^1].ShouldStartWith("watch:Charlie:");
+        _log.Entries.ShouldContain(entry => entry.Message.Contains("the game came back", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Another_program_in_front_after_the_game_went_keeps_the_curtain()
+    {
+        GameInFrontAfterStart();
+        _env.Focus(_playnite);
+        _windowGone!();
+
+        _env.Focus(_env.Start(301, "Delta", _start));
+        _service.Tick();
+        _service.Tick();
+
+        _service.IsActive.ShouldBeTrue();
+        _view!.Kind.ShouldBe(CurtainKind.GameEnded);
+    }
+
+    [Fact]
     public void The_notice_that_comes_after_the_window_does_not_draw_the_curtain_again()
     {
         GameInFrontAfterStart();

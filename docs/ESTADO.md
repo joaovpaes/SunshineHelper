@@ -11,7 +11,8 @@
   ainda há microtravadas que no monitor quase somem (suspeita: transmissão, a medir com as estatísticas do Moonlight)
 - PV2, PR 5 (#524): Xbox 4K, 20 min: "fantástico", abertura imperceptível; Wonder com foto 128 a 168/s. Mario Kart isolado
   para depois do 0.2 (D-OVERLAY-JOGO-SEM-FOCO; vira grave se outro jogo repetir)
-- **PV2, PR 6 (em PR):** zoom da foto no Xbox 4K (D-OVERLAY-FOTO-ZOOM): cópia em pixels reais e tamanho no log; falta teste no Xbox
+- PV2, PR 6 (#525): zoom resolvido no Xbox (foto 3840x2160; app vê 2560x1440). Custo da foto 4K 63 a 94 ms (abertura até 139); decisão pendente: foto reduzida em 4K ou seguir para a I40
+- **Em PR:** cortina sai quando o jogo reinicia sozinho e volta (D-CORTINA-JOGO-REINICIA, Bloodborne); falta teste no Xbox
 - Depois: adendos aos ADRs 0042, 0058 e 0025 e o ADR do tema; DOC3 e DOC6
 - Problemas em aberto: `docs/progresso/ABERTOS.md` (gerado)
 - PV2, relato do João: às vezes uma travada na entrada (1 vez); números no `problemas.log`
