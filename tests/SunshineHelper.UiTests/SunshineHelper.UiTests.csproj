@@ -31,6 +31,11 @@
       <_Parameter1>AppBinDirectory</_Parameter1>
       <_Parameter2>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\..\src\SunshineHelper.App\bin\$(Configuration)\'))</_Parameter2>
     </AssemblyAttribute>
+    <!-- Where a failed test leaves its picture (CI2). -->
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>FailurePictures</_Parameter1>
+      <_Parameter2>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\..\TestResults\ui-falhas'))</_Parameter2>
+    </AssemblyAttribute>
   </ItemGroup>
 
 </Project>

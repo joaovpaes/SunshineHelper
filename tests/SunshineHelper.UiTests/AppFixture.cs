@@ -52,7 +52,17 @@ public sealed partial class AppFixture : IAsyncLifetime
 
         _automation = new UIA3Automation();
         _app = FlaUI.Core.Application.Launch(new ProcessStartInfo(FindExe()));
-        Main = _app.GetMainWindow(_automation, _wait);
+        try
+        {
+            Main = _app.GetMainWindow(_automation, _wait);
+        }
+        catch (Exception)
+        {
+            // No test runs without the window, so none would take the picture.
+            FailurePicture.Take("janela-nao-abriu");
+            throw;
+        }
+
         return ValueTask.CompletedTask;
     }
 

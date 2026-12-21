@@ -11,7 +11,7 @@ namespace SunshineHelper.UiTests;
 /// <see cref="ScreenTests"/>: check that a message appears and what lands in settings.json, never the wording.
 /// </summary>
 [Collection(AppDefinition.Name)]
-public class MoreScreenTests(AppFixture app)
+public class MoreScreenTests(AppFixture app) : PicturedTest
 {
     private static void RequireDesktop() =>
         Assert.SkipUnless(AppFixture.Enabled, "Mexe no settings.json de verdade; só roda onde " + AppFixture.EnableVariable + "=1.");

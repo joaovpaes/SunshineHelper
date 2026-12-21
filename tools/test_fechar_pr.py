@@ -12,10 +12,11 @@ class FecharPrTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         d = self.tmp.name
-        self.antigo = {k: getattr(fp, k) for k in ("ROADMAP", "ESTADO", "DIARIO", "COTA", "PENDENTE", "HOJE", "metricas", "hora")}
+        self.antigo = {k: getattr(fp, k) for k in ("IDEIAS", "IDEIAS_FEITAS", "ROADMAP", "ESTADO", "DIARIO", "COTA", "PENDENTE", "HOJE", "metricas", "hora")}
         fp.ROADMAP, fp.ESTADO = os.path.join(d, "ROADMAP.md"), os.path.join(d, "ESTADO.md")
         fp.DIARIO, fp.COTA, fp.PENDENTE = (os.path.join(d, "diario.log"), os.path.join(d, "cota.log"),
                                            os.path.join(d, ".cota-pendente.json"))
+        fp.IDEIAS, fp.IDEIAS_FEITAS = os.path.join(d, "ideias.log"), os.path.join(d, "ideias-feitas.log")
         fp.HOJE, fp.hora, fp.metricas = "2026-12-08", (lambda: "10:30"), (lambda pr: ("12", "0", "nao"))
         with open(fp.ROADMAP, "w", encoding="utf-8") as f:
             f.write(ROADMAP)
@@ -96,6 +97,14 @@ class FecharPrTests(unittest.TestCase):
         self.assertEqual(fp.pct("?"), "?")
         with self.assertRaises(Exception):
             fp.pct("abc")
+
+    def test_new_idea_never_reuses_the_number_of_a_finished_one(self):
+        with open(fp.IDEIAS, "w", encoding="utf-8") as f:
+            f.write("2026-12-01 | I2 | nova | usuario | - | aberta | -\n")
+        with open(fp.IDEIAS_FEITAS, "w", encoding="utf-8") as f:
+            f.write("2026-12-01 | I7 | aceita | usuario | - | pronta | E1\n")
+        self.roda("ideia", "outra")
+        self.assertIn(" | I8 | nova | ", self.linhas(fp.IDEIAS)[-1])
 
 
 if __name__ == "__main__":

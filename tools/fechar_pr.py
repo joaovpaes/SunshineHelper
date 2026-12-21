@@ -49,6 +49,7 @@ ESTADO = os.path.join(RAIZ, "docs", "ESTADO.md")
 DIARIO = os.path.join(RAIZ, "docs", "progresso", "diario.log")
 PROBLEMAS = os.path.join(RAIZ, "docs", "progresso", "problemas.log")
 IDEIAS = os.path.join(RAIZ, "docs", "progresso", "ideias.log")
+IDEIAS_FEITAS = os.path.join(RAIZ, "docs", "historico", "ideias-feitas.log")
 COTA = os.path.join(RAIZ, "docs", "progresso", "cota.log")
 PENDENTE = os.path.join(RAIZ, "docs", "progresso", ".cota-pendente.json")
 COTA_CAB = ("# data | hora | ciclo | ID | PR | modelo | esforço | tipo | semana_ini | semana_fim | janela_ini | janela_fim"
@@ -242,11 +243,11 @@ def atualiza_roadmap(id_, status):
     return mud
 
 
-def ideias_ultimas():
+def ideias_ultimas(caminho=None):
     """{ID: campos} com a última linha de cada ideia (ordem de criação)."""
     ult = {}
     try:
-        with open(IDEIAS, encoding="utf-8-sig") as f:
+        with open(caminho or IDEIAS, encoding="utf-8-sig") as f:
             for l in f:
                 c = [x.strip() for x in l.rstrip("\n").split("|")]
                 if l.startswith("#") or len(c) < 6 or not re.fullmatch(r"I\d+", c[1]):
@@ -340,7 +341,8 @@ def main(argv):
         ap.add_argument("resumo"); ap.add_argument("--origem", default="usuario", choices=["usuario", "claude", "teste", "copilot"])
         ap.add_argument("--marco", default="-")
         a = ap.parse_args(argv[1:])
-        n = max([int(k[1:]) for k in ideias_ultimas()] + [0]) + 1
+        # As ideias implantadas saem para o histórico; o número delas não volta a ser usado.
+        n = max([int(k[1:]) for k in [*ideias_ultimas(), *ideias_ultimas(IDEIAS_FEITAS)]] + [0]) + 1
         if not os.path.exists(IDEIAS):
             anexa(IDEIAS, IDEIA_CAB)
         anexa(IDEIAS, " | ".join([HOJE, f"I{n}", "nova", a.origem, limpa(a.marco), limpa(a.resumo), "-"]))

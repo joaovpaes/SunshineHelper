@@ -135,7 +135,9 @@ jobs:
         run: |
           status=0
           for project in tests/SunshineHelper.Domain.Tests tests/SunshineHelper.Application.Tests; do
-            dotnet test "$project" --configuration Release --no-build --nologo -v q --filter "$LINUX_FILTER"               --logger "console;verbosity=minimal" 2>&1 | tee -a ci.log || status=1
+            bash scripts/ci-test.sh "$project" --configuration Release --no-build --nologo -v q --filter "$LINUX_FILTER" \
+              --logger "console;verbosity=minimal" --logger "trx;LogFilePrefix=$(basename "$project")" \
+              --results-directory TestResults || status=1
           done
           exit $status
 
@@ -227,6 +229,15 @@ jobs:
         shell: pwsh
         run: ./scripts/ci-resumo-erros.ps1 -LogPath ci.log
 
+      - name: Upload the evidence of the failure (CI2)
+        if: ${{ failure() || cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: evidencias-rapido
+          path: TestResults/
+          if-no-files-found: ignore
+          retention-days: 7
+
       - name: Upload the binary logs
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -285,28 +296,17 @@ jobs:
 
       - name: Test
         # Quarantined tests run in the "quarentena" job, which is not a required check (CI1).
+        # LogFilePrefix, not LogFileName: with one fixed name each project overwrote the results of the one before (CI2).
         env:
           SUNSHINEHELPER_TEST_DISPLAY_CHANGE: '1'
         run: >
-          dotnet test --configuration Release --no-build --nologo -v q
+          bash scripts/ci-test.sh --configuration Release --no-build --nologo -v q
           --filter "Category!=Quarantine"
           --logger "console;verbosity=minimal"
-          --logger "trx;LogFileName=test-results.trx"
+          --logger "trx;LogFilePrefix=test-results"
           --collect:"XPlat Code Coverage"
           --results-directory TestResults
           -- DataCollectionRunSettings.DataCollectors.DataCollector.Configuration.Format=cobertura
-          2>&1 | tee -a ci.log
-
-      # E37b (ADR 0048): when a screen differs from its reference picture, the test writes the new picture and the
-      # difference here; the author looks at them and answers "pode aprovar visual".
-      - name: Upload the pictures that differ
-        if: failure()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: ui-diff
-          path: TestResults/ui-diff/
-          if-no-files-found: ignore
-          retention-days: 7
 
       # PF3 (ADR 0043): the app runs idle for 60 s and measures itself; it fails above the idle budget
       # (CPU < 0.2%, memory < 120 MB). The first 15 s (start-up) are not counted. It measures the app published with the
@@ -369,7 +369,10 @@ jobs:
       # TA6: the real window driven through UI Automation (FlaUI): the seven screens, the Profiles form and the
       # General settings, read back from settings.json. Alone in its own step: it needs the desktop to itself, and
       # it skips in the plain Test step above because SUNSHINEHELPER_UI_TESTS is not set there.
+      # The limit is for a stuck test: coverlet waits for the output of the test process, which outlives the end of
+      # the run (see scripts/ci-test.sh). By then --blame has already named the test (CI2).
       - name: Screens of the app (FlaUI)
+        timeout-minutes: 10
         env:
           SUNSHINEHELPER_UI_TESTS: '1'
         shell: pwsh
@@ -381,7 +384,7 @@ jobs:
           $map = Get-ChildItem -Path tests/SunshineHelper.App.Tests/bin/Release -Recurse -Filter 'CoverletSourceRootsMapping_*' |
             Select-Object -First 1
           dotnet coverlet $dll --target dotnet `
-            --targetargs 'test tests/SunshineHelper.UiTests --configuration Release --no-build --nologo -v q --logger console;verbosity=normal' `
+            --targetargs 'test tests/SunshineHelper.UiTests --configuration Release --no-build --nologo -v q --logger console;verbosity=normal --logger trx;LogFilePrefix=flaui --results-directory TestResults/flaui --blame-hang-timeout 3m --blame-hang-dump-type none' `
             --include '[SunshineHelper]*' --source-mapping-file $map.FullName --format cobertura --output TestResults/app-flaui/ 2>&1 | Tee-Object -FilePath ci.log -Append
           if ($LASTEXITCODE -ne 0) { throw "The screen tests failed (exit code $LASTEXITCODE)." }
 
@@ -591,6 +594,23 @@ jobs:
         shell: pwsh
         run: ./scripts/ci-resumo-erros.ps1 -LogPath ci.log
 
+      # CI2: one package with what explains the failure. "cancelled" covers the job's own time limit. The ui-diff
+      # folder has the screens that differ from the reference (E37b, ADR 0048); the author looks at them and answers
+      # "pode aprovar visual".
+      - name: Gather the evidence of the failure (CI2)
+        if: ${{ failure() || cancelled() }}
+        shell: pwsh
+        run: ./scripts/ci-evidencias.ps1
+
+      - name: Upload the evidence of the failure (CI2)
+        if: ${{ failure() || cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: evidencias
+          path: evidencias/
+          if-no-files-found: ignore
+          retention-days: 7
+
       - name: Upload the binary logs
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -636,7 +656,7 @@ jobs:
           SUNSHINEHELPER_TEST_DISPLAY_CHANGE: '1'
         run: |
           for project in $PROJECTS; do
-            dotnet test "$project" --configuration Release --nologo -v q --filter "Category=Quarantine" \
+            bash scripts/ci-test.sh "$project" --configuration Release --nologo -v q --filter "Category=Quarantine" \
               --logger "console;verbosity=minimal" --logger "trx;LogFileName=$(basename "$project").trx" \
               --results-directory quarantine || true   # the next step judges the results
           done

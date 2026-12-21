@@ -5,9 +5,12 @@
 .DESCRIPTION
     Reads the captured output of the build, format and test steps and keeps only the errors,
     one per line, as "file:line · rule · message". At most -Maximum lines.
+    A test that hung or took the process down has no result: its name comes from the Sequence_*.xml that
+    "dotnet test --blame" leaves in -ResultsDirectory, and goes first (CI2).
 #>
 param(
     [string] $LogPath = 'ci.log',
+    [string] $ResultsDirectory = 'TestResults',
     [int] $Maximum = 20
 )
 
@@ -38,6 +41,16 @@ $failedAt = -1
 
 function Add-Entry([string] $entry) {
     if ($seen.Add($entry)) { $found.Add($entry) }
+}
+
+if (Test-Path -LiteralPath $ResultsDirectory) {
+    foreach ($file in Get-ChildItem -LiteralPath $ResultsDirectory -Filter 'Sequence_*.xml' -File -Recurse) {
+        try { $sequence = [xml](Get-Content -LiteralPath $file.FullName -Raw -Encoding utf8) }
+        catch { Write-Host "Unreadable: $($file.Name)"; continue }
+        foreach ($test in $sequence.SelectNodes('//Test[@Completed="False"]')) {
+            Add-Entry "teste · TRAVOU OU DERRUBOU O PROCESSO · $(Get-ShortText $test.GetAttribute('DisplayName'))"
+        }
+    }
 }
 
 if (Test-Path -LiteralPath $LogPath) {

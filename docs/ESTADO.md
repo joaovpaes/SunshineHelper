@@ -3,10 +3,12 @@
 
 ## Agora
 - Marco: 0.2 · Transições. Plano: revisão 40 ajustada (ROADMAP): Fase 0 → Fase 1 → refino → `v0.2.0-rc.1` → `v0.2.0`
-- DOC6 mesclado (#536) e dois testes de janela instáveis corrigidos (#537, só testes): `python tools/checar_docs.py` confere este arquivo (3,5 KB, IDs, problemas em aberto), também na CI
+- DOC6 mesclado (#536): `python tools/checar_docs.py` confere este arquivo, também na CI; testes de janela corrigidos (#537)
 - DOC5 mesclado (#538): `CLAUDE.md` até 8 KB (conferido na CI) e regras por pasta em `.claude/rules/`
-- CI1 feito: teste instável roda no job `quarentena`, que não trava PR; contagem em `python tools/quarentena.py contar`
-- **Próximo:** CI2 (evidência em toda falha da CI)
+- CI1 mesclado (#539): teste instável roda no job `quarentena`, que não trava PR; contagem em `python tools/quarentena.py contar`
+- CI2 feito: falha na CI deixa o artefato `evidencias`, e teste travado é encerrado e aparece pelo nome
+- `ideias.log` só com ideias não implantadas (João); as feitas, em `docs/historico/ideias-feitas.log`
+- **Próximo:** EV1 (pacote por execução do teste no tablet)
 - Bloqueios: nenhum. Problemas em aberto: `docs/progresso/ABERTOS.md` (gerado)
 - PV2 (abertura do overlay com jogo): PRs #519 a #525 mesclados. Decisão pendente: foto reduzida em 4K (custo de 63 a
   94 ms) ou seguir para a I40. Microtravadas no celular: medir com as estatísticas do Moonlight

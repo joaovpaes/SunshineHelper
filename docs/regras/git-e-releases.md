@@ -43,4 +43,5 @@ Abra este arquivo ao criar ramo, commit, PR, mesclar, publicar versão, abrir co
 - Ideia nova, do usuário ou sua: registre na hora (`python tools/fechar_pr.py ideia "resumo" --origem usuario|claude|teste --marco X`) e siga a tarefa; não implemente e não deixe só em "Sugestões". Se contrariar um ADR ou pilar, cite qual no resumo.
 - Triagem na abertura de cada ciclo: `fechar_pr.py ideias` e `gh issue list --label ideia --state open`; uma por vez, pergunte o destino (aceita → novo E ou M no ROADMAP com marco, via `ideia-status`; depois; descartada; fora-do-escopo). Nada é implementado sem a decisão do usuário.
 - Defeito não é ideia: vai para `problema` (gravidade).
+- Ideia implantada sai do `ideias.log` para `docs/historico/ideias-feitas.log` (adendo do ADR 0056).
 
