@@ -308,3 +308,4 @@
 2026-12-21 | - | I41 | feito | #528 | - | I41b mesclado; falta teste no aparelho (linha Mouse) | 589 | 0 | nao
 2026-12-21 | - | E18 | em andamento | #530 | - | icone do cartao: monitor vira TV Stick; visual aprovado | 11 | 0 | nao
 2026-12-21 | - | E18 | em andamento | #530 | - | icone TV Stick mesclado; E18 segue com as abas do editor | 15 | 0 | nao
+2026-12-21 | - | I42 | em andamento | #531 | - | criar perfil do aparelho pelo overlay (overlay.createProfile desligado); visual aprovado | 515 | 0 | nao
