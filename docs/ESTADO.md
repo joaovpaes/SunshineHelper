@@ -10,7 +10,7 @@
 - `ideias.log` só com ideias não implantadas (João); as feitas, em `docs/historico/ideias-feitas.log`
 - EV1 mesclado (#541): cada teste no tablet deixa `results.json` e uma pasta por caso (`docs/regras/testes-automatizados.md`)
 - EV2 mesclado (#542): cada execução no tablet deixa `summary.md` (até 3 KB) com falhas novas, persistentes e consertadas
-- EV6 (PR aberto): `summary.md` e `results.json` com a abertura do overlay (1ª e seguintes, comum e administrador,
+- EV6 (#543): `summary.md` e `results.json` com a abertura do overlay (1ª e seguintes, comum e administrador,
   mediana e p95) e os quadros > 100 ms por tela; o app escreve a linha `frames by screen` ao fechar o overlay
 - **Próximo:** PV3 (medir Ajustes e Perfis com o EV6; pede uma execução no tablet com o app novo) ou PV11
 - Bloqueios: nenhum. Problemas em aberto: `docs/progresso/ABERTOS.md` (gerado)
