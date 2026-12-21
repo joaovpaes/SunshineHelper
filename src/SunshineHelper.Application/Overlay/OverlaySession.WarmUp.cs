@@ -29,7 +29,7 @@ public sealed partial class OverlaySession
 
         _windowWarm = true;
         TimeSpan started = _clock.Elapsed;
-        IOverlaySurface window = _desktop.CreateSurface(_host.GameNames.Display);
+        IOverlaySurface window = _desktop.CreateSurface(_host.GameNames.Display, cover: null);
         try
         {
             window.OpenOffScreen();

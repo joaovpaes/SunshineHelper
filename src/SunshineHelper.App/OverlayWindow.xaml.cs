@@ -93,9 +93,35 @@ public partial class OverlayWindow : Window, IOverlaySurface
     /// (D-OVERLAY-PAUSA-QUADROS). Set before the window has a handle.</summary>
     internal bool BlendedByWindows
     {
-        get => !AllowsTransparency;
-        init => AllowsTransparency = !value;
+        get => _blended && !Covers;
+        init
+        {
+            _blended = value;
+            AllowsTransparency = !value && !Covers;
+        }
     }
+
+    private bool _blended;
+
+    /// <summary>PV2 (D-OVERLAY-PAUSA-QUADROS, <c>overlay.coverGame</c>): the picture of the frozen game, shown under the
+    /// veil in an opaque window, so with FreeSync the screen no longer follows the stopped game. Same look; it takes
+    /// precedence over <see cref="BlendedByWindows"/>. Set before the window has a handle.</summary>
+    internal System.Windows.Media.ImageSource? GamePicture
+    {
+        get => Picture.Source;
+        init
+        {
+            Picture.Source = value;
+            if (value is not null)
+            {
+                AllowsTransparency = false;
+                Background = _ground;
+            }
+        }
+    }
+
+    /// <summary>True when the window shows the picture of the game instead of the game itself.</summary>
+    internal bool Covers => Picture.Source is not null;
 
     protected override void OnSourceInitialized(EventArgs e)
     {
@@ -302,7 +328,7 @@ public partial class OverlayWindow : Window, IOverlaySurface
             System.Windows.Media.CompositionTarget.Rendering -= OnRendering;
             log(cadence.Describe(what, asked)
                 + string.Create(CultureInfo.InvariantCulture, $"; first frame {firstFrameMs} ms after asked")
-                + (BlendedByWindows ? "; mixed by Windows" : "; mixed by WPF"));
+                + (Covers ? "; over the picture of the game" : BlendedByWindows ? "; mixed by Windows" : "; mixed by WPF"));
         };
     }
 

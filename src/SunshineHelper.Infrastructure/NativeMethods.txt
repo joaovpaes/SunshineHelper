@@ -75,6 +75,17 @@ DwmGetWindowAttribute
 // Transitions/WindowsCurtainWindows.cs (the curtain minimizes a store window in its way)
 ShowWindowAsync
 
+// Overlay/GdiScreenCopy.cs (the picture of the frozen game under the overlay's veil, PV2)
+GetSystemMetrics
+GetDC
+ReleaseDC
+CreateCompatibleDC
+CreateCompatibleBitmap
+SelectObject
+BitBlt
+DeleteObject
+DeleteDC
+
 // Transitions/ClickThroughWindow.cs (the curtain: no focus, mouse goes through, faded by Windows)
 SetWindowLong
 SetLayeredWindowAttributes

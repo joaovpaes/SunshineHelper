@@ -75,8 +75,37 @@ internal sealed class WindowsOverlayDesktop : IOverlayDesktop
     public string Text(string key) =>
         System.Windows.Application.Current.TryFindResource(key) as string ?? key;
 
-    public IOverlaySurface CreateSurface(Func<string?, string> displayName) =>
-        new OverlayWindow { DisplayName = displayName, CadenceLog = _cadenceLog, BlendedByWindows = _smoothWindow?.Invoke() == true };
+    public IOverlaySurface CreateSurface(Func<string?, string> displayName, ScreenPicture? cover) =>
+        new OverlayWindow
+        {
+            DisplayName = displayName,
+            CadenceLog = _cadenceLog,
+            GamePicture = cover?.Image as System.Windows.Media.ImageSource,
+            BlendedByWindows = _smoothWindow?.Invoke() == true,
+        };
+
+    public ScreenPicture? TakeScreenPicture()
+    {
+        try
+        {
+            return GdiScreenCopy.Copy((bitmap, width, height) =>
+            {
+                // A copy of its own, frozen so it is free to draw: the bitmap is deleted right after.
+                var image = System.Windows.Interop.Imaging.CreateBitmapSourceFromHBitmap(
+                    bitmap,
+                    0,
+                    new System.Windows.Int32Rect(0, 0, width, height),
+                    System.Windows.Media.Imaging.BitmapSizeOptions.FromEmptyOptions());
+                image.Freeze();
+                return new ScreenPicture(image, width, height);
+            });
+        }
+        catch (System.Runtime.InteropServices.COMException)
+        {
+            // Out of graphics memory or the screen changed meanwhile: the session falls back to the window of today.
+            return null;
+        }
+    }
 
     public Task<CreatedPackage> CreatePackageAsync() =>
         // Event logs and the other programs' files take a while: off the overlay's thread.
