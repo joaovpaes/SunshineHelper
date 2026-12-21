@@ -2,6 +2,9 @@
 <!-- Até 5 linhas sem jargão: o que mudou, por quê, o que testar, risco. -->
 
 **ID do plano:**
+**Fecha:**
+<!-- O que este merge encerra: IDs do ROADMAP ou do ABERTOS.md separados por vírgula, sem mais texto, ou "nada".
+     Problema que ainda depende de teste no aparelho não entra: feche depois, com a evidência. -->
 **Pilares tocados:**
 
 ## O que mudou

@@ -314,3 +314,4 @@
 2026-12-21 | - | I43a | feito | #532 | - | mesclado; falta a prova num aparelho, com e sem jogo | 726 | 0 | nao
 2026-12-21 | - | I43a | testado no PC | #532 | - | Celular ok (2026-12-21): 5 encerramentos pelo overlay, 4 com jogo e 1 sem; do A ao fim 6 a 16 s; Desktop (linha apagada) nao testado | 726 | 0 | nao
 2026-12-21 | - | I43b | feito | #533 | - | mesclado; falta a prova num aparelho, com e sem jogo | 369 | 0 | nao
+2026-12-21 | - | I43c | feito | #534 | - | Cortina de saida: espera ate 45 s o jogo sem janela, sem mouse nem aviso por cima, e ao sair pelo Playnite; falta o reteste no celular | 248 | 1 | nao

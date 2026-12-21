@@ -16,8 +16,8 @@ O resumo está no `CLAUDE.md` ("Protocolo de sessão", "AVISO DE SESSÃO", "Como
 
 ## Fim de cada PR
 1. Corpo do PR completo (modelo abaixo).
-2. `docs/ESTADO.md` atualizado (máx. ~3 KB; excedente em `docs/historico/`) e linha no diário (`fechar_pr.py`; antes do
-   A9, à mão).
+2. `docs/ESTADO.md` atualizado (máx. ~3 KB; excedente em `docs/historico/`) e, depois do merge, `python tools/fechar_pr.py
+   mesclado N` (lê o campo `Fecha:` do PR; nenhuma linha de status à mão).
 3. Ramo enviado e `git status` limpo.
 4. Resposta ao João: resumo curto, **um** cartão e o aviso de sessão com a primeira mensagem pronta.
 5. Cota: só quando o João informar (cartão **DADO** opcional); não pedir `/usage` por PR (adendo 3 do ADR 0055). Se informar, `fechar_pr.py ID feito --cota "..."`.
@@ -118,7 +118,7 @@ Regras:
 - Roteiro:
 ```
 
-Citar ID do plano, ADR e pilares tocados. Se o João recusou troca de modelo ou pediu um nível específico, registrar aqui.
+Preencher `**Fecha:** <IDs>` ou `**Fecha:** nada` (só IDs e vírgulas; o `fechar_pr.py mesclado` lê). Citar ID do plano, ADR e pilares tocados. Se o João recusou troca de modelo ou pediu um nível específico, registrar aqui.
 
 ## Lembretes que valem desde antes da adaptação
 - O GitHub não deixa o Claude editar uma release já publicada: o texto novo vai pronto e o João edita pelo lápis.
