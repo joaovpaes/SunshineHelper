@@ -77,6 +77,7 @@ ShowWindowAsync
 
 // Overlay/GdiScreenCopy.cs (the picture of the frozen game under the overlay's veil, PV2)
 GetSystemMetrics
+SetThreadDpiAwarenessContext
 GetDC
 ReleaseDC
 CreateCompatibleDC

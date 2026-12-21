@@ -88,6 +88,7 @@ internal sealed class WindowsOverlayDesktop : IOverlayDesktop
     {
         try
         {
+            var (seenWidth, seenHeight) = GdiScreenCopy.SeenSize();
             return GdiScreenCopy.Copy((bitmap, width, height) =>
             {
                 // A copy of its own, frozen so it is free to draw: the bitmap is deleted right after.
@@ -97,7 +98,7 @@ internal sealed class WindowsOverlayDesktop : IOverlayDesktop
                     new System.Windows.Int32Rect(0, 0, width, height),
                     System.Windows.Media.Imaging.BitmapSizeOptions.FromEmptyOptions());
                 image.Freeze();
-                return new ScreenPicture(image, width, height);
+                return new ScreenPicture(image, width, height, seenWidth, seenHeight);
             });
         }
         catch (System.Runtime.InteropServices.COMException)
