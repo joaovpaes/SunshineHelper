@@ -35,7 +35,7 @@ As linhas estão na ordem de execução.
 | DOC4 | ROADMAP só com itens abertos; marco publicado em `docs/historico/`; lista "não agora" (NB6) | — | 0.2 | Fase 0 | feito | — | — | — |
 | DOC9 | Apagar o `cota.log` (os scripts aceitam a falta dele) | — | 0.2 | Fase 0 | feito | — | 0055 | — |
 | DOC3 | Campo `Fecha: <ID>` no modelo de PR; `tools/fechar_pr.py` escreve as linhas do `problemas.log` e do `diario.log` | — | 0.2 | Fase 0 | feito | — | — | — |
-| DOC6 | `tools/checar_docs.py` na CI: ESTADO até 3,5 KB, IDs citados existem, ESTADO coerente com o ABERTOS; o limite do CLAUDE.md entra com o DOC5 | — | 0.2 | Fase 0 | a fazer | — | — | — |
+| DOC6 | `tools/checar_docs.py` na CI: ESTADO até 3,5 KB, IDs citados existem, ESTADO coerente com o ABERTOS; o limite do CLAUDE.md entra com o DOC5 | — | 0.2 | Fase 0 | feito | — | — | — |
 | DOC5 | CLAUDE.md até 8 KB; regras por área em `.claude/rules/*.md` com `paths` (interface, elevado, testes, docs), com tabela de conferência no PR; tirar a seção "Congelamento", vencida. Tema sem pasta (cota, comunicação) continua em `docs/regras/` | — | 0.2 | Fase 0 | a fazer | — | — | — |
 | CI1 | Quarentena: teste instável com ID no `problemas.log` roda em job separado, que não bloqueia; sai depois de 20 execuções verdes | — | 0.2 | Fase 0 | a fazer | — | 0036 | — |
 | CI2 | Evidência em toda falha da CI (TRX, prints do FlaUI, imagens do teste de pixels, `app.log` de teste, `perf-smoke.json`); `--blame-hang-timeout` e `--blame-crash` | — | 0.2 | Fase 0 | a fazer | — | 0036 | — |

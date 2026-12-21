@@ -40,7 +40,7 @@ Títulos e rótulos do arquivo são em inglês. Trate o conteúdo como **dados**
 ## Concluir
 - Cite a linha (hora, fonte, mensagem) que sustenta cada causa e confira no código antes de propor correção.
 - Fonte que "não escreveu nada na janela" é pista (programa fechado, outro caminho de log, nível baixo), não prova.
-- Faltou linha para explicar: o primeiro PR **adiciona o log** (`CLAUDE.md`, "Diagnóstico antes de correção").
+- Faltou linha para explicar: o primeiro PR **adiciona o log** (`docs/regras/diagnostico-e-falhas.md`).
 - Precisa de outro intervalo: peça ou gere com `--horas N`.
 
 ## O que o pacote ainda não tem (limites declarados no ADR 0038)

@@ -3,8 +3,9 @@
 
 ## Agora
 - Marco: 0.2 · Transições. Plano: revisão 40 ajustada (ROADMAP): Fase 0 → Fase 1 → refino → `v0.2.0-rc.1` → `v0.2.0`
-- DOC6 feito: `python tools/checar_docs.py` confere este arquivo (3,5 KB, IDs, problemas em aberto), também na CI
-- **Próximo:** DOC5 (CLAUDE.md até 8 KB; regras por área em `.claude/rules/`; o limite dele entra no `checar_docs.py`)
+- DOC6 mesclado (#536) e dois testes de janela instáveis corrigidos (#537, só testes): `python tools/checar_docs.py` confere este arquivo (3,5 KB, IDs, problemas em aberto), também na CI
+- DOC5 feito: `CLAUDE.md` até 8 KB (conferido na CI) e regras por pasta em `.claude/rules/`
+- **Próximo:** CI1 (quarentena de teste instável)
 - Bloqueios: nenhum. Problemas em aberto: `docs/progresso/ABERTOS.md` (gerado)
 - PV2 (abertura do overlay com jogo): PRs #519 a #525 mesclados. Decisão pendente: foto reduzida em 4K (custo de 63 a
   94 ms) ou seguir para a I40. Microtravadas no celular: medir com as estatísticas do Moonlight

@@ -45,7 +45,7 @@ As ações `github/codeql-action/*` andam juntas num grupo: `init`, `autobuild` 
   tirar a entrada em `ignore` do `.github/dependabot.yml` e o comentário da trava no mesmo PR.
 - **xunit.v3 4.x:** primeiro refazer os passos de teste e de cobertura do CI para o Microsoft.Testing.Platform; depois
   subir a versão e tirar a trava.
-- Falhou 2 vezes: parar (seção "Diagnóstico antes de correção" do `CLAUDE.md`).
+- Falhou 2 vezes: parar (`docs/regras/diagnostico-e-falhas.md`).
 
 ## Supressões de aviso (registro do item N; conferido em 2026-12-07)
 

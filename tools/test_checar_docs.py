@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Testes da conferência do ESTADO.md (ROADMAP DOC6)."""
+"""Testes da conferência do ESTADO.md, do CLAUDE.md e das regras por pasta (ROADMAP DOC6 e DOC5)."""
 import unittest
 
 import checar_docs as cd
@@ -70,6 +70,26 @@ class Problemas(unittest.TestCase):
 
     def test_id_que_tambem_e_do_plano_nao_conta_como_problema(self):
         self.assertEqual(conferir("T8"), [])
+
+
+class Claude(unittest.TestCase):
+    def test_no_limite_passa_e_um_byte_a_mais_falha(self):
+        self.assertEqual(cd.conferir_claude("a" * cd.MAX_CLAUDE), [])
+        self.assertEqual(len(cd.conferir_claude("a" * (cd.MAX_CLAUDE + 1))), 1)
+
+
+class RegrasPorPasta(unittest.TestCase):
+    REGRA = '---\npaths:\n  - "src/**"\n  - "nada/**"\n---\n\n# Regra\n'
+
+    def test_todo_padrao_precisa_achar_arquivo(self):
+        self.assertEqual(cd.conferir_regra(self.REGRA, lambda p: True), [])
+        erros = cd.conferir_regra(self.REGRA, lambda p: p == "src/**")
+        self.assertEqual(erros, ["nenhum arquivo em nada/**"])
+
+    def test_regra_sem_paths_falha(self):
+        for texto in ("# Regra\n", "---\nnome: x\n---\n# Regra\n"):
+            with self.subTest(texto):
+                self.assertEqual(len(cd.conferir_regra(texto, lambda p: True)), 1)
 
 
 if __name__ == "__main__":

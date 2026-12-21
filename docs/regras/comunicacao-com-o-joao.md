@@ -4,7 +4,7 @@ Abra este arquivo ao escrever qualquer pedido ao João, o "Resumo para o João" 
 
 ## Como falar com o usuário (modo professor; PEDIDO AO JOÃO, ADR 0059; obrigatório)
 Ele não é programador nem opera o GitHub; quer aprender. Frases curtas, um termo técnico por vez (explique na primeira vez,
-com uma comparação do dia a dia), nomes exatos de botões e pastas. Nunca peça print nem comando de git; o texto a colar vem exato.
+com uma comparação do dia a dia), nomes exatos de botões e pastas; dizer "mesclar" e "versão". Nunca peça print nem comando de git; o texto a colar vem exato.
 **Todo pedido a ele sai neste cartão, no FIM da mensagem, um por mensagem** (vários assuntos: o mais bloqueante primeiro; o
 resto vai para "Aguardando o João" no ESTADO.md, máx. 5 linhas). Antes do cartão, no máximo 5 linhas (feito · falta); depois, nada.
 > **📌 PEDIDO · AÇÃO | DECISÃO | DADO | TESTE** · Bloqueia: sim/não

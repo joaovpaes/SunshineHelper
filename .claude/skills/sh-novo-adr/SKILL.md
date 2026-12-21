@@ -24,7 +24,7 @@ Ajuste pequeno dentro de uma decisão já tomada vira **adendo**, não ADR novo.
 4. Preencher: Status, Data (AAAA-MM-DD), Contexto, Decisão, Alternativas consideradas, Consequências. Em português.
 5. Status: `proposta` até o usuário aceitar; `aceita`; `substituída por NNNN`. Nunca marcar `aceita` sem o usuário.
 6. Acrescentar a linha na tabela de `docs/adr/README.md` (ADR · Decisão · Status · Data).
-7. Se a decisão muda um pilar ou uma regra de tema, atualizar o `CLAUDE.md` ou `docs/regras/` no mesmo PR.
+7. Se a decisão muda um pilar ou uma regra de tema, atualizar o `CLAUDE.md`, `.claude/rules/` ou `docs/regras/` no mesmo PR.
 
 ## Substituir
 O ADR antigo recebe `substituída por NNNN` no Status (ou "…; <parte> substituída por NNNN"); o novo diz o que substitui.

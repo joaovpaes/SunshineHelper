@@ -1,9 +1,13 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Confere o docs/ESTADO.md (ROADMAP DOC6, zero tokens). Não grava nada; sai 1 se algo está errado.
+"""Confere o docs/ESTADO.md, o CLAUDE.md e as .claude/rules/ (ROADMAP DOC6 e DOC5, zero tokens). Não grava nada; sai 1 se algo está errado.
 
 Uso, na raiz do repositório: `python tools/checar_docs.py`
 
+- CLAUDE.md: até 8 KB (regra nova vai para .claude/rules/ ou docs/regras/).
+- Regras por pasta: cada .claude/rules/*.md tem `paths`, e todo padrão acha algum arquivo (senão nunca carrega).
+
+No ESTADO.md:
 - Tamanho: até 3,5 KB (o excedente vai para docs/historico/).
 - IDs: todo ID citado aparece no ROADMAP (o atual ou os feitos, em docs/historico/), no problemas.log ou no ideias.log.
   Só conta como ID o que começa como um ID do plano: AP4, JR1 e HDR10 passam direto. "I43c" vale se o I43 existe.
@@ -16,6 +20,7 @@ import gerar_abertos
 
 RAIZ = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 MAX_ESTADO = 3584
+MAX_CLAUDE = 8192
 ID = re.compile(r"(?<![\w-])(?:[A-Z]+\d*[a-z]?(?:-[A-Z0-9]+)+|[A-Z]+\d+)[a-z]?(?![\w-])")
 
 
@@ -67,6 +72,26 @@ def conferir_estado(estado, plano, problemas, ideias, adrs):
     return erros
 
 
+def conferir_claude(texto):
+    tamanho = len(texto.encode("utf-8"))
+    if tamanho <= MAX_CLAUDE:
+        return []
+    return [f"{tamanho} bytes (limite {MAX_CLAUDE}): leve a regra para .claude/rules/ ou docs/regras/"]
+
+
+def conferir_regra(texto, existe):
+    """Erros do cabeçalho `paths` de uma regra; `existe(padrao)` diz se o padrão acha algum arquivo."""
+    cabecalho = re.match(r"---\npaths:\n((?:  - \"[^\"]+\"\n)+)---\n", texto)
+    if not cabecalho:
+        return ["falta o cabeçalho com `paths` (uma lista de padrões entre aspas)"]
+    return [f"nenhum arquivo em {p}" for p in re.findall(r'"([^"]+)"', cabecalho.group(1)) if not existe(p)]
+
+
+def existe_arquivo(padrao):
+    achados = glob.iglob(os.path.join(RAIZ, *padrao.split("/")), recursive=True)
+    return any(os.path.isfile(a) for a in achados)
+
+
 def ler(*partes):
     with open(os.path.join(RAIZ, *partes), encoding="utf-8-sig") as f:
         return f.read()
@@ -76,13 +101,19 @@ def main():
     feitos = sorted(glob.glob(os.path.join(RAIZ, "docs", "historico", "ROADMAP-feitos-*.md")))
     plano = "\n\n".join([ler("docs", "plano", "ROADMAP.md"), *(ler(f) for f in feitos)])
     adrs = {n[:4] for n in os.listdir(os.path.join(RAIZ, "docs", "adr")) if re.match(r"\d{4}-", n)}
-    erros = conferir_estado(ler("docs", "ESTADO.md"), plano, gerar_abertos.ler_log(),
-                            ler("docs", "progresso", "ideias.log"), adrs)
-    for erro in erros:
-        print(f"erro: docs/ESTADO.md: {erro}")
-    if not erros:
-        print("docs/ESTADO.md: OK")
-    return 1 if erros else 0
+    erros = {
+        "docs/ESTADO.md": conferir_estado(ler("docs", "ESTADO.md"), plano, gerar_abertos.ler_log(),
+                                          ler("docs", "progresso", "ideias.log"), adrs),
+        "CLAUDE.md": conferir_claude(ler("CLAUDE.md")),
+    }
+    for regra in sorted(glob.glob(os.path.join(RAIZ, ".claude", "rules", "*.md"))):
+        erros[f".claude/rules/{os.path.basename(regra)}"] = conferir_regra(ler(regra), existe_arquivo)
+    for arquivo, lista in erros.items():
+        for erro in lista:
+            print(f"erro: {arquivo}: {erro}")
+        if not lista:
+            print(f"{arquivo}: OK")
+    return 1 if any(erros.values()) else 0
 
 
 if __name__ == "__main__":

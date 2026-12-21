@@ -19,7 +19,7 @@ Windows, e quando o ambiente do Claude (plugins e MCP) for assunto.
   (`DisplayVersion`, `CurrentBuild`, `UBR`).
 - **Hardware:** o que o Sunshine exige na versão aprovada. Nada a mais.
 - Nunca propor runtime instalado à parte, driver, hardware ou ajuste manual além disso. Se a tarefa exigir, pare e use
-  o protocolo de escalada.
+  o protocolo de escalada. Requisito a mais só em recurso opcional e desligado (ADR 0051).
 - O README mantém a tabela de pré-requisitos com a coluna "quem exige"; ao aprovar versão nova de uma dependência,
   confira a documentação oficial e atualize a tabela no mesmo PR.
 - **Toda versão publicada** (preview, candidata e estável) tem a seção **Pré-requisitos / Requirements** nas notas,
@@ -35,4 +35,4 @@ Windows, e quando o ambiente do Claude (plugins e MCP) for assunto.
 - `NÃO VERIFICADO · sem acesso ao comando claude` não é FALTA: o usuário usa o VS Code e o comando `claude` não está no
   PATH (a extensão traz uma cópia própria, sem o comando). Não cobre plugin nem MCP por isso: peça a instalação do
   Claude Code CLI antes do ciclo C1 (o passo a passo está no Manual Operativo dele).
-- Não recomendar outros plugins ou MCPs. Ideia nova vai para `docs/progresso/ideias.log` (seção "Ideias" do `CLAUDE.md`).
+- Não recomendar outros plugins ou MCPs. Ideia nova vai para `docs/progresso/ideias.log` (seção "Ideias" de `docs/regras/git-e-releases.md`).

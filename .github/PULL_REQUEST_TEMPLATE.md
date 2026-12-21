@@ -24,7 +24,7 @@
 ## Auto-revisão
 <!-- O checklist da skill `sh-padroes-codigo`, marcado, ou "PR só de documentação". -->
 
-Li as regras do tema em `docs/regras/`: sim / não se aplica
+Li as regras do tema em `.claude/rules/` e `docs/regras/`: sim / não se aplica
 
 ## Checklist
 
