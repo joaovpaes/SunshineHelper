@@ -276,6 +276,12 @@ public static class DiagnosticEvents
 
     public static DiagnosticEvent TriggerMissing { get; } = new(7013, "trigger-missing");
 
+    public static DiagnosticEvent VirtualGamepadOk { get; } = new(7014, "virtual-gamepad-ok");
+
+    public static DiagnosticEvent VirtualGamepadProblem { get; } = new(7015, "virtual-gamepad-problem");
+
+    public static DiagnosticEvent VirtualGamepadCheckFailed { get; } = new(7016, "virtual-gamepad-check-failed");
+
     public static DiagnosticEvent SunshineLogEvent { get; } = new(7021, "sunshine-log-event");
 
     public static DiagnosticEvent DevicesReadFailed { get; } = new(8001, "devices-read-failed");
@@ -440,6 +446,9 @@ public static class DiagnosticEvents
         TriggerCheckFailed,
         TriggerBack,
         TriggerMissing,
+        VirtualGamepadOk,
+        VirtualGamepadProblem,
+        VirtualGamepadCheckFailed,
         SunshineLogEvent,
         DevicesReadFailed,
         DevicesInvalid,

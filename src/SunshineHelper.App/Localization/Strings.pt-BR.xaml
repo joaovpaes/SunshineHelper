@@ -135,6 +135,11 @@
     <sys:String x:Key="Panel.Log.On">Leitor do log ativo.</sys:String>
     <sys:String x:Key="Panel.Problems">Problemas ao iniciar:</sys:String>
     <sys:String x:Key="Panel.TriggerMissing">O Trigger sumiu: {0}. O antivírus pode tê-lo posto em quarentena, e sem ele a transmissão pode não abrir. Confira o histórico de proteção do antivírus. O app não restaura nem reinstala sozinho.</sys:String>
+    <sys:String x:Key="Panel.Gamepad.Title">O overlay pode não ver o seu controle. O Sunshine precisa criar um controle de Xbox 360 pelo ViGEmBus, e hoje:</sys:String>
+    <sys:String x:Key="Panel.Gamepad.DriverMissing">• O ViGEmBus (o programa que cria o controle no PC) não está instalado. Instale a versão 1.22.0 pelo site oficial dele.</sys:String>
+    <sys:String x:Key="Panel.Gamepad.DriverOption">• O Sunshine não está usando o ViGEmBus. Na página do Sunshine, em Configuration › Input, escolha o ViGEmBus como driver do controle (gamepad_driver = vigembus).</sys:String>
+    <sys:String x:Key="Panel.Gamepad.GamepadOption">• O Sunshine não cria um controle de Xbox 360. Na página do Sunshine, em Configuration › Input, escolha Xbox 360 como tipo de controle (gamepad = x360).</sys:String>
+    <sys:String x:Key="Panel.Gamepad.Untouched">A transmissão funciona assim mesmo, mas o combo e o overlay podem não responder. O app não muda o Sunshine nem instala nada sozinho.</sys:String>
     <sys:String x:Key="Panel.NotApplied">Aviso: não foi aplicado nesta transmissão: {0}. O resto do perfil está ativo. Se repetir, gere o pacote de diagnóstico na tela Log.</sys:String>
     <sys:String x:Key="Module.display">Resolução</sys:String>
     <sys:String x:Key="Module.hdr">HDR</sys:String>
@@ -162,6 +167,8 @@
     <sys:String x:Key="Crash.Ui.Text">Uma tela do SunshineHelper teve um erro. A transmissão continua. Se repetir, gere o pacote de diagnóstico na tela Log.</sys:String>
     <sys:String x:Key="Trigger.Missing.Title">O Trigger sumiu</sys:String>
     <sys:String x:Key="Trigger.Missing.Text">O antivírus pode tê-lo posto em quarentena, e a transmissão pode não abrir. Veja a tela Painel.</sys:String>
+    <sys:String x:Key="Gamepad.Problem.Title">O overlay pode não ver o seu controle</sys:String>
+    <sys:String x:Key="Gamepad.Problem.Text">O Sunshine não está criando o controle que o app lê. Veja o que falta na tela Painel.</sys:String>
     <sys:String x:Key="Crash.Startup.Title">O SunshineHelper não abriu</sys:String>
     <sys:String x:Key="Crash.Startup.Text">O app vai fechar agora. Abra de novo; se repetir, gere o pacote de diagnóstico.</sys:String>
 

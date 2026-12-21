@@ -1,6 +1,7 @@
 using System.Text;
 using System.Text.Json;
 using SunshineHelper.Application.Diagnostics;
+using SunshineHelper.Domain.Gamepad;
 
 namespace SunshineHelper.Infrastructure.Diagnostics;
 
@@ -43,9 +44,10 @@ public sealed class AppLogSource(string logPath) : IDiagnosticSource
 /// <summary>
 /// Sunshine: its log in the window, a few keys of <c>sunshine.conf</c> and the names and
 /// commands of <c>apps.json</c>, from the folder of the log the user configured. Never
-/// reads <c>sunshine_state.json</c> nor any credential (ADR 0038, P11).
+/// reads <c>sunshine_state.json</c> nor any credential (ADR 0038, P11). With
+/// <paramref name="driverInstalled"/>, also the virtual controller check (ADR 0042, CT1).
 /// </summary>
-public sealed class SunshineSource(string? logPath) : IDiagnosticSource
+public sealed class SunshineSource(string? logPath, Func<bool?>? driverInstalled = null) : IDiagnosticSource
 {
     public static readonly IReadOnlyList<string> ConfigKeys =
         ["min_log_level", "gamepad", "gamepad_driver", "global_prep_cmd", "dd_configuration_option"];
@@ -70,7 +72,13 @@ public sealed class SunshineSource(string? logPath) : IDiagnosticSource
         }
 
         string folder = Path.GetDirectoryName(logPath) ?? string.Empty;
-        List<string> environment = [.. ConfigLines(DiagnosticFiles.ReadText(Path.Combine(folder, "sunshine.conf")), warnings)];
+        string? conf = DiagnosticFiles.ReadText(Path.Combine(folder, "sunshine.conf"));
+        List<string> environment = [.. ConfigLines(conf, warnings)];
+        if (driverInstalled is not null)
+        {
+            environment.Add("virtual controller check: " + VirtualGamepadRule.Evaluate(conf, driverInstalled()).Describe());
+        }
+
         environment.AddRange(AppLines(DiagnosticFiles.ReadText(Path.Combine(folder, "apps.json")), warnings));
 
         return Task.FromResult(new DiagnosticSourceResult(Name)

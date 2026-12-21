@@ -50,6 +50,35 @@ public class SessionReportTests
     }
 
     [Fact]
+    public void Controle_virtual_vale_a_ultima_conferencia_ate_o_fim_mesmo_antes_do_inicio()
+    {
+        DiagnosticEntry[] entries =
+        [
+            App("2026-12-06 18:00:00.000 [INFO] gamepad#7014: virtual controller: ViGEmBus installed · gamepad_driver vigembus · gamepad x360 · ok"),
+            App("2026-12-06 19:00:00.000 [WARNING] gamepad#7015: virtual controller: ViGEmBus installed · gamepad_driver all · gamepad x360 · problems: DriverOptionNotViGEm"),
+            App("2026-12-06 21:00:00.000 [INFO] gamepad#7014: virtual controller: ViGEmBus installed · gamepad_driver vigembus · gamepad x360 · ok"),
+        ];
+
+        var totals = SessionReport.Summarize(entries, _span);
+        string text = SessionReport.ToMarkdown(totals, _span);
+
+        totals.VirtualGamepad.ShouldBe("ViGEmBus installed · gamepad_driver all · gamepad x360 · problems: DriverOptionNotViGEm");
+        totals.Warnings.ShouldBe(0);
+        text.ShouldContain("- Controle virtual: problema (ViGEmBus installed · gamepad_driver all");
+    }
+
+    [Fact]
+    public void Controle_virtual_certo_e_sem_conferencia()
+    {
+        var ok = SessionReport.Summarize(
+            [App("2026-12-06 20:01:00.000 [INFO] gamepad#7014: virtual controller: ViGEmBus installed · gamepad_driver vigembus · gamepad x360 · ok")],
+            _span);
+
+        SessionReport.ToMarkdown(ok, _span).ShouldContain("- Controle virtual: ok");
+        SessionReport.ToMarkdown(SessionReport.Summarize([], _span), _span).ShouldContain("- Controle virtual: não conferido");
+    }
+
+    [Fact]
     public void ToMarkdown_traz_cabecalho_contagens_e_sessao_aberta()
     {
         var totals = SessionReport.Summarize([Open("20:05:00", "yes", "Paused")], _span with { End = null }, new DateTime(2026, 12, 6, 20, 10, 0));

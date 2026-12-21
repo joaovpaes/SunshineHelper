@@ -10,6 +10,7 @@ using SunshineHelper.Application.CloseGame;
 using SunshineHelper.Application.Diagnostics;
 using SunshineHelper.Application.Session;
 using SunshineHelper.Domain.Features;
+using SunshineHelper.Domain.Gamepad;
 using SunshineHelper.Domain.Localization;
 using SunshineHelper.Domain.Monitoring;
 using SunshineHelper.Domain.Settings;
@@ -668,6 +669,12 @@ public partial class MainWindow : Window
             blocks.Add(Formatted("Panel.TriggerMissing", string.Join(", ", missing)));
         }
 
+        string gamepad = GamepadProblems(_host.VirtualGamepad.Current.Problems);
+        if (gamepad.Length > 0)
+        {
+            blocks.Add(gamepad);
+        }
+
         List<string> problems = [.. _host.SettingsNotices.Concat(_host.RestoreNotices).Select(notice => notice.Render(Text))];
         if (problems.Count > 0)
         {
@@ -675,6 +682,35 @@ public partial class MainWindow : Window
         }
 
         return string.Join("\n\n", blocks);
+    }
+
+    /// <summary>CT1 (ADR 0042): what is wrong with the controller Sunshine creates, one sentence
+    /// per problem, then what to do. Empty when nothing is wrong or nothing could be read.</summary>
+    private string GamepadProblems(VirtualGamepadProblems problems)
+    {
+        if (problems == VirtualGamepadProblems.None)
+        {
+            return string.Empty;
+        }
+
+        List<string> lines = [Text("Panel.Gamepad.Title")];
+        if (problems.HasFlag(VirtualGamepadProblems.DriverMissing))
+        {
+            lines.Add(Text("Panel.Gamepad.DriverMissing"));
+        }
+
+        if (problems.HasFlag(VirtualGamepadProblems.DriverOptionNotViGEm))
+        {
+            lines.Add(Text("Panel.Gamepad.DriverOption"));
+        }
+
+        if (problems.HasFlag(VirtualGamepadProblems.GamepadNotX360))
+        {
+            lines.Add(Text("Panel.Gamepad.GamepadOption"));
+        }
+
+        lines.Add(Text("Panel.Gamepad.Untouched"));
+        return string.Join('\n', lines);
     }
 
     private bool ProfileUsesFps(string? profileId)

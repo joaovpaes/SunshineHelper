@@ -8,6 +8,7 @@ using SunshineHelper.Application.Controller;
 using SunshineHelper.Application.Diagnostics;
 using SunshineHelper.Application.Playnite;
 using SunshineHelper.Application.Session;
+using SunshineHelper.Domain.Gamepad;
 using SunshineHelper.Infrastructure.Diagnostics;
 using SunshineHelper.Infrastructure.Startup;
 
@@ -120,6 +121,8 @@ public partial class App : System.Windows.Application
         _tray = new TrayIcon(ShowMainWindow, CreatePackageFromTray, MarkProblemFromTray, () => _host?.MarkProblemEnabled == true, ExitApp);
         _host.MissingTrigger.Disappeared += () => Dispatcher.InvokeAsync(
             () => _tray?.ShowWarning("Trigger.Missing.Title", "Trigger.Missing.Text"));
+        _host.VirtualGamepad.ProblemFound += () => Dispatcher.InvokeAsync(
+            () => _tray?.ShowWarning("Gamepad.Problem.Title", "Gamepad.Problem.Text"));
         _host.PlayniteRescued += result => Dispatcher.InvokeAsync(() => ShowPlayniteRescue(result));
         _host.StartTriggerWatch();
         StartTrayStateTimer();
@@ -441,7 +444,9 @@ public partial class App : System.Windows.Application
         try
         {
             var status = await _host.Status.ReadAsync(CancellationToken.None);
-            bool warnings = _host.MissingTrigger.Missing.Count > 0 || _host.StartupProblems.Count > 0;
+            bool warnings = _host.MissingTrigger.Missing.Count > 0
+                || _host.VirtualGamepad.Current.Problems != VirtualGamepadProblems.None
+                || _host.StartupProblems.Count > 0;
             _tray?.SetState(TrayStates.From(status, warnings));
         }
         finally

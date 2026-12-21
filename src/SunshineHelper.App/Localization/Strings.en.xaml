@@ -135,6 +135,11 @@
     <sys:String x:Key="Panel.Log.On">Log reader running.</sys:String>
     <sys:String x:Key="Panel.Problems">Problems at startup:</sys:String>
     <sys:String x:Key="Panel.TriggerMissing">The Trigger is gone: {0}. Your antivirus may have quarantined it, and without it the stream may not open. Check the antivirus protection history. The app does not restore or reinstall anything by itself.</sys:String>
+    <sys:String x:Key="Panel.Gamepad.Title">The overlay may not see your controller. Sunshine needs to create an Xbox 360 controller through ViGEmBus, and right now:</sys:String>
+    <sys:String x:Key="Panel.Gamepad.DriverMissing">• ViGEmBus (the program that creates the controller on the PC) is not installed. Install version 1.22.0 from its official site.</sys:String>
+    <sys:String x:Key="Panel.Gamepad.DriverOption">• Sunshine is not using ViGEmBus. On the Sunshine page, under Configuration › Input, choose ViGEmBus as the controller driver (gamepad_driver = vigembus).</sys:String>
+    <sys:String x:Key="Panel.Gamepad.GamepadOption">• Sunshine does not create an Xbox 360 controller. On the Sunshine page, under Configuration › Input, choose Xbox 360 as the controller type (gamepad = x360).</sys:String>
+    <sys:String x:Key="Panel.Gamepad.Untouched">Streaming still works, but the combo and the overlay may not respond. The app does not change Sunshine or install anything by itself.</sys:String>
     <sys:String x:Key="Panel.NotApplied">Warning: not applied in this stream: {0}. The rest of the profile is active. If this repeats, make a diagnostic package on the Log screen.</sys:String>
     <sys:String x:Key="Module.display">Resolution</sys:String>
     <sys:String x:Key="Module.hdr">HDR</sys:String>
@@ -162,6 +167,8 @@
     <sys:String x:Key="Crash.Ui.Text">A SunshineHelper screen had an error. Your stream goes on. If this repeats, make a diagnostic package on the Log screen.</sys:String>
     <sys:String x:Key="Trigger.Missing.Title">The Trigger is gone</sys:String>
     <sys:String x:Key="Trigger.Missing.Text">Your antivirus may have quarantined it, and the stream may not open. See the Panel screen.</sys:String>
+    <sys:String x:Key="Gamepad.Problem.Title">The overlay may not see your controller</sys:String>
+    <sys:String x:Key="Gamepad.Problem.Text">Sunshine is not creating the controller the app reads. See what is missing on the Panel screen.</sys:String>
     <sys:String x:Key="Crash.Startup.Title">SunshineHelper did not start</sys:String>
     <sys:String x:Key="Crash.Startup.Text">The app closes now. Open it again; if this repeats, make a diagnostic package.</sys:String>
 

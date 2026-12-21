@@ -39,7 +39,7 @@ internal static class DiagnosticPackageCreator
 
             // Before the other programs: their environment lines are the first to be cut.
             new SystemSource(new WindowsSystemFactsReader(), new XInputGamepadReader(), InstalledVersions.Read(settings?.SunshineLogPath), Environment.ProcessId),
-            new SunshineSource(settings?.SunshineLogPath),
+            new SunshineSource(settings?.SunshineLogPath, () => new WindowsSystemFactsReader().VirtualGamepadDriver()?.Installed),
             new PlayniteSource(playnite ?? InstalledPlayniteData(), PlayniteProgramFolders(playnite)),
             new WindowsEventSource(new WindowsEventLogReader()),
         ]);

@@ -54,3 +54,11 @@
 ## Linhas tiradas do ESTADO depois (2026-12-21, fechamento do #543)
 - DOC6 mesclado (#536): `python tools/checar_docs.py` confere este arquivo, também na CI; testes de janela corrigidos (#537)
 - DOC5 mesclado (#538): `CLAUDE.md` até 8 KB (conferido na CI) e regras por pasta em `.claude/rules/`
+
+## Linhas tiradas do ESTADO depois (2026-12-21, PR do PV11)
+- CI1 mesclado (#539): teste instável roda no job `quarentena`, que não trava PR; contagem em `python tools/quarentena.py contar`
+- CI2 mesclado (#540): falha na CI deixa o artefato `evidencias`, e teste travado é encerrado e aparece pelo nome
+- EV1 mesclado (#541): cada teste no tablet deixa `results.json` e uma pasta por caso (`docs/regras/testes-automatizados.md`)
+- EV2 mesclado (#542): cada execução no tablet deixa `summary.md` (até 3 KB) com falhas novas, persistentes e consertadas
+- EV6 mesclado (#543), fecha a Fase 0: `summary.md` e `results.json` com a abertura do overlay (1ª e seguintes, comum e administrador,
+  mediana e p95) e os quadros > 100 ms por tela; o app escreve a linha `frames by screen` ao fechar o overlay
