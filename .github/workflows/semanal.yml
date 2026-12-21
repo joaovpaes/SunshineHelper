@@ -16,6 +16,7 @@ on:
       - tools/checar_semanal.py
       - tools/comparar_benchmarks.py
       - tools/relatorio_performance.py
+      - tools/quarentena.py
       - benchmarks/**
 
 permissions:
@@ -31,7 +32,7 @@ jobs:
     timeout-minutes: 15
     permissions:
       contents: read
-      actions: read # PF5: download last week's performance verdict
+      actions: read # PF5: last week's performance verdict; CI1: the quarantine results
     env:
       PYTHONDONTWRITEBYTECODE: "1"
       # The solution targets Windows; this lets it restore on Linux to list the packages.
@@ -63,6 +64,12 @@ jobs:
 
       - name: Expired feature switches and documentation links
         run: python3 tools/checar_semanal.py | tee -a "$GITHUB_STEP_SUMMARY"
+
+      # CI1: how many green runs in a row each quarantined test has on main; 20 lets it out.
+      - name: Quarantined tests
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/quarentena.py contar | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Set up .NET
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0

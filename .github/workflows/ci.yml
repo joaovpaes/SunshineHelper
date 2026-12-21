@@ -26,6 +26,7 @@ jobs:
       pull-requests: read
     outputs:
       code: ${{ steps.filter.outputs.code }}
+      quarantine: ${{ steps.quarantine.outputs.projects }}
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v5.1.0
@@ -45,6 +46,13 @@ jobs:
               - 'docs/design/**'
               - '.editorconfig'
               - '.github/workflows/ci.yml'
+
+      # CI1: the test projects with a quarantined test; empty skips the quarantine job.
+      - name: Is any test in quarantine?
+        id: quarantine
+        run: |
+          projects=$(python3 tools/quarentena.py projetos)
+          echo "projects=$projects" >> "$GITHUB_OUTPUT"
 
   # Always runs: what can be checked on Linux, in a few minutes.
   rapido:
@@ -123,7 +131,7 @@ jobs:
         # Both projects run even when the first fails, so the summary shows every failure.
         # The two classes left out assume Windows paths; the windows job runs every test.
         env:
-          LINUX_FILTER: FullyQualifiedName!~LogPathRuleTests&FullyQualifiedName!~PlayniteExtensionServiceTests
+          LINUX_FILTER: FullyQualifiedName!~LogPathRuleTests&FullyQualifiedName!~PlayniteExtensionServiceTests&Category!=Quarantine
         run: |
           status=0
           for project in tests/SunshineHelper.Domain.Tests tests/SunshineHelper.Application.Tests; do
@@ -147,6 +155,13 @@ jobs:
         env:
           PYTHONDONTWRITEBYTECODE: "1"
         run: python3 tools/checar_docs.py 2>&1 | tee -a ci.log
+
+      # CI1: every quarantined test names a problem that is still open.
+      - name: Quarantined tests
+        if: ${{ !cancelled() }}
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python3 tools/quarentena.py conferir 2>&1 | tee -a ci.log
 
       # Reference games only as JR1 to JR4; the forbidden names live as hashes (escopo-e-aparelhos.md).
       - name: Private names
@@ -269,10 +284,12 @@ jobs:
         run: dotnet format --verify-no-changes --no-restore --exclude-diagnostics VSTHRD001 VSTHRD002 VSTHRD003 VSTHRD010 VSTHRD011 VSTHRD012 VSTHRD100 VSTHRD101 VSTHRD102 VSTHRD103 VSTHRD104 VSTHRD105 VSTHRD106 VSTHRD107 VSTHRD108 VSTHRD109 VSTHRD110 VSTHRD111 VSTHRD112 VSTHRD113 VSTHRD114 VSTHRD115 VSTHRD200 VSTHRD201 2>&1 | tee -a ci.log
 
       - name: Test
+        # Quarantined tests run in the "quarentena" job, which is not a required check (CI1).
         env:
           SUNSHINEHELPER_TEST_DISPLAY_CHANGE: '1'
         run: >
           dotnet test --configuration Release --no-build --nologo -v q
+          --filter "Category!=Quarantine"
           --logger "console;verbosity=minimal"
           --logger "trx;LogFileName=test-results.trx"
           --collect:"XPlat Code Coverage"
@@ -582,6 +599,61 @@ jobs:
           path: binlogs/
           if-no-files-found: ignore
           retention-days: 7
+
+  # CI1 (ADR 0036, addendum): unstable tests with an open problem. Not a required check: a failure is only a
+  # warning. Red here means a quarantined test did not run at all. tools/quarentena.py contar reads the artifact.
+  quarentena:
+    needs: mudancas
+    if: >-
+      ${{ !cancelled() && needs.mudancas.outputs.code != 'false' &&
+      needs.mudancas.outputs.quarantine != '' && github.event.pull_request.draft != true }}
+    runs-on: windows-2025
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v5.1.0
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - name: Cache NuGet packages
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('Directory.Packages.props', 'global.json', '**/*.csproj') }}
+          restore-keys: nuget-${{ runner.os }}-
+
+      - name: Run the quarantined tests
+        env:
+          PROJECTS: ${{ needs.mudancas.outputs.quarantine }}
+          SUNSHINEHELPER_TEST_DISPLAY_CHANGE: '1'
+        run: |
+          for project in $PROJECTS; do
+            dotnet test "$project" --configuration Release --nologo -v q --filter "Category=Quarantine" \
+              --logger "console;verbosity=minimal" --logger "trx;LogFileName=$(basename "$project").trx" \
+              --results-directory quarantine || true   # the next step judges the results
+          done
+
+      - name: Results (a failure is only a warning)
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python tools/quarentena.py resumo quarantine
+
+      - name: Upload the results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: quarantine-results
+          path: quarantine/
+          if-no-files-found: ignore
+          retention-days: 90
 
   vulnerable-packages:
     name: Vulnerable packages

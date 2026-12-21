@@ -318,3 +318,4 @@
 2026-12-21 | - | DOC3 | feito | #535 | - | chore(tools): Close plan items and problems from the PR body (DOC3) | 323 | 0 | nao
 2026-12-21 | - | DOC6 | feito | #536 | - | chore(tools): Check the project state document in CI (DOC6) | 298 | 3 | nao
 2026-12-21 | - | CI-CORTINA-ORDEM-INSTAVEL | feito | #537 | - | test(curtain): Stop two window tests from failing at random | 0 | 0 | nao
+2026-12-21 | - | DOC5 | feito | #538 | - | chore(docs): Shorten CLAUDE.md and load rules by folder (DOC5) | 638 | 0 | nao

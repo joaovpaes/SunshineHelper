@@ -29,6 +29,13 @@ Abra este arquivo antes de planejar qualquer código novo que exija teste.
   administrador, de tela e de FlaUI pulam) no mesmo PR. Nunca baixe um valor sem explicar no corpo do PR.
 - Mínimo fixo de 80% em Domain e Application continua (portão da fase 1, item 5).
 
+## Teste instável: quarentena (CI1, adendo do ADR 0036)
+- Falhou na CI sem relação com o PR: registre o problema (`fechar_pr.py problema`). Corrigir vem primeiro; a quarentena é
+  para quando a causa não está provada, e **só com a concordância do João** (o teste deixa de travar PR).
+- Pôr: no método, `[Trait("Category", "Quarantine")]` e `[Trait("Problem", "<ID>")]`, com o ID em aberto.
+- Tirar: com 20 execuções verdes seguidas na `main` (`python tools/quarentena.py contar`; o fluxo semanal também mostra).
+  Tire a marca e ponha o ID no `Fecha:` do mesmo PR.
+
 ## Teste completo no tablet (decisão do João, 2026-12-13)
 - `tools/tablet_e2e.ps1` é longo (cerca de 30 min; reserve 45). Roda **só depois de uma preview publicada**, adaptado ao
   que a preview trouxe. Não faz parte de PR nem da CI.

@@ -188,6 +188,8 @@ public sealed class OverlayFreezeFirstTests : OverlayHostTest
     }
 
     [Fact]
+    [Trait("Category", "Quarantine")]
+    [Trait("Problem", "CI-OVERLAY-FREEZEFIRST-INSTAVEL")]
     public void Fechar_durante_a_espera_nao_deixa_o_jogo_congelado_nem_abre_a_janela()
     {
         Start(freezeFirst: true);
@@ -203,6 +205,8 @@ public sealed class OverlayFreezeFirstTests : OverlayHostTest
     }
 
     [Fact]
+    [Trait("Category", "Quarantine")]
+    [Trait("Problem", "CI-OVERLAY-FREEZEFIRST-INSTAVEL")]
     public void Fechar_depois_do_limite_e_antes_da_pausa_terminar_retoma_o_jogo()
     {
         Start(freezeFirst: true);
