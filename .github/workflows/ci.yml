@@ -140,6 +140,13 @@ jobs:
           python3 tools/gerar_indices.py --check 2>&1 | tee -a ci.log
           python3 tools/gerar_matriz.py --check 2>&1 | tee -a ci.log
 
+      # DOC6: ESTADO.md within its size, every ID it cites exists, no closed problem left in it.
+      - name: Project state document
+        if: ${{ !cancelled() }}
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python3 tools/checar_docs.py 2>&1 | tee -a ci.log
+
       # Reference games only as JR1 to JR4; the forbidden names live as hashes (escopo-e-aparelhos.md).
       - name: Private names
         if: ${{ !cancelled() }}

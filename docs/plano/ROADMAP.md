@@ -34,7 +34,7 @@ As linhas estão na ordem de execução.
 | DOC2 | `docs/progresso/ABERTOS.md` gerado do `problemas.log` (`tools/gerar_abertos.py`, com teste) | — | 0.2 | Fase 0 | feito | — | — | — |
 | DOC4 | ROADMAP só com itens abertos; marco publicado em `docs/historico/`; lista "não agora" (NB6) | — | 0.2 | Fase 0 | feito | — | — | — |
 | DOC9 | Apagar o `cota.log` (os scripts aceitam a falta dele) | — | 0.2 | Fase 0 | feito | — | 0055 | — |
-| DOC3 | Campo `Fecha: <ID>` no modelo de PR; `tools/fechar_pr.py` escreve as linhas do `problemas.log` e do `diario.log` | — | 0.2 | Fase 0 | a fazer | — | — | — |
+| DOC3 | Campo `Fecha: <ID>` no modelo de PR; `tools/fechar_pr.py` escreve as linhas do `problemas.log` e do `diario.log` | — | 0.2 | Fase 0 | feito | — | — | — |
 | DOC6 | `tools/checar_docs.py` na CI: ESTADO até 3,5 KB, IDs citados existem, ESTADO coerente com o ABERTOS; o limite do CLAUDE.md entra com o DOC5 | — | 0.2 | Fase 0 | a fazer | — | — | — |
 | DOC5 | CLAUDE.md até 8 KB; regras por área em `.claude/rules/*.md` com `paths` (interface, elevado, testes, docs), com tabela de conferência no PR; tirar a seção "Congelamento", vencida. Tema sem pasta (cota, comunicação) continua em `docs/regras/` | — | 0.2 | Fase 0 | a fazer | — | — | — |
 | CI1 | Quarentena: teste instável com ID no `problemas.log` roda em job separado, que não bloqueia; sai depois de 20 execuções verdes | — | 0.2 | Fase 0 | a fazer | — | 0036 | — |
@@ -221,6 +221,10 @@ matriz AP1 a AP6 coberta; nenhum interruptor vencido; E14 feito ou ViGEmBus aind
 | NB1 | Números de corte de `docs/validacao/hipotese-e-criterios.md` (decisão do João) | antes da `v0.2.0` pública |
 | NB4 | Uso do nome "Sunshine": conferir a orientação de marca. O repositório oficial aparece hoje como `SunshineStream/Sunshine`; descobrir de quem é a regra (decisão do João) | antes da `v0.2.0` pública |
 | NB5 | Frase de valor do README no que só o app faz | antes da `v0.2.0` pública |
+| RV1 | Congelar o plano até a rc.1: revisão só por defeito ou fato novo do Sunshine, Moonlight ou Playnite (decisão do João) | agora |
+| RV2 | 3 a 5 testadores externos antes da `v0.2.0` (decisão do João) | até a rc.1 |
+| RV3 | Decidir NB4 e NB1 antes de divulgar (decisão do João) | antes da rc.1 |
+| RV5 | Marcar os itens do 0.3 em diante como hipóteses, sem remover nada (decisão do João) | Fase 0 |
 | NB3 | `v0.2.0` → divulgação → nova tentativa na SignPath. Contradição aberta com o RV2 (3 a 5 testadores antes da `v0.2.0`): falta dizer de onde viriam | depois da `v0.2.0` |
 | NB2, NB7 | Avisar "não suportado, pode funcionar" em Apollo, Vibepollo ou Foundation; 3 a 5 "good first issues" reais | depois da `v0.2.0` |
 | MK4 | Trazer o E28 do 0.4 para o 0.3? (decisão do João; o mesmo vale para o E14, do 0.5) | na revisão do 0.3 |
