@@ -19,7 +19,7 @@
 - E18, cartão do perfil: ícone "Monitor" virou "TV Stick" (id salvo continua `monitor`); mesclado (#530)
 - I42 mesclado (#531): criar o perfil do aparelho pelo overlay (linha na aba Perfis e X em Ajustes e recursos; `overlay.createProfile` desligado; adendo ao ADR 0023). Teste do João no Fire TV: ok (2026-12-21); criou, reconectou e usou o perfil novo
 - I43a mesclado (#532), "Encerrar sessão" no Início do overlay (ADR 0068; `overlay.endSession` desligado). Teste do João no celular: ok (2026-12-21), 5 encerramentos, 0 avisos no log; 6 s sem jogo, 9 a 16 s com jogo. Falta só ver a linha apagada no app Desktop
-- **Em andamento:** I43b, cortina de saída, ramo `feat/i43b-exit-curtain` (adendos aos ADRs 0068 e 0062, opção A do João, 2026-12-21: cartão do aparelho). Uma cortina só, do A ao fim, e o app avisa o porteiro que o Playnite fechou (corta ~4 s, a medir). Código e testes prontos, atrás de `overlay.endSession`. Falta: aprovação visual, CI, "pode mesclar" e a prova num aparelho, com e sem jogo
+- **Em andamento:** I43b, cortina de saída, ramo `feat/i43b-exit-curtain` (adendos aos ADRs 0068 e 0062, opção A do João, 2026-12-21: cartão do aparelho). Uma cortina só, do A ao fim, e o app avisa o porteiro que o Playnite fechou (corta ~4 s, a medir). Código e testes prontos, atrás de `overlay.endSession`. Visual aprovado (2026-12-21). Falta: CI, "pode mesclar" e a prova num aparelho, com e sem jogo
 - **Próximo:** DOC3 e DOC6
 - PV0: `overlay.endSession` pede `launcher.clearPlayniteSafeStart` ligado: encerrar com a biblioteca atualizando deixou a marca de modo seguro 1 vez em 5 (o porteiro a apagou às 12:48:59)
 - Problemas em aberto: `docs/progresso/ABERTOS.md` (gerado)
