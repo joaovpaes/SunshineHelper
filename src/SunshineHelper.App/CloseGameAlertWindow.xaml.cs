@@ -130,11 +130,18 @@ public partial class CloseGameAlertWindow : Window
             case CloseGameAlertKind.Result:
                 RenderResult(view.Result, name, view.FromOverlay);
                 break;
+            case CloseGameAlertKind.EndingSession:
+                Draw(Text("EndAlert.Working"), _text, "Brush.DangerTint", _danger, 1, TextHint(Text("EndAlert.Working.Hint")));
+                break;
+            case CloseGameAlertKind.EndSessionStopped:
+                RenderEndSession(view.EndSession, name);
+                break;
         }
 
         // The curtain stays up while the game is still closing and came after this card: what asks for a second hold
         // has to be read over it (D-CORTINA-FECHAR-DEMORADO). Setting Topmost again raises without activating.
-        if (view.Kind == CloseGameAlertKind.Result && view.Result == CloseGameResult.AwaitingConfirmation)
+        if (view.Kind == CloseGameAlertKind.EndSessionStopped
+            || (view.Kind == CloseGameAlertKind.Result && view.Result == CloseGameResult.AwaitingConfirmation))
         {
             Topmost = false;
             Topmost = true;
@@ -210,6 +217,20 @@ public partial class CloseGameAlertWindow : Window
                 Result(Format("CloseAlert.NoPermission", name), Text("CloseAlert.NoPermission.Hint"), _danger, "Brush.DangerTint");
                 break;
         }
+    }
+
+    /// <summary>Why "End session" stopped (ADR 0068): the stream goes on, and what to do.</summary>
+    private void RenderEndSession(EndSessionResult result, string name)
+    {
+        (string title, string hint) = result switch
+        {
+            EndSessionResult.GameStillOpen => (Format("CloseAlert.Awaiting", name), "EndAlert.Game.Hint"),
+            EndSessionResult.GameNeedsAdministrator => (Format("CloseAlert.NoPermission", name), "EndAlert.Admin.Hint"),
+            EndSessionResult.AmbiguousGame => (Text("CloseAlert.Ambiguous"), "EndAlert.Ambiguous.Hint"),
+            EndSessionResult.Busy => (Text("EndAlert.Busy"), "CloseAlert.Busy.Hint"),
+            _ => (Text("EndAlert.Playnite"), "EndAlert.Playnite.Hint"),
+        };
+        Result(title, Text(hint), _warn, "Brush.WarnTint");
     }
 
     private void Result(string title, string? hint, Brush tone, string tintKey) =>

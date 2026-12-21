@@ -18,6 +18,10 @@ public enum OverlayItem
     /// <summary>Close the game from the overlay, after a question (E19c-2); behind a release switch.</summary>
     CloseGame,
 
+    /// <summary>Close the game and Playnite so that the stream ends, after a question (I43a); only drawn with its release
+    /// switch on, and greyed out when the stream did not start through the launch-wait gate.</summary>
+    EndSession,
+
     /// <summary>Put the screen back to how it was before the stream, now, with the stream going on.</summary>
     Restore,
 
@@ -80,6 +84,9 @@ public enum OverlayRequest
     /// <summary>The question "Close the game?" was answered with A: let the game run, close the overlay and ask the game to close (E19c-2).</summary>
     CloseGame,
 
+    /// <summary>The question "End the session?" was answered with A (I43a).</summary>
+    EndSession,
+
     /// <summary>A on the "RTSS is closed" row: start RTSS (E27b).</summary>
     OpenRtss,
 
@@ -134,6 +141,7 @@ public sealed class OverlayModel
         OverlayItem.OpenRtss,
         OverlayItem.BackToPlaynite,
         OverlayItem.CloseGame,
+        OverlayItem.EndSession,
     ];
 
     private static readonly OverlayItem[] _problem =
@@ -233,6 +241,9 @@ public sealed class OverlayModel
     /// <summary>True once <see cref="ConfigureCloseGame"/> was called (the switch is on).</summary>
     private bool _canCloseGame;
 
+    /// <summary>True once <see cref="ConfigureEndSession"/> was called (the switch is on).</summary>
+    private bool _hasEndSession;
+
     /// <summary>True once <see cref="ConfigureRtssOsd"/> was called (the switch is on).</summary>
     private bool _hasRtssOsd;
 
@@ -248,6 +259,12 @@ public sealed class OverlayModel
 
     /// <summary>True while the "Close the game?" question is on screen (E19c-2).</summary>
     public bool ConfirmingCloseGame { get; private set; }
+
+    /// <summary>Whether the stream can be ended from here (I43a); null until it was read.</summary>
+    public bool? CanEndSession { get; private set; }
+
+    /// <summary>True while the "End the session?" question is on screen (I43a).</summary>
+    public bool ConfirmingEndSession { get; private set; }
 
     /// <summary>True once the environment was restored from here: there is nothing left to
     /// restore, and the stream goes on without the profile.</summary>
@@ -271,6 +288,7 @@ public sealed class OverlayModel
     {
         OverlayItem.OpenRtss => Rtss != RtssWarning.None && !Restored,
         OverlayItem.MarkProblem => _canMarkProblem,
+        OverlayItem.EndSession => _hasEndSession,
         _ => true,
     };
 
@@ -283,6 +301,7 @@ public sealed class OverlayModel
         OverlayItem.Restore => !Restored,
         OverlayItem.BackToPlaynite => _canBackToPlaynite,
         OverlayItem.CloseGame => _canCloseGame,
+        OverlayItem.EndSession => _hasEndSession && CanEndSession == true && !Restored,
         OverlayItem.MarkProblem => _canMarkProblem,
         _ => false,
     };
@@ -385,6 +404,21 @@ public sealed class OverlayModel
     {
         _canCloseGame = true;
         Selected = FirstAvailable();
+    }
+
+    /// <summary>Draws "End session" on the home screen. Called only with the switch on; it answers once
+    /// <see cref="ShowEndSession"/> says it can work.</summary>
+    public void ConfigureEndSession()
+    {
+        _hasEndSession = true;
+        Selected = FirstAvailable();
+    }
+
+    /// <summary>Whether the stream can be ended from here. It never moves the focus.</summary>
+    public void ShowEndSession(bool possible)
+    {
+        CanEndSession = possible;
+        Selected ??= FirstAvailable();
     }
 
     /// <summary>Draws the RTSS telemetry row in the Resources part of the "Settings and features" tab (I32, I41b).
@@ -559,6 +593,21 @@ public sealed class OverlayModel
             }
         }
 
+        if (ConfirmingEndSession)
+        {
+            switch (input)
+            {
+                case NavInput.Confirm:
+                    ConfirmingEndSession = false;
+                    return OverlayRequest.EndSession;
+                case NavInput.Back:
+                    ConfirmingEndSession = false;
+                    return OverlayRequest.None;
+                default:
+                    return OverlayRequest.None;
+            }
+        }
+
         if (Confirming)
         {
             switch (input)
@@ -598,6 +647,9 @@ public sealed class OverlayModel
             case NavInput.Confirm when Selected == OverlayItem.CloseGame && _canCloseGame:
                 ConfirmingCloseGame = true;
                 return OverlayRequest.None;
+            case NavInput.Confirm when Selected == OverlayItem.EndSession && IsAvailable(OverlayItem.EndSession):
+                ConfirmingEndSession = true;
+                return OverlayRequest.None;
             default:
                 return OverlayRequest.None;
         }
@@ -624,6 +676,7 @@ public sealed class OverlayModel
     private bool HasQuestionOpen =>
         Confirming
         || ConfirmingCloseGame
+        || ConfirmingEndSession
         || NewProfile is not null
         || Windows?.Confirming is not null
         || Adjust?.SavePlan is not null;

@@ -309,3 +309,5 @@
 2026-12-21 | - | E18 | em andamento | #530 | - | icone do cartao: monitor vira TV Stick; visual aprovado | 11 | 0 | nao
 2026-12-21 | - | E18 | em andamento | #530 | - | icone TV Stick mesclado; E18 segue com as abas do editor | 15 | 0 | nao
 2026-12-21 | - | I42 | em andamento | #531 | - | criar perfil do aparelho pelo overlay (overlay.createProfile desligado); visual aprovado | 515 | 0 | nao
+2026-12-21 | - | I42 | feito | #531 | - | mesclado; falta teste no aparelho sem perfil proprio | 516 | 0 | nao
+2026-12-21 | - | I42 | testado no PC | #531 | - | Fire TV ok (2026-12-21, app.log 11:56:14 perfil criado; 11:58:30 reconectou no perfil fire-tv) | 516 | 0 | nao

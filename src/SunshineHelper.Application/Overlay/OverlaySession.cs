@@ -136,6 +136,12 @@ public sealed partial class OverlaySession
             _model.ConfigureCloseGame();
         }
 
+        _endSessionRead = false;
+        if (EndSessionOn)
+        {
+            _model.ConfigureEndSession();
+        }
+
         if (RtssOsdOn)
         {
             _model.ConfigureRtssOsd();
@@ -591,6 +597,9 @@ public sealed partial class OverlaySession
                     case OverlayRequest.CloseGame:
                         CloseGameAsync().Observe(_fireLog, "overlay", "close the game");
                         return;
+                    case OverlayRequest.EndSession:
+                        EndSessionAsync().Observe(_fireLog, "overlay", "end session");
+                        return;
                     case OverlayRequest.CloseWindow:
                     case OverlayRequest.EndWindow:
                         RunWindowActionAsync(request).Observe(_fireLog, "overlay", "run window action");
@@ -668,6 +677,7 @@ public sealed partial class OverlaySession
             await CheckPauseLimitAsync();
             await RefreshNowPlayingAsync(status);
             await RefreshRtssAsync(status);
+            await RefreshEndSessionAsync();
             await RefreshRtssOsdAsync(status);
             RefreshCursor(status);
             if (_window is null)

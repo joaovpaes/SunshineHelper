@@ -155,6 +155,10 @@ public static class FeatureCatalog
     /// addendum of docs/adr/0023-salvar-no-perfil-pelo-overlay.md).</summary>
     public const string CreateProfileKey = "overlay.createProfile";
 
+    /// <summary>"End session" on the overlay's home screen: asks the game and then Playnite to close, and the stream ends
+    /// (I43a, docs/adr/0068-encerrar-sessao-pelo-overlay.md).</summary>
+    public const string EndSessionKey = "overlay.endSession";
+
     public static IReadOnlyList<FeatureDefinition> All { get; } =
     [
         new FeatureDefinition(FreezeFirstKey, "Feature.FreezeFirst", OnByDefault: true),
@@ -190,6 +194,7 @@ public static class FeatureCatalog
         new FeatureDefinition(CoverGameKey, "Feature.CoverGame"),
         new FeatureDefinition(HideCursorKey, "Feature.HideCursor"),
         new FeatureDefinition(CreateProfileKey, "Feature.CreateProfile"),
+        new FeatureDefinition(EndSessionKey, "Feature.EndSession"),
     ];
 
     /// <summary>The state of a key the file does not mention: the catalog default; unknown keys are off.</summary>

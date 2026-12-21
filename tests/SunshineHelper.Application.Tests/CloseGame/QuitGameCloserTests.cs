@@ -164,7 +164,7 @@ public sealed class QuitGameCloserTests
 
         QuitCloseResult result = await closer.CloseAsync(closer.Choose(StreamStart)!, TestContext.Current.CancellationToken);
 
-        result.ShouldBe(QuitCloseResult.StillOpen);
+        result.ShouldBe(QuitCloseResult.AdministratorRefused);
         _env.Running.ShouldContain(game);
     }
 

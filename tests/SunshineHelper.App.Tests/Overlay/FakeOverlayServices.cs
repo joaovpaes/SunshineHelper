@@ -94,6 +94,19 @@ internal sealed class FakeOverlayServices : IOverlayServices, IDisposable
         return Task.FromResult(CursorHidden);
     }
 
+    /// <summary>Whether the launch-wait gate runs (I43a).</summary>
+    public bool CanEnd { get; set; }
+
+    public EndSessionOutcome EndResult { get; set; } = new(EndSessionResult.Ended);
+
+    public Task<bool> CanEndSessionAsync() => Task.FromResult(CanEnd);
+
+    public Task<EndSessionOutcome> EndSessionAsync(CancellationToken cancellationToken)
+    {
+        _journal.Add("app:end-session");
+        return Task.FromResult(EndResult);
+    }
+
     public Task<bool> OpenRtssAsync()
     {
         _journal.Add("app:open-rtss");
