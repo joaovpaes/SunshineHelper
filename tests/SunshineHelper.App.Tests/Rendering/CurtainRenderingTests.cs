@@ -73,6 +73,10 @@ public sealed class CurtainRenderingTests
     }
 
     [Fact]
+    public void The_saved_monitor_icon_draws_a_TV_stick() =>
+        CurtainCardView.IconKey("monitor").ShouldBe("Icon.Stick");
+
+    [Fact]
     public void The_window_never_takes_the_focus_and_lets_the_mouse_through()
     {
         bool applied = Sta.Run(() =>
