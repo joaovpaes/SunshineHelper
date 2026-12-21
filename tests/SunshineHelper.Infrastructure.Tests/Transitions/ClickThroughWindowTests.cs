@@ -9,6 +9,7 @@ namespace SunshineHelper.Infrastructure.Tests.Transitions;
 public sealed class ClickThroughWindowTests : IDisposable
 {
     private const int ExtendedStyleIndex = -20;
+    private const int TopmostStyle = 0x00000008;
     private const int LayeredStyle = 0x00080000;
     private const int ClickThroughStyle = 0x00000020;
     private const int NoActivateStyle = 0x08000000;
@@ -57,8 +58,10 @@ public sealed class ClickThroughWindowTests : IDisposable
     [Fact]
     public void A_cortina_volta_para_cima_de_outra_janela_sempre_visivel()
     {
-        nint curtain = CreateHiddenWindow();
-        nint notice = CreateHiddenWindow();
+        // Born on top, like the real curtain (CurtainRenderingTests). Windows sometimes ignores HWND_TOPMOST on a hidden
+        // window born without the style: only a window it owns gets it, and later calls change nothing.
+        nint curtain = CreateHiddenWindow(TopmostStyle);
+        nint notice = CreateHiddenWindow(TopmostStyle);
         ClickThroughWindow.Raise(curtain);
         ClickThroughWindow.Raise(notice);
         IsAbove(notice, curtain).ShouldBeTrue();
@@ -101,9 +104,9 @@ public sealed class ClickThroughWindowTests : IDisposable
         return false;
     }
 
-    private nint CreateHiddenWindow()
+    private nint CreateHiddenWindow(uint extendedStyle = 0)
     {
-        nint window = CreateWindowEx(0, "STATIC", null, PopupStyle, 0, 0, 1, 1, 0, 0, 0, 0);
+        nint window = CreateWindowEx(extendedStyle, "STATIC", null, PopupStyle, 0, 0, 1, 1, 0, 0, 0, 0);
         window.ShouldNotBe(0);
         _windows.Add(window);
         return window;
