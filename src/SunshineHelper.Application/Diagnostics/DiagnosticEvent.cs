@@ -42,6 +42,9 @@ public static class DiagnosticEvents
     /// <summary>The overlay could not make a profile for the device (I42).</summary>
     public static DiagnosticEvent ProfileNotCreated { get; } = new(2010, "profile-not-created");
 
+    /// <summary>The overlay's frames over 100 ms by screen, with the changes of screen apart, when it closes (EV6).</summary>
+    public static DiagnosticEvent OverlayFrames { get; } = new(2011, "overlay-frames");
+
     public static DiagnosticEvent PauseApplied { get; } = new(3001, "pause-applied");
 
     public static DiagnosticEvent PauseSkipped { get; } = new(3002, "pause-skipped");
@@ -429,6 +432,7 @@ public static class DiagnosticEvents
         CursorNotRestored,
         ProfileCreated,
         ProfileNotCreated,
+        OverlayFrames,
         WatchdogCheckFailed,
         WatchdogSunshineGone,
         WatchdogNoProcess,

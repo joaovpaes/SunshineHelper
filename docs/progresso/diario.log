@@ -322,3 +322,4 @@
 2026-12-21 | - | CI1 | feito | #539 | - | ci(tests): Run unstable tests in a quarantine job (CI1) | 446 | 0 | nao
 2026-12-21 | - | CI2 | feito | #540 | - | ci(tests): Keep the evidence of every CI failure (CI2) | 214 | 1 | nao
 2026-12-21 | - | EV1 | feito | #541 | - | test(e2e): Leave a package with results.json per tablet run (EV1) | 342 | 0 | nao
+2026-12-21 | - | EV2 | feito | #542 | - | test(e2e): Summarize each tablet run against the previous one (EV2) | 197 | 0 | nao

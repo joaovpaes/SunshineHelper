@@ -92,6 +92,22 @@ public sealed class OverlayCloseGameTests : OverlayHostTest
     }
 
     [Fact]
+    public void Closing_tells_the_frames_over_100_ms_by_screen()
+    {
+        // EV6: the tablet test sums these lines (tools/tablet_results.ps1).
+        Start(closeGame: true);
+        Host.Open();
+        Step();
+        Clock.Advance(TimeSpan.FromMilliseconds(150));
+        Frame.Fire();
+        Press(GamepadButtons.B);
+
+        Host.IsOpen.ShouldBeFalse();
+        // Two waits: the slow one, and the one up to B (it closes on the frame it went down).
+        Logged("frames by screen (frames, over 100 ms, longest ms): Home 2 1 150").ShouldBeTrue();
+    }
+
+    [Fact]
     public void Frames_on_time_log_nothing()
     {
         Start(closeGame: true);

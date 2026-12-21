@@ -37,6 +37,7 @@ public sealed partial class OverlaySession
     private readonly IOverlayTicker _timer;
     private readonly OverlayFreeze _freeze;
     private readonly OverlayInputGate _input;
+    private readonly OverlayFrameTally _frames = new();
     private IOverlaySurface? _window;
     private OverlayModel _model = new();
     private nint _previousForeground;
@@ -269,6 +270,7 @@ public sealed partial class OverlaySession
 
         Render();
         _lastTick = null;
+        _frames.Restart();
         _timer.Start();
         int openMs = (int)(_clock.Elapsed - openStarted).TotalMilliseconds;
         if (_steps is { } steps)
@@ -395,6 +397,10 @@ public sealed partial class OverlaySession
         }
 
         _timer.Stop();
+        if (_frames.Describe() is { } frames)
+        {
+            _host.Log(DiagnosticLevel.Info, "overlay", DiagnosticEvents.OverlayFrames, frames);
+        }
 
         // A recording in progress ends without saving, and the watcher's combos work again.
         _model.Control?.AbortRecording();
@@ -511,6 +517,7 @@ public sealed partial class OverlaySession
 
         var now = _clock.Elapsed;
         NoteSlowFrame(now);
+        _frames.Tick(now, _model.Screen);
         if (now >= _nextPlayniteQuiet)
         {
             // Playnite takes itself for active again after its own windows (a progress window, a
