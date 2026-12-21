@@ -542,6 +542,7 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
                         : [new SessionBackdropModule(backdrop, new FeatureFlags(settings), diagnosticLog)]),
                     playniteInput,
                     new RtssOsdModule(_rtssOsd, new FeatureFlags(settings), diagnosticLog),
+                    new HideCursorModule(new WindowsSystemCursor(), new FeatureFlags(settings), diagnosticLog),
                 ],
             store,
             new UptimeBootIdentityProvider(),

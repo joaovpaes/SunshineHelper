@@ -239,6 +239,11 @@ public static class DiagnosticEvents
     /// <summary>What Windows' "do not disturb when playing a game" rule says at the session's start (E25c).</summary>
     public static DiagnosticEvent GameDoNotDisturbRead { get; } = new(6504, "game-do-not-disturb-read");
 
+    /// <summary>The mouse pointer hidden for the session or the person's pointers reloaded (I41).</summary>
+    public static DiagnosticEvent CursorChanged { get; } = new(6505, "cursor-changed");
+
+    public static DiagnosticEvent CursorNotRestored { get; } = new(6506, "cursor-not-restored");
+
     public static DiagnosticEvent WatchdogCheckFailed { get; } = new(7001, "watchdog-check-failed");
 
     public static DiagnosticEvent WatchdogSunshineGone { get; } = new(7002, "watchdog-sunshine-gone");
@@ -402,6 +407,8 @@ public static class DiagnosticEvents
         TaskbarNotRestored,
         BackdropChanged,
         GameDoNotDisturbRead,
+        CursorChanged,
+        CursorNotRestored,
         WatchdogCheckFailed,
         WatchdogSunshineGone,
         WatchdogNoProcess,
