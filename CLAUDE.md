@@ -85,7 +85,8 @@ depois disso).
 - Início: aviso de modelo/esforço e aviso de sessão → ler ESTADO → localizar o ID no ROADMAP → consultar o índice de ADRs (`docs/adr/README.md`) e o MAPA → plano curto.
 - Fim (passagem de bastão, no corpo do PR): feito · decisões · pendente · próximo passo · arquivos tocados · roteiro.
   Atualizar a seção Agora do ESTADO.md (máx. ~3 KB; excedente para docs/historico/). **Fechar com o aviso de sessão.**
-- Status e progresso por script, sem ler os arquivos: `python tools/fechar_pr.py ID STATUS --pr N --obs "..."` (`--cota` ou `--semana/--janela` só se o João informar)
+- Todo PR preenche `**Fecha:** <IDs>` ou `nada`; depois do merge, `python tools/fechar_pr.py mesclado N` escreve ROADMAP, diário e `problemas.log` (nunca à mão).
+- Outro status, por script, sem ler os arquivos: `python tools/fechar_pr.py ID STATUS --pr N --obs "..."` (`--cota` ou `--semana/--janela` só se o João informar)
   (atualiza o ROADMAP e acrescenta a linha do diário); travamento, CI falhando 2x ou teste do PC falhando:
   `python tools/fechar_pr.py problema ID aberto N "resumo" --evidencia "..."`; ideias: `fechar_pr.py ideia|ideias|ideia-status` (seção "Ideias"). Índices: `python tools/gerar_indices.py`.
   Relatório: fluxo semanal do GitHub ou `python tools/relatorio_progresso.py`.
