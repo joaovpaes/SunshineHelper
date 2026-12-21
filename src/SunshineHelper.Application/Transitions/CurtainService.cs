@@ -130,6 +130,12 @@ public sealed class CurtainService
     private string? _goneGame;
     private IDisposable? _watching;
 
+    /// <summary>Playnite's window, watched for the person leaving by its own menu (I43c); kept after it went, to tell the
+    /// goodbye dialogs of the same program from a Playnite that came back.</summary>
+    private (ProcessIdentity Process, nint Window)? _playnite;
+    private IDisposable? _watchingPlaynite;
+    private readonly Func<bool>? _gateRunning;
+
     /// <summary>How far ending the session is (I43b); null when it is not running.</summary>
     private EndSessionStage? _ending;
     private bool _endingGame;
@@ -147,7 +153,8 @@ public sealed class CurtainService
         ICurtainCovers covers,
         TimeProvider time,
         IDiagnosticLog log,
-        IGameWindowWatch gameWatch)
+        IGameWindowWatch gameWatch,
+        Func<bool>? gateRunning = null)
     {
         _surface = surface;
         _coverage = coverage;
@@ -162,11 +169,16 @@ public sealed class CurtainService
         _time = time;
         _log = log;
         _gameWatch = gameWatch;
+        _gateRunning = gateRunning;
         _flags = new FeatureFlags(settings);
     }
 
     /// <summary>True while the app must call <see cref="Tick"/>.</summary>
     public bool IsActive => _state.Phase != CurtainPhase.Hidden;
+
+    /// <summary>True while the curtain leads out of the stream: the app then keeps it above everything and hides the mouse
+    /// pointer over it.</summary>
+    public bool EndsSession => IsActive && CurtainRule.EndsSession(_state.Kind);
 
     /// <summary>True while the app must read the controller and call <see cref="Buttons"/>.</summary>
     public bool NeedsController => _state.Phase == CurtainPhase.Attention;
@@ -199,6 +211,7 @@ public sealed class CurtainService
     public void StreamStarting(string device, ClientProfile profile, DesiredEnvironment desired)
     {
         StopWatchingGame();
+        StopWatchingPlaynite();
         _streaming = true;
         _applied = false;
         _ending = null;
@@ -242,6 +255,7 @@ public sealed class CurtainService
     public void StreamEnded()
     {
         StopWatchingGame();
+        StopWatchingPlaynite();
         _streaming = false;
         _playniteRunsGame = false;
         _goneGame = null;
@@ -355,11 +369,16 @@ public sealed class CurtainService
                 LogLauncherReport();
 
                 // With Playnite already in front there is nothing to cover.
-                if (IsActive || !PlayniteInFront(_windows.GetForeground()))
+                ForegroundWindow inFront = _windows.GetForeground();
+                if (IsActive || !PlayniteInFront(inFront))
                 {
                     _game = notice.Name;
                     ChooseCover(processId: 0);
                     Open(CurtainKind.GameEnded);
+                }
+                else
+                {
+                    WatchPlaynite(inFront);
                 }
 
                 break;
@@ -449,12 +468,18 @@ public sealed class CurtainService
             _covers.KeepIcon(game, running.Id);
         }
 
-        string why = front == CurtainFront.Question ? "a window asks something (" + FrontName() + ")"
+        string why = _state.StreamOver ? "the stream is over"
+            : front == CurtainFront.Question ? "a window asks something (" + FrontName() + ")"
             : _state.Kind == CurtainKind.Connect && !PlayniteInFront(seen) ? "the running game is in front"
             : "the target is in front";
         CurtainKind kind = _state.Kind;
         CurtainPhase phase = _state.Phase;
         Do(CurtainRule.Tick(_state, front, _time.GetUtcNow(), _timings), why);
+
+        if (phase != CurtainPhase.Hidden && _state.Phase == CurtainPhase.Hidden && front == CurtainFront.Target && PlayniteInFront(seen))
+        {
+            WatchPlaynite(seen);
+        }
 
         // The curtain of a start (or of resuming) just left with the game in front: from now on its window is watched.
         if (phase != CurtainPhase.Hidden && _state.Phase == CurtainPhase.Hidden && front == CurtainFront.Target
@@ -483,6 +508,39 @@ public sealed class CurtainService
         Do(CurtainRule.End(_state), "the game came back");
         WatchGame(back, seen.Window);
         return true;
+    }
+
+    private void WatchPlaynite(ForegroundWindow front)
+    {
+        if (front.Process is not { } process || front.Window == 0 || !On || !_flags.IsEnabled(FeatureCatalog.EndSessionKey)
+            || (_watchingPlaynite is not null && _playnite == (process, front.Window)))
+        {
+            return;
+        }
+
+        StopWatchingPlaynite();
+        _playnite = (process, front.Window);
+        _watchingPlaynite = _gameWatch.Watch(process, front.Window, PlayniteWindowGone);
+    }
+
+    private void StopWatchingPlaynite()
+    {
+        _watchingPlaynite?.Dispose();
+        _watchingPlaynite = null;
+    }
+
+    /// <summary>Playnite's window went. With no game open and the gate there, that is the end of the stream, some seconds
+    /// away. Ending the session from the overlay already has its curtain.</summary>
+    private void PlayniteWindowGone()
+    {
+        if (!_streaming || !On || _ending is not null || _playniteRunsGame || _watchedGame is not null || _gateRunning?.Invoke() != true)
+        {
+            return;
+        }
+
+        StopWatchingPlaynite();
+        _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.CurtainGameGone, "Playnite's window gone, with no game open");
+        Open(CurtainKind.PlayniteLeft);
     }
 
     private void WatchGame(ProcessIdentity process, nint window)
@@ -663,7 +721,7 @@ public sealed class CurtainService
         _minimized = (front.Window, _frontLauncher);
 
         // Windows hands the focus to whatever is next, not to Playnite (seen on the tablet, E23d).
-        if (CurtainRule.TargetOf(_state.Kind) == CurtainTarget.Playnite)
+        if (CurtainRule.TargetOf(_state.Kind) == CurtainTarget.Playnite && !CurtainRule.EndsSession(_state.Kind))
         {
             FocusPlaynite();
         }
@@ -697,6 +755,11 @@ public sealed class CurtainService
 
         if (target == CurtainTarget.Playnite)
         {
+            if (_state.Kind == CurtainKind.PlayniteLeft && _playnite is { } left && left.Process.Id == process.Id && left.Window != front.Window)
+            {
+                return false;
+            }
+
             // Resuming a paused stream: the game is still in front and Playnite will not come (D-CORTINA-RETOMADA).
             if (_state.Kind == CurtainKind.Connect && _applied && !PlayniteInFront(front))
             {
@@ -769,7 +832,7 @@ public sealed class CurtainService
     private CurtainView View()
     {
         // The session comes and goes with the device's card; everything between them is about a game.
-        bool device = _state.Kind is CurtainKind.Connect or CurtainKind.EndSession;
+        bool device = _state.Kind == CurtainKind.Connect || CurtainRule.EndsSession(_state.Kind);
         return new(_state.Kind, _device, _profile, _game, _source, Steps(), _asking, device ? null : _cover, device ? _card : null);
     }
 
@@ -801,6 +864,8 @@ public sealed class CurtainService
                     Step(CurtainStepText.GameClosed, CurtainStepState.Done),
                     Step(CurtainStepText.PlayniteInFront, CurtainStepState.Running),
                 ];
+            case CurtainKind.PlayniteLeft:
+                return EndSessionSteps(CloseGame.EndSessionStage.ClosingPlaynite, withGame: false);
             case CurtainKind.EndSession:
                 return EndSessionSteps(_ending ?? CloseGame.EndSessionStage.EndingStream, _endingGame);
             default:

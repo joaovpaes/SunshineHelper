@@ -81,7 +81,7 @@ public sealed class CloseGameAlertModel
     public static readonly TimeSpan WorkingFor = TimeSpan.FromSeconds(30);
 
     /// <summary>The same for "End session": longer than all its own limits together.</summary>
-    public static readonly TimeSpan EndingFor = EndSessionService.GameTimeout + EndSessionService.RecordTimeout + EndSessionService.PlayniteTimeout + TimeSpan.FromSeconds(10);
+    public static readonly TimeSpan EndingFor = EndSessionService.GameLeavingTimeout + EndSessionService.RecordTimeout + EndSessionService.PlayniteTimeout + TimeSpan.FromSeconds(10);
 
     /// <summary>How long the reason "End session" stopped stays: two sentences to read from the couch.</summary>
     public static readonly TimeSpan EndSessionStoppedFor = TimeSpan.FromSeconds(8);

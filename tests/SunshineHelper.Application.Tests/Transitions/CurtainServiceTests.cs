@@ -41,6 +41,7 @@ public class CurtainServiceTests : ICurtainSurface, IPlayniteNoticeSource, IWind
     private readonly ListDiagnosticLog _log = new();
     private readonly List<string> _watches = [];
     private Action? _windowGone;
+    private bool _gate = true;
     private readonly GameNameResolver _names;
 
     public CurtainServiceTests()
@@ -59,7 +60,8 @@ public class CurtainServiceTests : ICurtainSurface, IPlayniteNoticeSource, IWind
             this,
             _time,
             _log,
-            this);
+            this,
+            () => _gate);
         _playnite = _env.Start(100, "Playnite.FullscreenApp", _start);
         _game = _env.Start(200, "Charlie", _start);
     }
@@ -1032,6 +1034,91 @@ public class CurtainServiceTests : ICurtainSurface, IPlayniteNoticeSource, IWind
         _service.EndSessionStage(EndSessionStage.ClosingPlaynite);
 
         _screen.ShouldBeEmpty();
+    }
+
+    // I43c: the person leaves by Playnite's own menu; its window goes ~5 s before the stream ends.
+    [Fact]
+    public void Leaving_by_Playnites_menu_is_covered_until_after_the_stream_ends()
+    {
+        WatchingPlaynite();
+
+        PlayniteCloses();
+
+        _view!.Kind.ShouldBe(CurtainKind.PlayniteLeft);
+        _view.Card.ShouldNotBeNull();
+        _service.EndsSession.ShouldBeTrue();
+        Steps().ShouldBe(["ClosingPlaynite:Running", "EndingStream:Pending"]);
+
+        _service.StreamEnded();
+        _time.Now += CurtainTimings.Default.EndTail;
+        _service.Tick();
+        _screen.ShouldBe(["show", "hide"]);
+        _log.Entries.ShouldContain(entry => entry.Message == "left: the stream is over");
+    }
+
+    [Fact]
+    public void A_dialog_of_the_closing_Playnite_does_not_take_the_curtain_away_but_a_new_Playnite_does()
+    {
+        WatchingPlaynite();
+        PlayniteCloses();
+
+        _env.Foreground = new ForegroundWindow(ForegroundStatus.Found, _playnite, 77);
+        _service.Tick();
+        _service.Tick();
+        _service.IsActive.ShouldBeTrue("only its goodbye dialog");
+
+        _env.Focus(_env.Start(101, "Playnite.FullscreenApp", _start));
+        _service.Tick();
+        _service.Tick();
+        _service.IsActive.ShouldBeFalse("Playnite restarted itself");
+    }
+
+    [Fact]
+    public void Playnites_window_that_goes_with_a_game_open_or_without_the_gate_is_not_the_end()
+    {
+        WatchingPlaynite();
+        _gate = false;
+        PlayniteCloses();
+        _screen.ShouldBeEmpty();
+
+        _gate = true;
+        Notice("starting");
+        PlayniteCloses();
+        _view!.Kind.ShouldBe(CurtainKind.Launch);
+    }
+
+    [Fact]
+    public void With_the_end_session_switch_off_Playnite_is_not_watched()
+    {
+        StreamingWithoutCurtain();
+
+        _watches.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void The_window_of_Playnite_is_no_longer_watched_after_the_stream()
+    {
+        WatchingPlaynite();
+
+        _service.StreamEnded();
+
+        _watches.ShouldBe(["watch:Playnite.FullscreenApp:1000", "stop"]);
+    }
+
+    private void WatchingPlaynite()
+    {
+        AppSettings settings = Settings(on: true);
+        _settings.Current = settings with
+        {
+            Features = new FeatureSettings { Flags = new Dictionary<string, bool> { [FeatureCatalog.CurtainKey] = true, [FeatureCatalog.EndSessionKey] = true } },
+        };
+        StreamingWithoutCurtain();
+    }
+
+    private void PlayniteCloses()
+    {
+        _env.Foreground = ForegroundWindow.Nothing;
+        _windowGone!();
     }
 
     private string[] Steps() => [.. _view!.Steps.Select(step => step.Text + ":" + step.State)];

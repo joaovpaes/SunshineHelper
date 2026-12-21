@@ -72,7 +72,7 @@ Formato e modelo: `0000-template.md`. Um ADR por arquivo; quando um deles for tr
 | 0065 | Visão e objetivos até a primeira versão estável: camada de console para quem fica no Sunshine e no Moonlight oficiais, no Windows; 4 objetivos com critérios; como o escopo evolui com evidência de uso | aceita | 2026-12-08 |
 | 0066 | Ocultar o mouse na transmissão (I41): ponteiros do Windows transparentes durante a sessão e recarregados no fim, módulo `session-cursor` do snapshot, interruptor desligado; chave na aba "Ajustes e recursos" do overlay no PR seguinte | aceita | 2026-12-21 |
 | 0067 | Tema do Playnite: base no Solaris, em repositório próprio (recomendação) e adiado até haver usuários; só a conversa com o autor (TM0) pode seguir | aceita (adiamento) | 2026-12-21 |
-| 0068 | Encerrar a sessão pelo overlay (I43a): pede para o jogo fechar, depois o Playnite pelo `--shutdown`, e o porteiro encerra a transmissão; nada é forçado; só com o porteiro; interruptor `overlay.endSession` desligado; adendo I43b: uma cortina só, do A ao fim da transmissão | aceita | 2026-12-21 |
+| 0068 | Encerrar a sessão pelo overlay (I43a): pede para o jogo fechar, depois o Playnite pelo `--shutdown`, e o porteiro encerra a transmissão; nada é forçado; só com o porteiro; interruptor `overlay.endSession` desligado; adendo I43b: uma cortina só, do A ao fim da transmissão; adendo I43c: até 45 s para jogo que já escondeu a janela, sem mouse nem avisos por cima, e cortina ao sair pelo Playnite | aceita | 2026-12-21 |
 
 Os ADRs 0024 a 0060 vêm do plano da adaptação e foram escritos no PR A6. Data "—": ainda sem data de decisão
 registrada. Status "planejada": só o registro, com o contexto; a decisão é tomada no marco do item.

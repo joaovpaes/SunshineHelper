@@ -22,6 +22,10 @@ public enum CurtainKind
     /// <summary>The person ended the session from the overlay (I43b, docs/adr/0068-encerrar-sessao-pelo-overlay.md): it
     /// waits for no window and stays until the stream is over.</summary>
     EndSession,
+
+    /// <summary>Playnite's own window went without a request from here: the person left by its menu, and the gate is about to
+    /// end the stream (I43c). Looks like <see cref="EndSession"/>; a Playnite that comes back takes it away.</summary>
+    PlayniteLeft,
 }
 
 /// <summary>The window the curtain waits for before it leaves.</summary>
@@ -101,6 +105,7 @@ public enum CurtainActions
 /// <param name="CloseLinger">The most a close request stays covered when the game has not left by the end of the polite wait.</param>
 /// <param name="LauncherQuiet">A game that has not shown up after this long, with a store minimized, gets the question too.</param>
 /// <param name="EndSession">Longer than all the limits of ending the session together.</param>
+/// <param name="PlayniteLeft">Playnite takes up to ~6 s to go, and the gate up to ~18 s more (addendum 11 of ADR 0062).</param>
 /// <param name="EndTail">The device still shows the screen for ~1 s after the app put the PC back (measured: up to 1.0 s).</param>
 /// <param name="ConfirmReads">Readings in a row with the target in front before the curtain leaves.</param>
 /// <param name="LauncherAttention">How long a launcher may keep coming back to the front before the notice.</param>
@@ -116,6 +121,7 @@ public sealed record CurtainTimings(
     TimeSpan LauncherGone,
     TimeSpan LauncherQuiet,
     TimeSpan EndSession,
+    TimeSpan PlayniteLeft,
     TimeSpan EndTail,
     int ConfirmReads)
 {
@@ -129,7 +135,8 @@ public sealed record CurtainTimings(
         LauncherAttention: TimeSpan.FromSeconds(8),
         LauncherGone: TimeSpan.FromSeconds(2),
         LauncherQuiet: TimeSpan.FromSeconds(20),
-        EndSession: TimeSpan.FromSeconds(60),
+        EndSession: TimeSpan.FromSeconds(80),
+        PlayniteLeft: TimeSpan.FromSeconds(30),
         EndTail: TimeSpan.FromSeconds(2),
         ConfirmReads: 2);
 
@@ -140,6 +147,7 @@ public sealed record CurtainTimings(
         CurtainKind.BackToPlaynite => BackToPlaynite,
         CurtainKind.GameEnded => GameEnded,
         CurtainKind.EndSession => EndSession,
+        CurtainKind.PlayniteLeft => PlayniteLeft,
         _ => Close,
     };
 }
@@ -194,7 +202,7 @@ public static class CurtainRule
         }
 
         // The game and Playnite go away one after the other: only a new stream takes the place of this curtain.
-        if (state.Kind == CurtainKind.EndSession && kind != CurtainKind.Connect)
+        if (EndsSession(state.Kind) && kind != CurtainKind.Connect)
         {
             return new(state, CurtainActions.None);
         }
@@ -212,9 +220,12 @@ public static class CurtainRule
         return new(Covering(kind, now, timings), actions);
     }
 
+    /// <summary>The curtains that lead out of the stream, and not back to Playnite or a game.</summary>
+    public static bool EndsSession(CurtainKind kind) => kind is CurtainKind.EndSession or CurtainKind.PlayniteLeft;
+
     /// <summary>A game that is going away is covered at once: its window can be gone before a fade ends, and
     /// Playnite would show through it (D-CORTINA-SAIDA-APARECE-PLAYNITE).</summary>
-    public static bool EntersAtOnce(CurtainKind kind) => kind is CurtainKind.Close or CurtainKind.GameEnded or CurtainKind.EndSession;
+    public static bool EntersAtOnce(CurtainKind kind) => kind is CurtainKind.Close or CurtainKind.GameEnded || EndsSession(kind);
 
     /// <summary>The curtain of a close request lasts <see cref="CurtainTimings.CloseLinger"/> from the request.</summary>
     public static CurtainState Linger(CurtainState state, CurtainTimings timings) =>
@@ -319,7 +330,7 @@ public static class CurtainRule
     /// <summary>The stream ended: away at once, except the curtain of an ending session, which stays for
     /// <see cref="CurtainTimings.EndTail"/> so the desktop does not show on the device's last pictures.</summary>
     public static CurtainStep StreamEnded(CurtainState state, DateTimeOffset now, CurtainTimings timings) =>
-        state.Phase != CurtainPhase.Hidden && state.Kind == CurtainKind.EndSession
+        state.Phase != CurtainPhase.Hidden && EndsSession(state.Kind)
             ? new(state with { Deadline = now + timings.EndTail, StreamOver = true }, CurtainActions.None)
             : End(state);
 
@@ -361,7 +372,7 @@ public static class CurtainRule
         state = state with { LauncherSince = since, LauncherLastSeen = now };
 
         // Ending the session never asks: the store is on its way out or stays behind, and the stream ends anyway.
-        return state.Kind != CurtainKind.EndSession && !state.AttentionAsked && now - since >= timings.LauncherAttention
+        return !EndsSession(state.Kind) && !state.AttentionAsked && now - since >= timings.LauncherAttention
             ? new(state with { Phase = CurtainPhase.Attention }, CurtainActions.ShowAttention)
             : new(state with { LauncherHidden = true }, CurtainActions.MinimizeFront);
     }

@@ -125,6 +125,29 @@ public sealed class EndSessionServiceTests
         NothingWasForced();
     }
 
+    // D-ENCERRAR-JOGO-DEMORADO: Khazan hides its window at once and leaves ~30 s later.
+    [Fact]
+    public async Task Jogo_que_ja_escondeu_a_janela_ganha_ate_45_s()
+    {
+        _env.LeavesSlowly.Add(OpenGame().Id);
+
+        (await EndAsync()).Result.ShouldBe(EndSessionResult.Ended);
+
+        _env.Calls.Where(call => call.StartsWith("wait:", StringComparison.Ordinal)).ShouldBe(["wait:900:15000", "wait:900:30000"]);
+        _playnite.Asked.ShouldBe(1);
+        NothingWasForced();
+    }
+
+    [Fact]
+    public async Task Jogo_com_a_janela_aberta_para_nos_15_s()
+    {
+        OpenGame();
+
+        await EndAsync();
+
+        _env.Calls.Where(call => call.StartsWith("wait:", StringComparison.Ordinal)).ShouldBe(["wait:900:15000"]);
+    }
+
     [Fact]
     public async Task Jogo_de_administrador_sem_permissao_para_ali()
     {

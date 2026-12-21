@@ -81,6 +81,10 @@ public interface IGameWindowController
     /// belongs to a program that runs as administrator. Never changes anything in the window.</summary>
     WindowCloseResult ProbeWindow(ProcessIdentity process, nint window);
 
+    /// <summary>Whether <paramref name="process"/> still has a window the person can see, minimized or not. Also answers for
+    /// programs that run as administrator.</summary>
+    bool HasShownWindow(ProcessIdentity process);
+
     /// <summary>Every process started by <paramref name="process"/>, children and their
     /// children. Processes that cannot be inspected are left out.</summary>
     IReadOnlyList<ProcessIdentity> GetDescendants(ProcessIdentity process);

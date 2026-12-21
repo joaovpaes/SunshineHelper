@@ -538,6 +538,27 @@ public class CurtainRuleTests
         CurtainRule.Tick(step.State, CurtainFront.Other, ended + _timings.EndTail, _timings).Actions.ShouldBe(CurtainActions.Hide);
     }
 
+    // I43c: the person left by Playnite's own menu.
+    [Fact]
+    public void Playnite_que_saiu_sozinho_cobre_ate_depois_do_fim_da_transmissao()
+    {
+        var left = Open(CurtainKind.PlayniteLeft);
+
+        CurtainRule.TargetOf(CurtainKind.PlayniteLeft).ShouldBe(CurtainTarget.Playnite);
+        CurtainRule.Open(left, CurtainKind.GameEnded, _t0.AddSeconds(1), _timings).Actions.ShouldBe(CurtainActions.None);
+        var ended = CurtainRule.StreamEnded(left, _t0.AddSeconds(6), _timings);
+        ended.Actions.ShouldBe(CurtainActions.None);
+        ended.State.Deadline.ShouldBe(_t0.AddSeconds(6) + _timings.EndTail);
+    }
+
+    [Fact]
+    public void Playnite_que_reabriu_tira_a_cortina()
+    {
+        var state = CurtainRule.Tick(Open(CurtainKind.PlayniteLeft), CurtainFront.Target, _t0.AddSeconds(3), _timings).State;
+
+        CurtainRule.Tick(state, CurtainFront.Target, _t0.AddSeconds(4), _timings).Actions.ShouldBe(CurtainActions.Hide);
+    }
+
     [Fact]
     public void Fim_da_transmissao_tira_as_outras_cortinas_na_hora() =>
         CurtainRule.StreamEnded(Open(CurtainKind.GameEnded), _t0.AddSeconds(1), _timings).Actions.ShouldBe(CurtainActions.Hide);
@@ -574,6 +595,7 @@ public class CurtainRuleTests
     [InlineData(CurtainKind.Close, true)]
     [InlineData(CurtainKind.GameEnded, true)]
     [InlineData(CurtainKind.EndSession, true)]
+    [InlineData(CurtainKind.PlayniteLeft, true)]
     [InlineData(CurtainKind.Launch, false)]
     [InlineData(CurtainKind.Connect, false)]
     public void Only_a_game_that_is_going_away_is_covered_without_a_fade(CurtainKind kind, bool atOnce) =>

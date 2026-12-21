@@ -163,8 +163,10 @@ public sealed class QuitGameCloser
     public Task<QuitCloseResult> CloseAsync(GameCandidate game, CancellationToken cancellationToken) =>
         CloseAsync(game, TimeSpan.FromMilliseconds(_settings.Current.Controller.CloseGame.PoliteTimeoutMs), cancellationToken);
 
-    /// <summary>Asks <paramref name="game"/> to close and waits up to <paramref name="timeout"/>; never ends it.</summary>
-    public async Task<QuitCloseResult> CloseAsync(GameCandidate game, TimeSpan timeout, CancellationToken cancellationToken)
+    /// <summary>Asks <paramref name="game"/> to close and waits up to <paramref name="timeout"/>; never ends it. A game whose
+    /// window is gone by then is on its way out and asks nothing: it gets up to <paramref name="leavingTimeout"/> in all
+    /// (D-ENCERRAR-JOGO-DEMORADO: Khazan takes ~30 s).</summary>
+    public async Task<QuitCloseResult> CloseAsync(GameCandidate game, TimeSpan timeout, CancellationToken cancellationToken, TimeSpan? leavingTimeout = null)
     {
         ArgumentNullException.ThrowIfNull(game);
 
@@ -190,9 +192,18 @@ public sealed class QuitGameCloser
 
         string timeoutText = ((int)timeout.TotalMilliseconds).ToString(CultureInfo.InvariantCulture);
         _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.QuitAsked, "quit: asked '" + process.Name + "' to close; waiting up to " + timeoutText + " ms");
-        bool exited = elevated
-            ? await _elevated.WaitForExitAsync(process, timeout, cancellationToken).ConfigureAwait(false)
-            : await _processes.WaitForExitAsync(process, timeout, cancellationToken).ConfigureAwait(false);
+        Task<bool> ExitedAsync(TimeSpan wait) => elevated
+            ? _elevated.WaitForExitAsync(process, wait, cancellationToken)
+            : _processes.WaitForExitAsync(process, wait, cancellationToken);
+
+        bool exited = await ExitedAsync(timeout).ConfigureAwait(false);
+        if (!exited && leavingTimeout is { } whole && whole > timeout && !_windows.HasShownWindow(process))
+        {
+            string more = (whole - timeout).TotalMilliseconds.ToString(CultureInfo.InvariantCulture);
+            _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.QuitAsked, "quit: '" + process.Name + "' has no window any more and is still leaving; waiting up to " + more + " ms more");
+            exited = await ExitedAsync(whole - timeout).ConfigureAwait(false);
+        }
+
         if (!exited)
         {
             return StillOpen(process);
