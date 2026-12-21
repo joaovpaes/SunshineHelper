@@ -141,6 +141,11 @@ public sealed partial class OverlaySession
             _model.ConfigureRtssOsd();
         }
 
+        if (HideCursorOn)
+        {
+            _model.ConfigureMouse();
+        }
+
         _lastScreen = OverlayScreen.Home;
         _nextWindowsRefresh = TimeSpan.Zero;
         _nextPlayniteQuiet = TimeSpan.Zero;
@@ -558,6 +563,9 @@ public sealed partial class OverlaySession
                     case OverlayRequest.ToggleRtssOsd:
                         ToggleRtssOsdAsync().Observe(_fireLog, "overlay", "toggle RTSS statistics");
                         break;
+                    case OverlayRequest.ToggleMouse:
+                        ToggleMouseAsync().Observe(_fireLog, "overlay", "toggle mouse pointer");
+                        break;
                     case OverlayRequest.OpenRtss:
                         OpenRtssAsync().Observe(_fireLog, "overlay", "open RTSS");
                         break;
@@ -658,6 +666,7 @@ public sealed partial class OverlaySession
             await RefreshNowPlayingAsync(status);
             await RefreshRtssAsync(status);
             await RefreshRtssOsdAsync(status);
+            RefreshCursor(status);
             if (_window is null)
             {
                 return;

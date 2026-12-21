@@ -46,6 +46,12 @@ public interface IOverlayServices
     /// <summary>Asks RTSS to show or hide its statistics and returns what it reads afterwards (I32).</summary>
     Task<bool?> SetRtssOsdAsync(bool visible) => Task.FromResult<bool?>(null);
 
+    /// <summary>Whether this session hides the mouse pointer now (I41b); null while no session can undo a change.</summary>
+    bool? CursorHidden => null;
+
+    /// <summary>Hides or shows the mouse pointer and returns the state afterwards (I41b).</summary>
+    Task<bool?> SetCursorHiddenAsync(bool hidden) => Task.FromResult<bool?>(null);
+
     WindowActionService WindowActions { get; }
 
     OverlayFrontService OverlayFront { get; }

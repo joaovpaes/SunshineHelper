@@ -80,8 +80,13 @@ public enum OverlayRequest
     /// <summary>A on the "RTSS is closed" row: start RTSS (E27b).</summary>
     OpenRtss,
 
-    /// <summary>A on the RTSS telemetry row of the Shortcuts screen: show the statistics if hidden, hide them if shown (I32).</summary>
+    /// <summary>A on the RTSS telemetry row of the "Settings and features" tab: show the statistics if hidden, hide them
+    /// if shown (I32, moved there by I41b).</summary>
     ToggleRtssOsd,
+
+    /// <summary>A on the Mouse row of the "Settings and features" tab: show the pointer if hidden, hide it if shown
+    /// (I41b).</summary>
+    ToggleMouse,
 }
 
 /// <summary>What the home screen says about RTSS (E27b).</summary>
@@ -222,6 +227,15 @@ public sealed class OverlayModel
     /// <summary>True once <see cref="ConfigureCloseGame"/> was called (the switch is on).</summary>
     private bool _canCloseGame;
 
+    /// <summary>True once <see cref="ConfigureRtssOsd"/> was called (the switch is on).</summary>
+    private bool _hasRtssOsd;
+
+    /// <summary>True once <see cref="ConfigureMouse"/> was called (the switch is on).</summary>
+    private bool _hasMouse;
+
+    /// <summary>Whether this session hides the mouse pointer now (I41b); null while no session could undo a change.</summary>
+    public bool? CursorHidden { get; private set; }
+
     /// <summary>Whether RTSS shows its statistics over the game (I32); null while RTSS is closed or the
     /// stream session could not undo a change.</summary>
     public bool? RtssOsd { get; private set; }
@@ -286,6 +300,7 @@ public sealed class OverlayModel
     {
         Profiles = profiles;
         Adjust = adjust;
+        ConfigureFeatures();
         Selected = FirstAvailable();
     }
 
@@ -344,16 +359,35 @@ public sealed class OverlayModel
         Selected = FirstAvailable();
     }
 
-    /// <summary>Draws the RTSS telemetry row first on the Shortcuts screen (I32). Called only with the switch on,
-    /// after <see cref="ConfigureShortcuts"/>.</summary>
-    public void ConfigureRtssOsd() => Shortcuts?.ConfigureRtssOsd();
+    /// <summary>Draws the RTSS telemetry row in the Resources part of the "Settings and features" tab (I32, I41b).
+    /// Called only with the switch on.</summary>
+    public void ConfigureRtssOsd()
+    {
+        _hasRtssOsd = true;
+        ConfigureFeatures();
+    }
+
+    /// <summary>Draws the Mouse row in the Resources part of the "Settings and features" tab (I41b). Called only with
+    /// the switch <c>transitions.hideCursor</c> on.</summary>
+    public void ConfigureMouse()
+    {
+        _hasMouse = true;
+        ConfigureFeatures();
+    }
 
     /// <summary>Whether RTSS shows its statistics now; null greys the row out, and so does a restore (nothing
     /// would undo the change any more).</summary>
     public void ShowRtssOsd(bool? visible)
     {
         RtssOsd = visible;
-        Shortcuts?.SetRtssOsdAvailable(visible is not null && !Restored);
+        Adjust?.SetAvailable(AdjustField.RtssOsd, visible is not null && !Restored);
+    }
+
+    /// <summary>Whether the mouse pointer is hidden now; null greys the row out, and so does a restore.</summary>
+    public void ShowCursor(bool? hidden)
+    {
+        CursorHidden = hidden;
+        Adjust?.SetAvailable(AdjustField.Mouse, hidden is not null && !Restored);
     }
 
     /// <summary>Takes the controller's raw buttons while <see cref="ControlSuspendsCombos"/>.</summary>
@@ -420,8 +454,6 @@ public sealed class OverlayModel
                 case ShortcutsRequest.Send:
                     PendingShortcut = shortcuts.ToSend;
                     return PendingShortcut is null ? OverlayRequest.None : OverlayRequest.SendShortcut;
-                case ShortcutsRequest.ToggleRtssOsd:
-                    return OverlayRequest.ToggleRtssOsd;
                 default:
                     return OverlayRequest.None;
             }
@@ -466,6 +498,8 @@ public sealed class OverlayModel
                 AdjustRequest.Back => GoHome(),
                 AdjustRequest.Apply => StartChange(adjust.Change),
                 AdjustRequest.Save => OverlayRequest.SaveProfile,
+                AdjustRequest.ToggleRtssOsd => OverlayRequest.ToggleRtssOsd,
+                AdjustRequest.ToggleMouse => OverlayRequest.ToggleMouse,
                 _ => OverlayRequest.None,
             };
         }
@@ -534,7 +568,8 @@ public sealed class OverlayModel
     {
         Restored = true;
         Confirming = false;
-        Shortcuts?.SetRtssOsdAvailable(false);
+        Adjust?.SetAvailable(AdjustField.RtssOsd, false);
+        Adjust?.SetAvailable(AdjustField.Mouse, false);
         if (Screen is not (OverlayScreen.Shortcuts or OverlayScreen.Windows or OverlayScreen.Problem))
         {
             Screen = OverlayScreen.Home;
@@ -575,6 +610,27 @@ public sealed class OverlayModel
                 Selected = FirstAvailable();
                 return;
             }
+        }
+    }
+
+    /// <summary>Gives the Adjust screen the Resources rows the switches asked for, lit as last read.</summary>
+    private void ConfigureFeatures()
+    {
+        if (Adjust is not { } adjust)
+        {
+            return;
+        }
+
+        if (_hasRtssOsd)
+        {
+            adjust.AddFeature(AdjustField.RtssOsd);
+            adjust.SetAvailable(AdjustField.RtssOsd, RtssOsd is not null && !Restored);
+        }
+
+        if (_hasMouse)
+        {
+            adjust.AddFeature(AdjustField.Mouse);
+            adjust.SetAvailable(AdjustField.Mouse, CursorHidden is not null && !Restored);
         }
     }
 

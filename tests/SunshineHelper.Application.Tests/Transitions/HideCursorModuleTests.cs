@@ -14,8 +14,14 @@ namespace SunshineHelper.Application.Tests.Transitions;
 /// Windows reloads the person's pointers at the end.</summary>
 public class HideCursorModuleTests
 {
-    private readonly FakeCursor _cursor = new();
+    private readonly SessionCursorTests.FakeCursor _cursor = new();
     private readonly FakeFlags _flags = new();
+    private readonly SessionCursor _session;
+
+    public HideCursorModuleTests()
+    {
+        _session = new SessionCursor(_cursor);
+    }
 
     [Fact]
     public async Task Interruptor_desligado_nao_mexe_no_mouse()
@@ -116,7 +122,33 @@ public class HideCursorModuleTests
         NewModule().SurvivesReboot.ShouldBeFalse();
     }
 
-    private HideCursorModule NewModule() => new(_cursor, _flags, NullDiagnosticLog.Instance);
+    [Fact]
+    public async Task A_chave_do_overlay_vale_so_entre_o_comeco_e_o_fim_da_sessao()
+    {
+        var module = NewModule();
+        _session.State.ShouldBeNull();
+
+        var snapshot = await module.CaptureAsync(Token);
+        await module.ApplyAsync(new DesiredEnvironment(), Token);
+        _session.State.ShouldBe(true);
+
+        await module.RevertAsync(snapshot, Token);
+        _session.State.ShouldBeNull();
+    }
+
+    [Fact]
+    public async Task Com_o_interruptor_desligado_a_chave_do_overlay_fica_apagada()
+    {
+        _flags.On = false;
+        var module = NewModule();
+
+        await module.CaptureAsync(Token);
+        await module.ApplyAsync(new DesiredEnvironment(), Token);
+
+        _session.State.ShouldBeNull();
+    }
+
+    private HideCursorModule NewModule() => new(_session, _flags, NullDiagnosticLog.Instance);
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
@@ -127,24 +159,4 @@ public class HideCursorModuleTests
         public bool IsEnabled(string key) => On && key == FeatureCatalog.HideCursorKey;
     }
 
-    private sealed class FakeCursor : ISystemCursor
-    {
-        public bool RefuseHide { get; set; }
-
-        public bool RefuseRestore { get; set; }
-
-        public List<string> Calls { get; } = [];
-
-        public bool Hide()
-        {
-            Calls.Add("hide");
-            return !RefuseHide;
-        }
-
-        public bool Restore()
-        {
-            Calls.Add("restore");
-            return !RefuseRestore;
-        }
-    }
 }
