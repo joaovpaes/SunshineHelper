@@ -48,6 +48,31 @@ public class OverlayFrameTallyTests
     }
 
     [Fact]
+    public void A_espera_durante_a_troca_de_resolucao_ou_HDR_conta_a_parte()
+    {
+        // PV3: Windows stalls every window while it switches the screen mode; the waits that begin or end while a change
+        // is under way are the change's, not the screen's.
+        var tally = new OverlayFrameTally();
+        tally.Tick(Ms(0), OverlayScreen.Adjust);
+        tally.Tick(Ms(16), OverlayScreen.Adjust, changing: true);
+        tally.Tick(Ms(32), OverlayScreen.Adjust, changing: true);
+        tally.Tick(Ms(450), OverlayScreen.Adjust);
+        tally.Tick(Ms(466), OverlayScreen.Adjust);
+
+        tally.Describe().ShouldBe("frames by screen (frames, over 100 ms, longest ms): Adjust 1 0 16; display changes 3 1 418");
+    }
+
+    [Fact]
+    public void Troca_de_tela_durante_a_troca_de_resolucao_conta_na_troca_de_resolucao()
+    {
+        var tally = new OverlayFrameTally();
+        tally.Tick(Ms(0), OverlayScreen.Profiles, changing: true);
+        tally.Tick(Ms(900), OverlayScreen.Home, changing: true);
+
+        tally.Describe().ShouldBe("frames by screen (frames, over 100 ms, longest ms): display changes 1 1 900");
+    }
+
+    [Fact]
     public void Exatamente_100_ms_nao_conta_como_lento()
     {
         var tally = new OverlayFrameTally();

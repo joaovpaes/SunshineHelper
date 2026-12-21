@@ -226,14 +226,21 @@ class Metricas(unittest.TestCase):
         self.assertNotIn("screen changes", m["frames"])
         self.assertEqual(m["screenChanges"], {"frames": 4, "slow": 1, "longestMs": 140})
 
+    def test_troca_de_resolucao_ou_hdr_a_parte(self):
+        # PV3: a espera enquanto o Windows troca a resolução ou o HDR não é da tela.
+        m = medir([quadros("Adjust 20 0 40; display changes 3 2 420"), quadros("Profiles 4 0 50; display changes 2 1 1069")])
+        self.assertNotIn("display changes", m["frames"])
+        self.assertEqual(m["displayChanges"], {"frames": 5, "slow": 3, "longestMs": 1069})
+
     def test_sem_nada_nos_logs(self):
         m = medir(["", "nada aqui"])
-        self.assertEqual((m["frames"], m["screenChanges"]["frames"], m["openings"]["normal"]["next"]["count"]), ({}, 0, 0))
+        self.assertEqual((m["frames"], m["screenChanges"]["frames"], m["displayChanges"]["frames"],
+                          m["openings"]["normal"]["next"]["count"]), ({}, 0, 0, 0))
 
     def test_resumo_mostra_as_metricas_e_a_mediana_anterior(self):
         atual = execucao([("01", "pass", [])])
         atual["metrics"] = medir(["\n".join([SESSAO, abertura(300), abertura(100), abertura(120),
-                                             quadros("Adjust 20 2 180; Home 10 0 33; screen changes 3 1 140")])])
+                                             quadros("Adjust 20 2 180; Home 10 0 33; screen changes 3 1 140; display changes 2 1 900")])])
         anterior = execucao([("01", "pass", [])])
         anterior["metrics"] = medir(["\n".join([SESSAO, abertura(310), abertura(90)])])
         texto = resumo(atual, anterior)
@@ -242,6 +249,7 @@ class Metricas(unittest.TestCase):
         self.assertIn("Abertura, administrador: sem medida", texto)
         self.assertIn("Quadros > 100 ms: Ajustes 2 de 20 (máx. 180 ms) · Início 0 de 10 (máx. 33 ms)", texto)
         self.assertIn("Trocas de tela: 1 de 3 acima de 100 ms (máx. 140 ms)", texto)
+        self.assertIn("Durante a troca de resolução ou HDR (do Windows): 1 de 2 acima de 100 ms (máx. 900 ms)", texto)
         self.assertLess(texto.index("## Métricas"), texto.index("Nada mudou"))
 
     def test_resumo_sem_metricas(self):

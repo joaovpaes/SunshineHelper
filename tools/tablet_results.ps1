@@ -63,8 +63,8 @@ function Remove-UnneededShots($Case, [string]$RunDir) {
 # ---- Metrics (EV6) ----------------------------------------------------------------------------------------------------
 # From the app.log of the cases, in order: how long the overlay took to open ("open-ms" of the "open report:" lines), the
 # first of each session apart from the next ones, over a common game apart from one run as administrator (the app asked
-# the administrator task for the front); and the overlay's frames over 100 ms by screen, with the changes of screen apart
-# (the "frames by screen" line the app writes when the overlay closes).
+# the administrator task for the front); and the overlay's frames over 100 ms by screen, with the changes of screen and
+# the changes of resolution or HDR apart (the "frames by screen" line the app writes when the overlay closes).
 
 $script:adminFocus = 'refused-asked-task', 'taken-with-freeze', 'asked-with-freeze'
 
@@ -81,6 +81,7 @@ function Measure-AppLogs([string[]]$Logs) {
     foreach ($key in 'normal-first', 'normal-next', 'admin-first', 'admin-next') { $open[$key] = New-Object System.Collections.Generic.List[int] }
     $frames = [ordered]@{}
     $changes = [ordered]@{ frames = 0; slow = 0; longestMs = 0 }
+    $display = [ordered]@{ frames = 0; slow = 0; longestMs = 0 }
     $firstPending = $false
     foreach ($line in @($Logs | Where-Object { $_ }) -split "`r?`n") {
         if ($line -match "op 'session-start', ok True") { $firstPending = $true; continue }
@@ -93,7 +94,7 @@ function Measure-AppLogs([string[]]$Logs) {
         if ($line -notmatch 'frames by screen \([^)]*\): (.+)$') { continue }
         foreach ($part in $Matches[1] -split '; ') {
             if ($part -notmatch '^(.+) (\d+) (\d+) (\d+)\s*$') { continue }
-            $slot = if ($Matches[1] -eq 'screen changes') { $changes } else {
+            $slot = if ($Matches[1] -eq 'screen changes') { $changes } elseif ($Matches[1] -eq 'display changes') { $display } else {
                 if (-not $frames.Contains($Matches[1])) { $frames[$Matches[1]] = [ordered]@{ frames = 0; slow = 0; longestMs = 0 } }
                 $frames[$Matches[1]]
             }
@@ -105,7 +106,7 @@ function Measure-AppLogs([string[]]$Logs) {
     foreach ($kind in 'normal', 'admin') {
         $openings[$kind] = [ordered]@{ first = Measure-Times $open["$kind-first"].ToArray(); next = Measure-Times $open["$kind-next"].ToArray() }
     }
-    [ordered]@{ openings = $openings; frames = $frames; screenChanges = $changes }
+    [ordered]@{ openings = $openings; frames = $frames; screenChanges = $changes; displayChanges = $display }
 }
 
 # The app.log of each case of $Cases that left one, in order.
@@ -138,6 +139,9 @@ function Format-RunMetrics($Metrics, $Before) {
     $lines.Add('- Quadros > 100 ms: ' + $(if ($screens) { $screens -join ' · ' } else { 'sem medida' }))
     $c = $Metrics.screenChanges
     if ($c.frames) { $lines.Add("- Trocas de tela: $($c.slow) de $($c.frames) acima de 100 ms (máx. $($c.longestMs) ms)") }
+    # PV3: Windows stalls every window while it switches resolution or HDR; not the overlay's.
+    $d = $Metrics.displayChanges
+    if ($d.frames) { $lines.Add("- Durante a troca de resolução ou HDR (do Windows): $($d.slow) de $($d.frames) acima de 100 ms (máx. $($d.longestMs) ms)") }
     return $lines.ToArray()
 }
 

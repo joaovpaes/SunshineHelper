@@ -50,3 +50,7 @@
 
 ## Histórico
 `docs/historico/ESTADO-ate-2026-12-20.md` tem o texto inteiro até esta data (não ler na rotina)
+
+## Linhas tiradas do ESTADO depois (2026-12-21, fechamento do #543)
+- DOC6 mesclado (#536): `python tools/checar_docs.py` confere este arquivo, também na CI; testes de janela corrigidos (#537)
+- DOC5 mesclado (#538): `CLAUDE.md` até 8 KB (conferido na CI) e regras por pasta em `.claude/rules/`

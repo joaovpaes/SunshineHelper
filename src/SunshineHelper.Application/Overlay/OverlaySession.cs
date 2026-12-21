@@ -38,6 +38,9 @@ public sealed partial class OverlaySession
     private readonly OverlayFreeze _freeze;
     private readonly OverlayInputGate _input;
     private readonly OverlayFrameTally _frames = new();
+
+    // True while resolution, HDR or FPS are being changed or put back: the frame tally counts those waits apart (PV3).
+    private bool _changingDisplay;
     private IOverlaySurface? _window;
     private OverlayModel _model = new();
     private nint _previousForeground;
@@ -517,7 +520,7 @@ public sealed partial class OverlaySession
 
         var now = _clock.Elapsed;
         NoteSlowFrame(now);
-        _frames.Tick(now, _model.Screen);
+        _frames.Tick(now, _model.Screen, _changingDisplay);
         if (now >= _nextPlayniteQuiet)
         {
             // Playnite takes itself for active again after its own windows (a progress window, a
@@ -1192,6 +1195,7 @@ public sealed partial class OverlaySession
 
         SessionChangeResult? result = null;
         string? error = null;
+        _changingDisplay = true;
         try
         {
             result = await _host.ChangeEnvironmentAsync(_sessionId, change, CancellationToken.None);
@@ -1199,6 +1203,10 @@ public sealed partial class OverlaySession
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
             error = ex.Message;
+        }
+        finally
+        {
+            _changingDisplay = false;
         }
 
         _busy = false;
@@ -1332,6 +1340,7 @@ public sealed partial class OverlaySession
 
         string? error = null;
         _streamEndsAtRestore = _host.StreamEndCount;
+        _changingDisplay = true;
         try
         {
             var response = await _host.RestoreNowAsync(CancellationToken.None);
@@ -1343,6 +1352,10 @@ public sealed partial class OverlaySession
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
             error = ex.Message;
+        }
+        finally
+        {
+            _changingDisplay = false;
         }
 
         _busy = false;
