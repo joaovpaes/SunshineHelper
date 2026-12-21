@@ -326,3 +326,4 @@
 2026-12-21 | - | EV6 | feito | #543 | - | test(e2e): Add overlay opening and slow-frame metrics to the tablet summary (EV6) | 300 | 0 | nao
 2026-12-21 | - | PV3 | feito | #544 | - | perf(overlay): Count frames during a resolution or HDR change apart (PV3) | 97 | 0 | nao
 2026-12-21 | - | D-OVERLAY-AJUSTES-TRAVA | feito | #544 | - | perf(overlay): Count frames during a resolution or HDR change apart (PV3) | 97 | 0 | nao
+2026-12-21 | - | PV11 | feito | #545 | - | feat(gamepad): Warn when Sunshine would not create the controller the overlay reads (PV11) | 367 | 0 | nao

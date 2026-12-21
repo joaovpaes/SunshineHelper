@@ -155,6 +155,14 @@ dele, e a tela cheia fica aberta (só saiu às 09:17:11). Com o Playnite fechado
 biblioteca é salva pelo próprio Playnite ao sair. Se o `--shutdown` não chegar ao modo janela, o porteiro espera 15 s e
 segue o caminho de hoje (a transmissão começa 15 s mais tarde nesse caso).
 
+**Nota (2026-12-21, PV12, sem mudança de decisão):** "a tela cheia fecha e abre de novo no começo" (notas da `preview.3`
+e AP4, 2026-12-14) é este adendo funcionando. O `playnite.log` de 2026-12-13 a 2026-12-21, cruzado com o `app.log`,
+mostra em todo começo com o modo janela aberto: a janela do modo janela recebe o `--shutdown`, fecha em 1 a 6 s
+(`reopening ...: it closed in N ms`) e só então a tela cheia abre, **uma vez**. Nenhum começo abriu a tela cheia duas
+vezes; os pares próximos achados eram sessões separadas, com fim e começo entre elas. Hoje a cortina (`curtain#6301`,
+aberta na conexão) cobre essa troca e só sai com a tela cheia na frente (`curtain#6302`, 2026-12-20 22:38:33). Nada a
+corrigir.
+
 ### 11. Adendo (2026-12-15, aceito pelo autor): trocar para o modo janela no meio da transmissão encerra a transmissão (D-MODO-JANELA-NAO-ENCERRA, D-MODO-JANELA-FECHADO-NO-FIM)
 
 **Problema (teste da `v0.2.0-preview.3`, 2026-12-14, e caso 16 do `tablet_e2e.ps1` no AP4):** com a transmissão em
