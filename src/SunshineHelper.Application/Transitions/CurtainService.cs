@@ -124,6 +124,10 @@ public sealed class CurtainService
     private LauncherGameReport? _report;
     private (ProcessIdentity Process, nint Window)? _gameFront;
     private ProcessIdentity? _watchedGame;
+
+    /// <summary>The program whose window went and drew the curtain (D-CORTINA-JOGO-REINICIA): the same one in front again is
+    /// a game that restarted itself, not its end.</summary>
+    private string? _goneGame;
     private IDisposable? _watching;
 
     public CurtainService(
@@ -235,6 +239,7 @@ public sealed class CurtainService
         StopWatchingGame();
         _streaming = false;
         _playniteRunsGame = false;
+        _goneGame = null;
         LogLauncherReport();
         Do(CurtainRule.End(_state), "the stream ended");
     }
@@ -377,6 +382,11 @@ public sealed class CurtainService
         }
 
         ForegroundWindow seen = _windows.GetForeground();
+        if (CameBack(seen))
+        {
+            return;
+        }
+
         _front = seen;
         _gameFront = null;
         CurtainLauncher? previous = _frontLauncher;
@@ -417,6 +427,23 @@ public sealed class CurtainService
         }
     }
 
+    /// <summary>A game restarts to apply its settings (D-CORTINA-JOGO-REINICIA): its window goes, the launcher shows for a
+    /// moment and the same program comes back with a new window. The curtain leaves and the new window is watched.</summary>
+    private bool CameBack(ForegroundWindow seen)
+    {
+        if (_state.Kind != CurtainKind.GameEnded || _goneGame is not { } gone || seen.Process is not { } back || seen.Window == 0
+            || !string.Equals(back.Name, gone, StringComparison.OrdinalIgnoreCase))
+        {
+            return false;
+        }
+
+        _goneGame = null;
+        _front = seen;
+        Do(CurtainRule.End(_state), "the game came back");
+        WatchGame(back, seen.Window);
+        return true;
+    }
+
     private void WatchGame(ProcessIdentity process, nint window)
     {
         StopWatchingGame();
@@ -453,6 +480,7 @@ public sealed class CurtainService
 
         _front = seen;
         StopWatchingGame();
+        _goneGame = game.Name;
         _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.CurtainGameGone, "game window gone; in front: " + FrontName());
         ChooseCover(processId: 0);
         Open(CurtainKind.GameEnded);
@@ -481,6 +509,11 @@ public sealed class CurtainService
 
     private void Open(CurtainKind kind)
     {
+        if (kind != CurtainKind.GameEnded)
+        {
+            _goneGame = null;
+        }
+
         if (On)
         {
             Do(CurtainRule.Open(_state, kind, _time.GetUtcNow(), _timings), "a new transition");
