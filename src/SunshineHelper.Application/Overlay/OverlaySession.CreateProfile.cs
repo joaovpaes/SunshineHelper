@@ -79,6 +79,7 @@ public sealed partial class OverlaySession
         _host.Log(DiagnosticLevel.Info, "overlay", DiagnosticEvents.ProfileCreated, "profile created from '" + (baseId ?? "-") + "' for the device of this session");
 
         string? refused = "no session";
+        _changingDisplay = true;
         try
         {
             if (_sessionId is not null)
@@ -90,6 +91,10 @@ public sealed partial class OverlaySession
         catch (Exception ex) when (ex is InvalidOperationException or System.IO.IOException or UnauthorizedAccessException)
         {
             refused = ex.Message;
+        }
+        finally
+        {
+            _changingDisplay = false;
         }
 
         _model.ProfileCreated(_host.Settings.Current.Profiles, refused is null ? inUse : null);

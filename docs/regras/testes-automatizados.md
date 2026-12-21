@@ -53,8 +53,9 @@ Abra este arquivo antes de planejar qualquer código novo que exija teste.
 - **Pacote da execução (EV1, EV2, EV6):** `%TEMP%\sunshinehelper-tablet\e2e-<data>-<hora>`. Comece pelo `summary.md` (até
   3 KB): contagem, métricas e o que é falha nova, persistente ou consertada contra a execução anterior deste PC. As
   métricas (também em `results.json`, campo `metrics`) saem dos `app.log` dos casos: abertura do overlay (`open-ms`; 1ª
-  da sessão e seguintes; jogo comum e administrador; mediana e p95) e quadros > 100 ms por tela, com as trocas de tela à
-  parte (linha `frames by screen` que o app escreve ao fechar o overlay). Depois o `results.json` (casos,
+  da sessão e seguintes; jogo comum e administrador; mediana e p95) e quadros > 100 ms por tela, com as trocas de tela e
+  as trocas de resolução ou HDR à parte (linha `frames by screen` que o app escreve ao fechar o overlay). A troca de
+  resolução ou HDR para todas as janelas por até ~1 s: é do Windows, não do overlay (PV3, medido em 2026-12-21). Depois o `results.json` (casos,
   resultado, tempos, commit do roteiro, versão e commit do app, casos que não rodaram); depois `cases/<id>/` só do caso que
   falhou: `app.log`, `moonlight.log` e fotos. Caso que passou não guarda foto, salvo a que só uma pessoa pode julgar.
   Formato interno, pode mudar. O pacote fica no PC: o `app.log` pode ter nome de jogo.
