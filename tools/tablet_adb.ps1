@@ -673,19 +673,18 @@ function Write-Hidden([string]$Text, [string]$Target) {
 
 function Save-SessionMark {
     New-Item -ItemType Directory -Force $stateDir | Out-Null
-    Set-Content -LiteralPath $sessionMark -Value (Invoke-Shell "date '+%m-%d %H:%M:%S.000'") -Encoding ascii
+    Set-Content -LiteralPath $sessionMark -Value (Get-TabletClock) -Encoding ascii
 }
+function Get-TabletClock { (Invoke-Shell "date '+%m-%d %H:%M:%S.000'").Trim() }
 
-# Moonlight's log only (all of its processes, by its Android user id), from the last stream's start. The video buffer
-# notes (gralloc4, thousands of lines a session) are left out.
-function Invoke-Logcat {
+# Moonlight's log only (all of its processes, by its Android user id), from $From (Get-TabletClock) or, without it, from
+# the last stream's start. The video buffer notes (gralloc4, thousands of lines a session) are left out.
+function Invoke-Logcat([string]$From) {
     $m = [regex]::Match((Invoke-Shell "pm list packages -U $moonlight"), "package:$([regex]::Escape($moonlight)) uid:(\d+)")
     if (-not $m.Success) { throw 'logcat: Moonlight is not installed.' }
     $since = ''
-    if (Test-Path -LiteralPath $sessionMark) {
-        $mark = (Get-Content -LiteralPath $sessionMark -Raw).Trim()
-        if ($mark -match '^\d\d-\d\d \d\d:\d\d:\d\d\.\d{3}$') { $since = " -t '$mark'" }
-    }
+    $mark = if ($From) { $From } elseif (Test-Path -LiteralPath $sessionMark) { (Get-Content -LiteralPath $sessionMark -Raw).Trim() }
+    if ($mark -match '^\d\d-\d\d \d\d:\d\d:\d\d\.\d{3}$') { $since = " -t '$mark'" }
     $text = Invoke-Shell "logcat -d -v threadtime --uid=$($m.Groups[1].Value)$since '*:V' 'gralloc4:S'"
     if ($Out) { $target = $Out } else {
         New-Item -ItemType Directory -Force $stateDir | Out-Null

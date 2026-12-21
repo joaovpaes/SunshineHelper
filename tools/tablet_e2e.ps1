@@ -4,6 +4,8 @@
 # It takes about 45 minutes: run it only after a preview is published, when the person asks. It never starts by itself: a window on
 # the PC asks first (default "No"). To cancel: hold Ctrl+Shift+Q for 1 s on the PC's keyboard, or create the file
 # %TEMP%\sunshinehelper-tablet\e2e-cancel; the script then ends the session, puts the PC back and reports what ran.
+# Each run leaves a package in %TEMP%\sunshinehelper-tablet\e2e-<date>-<time>: see tablet_results.ps1 (EV1). It stays on
+# this PC: app.log may have a game's title, and settings-before.json is a plain copy of the settings.
 #
 # Usage: powershell -File tools\tablet_e2e.ps1 [-Only lista,sessao,JR1] [-List] [-DesktopFirst]
 #   -DesktopFirst  Playnite in window mode is open before the stream; each quit must bring it back
@@ -30,6 +32,7 @@ if ($List) { "blocks: $($Only -join ', ')"; return }
 
 . (Join-Path $PSScriptRoot 'tablet_adb.ps1') load
 . (Join-Path $PSScriptRoot 'tablet_pc_state.ps1')
+. (Join-Path $PSScriptRoot 'tablet_results.ps1')
 
 $runDir = Join-Path $stateDir ('e2e-' + (Get-Date -Format 'yyyyMMdd-HHmmss'))
 New-Item -ItemType Directory -Force $runDir | Out-Null
@@ -71,14 +74,22 @@ function Request-Authorization {
 
 function Check([string]$Name, [bool]$Ok, [string]$Detail = '') {
     $verdict = if ($Ok) { 'PASS' } else { 'FAIL' }
-    $script:current.Checks.Add("$verdict  $Name" + $(if ($Detail) { " ($Detail)" }))
+    $script:current.Checks.Add((New-Check $verdict $Name $Detail))
     Write-Host "  $verdict  $Name $Detail"
     if (-not $Ok) { Keep-Shot 'fail' }
 }
-function Keep-Shot([string]$Tag) {
-    $script:Out = Join-Path $runDir ('{0:000}-{1}.png' -f $script:shotNumber, $Tag)
+# A picture of the PC. It is deleted at the end of the case unless the case failed; -Asked keeps it: nothing but a
+# person can judge it.
+function Keep-Shot([string]$Tag, [switch]$Asked) {
+    $file = 'cases/{0}/{1:000}-{2}.png' -f $script:current.Id, $script:shotNumber, $Tag
     $script:shotNumber++
-    try { Invoke-PcShot | Out-Null } catch { } finally { $script:Out = $null }
+    $script:Out = Join-Path $runDir $file
+    try {
+        New-Item -ItemType Directory -Force (Split-Path $script:Out) | Out-Null
+        Invoke-PcShot | Out-Null
+        $script:current.Files.Add($file)
+        if ($Asked) { $script:current.Asked.Add($file) }
+    } catch { } finally { $script:Out = $null }
 }
 $script:shotNumber = 1
 
@@ -101,13 +112,15 @@ function Set-Status([string]$Phase, [string]$Case = '') {
     $status = @{
         phase = $Phase; case = $Case; started = $script:startedAt.ToString('o'); seconds = [int]$clock.Elapsed.TotalSeconds
         done = $done.Count; total = $plan.Count; percent = [int](100 * $spent / [Math]::Max($total, 1))
-        minutesLeft = [int]($total - $spent); failures = @($results | Where-Object { $_.Checks -match '^FAIL' }).Count
+        minutesLeft = [int]($total - $spent); failures = @($results | Where-Object { (Get-CaseResult $_.Checks) -eq 'fail' }).Count
     }
     [System.IO.File]::WriteAllText($statusFile, (ConvertTo-Json $status), [System.Text.UTF8Encoding]::new($false))
 }
 
 function Test-Case([string]$Id, [string]$Title, [scriptblock]$Body) {
-    $script:current = [pscustomobject]@{ Id = $Id; Title = $Title; Seconds = 0; Checks = New-Object System.Collections.Generic.List[string] }
+    $script:current = New-RunCase $Id $Title
+    $logMark = Get-LogMark
+    $tabletMark = try { Get-TabletClock } catch { '' }
     Write-Host ("[{0:hh\:mm\:ss}] {1}  {2}" -f $clock.Elapsed, $Id, $Title)
     $started = $clock.Elapsed
     $gameBefore = Get-LastGameStart
@@ -116,8 +129,8 @@ function Test-Case([string]$Id, [string]$Title, [scriptblock]$Body) {
     try { & $Body }
     catch {
         if ($_.Exception.Message -eq 'CANCELLED') {
-            $script:current.Checks.Add('CANCEL  the test was cancelled here')
-            $results.Add($script:current); Save-Report
+            $script:current.Checks.Add((New-Check 'CANCEL' 'the test was cancelled here'))
+            Complete-Case $started $logMark $tabletMark
             throw
         }
         if ($_.Exception.Message -eq 'BLOCK') { $stopBlock = $true }
@@ -136,27 +149,61 @@ function Test-Case([string]$Id, [string]$Title, [scriptblock]$Body) {
             catch { if ($_.Exception.Message -eq 'BLOCK') { $stopBlock = $true } }
         }
     }
-    $script:current.Seconds = [int]($clock.Elapsed - $started).TotalSeconds
     if ($stopBlock) { Note 'the block stopped here: the session did not apply, so its other cases did not run' }
-    $results.Add($script:current)
-    Save-Report
+    Complete-Case $started $logMark $tabletMark
     if ($stopBlock) { throw 'BLOCK' }
 }
 
+# Ends the case: its time, its own piece of both logs, the pictures it needs, and the report so far.
+function Complete-Case([TimeSpan]$Started, [int]$LogMark, [string]$TabletMark) {
+    $case = $script:current
+    $case.Seconds = ($clock.Elapsed - $Started).TotalSeconds
+    $folder = "cases/$($case.Id)"
+    New-Item -ItemType Directory -Force (Join-Path $runDir $folder) | Out-Null
+    try {
+        Write-Hidden (Hide-Games (Get-LogSince $LogMark) $games) (Join-Path $runDir "$folder/app.log") 6>$null
+        $case.Files.Add("$folder/app.log")
+    } catch { Note "app.log of this case was not saved: $(Hide-Private $_.Exception.Message)" }
+    try {
+        if (-not $TabletMark) { throw 'the tablet did not tell its time' }   # it would bring other cases' lines
+        $script:Out = Join-Path $runDir "$folder/moonlight.log"
+        Invoke-Logcat $TabletMark 6>$null
+        $case.Files.Add("$folder/moonlight.log")
+    } catch { Note "Moonlight's log of this case was not saved: $(Hide-Private $_.Exception.Message)" }
+    finally { $script:Out = $null }
+    Remove-UnneededShots $case $runDir
+    $results.Add($case)
+    Save-Report
+}
+
+# The commit of these scripts, and whether something was changed since. $null with no git.
+function Get-ScriptBuild {
+    $ErrorActionPreference = 'Continue'   # Windows PowerShell turns git's notes into errors under 'Stop'
+    try {
+        $commit = & git -C $PSScriptRoot rev-parse HEAD 2>$null
+        if ($LASTEXITCODE -ne 0) { return @{ Commit = $null; Dirty = $null } }
+        return @{ Commit = "$commit"; Dirty = [bool](& git -C $PSScriptRoot status --porcelain --untracked-files=no 2>$null) }
+    } catch { return @{ Commit = $null; Dirty = $null } }
+}
+
 function Save-Report {
-    $failed = @($results | Where-Object { $_.Checks -match '^FAIL' })
+    $utf8 = [System.Text.UTF8Encoding]::new($false)
+    $run.Seconds = $clock.Elapsed.TotalSeconds
+    $hide = { param($text) Hide-Games (Hide-Private $text) $games }
+    [System.IO.File]::WriteAllText((Join-Path $runDir 'results.json'), (ConvertTo-RunJson $run $results @($plan.Keys) $hide), $utf8)
+    $failed = @($results | Where-Object { (Get-CaseResult $_.Checks) -eq 'fail' })
     $lines = @("# Teste no tablet (AP4) · $(Get-Date -Format 'yyyy-MM-dd HH:mm')", '',
         ("Tempo total: {0:hh\:mm\:ss} · casos: {1} · com falha: {2}" -f $clock.Elapsed, $results.Count, $failed.Count), '')
     foreach ($r in $results) {
         $lines += "## $($r.Id) · $($r.Title) · $([TimeSpan]::FromSeconds($r.Seconds).ToString('mm\:ss'))"
-        $lines += $r.Checks | ForEach-Object { "- $_" }
+        $lines += $r.Checks | ForEach-Object { "- $(& $hide (Format-Check $_))" }
         $lines += ''
     }
     [System.IO.File]::WriteAllLines((Join-Path $runDir 'report.md'), [string[]]$lines)
 }
 
 # A thing this run cannot judge: said in the report, never counted as passed.
-function Note([string]$Text) { $script:current.Checks.Add("VER   $Text"); Write-Host "  VER   $Text" }
+function Note([string]$Text) { $script:current.Checks.Add((New-Check 'VER' $Text)); Write-Host "  VER   $Text" }
 
 # Music of Playnite (Q4): only judged when Windows has a sound session for it.
 function Test-PlayniteSound([string]$Wanted, [string]$When) {
@@ -523,8 +570,8 @@ function Test-ProblemTab {
 function Test-LookOnlyTabs {
     foreach ($tab in @{ Name = 'windows'; Index = 3 }, @{ Name = 'control'; Index = 5 }) {
         Open-Tab $tab.Index
-        Keep-Shot "tab-$($tab.Name)"
-        $script:current.Checks.Add("VER   tab $($tab.Name): look at the screenshot")
+        Keep-Shot "tab-$($tab.Name)" -Asked
+        Note "tab $($tab.Name): look at the screenshot"
         Close-Tab
     }
 }
@@ -909,11 +956,13 @@ $jrMapFile = Join-Path $stateDir 'jr-map.json'
 $jrMap = if (Test-Path $jrMapFile) { Get-Content $jrMapFile -Raw | ConvertFrom-Json }
 $games = (Read-Shared (Join-Path $appData 'matriz-local.json') | ConvertFrom-Json).jogos
 $startMark = Get-LogMark
+$appVersion = (Get-Process SunshineHelper | Select-Object -First 1).MainModule.FileVersionInfo.ProductVersion
 Write-Host "before: $(Format-PcState $baseline) · report in $runDir"
 
 $watcher = Start-CancelWatcher
 $clock.Restart()   # the time of the test, not of the authorization window
 $script:startedAt = Get-Date
+$run = @{ State = 'running'; Started = $script:startedAt; Seconds = 0; Blocks = $Only; Script = Get-ScriptBuild; App = Get-AppBuild $appVersion }
 Set-Status 'running' 'preparando'
 Start-Process powershell -WindowStyle Hidden -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File',
     "`"$(Join-Path $PSScriptRoot 'tablet_status.ps1')`"", '-StatusFile', "`"$statusFile`"", '-ParentId', $PID, '-CancelFile', "`"$cancelFile`""
@@ -927,7 +976,8 @@ try {
     foreach ($jr in $Only | Where-Object { $_ -match '^JR\d$' }) { Invoke-Block { Invoke-GameBlock $jr } }
     Invoke-LauncherCheck
 } catch {
-    if ($_.Exception.Message -ne 'CANCELLED') { throw }
+    if ($_.Exception.Message -ne 'CANCELLED') { $run.State = 'error'; throw }
+    $run.State = 'cancelled'
     Write-Host 'cancelled: ending the session and putting the PC back.'
 } finally {
     $script:cancelArmed = $false
@@ -947,6 +997,8 @@ try {
         $now = Read-Shared $settingsFile | ConvertFrom-Json
         Check 'profiles as before' ((ConvertTo-Json $now.profiles -Depth 9 -Compress) -eq (ConvertTo-Json $settings.profiles -Depth 9 -Compress)) "backup: $runDir\settings-before.json"
     }
+    if ($run.State -eq 'running') { $run.State = 'done' }
+    Save-Report
     Set-Status 'done' 'fim'
     Start-Sleep -Seconds 20   # the box shows the result, then closes itself
     Stop-Process -Id $watcher.Id -ErrorAction SilentlyContinue
