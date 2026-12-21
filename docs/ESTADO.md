@@ -9,10 +9,11 @@
   a medição agora os separa
 - PV11 mesclado (#545): o app confere ViGEmBus, `gamepad_driver = vigembus` e `gamepad = x360` a cada 30 s e avisa
   na bandeja e no Painel; a conferência entra no `relatorio-sessao.md` e no pacote. Só detecta (P8), sem interruptor
-- PV12 (PR aberto, só documentação): a "tela cheia que fecha e abre" é o modo janela fechando pelo porteiro
-  (adendo 10 do ADR 0062); os registros de 13 a 21/12 não mostram a tela cheia abrindo duas vezes, e a cortina cobre a
-  troca. Nota no ADR 0062; nada a corrigir
-- **Próximo:** PV6 (E23-AVISO-INICIO: fechar ou reproduzir com o log novo); os demais da Fase 1 esperam decisão
+- PV12 mesclado (#546, só documentação): a "tela cheia que fecha e abre" é o modo janela fechando pelo porteiro
+  (adendo 10 do ADR 0062); nada a corrigir
+- PV6 (PR aberto, só documentação): de 13 a 21/12 a extensão gravou 301 avisos de início e o app recebeu os 301, dia a
+  dia; nenhum se perdeu. Fecha E23-AVISO-INICIO
+- **Próximo:** os demais da Fase 1 esperam decisão do João (PV0, PV2, PV8 a PV10)
 - Bloqueios: nenhum. Problemas em aberto: `docs/progresso/ABERTOS.md` (gerado)
 - PV2 (abertura do overlay com jogo): PRs #519 a #525 mesclados. Decisão pendente: foto reduzida em 4K (custo de 63 a
   94 ms) ou seguir para a I40. Microtravadas no celular: medir com as estatísticas do Moonlight
@@ -38,7 +39,7 @@
 - D-MUSICA-TELA e ISSUE-4432 · licença para escrever ao Playnite · DECISÃO · não bloqueia
 
 ## Ajustes de processo pendentes (máx. 5 linhas; levar no próximo PR de trabalho)
-- (nenhum)
+- Fechamento do #546 e do PV6 (`ROADMAP.md`, `diario.log`, este arquivo): levados no PR do PV6
 
 ## Histórico
 `docs/historico/ESTADO-ate-2026-12-21.md` tem o texto inteiro até esta data (não ler na rotina)
