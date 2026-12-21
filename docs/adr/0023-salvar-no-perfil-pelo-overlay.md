@@ -78,6 +78,39 @@ Uma linha: `adjust: saved to profile 'Celular': resolution 2560x1440, hdr off`.
 |---|---|---|
 | M1 | Application: a regra que compara e monta o perfil novo (pura, testada), o estado de confirmação no modelo da tela Ajustes, a gravação pelo caminho de sempre; a tela no overlay, a recarga da tela Perfis, textos em pt-BR e en, README, guia e roteiro de teste | Sonnet · médio |
 
+## Adendo (2026-12-21, proposto): criar o perfil do aparelho pelo overlay (I42)
+
+**Problema.** Um aparelho sem perfil próprio usa o perfil padrão. No overlay não há como criar o perfil dele, e o X da
+aba Ajustes e recursos grava **no perfil padrão**, o que muda também os outros aparelhos que o usam. O pedido é do
+autor (2026-12-21, com um notebook e um Fire TV) e muda a resposta 1 do Contexto ("criar perfil continua pela tela
+Perfis do app").
+
+**Decisão.**
+
+1. **Quando aparece:** há sessão, o aparelho informou o nome e nenhum perfil tem esse nome
+   (`ClientProfileSelector.FindByClientName`). Sem nome, a criação continua só no PC.
+2. **Onde:** última linha da aba Perfis, "Criar perfil para este aparelho", com o nome do aparelho embaixo. A abre a
+   pergunta. A lista e o foco são os de hoje; nenhuma tela nova.
+3. **Ajustes e recursos:** nesse aparelho, com o perfil padrão em uso, o X passa a ser "Criar perfil" e abre a mesma
+   pergunta. Com mudança pendente, continua apagado ("aplique antes com A"). Com outro perfil em uso, escolhido à mão,
+   o X continua salvando nele.
+4. **O perfil novo:** cópia do perfil em uso, com id novo, o nome do aparelho e só esse aparelho na regra. Os itens
+   mudados à mão entram pela regra da seção 2 (`ProfileSaveRule`), então "Seguir o aparelho" se mantém no que não foi
+   mudado. Sem perfil em uso, parte de `ProfileForm.NewForDevice`. As faixas de IP não são copiadas. "Sem limite" de
+   FPS fica de fora, com o aviso de hoje.
+5. **A pergunta:** nome, valores que ficam, "O perfil <padrão> não muda", A Criar e B Cancelar. Sem digitar nada:
+   nome, ícone e o resto se editam no PC.
+6. **Ao gravar:** as condições são conferidas de novo; se o perfil do aparelho já existe, nada é gravado e a tela diz.
+   O perfil padrão e o `defaultProfileId` não mudam. O perfil novo passa a ser o "Atual" da sessão, com os mesmos
+   valores na tela; a foto de antes da sessão não é refeita (ADR 0018). Erro ao gravar: nada muda, e a tela diz.
+7. **Interruptor:** `overlay.createProfile`, desligado na primeira preview. Desligado, tudo fica como antes, inclusive
+   o X.
+
+**Alternativa considerada:** só a linha na aba Perfis, com o X gravando no perfil padrão. Mais simples, mas mantém o
+risco de mudar os outros aparelhos sem querer.
+
+**Fora daqui:** a proposta automática na primeira conexão (E26, 0.3).
+
 ## Alternativas consideradas
 
 - **Criar perfil novo pelo overlay:** mais perguntas com o controle (nome, regras de aparelho). O autor preferiu só o
