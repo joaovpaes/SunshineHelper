@@ -3,7 +3,8 @@
     Quick local check before "git push" and "gh pr create" (ADR 0036, PR A9).
 
 .DESCRIPTION
-    Builds the solution and runs the Domain, Application and App tests. On failure prints at most
+    Builds the solution and runs the Domain, Application and App tests, except the ones in quarantine
+    (CI1). On failure prints at most
     20 error lines and exits 2. Without a usable .NET SDK it warns and exits 0, so a cloud
     session is never blocked.
 #>
@@ -34,7 +35,7 @@ try {
     else {
         # Both projects run even when the first fails, so the summary shows every failure.
         foreach ($project in 'tests/SunshineHelper.Domain.Tests', 'tests/SunshineHelper.Application.Tests', 'tests/SunshineHelper.App.Tests') {
-            & dotnet test $project --no-build --nologo -v q --logger 'console;verbosity=minimal' 2>&1 |
+            & dotnet test $project --no-build --nologo -v q --filter 'Category!=Quarantine' --logger 'console;verbosity=minimal' 2>&1 |
                 ForEach-Object { "$_" } | Add-Content -LiteralPath $log -Encoding utf8
             if ($LASTEXITCODE -ne 0) { $failed = $true }
         }

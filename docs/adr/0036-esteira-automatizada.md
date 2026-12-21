@@ -36,6 +36,23 @@ candidata (ADR 0040). O PR aberto pelo `GITHUB_TOKEN` também não dispara os ch
 **Decisão:** o release-please sai do plano. A estável vem do fluxo `promover.yml` (adendo do ADR 0040), e a lista de
 mudanças, do `tools/gerar_rascunho_notas.py` (E49). O risco C11 deixa de existir.
 
+## Adendo (2026-12-21, aceito pelo autor): quarentena de teste instável (CI1)
+
+**Problema:** um teste que falha às vezes, sem defeito provado, trava PRs que não têm relação com ele. O
+`CI-OVERLAY-FREEZEFIRST-INSTAVEL` falhou 3 vezes na CI (PRs 454, 511 e 520) e nenhuma no PC.
+
+**Decisão:**
+- O teste recebe, no método, `[Trait("Category", "Quarantine")]` e `[Trait("Problem", "<ID>")]`. O ID precisa estar em
+  aberto no `problemas.log` (substitui a "issue" do risco C4); o job `rapido` confere.
+- Ele sai dos jobs `rapido` e `windows` e roda no job `quarentena`, que não é obrigatório: a falha vira aviso. O job só
+  fica vermelho se o teste não chegou a rodar. Continua sem nova tentativa automática.
+- Sai depois de 20 execuções verdes seguidas na `main` (`python tools/quarentena.py contar`, também no fluxo semanal):
+  tira-se a marca e fecha-se o problema no mesmo PR. Uma falha zera a contagem.
+- Entram agora os dois testes do `CI-OVERLAY-FREEZEFIRST-INSTAVEL`. Os testes de tela do FlaUI não têm quarentena.
+
+**Risco:** enquanto durar, um defeito real nesses dois casos (fechar o overlay com a pausa em andamento) só gera aviso.
+Os outros testes da classe e a volta depois de queda (E48e) seguem obrigatórios.
+
 ## Riscos aceitos
 
 | # | Risco | Como o plano evita |
@@ -43,7 +60,7 @@ mudanças, do `tools/gerar_rascunho_notas.py` (E49). O risco C11 deixa de existi
 | C1 | Check obrigatório que não roda trava o PR | Filtro no `mudancas`, nunca `paths` no gatilho |
 | C2 | Imagem do runner muda sozinha | `windows-2025` fixo; SDK pelo `global.json` |
 | C3 | Verde no Linux, vermelho no Windows | `windows` roda tudo quando o código muda |
-| C4 | Teste instável | Sem nova tentativa automática; quarentena com issue |
+| C4 | Teste instável | Sem nova tentativa automática; quarentena com problema em aberto (adendo CI1) |
 | C5 | GitHub Actions fora do ar | O dono é exceção do ruleset só em emergência; registro no diário |
 | C6 | Ação de terceiros comprometida | SHA fixo, permissões mínimas, poucas ações |
 | C7 | Atualização automática quebra comportamento | Só patch e minor; teste da semana; reverter e travar |
