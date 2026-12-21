@@ -74,6 +74,25 @@ transmissão acabava em 12:48:40.8: uns 9 a 11 s de Playnite ou área de trabalh
 **Risco aceito:** uma pergunta desenhada dentro do próprio jogo (salvar?) fica coberta por até 15 s; depois a cortina sai
 com o aviso.
 
+### Adendo I43c (correções do teste e saída pelo Playnite, 2026-12-21, aceito pelo autor: opção A)
+
+**Teste no celular (2026-12-21):** Wonder e Beast encerraram cobertos, e o porteiro saiu cerca de 10 ms depois do aviso
+(antes, 4,4 a 4,9 s). Falhas: o mouse e o aviso da Steam apareceram no último segundo, e o Khazan não encerrou.
+
+1. **Jogo que demora a sair (muda o limite do item 2.2 da Decisão):** aos 15 s, se o jogo ainda tem janela, para como
+   antes (ele pode estar perguntando algo). Se a janela já sumiu, não há o que perguntar: espera até 45 s ao todo. O
+   Khazan esconde a janela na hora e sai cerca de 30 s depois (`app.log` de 18, 20 e 21/12). Nada é forçado. O limite da
+   cortina passa de 60 para 80 s.
+2. **Mouse:** os ponteiros voltam quando a sessão é desfeita, cerca de 1 s antes de o aparelho parar de receber a tela.
+   Adiar isso seguraria a volta do PC (P2). Em vez disso, a cortina de saída recebe o mouse e não tem ponteiro próprio;
+   continua sem pegar o foco. Provado neste PC com a janela real, inclusive depois de o Windows recarregar os ponteiros.
+3. **Avisos por cima:** a cortina de saída volta ao topo a cada 100 ms, só enquanto está na tela. Um aviso pode piscar
+   por até esse tempo.
+4. **Sair pelo menu do Playnite** (`CurtainKind.PlayniteLeft`): a janela do Playnite some cerca de 5 s antes do fim
+   (13:22:18.558 e 13:22:23.779). O app ouve essa janela sumir, sem consulta periódica, e mostra a mesma cortina. Só com
+   o porteiro rodando, sem jogo aberto e com `overlay.endSession` ligado. Se um Playnite voltar à frente (reinício dele),
+   a cortina sai; limite de 30 s, com aviso. O porteiro não é avisado: o app não sabe se foi saída ou troca de modo.
+
 ## Alternativas consideradas
 
 - **API do Sunshine para encerrar.** Serviria também ao Desktop, mas exige guardar a senha do Sunshine (P11; já

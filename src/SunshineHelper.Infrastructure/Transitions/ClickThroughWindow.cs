@@ -26,6 +26,25 @@ public static class ClickThroughWindow
     /// <summary>Only the fade: the preview of the curtain (E18t-2b) takes the focus and the clicks.</summary>
     public static void ApplyFadeOnly(nint window) => Add(window, LayeredStyle | ToolWindowStyle);
 
+    /// <summary>With <paramref name="on"/>, the window takes the mouse instead of letting it through, so its own pointer
+    /// (none) is the one on screen; it still never takes the focus.</summary>
+    public static void CatchMouse(nint window, bool on)
+    {
+        var index = (WINDOW_LONG_PTR_INDEX)ExStyleIndex;
+        int style = PInvoke.GetWindowLong((HWND)window, index);
+        _ = PInvoke.SetWindowLong((HWND)window, index, on ? style & ~ClickThroughStyle : style | ClickThroughStyle);
+    }
+
+    /// <summary>Puts the window above every other one that also stays on top, without the focus.</summary>
+    public static void Raise(nint window) => _ = PInvoke.SetWindowPos(
+        (HWND)window,
+        (HWND)(nint)(-1), // HWND_TOPMOST
+        0,
+        0,
+        0,
+        0,
+        SET_WINDOW_POS_FLAGS.SWP_NOMOVE | SET_WINDOW_POS_FLAGS.SWP_NOSIZE | SET_WINDOW_POS_FLAGS.SWP_NOACTIVATE);
+
     public static bool IsApplied(nint window) =>
         (PInvoke.GetWindowLong((HWND)window, (WINDOW_LONG_PTR_INDEX)ExStyleIndex) & Styles) == Styles;
 

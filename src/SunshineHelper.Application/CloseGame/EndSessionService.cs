@@ -84,6 +84,9 @@ public sealed class EndSessionService(
     /// <summary>How long the game has to close after it was asked.</summary>
     public static TimeSpan GameTimeout { get; } = TimeSpan.FromSeconds(15);
 
+    /// <summary>The same, in all, for a game whose window is already gone: it has nothing left to ask.</summary>
+    public static TimeSpan GameLeavingTimeout { get; } = TimeSpan.FromSeconds(45);
+
     /// <summary>How long Playnite has to record the end of the game, so the play time is not lost.</summary>
     public static TimeSpan RecordTimeout { get; } = TimeSpan.FromSeconds(5);
 
@@ -151,7 +154,7 @@ public sealed class EndSessionService(
         if (choice.Game is { } game)
         {
             StageChanged?.Invoke(EndSessionStage.ClosingGame);
-            QuitCloseResult closed = await games.CloseAsync(game, GameTimeout, cancellationToken).ConfigureAwait(false);
+            QuitCloseResult closed = await games.CloseAsync(game, GameTimeout, cancellationToken, GameLeavingTimeout).ConfigureAwait(false);
             if (closed != QuitCloseResult.Closed)
             {
                 return Stop(

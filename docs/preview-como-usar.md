@@ -273,7 +273,8 @@ o **X** de Ajustes e recursos faz o mesmo. Ele pergunta antes (A cria, B cancela
 Playnite fecharem e a transmissão termina, sem o menu do Moonlight. Ela pergunta antes (A encerra, B cancela). Nada é fechado
 à força: se o jogo não fechar em 15 segundos, a transmissão continua e um aviso explica. A linha fica apagada quando a
 transmissão não abriu o Playnite pelo Sunshine Helper (por exemplo, no app Desktop). Com a "Cortina de transição" ligada, uma
-tela "Encerrando a sessão" cobre tudo até a transmissão acabar.
+tela "Encerrando a sessão" cobre tudo até a transmissão acabar, também quando você sai pelo menu
+do Playnite. Um jogo que já fechou a janela e ainda está saindo ganha até 45 segundos.
 **Salvar no perfil:** depois de aplicar com **A**, o **X** grava no perfil em uso só o que você mudou à
 mão, para valer nas próximas transmissões. Ele pergunta antes, mostrando cada mudança (A confirma, B cancela). O resto do
 perfil não muda, inclusive o que segue o aparelho. "Original" vira "Deixar como está", e "Sem limite" de FPS fica de fora,

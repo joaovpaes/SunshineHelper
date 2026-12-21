@@ -19,6 +19,7 @@ internal sealed class CurtainHost : ICurtainSurface, IDisposable
     private readonly Action _noticeTimeout;
     private readonly DispatcherTimer _timer = new() { Interval = CurtainService.ReadInterval };
     private readonly DispatcherTimer _padTimer = new() { Interval = TimeSpan.FromMilliseconds(30) };
+    private readonly DispatcherTimer _raiseTimer = new() { Interval = TimeSpan.FromMilliseconds(100) };
     private readonly Stopwatch _clock = Stopwatch.StartNew();
     private readonly AppHost _host;
     private readonly CurtainService _service;
@@ -34,6 +35,7 @@ internal sealed class CurtainHost : ICurtainSurface, IDisposable
         _noticeTimeout = noticeTimeout;
         _service = host.CreateCurtain(this, action => _dispatcher.InvokeAsync(() => Run(_ => action())), out var notices);
         _timer.Tick += (_, _) => Run(service => service.Tick());
+        _raiseTimer.Tick += (_, _) => _window?.Raise();
         _padTimer.Tick += (_, _) => Run(service => service.Buttons(_pad!.Read(_clock.Elapsed)));
 
         host.StreamStarting += (device, profile, desired) => Post(service => service.StreamStarting(device, profile, desired));
@@ -89,6 +91,7 @@ internal sealed class CurtainHost : ICurtainSurface, IDisposable
         _watch.Dispose();
         _timer.Stop();
         _padTimer.Stop();
+        _raiseTimer.Stop();
         _retracted?.Close();
         _window?.Close();
         _window = null;
@@ -106,6 +109,12 @@ internal sealed class CurtainHost : ICurtainSurface, IDisposable
         else
         {
             _timer.Stop();
+        }
+
+        // Starting a timer that runs would put its next tick off.
+        if (_raiseTimer.IsEnabled != _service.EndsSession)
+        {
+            _raiseTimer.IsEnabled = _service.EndsSession;
         }
 
         if (!_service.NeedsController)

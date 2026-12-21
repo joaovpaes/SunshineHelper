@@ -41,6 +41,7 @@ public partial class CurtainWindow : Window
     private nint _handle;
     private RotateTransform? _spinner;
     private bool _open;
+    private bool _endsSession;
     private int _frameRate = 60;
 
     public CurtainWindow() => InitializeComponent();
@@ -109,6 +110,7 @@ public partial class CurtainWindow : Window
 
         _open = true;
         PrepareHandle();
+        CatchMouse(_endsSession);
         Fit();
 
         // Fluid on fast screens: the animations follow the screen's refresh rate, and only while the curtain is up.
@@ -132,6 +134,7 @@ public partial class CurtainWindow : Window
         }
 
         _open = false;
+        CatchMouse(false);
         FadeTo(0, () =>
         {
             if (!_open)
@@ -149,9 +152,35 @@ public partial class CurtainWindow : Window
         });
     }
 
+    /// <summary>Back above a window that came over it: Steam's notices also stay on top (D-CORTINA-SAIDA-AVISO-STEAM).</summary>
+    internal void Raise()
+    {
+        if (_open)
+        {
+            ClickThroughWindow.Raise(_handle);
+        }
+    }
+
+    /// <summary>Windows' pointers come back when the session is undone, ~1 s before the device stops showing the screen
+    /// (D-CORTINA-SAIDA-MOUSE): over a window that takes the mouse, the pointer is the window's own, and it has none.</summary>
+    private void CatchMouse(bool on)
+    {
+        if (!IsPreview)
+        {
+            Cursor = on ? System.Windows.Input.Cursors.None : null;
+            ClickThroughWindow.CatchMouse(_handle, on);
+        }
+    }
+
     /// <summary>Draws <paramref name="view"/>.</summary>
     internal void Render(CurtainView view)
     {
+        _endsSession = CurtainRule.EndsSession(view.Kind);
+        if (_open)
+        {
+            CatchMouse(_endsSession);
+        }
+
         string game = view.Game ?? Text("Curtain.Game.Unknown");
         BrandText.Text = Format("Curtain.Brand", view.Device);
 
@@ -160,7 +189,7 @@ public partial class CurtainWindow : Window
             CurtainKind.Connect => (Format("Curtain.Connect.Eyebrow", view.Device), Format("Curtain.Connect.Title", view.Device), Format("Curtain.Connect.Lead", view.Profile ?? string.Empty)),
             CurtainKind.Launch => (view.Source ?? "Playnite", Format("Curtain.Launch.Title", game), Text("Curtain.Launch.Lead")),
             CurtainKind.Close or CurtainKind.GameEnded => (game, Format("Curtain.Close.Title", game), Text("Curtain.Close.Lead")),
-            CurtainKind.EndSession => (Format("Curtain.Connect.Eyebrow", view.Device), Text("Curtain.EndSession.Title"), Text("Curtain.Launch.Lead")),
+            CurtainKind.EndSession or CurtainKind.PlayniteLeft => (Format("Curtain.Connect.Eyebrow", view.Device), Text("Curtain.EndSession.Title"), Text("Curtain.Launch.Lead")),
             _ => ("Playnite", Text("Curtain.Back.Title"), Text("Curtain.Launch.Lead")),
         };
         Eyebrow.Text = eyebrow.ToUpper(CultureInfo.CurrentUICulture);
@@ -206,7 +235,7 @@ public partial class CurtainWindow : Window
     /// program's icon or the initials over a colour of the name.</summary>
     private void RenderCover(CurtainView view, string game)
     {
-        if (view.Kind is CurtainKind.Connect or CurtainKind.EndSession)
+        if (view.Kind == CurtainKind.Connect || CurtainRule.EndsSession(view.Kind))
         {
             Card.ShowDevice(
                 view.Card?.IconId ?? ProfileCurtainSettings.DefaultIconId,

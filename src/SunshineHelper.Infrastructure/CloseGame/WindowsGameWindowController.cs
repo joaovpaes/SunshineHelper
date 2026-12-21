@@ -253,6 +253,14 @@ public sealed class WindowsGameWindowController : IGameWindowController
         return stillThere is null;
     }
 
+    public bool HasShownWindow(ProcessIdentity process)
+    {
+        ArgumentNullException.ThrowIfNull(process);
+
+        // By the PID alone: a program run as administrator cannot be opened, and the caller has just seen it alive.
+        return WindowLayout.PickShownWindow(process.Id) != 0 || WindowLayout.FindMinimizedWindow(process.Id) != 0;
+    }
+
     public bool BringToFront(ProcessIdentity process)
     {
         ArgumentNullException.ThrowIfNull(process);

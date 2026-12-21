@@ -792,7 +792,7 @@
     <sys:String x:Key="EndAlert.Playnite.Hint">A sessão continua. Feche o Playnite pelo menu dele ou saia pelo Moonlight.</sys:String>
     <sys:String x:Key="EndAlert.Busy">Ainda encerrando a sessão</sys:String>
     <sys:String x:Key="Feature.EndSession.Name">Encerrar sessão pelo overlay</sys:String>
-    <sys:String x:Key="Feature.EndSession.Hint">Na aba Início do overlay, "Encerrar sessão" pede para o jogo e o Playnite fecharem e termina a transmissão, sem usar o menu do Moonlight. Nada é fechado à força. Só funciona quando o Sunshine abre o Playnite pelo Sunshine Helper.</sys:String>
+    <sys:String x:Key="Feature.EndSession.Hint">Na aba Início do overlay, "Encerrar sessão" pede para o jogo e o Playnite fecharem e termina a transmissão, sem usar o menu do Moonlight. Nada é fechado à força. Com a cortina de transição ligada, ela cobre a tela até o fim, também ao sair pelo menu do Playnite. Só funciona quando o Sunshine abre o Playnite pelo Sunshine Helper.</sys:String>
     <sys:String x:Key="Feature.RtssOsd.Name">Telemetria do RTSS no overlay</sys:String>
     <sys:String x:Key="Feature.RtssOsd.Hint">Cada transmissão começa com os números de desempenho do RTSS escondidos. A linha "Telemetria do RTSS", na aba Ajustes e recursos do overlay, liga e desliga. Quando a transmissão acaba, eles voltam a ficar como estavam antes.</sys:String>
     <sys:String x:Key="Feature.RtssWarning.Name">Aviso do RTSS fechado no overlay</sys:String>

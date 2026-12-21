@@ -792,7 +792,7 @@
     <sys:String x:Key="EndAlert.Playnite.Hint">The session goes on. Close Playnite from its own menu or leave from Moonlight.</sys:String>
     <sys:String x:Key="EndAlert.Busy">Still ending the session</sys:String>
     <sys:String x:Key="Feature.EndSession.Name">End session from the overlay</sys:String>
-    <sys:String x:Key="Feature.EndSession.Hint">On the overlay's Home tab, "End session" asks the game and Playnite to close and ends the stream, without using the Moonlight menu. Nothing is closed by force. It only works when Sunshine opens Playnite through Sunshine Helper.</sys:String>
+    <sys:String x:Key="Feature.EndSession.Hint">On the overlay's Home tab, "End session" asks the game and Playnite to close and ends the stream, without using the Moonlight menu. Nothing is closed by force. With the transition curtain on, it covers the screen to the end, also when you leave by Playnite's menu. It only works when Sunshine opens Playnite through Sunshine Helper.</sys:String>
     <sys:String x:Key="Feature.RtssOsd.Name">RTSS telemetry on the overlay</sys:String>
     <sys:String x:Key="Feature.RtssOsd.Hint">Every stream starts with RTSS's performance numbers hidden. The "RTSS telemetry" row, on the overlay's Settings and features tab, turns them on and off. When the stream ends, they go back to how they were before.</sys:String>
     <sys:String x:Key="Feature.RtssWarning.Name">Closed RTSS warning on the overlay</sys:String>

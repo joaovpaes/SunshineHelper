@@ -66,6 +66,11 @@ internal sealed class FakeGameEnvironment : IGameWindowController, IProcessContr
         TaskExitCode = exitCode;
     }
 
+    /// <summary>PIDs that hide their window when asked to close and leave only during the second wait.</summary>
+    public HashSet<int> LeavesSlowly { get; } = [];
+
+    public bool HasShownWindow(ProcessIdentity process) => Running.Contains(process) && !LeavesSlowly.Contains(process.Id);
+
     public ForegroundWindow GetForeground()
     {
         Calls.Add("foreground");
@@ -170,6 +175,11 @@ internal sealed class FakeGameEnvironment : IGameWindowController, IProcessContr
         if (WaitGate is not null)
         {
             await WaitGate.Task.WaitAsync(cancellationToken);
+        }
+
+        if (LeavesSlowly.Contains(process.Id) && Calls.Count(call => call.StartsWith($"wait:{process.Id}:", StringComparison.Ordinal)) == 2)
+        {
+            Running.Remove(process);
         }
 
         return !Running.Contains(process);

@@ -19,14 +19,15 @@
 - E18, cartão do perfil: ícone "Monitor" virou "TV Stick" (id salvo continua `monitor`); mesclado (#530)
 - I42 mesclado (#531): criar o perfil do aparelho pelo overlay (linha na aba Perfis e X em Ajustes e recursos; `overlay.createProfile` desligado; adendo ao ADR 0023). Teste do João no Fire TV: ok (2026-12-21); criou, reconectou e usou o perfil novo
 - I43a mesclado (#532), "Encerrar sessão" no Início do overlay (ADR 0068; `overlay.endSession` desligado). Teste do João no celular: ok (2026-12-21), 5 encerramentos, 0 avisos no log; 6 s sem jogo, 9 a 16 s com jogo. Falta só ver a linha apagada no app Desktop
-- **Em andamento:** I43b, cortina de saída, ramo `feat/i43b-exit-curtain` (adendos aos ADRs 0068 e 0062, opção A do João, 2026-12-21: cartão do aparelho). Uma cortina só, do A ao fim, e o app avisa o porteiro que o Playnite fechou (corta ~4 s, a medir). Código e testes prontos, atrás de `overlay.endSession`. Visual aprovado (2026-12-21). Falta: CI, "pode mesclar" e a prova num aparelho, com e sem jogo
+- I43b mesclado (#533), cortina de saída (adendos aos ADRs 0068 e 0062), atrás de `overlay.endSession`. Teste do João no celular (2026-12-21): Wonder e Beast encerraram cobertos, e o porteiro sai ~10 ms depois do aviso (antes 4,4 a 4,9 s). **Falhou:** Khazan (30 s para sair; o limite é 15 s) não encerrou; mouse e aviso da Steam apareceram no último segundo. Problemas D-ENCERRAR-JOGO-DEMORADO, D-CORTINA-SAIDA-MOUSE e D-CORTINA-SAIDA-AVISO-STEAM. Sair pelo menu do Playnite não tem cortina (nunca teve; decisão do João pendente). Falta o caso sem jogo
+- App de uso do João: build do #533 desde 2026-12-21; para voltar, pasta `volta-pr532` (app, porteiro e settings.json)
+- **Em andamento:** I43c, ramo `feat/i43c-exit-curtain-fixes` (adendo ao ADR 0068, opção A do João): os 3 problemas acima e a cortina ao sair pelo menu do Playnite. Código e testes prontos. Falta: CI, "pode mesclar" e o reteste no celular (Khazan, Wonder ou Beast, saída pelo Playnite e sem jogo)
 - **Próximo:** DOC3 e DOC6
 - PV0: `overlay.endSession` pede `launcher.clearPlayniteSafeStart` ligado: encerrar com a biblioteca atualizando deixou a marca de modo seguro 1 vez em 5 (o porteiro a apagou às 12:48:59)
 - Problemas em aberto: `docs/progresso/ABERTOS.md` (gerado)
 - PV2, relato do João: às vezes uma travada na entrada (1 vez); números no `problemas.log`
 - Interruptores: 34, dos quais 22 vêm desligados; o estado de fábrica (PV0) se decide antes da `preview.8`
 - Toda sexta, antes das 17h: resumo da semana (`docs/regras/ciclo-e-cota.md`)
-- App de uso do João (`C:\Projetos\Preview`): build da `main` (#532) posto em 2026-12-21, com `overlay.endSession` ligado; para voltar: pasta `volta-pr531` (app e settings.json). A `volta-preview7` pode ser apagada
 - Bloqueios: nenhum
 
 ## Último teste no PC
@@ -44,7 +45,7 @@
 - D-MUSICA-TELA e ISSUE-4432 · licença para escrever ao Playnite · DECISÃO · não bloqueia
 
 ## Ajustes de processo pendentes (máx. 5 linhas; levar no próximo PR de trabalho)
-- `ESTADO.md`, `ROADMAP.md` e `diario.log`: fechamento do #532, na `main` local, sem commit; levar no próximo PR
+- `ESTADO.md`, `ROADMAP.md` e `diario.log`: fechamento do #533, na `main` local, sem commit; levar no próximo PR
 
 ## Histórico
 `docs/historico/ESTADO-ate-2026-12-20.md` tem o texto inteiro até esta data (não ler na rotina)
