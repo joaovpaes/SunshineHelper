@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Runtime.InteropServices;
 using Shouldly;
 using SunshineHelper.Application.CloseGame;
 using SunshineHelper.Application.Launcher;
@@ -14,6 +15,12 @@ namespace SunshineHelper.Infrastructure.Tests.CloseGame;
 /// is only checked for not throwing: a CI runner has no one at the screen.</summary>
 public sealed class WindowsGameWindowControllerTests : IDisposable
 {
+    private const uint PopupStyle = 0x80000000;
+    private const uint VisibleStyle = 0x10000000;
+    private const uint MinimizedStyle = 0x20000000;
+    private const uint NoActivateStyle = 0x08000000;
+    private const uint ToolWindowStyle = 0x00000080;
+
     private readonly WindowsGameWindowController _controller = new();
     private readonly WindowsProcessController _processes = new();
     private readonly List<Process> _started = [];
@@ -190,6 +197,33 @@ public sealed class WindowsGameWindowControllerTests : IDisposable
         _controller.BringToFront(IdentityOf(parent, "cmd")).ShouldBeFalse();
     }
 
+    [Fact]
+    public void HasShownWindow_de_processo_sem_janela_devolve_false()
+    {
+        var parent = StartTree();
+
+        _controller.HasShownWindow(IdentityOf(parent, "cmd")).ShouldBeFalse();
+    }
+
+    [Theory]
+    [InlineData(0u)]
+    [InlineData(MinimizedStyle)]
+    public void HasShownWindow_acha_a_janela_visivel_ou_minimizada(uint state)
+    {
+        using var self = Process.GetCurrentProcess();
+        nint window = CreateWindowEx(
+            NoActivateStyle | ToolWindowStyle, "STATIC", null, PopupStyle | VisibleStyle | state, -20000, -20000, 1, 1, 0, 0, 0, 0);
+        window.ShouldNotBe(0);
+        try
+        {
+            _controller.HasShownWindow(IdentityOf(self, self.ProcessName)).ShouldBeTrue();
+        }
+        finally
+        {
+            DestroyWindow(window);
+        }
+    }
+
     public void Dispose()
     {
         foreach (var process in _started)
@@ -242,4 +276,23 @@ public sealed class WindowsGameWindowControllerTests : IDisposable
         _started.Add(process);
         return process;
     }
+
+    [DllImport("user32.dll", EntryPoint = "CreateWindowExW", CharSet = CharSet.Unicode)]
+    private static extern nint CreateWindowEx(
+        uint extendedStyle,
+        string className,
+        string? windowName,
+        uint style,
+        int x,
+        int y,
+        int width,
+        int height,
+        nint parent,
+        nint menu,
+        nint instance,
+        nint parameter);
+
+    [DllImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool DestroyWindow(nint window);
 }
