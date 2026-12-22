@@ -49,3 +49,5 @@
 - #569 mesclado: retomar outro app do Sunshine não aplica mais o perfil do Playnite nem mostra a cortina
 - #572 mesclado (E24d, parte 1): mais seis lojas no catálogo e na cortina (adendo do ADR 0057)
 - #573 mesclado (E24d, parte 2; E24 fechado): cartão "Lojas de jogos" em Geral › Mais opções, no lugar da chave em "Recursos"
+- 2026-12-20 · `main` (#523) no AP4, JR1, `coverGame` desligado e ligado: 0 falhas; números no `problemas.log`
+- 2026-12-21 · #534 no celular: Khazan (28 s para sair), Wonder e saída pelo Playnite cobertos até o fim

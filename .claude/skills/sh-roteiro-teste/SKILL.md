@@ -42,6 +42,18 @@ Ao fechar um PR do E48, os roteiros com aquele Destino passam a `automatizado` (
 - Sem IP, MAC, `rikey`, `uniqueid` nem usuário do Windows nos trechos de log.
 - **Se toca UI:** um passo de conferência visual nos **dois temas, claro e escuro** (checklist da skill `sunrise-ds`).
 
+## Mostrar o roteiro no tablet (sempre; decisão do João, 2026-12-22)
+O João pediu um roteiro manual, ou você vai pedir um teste manual a ele: além de escrever o arquivo, **mostre-o no tablet**, sem
+esperar que ele peça.
+1. Rode `python tools/roteiro_tablet.py <id>` **em segundo plano** (sem limite curto de tempo). O tablet fica em tela cheia
+   até o João tocar em **Terminar**; aí o comando acaba e imprime o resultado, que é a resposta dele.
+2. O tablet fica com o roteiro, então a transmissão é por outro aparelho (o celular, AP2): diga isso em "Antes:".
+3. Uma volta repetida vai no cabeçalho: `- Voltas: JR1, JR2 x 10 (passos 1 a 4)`. As falhas possíveis, em
+   `- O que pode falhar: a barra | outra janela`. A linha de log fica no fim do passo, depois de "No log:" (não vai à tela).
+4. Tablet fora do cabo: o comando avisa; peça o cabo ao João num cartão e rode de novo. Rodar de novo continua de onde parou
+   (`--zerar` recomeça; `--resultado` só lê).
+5. Com o resultado, confira o `app.log` nos horários de `%LOCALAPPDATA%\SunshineHelper\roteiros\<id>.json` e registre.
+
 ## Checklist de regressão de 15 minutos
 - Fica em `docs/testes/regressao-15min.md` (fora do índice e do limite de 5 passos). Uma lista numerada, na ordem de execução, que cabe em 15 minutos; cada item cita o ID ou o PR de origem.
 - Começa pelo que impede jogar: abrir, transmitir, perfil aplicado, overlay, encerrar e o PC voltar como estava.
