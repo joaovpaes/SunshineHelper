@@ -13,12 +13,12 @@
 - PV13a (#553), PV13b (#554) e PV13c (#555) mesclados: saem 15 chaves do overlay; o jogo sempre congela antes do overlay
 - PV13d mesclado (#556): saem 6 chaves do porteiro e do Playnite no app; o porteiro não lê mais o `settings.json`
 - PV13e mesclado (#557): extensão 1.6.0 sem ler o `settings.json`; saem 3 chaves da extensão (adendo do ADR 0035)
-- PV13f (PR aberto, fecha o PV13): saem `transitions.curtain`, `session.controllerNotice` e `session.closeGameOnQuit`;
-  nenhuma chave "provada" sobra (o grupo `Proven` fica vazio para os próximos)
-- **Próximo:** PV2, PV9, PV10 (decisão do João)
+- PV13f mesclado (#558, PV13 feito): nenhuma chave "provada" sobra (o grupo `Proven` fica vazio para os próximos)
+- PV2 encerrado (PR deste ramo): a foto do overlay fica na resolução da tela; reduzir a 1920 poupa só ~5 ms (adendo 5
+  do ADR 0015); captura pela placa de vídeo virou a ideia I45
+- **Próximo:** PV9, PV10 (decisão do João)
 - Bloqueios: nenhum. Problemas em aberto: `docs/progresso/ABERTOS.md` (gerado)
-- PV2 (abertura do overlay com jogo): PRs #519 a #525 mesclados. Decisão pendente: foto reduzida em 4K (custo de 63 a
-  94 ms) ou seguir para a I40. Microtravadas no celular: medir com as estatísticas do Moonlight
+- Microtravadas no celular ao abrir o overlay: medir com as estatísticas do Moonlight (sem ID; teste livre)
 - I41 mesclado (#527, #528; `transitions.hideCursor` desligado). **Falta o teste no aparelho:** o mouse some, a linha
   "Mouse" mostra e esconde, e ele volta no fim
 - I42 testado no Fire TV (`overlay.createProfile` desligado)

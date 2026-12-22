@@ -396,3 +396,10 @@ testes em `OverlayModelRtssOsdTests`, `RtssOsdModuleTests` e `OverlayRtssOsdTest
 - **Log:** `overlay: picture of the frozen game: LxA (the app sees the screen as LxA)`; tamanhos diferentes confirmam a causa.
 - **Código:** `GdiScreenCopy.cs`, `ScreenPicture.Describe`, `OverlaySession.FreezeFirst.cs` (`TakePicture`); testes em
   `GdiScreenCopyTests` e `OverlayCoverGameTests`.
+
+## Adendo 5 PV2 (2026-12-22): a foto fica na resolução da tela
+- **Medido (PC de desenvolvimento, 2560×1440):** quase todo o custo da foto é o Windows ler a tela inteira (~23 de
+  ~27 ms). Reduzir a foto para 1920 de largura economiza ~5 ms; o modo de redução suave (HALFTONE) fica mais lento que a
+  foto inteira. Estimativa em 4K: 15 a 25 ms a menos nos 63 a 94 ms de hoje.
+- **Decisão do João:** sem ganho que compense, a foto continua na resolução em que o jogo é exibido (adendo 4). Captura
+  pela placa de vídeo fica como ideia (I45), a estudar só se a abertura passar de 150 ms no uso.
