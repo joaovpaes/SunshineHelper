@@ -44,3 +44,8 @@
 `docs/historico/ESTADO-ate-2026-12-21.md` tem o texto inteiro até esta data (não ler na rotina)
 - #571 mesclado: o texto comprido de uma chave quebra a linha; a conferência das telas passou a ver esse corte
 - #570 mesclado: na CI, a conferência das telas (galeria) não usa mais o `apt`, que travou 2 vezes; 90 s por tentativa
+
+## Tirado do ESTADO depois (2026-12-22)
+- #569 mesclado: retomar outro app do Sunshine não aplica mais o perfil do Playnite nem mostra a cortina
+- #572 mesclado (E24d, parte 1): mais seis lojas no catálogo e na cortina (adendo do ADR 0057)
+- #573 mesclado (E24d, parte 2; E24 fechado): cartão "Lojas de jogos" em Geral › Mais opções, no lugar da chave em "Recursos"
