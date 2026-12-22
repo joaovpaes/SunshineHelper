@@ -30,7 +30,7 @@ public class HideCursorModuleTests
         var module = NewModule();
 
         var snapshot = await module.CaptureAsync(Token);
-        var applied = await module.ApplyAsync(new DesiredEnvironment(), Token);
+        var applied = await module.ApplyAsync(Playnite, Token);
         var reverted = await module.RevertAsync(snapshot, Token);
 
         applied.Status.ShouldBe(ApplyStatus.NothingToDo);
@@ -47,7 +47,7 @@ public class HideCursorModuleTests
         _cursor.Calls.ShouldBeEmpty();
         snapshot.Payload!["hide"]!.GetValue<bool>().ShouldBeTrue();
 
-        var applied = await module.ApplyAsync(new DesiredEnvironment(), Token);
+        var applied = await module.ApplyAsync(Playnite, Token);
 
         applied.Status.ShouldBe(ApplyStatus.Changed);
         _cursor.Calls.ShouldBe(["hide"]);
@@ -58,7 +58,7 @@ public class HideCursorModuleTests
     {
         var module = NewModule();
         var snapshot = await module.CaptureAsync(Token);
-        await module.ApplyAsync(new DesiredEnvironment(), Token);
+        await module.ApplyAsync(Playnite, Token);
 
         var reverted = await module.RevertAsync(snapshot, Token);
 
@@ -86,7 +86,7 @@ public class HideCursorModuleTests
         var module = NewModule();
         await module.CaptureAsync(Token);
 
-        var applied = await module.ApplyAsync(new DesiredEnvironment(), Token);
+        var applied = await module.ApplyAsync(Playnite, Token);
 
         applied.Status.ShouldBe(ApplyStatus.Failed);
         applied.ErrorMessage.ShouldNotBeNullOrWhiteSpace();
@@ -98,7 +98,7 @@ public class HideCursorModuleTests
         _cursor.RefuseRestore = true;
         var module = NewModule();
         var snapshot = await module.CaptureAsync(Token);
-        await module.ApplyAsync(new DesiredEnvironment(), Token);
+        await module.ApplyAsync(Playnite, Token);
 
         var reverted = await module.RevertAsync(snapshot, Token);
 
@@ -129,7 +129,7 @@ public class HideCursorModuleTests
         _session.State.ShouldBeNull();
 
         var snapshot = await module.CaptureAsync(Token);
-        await module.ApplyAsync(new DesiredEnvironment(), Token);
+        await module.ApplyAsync(Playnite, Token);
         _session.State.ShouldBe(true);
 
         await module.RevertAsync(snapshot, Token);
@@ -143,10 +143,54 @@ public class HideCursorModuleTests
         var module = NewModule();
 
         await module.CaptureAsync(Token);
-        await module.ApplyAsync(new DesiredEnvironment(), Token);
+        await module.ApplyAsync(Playnite, Token);
 
         _session.State.ShouldBeNull();
     }
+
+    [Fact]
+    public async Task No_app_Desktop_o_mouse_fica_e_a_chave_do_overlay_fica_apagada()
+    {
+        var module = NewModule();
+
+        var snapshot = await module.CaptureAsync(Token);
+        var applied = await module.ApplyAsync(new DesiredEnvironment(), Token);
+
+        applied.Status.ShouldBe(ApplyStatus.NothingToDo);
+        _cursor.Calls.ShouldBeEmpty();
+        _session.State.ShouldBeNull();
+        (await module.RevertAsync(snapshot, Token)).Reverted.ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task Interruptor_ligado_no_meio_da_sessao_nao_esconde_sem_o_snapshot_saber()
+    {
+        _flags.On = false;
+        var module = NewModule();
+        var snapshot = await module.CaptureAsync(Token);
+
+        _flags.On = true;
+        var applied = await module.ApplyAsync(Playnite, Token);
+
+        applied.Status.ShouldBe(ApplyStatus.NothingToDo);
+        _cursor.Calls.ShouldBeEmpty();
+        snapshot.Payload!["hide"]!.GetValue<bool>().ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task Depois_do_fim_uma_troca_atrasada_nao_esconde_mais()
+    {
+        var module = NewModule();
+        var snapshot = await module.CaptureAsync(Token);
+        await module.RevertAsync(snapshot, Token);
+
+        var applied = await module.ApplyAsync(Playnite, Token);
+
+        applied.Status.ShouldBe(ApplyStatus.NothingToDo);
+        _cursor.Calls.ShouldBe(["restore"]);
+    }
+
+    private static DesiredEnvironment Playnite => new() { GatedApp = true };
 
     private HideCursorModule NewModule() => new(_session, _flags, NullDiagnosticLog.Instance);
 

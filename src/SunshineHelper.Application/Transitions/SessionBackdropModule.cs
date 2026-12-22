@@ -44,7 +44,8 @@ public sealed class SessionBackdropModule : IEnvironmentModule
     {
         ArgumentNullException.ThrowIfNull(desired);
 
-        if (!_flags.IsEnabled(FeatureCatalog.SessionBackdropKey))
+        // Only for the Playnite stream (PV14): in Desktop the person needs the icons.
+        if (!_flags.IsEnabled(FeatureCatalog.SessionBackdropKey) || !desired.GatedApp)
         {
             return ApplyOutcome.NothingToDo();
         }

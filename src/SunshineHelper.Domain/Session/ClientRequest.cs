@@ -20,4 +20,9 @@ public sealed record ClientRequest
 
     /// <summary><c>SUNSHINE_CLIENT_HDR</c>.</summary>
     public bool? Hdr { get; init; }
+
+    /// <summary>The streamed app opens through the gate (the Playnite stream), from <c>SUNSHINE_APP_NAME</c> checked
+    /// against Sunshine's <c>apps.json</c> (PV14, <see cref="Launcher.LaunchWaitApps"/>). False when unknown, and in a
+    /// snapshot written by an older version: then the session hides nothing.</summary>
+    public bool GatedApp { get; init; }
 }

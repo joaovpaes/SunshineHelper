@@ -229,6 +229,23 @@ A parte do Playnite por sessão foi feita no E12 (adendos do ADR 0035). Launcher
 - **Também (D-CORTINA-SAIDA-APARECE-PLAYNITE):** a cortina "jogo parou" entra de uma vez, sem transição, como a de
   fechar: com o esmaecer de 320 ms o Playnite aparecia através dela.
 
+### Adendo PV14 (ambiente de sessão só na transmissão do Playnite, 2026-12-21, decisão do autor: opção A)
+- **Problema (D-SESSAO-APP-DESKTOP):** barra de tarefas (E25a), fundo preto (E25b) e mouse escondido (I41, ADR 0066)
+  valiam em toda transmissão, também no app Desktop do Sunshine; com tudo ligado de fábrica (PV0), o Desktop ficaria sem
+  mouse e com os ícones cobertos.
+- **Decisão:** os três só agem na transmissão do app que o Sunshine abre **pelo porteiro** (`SunshineHelper.LaunchWait.exe`
+  no campo `cmd` do app, ADR 0062). O Trigger manda `SUNSHINE_APP_NAME` (comprovado na Fase 0,
+  `docs/historico/fase0-resultados.md`); o app procura esse nome no `apps.json` da pasta do log do Sunshine e confere o
+  comando (`LaunchWaitApps`, regra pura). Sem nome, sem arquivo, arquivo estranho ou app sem porteiro: nada se esconde.
+- **Fato da sessão, não do perfil:** gravado no snapshot junto com o pedido do cliente (`ClientRequest.GatedApp`); a troca
+  de perfil no meio da sessão o lê de lá, nunca do ambiente montado pelo overlay.
+- **Mouse:** o Capture continua anotando se o fim deve recarregar os ponteiros; a linha "Mouse" do overlay só acende
+  quando o Apply escondeu. O Apply também só esconde se o Capture desta sessão anotou (fecha a brecha de ligar o
+  interruptor no meio da sessão).
+- **Registro:** `channel#1009` "streamed app: named <sim/não>, opens through the gate <sim/não>" (nunca o nome do app).
+- **Custo aceito:** quem usa o Playnite sem o porteiro perde os três recursos até configurar o porteiro. App renomeado no
+  Sunshine durante a transmissão vale na próxima.
+
 ### Nota do spike S1 (2026-12-09)
 Cortina × JR1 a JR4 feito pelo teste automatizado no AP4 (`docs/plano/s1-resultado.md`): nenhum dos 4 usa tela cheia
 exclusiva (só sem borda); a cortina sem ativação e sem clique nunca tomou o foco (755 amostras) e o jogo chegou à frente;

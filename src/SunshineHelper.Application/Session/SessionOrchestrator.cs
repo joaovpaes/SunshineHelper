@@ -147,7 +147,7 @@ public sealed class SessionOrchestrator
             DiagnosticLevel.Info,
             string.Create(
                 CultureInfo.InvariantCulture,
-                $"apply start: profile '{profile.Id}', resolution {Describe(desired.Resolution)}, hdr {Describe(desired.Hdr)}, fps limit {Describe(desired.FpsLimit)}, launcher delay {Describe(desired.LauncherDelayMs)}"));
+                $"apply start: profile '{profile.Id}', resolution {Describe(desired.Resolution)}, hdr {Describe(desired.Hdr)}, fps limit {Describe(desired.FpsLimit)}, launcher delay {Describe(desired.LauncherDelayMs)}, gated app {desired.GatedApp}"));
 
         var captured = new List<CapturedModule>(_modules.Length);
         foreach (var module in _modules)
@@ -361,7 +361,8 @@ public sealed class SessionOrchestrator
             return ChangeRefused(startedAt, "A sessão não está aplicada agora; nada foi mudado.");
         }
 
-        var desired = active.Environment;
+        // Which app is streamed belongs to the session, not to the new profile: it comes from the start (PV14).
+        var desired = active.Environment with { GatedApp = snapshot.Client?.GatedApp ?? false };
         string profileText = active.ProfileId ?? "-";
         Log(
             DiagnosticLevel.Info,

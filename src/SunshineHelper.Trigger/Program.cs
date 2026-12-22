@@ -118,6 +118,7 @@ static ClientInfo ReadClientFromEnvironment() => new()
     Height = ParseInt(Environment.GetEnvironmentVariable("SUNSHINE_CLIENT_HEIGHT")),
     Fps = ParseInt(Environment.GetEnvironmentVariable("SUNSHINE_CLIENT_FPS")),
     Hdr = ParseBool(Environment.GetEnvironmentVariable("SUNSHINE_CLIENT_HDR")),
+    App = Environment.GetEnvironmentVariable("SUNSHINE_APP_NAME"),
 };
 
 static int? ParseInt(string? value) =>

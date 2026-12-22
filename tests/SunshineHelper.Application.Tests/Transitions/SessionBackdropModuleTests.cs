@@ -23,7 +23,7 @@ public class SessionBackdropModuleTests
         var module = NewModule();
 
         var snapshot = await module.CaptureAsync(Token);
-        var applied = await module.ApplyAsync(new DesiredEnvironment(), Token);
+        var applied = await module.ApplyAsync(Playnite, Token);
 
         applied.Status.ShouldBe(ApplyStatus.NothingToDo);
         _backdrop.Shown.ShouldBeFalse();
@@ -38,7 +38,7 @@ public class SessionBackdropModuleTests
         var snapshot = await module.CaptureAsync(Token);
         _backdrop.Shown.ShouldBeFalse(); // Capture only reads.
 
-        var applied = await module.ApplyAsync(new DesiredEnvironment(), Token);
+        var applied = await module.ApplyAsync(Playnite, Token);
         applied.Status.ShouldBe(ApplyStatus.Changed);
         _backdrop.Shown.ShouldBeTrue();
 
@@ -52,7 +52,7 @@ public class SessionBackdropModuleTests
     {
         var module = NewModule();
         var snapshot = await module.CaptureAsync(Token);
-        await module.ApplyAsync(new DesiredEnvironment(), Token);
+        await module.ApplyAsync(Playnite, Token);
 
         _flags.On = false;
         await module.RevertAsync(snapshot, Token);
@@ -85,13 +85,28 @@ public class SessionBackdropModuleTests
     public async Task Snapshot_de_versao_desconhecida_ainda_tira_o_fundo()
     {
         var module = NewModule();
-        await module.ApplyAsync(new DesiredEnvironment(), Token);
+        await module.ApplyAsync(Playnite, Token);
 
         var reverted = await module.RevertAsync(new ModuleSnapshot { PayloadVersion = 99 }, Token);
 
         reverted.Reverted.ShouldBeTrue(); // Nothing in the snapshot is needed to take a window down.
         _backdrop.Shown.ShouldBeFalse();
     }
+
+    [Fact]
+    public async Task No_app_Desktop_nao_ha_tela_preta()
+    {
+        var module = NewModule();
+
+        var snapshot = await module.CaptureAsync(Token);
+        var applied = await module.ApplyAsync(new DesiredEnvironment(), Token);
+
+        applied.Status.ShouldBe(ApplyStatus.NothingToDo);
+        _backdrop.Shows.ShouldBe(0);
+        (await module.RevertAsync(snapshot, Token)).Reverted.ShouldBeTrue();
+    }
+
+    private static DesiredEnvironment Playnite => new() { GatedApp = true };
 
     private SessionBackdropModule NewModule() => new(_backdrop, _flags, NullDiagnosticLog.Instance);
 

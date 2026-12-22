@@ -15,4 +15,8 @@ public sealed record ClientInfo
     public int? Fps { get; init; }
 
     public bool? Hdr { get; init; }
+
+    /// <summary><c>SUNSHINE_APP_NAME</c>: the Sunshine app being streamed, so the app can tell the Playnite stream from
+    /// Desktop (PV14). Not a client value, but it travels with them; an older Trigger leaves it out.</summary>
+    public string? App { get; init; }
 }

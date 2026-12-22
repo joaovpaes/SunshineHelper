@@ -110,6 +110,8 @@ public static class DiagnosticEvents
 
     public static DiagnosticEvent SessionSummary { get; } = new(1008, "session-summary");
 
+    public static DiagnosticEvent StreamedApp { get; } = new(1009, "streamed-app");
+
     public static DiagnosticEvent ControllerReadFailed { get; } = new(2101, "controller-read-failed");
 
     public static DiagnosticEvent ControllerProfileReadFailed { get; } = new(2102, "controller-profile-read-failed");
@@ -377,6 +379,7 @@ public static class DiagnosticEvents
         LeftoverSessionRestored,
         ResumeSameClient,
         SessionSummary,
+        StreamedApp,
         ControllerReadFailed,
         ControllerProfileReadFailed,
         ControllerDisconnected,
