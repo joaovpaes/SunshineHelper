@@ -3,7 +3,7 @@
 Gerado do `problemas.log` por `python tools/gerar_indices.py`: não edite à mão. Aqui vai só o último registro de
 cada ID; a história inteira está no log.
 
-**Em aberto: 20**
+**Em aberto: 19**
 
 | ID | Aberto desde | Último registro | Registros | Resumo | Evidência |
 |---|---|---|---|---|---|
@@ -26,4 +26,3 @@ cada ID; a história inteira está no log.
 | D-E2E-ATALHO-LINHA | 2026-12-21 | 2026-12-21 | 1 | roteiro do tablet (10b) escolhe a linha errada na aba Atalhos: o app enviou Esc no lugar de Win+D; parece a posição da linha, não o app | e2e-20261221-192339 e e2e-20261221-193121, cases/10b/app.log: shortcut: sent 'Escape' (Esc) |
 | D-MOUSE-ESCONDE-DE-NOVO | 2026-12-21 | 2026-12-21 | 1 | Mouse mostrado pela linha Mouse do overlay volta a sumir ao aplicar ajuste, trocar ou criar perfil: HideCursorModule.ApplyAsync esconde sempre, tambem na troca no meio da sessao. Menor; so com transi… | app.log 2026-12-21 11:56:10 e 11:56:14: change module session-cursor: Changed |
 | D-PLAYNITE-PRESO-EM-EXECUCAO | 2026-12-21 | 2026-12-21 | 1 | Xbox, Bloodborne: o Playnite ficou mostrando o jogo em execucao, sem motivo claro (relato do Joao). Provavel: o jogo reiniciou como processo novo e o Playnite seguiu o antigo. O app nao mexe no Playn… | relato do Joao 2026-12-21; app.log 00:06:41 notice Stopped ignorado com o jogo a frente |
-| D-OVERLAY-AVISO-INICIO | 2026-12-22 | 2026-12-22 | 1 | PV10: o aviso do comeco sai embaixo das linhas da aba Inicio, nao no topo como foi dito ao Joao na escolha; o painel nao rola, entao texto longo pode ficar cortado (nao visto em tela); e se a pausa d… | OverlayWindow.xaml.cs RenderHome (AddNote depois das linhas) e OverlayWindow.xaml (StackPanel sem r… |

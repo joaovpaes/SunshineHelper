@@ -35,10 +35,10 @@ public partial class CloseGameAlertWindow
             VerticalAlignment = VerticalAlignment.Center,
         };
         title.SetResourceReference(TextBlock.FontFamilyProperty, "Font.Display");
-        title.SetResourceReference(TextBlock.FontSizeProperty, "FontSize.Body");
+        title.SetResourceReference(TextBlock.FontSizeProperty, "FontSize.TV.Item");
 
         var ring = Ring(countdown);
-        ring.SetResourceReference(MarginProperty, "Space.Left.3");
+        ring.SetResourceReference(MarginProperty, "Space.Left.4");
         DockPanel.SetDock(ring, Dock.Right);
 
         var row = new DockPanel();
@@ -93,7 +93,7 @@ public partial class CloseGameAlertWindow
     /// <summary>A track and an arc over it; the arc fills in <paramref name="countdown"/>, from the top, clockwise.</summary>
     private Grid Ring(TimeSpan countdown)
     {
-        double size = (double)FindResource("Size.Icon");
+        double size = (double)FindResource("Size.AlertRing");
         double thickness = (double)FindResource("Size.Progress");
 
         // A dash is measured in stroke widths: one dash as long as the circle, then a gap as long.

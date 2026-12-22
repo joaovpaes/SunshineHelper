@@ -22,7 +22,8 @@ namespace SunshineHelper.App;
 /// mouse does nothing to it: a click neither gives it the focus (<c>WM_MOUSEACTIVATE</c> answers "do not
 /// activate") nor is taken as a click on it (<c>WM_NCHITTEST</c> answers "transparent"). Drawn from a
 /// <see cref="CloseGameAlertView"/>; the rules of what to show are in <see cref="CloseGameAlertModel"/>. The same card also
-/// says "waiting for the controller" at the start of a stream (I33, CloseGameAlertWindow.ControllerWait.cs).
+/// says "waiting for the controller" at the start of a stream (I33, CloseGameAlertWindow.ControllerWait.cs). Read on a phone
+/// and from the sofa, over whatever is there: opaque, with the overlay's text sizes (PV9, addendum of ADR 0016).
 /// </summary>
 public partial class CloseGameAlertWindow : Window
 {
@@ -151,11 +152,12 @@ public partial class CloseGameAlertWindow : Window
     /// <summary>The card's background, line, corners, padding, shadow and width (the controller's icon takes them off).</summary>
     private void DressCard()
     {
-        Card.Background = Br("Brush.SurfaceOverlay");
+        // Opaque: this window does not blur what is behind it, so Playnite's clock showed through the text (PV9).
+        Card.Background = Br("Brush.Surface");
         Card.BorderBrush = Br("Brush.Line");
         Card.BorderThickness = (Thickness)FindResource("Line.Thickness");
         Card.CornerRadius = (CornerRadius)FindResource("Radius.XLarge");
-        Card.Padding = (Thickness)FindResource("Pad.Callout");
+        Card.Padding = (Thickness)FindResource("Pad.Tile");
         Card.Effect = (System.Windows.Media.Effects.Effect)FindResource("Shadow.2");
         Card.SetResourceReference(WidthProperty, "Size.Alert");
     }
@@ -251,19 +253,21 @@ public partial class CloseGameAlertWindow : Window
             VerticalAlignment = VerticalAlignment.Center,
         };
         heading.SetResourceReference(TextBlock.FontFamilyProperty, "Font.Display");
-        heading.SetResourceReference(TextBlock.FontSizeProperty, "FontSize.Body");
-        heading.SetResourceReference(MarginProperty, "Space.Left.3");
+        heading.SetResourceReference(TextBlock.FontSizeProperty, "FontSize.TV.Item");
+        heading.SetResourceReference(MarginProperty, "Space.Left.4");
 
         var tile = new Border
         {
             Background = Br(tintKey),
             CornerRadius = (CornerRadius)FindResource("Radius.Small"),
-            Padding = new Thickness((double)FindResource("Space.1")),
+            Padding = new Thickness((double)FindResource("Space.2")),
             VerticalAlignment = VerticalAlignment.Center,
             Child = Icon("Icon.Power", iconColor),
         };
 
-        var head = new StackPanel { Orientation = Orientation.Horizontal };
+        // The title takes the rest of the line and wraps: a long game name must not run past the card.
+        var head = new DockPanel();
+        DockPanel.SetDock(tile, Dock.Left);
         head.Children.Add(tile);
         head.Children.Add(heading);
 
@@ -287,8 +291,8 @@ public partial class CloseGameAlertWindow : Window
     private Grid Bar(double progress)
     {
         var bar = new Grid();
-        bar.SetResourceReference(MarginProperty, "Space.Top.2");
-        bar.SetResourceReference(HeightProperty, "Size.Progress");
+        bar.SetResourceReference(MarginProperty, "Space.Top.4");
+        bar.SetResourceReference(HeightProperty, "Size.AlertBar");
 
         var track = new Border { Background = Br("Brush.SurfaceRaised"), CornerRadius = (CornerRadius)FindResource("Radius.Small") };
         _fill = new ScaleTransform(progress, 1);
@@ -323,7 +327,8 @@ public partial class CloseGameAlertWindow : Window
         glyphs.SetResourceReference(MarginProperty, "Space.Inline");
         ControllerGlyphs.Show(glyphs, ComboCheck.Split(combo), button => Text("Button." + button), compact: true);
 
-        var row = new StackPanel { Orientation = Orientation.Horizontal };
+        // Wraps between the groups, never inside one: a combo of three or four buttons does not fit on one line.
+        var row = new WrapPanel();
         row.SetResourceReference(MarginProperty, "Space.Top.4");
         row.Children.Add(Caption(Text("CloseAlert.Hint.Holding")));
         row.Children.Add(glyphs);
@@ -342,7 +347,7 @@ public partial class CloseGameAlertWindow : Window
     private TextBlock Caption(string text)
     {
         var block = new TextBlock { Text = text, Foreground = _dim, VerticalAlignment = VerticalAlignment.Center };
-        block.SetResourceReference(TextBlock.FontSizeProperty, "FontSize.Caption");
+        block.SetResourceReference(TextBlock.FontSizeProperty, "FontSize.TV.Body");
         return block;
     }
 
@@ -356,8 +361,8 @@ public partial class CloseGameAlertWindow : Window
             HorizontalAlignment = System.Windows.HorizontalAlignment.Center,
             VerticalAlignment = VerticalAlignment.Center,
         };
-        path.SetResourceReference(WidthProperty, "Size.NavIcon");
-        path.SetResourceReference(HeightProperty, "Size.NavIcon");
+        path.SetResourceReference(WidthProperty, "Size.Icon");
+        path.SetResourceReference(HeightProperty, "Size.Icon");
         return path;
     }
 
