@@ -916,12 +916,12 @@
                                     <Border x:Name="FreezeChip" Style="{StaticResource Chip}" VerticalAlignment="Center">
                                         <TextBlock x:Name="FreezeChipText" Style="{StaticResource Text.Chip}" Text="{DynamicResource Controller.Freeze.Required}" />
                                     </Border>
-                                    <CheckBox x:Name="FreezeBox" Margin="{StaticResource Space.Left.3}"
+                                    <CheckBox x:Name="FreezeBox" Margin="{StaticResource Space.Left.3}" IsChecked="True" IsEnabled="False"
                                               AutomationProperties.Name="{DynamicResource Controller.Freeze.Title}" />
                                 </StackPanel>
                                 <StackPanel Margin="{StaticResource Space.Left.4}" VerticalAlignment="Center">
                                     <TextBlock Style="{StaticResource Text.Strong}" Text="{DynamicResource Controller.Freeze.Title}" />
-                                    <TextBlock Style="{StaticResource Text.Caption}" x:Name="FreezeHint" />
+                                    <TextBlock Style="{StaticResource Text.Caption}" x:Name="FreezeHint" Text="{DynamicResource Controller.Freeze.Hint.Required}" />
                                 </StackPanel>
                             </DockPanel>
                         </Border>

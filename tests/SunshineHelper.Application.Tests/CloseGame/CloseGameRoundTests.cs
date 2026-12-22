@@ -39,7 +39,6 @@ public sealed class CloseGameRoundTests : IDisposable
             Launcher = new LauncherSettings { ProcessNames = ["Playnite.FullscreenApp"] },
             Controller = new ControllerSettings
             {
-                Overlay = new OverlaySettings { PauseGame = true },
                 CloseGame = new CloseGameSettings { Enabled = true, PoliteTimeoutMs = 5000 },
             },
         });

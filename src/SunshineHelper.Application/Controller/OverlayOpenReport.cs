@@ -25,7 +25,7 @@ public static class OverlayOpenReport
     /// <param name="delay">Waits the given time.</param>
     /// <param name="pause">The pause part of the line; may finish after the readings.</param>
     /// <param name="openMs">Milliseconds from the combo to the overlay drawn (ROADMAP PF2); left out when unknown.</param>
-    /// <param name="freeze">With <c>overlay.freezeFirst</c> on: <c>freeze-ms=</c> and <c>freeze-before-show=</c> (Q2b); null keeps the line as it was.</param>
+    /// <param name="freeze"><c>freeze-ms=</c> and <c>freeze-before-show=</c> (Q2b); null when a game kept paused from before was already frozen.</param>
     public static async Task<string> BuildAsync(
         string focus, string before, Func<FrontSample> readFront, Func<TimeSpan, Task> delay, Task<string> pause, int? openMs = null, string? freeze = null)
     {

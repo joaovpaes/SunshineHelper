@@ -149,7 +149,7 @@ public sealed partial class OverlaySession
         // Read before the overlay is on screen: after that, the overlay is the window in front.
         // A game kept paused while another window is in front (A on the Windows screen) is
         // already frozen: the overlay does not pause the window in front now on top of it.
-        bool holding = _freeze.BeginOpen(settings.PauseGame || FreezeFirstOn);
+        _freeze.BeginOpen();
         // D-OVERLAY-ADMIN-SEM-PAUSA: the game in front is read also without the pause, when the overlay
         // takes the focus: over a program that runs as administrator the app's own request only fails
         // (~400 ms), so the task must be asked at once. Everything that pauses is still guarded by _freeze.Requested.
@@ -159,7 +159,7 @@ public sealed partial class OverlaySession
         _previousForeground = _takeFocus ? _desktop.GetForeground() : 0;
         _steps.Mark("prepare");
 
-        if (_freeze.Requested && FreezeFirstOn)
+        if (_freeze.Requested)
         {
             if (AppForOneRun(pauseTarget) is { } app)
             {
@@ -179,13 +179,13 @@ public sealed partial class OverlaySession
             return;
         }
 
-        Show(openStarted, holding, pauseTarget, frontBefore, early: null);
+        Show(openStarted, pauseTarget, frontBefore, early: null);
     }
 
     /// <summary>Puts the window on screen and starts what follows. <paramref name="early"/> is set
-    /// when the game was frozen before this (<see cref="FreezeThenShowAsync"/>), and then the pause
-    /// is not asked for again.</summary>
-    private void Show(TimeSpan openStarted, bool holding, ForegroundWindow pauseTarget, int frontBefore, EarlyFreeze? early, OneRun? oneRun = null)
+    /// when the game was frozen before this (<see cref="FreezeThenShowAsync"/>); null when a game kept
+    /// paused behind another window was already frozen.</summary>
+    private void Show(TimeSpan openStarted, ForegroundWindow pauseTarget, int frontBefore, EarlyFreeze? early, OneRun? oneRun = null)
     {
         if (early is not null)
         {
@@ -274,15 +274,9 @@ public sealed partial class OverlaySession
             return;
         }
 
-        if (_takeFocus && FreezeFirstOn)
+        if (_takeFocus)
         {
             ConfirmFocusAsync(_window).Observe(_fireLog, "overlay", "confirm focus");
-        }
-
-        var pauseReport = new TaskCompletionSource<string>();
-        if (!_freeze.Requested)
-        {
-            pauseReport.SetResult(holding ? "kept-from-before" : "off");
         }
 
         if (early is not null)
@@ -297,11 +291,11 @@ public sealed partial class OverlaySession
             return;
         }
 
-        LogOpenReportAsync(_window, focus, _desktop.ProgramName(frontBefore), pauseReport.Task, openMs).Observe(_fireLog, "overlay", "log open report");
+        LogOpenReportAsync(_window, focus, _desktop.ProgramName(frontBefore), Task.FromResult("kept-from-before"), openMs).Observe(_fireLog, "overlay", "log open report");
 
-        if (_freeze.Requested || elevatedFront is not null)
+        if (elevatedFront is not null)
         {
-            AfterOpenAsync(_freeze.Requested, pauseTarget, elevatedFront, pauseReport).Observe(_fireLog, "overlay", "after open");
+            TakeFrontThroughTaskAsync(elevatedFront, "when it opened").Observe(_fireLog, "overlay", "take front through task");
         }
     }
 
@@ -327,22 +321,6 @@ public sealed partial class OverlaySession
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {
             _host.Log(DiagnosticLevel.Warning, "overlay", "could not write the open report: " + ex.Message);
-        }
-    }
-
-    /// <summary>What follows the opening, in this order (ADR 0017, section 7): the pause first, so a
-    /// button pressed meanwhile does not reach the frozen game, then the front through the task. The
-    /// task never runs twice at once, so the second request waits for the first.</summary>
-    private async Task AfterOpenAsync(bool pause, ForegroundWindow pauseTarget, ForegroundWindow? elevatedFront, TaskCompletionSource<string> pauseReport)
-    {
-        if (pause)
-        {
-            await PauseGameAsync(pauseTarget, pauseReport);
-        }
-
-        if (elevatedFront is not null)
-        {
-            await TakeFrontThroughTaskAsync(elevatedFront, "when it opened");
         }
     }
 
@@ -472,18 +450,6 @@ public sealed partial class OverlaySession
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {
             _host.Log(DiagnosticLevel.Warning, "focus", "could not trace the program in front: " + ex.Message);
-        }
-    }
-
-    /// <summary>Pauses the game that was in front when the overlay opened; draws the screen again
-    /// when it ended with the overlay still open.</summary>
-    private async Task PauseGameAsync(ForegroundWindow target, TaskCompletionSource<string> report)
-    {
-        await _freeze.PauseAsync(target, report);
-
-        if (_window is not null)
-        {
-            Render();
         }
     }
 

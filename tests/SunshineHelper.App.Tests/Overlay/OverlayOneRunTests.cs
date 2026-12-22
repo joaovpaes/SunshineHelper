@@ -17,7 +17,7 @@ public sealed class OverlayOneRunTests : OverlayHostTest
     [Fact]
     public void Abre_escondida_e_so_aparece_depois_da_resposta_sem_segundo_pedido()
     {
-        Start(freezeFirst: true);
+        Start();
         var hold = Services.AdminTask.Hold = new TaskCompletionSource();
 
         OpenOverAdministrator();
@@ -38,7 +38,7 @@ public sealed class OverlayOneRunTests : OverlayHostTest
     [Fact]
     public void Sem_resposta_aparece_aos_1_5_s_com_aviso()
     {
-        Start(freezeFirst: true);
+        Start();
         Services.AdminTask.Hold = new TaskCompletionSource();
 
         OpenOverAdministrator();
@@ -53,7 +53,7 @@ public sealed class OverlayOneRunTests : OverlayHostTest
     [Fact]
     public void Jogo_congelado_sem_a_frente_pede_a_frente_a_parte()
     {
-        Start(freezeFirst: true);
+        Start();
         Services.AdminTask.OneRunAnswer = ElevatedCloseReason.FrozenNotInFront;
 
         OpenOverAdministrator();
@@ -66,7 +66,7 @@ public sealed class OverlayOneRunTests : OverlayHostTest
     [Fact]
     public void Auxiliar_antigo_pausa_e_pede_a_frente_em_duas_vezes()
     {
-        Start(freezeFirst: true);
+        Start();
         Services.AdminTask.OneRunAnswer = ElevatedCloseReason.BadArguments;
 
         OpenOverAdministrator();
@@ -79,7 +79,7 @@ public sealed class OverlayOneRunTests : OverlayHostTest
     [Fact]
     public void Fechar_antes_da_resposta_retoma_o_jogo_e_nao_revela()
     {
-        Start(freezeFirst: true);
+        Start();
         var hold = Services.AdminTask.Hold = new TaskCompletionSource();
         OpenOverAdministrator();
 
@@ -94,7 +94,7 @@ public sealed class OverlayOneRunTests : OverlayHostTest
     [Fact]
     public void Jogo_comum_abre_como_antes()
     {
-        Start(freezeFirst: true);
+        Start();
 
         Host.Open();
 

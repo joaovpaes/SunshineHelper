@@ -4,14 +4,13 @@ using Xunit;
 
 namespace SunshineHelper.App.Tests.Overlay;
 
-/// <summary>Q2b: with <c>overlay.freezeFirst</c> on, the game is frozen before the overlay is shown
-/// (ADR 0029). Off, the order is the one of today (the other test classes of this folder).</summary>
+/// <summary>Q2b: the game is frozen before the overlay is shown (ADR 0029).</summary>
 public sealed class OverlayFreezeFirstTests : OverlayHostTest
 {
     [Fact]
-    public void Ligada_congela_antes_de_abrir_a_janela()
+    public void Congela_antes_de_abrir_a_janela()
     {
-        Start(freezeFirst: true);
+        Start();
 
         Host.Open();
 
@@ -20,40 +19,9 @@ public sealed class OverlayFreezeFirstTests : OverlayHostTest
     }
 
     [Fact]
-    public void Ligada_pausa_mesmo_com_a_opcao_de_pausar_desligada()
-    {
-        Start(pauseGame: false, freezeFirst: true);
-
-        Host.Open();
-
-        Journal.ShouldBe(["read:game-front", "unlock-key", "freeze:200", "picture", "surface:open:focus", "focus:overlay"]);
-    }
-
-    [Fact]
-    public void Desligada_com_a_opcao_desligada_nao_pausa_como_hoje()
-    {
-        Start(pauseGame: false, freezeFirst: false);
-
-        Host.Open();
-
-        Journal.ShouldNotContain("freeze:200");
-    }
-
-    [Fact]
-    public void Desligada_abre_sem_esperar_a_pausa_mesmo_com_ela_lenta()
-    {
-        Start(freezeFirst: false);
-        Services.PausedStore.Hold = new TaskCompletionSource();
-
-        Host.Open();
-
-        Journal.ShouldBe(["read:game-front", "surface:open:focus", "focus:overlay"]);
-    }
-
-    [Fact]
     public void Pausa_direta_lenta_abre_aos_300_ms_com_aviso()
     {
-        Start(freezeFirst: true);
+        Start();
         Services.PausedStore.Hold = new TaskCompletionSource();
 
         Host.Open();
@@ -70,7 +38,7 @@ public sealed class OverlayFreezeFirstTests : OverlayHostTest
     [Fact]
     public void Pausa_que_termina_depois_do_limite_continua_valendo_e_tira_o_aviso()
     {
-        Start(freezeFirst: true);
+        Start();
         var hold = Services.PausedStore.Hold = new TaskCompletionSource();
         Host.Open();
         Clock.Advance(TimeSpan.FromMilliseconds(300));
@@ -91,7 +59,7 @@ public sealed class OverlayFreezeFirstTests : OverlayHostTest
     [Fact]
     public void Falha_da_pausa_abre_o_overlay_na_hora_com_aviso()
     {
-        Start(freezeFirst: true);
+        Start();
         Services.Pauser.FreezeResult = ProcessPauseResult.Failed;
 
         Host.Open();
@@ -105,7 +73,7 @@ public sealed class OverlayFreezeFirstTests : OverlayHostTest
     [Fact]
     public void Jogo_protegido_abre_sem_aviso()
     {
-        Start(freezeFirst: true);
+        Start();
         Env.Focus(Other);
         Desktop.ForegroundProcessId = Other.Id;
 
@@ -120,7 +88,7 @@ public sealed class OverlayFreezeFirstTests : OverlayHostTest
     [Fact]
     public void Relatorio_de_abertura_traz_freeze_ms_e_freeze_before_show()
     {
-        Start(freezeFirst: true);
+        Start();
 
         Host.Open();
         Clock.Advance(TimeSpan.FromMilliseconds(300));
@@ -132,7 +100,7 @@ public sealed class OverlayFreezeFirstTests : OverlayHostTest
     [Fact]
     public void Freeze_ms_do_relatorio_vem_do_relogio_do_overlay()
     {
-        Start(freezeFirst: true);
+        Start();
         var hold = Services.PausedStore.Hold = new TaskCompletionSource();
 
         Host.Open();
@@ -145,24 +113,11 @@ public sealed class OverlayFreezeFirstTests : OverlayHostTest
     }
 
     [Fact]
-    public void Desligada_o_relatorio_nao_ganha_campos_novos()
-    {
-        Start();
-
-        Host.Open();
-        Clock.Advance(TimeSpan.FromMilliseconds(300));
-
-        Logged("open report:").ShouldBeTrue();
-        Logged("freeze-ms=").ShouldBeFalse();
-        Logged("freeze-before-show").ShouldBeFalse();
-    }
-
-    [Fact]
     [Trait("Category", "Quarantine")]
     [Trait("Problem", "CI-OVERLAY-FREEZEFIRST-INSTAVEL")]
     public void Fechar_durante_a_espera_nao_deixa_o_jogo_congelado_nem_abre_a_janela()
     {
-        Start(freezeFirst: true);
+        Start();
         var hold = Services.PausedStore.Hold = new TaskCompletionSource();
         Host.Open();
 
@@ -179,7 +134,7 @@ public sealed class OverlayFreezeFirstTests : OverlayHostTest
     [Trait("Problem", "CI-OVERLAY-FREEZEFIRST-INSTAVEL")]
     public void Fechar_depois_do_limite_e_antes_da_pausa_terminar_retoma_o_jogo()
     {
-        Start(freezeFirst: true);
+        Start();
         var hold = Services.PausedStore.Hold = new TaskCompletionSource();
         Host.Open();
         Clock.Advance(TimeSpan.FromMilliseconds(300));

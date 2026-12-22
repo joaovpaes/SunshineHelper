@@ -10,7 +10,7 @@ public sealed class OverlayUnlockBeforeFreezeTests : OverlayHostTest
     [Fact]
     public void Manda_a_tecla_antes_de_congelar()
     {
-        Start(freezeFirst: true);
+        Start();
 
         Host.Open();
 
@@ -21,7 +21,7 @@ public sealed class OverlayUnlockBeforeFreezeTests : OverlayHostTest
     [Fact]
     public void Sem_tirar_o_foco_do_jogo_nao_manda_a_tecla()
     {
-        Start(takeFocus: false, freezeFirst: true);
+        Start(takeFocus: false);
 
         Host.Open();
 
@@ -32,7 +32,7 @@ public sealed class OverlayUnlockBeforeFreezeTests : OverlayHostTest
     public void Sobre_jogo_de_administrador_nao_manda_a_tecla()
     {
         // The front is asked from the administrator task there; the key would not help.
-        Start(freezeFirst: true);
+        Start();
         Env.FocusElevated(Game);
 
         Host.Open();
@@ -43,7 +43,7 @@ public sealed class OverlayUnlockBeforeFreezeTests : OverlayHostTest
     [Fact]
     public void O_tempo_da_tecla_tem_passo_proprio_no_log()
     {
-        Start(freezeFirst: true);
+        Start();
         Desktop.OnUnlock = () => Clock.Advance(TimeSpan.FromMilliseconds(4));
 
         Host.Open();

@@ -44,11 +44,10 @@ public sealed class GamePauseServiceTests : IDisposable
         _env.Focus(_game);
     }
 
-    private static AppSettings Settings(bool pause = true) =>
+    private static AppSettings Settings() =>
         AppSettings.CreateDefault() with
         {
             Launcher = new LauncherSettings { ProcessNames = ["Playnite.FullscreenApp"] },
-            Controller = new ControllerSettings { Overlay = new OverlaySettings { PauseGame = pause } },
         };
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
@@ -58,17 +57,6 @@ public sealed class GamePauseServiceTests : IDisposable
     private Task<PauseResult> PauseAsync() => _service.PauseAsync(_env.Foreground, Token);
 
     private Task<ResumeResult> ResumeAsync() => _service.ResumeAsync("overlay closed", Token);
-
-    [Fact]
-    public async Task Desligado_nao_congela_nada()
-    {
-        _settings.Current = Settings(pause: false);
-
-        (await PauseAsync()).ShouldBe(PauseResult.Disabled);
-
-        _pauser.Calls.ShouldBeEmpty();
-        _paused.Content.ShouldBeNull();
-    }
 
     [Fact]
     public async Task Sem_transmissao_nao_congela()

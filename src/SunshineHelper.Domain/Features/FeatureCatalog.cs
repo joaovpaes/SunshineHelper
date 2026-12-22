@@ -27,10 +27,6 @@ public sealed record FeatureDefinition(string Key, string TextKey, bool OnByDefa
 /// docs/interruptores.md (rule of the sh-padroes-codigo skill).</summary>
 public static class FeatureCatalog
 {
-    /// <summary>Freeze the game before showing the overlay and find it by what Playnite says
-    /// (ROADMAP Q2, docs/adr/0029-overlay-congela-antes-de-aparecer.md). One switch for the three parts.</summary>
-    public const string FreezeFirstKey = "overlay.freezeFirst";
-
     /// <summary>The gate reopens a fullscreen Playnite that was already open, so the close combo finds
     /// the game's lineage (F-7, addendum 8 of docs/adr/0062-porteiro-da-transmissao-playnite-ja-aberto.md).</summary>
     public const string RestartOpenPlayniteKey = "launcher.restartOpenPlaynite";
@@ -126,7 +122,6 @@ public static class FeatureCatalog
 
     public static IReadOnlyList<FeatureDefinition> All { get; } =
     [
-        new FeatureDefinition(FreezeFirstKey, "Feature.FreezeFirst", OnByDefault: true),
         new FeatureDefinition(RestartOpenPlayniteKey, "Feature.RestartOpenPlaynite", OnByDefault: true),
         new FeatureDefinition(MutePlayniteDuringGameKey, "Feature.MutePlayniteDuringGame", OnByDefault: true, Group: FeatureGroup.Preference),
         new FeatureDefinition(MarkProblemKey, "Feature.MarkProblem", Group: FeatureGroup.Debug),

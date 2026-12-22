@@ -44,7 +44,7 @@ public sealed class OverlayFrozenScreenTests : OverlayHostTest
     [Fact]
     public void Jogo_que_nao_foi_congelado_nao_cobre_o_fundo()
     {
-        OpenReady(pauseGame: false);
+        OpenReady(exceptGame: true);
 
         ChangeSomething(new Resolution(1920, 1080));
 

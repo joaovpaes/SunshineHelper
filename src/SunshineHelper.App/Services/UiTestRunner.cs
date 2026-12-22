@@ -37,13 +37,13 @@ internal static class UiTestRunner
         byte[]? settingsBackup = File.Exists(AppHost.SettingsPath) ? await File.ReadAllBytesAsync(AppHost.SettingsPath) : null;
         try
         {
-            // Pausing is off by default; the scenario turns it on in memory only (nothing is saved to
+            // The scenario changes the settings in memory only (nothing is saved to
             // settings.json, which on a developer's PC is the user's own).
             var current = host.Settings.Current;
             host.Settings.Publish(current with
             {
                 Profiles = [TestProfile()],
-                Controller = current.Controller with { Overlay = new OverlaySettings { PauseGame = true } },
+                Controller = current.Controller with { Overlay = new OverlaySettings() },
                 Features = current.Features.With(FeatureCatalog.MarkProblemKey, true),
             });
 

@@ -1,15 +1,13 @@
 using SunshineHelper.Application.CloseGame;
 using SunshineHelper.Application.Controller;
 using SunshineHelper.Application.Diagnostics;
-using SunshineHelper.Application.Features;
 using SunshineHelper.Application.Launcher;
 using SunshineHelper.Application.Pause;
-using SunshineHelper.Domain.Features;
 
 namespace SunshineHelper.Application.Overlay;
 
 /// <summary>
-/// Q2b (docs/adr/0029): with the switch <c>overlay.freezeFirst</c> on, the game is frozen before
+/// Q2b (docs/adr/0029): the game is frozen before
 /// the overlay is shown, and the opening waits for it up to 300 ms (freezing directly) or 1.5 s
 /// (through the administrator task). Past the limit, or when the pause fails, the overlay opens
 /// anyway with a warning; a pause that ends later still holds, and closing the overlay lets the
@@ -81,8 +79,6 @@ public sealed partial class OverlaySession
     /// <summary>The pause that also brings the overlay forward, asked before the window exists.</summary>
     private sealed record OneRun(Task<PauseOutcome?> Pause, Task<string> Report, TimeSpan Started);
 
-    private bool FreezeFirstOn => new FeatureFlags(_host.Settings).IsEnabled(FeatureCatalog.FreezeFirstKey);
-
     /// <summary>True when the key that lets the app take the front goes out before the game is frozen
     /// (D-OVERLAY-PRIMEIRA-ABERTURA). Over an administrator game the task asks for the front instead.</summary>
     private bool UnlocksBeforeFreeze(ForegroundWindow pauseTarget) =>
@@ -104,7 +100,7 @@ public sealed partial class OverlaySession
         TimeSpan started = _clock.Elapsed;
         var report = new TaskCompletionSource<string>();
         Task<PauseOutcome?> pause = _freeze.PauseAsync(pauseTarget, report, app);
-        Show(openStarted, holding: false, pauseTarget, frontBefore, early: null, new OneRun(pause, report.Task, started));
+        Show(openStarted, pauseTarget, frontBefore, early: null, new OneRun(pause, report.Task, started));
     }
 
     /// <summary>Brings the window in when the run answered, or after 1.5 s whatever happened; then asks the task for
@@ -199,7 +195,7 @@ public sealed partial class OverlaySession
             string freeze = "freeze-ms=" + freezeMs.ToString(System.Globalization.CultureInfo.InvariantCulture) + "; freeze-before-show=" + token;
             NoteFailedPause(token, outcome);
             _opening = false;
-            Show(openStarted, holding: false, pauseTarget, frontBefore, new EarlyFreeze(report.Task, freeze, pause, Frozen: token == "yes"));
+            Show(openStarted, pauseTarget, frontBefore, new EarlyFreeze(report.Task, freeze, pause, Frozen: token == "yes"));
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {
