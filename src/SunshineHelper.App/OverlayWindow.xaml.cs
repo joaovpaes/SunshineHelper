@@ -27,6 +27,12 @@ public partial class OverlayWindow : Window, IOverlaySurface
     /// <summary>Marks a row card the controller moves over (the tests find the rows by it).</summary>
     internal const string RowTag = "overlay-row";
 
+    /// <summary>Marks what did not work at the start of the stream (the tests find it by it).</summary>
+    internal const string StartNoteTag = "overlay-start-note";
+
+    /// <summary>Resolution, HDR and FPS refused at once take 9 lines on a 16:10 screen.</summary>
+    private const int StartNoteLines = 10;
+
     /// <summary>The text sizes of the overlay (TV scale of the design system).</summary>
     private enum FS
     {
@@ -398,6 +404,7 @@ public partial class OverlayWindow : Window, IOverlaySurface
     private void RenderHome(OverlayModel model, OverlayView view)
     {
         AddHeader(Text("Overlay.Title"), view);
+        AddStartNote(view.StartNote);
         AddNowPlaying(view.NowPlaying);
 
         foreach (var item in OverlayModel.ItemsOf(model.Screen).Where(model.IsVisible))
@@ -834,6 +841,28 @@ public partial class OverlayWindow : Window, IOverlaySurface
         {
             PanelHost.Children.Add(BuildNote(note, view.NoteKind));
         }
+    }
+
+    /// <summary>What did not work at the start of the stream (PV10), above the open game and the actions. The panel does
+    /// not scroll, so past <see cref="StartNoteLines"/> lines it ends in an ellipsis instead of pushing the actions out;
+    /// the log has every item.</summary>
+    private void AddStartNote(string? note)
+    {
+        if (note is not { Length: > 0 })
+        {
+            return;
+        }
+
+        var card = BuildNote(note, OverlayNoteKind.Warn);
+        card.Tag = StartNoteTag;
+        card.Margin = Mar(24, 0, 24, 16);
+        if (card.Child is TextBlock text)
+        {
+            text.TextTrimming = TextTrimming.CharacterEllipsis;
+            text.MaxHeight = Math.Ceiling(StartNoteLines * FontFamily.LineSpacing * text.FontSize);
+        }
+
+        PanelHost.Children.Add(card);
     }
 
     private Border BuildRow(OverlayItem item, OverlayModel model, OverlayView view)
