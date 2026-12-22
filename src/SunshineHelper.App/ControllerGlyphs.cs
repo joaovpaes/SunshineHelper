@@ -88,6 +88,8 @@ internal static class ControllerGlyphs
         key.SetResourceReference(Border.PaddingProperty, "Pad.Bumper");
         key.SetResourceReference(Border.CornerRadiusProperty, "Radius.XLarge");
         key.SetResourceReference(Border.BackgroundProperty, "Brush.Pad.Face");
+        key.SetResourceReference(Border.BorderBrushProperty, "Brush.LineStrong");
+        key.SetResourceReference(Border.BorderThicknessProperty, "Line.Thickness");
         return key;
     }
 

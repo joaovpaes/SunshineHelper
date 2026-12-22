@@ -773,7 +773,12 @@
                     <StackPanel x:Name="ControllerPage" Visibility="Collapsed">
                         <!-- The combos of this profile (docs/adr/0020-combos-por-perfil-e-gravacao-pelo-overlay.md); built in MainWindow.ProfileCombos.cs. -->
                         <Border Margin="{StaticResource Space.Top.6}" Style="{StaticResource Card}">
-                            <StackPanel x:Name="ProfileCombosHost" />
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource Text.CardTitle}" Text="{DynamicResource Profiles.Combos.Title}" />
+                                <TextBlock Style="{StaticResource Text.Dim}" Text="{DynamicResource Profiles.Combos.Hint}" />
+                                <StackPanel x:Name="ProfileCombosHost" Margin="{StaticResource Space.Top.2}" />
+                                <TextBlock Margin="{StaticResource Space.Top.4}" Style="{StaticResource Text.Caption}" Text="{DynamicResource Profiles.Combos.Switches}" />
+                            </StackPanel>
                         </Border>
                     </StackPanel>
                     <StackPanel x:Name="BehaviorPage" Visibility="Collapsed">
