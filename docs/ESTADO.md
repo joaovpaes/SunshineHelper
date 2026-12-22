@@ -9,7 +9,7 @@
 - PV6 mesclado (#547, só documentação): de 13 a 21/12 a extensão gravou 301 avisos de início e o app recebeu os 301;
   nenhum se perdeu. O problema do aviso de início está fechado
 - PV8 (PR aberto): corrigido o BOM do diagnóstico (#548); fechado o "Sair do Jogo" que fechou o JR4; adiados com
-  motivo D-MUSICA-TELA (ADR 0063, com o E46) e A7 (até o E18)
+  motivo D-MUSICA-TELA (correção já decidida no ADR 0063) e A7 (até o E18)
 - **Próximo:** os demais da Fase 1 esperam decisão do João (PV0, PV2, PV9, PV10)
 - Bloqueios: nenhum. Problemas em aberto: `docs/progresso/ABERTOS.md` (gerado)
 - PV2 (abertura do overlay com jogo): PRs #519 a #525 mesclados. Decisão pendente: foto reduzida em 4K (custo de 63 a
