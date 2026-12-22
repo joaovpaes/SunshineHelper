@@ -7,6 +7,7 @@ using SunshineHelper.Application.Launcher;
 using SunshineHelper.Application.Pause;
 using SunshineHelper.Application.Playnite;
 using SunshineHelper.Domain.Gamepad;
+using SunshineHelper.Domain.Launcher;
 using SunshineHelper.Domain.Session;
 using SunshineHelper.Domain.Settings;
 using SunshineHelper.Domain.Transitions;
@@ -138,6 +139,7 @@ public sealed class CurtainService
     /// goodbye dialogs of the same program from a Playnite that came back.</summary>
     private (ProcessIdentity Process, nint Window)? _playnite;
     private IDisposable? _watchingPlaynite;
+    private readonly LauncherIdentifier _launchers;
     private readonly Func<bool>? _gateRunning;
 
     /// <summary>How far ending the session is (I43b); null when it is not running.</summary>
@@ -159,6 +161,7 @@ public sealed class CurtainService
         IDiagnosticLog log,
         IGameWindowWatch gameWatch,
         IPlayniteGameSignal playniteGame,
+        LauncherIdentifier launchers,
         Func<bool>? gateRunning = null)
     {
         _surface = surface;
@@ -175,6 +178,7 @@ public sealed class CurtainService
         _log = log;
         _gameWatch = gameWatch;
         _playniteGame = playniteGame;
+        _launchers = launchers;
         _gateRunning = gateRunning;
     }
 
@@ -463,14 +467,14 @@ public sealed class CurtainService
         _front = seen;
         _gameFront = null;
         CurtainLauncher? previous = _frontLauncher;
-        _frontLauncher = seen.Process is { } process ? KnownLaunchers.Of(process.Name) : null;
+        _frontLauncher = seen.Process is { } process ? _launchers.Of(process) : null;
         if (_frontLauncher is { } launcher && launcher != previous)
         {
             _report?.Seen(launcher);
         }
 
         CurtainFront front = TargetInFront(CurtainRule.TargetOf(_state.Kind), seen) ? CurtainFront.Target
-            : _frontLauncher is not null ? CurtainFront.KnownLauncher
+            : _frontLauncher is { } store ? (LauncherCatalog.Of(store).WaitsForPlay ? CurtainFront.WaitingLauncher : CurtainFront.KnownLauncher)
             : seen.Window != 0 && _coverage.IsQuestion(seen.Window) ? CurtainFront.Question
             : PlayniteInFront(seen) || seen.Process?.Id == Environment.ProcessId ? CurtainFront.NotInTheWay
             : CurtainFront.Other;
@@ -807,7 +811,7 @@ public sealed class CurtainService
     private bool GameInFront(ProcessIdentity process, nint window)
     {
         if (PlayniteNames().Contains(process.Name, StringComparer.OrdinalIgnoreCase)
-            || KnownLaunchers.Contains(process.Name) || !IsTheGame(process.Id))
+            || _launchers.Of(process) is not null || !IsTheGame(process.Id))
         {
             _windowed = null;
             return false;

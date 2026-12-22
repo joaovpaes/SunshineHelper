@@ -1,10 +1,10 @@
 # Matriz de launchers (spike S3, ADR 0057)
 
 Uma ficha por launcher. **Testados:** Steam e app Xbox. **Previstos, sem teste:** GOG Galaxy, EA app, Ubisoft Connect,
-Epic Games Launcher e Battle.net. A classe de um previsto é uma **previsão**, nunca suporte.
+Epic Games Launcher, Battle.net, Riot Client, REDlauncher, Rockstar Games Launcher, Amazon Games, itch.io e HoYoPlay. A classe de um previsto é uma **previsão**, nunca suporte.
 
 Conferência: **2026-12-12**. Sem código novo; nenhum launcher foi aberto ou fechado para este spike (os dados do PC vêm
-do uso já registrado).
+do uso já registrado). As seis lojas do E24d foram conferidas em **2026-12-22**, também sem abrir nenhuma.
 
 ## Regra de classe (a mesma para todos)
 | Classe | Condição | Ação do app |
@@ -23,6 +23,12 @@ do uso já registrado).
 | Ubisoft Connect | previsto | `nenhum` | à frente (visto no registro deste PC) | I | baixa |
 | Epic Games Launcher | previsto | `nenhum` | a confirmar | I | baixa |
 | Battle.net | previsto | `relato`, um tópico | a confirmar | I | baixa |
+| Riot Client | previsto | `nenhum` | à frente e espera o "Jogar" (`oficial`) | X | média |
+| REDlauncher (CD Projekt RED) | previsto | `nenhum` | à frente e espera o "Jogar" (`relato`) | X | baixa |
+| Rockstar Games Launcher | previsto | `nenhum` | a confirmar | I | baixa |
+| Amazon Games | previsto | `nenhum` | a confirmar | I | baixa |
+| itch.io | previsto | `--hidden` (`oficial`) | a confirmar | I | média |
+| HoYoPlay | previsto | `nenhum` | a confirmar | I | baixa |
 
 O parâmetro de início silencioso só vale para **abrir o launcher**; ele não impede a janela que aparece quando um jogo é
 iniciado. Por isso a cortina continua cobrindo todos.
@@ -61,6 +67,37 @@ iniciado. Por isso a cortina continua cobrindo todos.
 ### Battle.net (previsto)
 - **Parâmetro:** `relato`. `--autostarted`, junto da opção "iniciar minimizado na bandeja"; um usuário propõe e outro confirma no Windows, com uma janela de login que ainda pisca ([fórum da Blizzard](https://eu.forums.blizzard.com/en/blizzard/t/start-battlenet-at-login-minimized/9903), 2024). Nenhuma resposta da Blizzard.
 - **Janela, login, processo:** a confirmar.
+
+### Riot Client (previsto)
+- **Parâmetro:** `nenhum` encontrado.
+- **Janela ao iniciar o jogo:** desde 2026, todo jogo da Riot no PC passa pelo Riot Client a cada abertura, na página do jogo, e a pessoa aperta "Jogar" ([FAQ oficial](https://support.riotgames.com/en-us/riot/client/riot-client-faq); a mudança chega aos poucos). A cortina pergunta na hora.
+- **Processos:** `Riot Client`, `RiotClientServices`, `RiotClientUx`, `RiotClientUxRender` ([Microsoft Tech Community](https://techcommunity.microsoft.com/discussions/windowsinsiderprogram/how-to-uninstall-riot-client-and-stop-it-from-running-in-windows/4511919); lido só pelo resumo da busca).
+- **Anticheat:** o Vanguard não é tocado (ADR 0057, decisão 4).
+
+### REDlauncher, CD Projekt RED (previsto)
+- **Parâmetro:** `nenhum` para o launcher. O `--launcher-skip` pula o launcher, mas é um parâmetro **do jogo** ([wiki da comunidade](https://wiki.redmodding.org/cyberpunk-2077-modding/for-mod-users/users-modding-cyberpunk-2077/the-cyberpunk-2077-game-directory/additional-launch-parameters-for-use-from-game-launchers)): fica com a pessoa (ADR 0052).
+- **Janela ao iniciar o jogo:** aparece antes do jogo e espera o "Jogar" (`relato`, [comunidade da Steam](https://steamcommunity.com/app/292030/discussions/0/3723945543089636100)). A cortina pergunta na hora.
+- **Processos:** `REDlauncher` e `REDupdater` (lidos dos arquivos instalados neste PC).
+
+### Rockstar Games Launcher (previsto)
+- **Parâmetro:** `nenhum`; quem quer iniciar minimizado usa script de terceiros ([relato](https://lr.ggtyler.dev/r/RockstarGames/comments/13cjy52/launch_rockstar_games_launcher_at_startup_and)). O `/s` das notas da Rockstar é do instalador.
+- **Processos:** `Launcher` e `LauncherPatcher`, nomes que jogos também usam. Só contam se o programa roda da pasta em `InstallFolder` (`HKLM\SOFTWARE\WOW6432Node\Rockstar Games\Launcher`, lida neste PC).
+- **Janela, login:** a confirmar.
+
+### Amazon Games (previsto)
+- **Parâmetro:** `nenhum` encontrado.
+- **Processos:** `Amazon Games` ([código da extensão do Playnite](https://github.com/JosefNemec/PlayniteExtensions/blob/master/source/Libraries/AmazonGamesLibrary/AmazonGames.cs)) e `Amazon Games UI` ([lista de arquivos de terceiros](https://www.advanceduninstaller.com/Amazon-Games-99b3180ec67a394636e1a88fa08b7ea8-application.htm)).
+- **Janela, login:** a confirmar.
+
+### itch.io (previsto)
+- **Parâmetro:** `--hidden` abre na bandeja e `--shutdown` pede a saída; com um jogo aberto, o itch pergunta antes ([documentação oficial](https://itch.io/docs/itch/integrating/protocol-urls.html)).
+- **Onde fica:** `itch.exe` na pasta da versão em uso, dita pelo `state.json` ([código da extensão do Playnite](https://github.com/JosefNemec/PlayniteExtensions/blob/master/source/Libraries/ItchioLibrary/Itch.cs)).
+- **Janela ao iniciar o jogo:** a confirmar; por isso a classe é I, e não S.
+
+### HoYoPlay (previsto)
+- **Parâmetro:** `nenhum` encontrado.
+- **Processos:** `HYP` ([lista de arquivos de terceiros](https://www.advanceduninstaller.com/HoYoPlay-e204447a80e9fb3c654fe9af10c2b09f-application.htm)). O `launcher.exe` dele fica de fora: jogos também usam esse nome, e a pasta não foi confirmada.
+- **Janela, login:** a confirmar.
 
 ## Como a previsão vira medida
 Por um dado real: linha de log `launcher#6407` de um jogo (com a cortina ligada), issue "Problema / Bug" ou teste de quem tiver o

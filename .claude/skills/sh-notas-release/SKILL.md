@@ -146,11 +146,13 @@ Em pt-BR e em inglês, com os mesmos dados. Se o README mudou de requisito nesta
 - Use os IDs e as categorias: JR1 (sem launcher, usuário normal), JR2 (sem launcher, administrador), JR3 (loja da
   Microsoft, Xbox Play Anywhere) e JR4 (Steam); diga quais foram testados **nesta** versão.
 - **Launchers (ADR 0057):** testados = **Steam** e **app Xbox**. Previstos, **sem teste** = GOG Galaxy, EA app, Ubisoft
-  Connect, Epic e Battle.net. **Nunca escreva "suportado"** para um previsto.
+  Connect, Epic, Battle.net, Riot Client, REDlauncher, Rockstar Games Launcher, Amazon Games, itch.io e HoYoPlay. **Nunca escreva "suportado"** para um previsto.
 - **Anticheat e multiplayer online:** adiados; diga "jogos online com anticheat: não testados".
 - **pt-BR:** "Jogos testados: JR1 (sem launcher), JR2 (sem launcher, administrador), JR4 (Steam). Launchers testados: Steam
-  e app Xbox. Previstos, sem teste: GOG Galaxy, EA app, Ubisoft Connect, Epic e Battle.net. Jogos online com anticheat:
+  e app Xbox. Previstos, sem teste: GOG Galaxy, EA app, Ubisoft Connect, Epic, Battle.net, Riot Client, REDlauncher,
+  Rockstar Games Launcher, Amazon Games, itch.io e HoYoPlay. Jogos online com anticheat:
   não testados."
 - **en:** "Games tested: JR1 (no launcher), JR2 (no launcher, administrator), JR4 (Steam). Launchers tested: Steam and the
-  Xbox app. Predicted, untested: GOG Galaxy, EA app, Ubisoft Connect, Epic and Battle.net. Online games with anti-cheat:
+  Xbox app. Predicted, untested: GOG Galaxy, EA app, Ubisoft Connect, Epic, Battle.net, Riot Client, REDlauncher,
+  Rockstar Games Launcher, Amazon Games, itch.io and HoYoPlay. Online games with anti-cheat:
   not tested."

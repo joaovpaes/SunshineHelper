@@ -153,6 +153,9 @@ A parte do Playnite por sessão foi feita no E12 (adendos do ADR 0035). Launcher
   com o padrão do catálogo; a tela espera a página no protótipo.
 - **Divisão:** E24a catálogo e regras; E24b detecção, módulo de sessão, fechamento adiado e interruptor
   `transitions.silentLaunchers` (desligado); E24c linha `launcher:`; E24d tela, depois do protótipo.
+- **Lojas novas e tela (E24d, 2026-12-22):** mais seis lojas previstas e a pergunta imediata para a loja que espera o
+  "Jogar" (adendo do ADR 0057). Tela aprovada pelo autor: cartão próprio "Lojas de jogos" em Geral › Mais opções, com a
+  chave principal e uma linha por loja.
 
 ### Adendo E25 (ambiente de sessão, 2026-12-12)
 - **Barra de tarefas (E25a):** módulo `session-taskbar` do snapshot (ordem 8), pelo pedido documentado da barra

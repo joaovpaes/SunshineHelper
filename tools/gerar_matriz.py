@@ -135,7 +135,7 @@ def matriz(linhas):
         "",
         "**Pausa** e **frente** são medidas pelo app a cada abertura do overlay (jogo pausado; overlay na frente); **som** e",
         "**pior problema** são o que o João relatou. Não testados: anticheat e multiplayer online (adiados, ADR 0057); GOG, EA,",
-        "Ubisoft, Epic e Battle.net (previstos).",
+        "Ubisoft, Epic, Battle.net, Riot, CD Projekt RED, Rockstar, Amazon, itch.io e HoYoPlay (previstos).",
         "",
         "| aparelho | jogo | privilégio | pausa | frente | som | pior problema | versão | data |",
         "|---|---|---|---|---|---|---|---|---|",

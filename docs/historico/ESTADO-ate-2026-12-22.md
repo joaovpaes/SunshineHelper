@@ -42,3 +42,5 @@
 
 ## Histórico
 `docs/historico/ESTADO-ate-2026-12-21.md` tem o texto inteiro até esta data (não ler na rotina)
+- #571 mesclado: o texto comprido de uma chave quebra a linha; a conferência das telas passou a ver esse corte
+- #570 mesclado: na CI, a conferência das telas (galeria) não usa mais o `apt`, que travou 2 vezes; 90 s por tentativa

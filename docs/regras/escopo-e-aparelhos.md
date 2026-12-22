@@ -48,7 +48,7 @@ ao registrar resultado de teste por aparelho, jogo, controle ou launcher, e ao t
   (ADR 0057): sem teste e sem declaração de suporte; mantenha a proteção que já existe ("nunca congelar anticheat
   conhecido"; aviso "jogo não pausado").
 - **Launchers (ADR 0057).** **Testados: Steam e app Xbox.** **Previstos, não testados: GOG Galaxy, EA app, Ubisoft Connect,
-  Epic e Battle.net**, pelo modelo de previsão (`docs/matriz-launchers.md`, criado no S3). A abertura silenciosa de
+  Epic, Battle.net, Riot Client, REDlauncher, Rockstar Games Launcher, Amazon Games, itch.io e HoYoPlay**, pelo modelo de previsão (`docs/matriz-launchers.md`, criado no S3). A abertura silenciosa de
   launcher liga por padrão **só no Steam**; os previstos ficam desligados e etiquetados. **Nunca escreva "suportado"**
   para um previsto.
 - **Controles.** Xbox Series (3), Xbox Elite Series 2 (1) e GameSir X5 Lite (para o celular, AP2). Não há controle
