@@ -6,20 +6,22 @@
 - Fase 0 e, da Fase 1, PV0, PV0b, PV2, PV3, PV6, PV8 a PV14 e E18 mesclados (#539 a #566); detalhes em
   `docs/historico/ESTADO-ate-2026-12-22.md`
 - `ideias.log` só com ideias não implantadas (João); as feitas, em `docs/historico/ideias-feitas.log`
-- PV14 (#551): falta o roteiro `docs/testes/pv14-sessao-so-no-playnite.md` no AP4; antes, criar o app Desktop no
-  Sunshine do PC (hoje só tem o Playnite)
-- E23f (PR deste ramo): fechar o jogo depois de pausar e retomar mantém a cortina até o Playnite soltar o jogo. Conferir no
+- PV14 (#551): falta o roteiro `docs/testes/pv14-sessao-so-no-playnite.md` no AP4, só com o Playnite
+- **Decisão do João (2026-12-22):** os comandos do Trigger vão só no atalho que abre o Playnite; sem eles, outro app do
+  Sunshine não aciona o app. Noutro atalho é configuração errada, sem código para isso
+- E23f mesclado (#567): fechar o jogo depois de pausar e retomar mantém a cortina até o Playnite soltar o jogo. Conferir no
   próximo teste completo do AP4 (caso 09) e só então fechar o D-CORTINA-FECHAR-APOS-RETOMADA
-- **Falta no E23:** D-CORTINA-OUTRO-APP (espera a decisão do João), D-CORTINA-JANELA-NA-FRENTE (menor) e a prova do
-  ADR 0034 no AP4 (JR1 a JR4, 10 vezes cada)
-- **Próximo:** D-CORTINA-OUTRO-APP, com a decisão; sem ela, D-CORTINA-JANELA-NA-FRENTE. Defeito de tela: D-GERAL-TEXTO-CORTADO
+- D-CORTINA-JANELA-NA-FRENTE (opção A do João): o jogo fechado que deixa uma janela na frente não prende mais a cortina; o
+  Playnite vem para a frente e nada é fechado. Não dá para provocar no aparelho: se acontecer, conferir `curtain#6308`
+- **Falta no E23:** D-RETOMADA-OUTRO-APP (menor) e a prova do ADR 0034 no AP4 (JR1 a JR4, 10 vezes cada)
+- **Próximo:** D-RETOMADA-OUTRO-APP. Defeito de tela: D-GERAL-TEXTO-CORTADO
 - Bloqueios: nenhum. Problemas em aberto: `docs/progresso/ABERTOS.md` (gerado)
 - Microtravadas no celular ao abrir o overlay: medir com as estatísticas do Moonlight (sem ID; teste livre)
 - I41 mesclado (#527, #528; `transitions.hideCursor` desligado). **Falta o teste no aparelho:** o mouse some, a linha
   "Mouse" mostra e esconde, e ele volta no fim
 - I42 testado no Fire TV (`overlay.createProfile` desligado)
 - I43 mesclado (#532 a #534; `overlay.endSession` desligado) e testado no celular. Falta ver no uso: encerrar **sem jogo**
-  com a cortina e a linha apagada no app Desktop
+  com a cortina
 - App de uso do João: build do #534; para voltar, pasta `volta-pr533` (app, porteiro e settings.json)
 - Toda sexta, antes das 17h: resumo da semana (`docs/regras/ciclo-e-cota.md`)
 
@@ -29,7 +31,6 @@
 - 2026-12-20 · `main` (#523) no AP4, JR1, `coverGame` desligado e ligado: 0 falhas; números no `problemas.log`
 
 ## Aguardando o João (máx. 5 linhas: ID · o quê · tipo · bloqueia?)
-- D-CORTINA-OUTRO-APP · transmissão do Desktop: sem cortina (A, recomendo) ou só até aplicar o perfil (B) · DECISÃO · não bloqueia
 - RV1, RV2, RV3, RV5, NB1 e NB4 · recomendações da revisão 40, validação e nome · DECISÃO · NB1 e NB4 antes da `v0.2.0`
 - SS0, ADR 0050 e limpeza pós-0.1 · assinatura, proposta a revisar e restos · DECISÃO · não bloqueia
 - D-MUSICA-TELA e ISSUE-4432 · licença para escrever ao Playnite · DECISÃO · não bloqueia
