@@ -33,7 +33,6 @@
 - 2026-12-22 · preview.8 no AP2, à mão, sem marcar voltas: JR2, JR6 e JR1 (2 vezes), 2 retomadas, 0 ERROR; achado
   D-RETOMADA-SEM-FUNDO
 - 2026-12-21 · `main` (#543) e experiência, bloco `lista` no AP4: 7 de 8; 10b falhou (D-E2E-ATALHO-LINHA)
-- 2026-12-21 · #534 no celular: Khazan (28 s para sair), Wonder e saída pelo Playnite cobertos até o fim
 
 ## Aguardando o João (máx. 5 linhas: ID · o quê · tipo · bloqueia?)
 - E23 · prova da cortina à mão (`docs/testes/e23-prova-da-cortina.md`) · TESTE · bloqueia fechar o E23
