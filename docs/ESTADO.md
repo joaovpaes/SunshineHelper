@@ -1,5 +1,5 @@
 # Estado do projeto
-Última atualização: 2026-12-22 · estável `v0.1.0` · preview `v0.2.0-preview.7` (#517)
+Última atualização: 2026-12-22 · estável `v0.1.0` · preview `v0.2.0-preview.8` (teste: #575)
 
 ## Agora
 - Marco: 0.2 · Transições. Plano: revisão 40 ajustada (ROADMAP): Fase 0 → Fase 1 → refino → `v0.2.0-rc.1` → `v0.2.0`
@@ -14,11 +14,11 @@
 - #568 mesclado (opção A do João): a janela que o jogo fechado deixa na frente não prende mais a cortina; nada é fechado.
   Não dá para provocar no aparelho: se acontecer, conferir `curtain#6308` no `app.log`
 - #569 mesclado: retomar outro app do Sunshine não aplica mais o perfil do Playnite nem mostra a cortina
-- **Falta no E23:** rodar a prova do ADR 0034 no AP4: `tablet_e2e.ps1 -Only cortina` (JR1 a JR4, 10 vezes cada; antes,
-  `-Rounds 1`), depois da `v0.2.0-preview.8` e da autorização
+- **Falta no E23:** rodar a prova do ADR 0034 no AP4: `tablet_e2e.ps1 -Only cortina` (#574; JR1 a JR4, 10 vezes cada;
+  antes, `-Rounds 1`), com autorização
 - #572 mesclado (E24d, parte 1): mais seis lojas no catálogo e na cortina (adendo do ADR 0057)
 - #573 mesclado (E24d, parte 2; **E24 fechado**): cartão "Lojas de jogos" em Geral › Mais opções, no lugar da chave em "Recursos"
-- **Próximo:** `v0.2.0-preview.8`, a prova do E23 (acima) e o E6 (rotina da próxima versão)
+- **Próximo:** a prova do E23 (acima) e o E6 (rotina da próxima versão)
 - Bloqueios: nenhum. Problemas em aberto: `docs/progresso/ABERTOS.md` (gerado)
 - Microtravadas no celular ao abrir o overlay: medir com as estatísticas do Moonlight (sem ID; teste livre)
 - I41 mesclado (#527, #528; `transitions.hideCursor` desligado). **Falta o teste no aparelho:** o mouse some, a linha
