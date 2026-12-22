@@ -9,7 +9,7 @@
 #
 # Usage: powershell -File tools\tablet_e2e.ps1 [-Only lista,sessao,JR1] [-List] [-DesktopFirst]
 #   -DesktopFirst  Playnite in window mode is open before the stream; each quit must bring it back
-#   controle  the "waiting for the controller" card and icon (I33): needs the switch session.controllerNotice on
+#   controle  the "waiting for the controller" card and icon (I33)
 #   animacao  the overlay slides in and out on Playnite's list (measured with tablet_watch.ps1)
 #   lista   overlay on Playnite's list, the Adjust screen and every overlay function, with no game
 #   sessao  pause, resume, quit and reconnect, with no game
@@ -643,10 +643,6 @@ function Stop-Session([string]$When) {
 
 function Invoke-ControllerBlock {
     Test-Case '13' 'aviso de esperando o controle (I33)' {
-        if (-not (Read-Shared $settingsFile | ConvertFrom-Json).features.flags.'session.controllerNotice') {
-            Note 'the switch session.controllerNotice is off: the card and the icon were not tested'
-            return
-        }
         Test-ControllerWait
         Stop-Session 'after the controller wait'
     }

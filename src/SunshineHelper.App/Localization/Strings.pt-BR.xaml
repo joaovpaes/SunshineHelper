@@ -155,8 +155,6 @@
     <sys:String x:Key="Problem.Failed.Text">Não foi possível gravar na pasta diagnosticos\problemas. Veja o espaço em disco.</sys:String>
     <sys:String x:Key="Feature.MarkProblem.Name">Marcar problema (bandeja e overlay)</sys:String>
     <sys:String x:Key="Feature.MarkProblem.Hint">Acrescenta "Marcar problema" na bandeja e no overlay. Ao usar, o app guarda os últimos 2 minutos do registro, uma foto do monitor principal e o jogo atual na pasta diagnosticos\problemas, e escreve uma linha em problemas.log. Nada é enviado. Desligue para tirar o item.</sys:String>
-    <sys:String x:Key="Feature.CloseGameOnQuit.Name">Fechar o jogo no "Sair do Jogo" do Moonlight</sys:String>
-    <sys:String x:Key="Feature.CloseGameOnQuit.Hint">Quando você escolhe "Sair do Jogo" no Moonlight, o app pede para o jogo que o Playnite abriu durante a transmissão fechar, como clicar no X, para um jogo da Steam não ficar aberto no PC. Nunca fecha à força: se o jogo perguntar "tem certeza?" ou ignorar o pedido, ele fica aberto e o registro diz o motivo. Desligue para voltar ao jeito anterior.</sys:String>
     <sys:String x:Key="Feature.EventIds.Name">Numerar as linhas do log do app</sys:String>
     <sys:String x:Key="Feature.EventIds.Hint">Cada linha do log do app ganha um código de evento (como overlay#2001), para que o relatório e o diagnóstico achem um evento pelo código, e não pela frase. Desligue para gravar as linhas como antes.</sys:String>
     <sys:String x:Key="Crash.Ui.Title">Algo deu errado</sys:String>
@@ -694,16 +692,12 @@
     <sys:String x:Key="ControllerWait.Title">Aguardando conexão com o Controle…</sys:String>
     <sys:String x:Key="CloseAlert.Busy">Ainda fechando o jogo</sys:String>
     <sys:String x:Key="CloseAlert.Busy.Hint">Espere o pedido anterior terminar.</sys:String>
-    <sys:String x:Key="Feature.Curtain.Name">Cortina de transição</sys:String>
-    <sys:String x:Key="Feature.Curtain.Hint">Cobre a tela enquanto a transmissão conecta e enquanto um jogo abre ou fecha, para o Windows não aparecer.</sys:String>
     <sys:String x:Key="Feature.SilentLaunchers.Name">Abrir as lojas em silêncio na transmissão</sys:String>
     <sys:String x:Key="Feature.SilentLaunchers.Hint">Abre o Steam sem janela quando a transmissão começa e, 5 minutos depois do fim, pede para ele fechar. Só fecha o que o app abriu, e espera se houver um jogo da Steam rodando.</sys:String>
     <sys:String x:Key="Feature.HideTaskbar.Name">Ocultar a barra de tarefas na transmissão</sys:String>
     <sys:String x:Key="Feature.HideTaskbar.Hint">Liga o "ocultar automaticamente a barra de tarefas" do Windows enquanto a transmissão dura e devolve a sua escolha no fim. Se ela já se ocultava, nada muda.</sys:String>
     <sys:String x:Key="Feature.SessionBackdrop.Name">Tela preta atrás de tudo na transmissão</sys:String>
     <sys:String x:Key="Feature.SessionBackdrop.Hint">Uma janela preta do app fica atrás de todas as outras enquanto a transmissão dura, para o papel de parede e os ícones da área de trabalho nunca aparecerem entre o jogo e o Playnite. O papel de parede não muda, e a janela some no fim.</sys:String>
-    <sys:String x:Key="Feature.ControllerNotice.Name">Aviso de esperando o controle</sys:String>
-    <sys:String x:Key="Feature.ControllerNotice.Hint">No começo da transmissão, enquanto o PC ainda não vê o controle, um aviso no canto da tela diz que espera o controle. Depois de 30 segundos ele vira um ícone pequeno de controle desconectado, que pisca de leve até o controle ser reconhecido.</sys:String>
     <sys:String x:Key="PlayniteRescue.Title">SunshineHelper · Restaurar o PC</sys:String>
     <sys:String x:Key="PlayniteRescue.Restored">O PC voltou ao que era antes da transmissão.</sys:String>
     <sys:String x:Key="PlayniteRescue.Failed">Não deu para restaurar tudo. Abra o SunshineHelper para ver o que sobrou.</sys:String>

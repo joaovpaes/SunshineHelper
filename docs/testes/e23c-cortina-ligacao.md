@@ -6,8 +6,8 @@
 - Destino: S-ADB (tablet)
 - Último resultado: 2026-12-12, AP4, aprovado (conexão; JR1 a JR4 ao abrir e fechar; JR4 saindo pelo menu do jogo; reteste de fluidez (180 quadros por segundo) e do fechamento de JR3 e JR4 sem a tela "em execução")
 
-**Antes:** extensão 1.6.0 do Playnite instalada e Playnite reaberto; "Cortina de transição" (`transitions.curtain`) ligada
-(padrão). Os avisos do Playnite não têm mais interruptor (PV13e).
+**Antes:** extensão 1.6.0 do Playnite instalada e Playnite reaberto; a cortina (PV13f) e os avisos do
+Playnite (PV13e) não têm mais interruptor.
 
 No tablet (AP4), o Claude conduz com o controle virtual, com prints do PC; vale para JR1 a JR4:
 
@@ -21,4 +21,4 @@ No tablet (AP4), o Claude conduz com o controle virtual, com prints do PC; vale 
    aparecer.
 
 **Se algo falhar:** pacote de diagnóstico (tela Log) e as linhas `curtain` do `app.log`. A cortina não toma o foco nem os
-cliques; desligar o interruptor faz ela sair na hora.
+cliques; o perfil do aparelho sem cortina não a mostra.

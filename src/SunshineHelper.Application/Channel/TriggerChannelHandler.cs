@@ -450,7 +450,7 @@ public sealed class TriggerChannelHandler : IDisposable
     /// plain disconnect (it may still be resumed) nor when Sunshine itself went away.</summary>
     private async Task<GameCandidate?> ChooseQuitGameAsync(string? reason, CancellationToken cancellationToken)
     {
-        if (_quitCloser is not { Enabled: true }
+        if (_quitCloser is null
             || string.Equals(reason, SessionEndReason.Disconnect, StringComparison.Ordinal)
             || string.Equals(reason, SessionEndReason.SunshineExited, StringComparison.Ordinal))
         {

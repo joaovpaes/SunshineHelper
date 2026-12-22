@@ -35,18 +35,9 @@ public static class FeatureCatalog
     /// main monitor and the current game (T3, docs/adr/0037-testes-manuais-medidos-pelo-app.md).</summary>
     public const string MarkProblemKey = "diagnostics.markProblem";
 
-    /// <summary>Asks the game Playnite opened during the stream to close when the stream ends with "Quit"
-    /// in Moonlight; never ends it (M35, addendum 9 of docs/adr/0016-fechar-jogo-pelo-controle.md).</summary>
-    public const string CloseGameOnQuitKey = "session.closeGameOnQuit";
-
-
     /// <summary>Puts a numbered event code in each log line (<c>area#2001: message</c>) so readers find an
     /// event by its code (M19, addendum of 2026-12-09 to docs/adr/0044-persistencia-de-dados-e-logs.md).</summary>
     public const string EventIdsKey = "diagnostics.eventIds";
-
-    /// <summary>The transition curtain covers the screen while the stream connects and while a game starts or closes
-    /// (E23, docs/adr/0034-transicoes-sem-windows.md).</summary>
-    public const string CurtainKey = "transitions.curtain";
 
     /// <summary>The stores' programs open silently when the session starts and the ones the app opened are asked to quit
     /// 5 minutes after it ends (E24, addendum E24 of docs/adr/0034-transicoes-sem-windows.md).</summary>
@@ -60,17 +51,6 @@ public static class FeatureCatalog
     /// docs/adr/0034-transicoes-sem-windows.md).</summary>
     public const string SessionBackdropKey = "transitions.blackBackdrop";
 
-    /// <summary>At the start of the stream, while the PC sees no controller, a card at the top right asks to move a stick;
-    /// it goes away when a controller is recognized or after a minute (I33, addendum I33 of
-    /// docs/adr/0015-overlay-pelo-controle.md).</summary>
-    public const string ControllerNoticeKey = "session.controllerNotice";
-
-
-
-
-
-
-
     /// <summary>The mouse pointer is hidden during the stream session, on the PC and in the stream, and the person's
     /// pointers come back at the end (I41, docs/adr/0066-ocultar-o-mouse-na-transmissao.md).</summary>
     public const string HideCursorKey = "transitions.hideCursor";
@@ -79,13 +59,10 @@ public static class FeatureCatalog
     [
         new FeatureDefinition(MutePlayniteDuringGameKey, "Feature.MutePlayniteDuringGame", OnByDefault: true, Group: FeatureGroup.Preference),
         new FeatureDefinition(MarkProblemKey, "Feature.MarkProblem", Group: FeatureGroup.Debug),
-        new FeatureDefinition(CloseGameOnQuitKey, "Feature.CloseGameOnQuit", OnByDefault: true),
         new FeatureDefinition(EventIdsKey, "Feature.EventIds", OnByDefault: true, Group: FeatureGroup.Debug),
-        new FeatureDefinition(CurtainKey, "Feature.Curtain", OnByDefault: true),
         new FeatureDefinition(SilentLaunchersKey, "Feature.SilentLaunchers", OnByDefault: true, Group: FeatureGroup.Preference),
         new FeatureDefinition(HideTaskbarKey, "Feature.HideTaskbar", OnByDefault: true, Group: FeatureGroup.Preference),
         new FeatureDefinition(SessionBackdropKey, "Feature.SessionBackdrop", OnByDefault: true, Group: FeatureGroup.Preference),
-        new FeatureDefinition(ControllerNoticeKey, "Feature.ControllerNotice", OnByDefault: true),
         new FeatureDefinition(HideCursorKey, "Feature.HideCursor", OnByDefault: true, Group: FeatureGroup.Preference),
     ];
 

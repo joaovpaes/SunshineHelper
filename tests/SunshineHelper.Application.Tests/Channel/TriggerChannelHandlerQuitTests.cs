@@ -25,7 +25,6 @@ public sealed class TriggerChannelHandlerQuitTests
 
     public TriggerChannelHandlerQuitTests()
     {
-        _fakes.Flags.On = true;
         ProcessIdentity game = _env.Start(900, "delta-shipping", QuitGameCloserTests.StreamStart.AddMinutes(2));
         _env.ClosesPolitely.Add(game.Id);
         _fakes.Record(@"D:\Games\Delta");
@@ -85,19 +84,6 @@ public sealed class TriggerChannelHandlerQuitTests
         await EndAsync(handler, reason);
 
         ended.ShouldBe(expected);
-    }
-
-    [Fact]
-    public async Task Interruptor_desligado_nao_fecha_o_jogo()
-    {
-        _fakes.Flags.On = false;
-        using var handler = NewHandler();
-        await StartAsync(handler);
-
-        await EndAsync(handler, SessionEndReason.Cancel);
-
-        (await _closer!.Running).ShouldBeNull();
-        _env.Calls.ShouldBeEmpty();
     }
 
     [Fact]
@@ -200,20 +186,6 @@ public sealed class TriggerChannelHandlerQuitTests
 
         await EndNothingAsync(handler, SessionEndReason.Cancel);
 
-        _env.Calls.ShouldBeEmpty();
-    }
-
-    [Fact]
-    public async Task Interruptor_desligado_depois_de_desconectar_nao_fecha_o_jogo()
-    {
-        _fakes.Flags.On = false;
-        using var handler = NewHandler();
-        await StartAsync(handler);
-        await EndAsync(handler, SessionEndReason.Disconnect);
-
-        await EndNothingAsync(handler, SessionEndReason.Cancel);
-
-        (await _closer!.Running).ShouldBeNull();
         _env.Calls.ShouldBeEmpty();
     }
 
