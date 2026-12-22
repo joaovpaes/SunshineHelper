@@ -4,36 +4,26 @@ using Xunit;
 
 namespace SunshineHelper.App.Tests.Overlay;
 
-/// <summary>PV2 (D-OVERLAY-PAUSA-QUADROS): with <c>overlay.coverGame</c> on, the picture of the screen is taken only when
+/// <summary>PV2 (D-OVERLAY-PAUSA-QUADROS): the picture of the screen is taken only when
 /// the game was frozen before the overlay shows, right after the freeze, and the window is made with it.</summary>
 public sealed class OverlayCoverGameTests : OverlayHostTest
 {
     [Fact]
-    public void Ligada_tira_a_foto_depois_de_congelar_e_antes_de_abrir()
-    {
-        Start(freezeFirst: true, coverGame: true);
-
-        Host.Open();
-
-        Journal.ShouldBe(["read:game-front", "freeze:200", "picture", "surface:open:focus", "focus:overlay"]);
-        Desktop.Cover.ShouldNotBeNull();
-    }
-
-    [Fact]
-    public void Desligada_abre_como_hoje()
+    public void Tira_a_foto_depois_de_congelar_e_antes_de_abrir()
     {
         Start(freezeFirst: true);
 
         Host.Open();
 
-        Journal.ShouldNotContain("picture");
-        Desktop.Cover.ShouldBeNull();
+        Journal.ShouldBe(["read:game-front", "unlock-key", "freeze:200", "picture", "surface:open:focus", "focus:overlay"]);
+        Desktop.Cover.ShouldNotBeNull();
     }
+
 
     [Fact]
     public void Sem_congelar_antes_de_mostrar_nao_tira_foto()
     {
-        Start(freezeFirst: false, coverGame: true);
+        Start(freezeFirst: false);
 
         Host.Open();
         Clock.Advance(TimeSpan.FromMilliseconds(300));
@@ -46,7 +36,7 @@ public sealed class OverlayCoverGameTests : OverlayHostTest
     public void Pausa_que_falhou_nao_tira_foto()
     {
         // The game still runs behind: a picture would hide it.
-        Start(freezeFirst: true, coverGame: true);
+        Start(freezeFirst: true);
         Services.Pauser.FreezeResult = ProcessPauseResult.Failed;
 
         Host.Open();
@@ -58,7 +48,7 @@ public sealed class OverlayCoverGameTests : OverlayHostTest
     [Fact]
     public void Programa_que_nao_se_pausa_nao_tira_foto()
     {
-        Start(freezeFirst: true, coverGame: true);
+        Start(freezeFirst: true);
         Env.Focus(Other);
         Desktop.ForegroundProcessId = Other.Id;
 
@@ -71,12 +61,12 @@ public sealed class OverlayCoverGameTests : OverlayHostTest
     [Fact]
     public void Foto_recusada_abre_como_hoje_e_avisa_no_log()
     {
-        Start(freezeFirst: true, coverGame: true);
+        Start(freezeFirst: true);
         Desktop.PictureWorks = false;
 
         Host.Open();
 
-        Journal.ShouldBe(["read:game-front", "freeze:200", "picture", "surface:open:focus", "focus:overlay"]);
+        Journal.ShouldBe(["read:game-front", "unlock-key", "freeze:200", "picture", "surface:open:focus", "focus:overlay"]);
         Desktop.Cover.ShouldBeNull();
         Logged("could not take the picture of the frozen game").ShouldBeTrue();
     }
@@ -93,7 +83,7 @@ public sealed class OverlayCoverGameTests : OverlayHostTest
     [Fact]
     public void Jogo_de_administrador_recebe_a_foto_depois_de_congelar_e_antes_de_aparecer()
     {
-        Start(freezeFirst: true, oneRun: true, coverGame: true);
+        Start(freezeFirst: true);
 
         OpenOverAdministrator();
 
@@ -104,22 +94,12 @@ public sealed class OverlayCoverGameTests : OverlayHostTest
         Desktop.Cover.ShouldBeNull();
     }
 
-    [Fact]
-    public void Jogo_de_administrador_com_a_chave_desligada_aparece_como_hoje()
-    {
-        Start(freezeFirst: true, oneRun: true);
-
-        OpenOverAdministrator();
-
-        Journal.ShouldNotContain("picture");
-        Journal.ShouldNotContain("surface:cover-with");
-    }
 
     [Fact]
     public void Jogo_de_administrador_sem_resposta_nao_tira_foto()
     {
         // Past 1.5 s the game may still run behind: a picture would hide it.
-        Start(freezeFirst: true, oneRun: true, coverGame: true);
+        Start(freezeFirst: true);
         Services.AdminTask.Hold = new TaskCompletionSource();
 
         Env.FocusElevated(Game);
@@ -133,7 +113,7 @@ public sealed class OverlayCoverGameTests : OverlayHostTest
     [Fact]
     public void Janela_que_nao_aceita_a_foto_aparece_como_hoje_e_avisa_no_log()
     {
-        Start(freezeFirst: true, oneRun: true, coverGame: true);
+        Start(freezeFirst: true);
         Desktop.SurfaceCovers = false;
 
         OpenOverAdministrator();
@@ -147,13 +127,13 @@ public sealed class OverlayCoverGameTests : OverlayHostTest
     public void O_tamanho_da_foto_vai_ao_log_nos_dois_caminhos()
     {
         // D-OVERLAY-FOTO-ZOOM: a picture smaller than the screen shows as a zoom; the log tells the size.
-        Start(freezeFirst: true, coverGame: true);
+        Start(freezeFirst: true);
         Host.Open();
         Logged("picture of the frozen game: ").ShouldBeTrue();
         Host.Close();
         Clock.Advance(TimeSpan.FromSeconds(1));
 
-        Start(freezeFirst: true, oneRun: true, coverGame: true);
+        Start(freezeFirst: true);
         OpenOverAdministrator();
         Logged("picture of the frozen game: ").ShouldBeTrue();
     }
@@ -161,11 +141,11 @@ public sealed class OverlayCoverGameTests : OverlayHostTest
     [Fact]
     public void O_tempo_da_foto_tem_passo_proprio_no_log()
     {
-        Start(freezeFirst: true, coverGame: true);
+        Start(freezeFirst: true);
         Desktop.OnPicture = () => Clock.Advance(TimeSpan.FromMilliseconds(7));
 
         Host.Open();
 
-        Logged("open steps: prepare-ms=0; freeze-ms=0; picture-ms=7; create-ms=0;").ShouldBeTrue();
+        Logged("open steps: prepare-ms=0; unlock-ms=0; freeze-ms=0; picture-ms=7; create-ms=0;").ShouldBeTrue();
     }
 }

@@ -5,7 +5,7 @@ using Xunit;
 
 namespace SunshineHelper.Infrastructure.Tests.Overlay;
 
-/// <summary>PV2 (overlay.coverGame): a cópia da tela chega inteira a quem a usa, uma vez, e a exceção de quem usa
+/// <summary>PV2 (D-OVERLAY-PAUSA-QUADROS): a cópia da tela chega inteira a quem a usa, uma vez, e a exceção de quem usa
 /// não deixa nada preso (o finally libera tudo).</summary>
 public class GdiScreenCopyTests
 {

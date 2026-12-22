@@ -103,7 +103,7 @@ public partial class OverlayWindow : Window, IOverlaySurface
 
     private bool _blended;
 
-    /// <summary>PV2 (D-OVERLAY-PAUSA-QUADROS, <c>overlay.coverGame</c>): the picture of the frozen game, shown under the
+    /// <summary>PV2 (D-OVERLAY-PAUSA-QUADROS): the picture of the frozen game, shown under the
     /// veil in an opaque window, so with FreeSync the screen no longer follows the stopped game. Same look; it takes
     /// precedence over <see cref="BlendedByWindows"/>. Set before the window has a handle.</summary>
     internal System.Windows.Media.ImageSource? GamePicture

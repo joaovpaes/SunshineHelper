@@ -1,21 +1,20 @@
 # Estado do projeto
-Última atualização: 2026-12-21 · estável `v0.1.0` · preview `v0.2.0-preview.7` (#517)
+Última atualização: 2026-12-22 · estável `v0.1.0` · preview `v0.2.0-preview.7` (#517)
 
 ## Agora
 - Marco: 0.2 · Transições. Plano: revisão 40 ajustada (ROADMAP): Fase 0 → Fase 1 → refino → `v0.2.0-rc.1` → `v0.2.0`
 - Fase 0 (#539 a #543), PV3, PV11, PV12 (#544 a #546) e PV6 (#547) mesclados; detalhes em `docs/historico/ESTADO-ate-2026-12-21.md`
 - `ideias.log` só com ideias não implantadas (João); as feitas, em `docs/historico/ideias-feitas.log`
-- PV8 (PR aberto): corrigido o BOM do diagnóstico (#548); fechado o "Sair do Jogo" que fechou o JR4; adiados com
-  motivo D-MUSICA-TELA (correção já decidida no ADR 0063) e A7 (até o E18)
-- PV0 mesclado (#550): tudo ligado de fábrica menos `markProblem`; extensão 1.5.0 lê chave ausente como ligada
+- PV8 (#549) e PV0 (#550) mesclados; detalhes no histórico
 - PV14 mesclado (#551): mouse, barra e tela preta só na transmissão do app que abre pelo porteiro; o Trigger manda
   `SUNSHINE_APP_NAME` e o app confere no `apps.json`. Falta o roteiro `docs/testes/pv14-sessao-so-no-playnite.md` no AP4
 - PV0b mesclado (#552): tela Geral com Recursos (5 preferências), Recursos em teste (vazio, escondido) e Debug (2); as chaves
   provadas saem da tela até o PV13 (adendo do ADR 0039; `FeatureGroup` no `FeatureCatalog`)
-- PV13a (PR aberto): saem 7 chaves das linhas do overlay (Voltar ao Playnite, Fechar o jogo, cartão do jogo, aviso e
-  telemetria do RTSS, criar perfil, encerrar sessão); `overlay.inputThread` vai no PV13b
-- **Próximo:** PV13b (abertura do overlay e congelar, mais `overlay.inputThread`), depois Playnite e porteiro, telas e
-  experiência. Depois PV2, PV9, PV10 (decisão do João)
+- PV13a mesclado (#553): saem 7 chaves das linhas do overlay
+- PV13b (PR aberto): saem 7 chaves da abertura do overlay (`inputThread`, `freezeAndFrontInOneRun`, `unlockBeforeFreeze`,
+  `warmUpWindow`, `smoothWindow`, `prepareWhileHeld`, `coverGame`); os testes leem o controle sem thread
+- **Próximo:** PV13c (`overlay.freezeFirst` sozinha: serviço de pausa, caminho antigo e opção "Pausar" da tela Controle,
+  com prints), depois Playnite e porteiro, telas e experiência. Depois PV2, PV9, PV10 (decisão do João)
 - Bloqueios: nenhum. Problemas em aberto: `docs/progresso/ABERTOS.md` (gerado)
 - PV2 (abertura do overlay com jogo): PRs #519 a #525 mesclados. Decisão pendente: foto reduzida em 4K (custo de 63 a
   94 ms) ou seguir para a I40. Microtravadas no celular: medir com as estatísticas do Moonlight

@@ -17,7 +17,7 @@ public sealed class OverlayOneRunTests : OverlayHostTest
     [Fact]
     public void Abre_escondida_e_so_aparece_depois_da_resposta_sem_segundo_pedido()
     {
-        Start(freezeFirst: true, oneRun: true);
+        Start(freezeFirst: true);
         var hold = Services.AdminTask.Hold = new TaskCompletionSource();
 
         OpenOverAdministrator();
@@ -38,7 +38,7 @@ public sealed class OverlayOneRunTests : OverlayHostTest
     [Fact]
     public void Sem_resposta_aparece_aos_1_5_s_com_aviso()
     {
-        Start(freezeFirst: true, oneRun: true);
+        Start(freezeFirst: true);
         Services.AdminTask.Hold = new TaskCompletionSource();
 
         OpenOverAdministrator();
@@ -53,7 +53,7 @@ public sealed class OverlayOneRunTests : OverlayHostTest
     [Fact]
     public void Jogo_congelado_sem_a_frente_pede_a_frente_a_parte()
     {
-        Start(freezeFirst: true, oneRun: true);
+        Start(freezeFirst: true);
         Services.AdminTask.OneRunAnswer = ElevatedCloseReason.FrozenNotInFront;
 
         OpenOverAdministrator();
@@ -66,7 +66,7 @@ public sealed class OverlayOneRunTests : OverlayHostTest
     [Fact]
     public void Auxiliar_antigo_pausa_e_pede_a_frente_em_duas_vezes()
     {
-        Start(freezeFirst: true, oneRun: true);
+        Start(freezeFirst: true);
         Services.AdminTask.OneRunAnswer = ElevatedCloseReason.BadArguments;
 
         OpenOverAdministrator();
@@ -79,7 +79,7 @@ public sealed class OverlayOneRunTests : OverlayHostTest
     [Fact]
     public void Fechar_antes_da_resposta_retoma_o_jogo_e_nao_revela()
     {
-        Start(freezeFirst: true, oneRun: true);
+        Start(freezeFirst: true);
         var hold = Services.AdminTask.Hold = new TaskCompletionSource();
         OpenOverAdministrator();
 
@@ -94,20 +94,11 @@ public sealed class OverlayOneRunTests : OverlayHostTest
     [Fact]
     public void Jogo_comum_abre_como_antes()
     {
-        Start(freezeFirst: true, oneRun: true);
+        Start(freezeFirst: true);
 
         Host.Open();
 
-        Journal.ShouldBe(["read:game-front", "freeze:200", "surface:open:focus", "focus:overlay"]);
+        Journal.ShouldBe(["read:game-front", "unlock-key", "freeze:200", "picture", "surface:open:focus", "focus:overlay"]);
     }
 
-    [Fact]
-    public void Desligado_faz_as_duas_chamadas_como_hoje()
-    {
-        Start(freezeFirst: true);
-
-        OpenOverAdministrator();
-
-        Journal.ShouldBe(["read:game-front", "task:Suspend:200", "surface:open:focus", "read:game-front", "task:Focus:777"]);
-    }
 }

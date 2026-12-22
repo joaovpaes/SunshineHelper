@@ -5,7 +5,7 @@ namespace SunshineHelper.Application.Controller;
 
 /// <summary>
 /// Reads the controller on a thread of its own, so the overlay's frame (drawing, a slow screen)
-/// no longer decides when the buttons are looked at (ROADMAP Q5b, switch <c>overlay.inputThread</c>).
+/// no longer decides when the buttons are looked at (ROADMAP Q5b).
 /// The thread keeps the latest reading and every button seen since the frame last asked, so a tap
 /// shorter than a slow frame still counts as one press, and every button that went down since then, so
 /// a button let go and pressed again within one slow frame counts again (D-OVERLAY-FECHAR-SEGUNDO-A). <see cref="Pump"/> is one reading, so the

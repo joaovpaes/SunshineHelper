@@ -73,3 +73,8 @@
 - PV3, PV11 e PV12 mesclados (#544 a #546); detalhes em `docs/historico/ESTADO-ate-2026-12-21.md`
 - PV6 mesclado (#547, só documentação): de 13 a 21/12 a extensão gravou 301 avisos de início e o app recebeu os 301;
   nenhum se perdeu. Problema do aviso de início fechado
+
+## Saiu do ESTADO em 2026-12-22 (PV13b)
+- PV8 mesclado (#549): corrigido o BOM do diagnóstico (#548); fechado o "Sair do Jogo" que fechou o JR4; adiados com
+  motivo D-MUSICA-TELA (correção já decidida no ADR 0063) e A7 (até o E18)
+- PV0 mesclado (#550): tudo ligado de fábrica menos `markProblem`; extensão 1.5.0 lê chave ausente como ligada

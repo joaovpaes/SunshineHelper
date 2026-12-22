@@ -15,7 +15,7 @@ public sealed class OverlayFreezeFirstTests : OverlayHostTest
 
         Host.Open();
 
-        Journal.ShouldBe(["read:game-front", "freeze:200", "surface:open:focus", "focus:overlay"]);
+        Journal.ShouldBe(["read:game-front", "unlock-key", "freeze:200", "picture", "surface:open:focus", "focus:overlay"]);
         Host.IsOpen.ShouldBeTrue();
     }
 
@@ -26,7 +26,7 @@ public sealed class OverlayFreezeFirstTests : OverlayHostTest
 
         Host.Open();
 
-        Journal.ShouldBe(["read:game-front", "freeze:200", "surface:open:focus", "focus:overlay"]);
+        Journal.ShouldBe(["read:game-front", "unlock-key", "freeze:200", "picture", "surface:open:focus", "focus:overlay"]);
     }
 
     [Fact]
@@ -58,12 +58,12 @@ public sealed class OverlayFreezeFirstTests : OverlayHostTest
 
         Host.Open();
         Clock.Advance(TimeSpan.FromMilliseconds(299));
-        Journal.ShouldBe(["read:game-front"]);
+        Journal.ShouldBe(["read:game-front", "unlock-key"]);
         Host.IsOpen.ShouldBeTrue();
 
         Clock.Advance(TimeSpan.FromMilliseconds(1));
 
-        Journal.ShouldBe(["read:game-front", "surface:open:focus", "focus:overlay"]);
+        Journal.ShouldBe(["read:game-front", "unlock-key", "surface:open:focus", "focus:overlay"]);
         Surface.View!.Note.ShouldBe("Overlay.Note.NotPausedSlow");
     }
 
@@ -86,37 +86,7 @@ public sealed class OverlayFreezeFirstTests : OverlayHostTest
         Logged("pause=Paused").ShouldBeTrue();
     }
 
-    [Fact]
-    public void Pela_tarefa_elevada_o_limite_e_de_1_5_s()
-    {
-        Start(freezeFirst: true);
-        Env.FocusElevated(Game);
-        Services.AdminTask.Hold = new TaskCompletionSource();
 
-        Host.Open();
-        Clock.Advance(TimeSpan.FromMilliseconds(1499));
-        Journal.ShouldNotContain("surface:open:focus");
-
-        Clock.Advance(TimeSpan.FromMilliseconds(1));
-
-        Journal.ShouldContain("surface:open:focus");
-        Journal.IndexOf("task:Suspend:200").ShouldBeLessThan(Journal.IndexOf("surface:open:focus"));
-        Surface.View!.Note.ShouldBe("Overlay.Note.NotPausedSlow");
-    }
-
-    [Fact]
-    public void Pela_tarefa_elevada_rapida_abre_sem_aviso()
-    {
-        Start(freezeFirst: true);
-        Env.FocusElevated(Game);
-
-        Host.Open();
-
-        // D-OVERLAY-ABRIR-ADMIN: over a game that runs as administrator the app's own request always
-        // fails (UIPI), so the front is asked from the task at once, without the ~400 ms of tries.
-        Journal.ShouldBe(["read:game-front", "task:Suspend:200", "surface:open:focus", "read:game-front", "task:Focus:777"]);
-        Surface.View!.Note.ShouldBeNull();
-    }
 
     [Fact]
     public void Falha_da_pausa_abre_o_overlay_na_hora_com_aviso()
@@ -126,7 +96,7 @@ public sealed class OverlayFreezeFirstTests : OverlayHostTest
 
         Host.Open();
 
-        Journal.ShouldBe(["read:game-front", "freeze:200", "surface:open:focus", "focus:overlay"]);
+        Journal.ShouldBe(["read:game-front", "unlock-key", "freeze:200", "surface:open:focus", "focus:overlay"]);
         Surface.View!.Note.ShouldBe("Overlay.Note.NotPausedFailed");
         Clock.Advance(TimeSpan.FromMilliseconds(300));
         Logged("freeze-before-show=failed").ShouldBeTrue();
@@ -200,7 +170,7 @@ public sealed class OverlayFreezeFirstTests : OverlayHostTest
         hold.SetResult();
 
         Resumed().ShouldBeTrue();
-        Journal.ShouldBe(["read:game-front", "freeze:200", "unfreeze:200"]);
+        Journal.ShouldBe(["read:game-front", "unlock-key", "freeze:200", "unfreeze:200"]);
         Host.IsOpen.ShouldBeFalse();
     }
 

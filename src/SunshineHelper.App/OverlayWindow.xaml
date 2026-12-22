@@ -9,7 +9,7 @@
          OverlayWindow.xaml.cs puts the dark colors in this window's own resources and takes every color,
          size and radius from the Sunrise DS keys. The panel is built in code from OverlayModel. -->
     <Grid>
-        <!-- PV2 (overlay.coverGame): the picture of the frozen game, outside Root so the way out does not fade it to the
+        <!-- PV2 (D-OVERLAY-PAUSA-QUADROS): the picture of the frozen game, outside Root so the way out does not fade it to the
              window's own background. Empty, it draws nothing. -->
         <Image x:Name="Picture" Stretch="Fill" />
         <Grid x:Name="Root">

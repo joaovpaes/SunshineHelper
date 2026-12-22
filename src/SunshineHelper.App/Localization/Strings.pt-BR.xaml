@@ -157,8 +157,6 @@
     <sys:String x:Key="Feature.MarkProblem.Hint">Acrescenta "Marcar problema" na bandeja e no overlay. Ao usar, o app guarda os últimos 2 minutos do registro, uma foto do monitor principal e o jogo atual na pasta diagnosticos\problemas, e escreve uma linha em problemas.log. Nada é enviado. Desligue para tirar o item.</sys:String>
     <sys:String x:Key="Feature.CloseGameOnQuit.Name">Fechar o jogo no "Sair do Jogo" do Moonlight</sys:String>
     <sys:String x:Key="Feature.CloseGameOnQuit.Hint">Quando você escolhe "Sair do Jogo" no Moonlight, o app pede para o jogo que o Playnite abriu durante a transmissão fechar, como clicar no X, para um jogo da Steam não ficar aberto no PC. Nunca fecha à força: se o jogo perguntar "tem certeza?" ou ignorar o pedido, ele fica aberto e o registro diz o motivo. Desligue para voltar ao jeito anterior.</sys:String>
-    <sys:String x:Key="Feature.InputThread.Name">Ler o controle do overlay em thread própria</sys:String>
-    <sys:String x:Key="Feature.InputThread.Hint">O overlay lê o controle numa thread própria, e não a cada quadro da tela, para que um quadro lento não atrase nem perca um toque de botão. Desligue para voltar ao funcionamento de antes.</sys:String>
     <sys:String x:Key="Feature.EventIds.Name">Numerar as linhas do log do app</sys:String>
     <sys:String x:Key="Feature.EventIds.Hint">Cada linha do log do app ganha um código de evento (como overlay#2001), para que o relatório e o diagnóstico achem um evento pelo código, e não pela frase. Desligue para gravar as linhas como antes.</sys:String>
     <sys:String x:Key="Crash.Ui.Title">Algo deu errado</sys:String>
@@ -765,18 +763,6 @@
     <sys:String x:Key="Overlay.Mouse.Hidden">Mouse escondido.</sys:String>
     <sys:String x:Key="Overlay.Mouse.Shown">Mouse visível até o fim da transmissão. Aperte A de novo para esconder.</sys:String>
     <sys:String x:Key="Overlay.Mouse.Failed">O Windows não aceitou a troca. O mouse ficou como estava.</sys:String>
-    <sys:String x:Key="Feature.FreezeAndFront.Name">Overlay mais suave em jogo de administrador</sys:String>
-    <sys:String x:Key="Feature.FreezeAndFront.Hint">Com um jogo aberto como administrador, o app pausa o jogo e traz o overlay de uma vez só, e o painel só entra quando está pronto. Precisa da permissão para jogos de administrador; se o botão Atualizar aparecer na tela Geral, clique nele.</sys:String>
-    <sys:String x:Key="Feature.UnlockBeforeFreeze.Name">Overlay mais rápido na primeira abertura do jogo</sys:String>
-    <sys:String x:Key="Feature.UnlockBeforeFreeze.Hint">Em alguns jogos, a primeira abertura do overlay demora mais de meio segundo. Com esta opção, o app se prepara antes de pausar o jogo. Se o jogo trocar os botões do controle por teclas na tela, desligue.</sys:String>
-    <sys:String x:Key="Feature.WarmUpWindow.Name">Overlay pronto desde o começo da transmissão</sys:String>
-    <sys:String x:Key="Feature.WarmUpWindow.Hint">A primeira abertura do overlay costuma ser mais lenta que as outras. Com esta opção, o app prepara o overlay quando a transmissão começa, sem mostrar nada na tela. Usa um pouco mais de memória nas transmissões em que você não abre o overlay.</sys:String>
-    <sys:String x:Key="Feature.SmoothWindow.Name">Animação do overlay mais fluida</sys:String>
-    <sys:String x:Key="Feature.SmoothWindow.Hint">O painel do overlay entra e sai da tela com mais quadros por segundo. O visual é o mesmo. Se o fundo ficar preto ou com cores erradas, desligue.</sys:String>
-    <sys:String x:Key="Feature.PrepareWhileHeld.Name">Abrir o overlay mais rápido sobre o jogo</sys:String>
-    <sys:String x:Key="Feature.PrepareWhileHeld.Hint">Enquanto você segura os botões do overlay, o app já procura o jogo, e o overlay abre mais cedo. Se o overlay pausar o programa errado, desligue.</sys:String>
-    <sys:String x:Key="Feature.CoverGame.Name">Overlay fluido com FreeSync</sys:String>
-    <sys:String x:Key="Feature.CoverGame.Hint">Com o jogo pausado, o overlay mostra uma foto dele por trás do painel. Assim a tela não fica presa ao ritmo do jogo parado, e o painel entra e sai com mais quadros por segundo. Se as cores atrás do painel ficarem estranhas, desligue.</sys:String>
     <sys:String x:Key="Feature.HideCursor.Name">Esconder o mouse na transmissão</sys:String>
     <sys:String x:Key="Feature.HideCursor.Hint">O ponteiro do mouse some enquanto a transmissão dura, no PC e no aparelho, e volta como era no fim. Se o app fechar com erro, ele volta quando o app abrir de novo ou quando você reiniciar o PC. Para mostrar o mouse no meio da transmissão, use a linha "Mouse", na aba Ajustes e recursos do overlay.</sys:String>
     <sys:String x:Key="Overlay.Item.EndSession">Encerrar sessão</sys:String>

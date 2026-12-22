@@ -60,7 +60,7 @@ public sealed class PauseTargetResolver
     }
 
     /// <summary>
-    /// PV2 (D-OVERLAY-PRIMEIRA-ABERTURA, switch <c>overlay.prepareWhileHeld</c>): finds the game while the overlay
+    /// PV2 (D-OVERLAY-PRIMEIRA-ABERTURA): finds the game while the overlay
     /// combo is held, so the opening only checks it (<see cref="Resolve(AppSettings, bool)"/> with
     /// <c>usePrepared</c>). Only a game that may be paused is kept; a refusal is decided again at the opening.
     /// </summary>

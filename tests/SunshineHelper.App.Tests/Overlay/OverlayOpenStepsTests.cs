@@ -15,7 +15,7 @@ public sealed class OverlayOpenStepsTests : OverlayHostTest
 
         Host.Open();
 
-        Logged("open steps: prepare-ms=0; freeze-ms=0; create-ms=0; show-ms=0; focus-ms=640; draw-ms=0").ShouldBeTrue();
+        Logged("open steps: prepare-ms=0; unlock-ms=0; freeze-ms=0; picture-ms=0; create-ms=0; show-ms=0; focus-ms=640; draw-ms=0").ShouldBeTrue();
     }
 
     [Fact]
@@ -27,7 +27,7 @@ public sealed class OverlayOpenStepsTests : OverlayHostTest
         Host.Open();
         Clock.Advance(TimeSpan.FromMilliseconds(300));
 
-        Logged("open steps: prepare-ms=0; freeze-ms=300; create-ms=0;").ShouldBeTrue();
+        Logged("open steps: prepare-ms=0; unlock-ms=0; freeze-ms=300; create-ms=0;").ShouldBeTrue();
     }
 
     [Fact]

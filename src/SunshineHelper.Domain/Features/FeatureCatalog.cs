@@ -52,9 +52,6 @@ public static class FeatureCatalog
     /// in Moonlight; never ends it (M35, addendum 9 of docs/adr/0016-fechar-jogo-pelo-controle.md).</summary>
     public const string CloseGameOnQuitKey = "session.closeGameOnQuit";
 
-    /// <summary>Reads the controller of the overlay on a thread of its own, so a slow frame no longer
-    /// delays or loses a button press (Q5b, ROADMAP Q5).</summary>
-    public const string InputThreadKey = "overlay.inputThread";
 
     /// <summary>Puts a numbered event code in each log line (<c>area#2001: message</c>) so readers find an
     /// event by its code (M19, addendum of 2026-12-09 to docs/adr/0044-persistencia-de-dados-e-logs.md).</summary>
@@ -117,32 +114,11 @@ public static class FeatureCatalog
     /// docs/adr/0015-overlay-pelo-controle.md).</summary>
     public const string ControllerNoticeKey = "session.controllerNotice";
 
-    /// <summary>Over a game that runs as administrator, one run of the task freezes it and brings the overlay to the
-    /// front; the window opens unseen and slides in when that run answered (D-OVERLAY-ADMIN-FLUIDEZ, section 8 of
-    /// docs/adr/0017-fechar-jogo-de-administrador.md).</summary>
-    public const string FreezeAndFrontKey = "overlay.freezeAndFrontInOneRun";
 
-    /// <summary>The key that lets the overlay take the front is sent before the game is frozen: some games,
-    /// frozen, held it for ~630 ms (D-OVERLAY-PRIMEIRA-ABERTURA, addendum of docs/adr/0029).</summary>
-    public const string UnlockBeforeFreezeKey = "overlay.unlockBeforeFreeze";
 
-    /// <summary>When a stream starts, the overlay window is shown once outside the screen, so the first opening
-    /// over a game does not pay for it (D-OVERLAY-PRIMEIRA-ABERTURA, addendum 3 of docs/adr/0029).</summary>
-    public const string WarmUpWindowKey = "overlay.warmUpWindow";
 
-    /// <summary>Windows, not WPF, mixes the overlay with the game behind it, so its frames are not copied back from the
-    /// graphics card and the slides keep up with the screen (D-OVERLAY-PAUSA-QUADROS, addendum of
-    /// docs/adr/0015-overlay-pelo-controle.md).</summary>
-    public const string SmoothWindowKey = "overlay.smoothWindow";
 
-    /// <summary>The game is found while the overlay combo is held, and the opening only checks that it is still the
-    /// same program (PV2, D-OVERLAY-PRIMEIRA-ABERTURA, addendum 4 of docs/adr/0029).</summary>
-    public const string PrepareWhileHeldKey = "overlay.prepareWhileHeld";
 
-    /// <summary>Over a game frozen before the overlay shows, the overlay window is opaque and shows a picture of the frozen
-    /// game under its veil: with FreeSync the screen no longer follows the stopped game, so the slides keep up with the
-    /// screen (PV2, D-OVERLAY-PAUSA-QUADROS, addendum 2 of docs/adr/0015-overlay-pelo-controle.md).</summary>
-    public const string CoverGameKey = "overlay.coverGame";
 
     /// <summary>The mouse pointer is hidden during the stream session, on the PC and in the stream, and the person's
     /// pointers come back at the end (I41, docs/adr/0066-ocultar-o-mouse-na-transmissao.md).</summary>
@@ -155,7 +131,6 @@ public static class FeatureCatalog
         new FeatureDefinition(MutePlayniteDuringGameKey, "Feature.MutePlayniteDuringGame", OnByDefault: true, Group: FeatureGroup.Preference),
         new FeatureDefinition(MarkProblemKey, "Feature.MarkProblem", Group: FeatureGroup.Debug),
         new FeatureDefinition(CloseGameOnQuitKey, "Feature.CloseGameOnQuit", OnByDefault: true),
-        new FeatureDefinition(InputThreadKey, "Feature.InputThread", OnByDefault: true),
         new FeatureDefinition(EventIdsKey, "Feature.EventIds", OnByDefault: true, Group: FeatureGroup.Debug),
         new FeatureDefinition(PlayniteNoticesKey, "Feature.PlayniteNotices", OnByDefault: true),
         new FeatureDefinition(PlayniteSessionSettingsKey, "Feature.PlayniteSessionSettings", OnByDefault: true),
@@ -170,12 +145,6 @@ public static class FeatureCatalog
         new FeatureDefinition(HoldStickComboKey, "Feature.HoldStickCombo", OnByDefault: true),
         new FeatureDefinition(RestartDesktopPlayniteKey, "Feature.RestartDesktopPlaynite", OnByDefault: true),
         new FeatureDefinition(ControllerNoticeKey, "Feature.ControllerNotice", OnByDefault: true),
-        new FeatureDefinition(FreezeAndFrontKey, "Feature.FreezeAndFront", OnByDefault: true),
-        new FeatureDefinition(UnlockBeforeFreezeKey, "Feature.UnlockBeforeFreeze", OnByDefault: true),
-        new FeatureDefinition(WarmUpWindowKey, "Feature.WarmUpWindow", OnByDefault: true),
-        new FeatureDefinition(SmoothWindowKey, "Feature.SmoothWindow", OnByDefault: true),
-        new FeatureDefinition(PrepareWhileHeldKey, "Feature.PrepareWhileHeld", OnByDefault: true),
-        new FeatureDefinition(CoverGameKey, "Feature.CoverGame", OnByDefault: true),
         new FeatureDefinition(HideCursorKey, "Feature.HideCursor", OnByDefault: true, Group: FeatureGroup.Preference),
     ];
 

@@ -43,10 +43,10 @@ public interface IOverlayDesktop
     string Text(string key);
 
     /// <summary>A new overlay window, not shown yet. With a <paramref name="cover"/> the window is opaque and shows it
-    /// under its veil instead of the screen behind it (PV2, <c>overlay.coverGame</c>).</summary>
+    /// under its veil instead of the screen behind it (PV2, D-OVERLAY-PAUSA-QUADROS).</summary>
     IOverlaySurface CreateSurface(Func<string?, string> displayName, ScreenPicture? cover);
 
-    /// <summary>A picture of the main screen as it is now; null when Windows refused (PV2, <c>overlay.coverGame</c>).</summary>
+    /// <summary>A picture of the main screen as it is now; null when Windows refused (PV2, D-OVERLAY-PAUSA-QUADROS).</summary>
     ScreenPicture? TakeScreenPicture();
 
     /// <summary>Makes a diagnostic package from the overlay (ADR 0038).</summary>
@@ -78,7 +78,7 @@ public interface IOverlaySurface
     /// closes (D-OVERLAY-RESOLUCAO-CONGELADO).</summary>
     void CoverBehind();
 
-    /// <summary>PV2 (D-OVERLAY-PAUSA-QUADROS, <c>overlay.coverGame</c>): puts the picture of the frozen game under the
+    /// <summary>PV2 (D-OVERLAY-PAUSA-QUADROS): puts the picture of the frozen game under the
     /// veil of a window already on screen and makes the window opaque, for the window opened with
     /// <see cref="OpenHidden"/> before the game froze. False when this window cannot become opaque (mixed by WPF).</summary>
     bool CoverWith(ScreenPicture picture);

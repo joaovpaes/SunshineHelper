@@ -13,13 +13,11 @@ internal sealed class WindowsOverlayDesktop : IOverlayDesktop
 {
     private readonly Action<string>? _cadenceLog;
     private readonly Action<string>? _focusLog;
-    private readonly Func<bool>? _smoothWindow;
 
-    public WindowsOverlayDesktop(Action<string>? cadenceLog = null, Action<string>? focusLog = null, Func<bool>? smoothWindow = null)
+    public WindowsOverlayDesktop(Action<string>? cadenceLog = null, Action<string>? focusLog = null)
     {
         _cadenceLog = cadenceLog;
         _focusLog = focusLog;
-        _smoothWindow = smoothWindow;
     }
 
     public nint GetForeground() => WindowsForegroundFocus.GetForeground();
@@ -81,7 +79,7 @@ internal sealed class WindowsOverlayDesktop : IOverlayDesktop
             DisplayName = displayName,
             CadenceLog = _cadenceLog,
             GamePicture = cover?.Image as System.Windows.Media.ImageSource,
-            BlendedByWindows = _smoothWindow?.Invoke() == true,
+            BlendedByWindows = true,
         };
 
     public ScreenPicture? TakeScreenPicture()
