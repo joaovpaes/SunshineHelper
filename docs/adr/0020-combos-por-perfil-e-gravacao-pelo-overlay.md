@@ -199,5 +199,8 @@ Detalhes técnicos, decididos no PR:
 - **Risco aceito:** com edições abertas no editor, um combo gravado pelo overlay no mesmo perfil é coberto por **Salvar**,
   como já acontece com resolução, HDR e FPS; a tela avisa antes.
 
-Regra em `ProfileComboDraft` (Domain). Troca a seção 6 no que diz respeito ao tempo na tela Perfis. O desenho igual ao
-protótipo vem em PR próprio.
+Regra em `ProfileComboDraft` (Domain). Troca a seção 6 no que diz respeito ao tempo na tela Perfis.
+
+**Desenho (E18v), igual à tela 14 do protótipo:** botões desenhados, tempo e "padrão" quando o perfil usa o global.
+Nesta aba, "Usar o global" aparece como **Usar o padrão** e a gravação como **Gravar outro combo**. O rodapé difere do
+protótipo porque o liga/desliga de fechar o jogo fica na tela Geral, não na Controle.

@@ -11,13 +11,13 @@ namespace SunshineHelper.App;
 /// <summary>
 /// The "Controle" part of the Profiles screen (docs/adr/0020-combos-por-perfil-e-gravacao-pelo-overlay.md,
 /// section 6 and addendum E18): for each combo, whether the profile uses the global one or has its own,
-/// with record and "use the global". Like the other tabs, nothing is saved before "Save". The rules live
-/// in <see cref="ProfileComboDraft"/>, <see cref="ComboRecording"/> and <see cref="ComboEdits"/> (tested);
-/// this file only draws and reads the controller while recording.
+/// with record and "use the global" ("Usar o padrão" on screen). Like the other tabs, nothing is saved
+/// before "Save". The rules live in <see cref="ProfileComboDraft"/>, <see cref="ComboRecording"/> and
+/// <see cref="ComboEdits"/> (tested); this file only draws and reads the controller while recording.
 /// </summary>
 public partial class MainWindow
 {
-    private static readonly string[] _profileComboIds = [ControllerSettings.CloseGameComboId, ControllerSettings.OverlayComboId];
+    private static readonly string[] _profileComboIds = [ControllerSettings.OverlayComboId, ControllerSettings.CloseGameComboId];
 
     private readonly DispatcherTimer _profileRecordTimer = new() { Interval = TimeSpan.FromMilliseconds(50) };
     private readonly List<ProfileComboRow> _profileComboRows = [];
@@ -38,7 +38,9 @@ public partial class MainWindow
 
         public string ComboId { get; }
 
-        public TextBlock State { get; } = new();
+        public StackPanel Glyphs { get; } = new() { Orientation = System.Windows.Controls.Orientation.Horizontal };
+
+        public TextBlock Note { get; } = new() { VerticalAlignment = System.Windows.VerticalAlignment.Center };
 
         public TextBlock Message { get; } = new();
 
@@ -49,47 +51,59 @@ public partial class MainWindow
 
     private void BuildProfileCombos()
     {
-        var title = new TextBlock { Style = (Style)FindResource("Text.CardTitle") };
-        title.SetResourceReference(TextBlock.TextProperty, "Profiles.Combos.Title");
-        var hint = new TextBlock { Style = (Style)FindResource("Text.Dim") };
-        hint.SetResourceReference(TextBlock.TextProperty, "Profiles.Combos.Hint");
-
-        ProfileCombosHost.Children.Add(title);
-        ProfileCombosHost.Children.Add(hint);
-
         foreach (string comboId in _profileComboIds)
         {
             var row = new ProfileComboRow(comboId);
-            var name = new TextBlock { Margin = (Thickness)FindResource("Space.Top.4"), Style = (Style)FindResource("Text.Body"), FontWeight = FontWeights.SemiBold };
-            name.SetResourceReference(TextBlock.TextProperty, "Overlay.Control.Combo." + comboId);
-
-            row.State.SetResourceReference(MarginProperty, "Space.Top.2");
-            row.State.Style = (Style)FindResource("Text.Body");
-
-            row.Record.SetResourceReference(MarginProperty, "Space.Buttons");
-            row.Record.Style = (Style)FindResource("Button.Primary");
-            row.Record.Click += (_, _) => OnProfileComboRecord(row);
-            AutomationProperties.SetAutomationId(row.Record, "ProfileComboRecord." + comboId);
-
-            row.UseGlobal.SetResourceReference(MarginProperty, "Space.Buttons");
-            row.UseGlobal.Style = (Style)FindResource("Button.Secondary");
-            row.UseGlobal.SetResourceReference(ContentControl.ContentProperty, "Profiles.Combos.UseGlobal");
-            row.UseGlobal.Click += (_, _) => OnProfileComboUseGlobal(row);
-            AutomationProperties.SetAutomationId(row.UseGlobal, "ProfileComboUseGlobal." + comboId);
-
-            var buttons = new WrapPanel();
-            buttons.Children.Add(row.Record);
-            buttons.Children.Add(row.UseGlobal);
-
-            row.Message.SetResourceReference(MarginProperty, "Space.Top.2");
-            row.Message.Style = (Style)FindResource("Text.Dim");
-
-            ProfileCombosHost.Children.Add(name);
-            ProfileCombosHost.Children.Add(row.State);
-            ProfileCombosHost.Children.Add(buttons);
-            ProfileCombosHost.Children.Add(row.Message);
+            ProfileCombosHost.Children.Add(BuildProfileComboRow(row));
             _profileComboRows.Add(row);
         }
+    }
+
+    /// <summary>A field like the ones of the other tabs (protótipo, tela 14): the name on the left; on the right
+    /// the buttons with the hold time, then the two actions and what the recording has to say.</summary>
+    private Grid BuildProfileComboRow(ProfileComboRow row)
+    {
+        AutomationProperties.SetAutomationId(row.Note, "ProfileComboNote." + row.ComboId);
+        row.Note.SetResourceReference(MarginProperty, "Space.Left.4");
+        row.Note.SetResourceReference(StyleProperty, "Text.Caption");
+        var combo = new StackPanel { Orientation = System.Windows.Controls.Orientation.Horizontal };
+        combo.Children.Add(row.Glyphs);
+        combo.Children.Add(row.Note);
+
+        AutomationProperties.SetAutomationId(row.Record, "ProfileComboRecord." + row.ComboId);
+        row.Record.SetResourceReference(MarginProperty, "Space.Buttons");
+        row.Record.SetResourceReference(StyleProperty, "Button.Secondary");
+        row.Record.Click += (_, _) => OnProfileComboRecord(row);
+
+        AutomationProperties.SetAutomationId(row.UseGlobal, "ProfileComboUseGlobal." + row.ComboId);
+        row.UseGlobal.SetResourceReference(MarginProperty, "Space.Buttons");
+        row.UseGlobal.SetResourceReference(StyleProperty, "Button.Link");
+        row.UseGlobal.SetResourceReference(PaddingProperty, "Space.Button");
+        row.UseGlobal.SetResourceReference(ContentControl.ContentProperty, "Profiles.Combos.UseGlobal");
+        row.UseGlobal.Click += (_, _) => OnProfileComboUseGlobal(row);
+
+        var buttons = new WrapPanel();
+        buttons.Children.Add(row.Record);
+        buttons.Children.Add(row.UseGlobal);
+
+        row.Message.SetResourceReference(MarginProperty, "Space.Top.2");
+        row.Message.SetResourceReference(StyleProperty, "Text.Message");
+
+        var value = new StackPanel();
+        value.Children.Add(combo);
+        value.Children.Add(buttons);
+        value.Children.Add(row.Message);
+        Grid.SetColumn(value, 1);
+
+        var label = new ColumnDefinition();
+        label.SetResourceReference(ColumnDefinition.WidthProperty, "Size.FieldLabel");
+        var field = new Grid();
+        field.SetResourceReference(MarginProperty, "Space.Top.4");
+        field.ColumnDefinitions.Add(label);
+        field.ColumnDefinitions.Add(new ColumnDefinition());
+        field.Children.Add(Line("Overlay.Control.Combo." + row.ComboId, "Text.Label", "Space.Top.2"));
+        field.Children.Add(value);
+        return field;
     }
 
     /// <summary>The settings as they would be with the combos on the form.</summary>
@@ -123,11 +137,14 @@ public partial class MainWindow
         {
             var combo = ComboEdits.InEffect(draft.Settings, row.ComboId, draft.ProfileId);
             bool own = ComboEdits.HasOwn(draft.Settings, row.ComboId, draft.ProfileId);
-            row.State.Text = string.Format(
+            ControllerGlyphs.Show(row.Glyphs, ComboCheck.Split(combo.ToMask()), button => Text("Button." + button), compact: true);
+            row.Note.Text = string.Format(
                 CultureInfo.CurrentCulture,
-                Text(own ? "Profiles.Combos.Own" : "Profiles.Combos.UsesGlobal"),
-                DescribeButtons(combo.ToMask()),
-                HoldSeconds(combo.HoldMs));
+                Text(own ? "Profiles.Combos.Hold" : "Profiles.Combos.HoldDefault"),
+                (combo.HoldMs / 1000.0).ToString("0.#", CultureInfo.CurrentCulture));
+
+            // The glyphs are drawings: a screen reader says the buttons with the time.
+            AutomationProperties.SetName(row.Note, DescribeButtons(combo.ToMask()) + " · " + row.Note.Text);
             row.UseGlobal.IsEnabled = own;
             row.Record.SetResourceReference(
                 ContentControl.ContentProperty,

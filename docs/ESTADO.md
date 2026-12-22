@@ -15,8 +15,9 @@
 - PV10 mesclado (#560): item do perfil que falha no começo vira aviso na 1ª abertura do overlay (João escolheu A);
   sem interruptor. Posição corrigida (#561): aviso no topo da aba Início, em campo próprio
 - PV9 mesclado (#562): cartões do canto superior direito opacos e maiores, com as letras do overlay (adendo 12 do ADR 0016)
-- E18, aba Controle do editor (João escolheu A; PR deste ramo): combos só valem no Salvar, sem − e + (adendo E18 do ADR 0020)
-- **Próximo:** E18, desenho dessa aba igual ao protótipo (PR visual); depois o A7
+- E18u mesclado (#563): aba Controle do editor, combos só valem no Salvar, sem − e + (João escolheu A; adendo E18 do ADR 0020)
+- E18v (PR deste ramo): desenho dessa aba igual à tela 14 do protótipo
+- **Próximo:** A7, as exceções do L1 que esperavam o E18
 - Bloqueios: nenhum. Problemas em aberto: `docs/progresso/ABERTOS.md` (gerado)
 - Microtravadas no celular ao abrir o overlay: medir com as estatísticas do Moonlight (sem ID; teste livre)
 - I41 mesclado (#527, #528; `transitions.hideCursor` desligado). **Falta o teste no aparelho:** o mouse some, a linha

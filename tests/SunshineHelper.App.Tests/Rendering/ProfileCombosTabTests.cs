@@ -14,7 +14,7 @@ using Panel = System.Windows.Controls.Panel;
 namespace SunshineHelper.App.Tests.Rendering;
 
 /// <summary>E18: the Controller tab of the profile editor follows "Save" and "Cancel" like the other tabs
-/// (ADR 0020, addendum E18).</summary>
+/// (ADR 0020, addendum E18) and is drawn as in the prototype (tela 14).</summary>
 [Collection(Sta.Collection)]
 public sealed class ProfileCombosTabTests : IDisposable
 {
@@ -47,9 +47,32 @@ public sealed class ProfileCombosTabTests : IDisposable
         button.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
 
     private static Button ComboButton(FrameworkElement content, string action, string comboId) =>
-        ((Panel)content.FindName("ProfileCombosHost")).Children.OfType<Panel>()
-            .SelectMany(row => row.Children.OfType<Button>())
-            .Single(button => AutomationProperties.GetAutomationId(button) == action + "." + comboId);
+        All<Button>(content).Single(button => AutomationProperties.GetAutomationId(button) == action + "." + comboId);
+
+    private static TextBlock Note(FrameworkElement content, string comboId) =>
+        All<TextBlock>(content).Single(line => AutomationProperties.GetAutomationId(line) == "ProfileComboNote." + comboId);
+
+    /// <summary>Everything of one type inside the rows of the tab, from top to bottom.</summary>
+    private static List<T> All<T>(FrameworkElement content)
+        where T : DependencyObject
+    {
+        var found = new List<T>();
+        var pending = new Queue<DependencyObject>([(Panel)content.FindName("ProfileCombosHost")]);
+        while (pending.TryDequeue(out var item))
+        {
+            if (item is T match)
+            {
+                found.Add(match);
+            }
+
+            foreach (var child in LogicalTreeHelper.GetChildren(item).OfType<DependencyObject>())
+            {
+                pending.Enqueue(child);
+            }
+        }
+
+        return found;
+    }
 
     private static bool Shown(FrameworkElement content, string name) => ((UIElement)content.FindName(name)).Visibility == Visibility.Visible;
 
@@ -75,7 +98,7 @@ public sealed class ProfileCombosTabTests : IDisposable
     /// <summary>Clicks "Record" and does with the controller what a person does: hold the buttons and let go.</summary>
     private static bool Record(FrameworkElement content, ScriptedGamepadReader pad, string comboId, GamepadButtons buttons)
     {
-        string Message() => string.Concat(((Panel)content.FindName("ProfileCombosHost")).Children.OfType<TextBlock>().Select(line => line.Text));
+        string Message() => string.Concat(All<TextBlock>(content).Select(line => line.Text));
         var app = Sta.EnsureApplication();
         Click(ComboButton(content, "ProfileComboRecord", comboId));
         bool waiting = Pump(() => Message().Contains((string)app.FindResource("Overlay.Control.Record.Waiting"), StringComparison.Ordinal));
@@ -91,6 +114,77 @@ public sealed class ProfileCombosTabTests : IDisposable
         while (!done() && DateTime.UtcNow < deadline)
         {
             await Task.Delay(20, TestContext.Current.CancellationToken);
+        }
+    }
+
+    [Fact]
+    public async Task Each_combo_shows_its_buttons_its_time_and_whether_it_is_the_default_one()
+    {
+        var host = await StartAsync(new ProfileControllerSettings { CloseGameCombo = _own });
+        try
+        {
+            var seen = Sta.Run(() =>
+            {
+                var content = OpenEditor(host);
+                return (
+                    Order: All<Button>(content).Select(AutomationProperties.GetAutomationId).Where(id => id.StartsWith("ProfileComboRecord", StringComparison.Ordinal)).ToList(),
+                    Glyphs: All<FrameworkElement>(content).Select(item => item.ToolTip).OfType<string>().ToList(),
+                    Overlay: Note(content, Overlay).Text,
+                    CloseGame: Note(content, CloseGame).Text,
+                    Spoken: AutomationProperties.GetName(Note(content, CloseGame)));
+            });
+
+            seen.Order.ShouldBe(["ProfileComboRecord." + Overlay, "ProfileComboRecord." + CloseGame]);
+            seen.Glyphs.ShouldBe(["LS", "RS", "Y", "LB", "RB"]);
+            seen.Overlay.ShouldBe("hold 3 s · default");
+            seen.CloseGame.ShouldBe("hold 4 s");
+            seen.Spoken.ShouldBe("Y + LB + RB · hold 4 s");
+        }
+        finally
+        {
+            await host.DisposeAsync();
+        }
+    }
+
+    [Theory]
+    [InlineData("Dark", false)]
+    [InlineData("Light", false)]
+    [InlineData("Dark", true)]
+    public async Task The_tab_cuts_no_text_and_names_every_button(string theme, bool longerTexts)
+    {
+        var host = await StartAsync(new ProfileControllerSettings { CloseGameCombo = _own });
+        try
+        {
+            var (clipped, unnamed, small, messages) = Sta.Run(() =>
+            {
+                Sta.UseTexts(longerTexts);
+                try
+                {
+                    var content = PageLayout.Open(host, new FakeMainWindowEnvironment(), "Profiles", theme);
+                    Click((Button)content.FindName("EditProfileButton"));
+                    ((System.Windows.Controls.ListBox)content.FindName("ProfileTabs")).SelectedItem = content.FindName("TabController");
+                    content.UpdateLayout();
+                    var page = (FrameworkElement)content.FindName("ControllerPage");
+                    return (
+                        VisualRules.ClippedTexts(page),
+                        VisualRules.UnnamedTargets(page),
+                        VisualRules.SmallTargets(page, VisualRules.MinimumTarget),
+                        All<TextBlock>(content).Count(line => line.Text.Length == 0 && line.Visibility == Visibility.Visible));
+                }
+                finally
+                {
+                    Sta.UseTexts(longer: false);
+                }
+            });
+
+            clipped.ShouldBeEmpty();
+            unnamed.ShouldBeEmpty();
+            small.ShouldBeEmpty();
+            messages.ShouldBe(0);
+        }
+        finally
+        {
+            await host.DisposeAsync();
         }
     }
 

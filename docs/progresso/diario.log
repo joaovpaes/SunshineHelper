@@ -343,3 +343,4 @@
 2026-12-22 | - | PV10 | feito | #560 | - | feat(overlay): Tell what did not work at the start of the stream on the first overlay opening (PV10) | 78 | 0 | nao
 2026-12-22 | - | D-OVERLAY-AVISO-INICIO | feito | #561 | - | fix(overlay): Show what did not work at the start of the stream at the top of the home screen (D-OVERLAY-AVISO-INICIO) | 112 | 0 | nao
 2026-12-22 | - | PV9 | feito | #562 | - | feat(ui): Make the corner alert cards opaque and larger (PV9) | 86 | 0 | nao
+2026-12-22 | - | E18 | em andamento | #563 | - | E18u: combos do perfil so valem no Salvar, sem - e +; proximo E18v (desenho da aba Controle igual ao prototipo) | 256 | 0 | nao
