@@ -45,11 +45,12 @@ internal static class Sta
             Source = new Uri($"pack://application:,,,/SunshineHelper;component/Themes/Colors.{theme}.xaml"),
         };
 
-    /// <summary>The English texts, or the same texts 40% longer (a stand-in for the longest language: the screens must not cut it).</summary>
-    public static void UseTexts(bool longer)
+    /// <summary>The texts of a language (English by default), or the same texts 40% longer (a stand-in for the longest
+    /// language: the screens must not cut it).</summary>
+    public static void UseTexts(bool longer, string language = "en")
     {
         var app = EnsureApplication();
-        var texts = new ResourceDictionary { Source = new Uri("pack://application:,,,/SunshineHelper;component/Localization/Strings.en.xaml") };
+        var texts = new ResourceDictionary { Source = new Uri($"pack://application:,,,/SunshineHelper;component/Localization/Strings.{language}.xaml") };
         if (longer)
         {
             var stretched = new ResourceDictionary();

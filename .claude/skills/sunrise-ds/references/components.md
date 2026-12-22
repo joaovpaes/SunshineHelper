@@ -9,7 +9,7 @@
 | Tile (métrica) | ícone 40 em tint; rótulo Caption maiúsculo; valor 20/26 semibold; dica Caption | por cor de estado | 4 por linha em desktop |
 | Linha de lista | ícone de estado 32 (raio SM, tint); título 600; detalhe Caption; ações à direita | ok, warn, danger, info, mute | Divisória Line entre linhas, não em volta |
 | Navegação lateral | item 44 alto, raio MD (2), ícone 20; atual: AccentTint + barra 3 px verde; foco: contorno 3 px | com badge | Recolhe só para ícones abaixo de 1100 px |
-| Toggle | 44 × 24, raio SM; botão quadrado 18, raio XS | ligado = Accent; desabilitado 55% | Rótulo sempre ao lado; obrigatório mostra chip "Obrigatório" |
+| Toggle | 44 × 24, raio SM; botão quadrado 18, raio XS | ligado = Accent; desabilitado 55% | Rótulo sempre ao lado; texto comprido quebra a linha, nunca corta, e a chave fica centralizada; obrigatório mostra chip "Obrigatório" |
 | Segmentado | SurfaceRaised; raio MD; opção 7×14 raio XS; selecionada Surface | — | 2 a 4 opções mutuamente exclusivas (ex.: Seguir o cliente / Fixar / Não mexer) |
 | Callout | raio MD; padding 16; ícone 24 | info, warn | Título em negrito + frase; ação à direita |
 | Modal | raio XL (4); padding 40; Shadow.3; fundo com véu 55% | confirmação, alerta | Título em pergunta; ação explícita ("Restaurar", "Cancelar") |
