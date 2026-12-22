@@ -27,8 +27,6 @@
 # "listReset":{"press":["ls","a"]},"rescueMenu":{"press":["view","down","a"]}}: presses of "right" from the list's first
 # game, and the id that must be the selected one before A opens it (Select-Game); the buttons that pick another filter preset and back, which puts Playnite's selection on the first game (it remembers the last one) and
 # leaves the person's preset chosen; and the buttons to "Restore the PC" in Playnite's menu)
-# Optional list-view.txt, same folder: the print (Get-ScreenPrint, numbers separated by spaces) of the list right
-# after listReset, to notice that B switched the view (row or grid) and switch it back.
 # and %LOCALAPPDATA%\SunshineHelper\matriz-local.json (program -> JRn). Game names never enter the repository.
 param([string[]]$Only = @('controle', 'animacao', 'lista', 'sessao', 'janela', 'JR1', 'JR2', 'JR3', 'JR4', 'JR5', 'JR6'), [int]$Rounds = 10, [switch]$List, [switch]$DesktopFirst)
 
@@ -287,18 +285,27 @@ function Reset-PlayniteList {
     Restore-ListView
 }
 
-# B switches Playnite's list between a row and a grid in some themes, and "right N times" only means one thing in
-# one of them. list-view.txt (next to jr-map.json) is the screen print of the right view just after the reset.
+# Playnite's list is one row or a grid: its setting HorizontalLayout, which it writes when it closes. "Right N times" needs the
+# row: in the grid no press goes past the end of a line. B on the list changes one for the other in some themes
+# (D-E2E-VISTA-GRADE).
+$listSettings = Join-Path $env:APPDATA 'Playnite\fullscreenConfig.json'
+function Test-RowView { (Read-Shared $listSettings | ConvertFrom-Json).HorizontalLayout -ne $false }
+
+# Past Playnite's lock screen, to the list in one row. The first time, its picture right after the reset is kept.
+function Open-PlayniteList {
+    Press a; Start-Sleep 4
+    if (-not (Test-RowView)) { Press b; Start-Sleep 2 }
+    if (-not $script:listView) { Reset-PlayniteList; $script:listView = Get-ScreenPrint }
+}
+
+# Back to the row when B changed the view in the middle of a session: told by that picture.
 function Restore-ListView {
-    $file = Join-Path $stateDir 'list-view.txt'
-    if (-not (Test-Path $file)) { return }
-    [int[]]$wanted = -split (Get-Content $file -Raw)
-    if ((Compare-ScreenPrint $wanted (Get-ScreenPrint)) -le 25) { return }
+    if (-not $script:listView -or (Compare-ScreenPrint $script:listView (Get-ScreenPrint)) -le 25) { return }
     Press b; Start-Sleep 2
-    $left = Compare-ScreenPrint $wanted (Get-ScreenPrint)
+    $left = Compare-ScreenPrint $script:listView (Get-ScreenPrint)
     if ($left -le 25) { Note "Playnite's list was in the other view; put back with B"; return }
     Press b; Start-Sleep 2
-    Note "Playnite's list does not look like list-view.txt ($left% different)"
+    Note "Playnite's list does not look as it did at the start ($left% different)"
 }
 
 # ---- Controller and overlay -------------------------------------------------------------------------------------------
@@ -463,7 +470,7 @@ function Test-ControllerWait {
     Check 'controller recognized and the card or icon hidden' (Wait-Until { (Get-LogSince $mark) -match 'controller wait: controller recognized on slot \d, \d+ ms.*hidden' } 15) ([regex]::Match((Get-LogSince $mark), 'controller recognized[^\r\n]*').Value)
     Start-Sleep 2
     Keep-Shot 'wait-after'
-    Press a; Start-Sleep 4   # Playnite's lock screen
+    Open-PlayniteList
     Test-PlayniteResponds 'once the controller arrived'
 
     $mark = Get-LogMark
@@ -718,13 +725,16 @@ function Start-Stream {
     Check 'black backdrop up for the session' (Wait-Until { (Get-LogSince $mark) -match 'backdrop: shown' } 15)
     Wait-Until { (Get-LogSince $mark) -match 'curtain#\d+: left' } 40 | Out-Null   # A on the curtain would be lost
     Start-Sleep 4
-    Press a; Start-Sleep 4   # Playnite's lock screen
+    Open-PlayniteList
 }
 function Suspend-Stream { Invoke-Pause | Out-Null; Start-Sleep 6 }
 function Resume-Stream { $script:padReady = $false; Invoke-Resume | Out-Null; Start-Sleep 6 }
 function Stop-Session([string]$When) {
-    # A press that leaked from the overlay can change Playnite's filter preset: put the person's one back.
-    if ((Test-StreamShown) -and (Get-ForegroundName) -match 'Playnite') { Press b; Start-Sleep 1; Reset-PlayniteList }
+    # A press that leaked from the overlay can change Playnite's filter preset: put the person's one back, and the view.
+    if ((Test-StreamShown) -and (Get-ForegroundName) -match 'Playnite') {
+        Press b; Start-Sleep 1; Reset-PlayniteList
+        if (-not $personRow) { Press b; Start-Sleep 1 }
+    }
     Invoke-Quit | Out-Null
     Test-Restored $When
     if ($DesktopFirst) {
@@ -801,8 +811,7 @@ function Invoke-SessionBlock {
 function Find-Game([string]$Jr, [int]$Right) {
     Reset-PlayniteList
     # On another view (or on Playnite's "game running" screen), "right N times" would open some other game.
-    $view = Join-Path $stateDir 'list-view.txt'
-    if ((Test-Path $view) -and (Compare-ScreenPrint ([int[]](-split (Get-Content $view -Raw))) (Get-ScreenPrint)) -gt 25) {
+    if ($script:listView -and (Compare-ScreenPrint $script:listView (Get-ScreenPrint)) -gt 25) {
         Check "Playnite's list on screen to open $Jr" $false 'nothing was pressed'
         return $false
     }
@@ -1137,6 +1146,7 @@ if ($DesktopFirst -and -not (Get-Process Playnite.DesktopApp -ErrorAction Silent
     Start-Process $playniteDesktop; Start-Sleep 20   # window mode open before the stream (ADR 0062, addendum 10)
 }
 $baseline = Get-PcState
+$personRow = Test-RowView
 $settings = Read-Shared $settingsFile | ConvertFrom-Json
 Copy-Item $settingsFile (Join-Path $runDir 'settings-before.json')
 $jrMapFile = Join-Path $stateDir 'jr-map.json'
@@ -1176,6 +1186,7 @@ try {
         Test-Restored 'at the end'
         $left = @($games.PSObject.Properties | ForEach-Object { $_.Name -replace '\.exe$' } | Where-Object { Get-Process -Name $_ -ErrorAction SilentlyContinue })
         Check 'no game process left behind' ($left.Count -eq 0) ($left -join ', ')
+        Check "Playnite's list in the view it was" (Wait-Until { (Test-RowView) -eq $personRow } 15) 'D-E2E-VISTA-GRADE; B on the list changes it'
         $log = Get-LogSince $startMark
         $errors = @($log -split "`n" | Where-Object { $_ -match '\[(ERROR|FATAL)\]' })
         # A resolution the video driver refuses is logged as an error, but the app handles it (see Test-Applied).

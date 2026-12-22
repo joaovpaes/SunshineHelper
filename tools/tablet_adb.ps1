@@ -563,7 +563,7 @@ function Invoke-Press([string]$ButtonList, [int]$Hold) {
 # ---- Screenshots, taps, cleanup ---------------------------------------------------------------------------------------
 
 function Get-ShotPath([string]$Prefix) {
-    if ($Out) { return $Out }
+    if ($script:Out) { return $script:Out }   # not $Out: a caller may have its own, and the picture would go over that file
     New-Item -ItemType Directory -Force $stateDir | Out-Null
     return Join-Path $stateDir ($Prefix + '-' + (Get-Date -Format 'yyyyMMdd-HHmmss') + '.png')
 }

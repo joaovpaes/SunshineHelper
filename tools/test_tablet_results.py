@@ -534,6 +534,77 @@ class JogoCerto(unittest.TestCase):
         self.assertEqual((d["ok"], d["opened"], d["ended"]), ("CANCELLED", [], 1))
 
 
+# Uma sessão de verdade do tablet_e2e.ps1 (Start-Stream e Stop-Session) com um Playnite falso: na lista, o B troca a fileira
+# pela grade; com algo aberto por cima, só fecha. A vista vai para o arquivo dele quando ele fecha.
+VISTA = r"""
+$wanted = 'Test-RowView', 'Open-PlayniteList', 'Reset-PlayniteList', 'Restore-ListView', 'Start-Stream', 'Stop-Session', 'Compare-ScreenPrint', 'Read-Shared'
+foreach ($file in 'tablet_pc_state.ps1', 'tablet_e2e.ps1') {
+    $tree = [Management.Automation.Language.Parser]::ParseFile("TOOLS/$file", [ref]$null, [ref]$null)
+    $tree.FindAll({ param($n) $n -is [Management.Automation.Language.FunctionDefinitionAst] -and $wanted -contains $n.Name }, $true) |
+        ForEach-Object { . ([scriptblock]::Create($_.Extent.Text)) }
+}
+$stateDir = 'PASTA'; $listSettings = 'PASTA/fullscreenConfig.json'; $DesktopFirst = $false; $script:seen = @()
+$jrMap = '{"listReset":{"press":["ls","a"]}}' | ConvertFrom-Json
+function Save-Playnite { [IO.File]::WriteAllText($listSettings, "{`"HorizontalLayout`":$("$script:row".ToLower())}") }
+function Get-ScreenPrint { , [int[]](@($(if ($script:row) { 10 } else { 200 })) * 40) }
+function Press([string]$Buttons, [int]$Times = 1) {
+    foreach ($i in 1..$Times) { if ($Buttons -eq 'b') { if ($script:above) { $script:above = $false } else { $script:row = -not $script:row } } }
+}
+function Invoke-Stream { $script:above = $false }
+function Invoke-Quit { Save-Playnite }
+function Get-LogMark { 0 }
+function Get-LogSince { "op 'session-start', ok True backdrop: shown curtain#1: left backdrop: taken down" }
+function Wait-Until([scriptblock]$Condition) { [bool](& $Condition) }
+function Get-Session { $true }
+function Test-StreamShown { $true }
+function Get-ForegroundName { 'Playnite.FullscreenApp' }
+foreach ($name in 'Check', 'Note', 'Start-Sleep', 'Test-Applied', 'Test-Restored') { Set-Item "function:$name" { } }
+$script:row = $VIEW; Save-Playnite; $personRow = $script:row
+foreach ($above in ABOVE) {
+    Start-Stream; $script:seen += $script:row
+    $script:above = $above; Stop-Session 'here'; $script:seen += $script:row
+}
+ConvertTo-Json $script:seen
+"""
+
+
+@unittest.skipUnless(SHELL, "sem PowerShell")
+class VistaDaLista(unittest.TestCase):
+    """D-E2E-VISTA-GRADE: "direita N vezes" só vale na fileira; na grade, não passa do fim da linha."""
+
+    def sessoes(self, fileira, *por_cima):
+        with tempfile.TemporaryDirectory() as pasta:
+            codigo = VISTA
+            for de, para in (("TOOLS", str(TOOLS)), ("PASTA", pasta), ("VIEW", str(fileira).lower()),
+                             ("ABOVE", "@(" + ", ".join(f"${str(x).lower()}" for x in por_cima) + ")")):
+                codigo = codigo.replace(de, para)
+            vistas = json.loads(rodar(codigo))
+        return vistas[::2], vistas[1::2]   # ao procurar um jogo; ao encerrar
+
+    def test_sessao_sem_jogo_nao_troca_a_vista(self):
+        self.assertEqual(self.sessoes(True, False, False, False), ([True] * 3, [True] * 3))
+
+    def test_com_algo_aberto_por_cima_da_lista_tambem_nao(self):
+        self.assertEqual(self.sessoes(True, True, False, True), ([True] * 3, [True] * 3))
+
+    def test_quem_usa_a_grade_a_tem_de_volta(self):
+        self.assertEqual(self.sessoes(False, False, True, False), ([True] * 3, [False] * 3))
+
+
+@unittest.skipUnless(SHELL, "sem PowerShell")
+class FotoDaFalha(unittest.TestCase):
+    def test_foto_tirada_durante_a_vigia_da_tela_vai_para_o_arquivo_dela(self):
+        """Watch-Front e Watch-Screen têm a própria variável $out: a foto era gravada por cima do arquivo da vigia, e sumia."""
+        codigo = r"""
+$tree = [Management.Automation.Language.Parser]::ParseFile("TOOLS/tablet_adb.ps1", [ref]$null, [ref]$null)
+$tree.FindAll({ param($n) $n -is [Management.Automation.Language.FunctionDefinitionAst] -and $n.Name -eq 'Get-ShotPath' }, $true) |
+    ForEach-Object { . ([scriptblock]::Create($_.Extent.Text)) }
+function Watch-Probe { $out = 'screen.csv'; Get-ShotPath 'pc' }
+$script:Out = 'fail.png'; Watch-Probe
+"""
+        self.assertEqual(rodar(codigo.replace("TOOLS", str(TOOLS))), "fail.png")
+
+
 @unittest.skipUnless(SHELL, "sem PowerShell")
 class LinhasDosAtalhos(unittest.TestCase):
     """D-E2E-ATALHO-LINHA: a linha apertada na aba Atalhos é a da ordem de fábrica do app."""
