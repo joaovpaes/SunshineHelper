@@ -103,8 +103,6 @@ public partial class MainWindow
                 : string.Format(CultureInfo.CurrentCulture, Text("Controller.CloseGame.Again"), CloseGameService.ConfirmWindow.TotalSeconds),
         });
 
-        FreezeBox.Checked += OnOverlayOptionsChanged;
-        FreezeBox.Unchecked += OnOverlayOptionsChanged;
         MutePlayniteBox.Checked += OnMutePlayniteChanged;
         MutePlayniteBox.Unchecked += OnMutePlayniteChanged;
     }
@@ -172,13 +170,11 @@ public partial class MainWindow
 
         bool enabled = _overlayEnableBox.IsChecked == true;
         bool takeFocus = _overlayFocusBox.IsChecked == true;
-        // With the mandatory freeze (ADR 0029) the row is locked on: the saved choice stays as it was.
-        bool pauseGame = FreezeBox.IsEnabled ? FreezeBox.IsChecked == true : _host.Settings.Current.Controller.Overlay.PauseGame;
         bool saved = await TrySaveAsync(settings => settings with
         {
             Controller = settings.Controller with
             {
-                Overlay = settings.Controller.Overlay with { Enabled = enabled, TakeFocus = takeFocus, PauseGame = pauseGame },
+                Overlay = settings.Controller.Overlay with { Enabled = enabled, TakeFocus = takeFocus },
             },
         });
 
@@ -194,12 +190,6 @@ public partial class MainWindow
         var overlay = current.Controller.Overlay;
         _overlayEnableBox.IsChecked = overlay.Enabled;
         _overlayFocusBox.IsChecked = overlay.TakeFocus;
-
-        bool required = current.Features.IsEnabled(FeatureCatalog.FreezeFirstKey);
-        FreezeBox.IsEnabled = !required;
-        FreezeBox.IsChecked = required || overlay.PauseGame;
-        FreezeChip.Visibility = required ? Visibility.Visible : Visibility.Collapsed;
-        FreezeHint.SetResourceReference(TextBlock.TextProperty, required ? "Controller.Freeze.Hint.Required" : "Controller.Freeze.Hint.Optional");
 
         int exceptions = overlay.PauseExceptions.Count;
         ExceptionsText.Text = string.Format(

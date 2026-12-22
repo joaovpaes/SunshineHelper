@@ -5,17 +5,17 @@ using Xunit;
 
 namespace SunshineHelper.App.Tests.Overlay;
 
-/// <summary>How the overlay opens and closes today (ROADMAP PC2a).</summary>
+/// <summary>How the overlay opens and closes (ROADMAP PC2a; since PV13c always freezing first).</summary>
 public sealed class OverlayHostOpenCloseTests : OverlayHostTest
 {
     [Fact]
-    public void Abrir_le_o_jogo_antes_da_janela_toma_o_foco_e_pausa()
+    public void Abrir_le_o_jogo_congela_e_so_entao_mostra_a_janela_e_toma_o_foco()
     {
         Start();
 
         Host.Open();
 
-        Journal.ShouldBe(["read:game-front", "surface:open:focus", "focus:overlay", "freeze:200"]);
+        Journal.ShouldBe(["read:game-front", "unlock-key", "freeze:200", "picture", "surface:open:focus", "focus:overlay"]);
         Host.IsOpen.ShouldBeTrue();
         Frame.Running.ShouldBeTrue();
         Logged("took the focus (first request)").ShouldBeTrue();
@@ -36,28 +36,28 @@ public sealed class OverlayHostOpenCloseTests : OverlayHostTest
     [Fact]
     public void Sem_tomar_o_foco_a_janela_abre_sem_pedir_o_foco()
     {
-        Start(pauseGame: false, takeFocus: false);
+        Start(exceptGame: true, takeFocus: false);
 
         Host.Open();
 
-        Journal.ShouldBe(["surface:open:nofocus"]);
+        Journal.ShouldBe(["read:game-front", "surface:open:nofocus"]);
     }
 
     [Fact]
     public void Foco_recusado_so_anota_e_o_overlay_abre_assim_mesmo()
     {
-        Start(pauseGame: false);
+        Start(exceptGame: true);
         Desktop.Refused.Add(FakeOverlayDesktop.OverlayHandle);
 
         Host.Open();
 
-        Journal.ShouldBe(["read:game-front", "surface:open:focus", "focus:overlay", "read:game-front"]);
+        Journal.ShouldBe(["read:game-front", "unlock-key", "surface:open:focus", "focus:overlay", "read:game-front"]);
         Logged("Windows kept the game in front").ShouldBeTrue();
         Host.IsOpen.ShouldBeTrue();
     }
 
     [Fact]
-    public void Foco_recusado_por_programa_de_administrador_pausa_e_depois_pede_a_frente_a_tarefa()
+    public void Jogo_de_administrador_congela_e_traz_o_overlay_numa_so_execucao_da_tarefa()
     {
         Start();
         Env.FocusElevated(Game);
@@ -66,22 +66,22 @@ public sealed class OverlayHostOpenCloseTests : OverlayHostTest
         Host.Open();
 
         // D-OVERLAY-ABRIR-ADMIN: no own request over a game that runs as administrator (it always
-        // fails); the task is asked for the front at once.
-        Journal.ShouldBe(["read:game-front", "surface:open:focus", "read:game-front", "task:Suspend:200", "task:Focus:777"]);
+        // fails); one run of the task freezes it and brings the overlay forward (ADR 0017, section 8).
+        Journal.ShouldBe(["read:game-front", "task:SuspendAndFocus:200:777", "surface:open:hidden", "picture", "surface:cover-with", "surface:reveal"]);
     }
 
     [Fact]
     public void Sem_pausa_o_jogo_de_administrador_e_lido_antes_da_janela_e_a_frente_vai_direto_a_tarefa()
     {
-        // D-OVERLAY-ADMIN-SEM-PAUSA: without the pause the game was not read, so the app asked for the
-        // focus itself (~400 ms of failed tries) before the task.
-        Start(pauseGame: false);
+        // D-OVERLAY-ADMIN-SEM-PAUSA: a game in the pause exceptions is still read before the window, so the app
+        // never asks for the focus itself (~400 ms of failed tries) before the task.
+        Start(exceptGame: true);
         Env.FocusElevated(Game);
         Desktop.Refused.Add(FakeOverlayDesktop.OverlayHandle);
 
         Host.Open();
 
-        Journal.ShouldBe(["read:game-front", "surface:open:focus", "read:game-front", "task:Focus:777"]);
+        Journal.ShouldBe(["read:game-front", "surface:open:hidden", "surface:reveal", "task:Focus:777"]);
     }
 
     [Fact]

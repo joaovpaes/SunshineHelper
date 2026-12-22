@@ -137,13 +137,8 @@ public sealed record OverlaySettings
     /// (the buttons then also reach the game).</summary>
     public bool TakeFocus { get; init; } = true;
 
-    /// <summary>Freeze the game in front while the overlay is open, so a game that reads the
-    /// controller in the background stops reacting (docs/adr/0019-pausar-o-jogo-e-combos-menos-intrusivos.md).
-    /// Off by default: online games may drop and some anti-cheat refuses it.</summary>
-    public bool PauseGame { get; init; }
-
-    /// <summary>With the <c>overlay.freezeFirst</c> feature on, the game is always frozen behind the
-    /// overlay (<see cref="PauseGame"/> stops mattering), except the programs named here
+    /// <summary>The game is always frozen behind the overlay (the old <c>pauseGame</c> option went away in PV13c and an
+    /// old file's value is ignored), except the programs named here
     /// (docs/adr/0029-congelar-antes-de-mostrar.md, addendum). Process names as in
     /// <see cref="LauncherSettings.ProcessNames"/>; empty by default. Edited in settings.json until the
     /// screen for it arrives (E20).</summary>

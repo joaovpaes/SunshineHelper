@@ -122,18 +122,14 @@ public class ControllerSettingsJsonTests
     }
 
     [Fact]
-    public void Pausa_do_jogo_vem_desligada_e_fica_gravada()
+    public void Opcao_antiga_de_pausar_e_ignorada_e_some_ao_gravar()
     {
-        var defaults = SettingsSerializer.Deserialize(SettingsSerializer.ParseRaw("""{ "schemaVersion": 3 }"""));
-        defaults.Controller.Overlay.PauseGame.ShouldBeFalse();
+        // PV13c: the game always freezes; an old file's "pauseGame" loads without error and is not written back.
+        var old = SettingsSerializer.Deserialize(SettingsSerializer.ParseRaw(
+            """{ "schemaVersion": 3, "controller": { "overlay": { "pauseGame": false, "takeFocus": false } } }"""));
+        old.Controller.Overlay.TakeFocus.ShouldBeFalse();
 
-        var on = SettingsSerializer.Deserialize(SettingsSerializer.ParseRaw(
-            """{ "schemaVersion": 3, "controller": { "overlay": { "pauseGame": true } } }"""));
-        on.Controller.Overlay.PauseGame.ShouldBeTrue();
-        on.Controller.Overlay.TakeFocus.ShouldBeTrue();
-
-        var back = SettingsSerializer.Deserialize(SettingsSerializer.ParseRaw(SettingsSerializer.Serialize(on)));
-        back.Controller.Overlay.PauseGame.ShouldBeTrue();
+        SettingsSerializer.Serialize(old).ShouldNotContain("pauseGame");
     }
 
     [Fact]

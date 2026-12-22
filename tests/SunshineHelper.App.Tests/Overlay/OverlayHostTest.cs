@@ -77,7 +77,8 @@ public abstract class OverlayHostTest : IDisposable
 
     /// <summary>Makes the host, not open yet. It reads the controller at each frame, not on a thread of its own as the
     /// app does, so what a test presses is read at once.</summary>
-    internal void Start(bool pauseGame = true, bool takeFocus = true, bool freezeFirst = false, bool markProblem = false, int? fpsLimit = null, bool hideCursor = false, bool playniteLauncher = false, string clientName = "Sala")
+    /// <param name="exceptGame">The game is in the pause exceptions: since PV13c the only way to open without the pause.</param>
+    internal void Start(bool exceptGame = false, bool takeFocus = true, bool markProblem = false, int? fpsLimit = null, bool hideCursor = false, bool playniteLauncher = false, string clientName = "Sala")
     {
         if (fpsLimit is not null || clientName != "Sala")
         {
@@ -96,18 +97,18 @@ public abstract class OverlayHostTest : IDisposable
             // With a name of their own: the factory names are read from the app's resources,
             // which ShortcutNames still asks WPF for directly.
             Shortcuts = new ShortcutsSettings { Items = [.. new ShortcutsSettings().Effective().Select(shortcut => shortcut with { Name = shortcut.Id })] },
-            Features = new FeatureSettings().With(FeatureCatalog.FreezeFirstKey, freezeFirst).With(FeatureCatalog.MarkProblemKey, markProblem).With(FeatureCatalog.HideCursorKey, hideCursor),
+            Features = new FeatureSettings().With(FeatureCatalog.MarkProblemKey, markProblem).With(FeatureCatalog.HideCursorKey, hideCursor),
             Launcher = playniteLauncher ? new LauncherSettings { ProcessNames = ["Playnite.FullscreenApp"] } : new LauncherSettings(),
-            Controller = new ControllerSettings { Overlay = new OverlaySettings { PauseGame = pauseGame, TakeFocus = takeFocus } },
+            Controller = new ControllerSettings { Overlay = new OverlaySettings { PauseExceptions = exceptGame ? [Game.Name] : [], TakeFocus = takeFocus } },
         };
         _services = new FakeOverlayServices(Journal, Env, SessionStore, _time, settings);
         _host = new OverlaySession(_services, Desktop, Clock, readInputOnOwnThread: false);
     }
 
     /// <summary>Opens the overlay over the game and lets the first tick read the session.</summary>
-    internal void OpenReady(bool pauseGame = true, bool takeFocus = true)
+    internal void OpenReady(bool exceptGame = false, bool takeFocus = true)
     {
-        Start(pauseGame, takeFocus);
+        Start(exceptGame, takeFocus);
         Host.Open();
         Step();
         Journal.Clear();

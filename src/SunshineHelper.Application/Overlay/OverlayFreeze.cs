@@ -47,10 +47,10 @@ public sealed class OverlayFreeze
     /// <summary>Starts an opening of the overlay. A game kept paused while another window is in
     /// front (A on the Windows screen) is already frozen: the overlay does not pause the window in
     /// front now on top of it. Returns true in that case.</summary>
-    public bool BeginOpen(bool pauseGame)
+    public bool BeginOpen()
     {
         bool holding = _holding && _host.Pause.IsPaused;
-        Requested = pauseGame && !holding;
+        Requested = !holding;
         _pausedSince = null;
         return holding;
     }

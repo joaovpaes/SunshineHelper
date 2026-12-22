@@ -12,7 +12,7 @@ public sealed class OverlayWarmUpTests : OverlayHostTest
     [Fact]
     public void Mostra_fora_da_tela_e_fecha_sem_foco_nem_pausa()
     {
-        Start(freezeFirst: true);
+        Start();
 
         Task warmUp = Host.WarmUpAsync();
         Journal.ShouldBe(["surface:open:offscreen"]);
@@ -53,7 +53,7 @@ public sealed class OverlayWarmUpTests : OverlayHostTest
     [Fact]
     public void Abrir_no_meio_do_preparo_abre_normalmente_e_so_o_preparo_fecha()
     {
-        Start(freezeFirst: true);
+        Start();
         _ = Host.WarmUpAsync();
 
         Host.Open();

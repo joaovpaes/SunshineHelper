@@ -10,11 +10,10 @@
   `SUNSHINE_APP_NAME` e o app confere no `apps.json`. Falta o roteiro `docs/testes/pv14-sessao-so-no-playnite.md` no AP4
 - PV0b mesclado (#552): tela Geral com Recursos (5 preferências), Recursos em teste (vazio, escondido) e Debug (2); as chaves
   provadas saem da tela até o PV13 (adendo do ADR 0039; `FeatureGroup` no `FeatureCatalog`)
-- PV13a mesclado (#553): saem 7 chaves das linhas do overlay
-- PV13b (PR aberto): saem 7 chaves da abertura do overlay (`inputThread`, `freezeAndFrontInOneRun`, `unlockBeforeFreeze`,
-  `warmUpWindow`, `smoothWindow`, `prepareWhileHeld`, `coverGame`); os testes leem o controle sem thread
-- **Próximo:** PV13c (`overlay.freezeFirst` sozinha: serviço de pausa, caminho antigo e opção "Pausar" da tela Controle,
-  com prints), depois Playnite e porteiro, telas e experiência. Depois PV2, PV9, PV10 (decisão do João)
+- PV13a (#553) e PV13b (#554) mesclados: saem 14 chaves das linhas e da abertura do overlay
+- PV13c (PR aberto): sai `overlay.freezeFirst`; o jogo sempre congela antes do overlay; sai o campo `pauseGame` (arquivo
+  antigo carrega e o perde ao gravar); a linha "Congelar" da tela Controle fica fixa em "Obrigatório", sem mudança visual
+- **Próximo:** PV13d (Playnite e porteiro), depois telas e experiência. Depois PV2, PV9, PV10 (decisão do João)
 - Bloqueios: nenhum. Problemas em aberto: `docs/progresso/ABERTOS.md` (gerado)
 - PV2 (abertura do overlay com jogo): PRs #519 a #525 mesclados. Decisão pendente: foto reduzida em 4K (custo de 63 a
   94 ms) ou seguir para a I40. Microtravadas no celular: medir com as estatísticas do Moonlight

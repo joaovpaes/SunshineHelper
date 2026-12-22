@@ -19,19 +19,10 @@ public sealed class ControllerPageTests : IDisposable
 
     public void Dispose() => Directory.Delete(_folder, recursive: true);
 
-    [Theory]
-    [InlineData(true, false, true, false, Visibility.Visible)]
-    [InlineData(false, false, false, true, Visibility.Collapsed)]
-    [InlineData(false, true, true, true, Visibility.Collapsed)]
-    public async Task The_freeze_row_is_locked_on_only_with_the_mandatory_freeze(
-        bool mandatory, bool pauseGame, bool shownChecked, bool canChange, Visibility chip)
+    [Fact]
+    public async Task The_freeze_row_is_always_locked_on()
     {
         var settings = AppSettings.CreateDefault();
-        settings = settings with
-        {
-            Features = settings.Features.With(FeatureCatalog.FreezeFirstKey, mandatory),
-            Controller = settings.Controller with { Overlay = settings.Controller.Overlay with { PauseGame = pauseGame } },
-        };
         var host = await AppHost.StartOfflineAsync(settings, _folder);
         try
         {
@@ -42,7 +33,7 @@ public sealed class ControllerPageTests : IDisposable
                 return (Checked: box.IsChecked, box.IsEnabled, Chip: ((Border)content.FindName("FreezeChip")).Visibility);
             });
 
-            row.ShouldBe(((bool?)shownChecked, canChange, chip));
+            row.ShouldBe(((bool?)true, false, Visibility.Visible));
         }
         finally
         {

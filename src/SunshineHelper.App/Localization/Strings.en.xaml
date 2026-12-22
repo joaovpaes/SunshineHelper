@@ -189,8 +189,6 @@
     <sys:String x:Key="General.Preferences.Hint">What the app does in the Playnite stream. Turn each one on or off as you like; it takes effect right away, without restarting the app.</sys:String>
     <sys:String x:Key="General.Debug">Debug</sys:String>
     <sys:String x:Key="General.Debug.Hint">Tools to look into a problem. They do not change the stream.</sys:String>
-    <sys:String x:Key="Feature.FreezeFirst.Name">Freeze the game before the overlay and find it through Playnite</sys:String>
-    <sys:String x:Key="Feature.FreezeFirst.Hint">The overlay freezes the game right before it appears (the pause box stops counting; games in "pauseExceptions" in settings.json are left out), and the app finds the game through Playnite instead of the window in front. Turn it off to go back to how it worked before.</sys:String>
     <sys:String x:Key="Feature.RestartOpenPlaynite.Name">Reopen Playnite when the stream starts with it already open</sys:String>
     <sys:String x:Key="Feature.RestartOpenPlaynite.Hint">Only with the launch-wait gate set in Sunshine. If Playnite (fullscreen) was already open and no game is running, the gate asks it to quit and opens it again, so the close combo can close an administrator game. The screen shows the desktop for a few seconds. Turn it off to go back to how it worked before.</sys:String>
     <sys:String x:Key="Feature.MutePlayniteDuringGame.Name">Mute Playnite while a game runs in the stream</sys:String>
@@ -408,7 +406,6 @@
     <sys:String x:Key="Controller.Freeze.Title">Freeze the game while the overlay is open</sys:String>
     <sys:String x:Key="Controller.Freeze.Required">Required</sys:String>
     <sys:String x:Key="Controller.Freeze.Hint.Required">Always on: the game and Playnite do not get the buttons</sys:String>
-    <sys:String x:Key="Controller.Freeze.Hint.Optional">The game's picture and sound stop until the overlay closes</sys:String>
     <sys:String x:Key="Controller.Exceptions.Title">Exceptions</sys:String>
     <sys:String x:Key="Controller.Exceptions.Hint">Online games or games with anti-cheat that cannot be frozen</sys:String>
     <sys:String x:Key="Controller.Exceptions.One">{0} game</sys:String>
@@ -684,7 +681,6 @@
     <sys:String x:Key="Controller.Overlay.Enable">Open the overlay by holding this combo during a stream</sys:String>
     <sys:String x:Key="Controller.Overlay.TakeFocus">Take the focus from the game when the overlay opens, and give it back when it closes</sys:String>
     <sys:String x:Key="Controller.Overlay.TakeFocus.Hint">If Windows refuses to switch the focus, the overlay works anyway, but the game may also receive the buttons. Turn this off to keep the game in front.</sys:String>
-    <sys:String x:Key="Controller.Overlay.PauseGame">Pause the game while the overlay is open</sys:String>
     <sys:String x:Key="Overlay.Item.BackToPlaynite">Back to Playnite</sys:String>
     <sys:String x:Key="Overlay.Item.BackToPlaynite.Description">Brings Playnite to the front</sys:String>
     <sys:String x:Key="Overlay.BackToPlaynite.NotFound">Playnite is not open. Open it on the PC or pick another window in the Windows tab.</sys:String>

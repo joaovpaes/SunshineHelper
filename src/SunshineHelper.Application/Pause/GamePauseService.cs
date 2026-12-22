@@ -1,10 +1,8 @@
 using SunshineHelper.Application.Channel;
 using SunshineHelper.Application.CloseGame;
 using SunshineHelper.Application.Diagnostics;
-using SunshineHelper.Application.Features;
 using SunshineHelper.Application.Launcher;
 using SunshineHelper.Application.Session;
-using SunshineHelper.Domain.Features;
 using SunshineHelper.Domain.Settings;
 
 namespace SunshineHelper.Application.Pause;
@@ -12,11 +10,7 @@ namespace SunshineHelper.Application.Pause;
 /// <summary>What one request to pause the game did.</summary>
 public enum PauseResult
 {
-    /// <summary>The option is off.</summary>
-    Disabled,
-
-    /// <summary>The game is in the user's pause exceptions (<c>controller.overlay.pauseExceptions</c>),
-    /// which only count with <c>overlay.freezeFirst</c> on.</summary>
+    /// <summary>The game is in the user's pause exceptions (<c>controller.overlay.pauseExceptions</c>).</summary>
     Excepted,
 
     /// <summary>No stream is on.</summary>
@@ -58,8 +52,8 @@ public enum PauseResult
 /// <summary>A <see cref="PauseResult"/> and, when the program in front is protected, why.</summary>
 /// <param name="Result">What the request did.</param>
 /// <param name="Detail">Why, when the program was protected.</param>
-/// <param name="Source">Where the target was found (<see cref="PauseTargetSources"/>); null when the
-/// switch <c>overlay.freezeFirst</c> is off, which keeps the line of each opening as it always was.</param>
+/// <param name="Source">Where the target was found (<see cref="PauseTargetSources"/>); null without a
+/// <see cref="PauseTargetResolver"/> (tests), which keeps the line of each opening as it always was.</param>
 public sealed record PauseOutcome(PauseResult Result, string? Detail = null, string? Source = null)
 {
     /// <summary>The same run of the administrator task that froze the game also brought the overlay to the front.</summary>
@@ -114,7 +108,6 @@ public sealed class GamePauseService : IDisposable
     private readonly TimeProvider _time;
     private readonly IDiagnosticLog _log;
     private readonly IElevatedGameCloser? _elevated;
-    private readonly IFeatureFlags? _features;
     private readonly PauseTargetResolver? _targets;
     private readonly SemaphoreSlim _gate = new(1, 1);
     private volatile ProcessIdentity? _paused;
@@ -131,7 +124,6 @@ public sealed class GamePauseService : IDisposable
         TimeProvider? timeProvider = null,
         IDiagnosticLog? log = null,
         IElevatedGameCloser? elevated = null,
-        IFeatureFlags? features = null,
         PauseTargetResolver? targets = null)
     {
         ArgumentNullException.ThrowIfNull(windows);
@@ -148,7 +140,6 @@ public sealed class GamePauseService : IDisposable
         _time = timeProvider ?? TimeProvider.System;
         _log = log ?? NullDiagnosticLog.Instance;
         _elevated = elevated;
-        _features = features;
         _targets = targets;
     }
 
@@ -206,15 +197,8 @@ public sealed class GamePauseService : IDisposable
     {
         ArgumentNullException.ThrowIfNull(foreground);
 
+        // The pause is the rule (ADR 0029); the user's exceptions are the way out.
         AppSettings settings = _settings.Current;
-        // With overlay.freezeFirst on the pause is the rule (the option no longer counts) and the
-        // user's exceptions are the way out; with it off, the option decides, as before.
-        bool mandatory = _features?.IsEnabled(FeatureCatalog.FreezeFirstKey) == true;
-        if (!mandatory && !settings.Controller.Overlay.PauseGame)
-        {
-            return new PauseOutcome(PauseResult.Disabled);
-        }
-
         await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
@@ -238,7 +222,7 @@ public sealed class GamePauseService : IDisposable
             string? source = null;
             GameCandidate? game;
             PauseOutcome refused;
-            if (_targets is not null && _features?.IsEnabled(FeatureCatalog.FreezeFirstKey) == true)
+            if (_targets is not null)
             {
                 (game, refused, source) = FindTarget(foreground, sessionStartedAt, settings, _targets);
             }
@@ -252,7 +236,7 @@ public sealed class GamePauseService : IDisposable
                 return refused;
             }
 
-            if (mandatory && settings.Controller.Overlay.IsPauseException(game.Process.Name))
+            if (settings.Controller.Overlay.IsPauseException(game.Process.Name))
             {
                 _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.PauseSkipped, "not paused: '" + game.Process.Name + "' is in the pause exceptions");
                 return new PauseOutcome(PauseResult.Excepted, "it is in the pause exceptions", source);
@@ -346,12 +330,12 @@ public sealed class GamePauseService : IDisposable
 
     public void Dispose() => _gate.Dispose();
 
-    /// <summary>With <c>overlay.freezeFirst</c> on: what Playnite says first, the window in front otherwise.
+    /// <summary>What Playnite says first, the window in front otherwise.
     /// Every outcome says where the target came from.</summary>
     private (GameCandidate? Game, PauseOutcome Refused, string Source) FindTarget(
         ForegroundWindow foreground, DateTimeOffset sessionStartedAt, AppSettings settings, PauseTargetResolver targets)
     {
-        // A game found while the overlay combo was held is only checked here (PV2; empty when the switch is off).
+        // A game found while the overlay combo was held is only checked here (PV2).
         PauseTargetResult? fromPlaynite = targets.Resolve(settings, usePrepared: true);
         if (fromPlaynite is null)
         {
@@ -496,7 +480,7 @@ public sealed class GamePauseService : IDisposable
     }
 
     /// <summary>
-    /// Q3b (docs/adr/0030): with <c>overlay.freezeFirst</c> on and the game frozen, the launcher
+    /// Q3b (docs/adr/0030): with the game frozen, the launcher
     /// (Playnite, which also reads the controller) is frozen too, so it cannot take the buttons from
     /// the overlay. Never fails the pause: any refusal is logged and the game stays frozen alone.
     /// The record is rewritten with the launcher before freezing it, and back without it when
@@ -504,7 +488,7 @@ public sealed class GamePauseService : IDisposable
     /// </summary>
     private async Task FreezeLauncherAsync(GameCandidate game, CancellationToken cancellationToken)
     {
-        if (_targets is null || _features?.IsEnabled(FeatureCatalog.FreezeFirstKey) != true)
+        if (_targets is null)
         {
             return;
         }

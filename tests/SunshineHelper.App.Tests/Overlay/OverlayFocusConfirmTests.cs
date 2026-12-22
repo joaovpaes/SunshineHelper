@@ -3,7 +3,7 @@ using Xunit;
 
 namespace SunshineHelper.App.Tests.Overlay;
 
-/// <summary>Q3a: with <c>overlay.freezeFirst</c> on, the app looks again at 100 and 300 ms after the
+/// <summary>Q3a: the app looks again at 100 and 300 ms after the
 /// overlay opened and takes the front back if another program (Playnite, say) took it (ADR 0030).</summary>
 public sealed class OverlayFocusConfirmTests : OverlayHostTest
 {
@@ -65,7 +65,7 @@ public sealed class OverlayFocusConfirmTests : OverlayHostTest
     {
         // D-OVERLAY-TRAVADA-ABERTURA: the app's own request is always refused there, and trying it holds
         // the drawing thread for ~0.3 s in the middle of the slide in.
-        Start(freezeFirst: true);
+        Start();
         Env.FocusElevated(Game);
         Desktop.Refused.Add(FakeOverlayDesktopHandle);
         Host.Open();
@@ -79,24 +79,9 @@ public sealed class OverlayFocusConfirmTests : OverlayHostTest
     }
 
     [Fact]
-    public void Desligada_nao_confirma()
-    {
-        Start(freezeFirst: false);
-        Host.Open();
-        Journal.Clear();
-        Desktop.Foreground = GameWindow;
-
-        Clock.Advance(_first);
-        Clock.Advance(_second);
-
-        Journal.ShouldNotContain("focus:overlay");
-        Logged("focus-confirm").ShouldBeFalse();
-    }
-
-    [Fact]
     public void Sem_pegar_o_foco_nao_confirma()
     {
-        Start(takeFocus: false, freezeFirst: true);
+        Start(takeFocus: false);
         Host.Open();
         Clock.Advance(TimeSpan.FromMilliseconds(300));
         Journal.Clear();
@@ -127,7 +112,7 @@ public sealed class OverlayFocusConfirmTests : OverlayHostTest
     /// <summary>Opens with the switch on; the pause takes no time, so the window is up at once.</summary>
     private void OpenFreezeFirst()
     {
-        Start(freezeFirst: true);
+        Start();
         Host.Open();
         Journal.Clear();
     }
