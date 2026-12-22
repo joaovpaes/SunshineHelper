@@ -89,7 +89,9 @@ A parte do Playnite por sessão foi feita no E12 (adendos do ADR 0035). Launcher
   visível, depois das quatro regras acima (achadas no próprio teste). Reteste no mesmo dia: 180 quadros por segundo num
   monitor de 180 Hz (quedas curtas enquanto o jogo carrega); ao fechar JR3 e JR4, sem a tela "em execução".
 - **Limite conhecido:** transmissão de um app do Sunshine sem Playnite (área de trabalho) deixa a cortina até o limite de
-  60 s, com aviso. O pedido do Trigger não diz qual app é; rever antes de o interruptor vir ligado.
+  60 s, com aviso. O pedido do Trigger não diz qual app é; rever antes de o interruptor vir ligado. **Revisto
+  (2026-12-22, decisão do autor):** só acontece se os comandos do Trigger estiverem também no atalho desse app, e isso é
+  configuração errada; eles vão só no atalho que abre o Playnite. Nada muda no código.
 
 ### Adendo E23d (launchers e aviso, 2026-12-12)
 - **Minimizar:** janela de loja conhecida à frente é minimizada sem esperar o programa (`ShowWindowAsync`); nunca fechada.
@@ -246,6 +248,8 @@ A parte do Playnite por sessão foi feita no E12 (adendos do ADR 0035). Launcher
 - **Registro:** `channel#1009` "streamed app: named <sim/não>, opens through the gate <sim/não>" (nunca o nome do app).
 - **Custo aceito:** quem usa o Playnite sem o porteiro perde os três recursos até configurar o porteiro. App renomeado no
   Sunshine durante a transmissão vale na próxima.
+- **Correção (2026-12-22):** o problema acima não vale "em toda transmissão". Um app do Sunshine sem os comandos do Trigger
+  no próprio atalho não aciona o app. O adendo fica como proteção para quem os puser também em outro atalho.
 
 ### Ajuste D-CORTINA-FECHAR-APOS-RETOMADA (fechar o jogo depois de retomar, 2026-12-22)
 - **Problema (`app.log` de 2026-12-16 a 2026-12-21):** nos 43 fechamentos feitos depois de pausar e retomar a transmissão
@@ -260,6 +264,31 @@ A parte do Playnite por sessão foi feita no E12 (adendos do ADR 0035). Launcher
 - **Registro:** `curtain#6306` "the stream starts with a game open in Playnite".
 - **Custo aceito:** com o Playnite preso em "em execução" (D-PLAYNITE-PRESO-EM-EXECUCAO), a cortina de fechar vai até o
   limite também depois de uma retomada, como já ia sem ela.
+
+### Adendo D-CORTINA-JANELA-NA-FRENTE (janela que o jogo fechado deixa, 2026-12-22, decisão do autor: opção A)
+- **Problema (`app.log`, log do Playnite e Eventos do Windows de 2026-12-21):** um jogo da loja Xbox caiu ao receber o
+  pedido de fechar e saiu 13 s depois; o relatório de erro dele (`CrashReportClient`) ficou na frente. A cortina foi até o
+  limite de 45 s e, ao sair, mostrou esse relatório. Foram 2 casos em 199 cortinas de fechar (o outro, sem janela na frente).
+- **Duas causas:**
+  1. O jogo que sai depois da espera do fechar não avisava a cortina. O Playnite era pedido uma vez só, do jeito simples, e
+     o Windows recusou.
+  2. O Playnite vigia a **pasta** do jogo, e o relatório de erro mora nela: com ele aberto, o "jogo parou" nunca chega, e a
+     cortina o esperava mesmo com o Playnite à frente.
+- **Decisão:** quando o jogo pedido para fechar sai, o Playnite é pedido à frente com a cascata do E23d, de novo a cada 1 s
+  (`CurtainTimings.AskAgain`) enquanto outra janela estiver na frente. O "jogo parou" é esperado por até 8 s
+  (`CurtainTimings.StoppedNotice`; em 163 medidas, o mais lento levou 7,4 s). Depois disso basta o Playnite em tela cheia à
+  frente. O limite passa a ser de 15 s desde a saída do jogo, nunca além do limite do pedido.
+- **Nada é fechado nem minimizado.** A janela que o jogo deixou fica aberta atrás do Playnite, e a pessoa a fecha pelo
+  overlay › Janelas. Descartado: o app fechar essa janela (opção B), porque a pasta do aviso nunca serve para fechar
+  (ADR 0035).
+- **Fora da linha da tela:** um pedido de foco recusado leva ~0,3 s e parava a animação da cortina. Agora ele corre à
+  parte, um de cada vez.
+- **Registro:** `curtain#6308` "asked Playnite to the front again; in front: <programa>", uma linha por transição, e
+  `curtain#6302` "left: Playnite is in front but never said the game stopped".
+- **Custo aceito:** até a pessoa fechar aquela janela, o Playnite pode seguir mostrando o jogo "em execução".
+- **Limites conhecidos:** o app acompanha a saída por 20 s desde o pedido; jogo que demora mais do que isso **e** deixa uma
+  janela segue até os 45 s. Jogo que cai sozinho, sem pedido de fechar, não muda (pode estar reiniciando). Se o Windows
+  recusar sempre, a cortina sai aos 15 s com o aviso de hoje.
 
 ### Nota do spike S1 (2026-12-09)
 Cortina × JR1 a JR4 feito pelo teste automatizado no AP4 (`docs/plano/s1-resultado.md`): nenhum dos 4 usa tela cheia

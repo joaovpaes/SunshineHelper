@@ -347,3 +347,4 @@
 2026-12-22 | - | E18 | em andamento | #564 | - | E18v: aba Controle do editor igual a tela 14 do prototipo; proximo A7 | 173 | 0 | nao
 2026-12-22 | - | A7 | feito | #565 | - | fix(ui): Keep the focus ring on the chosen segmented option (A7) | 35 | 0 | nao
 2026-12-22 | - | E18 | feito | #566 | - | feat(ui): Take every size of the main window from the theme (E18) | 166 | 0 | nao
+2026-12-22 | - | E23f | feito | #567 | - | fix(curtain): Keep the closing curtain until Playnite lets go of the game after a resume (E23) | 124 | 0 | nao

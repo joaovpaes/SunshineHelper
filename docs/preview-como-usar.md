@@ -126,10 +126,12 @@ tem de ser igual ao do arquivo).
    "Procurar"). No Sunshine, o nível de log deve ser **Debug** (o app avisa no Painel se estiver baixo).
 2. Na tela **Perfis**, crie um perfil (nome do aparelho como aparece no Moonlight, resolução, HDR, limite de FPS).
    Um perfil marcado como padrão vale quando nenhum nome bate.
-3. No Sunshine (página web, **Applications**, o seu app, **Command Preparations**), adicione:
+3. No Sunshine (página web, **Applications**, o app que abre o Playnite, **Command Preparations**), adicione:
    - **Do:** `"C:\caminho\da\pasta\SunshineHelper.Trigger.exe" start`
    - **Undo:** `"C:\caminho\da\pasta\SunshineHelper.Trigger.exe" end`
 
+   Coloque os dois só nesse app. Sem eles, a transmissão de outro app do Sunshine (a área de trabalho, por exemplo) não
+   aciona o SunshineHelper.
    O auxiliar lê sozinho o nome e as configurações do aparelho que o Sunshine envia. Funciona com ou sem
    "Run as elevated".
    **Opcional, para o caso de esquecer o app fechado:** acrescente, **antes** do `Trigger start`, um comando

@@ -568,6 +568,82 @@ public class CurtainRuleTests
         CurtainRule.Tick(Open(CurtainKind.EndSession), CurtainFront.Other, _t0 + _timings.EndSession, _timings)
             .Actions.ShouldBe(CurtainActions.Hide | CurtainActions.NoticeTimeout);
 
+    // D-CORTINA-JANELA-NA-FRENTE: the game left 13 s after the request and its error report stayed in front.
+    [Fact]
+    public void A_game_that_left_late_brings_the_limit_down_and_asks_for_Playnite()
+    {
+        var lingering = CurtainRule.Linger(Open(CurtainKind.Close), _timings);
+        var left = _t0.AddSeconds(13);
+
+        var step = CurtainRule.GameLeft(lingering, left, _timings);
+
+        step.Actions.ShouldBe(CurtainActions.FocusPlaynite);
+        step.State.Deadline.ShouldBe(left + _timings.BackToPlaynite);
+        step.State.Deadline.ShouldBeLessThan(lingering.Deadline);
+    }
+
+    [Fact]
+    public void A_game_that_left_at_once_keeps_the_limit_of_the_request()
+    {
+        var closing = Open(CurtainKind.Close);
+
+        CurtainRule.GameLeft(closing, _t0.AddSeconds(1), _timings).State.Deadline.ShouldBe(closing.Deadline);
+    }
+
+    [Theory]
+    [InlineData(CurtainKind.Connect)]
+    [InlineData(CurtainKind.Launch)]
+    [InlineData(CurtainKind.GameEnded)]
+    [InlineData(CurtainKind.EndSession)]
+    public void A_game_that_left_only_matters_to_the_curtain_of_a_close_request(CurtainKind kind)
+    {
+        var state = Open(kind);
+
+        CurtainRule.GameLeft(state, _t0.AddSeconds(1), _timings).ShouldBe(new CurtainStep(state, CurtainActions.None));
+    }
+
+    [Fact]
+    public void A_window_left_in_front_after_the_game_left_is_answered_with_Playnite_once_a_second()
+    {
+        var state = CurtainRule.GameLeft(Open(CurtainKind.Close), _t0, _timings).State;
+        List<int> asked = [];
+
+        for (int ms = 250; ms <= 3000; ms += 250)
+        {
+            var step = CurtainRule.Tick(state, CurtainFront.Other, _t0.AddMilliseconds(ms), _timings);
+            state = step.State;
+            if (step.Actions == CurtainActions.FocusPlaynite)
+            {
+                asked.Add(ms);
+            }
+        }
+
+        asked.ShouldBe([1000, 2000, 3000]);
+    }
+
+    [Fact]
+    public void Nothing_is_asked_while_the_game_is_still_closing() =>
+        CurtainRule.Tick(Open(CurtainKind.Close), CurtainFront.Other, _t0.AddSeconds(5), _timings).Actions.ShouldBe(CurtainActions.None);
+
+    [Fact]
+    public void Playnite_not_ready_or_a_window_of_this_app_is_left_alone()
+    {
+        var state = CurtainRule.GameLeft(Open(CurtainKind.Close), _t0, _timings).State;
+
+        CurtainRule.Tick(state, CurtainFront.NotInTheWay, _t0.AddSeconds(5), _timings).Actions.ShouldBe(CurtainActions.None);
+    }
+
+    [Fact]
+    public void The_wait_for_the_stopped_notice_ends_some_time_after_the_game_left()
+    {
+        var closing = Open(CurtainKind.Close);
+        CurtainRule.AwaitsStopped(closing, _t0.AddSeconds(40), _timings).ShouldBeTrue("the game is still there");
+
+        var left = CurtainRule.GameLeft(closing, _t0, _timings).State;
+        CurtainRule.AwaitsStopped(left, _t0.AddSeconds(7.4), _timings).ShouldBeTrue("the slowest notice ever measured");
+        CurtainRule.AwaitsStopped(left, _t0 + _timings.StoppedNotice, _timings).ShouldBeFalse();
+    }
+
     private static CurtainState Open(CurtainKind kind) => CurtainRule.Open(CurtainState.Hidden, kind, _t0, _timings).State;
 
     private static CurtainState LauncherFor(TimeSpan duration)

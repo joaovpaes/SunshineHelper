@@ -973,6 +973,21 @@ public class CloseGameServiceTests
     }
 
     [Fact]
+    public async Task A_game_that_leaves_late_is_announced_as_closed()
+    {
+        // D-CORTINA-JANELA-NA-FRENTE: the curtain is still up and hears about the game only from here.
+        List<string> events = [];
+        _service.Closing += name => events.Add("closing:" + name);
+        _service.Closed += result => events.Add("closed:" + result);
+        await HoldAsync();
+        _env.Running.Remove(_game);
+
+        await WatchAsync();
+
+        events.ShouldBe(["closing:Charlie", "closed:AwaitingConfirmation", "closed:Closed"]);
+    }
+
+    [Fact]
     public async Task A_espera_tardia_usa_so_o_que_resta_da_confirmacao()
     {
         await HoldAsync();
@@ -1000,6 +1015,8 @@ public class CloseGameServiceTests
     [Fact]
     public async Task Segunda_segurada_durante_a_espera_tardia_fica_com_o_resultado()
     {
+        List<CloseGameResult> announced = [];
+        _service.Closed += announced.Add;
         await HoldAsync();
         _env.WaitGate = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         Task<string?> watch = WatchAsync();
@@ -1009,6 +1026,7 @@ public class CloseGameServiceTests
 
         (await watch).ShouldBeNull();
         _env.Calls.Count(call => call == "front:Playnite.FullscreenApp").ShouldBe(1);
+        announced.ShouldBe([CloseGameResult.AwaitingConfirmation, CloseGameResult.Forced]);
     }
 
     [Fact]

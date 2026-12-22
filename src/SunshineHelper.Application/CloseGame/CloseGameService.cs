@@ -95,7 +95,8 @@ public sealed partial class CloseGameService
     /// <summary>A game is about to be asked to close, or ended (the process name): the curtain goes up (E23).</summary>
     public event Action<string>? Closing;
 
-    /// <summary>The round that raised <see cref="Closing"/> ended, with how it ended.</summary>
+    /// <summary>The round that raised <see cref="Closing"/> ended, with how it ended. A game that leaves later, during
+    /// <see cref="WatchLateExitAsync"/>, raises it once more, as <see cref="CloseGameResult.Closed"/>.</summary>
     public event Action<CloseGameResult>? Closed;
 
     private async Task<CloseGameOutcome> AnnounceAsync(Target target, Func<Task<CloseGameOutcome>> close)
@@ -264,6 +265,7 @@ public sealed partial class CloseGameService
         StartCooldown();
         _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.CloseLate, "'" + target.Process.Name + "' closed on its own after the wait; no second hold needed");
         ReturnToLauncher(_settings.Current);
+        Closed?.Invoke(CloseGameResult.Closed);
         return target.Process.Name;
     }
 

@@ -22,10 +22,14 @@ public sealed class WindowsCurtainWindows : ICurtainWindows
         && PInvoke.ShowWindowAsync((HWND)window, SHOW_WINDOW_CMD.SW_RESTORE)
         && WindowsForegroundFocus.Focus(window) != FocusOutcome.Refused;
 
-    public bool Focus(ProcessIdentity process)
+    public Task<bool> FocusAsync(ProcessIdentity process)
     {
         ArgumentNullException.ThrowIfNull(process);
+        return Task.Run(() => Focus(process));
+    }
 
+    private static bool Focus(ProcessIdentity process)
+    {
         using Process? live = WindowsProcessController.FindLive(process);
         if (live is null)
         {
