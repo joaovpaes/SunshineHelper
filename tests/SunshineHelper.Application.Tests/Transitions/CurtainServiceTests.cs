@@ -47,6 +47,7 @@ public class CurtainServiceTests : ICurtainSurface, IPlayniteNoticeSource, IWind
     private readonly FakeStorePrograms _programs = new();
     private bool _gate = true;
     private readonly GameNameResolver _names;
+    private readonly SessionCursor _cursor = new(new SessionCursorTests.FakeCursor());
 
     public CurtainServiceTests()
     {
@@ -67,7 +68,10 @@ public class CurtainServiceTests : ICurtainSurface, IPlayniteNoticeSource, IWind
             this,
             _signal,
             new LauncherIdentifier(_programs),
-            () => _gate);
+            () => _gate,
+            _cursor);
+        _cursor.Arm();
+        _cursor.Hide();
         _playnite = _env.Start(100, "Playnite.FullscreenApp", _start);
         _game = _env.Start(200, "Charlie", _start);
     }
@@ -767,6 +771,69 @@ public class CurtainServiceTests : ICurtainSurface, IPlayniteNoticeSource, IWind
 
         _restored.ShouldBe(1);
         _screen.TakeLast(2).ShouldBe(["hide", "retracted"]);
+    }
+
+    // D-LAUNCHER-SEM-MOUSE: the person was sent to a window that only the mouse can answer.
+    [Fact]
+    public void The_mouse_shows_only_while_the_person_deals_with_the_launcher()
+    {
+        _fakes.Search.InFolder.Add(new FoundProcess(_game, 1, Elevated: false));
+        AskAboutSteam();
+        _cursor.State.ShouldBe(true, "the controller answers the curtain's own question");
+        _service.Buttons(GamepadButtons.None);
+        _service.Buttons(GamepadButtons.A);
+        _cursor.State.ShouldBe(false);
+
+        _service.Tick();
+        _cursor.State.ShouldBe(false, "the store is still in front");
+
+        _env.Focus(_game);
+        _service.Tick();
+        _service.Tick();
+        _service.IsActive.ShouldBeFalse();
+        _cursor.State.ShouldBe(true);
+        _log.Entries.Count(entry => entry.Message.StartsWith("cursor: ", StringComparison.Ordinal)).ShouldBe(2);
+    }
+
+    [Fact]
+    public void A_question_of_Windows_after_the_launcher_keeps_the_mouse_until_the_next_curtain()
+    {
+        AskAboutSteam();
+        _service.Buttons(GamepadButtons.None);
+        _service.Buttons(GamepadButtons.A);
+        _env.Focus(_env.Start(301, "setup", _start));
+        _question = true;
+        _service.Tick();
+
+        _service.IsActive.ShouldBeFalse();
+        _cursor.State.ShouldBe(false);
+
+        _question = false;
+        Notice("starting");
+        _cursor.State.ShouldBe(true);
+    }
+
+    [Fact]
+    public void A_question_that_sends_the_curtain_away_shows_the_mouse()
+    {
+        Connect();
+        _env.Focus(_playnite);
+        _covers = false;
+        _question = true;
+
+        _service.Tick();
+
+        _cursor.State.ShouldBe(false);
+    }
+
+    [Fact]
+    public void B_keeps_the_mouse_hidden()
+    {
+        AskAboutSteam();
+        _service.Buttons(GamepadButtons.None);
+        _service.Buttons(GamepadButtons.B);
+
+        _cursor.State.ShouldBe(true);
     }
 
     [Fact]

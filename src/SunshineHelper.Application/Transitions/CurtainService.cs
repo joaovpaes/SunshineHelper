@@ -120,6 +120,7 @@ public sealed class CurtainService
     private ForegroundWindow? _front;
     private CurtainLauncher? _frontLauncher;
     private CurtainLauncher? _asking;
+    private bool _questionInFront;
     private (nint Window, CurtainLauncher? Launcher)? _minimized;
     private GamepadButtons? _heldBefore;
     private LauncherGameReport? _report;
@@ -141,6 +142,7 @@ public sealed class CurtainService
     private IDisposable? _watchingPlaynite;
     private readonly LauncherIdentifier _launchers;
     private readonly Func<bool>? _gateRunning;
+    private readonly SessionCursor? _cursor;
 
     /// <summary>How far ending the session is (I43b); null when it is not running.</summary>
     private EndSessionStage? _ending;
@@ -162,7 +164,8 @@ public sealed class CurtainService
         IGameWindowWatch gameWatch,
         IPlayniteGameSignal playniteGame,
         LauncherIdentifier launchers,
-        Func<bool>? gateRunning = null)
+        Func<bool>? gateRunning = null,
+        SessionCursor? cursor = null)
     {
         _surface = surface;
         _coverage = coverage;
@@ -180,6 +183,7 @@ public sealed class CurtainService
         _playniteGame = playniteGame;
         _launchers = launchers;
         _gateRunning = gateRunning;
+        _cursor = cursor;
     }
 
     /// <summary>True while the app must call <see cref="Tick"/>.</summary>
@@ -493,7 +497,9 @@ public sealed class CurtainService
             : "the target is in front";
         CurtainKind kind = _state.Kind;
         CurtainPhase phase = _state.Phase;
+        _questionInFront = front == CurtainFront.Question;
         Do(CurtainRule.Tick(_state, front, _time.GetUtcNow(), _timings), why);
+        _questionInFront = false;
 
         if (phase != CurtainPhase.Hidden && _state.Phase == CurtainPhase.Hidden && front == CurtainFront.Target && PlayniteInFront(seen))
         {
@@ -643,6 +649,7 @@ public sealed class CurtainService
         CurtainState before = _state;
         _state = step.State;
         CurtainActions actions = step.Actions;
+        LendCursor(before);
 
         if (actions.HasFlag(CurtainActions.NoticeTimeout))
         {
@@ -729,6 +736,25 @@ public sealed class CurtainService
                 DiagnosticEvents.CurtainLeft,
                 actions.HasFlag(CurtainActions.NoticeTimeout) ? "left after the limit" : "left: " + why);
             _surface.Hide();
+        }
+    }
+
+    /// <summary>The controller does not reach a store's window or a question of Windows: the pointer the session hid shows
+    /// while the person answers (D-LAUNCHER-SEM-MOUSE). It hides again when the store is left; after a question, which has
+    /// no known end, at the next curtain.</summary>
+    private void LendCursor(CurtainState before)
+    {
+        bool answering = _state.Phase == CurtainPhase.Retracted || (_state.Phase == CurtainPhase.Hidden && _questionInFront);
+        if (answering && (before.Phase != CurtainPhase.Retracted || _state.Phase != CurtainPhase.Retracted))
+        {
+            if (_cursor?.Lend() == true)
+            {
+                _log.Write(DiagnosticLevel.Info, "cursor", DiagnosticEvents.CursorChanged, "cursor: shown while a window waits for the person");
+            }
+        }
+        else if (!answering && _state.Phase != before.Phase && _cursor?.TakeBack() == true)
+        {
+            _log.Write(DiagnosticLevel.Info, "cursor", DiagnosticEvents.CursorChanged, "cursor: hidden again");
         }
     }
 

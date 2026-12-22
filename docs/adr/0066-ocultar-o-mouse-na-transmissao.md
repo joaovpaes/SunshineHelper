@@ -66,3 +66,17 @@ Fatos usados:
 - Uma mudança de tema do Windows no meio da sessão recarrega os ponteiros, e o mouse volta a aparecer até a próxima
   sessão. Risco aceito: é raro.
 - Teste no aparelho: o mouse não aparece na imagem transmitida com o interruptor ligado e volta ao fim da sessão.
+
+## Adendo D-LAUNCHER-SEM-MOUSE (o mouse volta quando uma janela espera a pessoa, 2026-12-22, pedido do autor)
+- **Problema (ensaio do E23, `app.log` 17:27:46):** o launcher pediu atenção, a pessoa apertou A, a cortina saiu e a janela da
+  loja fez uma pergunta. O controle não alcança essa janela, e o mouse da sessão estava escondido.
+- **Decisão:** o app **empresta** o mouse que ele mesmo escondeu enquanto a pessoa responde: do A até a loja sair da frente
+  (ou o jogo assumir a tela); e quando uma pergunta do Windows (`#32770`, ADR 0034) tira a cortina, até a próxima cortina,
+  porque essa pergunta não tem um fim que o app veja.
+- **Limites:** só devolve o que escondeu; a escolha na linha "Mouse" do overlay vale mais que o empréstimo; o fim da sessão
+  recarrega os ponteiros como sempre (P2). Sem interruptor novo: é parte do `transitions.hideCursor`.
+- **Registro:** `cursor#6505` "shown while a window waits for the person" e "hidden again". Custo: uma troca de ponteiros
+  (cerca de 10 ms) na ida e outra na volta.
+- **Alternativa adiada (ideia no `ideias.log`):** uma janela do app que lê a da loja e mostra as opções para o controle. Cada
+  loja desenha a janela do seu jeito, por idioma e versão; muitas não dizem ao Windows quais são os botões; e ler errado pode
+  aceitar um contrato, comprar ou trocar um jogo salvo.

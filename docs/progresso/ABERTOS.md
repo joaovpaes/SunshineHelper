@@ -3,7 +3,7 @@
 Gerado do `problemas.log` por `python tools/gerar_indices.py`: não edite à mão. Aqui vai só o último registro de
 cada ID; a história inteira está no log.
 
-**Em aberto: 19**
+**Em aberto: 18**
 
 | ID | Aberto desde | Último registro | Registros | Resumo | Evidência |
 |---|---|---|---|---|---|
@@ -16,7 +16,6 @@ cada ID; a história inteira está no log.
 | D-MODO-JANELA-NAO-VOLTA-NO-SAIR | 2026-12-15 | 2026-12-15 | 1 | Visto 1 vez, nao reproduzido: sessao manual curta (16 s) com Sair do Jogo pelo cleanup; o app marcou KeepForLater duas vezes (disconnect e Quit com a tela cheia ainda viva) e o modo janela nao voltou | app.log 2026-12-15 18:36:45 e 18:37:01 playnite#6205 KeepForLater |
 | D-OVERLAY-FLUIDEZ-60HZ | 2026-12-15 | 2026-12-15 | 1 | Joao sentiu a abertura e o fechamento do overlay pouco fluidos na TV (Xbox, 60 quadros); pode ser a taxa da tela; sem medida de quadros no log | relato do teste manual da v0.2.0-preview.3 |
 | D-CI-FATAL-NAO-SAI-20S | 2026-12-16 | 2026-12-16 | 2 | Causa vista pelo diagnostico do #488: WerFault (relatorio de erros do Windows) segurou o processo; saiu em 34 s, PC devolvido antes. Proximo passo: desligar o WER no runner ou medir sem ele (sem alar… | run do PR #490, job windows: threads=28, others=WerFault#4528, left after 34 s |
-| D-CORTINA-FECHAR-APOS-RETOMADA | 2026-12-16 | 2026-12-22 | 2 | Corrigido no E23f: ao comecar a transmissao, o app le no registro da extensao se o Playnite esta com um jogo aberto, e a cortina de fechar espera o aviso de jogo parou tambem depois da retomada. Ante… | app.log 2026-12-16 a 2026-12-21; CurtainServiceTests (3 testes novos) |
 | CI-UITEST-TEMPO-ABERTURA | 2026-12-20 | 2026-12-20 | 1 | CI do PR 511: overlay-open-time mediana 159 ms (limite 150), 1a abertura 653; freeze-ms 119, 224 e 5 no jogo falso. 9 execucoes anteriores com a medida: 39 a 62 ms, uma com o mesmo codigo de src (50)… | run 50625188202, job 156211533668 |
 | D-OVERLAY-FECHAR-JOGO-2O-A | 2026-12-20 | 2026-12-20 | 1 | AP4, JR1, sobre o Playnite com o jogo congelado: Fechar o jogo pelo overlay abriu a pergunta, mas o 2o A (confirmar) nao foi aceito; o overlay ficou na pergunta ate a sessao acabar (80 s). Antes: qua… | app.log 2026-12-20 21:11:28 a 21:12:51 (overlay#2002); e2e-20261220-210643 001-fail.png |
 | D-OVERLAY-FECHAR-TRAVA | 2026-12-20 | 2026-12-20 | 2 | PV2, PR 1: o pedido de foco ao fechar saiu da linha que desenha a animacao de saida (FocusAsync). Em 292 saidas medidas, 3 pararam mais de 100 ms (128, 152 e 183); na de 183, ~173 foram esse pedido.… | app.log overlay#2006 e overlay#2007, 2026-12-16 a 2026-12-20 |
@@ -25,4 +24,4 @@ cada ID; a história inteira está no log.
 | D-MOUSE-ESCONDE-DE-NOVO | 2026-12-21 | 2026-12-21 | 1 | Mouse mostrado pela linha Mouse do overlay volta a sumir ao aplicar ajuste, trocar ou criar perfil: HideCursorModule.ApplyAsync esconde sempre, tambem na troca no meio da sessao. Menor; so com transi… | app.log 2026-12-21 11:56:10 e 11:56:14: change module session-cursor: Changed |
 | D-PLAYNITE-PRESO-EM-EXECUCAO | 2026-12-21 | 2026-12-21 | 1 | Xbox, Bloodborne: o Playnite ficou mostrando o jogo em execucao, sem motivo claro (relato do Joao). Provavel: o jogo reiniciou como processo novo e o Playnite seguiu o antigo. O app nao mexe no Playn… | relato do Joao 2026-12-21; app.log 00:06:41 notice Stopped ignorado com o jogo a frente |
 | D-E2E-JOGO-ERRADO | 2026-12-22 | 2026-12-22 | 1 | roteiro do tablet abriu na Steam um jogo que nao e de teste: um jogo novo empurrou a lista do Playnite e a posicao do jr-map.json ficou velha; o Joao cancelou. Correcao: conferir o id do jogo selecio… | e2e-20261222-172345, caso 18-JR2-01 |
-| D-RETOMADA-SEM-FUNDO | 2026-12-22 | 2026-12-22 | 1 | ao retomar a transmissao do Playnite, o app nao religa o fundo preto nem esconde a barra e o mouse: a retomada chega sem o nome do app e, desde o PV14 (#551), sem o nome vale 'nao e o Playnite'. Ante… | app.log 2026-12-22 17:52:10 e 17:55:06 (named False, session-backdrop NothingToDo); app-20261220.lo… |
+| D-LAUNCHER-SEM-MOUSE | 2026-12-22 | 2026-12-22 | 1 | launcher pede atencao, a pessoa aperta A e a janela da loja faz uma pergunta, mas o mouse da sessao esta escondido e ela nao consegue escolher (relato do Joao; no ensaio do E23) | app.log 2026-12-22 17:27:46 (pulled back to show the launcher) sem linha de cursor ate o fim da tra… |

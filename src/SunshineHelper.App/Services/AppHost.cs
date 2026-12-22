@@ -292,7 +292,8 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
             new WindowsGameWindowWatch(post),
             new FilePlayniteGameSignal(log: _diagnosticLog),
             new LauncherIdentifier(new WindowsLauncherPrograms()),
-            new WindowsEndSessionPlaynite().GateRunning);
+            new WindowsEndSessionPlaynite().GateRunning,
+            _sessionCursor);
     }
 
     /// <summary>The same request, from the "Open overlay" button of the Dashboard.</summary>
