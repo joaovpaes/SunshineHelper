@@ -12,6 +12,7 @@ public sealed class SessionCursor
     private readonly Lock _gate = new();
     private bool _armed;
     private bool _hidden;
+    private bool _lent;
 
     public SessionCursor(ISystemCursor cursor)
     {
@@ -39,6 +40,7 @@ public sealed class SessionCursor
         {
             _armed = true;
             _hidden = false;
+            _lent = false;
         }
     }
 
@@ -48,6 +50,7 @@ public sealed class SessionCursor
         lock (_gate)
         {
             _armed = false;
+            _lent = false;
         }
     }
 
@@ -80,8 +83,31 @@ public sealed class SessionCursor
                 return null;
             }
 
+            _lent = false; // The person's own choice is kept.
             _ = hidden ? HideCore() : RestoreCore();
             return _hidden;
+        }
+    }
+
+    /// <summary>Shows the pointer this session hid while the person answers a window that the controller does not reach
+    /// (D-LAUNCHER-SEM-MOUSE); false when there was nothing to lend.</summary>
+    public bool Lend()
+    {
+        lock (_gate)
+        {
+            _lent = _lent || (_armed && _hidden && RestoreCore());
+            return _lent;
+        }
+    }
+
+    /// <summary>Hides the pointer that <see cref="Lend"/> showed; false when it was not lent.</summary>
+    public bool TakeBack()
+    {
+        lock (_gate)
+        {
+            bool lent = _lent;
+            _lent = false;
+            return lent && HideCore();
         }
     }
 
