@@ -53,8 +53,9 @@ public interface ICurtainWindows
     bool Restore(nint window);
 
     /// <summary>Puts the main window of <paramref name="process"/> in front, with the overlay's ways of getting past
-    /// Windows refusing a background app (ADR 0034: the simple request is not enough).</summary>
-    bool Focus(ProcessIdentity process);
+    /// Windows refusing a background app (ADR 0034: the simple request is not enough). Away from the caller's thread: a
+    /// refused request takes ~0.3 s, and the curtain would stop moving at each one.</summary>
+    Task<bool> FocusAsync(ProcessIdentity process);
 }
 
 /// <summary>
@@ -123,6 +124,10 @@ public sealed class CurtainService
     private LauncherGameReport? _report;
     private (ProcessIdentity Process, nint Window)? _gameFront;
     private ProcessIdentity? _watchedGame;
+
+    /// <summary>The last request for the front. One that Windows refuses takes longer than the time between two readings, so
+    /// the next waits for it: never two at once.</summary>
+    private Task _focusing = Task.CompletedTask;
 
     /// <summary>The program whose window went and drew the curtain (D-CORTINA-JOGO-REINICIA): the same one in front again is
     /// a game that restarted itself, not its end.</summary>
@@ -424,7 +429,7 @@ public sealed class CurtainService
 
         if (gone)
         {
-            FocusPlaynite();
+            Do(CurtainRule.GameLeft(_state, _time.GetUtcNow(), _timings), "the game left");
         }
         else if (stillClosing)
         {
@@ -467,6 +472,7 @@ public sealed class CurtainService
         CurtainFront front = TargetInFront(CurtainRule.TargetOf(_state.Kind), seen) ? CurtainFront.Target
             : _frontLauncher is not null ? CurtainFront.KnownLauncher
             : seen.Window != 0 && _coverage.IsQuestion(seen.Window) ? CurtainFront.Question
+            : PlayniteInFront(seen) || seen.Process?.Id == Environment.ProcessId ? CurtainFront.NotInTheWay
             : CurtainFront.Other;
 
         // The only moment a starting game's icon can be read; a game with a cover never needs it.
@@ -479,6 +485,7 @@ public sealed class CurtainService
         string why = _state.StreamOver ? "the stream is over"
             : front == CurtainFront.Question ? "a window asks something (" + FrontName() + ")"
             : _state.Kind == CurtainKind.Connect && !PlayniteInFront(seen) ? "the running game is in front"
+            : _state.Kind == CurtainKind.Close && _playniteRunsGame ? "Playnite is in front but never said the game stopped"
             : "the target is in front";
         CurtainKind kind = _state.Kind;
         CurtainPhase phase = _state.Phase;
@@ -641,7 +648,13 @@ public sealed class CurtainService
 
         if (actions.HasFlag(CurtainActions.FocusPlaynite))
         {
-            FocusPlaynite();
+            bool asked = FocusPlaynite();
+
+            // One line per transition: the first request, when the game left, was not enough.
+            if (asked && before.PlayniteAskedAt is { } last && last == before.GameLeftAt)
+            {
+                _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.CurtainPlayniteAsked, "asked Playnite to the front again; in front: " + FrontName());
+            }
         }
 
         if (actions.HasFlag(CurtainActions.MinimizeFront))
@@ -731,7 +744,7 @@ public sealed class CurtainService
         // Windows hands the focus to whatever is next, not to Playnite (seen on the tablet, E23d).
         if (CurtainRule.TargetOf(_state.Kind) == CurtainTarget.Playnite && !CurtainRule.EndsSession(_state.Kind))
         {
-            FocusPlaynite();
+            _ = FocusPlaynite();
         }
 
         // One line per visit: the window is asked again at every reading while it stays.
@@ -775,7 +788,9 @@ public sealed class CurtainService
             }
 
             // Closing: Playnite is in front but may still say the game is running (seen on the tablet, E23c).
-            if (_state.Kind is CurtainKind.Close or CurtainKind.GameEnded && (_playniteRunsGame || _time.GetUtcNow() - _stopped < RunningScreenFade))
+            DateTimeOffset now = _time.GetUtcNow();
+            if (_state.Kind is CurtainKind.Close or CurtainKind.GameEnded
+                && ((_playniteRunsGame && CurtainRule.AwaitsStopped(_state, now, _timings)) || now - _stopped < RunningScreenFade))
             {
                 return false;
             }
@@ -828,13 +843,17 @@ public sealed class CurtainService
     private bool PlayniteInFront(ForegroundWindow front) =>
         front.Process is { } process && PlayniteNames().Contains(process.Name, StringComparer.OrdinalIgnoreCase);
 
-    private void FocusPlaynite()
+    /// <returns>False when the last request is still running, or there is no Playnite to ask.</returns>
+    private bool FocusPlaynite()
     {
-        IReadOnlyList<ProcessIdentity> playnite = _processes.FindByNames(PlayniteNames());
-        if (playnite.Count > 0)
+        if (!_focusing.IsCompleted || _processes.FindByNames(PlayniteNames()) is not [var playnite, ..])
         {
-            _ = _curtainWindows.Focus(playnite[0]);
+            return false;
         }
+
+        _focusing = _curtainWindows.FocusAsync(playnite);
+        _focusing.Observe(_log, Area, "bring Playnite to the front");
+        return true;
     }
 
     private CurtainView View()

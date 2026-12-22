@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.IO;
 using SunshineHelper.Application.Controller;
 using SunshineHelper.Application.Diagnostics;
+using SunshineHelper.Application.Launcher;
 using SunshineHelper.Application.Overlay;
 using SunshineHelper.Application.Session;
 using SunshineHelper.Domain.Features;
@@ -9,7 +10,9 @@ using SunshineHelper.Domain.Gamepad;
 using SunshineHelper.Domain.Session;
 using SunshineHelper.Domain.Settings;
 using SunshineHelper.Infrastructure.Diagnostics;
+using SunshineHelper.Infrastructure.Launcher;
 using SunshineHelper.Infrastructure.Overlay;
+using SunshineHelper.Infrastructure.Transitions;
 
 namespace SunshineHelper.App.Services;
 
@@ -18,7 +21,8 @@ namespace SunshineHelper.App.Services;
 /// real overlay opens, takes the focus, freezes the game, closes with B and lets the game run again
 /// (TA5a). Then it opens again and walks every screen with the controller, makes a package and marks
 /// a problem (TA5b). Last it applies and saves a profile, checks the open-report line of the log (Q0) and
-/// throws an error on the UI thread to see the app stand (M25) (TA5c).
+/// throws an error on the UI thread to see the app stand (M25) (TA5c). At the end it asks for the front past the window of
+/// another program, as the curtain does (D-CORTINA-JANELA-NA-FRENTE).
 /// The first opening is by the controller combo, and the later ones must meet the opening budget (UX3).
 /// Runs on the UI thread (the overlay's timer lives there) and only ever waits with <c>Task.Delay</c>.
 /// </summary>
@@ -105,6 +109,7 @@ internal static class UiTestRunner
             await WalkScreensAsync(overlay, pad, game, report);
             await ApplyAndSaveProfileAsync(host, overlay, pad, game, report);
             await CheckOpenBudgetAsync(firstOpenReport, report);
+            await CheckFrontPastAnotherWindowAsync(gameExe, game, report);
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {
@@ -120,6 +125,32 @@ internal static class UiTestRunner
         }
 
         return report;
+    }
+
+    /// <summary>The curtain's request for the front, from the background and with the window of another program in front, as
+    /// when a closed game leaves its error report open. The fake game stands for Playnite here.</summary>
+    private static async Task CheckFrontPastAnotherWindowAsync(string gameExe, Process game, UiTestReport report)
+    {
+        using Process other = Process.Start(new ProcessStartInfo(gameExe) { UseShellExecute = false })
+            ?? throw new InvalidOperationException("the second fake program did not start");
+        try
+        {
+            await WaitAsync(() =>
+            {
+                other.Refresh();
+                return other.MainWindowHandle != 0;
+            });
+            _ = WindowsForegroundFocus.Focus(other.MainWindowHandle);
+            report.Add("other-window-in-front", await WaitAsync(() => WindowsForegroundFocus.GetForegroundProcessId() == other.Id), "pid " + other.Id);
+
+            ProcessIdentity asked = new WindowsProcessController().FindByNames([game.ProcessName]).Single(found => found.Id == game.Id);
+            bool answer = await new WindowsCurtainWindows().FocusAsync(asked);
+            report.Add("front-past-other-window", await WaitAsync(() => WindowsForegroundFocus.GetForegroundProcessId() == game.Id), "answered " + answer);
+        }
+        finally
+        {
+            other.Kill();
+        }
     }
 
     /// <summary>A profile that asks for nothing: applying it touches nothing on the PC, and saving into it only

@@ -53,6 +53,10 @@ public enum CurtainFront
     /// <summary>A question box of any other program (Playnite's safe-mode question, a game's error): someone must answer
     /// it, so the curtain leaves at once (addendum E23-CORTINA-DIALOGO of ADR 0034).</summary>
     Question,
+
+    /// <summary>Playnite, but not ready (its loading picture, its "game running" screen), or a window of this app (the
+    /// overlay): not the target yet, and nothing to move out of the way.</summary>
+    NotInTheWay,
 }
 
 public enum CurtainPhase
@@ -103,6 +107,9 @@ public enum CurtainActions
 /// <summary>The limits of the curtain. <see cref="Default"/> holds the values of ADR 0034.</summary>
 /// <param name="GameEnded">The game's window went and Playnite has not said it stopped yet; the process can live ~30 s more.</param>
 /// <param name="CloseLinger">The most a close request stays covered when the game has not left by the end of the polite wait.</param>
+/// <param name="StoppedNotice">How long after the game left Playnite may still say it stopped (163 measured: up to 7.4 s). It
+/// never does while another program of the game's folder is open, such as its error report.</param>
+/// <param name="AskAgain">How often Playnite is asked to the front again while another window keeps it.</param>
 /// <param name="LauncherQuiet">A game that has not shown up after this long, with a store minimized, gets the question too.</param>
 /// <param name="EndSession">Longer than all the limits of ending the session together.</param>
 /// <param name="PlayniteLeft">Playnite takes up to ~6 s to go, and the gate up to ~18 s more (addendum 11 of ADR 0062).</param>
@@ -117,6 +124,8 @@ public sealed record CurtainTimings(
     TimeSpan BackToPlaynite,
     TimeSpan GameEnded,
     TimeSpan CloseLinger,
+    TimeSpan StoppedNotice,
+    TimeSpan AskAgain,
     TimeSpan LauncherAttention,
     TimeSpan LauncherGone,
     TimeSpan LauncherQuiet,
@@ -132,6 +141,8 @@ public sealed record CurtainTimings(
         BackToPlaynite: TimeSpan.FromSeconds(15),
         GameEnded: TimeSpan.FromSeconds(45),
         CloseLinger: TimeSpan.FromSeconds(45),
+        StoppedNotice: TimeSpan.FromSeconds(8),
+        AskAgain: TimeSpan.FromSeconds(1),
         LauncherAttention: TimeSpan.FromSeconds(8),
         LauncherGone: TimeSpan.FromSeconds(2),
         LauncherQuiet: TimeSpan.FromSeconds(20),
@@ -157,6 +168,8 @@ public sealed record CurtainTimings(
 /// <param name="LauncherHidden">A store window was minimized in this transition and is out of sight.</param>
 /// <param name="QuietAsk">The question on screen is about that hidden store: it stays without a store in front.</param>
 /// <param name="StreamOver">The stream ended under the curtain of an ending session: the deadline is its normal way out.</param>
+/// <param name="GameLeftAt">When the game of a close request left; null while it is there.</param>
+/// <param name="PlayniteAskedAt">The last time Playnite was asked to the front because that game left.</param>
 public sealed record CurtainState(
     CurtainPhase Phase,
     CurtainKind Kind,
@@ -167,7 +180,9 @@ public sealed record CurtainState(
     bool AttentionAsked,
     bool LauncherHidden = false,
     bool QuietAsk = false,
-    bool StreamOver = false)
+    bool StreamOver = false,
+    DateTimeOffset? GameLeftAt = null,
+    DateTimeOffset? PlayniteAskedAt = null)
 {
     public static CurtainState Hidden { get; } = new(CurtainPhase.Hidden, CurtainKind.Connect, DateTimeOffset.MinValue, 0, null, null, false);
 }
@@ -232,6 +247,26 @@ public static class CurtainRule
         state.Phase != CurtainPhase.Hidden && state.Kind == CurtainKind.Close
             ? state with { Deadline = state.Deadline - timings.Close + timings.CloseLinger }
             : state;
+
+    /// <summary>The game that was asked to close left. Only Playnite is missing now: it is asked to the front, and the wait for
+    /// it has the limit of going back to Playnite instead of what is left of <see cref="Linger"/>
+    /// (D-CORTINA-JANELA-NA-FRENTE).</summary>
+    public static CurtainStep GameLeft(CurtainState state, DateTimeOffset now, CurtainTimings timings)
+    {
+        if (state.Phase == CurtainPhase.Hidden || state.Kind != CurtainKind.Close)
+        {
+            return new(state, CurtainActions.None);
+        }
+
+        DateTimeOffset limit = now + timings.BackToPlaynite;
+        return new(
+            state with { GameLeftAt = now, PlayniteAskedAt = now, Deadline = limit < state.Deadline ? limit : state.Deadline },
+            CurtainActions.FocusPlaynite);
+    }
+
+    /// <summary>Whether Playnite may still say the game stopped, so its "game running" screen is worth waiting out.</summary>
+    public static bool AwaitsStopped(CurtainState state, DateTimeOffset now, CurtainTimings timings) =>
+        state.GameLeftAt is not { } left || now - left < timings.StoppedNotice;
 
     public static CurtainStep Cancelled(CurtainState state, DateTimeOffset now, CurtainTimings timings)
     {
@@ -309,6 +344,12 @@ public static class CurtainRule
                 : new(
                     state with { Phase = CurtainPhase.Covering, LauncherSince = null, LauncherLastSeen = null, LauncherHidden = false },
                     CurtainActions.HideAttention);
+        }
+
+        // The closed game left a window in front, or Windows refused Playnite the front: nobody else will ask again.
+        if (front == CurtainFront.Other && state.PlayniteAskedAt is { } asked && now - asked >= timings.AskAgain)
+        {
+            return new(state with { PlayniteAskedAt = now }, CurtainActions.FocusPlaynite);
         }
 
         return front == CurtainFront.KnownLauncher ? Launcher(state, now, timings) : Quiet(state, now, timings);
