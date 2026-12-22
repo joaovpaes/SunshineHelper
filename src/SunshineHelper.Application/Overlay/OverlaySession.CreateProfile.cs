@@ -1,26 +1,18 @@
 using SunshineHelper.Application.Controller;
 using SunshineHelper.Application.Diagnostics;
-using SunshineHelper.Application.Features;
 using SunshineHelper.Application.Session;
-using SunshineHelper.Domain.Features;
 using SunshineHelper.Domain.Settings;
 
 namespace SunshineHelper.Application.Overlay;
 
 /// <summary>
-/// "Create profile" for a device that has none (I42, addendum of docs/adr/0023-salvar-no-perfil-pelo-overlay.md), behind
-/// the switch <c>overlay.createProfile</c>: the profile is saved first, then the session starts to use it with the same
-/// values (the picture taken before the stream is not taken again, ADR 0018).
+/// "Create profile" for a device that has none (I42, addendum of docs/adr/0023-salvar-no-perfil-pelo-overlay.md): the
+/// profile is saved first, then the session starts to use it with the same values (the picture taken before the stream
+/// is not taken again, ADR 0018).
 /// </summary>
 public sealed partial class OverlaySession
 {
-    private void OfferNewProfile(AppSettings settings)
-    {
-        if (new FeatureFlags(_host.Settings).IsEnabled(FeatureCatalog.CreateProfileKey))
-        {
-            _model.ConfigureNewProfile(settings.DefaultProfileId);
-        }
-    }
+    private void OfferNewProfile(AppSettings settings) => _model.ConfigureNewProfile(settings.DefaultProfileId);
 
     private async Task CreateProfileAsync()
     {

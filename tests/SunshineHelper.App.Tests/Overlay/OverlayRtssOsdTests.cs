@@ -6,18 +6,17 @@ using Xunit;
 namespace SunshineHelper.App.Tests.Overlay;
 
 /// <summary>The Resources rows of the "Settings and features" tab (I41b): RTSS telemetry (I32) and the mouse pointer,
-/// each behind its release switch and only while a stream session is on (its snapshot puts them back at the end).</summary>
+/// the mouse behind its switch, both only while a stream session is on (its snapshot puts them back at the end).</summary>
 public sealed class OverlayRtssOsdTests : OverlayHostTest
 {
     [Theory]
-    [InlineData(false, true, true, false, null)]
-    [InlineData(true, false, true, false, null)]
-    [InlineData(true, true, null, true, null)]
-    [InlineData(true, true, true, true, true)]
-    [InlineData(true, true, false, true, false)]
-    public void The_rtss_row_depends_on_the_switch_the_session_and_rtss(bool on, bool session, bool? osd, bool shown, bool? state)
+    [InlineData(false, true, false, null)]
+    [InlineData(true, null, true, null)]
+    [InlineData(true, true, true, true)]
+    [InlineData(true, false, true, false)]
+    public void The_rtss_row_depends_on_the_session_and_rtss(bool session, bool? osd, bool shown, bool? state)
     {
-        Start(rtssOsd: on);
+        Start();
         if (!session)
         {
             SessionStore.Content = null;
@@ -36,7 +35,7 @@ public sealed class OverlayRtssOsdTests : OverlayHostTest
     [InlineData(false)]
     public void A_flips_the_statistics_and_the_row_says_so(bool before)
     {
-        Start(rtssOsd: true);
+        Start();
         Services.RtssOsd = before;
         Host.Open();
         Step();
@@ -53,7 +52,7 @@ public sealed class OverlayRtssOsdTests : OverlayHostTest
     [Fact]
     public void Rtss_that_does_not_take_it_is_a_warning()
     {
-        Start(rtssOsd: true);
+        Start();
         Services.RtssOsd = true;
         Services.RtssOsdAccepts = false;
         Host.Open();

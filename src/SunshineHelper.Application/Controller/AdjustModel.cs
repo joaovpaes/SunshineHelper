@@ -159,7 +159,7 @@ public sealed class AdjustModel
         && DeviceProfileRule.CanCreate(_profiles, _client)
         && (FindProfile(_active.ProfileId) is not { } inUse || string.Equals(inUse.Id, _defaultProfileId, StringComparison.Ordinal));
 
-    /// <summary>Lets X make a profile. Called only with the switch on.</summary>
+    /// <summary>Lets X make a profile. Called on every opening.</summary>
     public void OfferNewProfile(string? defaultProfileId)
     {
         _offersNewProfile = true;

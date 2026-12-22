@@ -1,12 +1,10 @@
-using SunshineHelper.Application.Features;
 using SunshineHelper.Application.Session;
-using SunshineHelper.Domain.Features;
 
 namespace SunshineHelper.Application.Overlay;
 
 /// <summary>
-/// The card of the home screen (E27a): the open game and for how long the stream has been on,
-/// behind the switch <c>overlay.nowPlaying</c>. Looked at with the session, once a second.
+/// The card of the home screen (E27a): the open game and for how long the stream has been on.
+/// Looked at with the session, once a second.
 /// </summary>
 public sealed partial class OverlaySession
 {
@@ -17,16 +15,8 @@ public sealed partial class OverlaySession
     private OverlayGame? _game;
     private TimeSpan _nextGameRead;
 
-    private bool NowPlayingOn => new FeatureFlags(_host.Settings).IsEnabled(FeatureCatalog.NowPlayingKey);
-
     private async Task RefreshNowPlayingAsync(SessionStatus status)
     {
-        if (!NowPlayingOn)
-        {
-            _nowPlaying = null;
-            return;
-        }
-
         if (_clock.Elapsed >= _nextGameRead)
         {
             _nextGameRead = _clock.Elapsed + _gameInterval;

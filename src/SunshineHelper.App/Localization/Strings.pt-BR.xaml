@@ -158,11 +158,9 @@
     <sys:String x:Key="Feature.CloseGameOnQuit.Name">Fechar o jogo no "Sair do Jogo" do Moonlight</sys:String>
     <sys:String x:Key="Feature.CloseGameOnQuit.Hint">Quando você escolhe "Sair do Jogo" no Moonlight, o app pede para o jogo que o Playnite abriu durante a transmissão fechar, como clicar no X, para um jogo da Steam não ficar aberto no PC. Nunca fecha à força: se o jogo perguntar "tem certeza?" ou ignorar o pedido, ele fica aberto e o registro diz o motivo. Desligue para voltar ao jeito anterior.</sys:String>
     <sys:String x:Key="Feature.InputThread.Name">Ler o controle do overlay em thread própria</sys:String>
+    <sys:String x:Key="Feature.InputThread.Hint">O overlay lê o controle numa thread própria, e não a cada quadro da tela, para que um quadro lento não atrase nem perca um toque de botão. Desligue para voltar ao funcionamento de antes.</sys:String>
     <sys:String x:Key="Feature.EventIds.Name">Numerar as linhas do log do app</sys:String>
     <sys:String x:Key="Feature.EventIds.Hint">Cada linha do log do app ganha um código de evento (como overlay#2001), para que o relatório e o diagnóstico achem um evento pelo código, e não pela frase. Desligue para gravar as linhas como antes.</sys:String>
-    <sys:String x:Key="Feature.BackToPlaynite.Name">"Voltar ao Playnite" no overlay</sys:String>
-    <sys:String x:Key="Feature.BackToPlaynite.Hint">Liga o "Voltar ao Playnite" na aba Início do overlay: o Playnite vem para a frente e o jogo fica congelado até você voltar para ele (ou passarem 10 minutos, ou a transmissão acabar). Desligue para o item voltar a aparecer como "em breve".</sys:String>
-    <sys:String x:Key="Feature.InputThread.Hint">O overlay lê o controle numa thread própria, e não a cada quadro da tela, para que um quadro lento não atrase nem perca um toque de botão. Desligue para voltar ao funcionamento de antes.</sys:String>
     <sys:String x:Key="Crash.Ui.Title">Algo deu errado</sys:String>
     <sys:String x:Key="Crash.Ui.Text">Uma tela do SunshineHelper teve um erro. A transmissão continua. Se repetir, gere o pacote de diagnóstico na tela Log.</sys:String>
     <sys:String x:Key="Trigger.Missing.Title">O Trigger sumiu</sys:String>
@@ -704,8 +702,6 @@
     <sys:String x:Key="ControllerWait.Title">Aguardando conexão com o Controle…</sys:String>
     <sys:String x:Key="CloseAlert.Busy">Ainda fechando o jogo</sys:String>
     <sys:String x:Key="CloseAlert.Busy.Hint">Espere o pedido anterior terminar.</sys:String>
-    <sys:String x:Key="Feature.CloseGameFromOverlay.Name">"Fechar o jogo" no overlay</sys:String>
-    <sys:String x:Key="Feature.CloseGameFromOverlay.Hint">Liga o "Fechar o jogo" na aba Início do overlay: depois da pergunta, o jogo recebe o pedido para fechar (como o X) e, se não fechar, escolher de novo o encerra. Funciona mesmo com o combo de fechar desligado. Desligue para o item voltar a aparecer como "em breve".</sys:String>
     <sys:String x:Key="Feature.PlayniteNotices.Name">Avisos do Playnite (iniciando, cancelado, parou)</sys:String>
     <sys:String x:Key="Feature.PlayniteNotices.Hint">A extensão do Playnite também avisa o app quando um jogo está iniciando, quando o início é cancelado e quando o jogo para, e qual é a capa do jogo (só o caminho de uma imagem que o Playnite já guarda). Nada muda na tela ainda: a cortina e o overlay vão usar. Vale a partir do próximo jogo iniciado no Playnite.</sys:String>
     <sys:String x:Key="Feature.PlayniteSessionSettings.Name">Playnite durante a transmissão (fica na tela, volta, sem música)</sys:String>
@@ -737,8 +733,6 @@
     <sys:String x:Key="PlayniteRescue.Failed">Não deu para restaurar tudo. Abra o SunshineHelper para ver o que sobrou.</sys:String>
     <sys:String x:Key="Overlay.Item.CloseGame">Fechar o jogo</sys:String>
     <sys:String x:Key="Overlay.Item.CloseGame.Description">Encerra o jogo em execução</sys:String>
-    <sys:String x:Key="Feature.NowPlaying.Name">Jogo atual no overlay</sys:String>
-    <sys:String x:Key="Feature.NowPlaying.Hint">Mostra na aba Início do overlay o jogo aberto, com a capa do Playnite, a loja e há quanto tempo a transmissão está ligada. Precisa da extensão do Playnite para saber o jogo.</sys:String>
     <sys:String x:Key="Overlay.Now.Streaming">Transmitindo há {0}</sys:String>
     <sys:String x:Key="Overlay.Now.NoGame">Nenhum jogo aberto</sys:String>
     <sys:String x:Key="Overlay.Now.NoGameStreaming">Nenhum jogo aberto · transmitindo há {0}</sys:String>
@@ -785,8 +779,6 @@
     <sys:String x:Key="Feature.CoverGame.Hint">Com o jogo pausado, o overlay mostra uma foto dele por trás do painel. Assim a tela não fica presa ao ritmo do jogo parado, e o painel entra e sai com mais quadros por segundo. Se as cores atrás do painel ficarem estranhas, desligue.</sys:String>
     <sys:String x:Key="Feature.HideCursor.Name">Esconder o mouse na transmissão</sys:String>
     <sys:String x:Key="Feature.HideCursor.Hint">O ponteiro do mouse some enquanto a transmissão dura, no PC e no aparelho, e volta como era no fim. Se o app fechar com erro, ele volta quando o app abrir de novo ou quando você reiniciar o PC. Para mostrar o mouse no meio da transmissão, use a linha "Mouse", na aba Ajustes e recursos do overlay.</sys:String>
-    <sys:String x:Key="Feature.CreateProfile.Name">Criar perfil pelo overlay</sys:String>
-    <sys:String x:Key="Feature.CreateProfile.Hint">Quando um aparelho sem perfil próprio transmite com o perfil padrão, a aba Perfis do overlay deixa criar o perfil dele com o controle. Na aba Ajustes e recursos, o X também cria o perfil do aparelho, em vez de mudar o perfil padrão.</sys:String>
     <sys:String x:Key="Overlay.Item.EndSession">Encerrar sessão</sys:String>
     <sys:String x:Key="Overlay.Item.EndSession.Description">Fecha o jogo e o Playnite e encerra a transmissão</sys:String>
     <sys:String x:Key="Overlay.Item.EndSession.Unavailable">Só quando a transmissão abre o Playnite pelo Sunshine Helper. Saia pelo Moonlight.</sys:String>
@@ -802,12 +794,6 @@
     <sys:String x:Key="EndAlert.Playnite">O Playnite não fechou</sys:String>
     <sys:String x:Key="EndAlert.Playnite.Hint">A sessão continua. Feche o Playnite pelo menu dele ou saia pelo Moonlight.</sys:String>
     <sys:String x:Key="EndAlert.Busy">Ainda encerrando a sessão</sys:String>
-    <sys:String x:Key="Feature.EndSession.Name">Encerrar sessão pelo overlay</sys:String>
-    <sys:String x:Key="Feature.EndSession.Hint">Na aba Início do overlay, "Encerrar sessão" pede para o jogo e o Playnite fecharem e termina a transmissão, sem usar o menu do Moonlight. Nada é fechado à força. Com a cortina de transição ligada, ela cobre a tela até o fim, também ao sair pelo menu do Playnite. Só funciona quando o Sunshine abre o Playnite pelo Sunshine Helper.</sys:String>
-    <sys:String x:Key="Feature.RtssOsd.Name">Telemetria do RTSS no overlay</sys:String>
-    <sys:String x:Key="Feature.RtssOsd.Hint">Cada transmissão começa com os números de desempenho do RTSS escondidos. A linha "Telemetria do RTSS", na aba Ajustes e recursos do overlay, liga e desliga. Quando a transmissão acaba, eles voltam a ficar como estavam antes.</sys:String>
-    <sys:String x:Key="Feature.RtssWarning.Name">Aviso do RTSS fechado no overlay</sys:String>
-    <sys:String x:Key="Feature.RtssWarning.Hint">Quando o perfil limita o FPS e o RTSS está fechado, a aba Início do overlay avisa e deixa abrir o RTSS com A. Para abrir sem pedir administrador, o RTSS precisa da opção &quot;Start with Windows&quot; ligada.</sys:String>
     <sys:String x:Key="Overlay.Chip.GameFrozen">Jogo congelado</sys:String>
     <sys:String x:Key="Overlay.Chip.PlayniteMuted">Playnite silenciado</sys:String>
     <sys:String x:Key="Overlay.Hint.Tabs">Abas</sys:String>

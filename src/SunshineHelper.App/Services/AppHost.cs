@@ -570,7 +570,7 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
                         ? Array.Empty<IEnvironmentModule>()
                         : [new SessionBackdropModule(backdrop, new FeatureFlags(settings), diagnosticLog)]),
                     playniteInput,
-                    new RtssOsdModule(_rtssOsd, new FeatureFlags(settings), diagnosticLog),
+                    new RtssOsdModule(_rtssOsd, diagnosticLog),
                     new HideCursorModule(_sessionCursor, new FeatureFlags(settings), diagnosticLog),
                 ],
             store,

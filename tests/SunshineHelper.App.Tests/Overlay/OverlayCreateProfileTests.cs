@@ -15,9 +15,9 @@ public sealed class OverlayCreateProfileTests : OverlayHostTest
 
     private IReadOnlyList<ClientProfile> Saved => Services.Settings.Current.Profiles;
 
-    private void Open(bool on = true, int? fpsLimit = null, string? defaultId = "tv-4k", string device = Device)
+    private void Open(int? fpsLimit = null, string? defaultId = "tv-4k", string device = Device)
     {
-        Start(createProfile: on, fpsLimit: fpsLimit, clientName: device);
+        Start(fpsLimit: fpsLimit, clientName: device);
         Services.Settings.Publish(Services.Settings.Current with { DefaultProfileId = defaultId });
         Host.Open();
         Step();
@@ -106,12 +106,10 @@ public sealed class OverlayCreateProfileTests : OverlayHostTest
         Surface.Model!.NewProfile.ShouldBeNull();
     }
 
-    [Theory]
-    [InlineData(false, "tv-4k")]
-    [InlineData(true, "quarto")]
-    public void With_the_switch_off_or_another_profile_picked_X_saves_as_before(bool on, string defaultId)
+    [Fact]
+    public void With_another_profile_picked_X_saves_as_before()
     {
-        Open(on, fpsLimit: 60, defaultId);
+        Open(fpsLimit: 60, defaultId: "quarto");
         GoTo(OverlayScreen.Adjust);
 
         Press(GamepadButtons.X);
@@ -123,17 +121,9 @@ public sealed class OverlayCreateProfileTests : OverlayHostTest
     }
 
     [Fact]
-    public void Without_the_switch_there_is_no_row()
-    {
-        Open(on: false);
-
-        Surface.Model!.Profiles!.NewProfileDevice.ShouldBeNull();
-    }
-
-    [Fact]
     public void A_device_with_its_own_profile_gets_no_row()
     {
-        Start(createProfile: true, clientName: Device);
+        Start(clientName: Device);
         Services.Settings.Publish(Services.Settings.Current with { Profiles = [.. Saved, Saved[1] with { Id = "meu", Match = new ClientMatchRule { ClientNames = [Device] } }] });
         Host.Open();
         Step();

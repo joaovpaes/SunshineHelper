@@ -6,26 +6,17 @@ using Xunit;
 
 namespace SunshineHelper.App.Tests.Overlay;
 
-/// <summary>"End session" on the overlay's home screen (I43a, ADR 0068): behind the release switch, only with the
+/// <summary>"End session" on the overlay's home screen (I43a, ADR 0068): only with the
 /// launch-wait gate, always after a question; the alert speaks only when the stream goes on.</summary>
 public sealed class OverlayEndSessionTests : OverlayHostTest
 {
-    private void OpenHome(bool on = true, bool gate = true)
+    private void OpenHome(bool gate = true)
     {
-        Start(closeGame: true, endSession: on);
+        Start();
         Services.CanEnd = gate;
         Host.Open();
         Step();
         Journal.Clear();
-    }
-
-    [Fact]
-    public void With_the_switch_off_the_row_is_not_drawn()
-    {
-        OpenHome(on: false);
-
-        Surface.Model!.IsVisible(OverlayItem.EndSession).ShouldBeFalse();
-        Surface.Model.IsAvailable(OverlayItem.EndSession).ShouldBeFalse();
     }
 
     [Fact]

@@ -334,3 +334,4 @@
 2026-12-21 | - | PV8 | feito | - | - | - | - | - | -
 2026-12-21 | - | PV0 | feito | #550 | - | feat(features): Turn every proven switch on by default (PV0) | 141 | 0 | nao
 2026-12-21 | - | PV14 | feito | #551 | - | fix(session): Hide mouse, taskbar and backdrop only in the gated Playnite stream (PV14) | 237 | 0 | nao
+2026-12-21 | - | PV0b | feito | #552 | - | feat(general): Split the switches into Features, Features in testing and Debug (PV0b) | 146 | 0 | nao

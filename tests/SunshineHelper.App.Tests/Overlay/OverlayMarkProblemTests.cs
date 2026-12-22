@@ -33,7 +33,7 @@ public sealed class OverlayMarkProblemTests : OverlayHostTest
     [Fact]
     public void The_probe_tells_the_screen_the_row_and_the_note_for_the_ui_test()
     {
-        Start(markProblem: true, closeGame: true);
+        Start(markProblem: true);
         Host.Open();
         Step();
 

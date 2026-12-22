@@ -1,15 +1,12 @@
 using SunshineHelper.Application.Controller;
 using SunshineHelper.Application.Diagnostics;
-using SunshineHelper.Application.Features;
 using SunshineHelper.Application.Session;
-using SunshineHelper.Domain.Features;
 using SunshineHelper.Domain.Settings;
 
 namespace SunshineHelper.Application.Overlay;
 
 /// <summary>
-/// The "RTSS is closed" row of the home screen (E27b), behind the switch <c>overlay.rtssWarning</c>:
-/// only while the profile in use caps the frame rate. A starts RTSS without administrator.
+/// The "RTSS is closed" row of the home screen (E27b): only while the profile in use caps the frame rate. A starts RTSS without administrator.
 /// </summary>
 public sealed partial class OverlaySession
 {
@@ -21,11 +18,9 @@ public sealed partial class OverlaySession
 
     private TimeSpan _nextRtssRead;
 
-    private bool RtssWarningOn => new FeatureFlags(_host.Settings).IsEnabled(FeatureCatalog.RtssWarningKey);
-
     private async Task RefreshRtssAsync(SessionStatus status)
     {
-        if (!RtssWarningOn || !CapsFrameRate(status))
+        if (!CapsFrameRate(status))
         {
             _model.ShowRtss(RtssWarning.None);
             _nextRtssRead = TimeSpan.Zero;

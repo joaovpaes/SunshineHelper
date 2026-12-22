@@ -1,13 +1,11 @@
 using SunshineHelper.Application.CloseGame;
 using SunshineHelper.Application.Diagnostics;
-using SunshineHelper.Application.Features;
-using SunshineHelper.Domain.Features;
 
 namespace SunshineHelper.Application.Overlay;
 
 /// <summary>
 /// "Close the game" on the home screen (E19c-2, addendum 10 of
-/// docs/adr/0016-fechar-jogo-pelo-controle.md), behind the switch <c>overlay.closeGame</c>. After
+/// docs/adr/0016-fechar-jogo-pelo-controle.md). After
 /// the question, A lets the frozen game run (a frozen program does not answer a request to close),
 /// closes the overlay and asks the game Playnite points at to close, as clicking its X does. How it
 /// went is said by the alert of the close-game combo (screen 33), because the overlay is gone. Choosing
@@ -15,8 +13,6 @@ namespace SunshineHelper.Application.Overlay;
 /// </summary>
 public sealed partial class OverlaySession
 {
-    private bool CloseGameOn => new FeatureFlags(_host.Settings).IsEnabled(FeatureCatalog.CloseGameFromOverlayKey);
-
     /// <summary>The launcher is back in front after the close: Playnite must not stay "not active" (D-PLAYNITE-PRESO-EM-EXECUCAO).
     /// Off the UI thread: finding its window reads the process list.</summary>
     private void LauncherReturned()
