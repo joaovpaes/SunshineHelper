@@ -54,3 +54,4 @@
 - E23f (#567) provado no AP2 em 2026-12-22: 2 de 2 fechamentos depois de retomar cobertos até o Playnite soltar o jogo
 - I43 (#532 a #534) provado: "Encerrar sessão" sem jogo coberto pela cortina até o fim, no AP2 e no AP3 (2 de 2, 2026-12-22)
 - 2026-12-22 · preview.8 no AP2, à mão: JR2, JR6 e JR1 (2 vezes), 2 retomadas, 0 ERROR; achou o mouse da retomada (#579)
+- Retomada (#567, #579) provada no AP2 em 2026-12-22: mouse, barra e fundo voltam; 3 de 3 fechamentos cobertos até o fim

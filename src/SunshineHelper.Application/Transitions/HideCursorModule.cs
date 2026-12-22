@@ -68,6 +68,14 @@ public sealed class HideCursorModule : IEnvironmentModule
             return Task.FromResult(ApplyOutcome.NothingToDo());
         }
 
+        // A change in the middle of the stream applies again. A pointer that shows by then is the person's choice in the
+        // "Mouse" row, or lent for a launcher's window: it stays, and the end reloads the pointers all the same
+        // (D-MOUSE-ESCONDE-DE-NOVO). A hidden one is hidden again: Windows may load the pointers when the screen changes.
+        if (_cursor.State == false)
+        {
+            return Task.FromResult(ApplyOutcome.Changed());
+        }
+
         _cursor.Arm();
         if (!_cursor.Hide())
         {

@@ -75,6 +75,9 @@ Fatos usados:
   porque essa pergunta não tem um fim que o app veja.
 - **Limites:** só devolve o que escondeu; a escolha na linha "Mouse" do overlay vale mais que o empréstimo; o fim da sessão
   recarrega os ponteiros como sempre (P2). Sem interruptor novo: é parte do `transitions.hideCursor`.
+- **Troca no meio da sessão (D-MOUSE-ESCONDE-DE-NOVO, 2026-12-22):** trocar resolução, HDR, FPS ou perfil aplica os módulos de
+  novo. Mouse à mostra nessa hora, pela linha "Mouse" ou emprestado, continua à mostra; mouse escondido é escondido outra vez,
+  porque o Windows pode recarregar os ponteiros quando a tela muda.
 - **Registro:** `cursor#6505` "shown while a window waits for the person" e "hidden again". Custo: uma troca de ponteiros
   (cerca de 10 ms) na ida e outra na volta.
 - **Alternativa adiada (ideia no `ideias.log`):** uma janela do app que lê a da loja e mostra as opções para o controle. Cada

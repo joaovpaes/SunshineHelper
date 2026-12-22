@@ -2,8 +2,8 @@
 
 - ID ou PR: PV14
 - Versão: —
-- Situação: pendente
-- Destino: S-ADB (tablet)
+- Situação: automatizado
+- Destino: `tools/tablet_e2e.ps1`: passo 2 no caso 06; a linha **Mouse** no caso 10e
 
 **Antes:** app, Trigger e porteiro deste PR na pasta do app (o Trigger novo é o que manda o nome do app). O app do
 Playnite no Sunshine abre pelo porteiro (`SunshineHelper.LaunchWait.exe`). Interruptores de fábrica (todos ligados).
@@ -18,8 +18,8 @@ No tablet (AP4):
    _2026-12-22, `main` c265885: 2 vezes no AP3 e 1 no AP2._
 2. [ ] **Dado** o Playnite aberto, **quando** trocar a resolução, o HDR ou o FPS no overlay, **então** o mouse continua
    escondido e a barra continua oculta. No log: `change module 'session-taskbar': Changed`, sem `taskbar: auto-hide back off`
-   antes do fim. _2026-12-22, `main` c265885, AP2: falhou, a barra voltou (D-BARRA-TROCA-NO-MEIO). Corrigido, com teste
-   automático; falta ver no aparelho._
+   antes do fim. _2026-12-22, `main` c265885, AP2: falhou, a barra voltou (D-BARRA-TROCA-NO-MEIO). Corrigido no #581; falta ver
+   no aparelho, no teste automático._
 3. [x] **Dado** o Playnite aberto, **quando** voltar à lista do Moonlight e abrir o Playnite de novo, **então** o mouse
    continua escondido e a linha **Mouse** do overlay não diz "Indisponível". No log: `resumed True` e, depois,
    `cursor: hidden for the session`. _2026-12-22, `main` c265885: 3 de 3 no AP2, pelo log._

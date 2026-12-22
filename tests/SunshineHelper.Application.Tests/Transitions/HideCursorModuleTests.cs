@@ -190,6 +190,50 @@ public class HideCursorModuleTests
         _cursor.Calls.ShouldBe(["restore"]);
     }
 
+    // D-MOUSE-ESCONDE-DE-NOVO: a change of resolution, HDR, FPS or profile in the overlay applies every module again.
+    [Fact]
+    public async Task Mouse_que_a_pessoa_mostrou_continua_a_mostra_depois_de_uma_troca()
+    {
+        var module = NewModule();
+        var snapshot = await module.CaptureAsync(Token);
+        await module.ApplyAsync(Playnite, Token);
+        _session.Change(hidden: false);
+
+        var changed = await module.ApplyAsync(Playnite, Token);
+
+        changed.Status.ShouldBe(ApplyStatus.Changed, "the end still reloads the pointers");
+        _session.State.ShouldBe(false);
+        (await module.RevertAsync(snapshot, Token)).Reverted.ShouldBeTrue();
+        _cursor.Calls.ShouldBe(["hide", "restore", "restore"]);
+    }
+
+    [Fact]
+    public async Task Mouse_emprestado_para_a_janela_do_launcher_atravessa_a_troca_e_depois_some()
+    {
+        var module = NewModule();
+        await module.CaptureAsync(Token);
+        await module.ApplyAsync(Playnite, Token);
+        _session.Lend();
+
+        await module.ApplyAsync(Playnite, Token);
+
+        _session.State.ShouldBe(false);
+        _session.TakeBack().ShouldBeTrue();
+        _session.State.ShouldBe(true);
+    }
+
+    [Fact]
+    public async Task Mouse_escondido_e_escondido_outra_vez_na_troca()
+    {
+        var module = NewModule();
+        await module.CaptureAsync(Token);
+        await module.ApplyAsync(Playnite, Token);
+
+        await module.ApplyAsync(Playnite, Token); // Windows may load the pointers again when the screen changes.
+
+        _cursor.Calls.ShouldBe(["hide", "hide"]);
+    }
+
     private static DesiredEnvironment Playnite => new() { GatedApp = true };
 
     private HideCursorModule NewModule() => new(_session, _flags, NullDiagnosticLog.Instance);
