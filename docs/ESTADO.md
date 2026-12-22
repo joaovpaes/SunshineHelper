@@ -10,10 +10,7 @@
   `SUNSHINE_APP_NAME` e o app confere no `apps.json`. Falta o roteiro `docs/testes/pv14-sessao-so-no-playnite.md` no AP4
 - PV0b mesclado (#552): tela Geral com Recursos (5 preferências), Recursos em teste (vazio, escondido) e Debug (2); as chaves
   provadas saem da tela até o PV13 (adendo do ADR 0039; `FeatureGroup` no `FeatureCatalog`)
-- PV13a (#553), PV13b (#554) e PV13c (#555) mesclados: saem 15 chaves do overlay; o jogo sempre congela antes do overlay
-- PV13d mesclado (#556): saem 6 chaves do porteiro e do Playnite no app; o porteiro não lê mais o `settings.json`
-- PV13e mesclado (#557): extensão 1.6.0 sem ler o `settings.json`; saem 3 chaves da extensão (adendo do ADR 0035)
-- PV13f mesclado (#558, PV13 feito): nenhuma chave "provada" sobra (o grupo `Proven` fica vazio para os próximos)
+- PV13 feito (#553 a #558): saem as chaves provadas (overlay, porteiro, Playnite, extensão 1.6.0); `Proven` fica vazio
 - PV2 mesclado (#559): foto do overlay na resolução da tela (adendo 5 do ADR 0015); captura pela placa virou a I45
 - PV10 (PR deste ramo): item do perfil que falha no começo vira aviso na 1ª abertura do overlay (João escolheu A);
   sem interruptor (só texto na linha de aviso que já existe)
