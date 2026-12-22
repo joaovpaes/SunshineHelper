@@ -38,10 +38,9 @@ public class FeatureFlagsTests
             empty.With(feature.Key, false).IsEnabled(feature.Key).ShouldBeFalse();
         }
 
-        // 0.1.0 candidate (decision of 2026-12-09): later ones added by decision of the author (the last two on 2026-12-20,
-        // D-OVERLAY-PRIMEIRA-ABERTURA); "Mark problem" off.
-        FeatureCatalog.All.Count(f => f.OnByDefault).ShouldBe(12);
-        empty.IsEnabled(FeatureCatalog.MarkProblemKey).ShouldBeFalse();
+        // PV0 (decision of the author, 2026-12-21): every switch proven on a device comes on; only "Mark problem", a tool
+        // for tests, stays off.
+        FeatureCatalog.All.Where(f => !f.OnByDefault).Select(f => f.Key).ShouldBe([FeatureCatalog.MarkProblemKey]);
     }
 
     [Fact]

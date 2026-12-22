@@ -109,10 +109,10 @@ public class PlayniteSessionModuleTests
     }
 
     [Fact]
-    public void Interruptor_nasce_desligado()
+    public void Interruptor_vem_ligado_desde_o_PV0()
     {
         FeatureCatalog.PlayniteSessionSettingsKey.ShouldBe("playnite.sessionSettings");
-        FeatureCatalog.IsOnByDefault(FeatureCatalog.PlayniteSessionSettingsKey).ShouldBeFalse();
+        FeatureCatalog.IsOnByDefault(FeatureCatalog.PlayniteSessionSettingsKey).ShouldBeTrue();
     }
 
     private sealed class FakeFlags : IFeatureFlags

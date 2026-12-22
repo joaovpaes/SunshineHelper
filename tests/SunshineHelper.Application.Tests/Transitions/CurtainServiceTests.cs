@@ -908,7 +908,8 @@ public class CurtainServiceTests : ICurtainSurface, IPlayniteNoticeSource, IWind
     private static AppSettings Settings(bool on) => AppSettings.CreateDefault() with
     {
         Launcher = new LauncherSettings { ProcessNames = ["Playnite.FullscreenApp"] },
-        Features = new FeatureSettings { Flags = new Dictionary<string, bool> { [FeatureCatalog.CurtainKey] = on } },
+        // "End session" off unless a test turns it on: it adds the watch on Playnite (I43c), on by default since PV0.
+        Features = new FeatureSettings { Flags = new Dictionary<string, bool> { [FeatureCatalog.CurtainKey] = on, [FeatureCatalog.EndSessionKey] = false } },
     };
 
     private string[] NoticeLines() =>

@@ -2,8 +2,8 @@ namespace SunshineHelper.Domain.Features;
 
 /// <summary>One release switch the General screen can show. <see cref="TextKey"/> is the prefix of
 /// the two UI strings (<c>TextKey.Name</c> and <c>TextKey.Hint</c>).</summary>
-/// <param name="OnByDefault">The state when the key is missing from the file (decided per release; the
-/// 0.1.0 candidate turns the six proven switches on, ADR 0040).</param>
+/// <param name="OnByDefault">The state when the key is missing from the file (decided per release, ADR 0040; PV0 of
+/// 2026-12-21 turns on every switch proven on a device, all but "Mark problem").</param>
 public sealed record FeatureDefinition(string Key, string TextKey, bool OnByDefault = false);
 
 /// <summary>The release switches this build ships with. Every key here must also have a line in
@@ -170,31 +170,31 @@ public static class FeatureCatalog
         new FeatureDefinition(EventIdsKey, "Feature.EventIds", OnByDefault: true),
         new FeatureDefinition(BackToPlayniteKey, "Feature.BackToPlaynite", OnByDefault: true),
         new FeatureDefinition(CloseGameFromOverlayKey, "Feature.CloseGameFromOverlay", OnByDefault: true),
-        new FeatureDefinition(NowPlayingKey, "Feature.NowPlaying"),
-        new FeatureDefinition(RtssWarningKey, "Feature.RtssWarning"),
-        new FeatureDefinition(PlayniteNoticesKey, "Feature.PlayniteNotices"),
-        new FeatureDefinition(PlayniteSessionSettingsKey, "Feature.PlayniteSessionSettings"),
-        new FeatureDefinition(PlayniteRescueMenuKey, "Feature.PlayniteRescueMenu"),
-        new FeatureDefinition(CurtainKey, "Feature.Curtain"),
-        new FeatureDefinition(ClearPlayniteSafeStartKey, "Feature.ClearPlayniteSafeStart"),
-        new FeatureDefinition(SilentLaunchersKey, "Feature.SilentLaunchers"),
-        new FeatureDefinition(HideTaskbarKey, "Feature.HideTaskbar"),
-        new FeatureDefinition(SessionBackdropKey, "Feature.SessionBackdrop"),
-        new FeatureDefinition(ReactivatePlayniteKey, "Feature.ReactivatePlaynite"),
-        new FeatureDefinition(QuietPlayniteKey, "Feature.QuietPlaynite"),
-        new FeatureDefinition(HoldStickComboKey, "Feature.HoldStickCombo"),
+        new FeatureDefinition(NowPlayingKey, "Feature.NowPlaying", OnByDefault: true),
+        new FeatureDefinition(RtssWarningKey, "Feature.RtssWarning", OnByDefault: true),
+        new FeatureDefinition(PlayniteNoticesKey, "Feature.PlayniteNotices", OnByDefault: true),
+        new FeatureDefinition(PlayniteSessionSettingsKey, "Feature.PlayniteSessionSettings", OnByDefault: true),
+        new FeatureDefinition(PlayniteRescueMenuKey, "Feature.PlayniteRescueMenu", OnByDefault: true),
+        new FeatureDefinition(CurtainKey, "Feature.Curtain", OnByDefault: true),
+        new FeatureDefinition(ClearPlayniteSafeStartKey, "Feature.ClearPlayniteSafeStart", OnByDefault: true),
+        new FeatureDefinition(SilentLaunchersKey, "Feature.SilentLaunchers", OnByDefault: true),
+        new FeatureDefinition(HideTaskbarKey, "Feature.HideTaskbar", OnByDefault: true),
+        new FeatureDefinition(SessionBackdropKey, "Feature.SessionBackdrop", OnByDefault: true),
+        new FeatureDefinition(ReactivatePlayniteKey, "Feature.ReactivatePlaynite", OnByDefault: true),
+        new FeatureDefinition(QuietPlayniteKey, "Feature.QuietPlaynite", OnByDefault: true),
+        new FeatureDefinition(HoldStickComboKey, "Feature.HoldStickCombo", OnByDefault: true),
         new FeatureDefinition(RestartDesktopPlayniteKey, "Feature.RestartDesktopPlaynite", OnByDefault: true),
-        new FeatureDefinition(ControllerNoticeKey, "Feature.ControllerNotice"),
-        new FeatureDefinition(RtssOsdToggleKey, "Feature.RtssOsd"),
+        new FeatureDefinition(ControllerNoticeKey, "Feature.ControllerNotice", OnByDefault: true),
+        new FeatureDefinition(RtssOsdToggleKey, "Feature.RtssOsd", OnByDefault: true),
         new FeatureDefinition(FreezeAndFrontKey, "Feature.FreezeAndFront", OnByDefault: true),
         new FeatureDefinition(UnlockBeforeFreezeKey, "Feature.UnlockBeforeFreeze", OnByDefault: true),
         new FeatureDefinition(WarmUpWindowKey, "Feature.WarmUpWindow", OnByDefault: true),
-        new FeatureDefinition(SmoothWindowKey, "Feature.SmoothWindow"),
-        new FeatureDefinition(PrepareWhileHeldKey, "Feature.PrepareWhileHeld"),
-        new FeatureDefinition(CoverGameKey, "Feature.CoverGame"),
-        new FeatureDefinition(HideCursorKey, "Feature.HideCursor"),
-        new FeatureDefinition(CreateProfileKey, "Feature.CreateProfile"),
-        new FeatureDefinition(EndSessionKey, "Feature.EndSession"),
+        new FeatureDefinition(SmoothWindowKey, "Feature.SmoothWindow", OnByDefault: true),
+        new FeatureDefinition(PrepareWhileHeldKey, "Feature.PrepareWhileHeld", OnByDefault: true),
+        new FeatureDefinition(CoverGameKey, "Feature.CoverGame", OnByDefault: true),
+        new FeatureDefinition(HideCursorKey, "Feature.HideCursor", OnByDefault: true),
+        new FeatureDefinition(CreateProfileKey, "Feature.CreateProfile", OnByDefault: true),
+        new FeatureDefinition(EndSessionKey, "Feature.EndSession", OnByDefault: true),
     ];
 
     /// <summary>The state of a key the file does not mention: the catalog default; unknown keys are off.</summary>

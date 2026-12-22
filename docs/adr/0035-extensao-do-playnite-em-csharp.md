@@ -179,3 +179,17 @@ o primeiro chegar ao Playnite.
 
 **Consequências.** Uma versão futura do Playnite que leia o controle por outro caminho deixa a chave sem efeito; o
 registro `SunshineHelper bridge: stick shield off ...` no log do Playnite mostra quando o formato mudou.
+
+## Adendo de 2026-12-21 · PV0: chave ausente vale ligada (extensão 1.5.0)
+
+**Contexto.** No PV0 o autor decidiu que todos os interruptores provados no aparelho vêm ligados de fábrica. O app
+grava no `settings.json` só as chaves que a pessoa mudou e lê a ausente pelo padrão do catálogo; a extensão lia a
+ausente como desligada. Só virar o padrão do app deixaria `playnite.notices`, `playnite.rescueMenu` e
+`playnite.holdStickCombo` desligados do lado da extensão.
+
+**Decisão.** A extensão 1.5.0 procura a chave valendo `false`: chave não mencionada vale ligada, como no catálogo.
+Arquivo ausente, vazio ou ilegível continua desligado (a extensão age como no E12a). Um teste confere que o catálogo diz
+"ligada por padrão" para as três chaves.
+
+**Consequências.** Com a extensão 1.4.0 ou anterior instalada, as três seguem desligadas até a pessoa atualizar a
+extensão pela tela do app (D-PLAYNITE-EXTENSAO-DESATUALIZADA); as notas da `preview.8` pedem para conferir a 1.5.0.
