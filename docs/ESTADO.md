@@ -7,14 +7,15 @@
 - `ideias.log` só com ideias não implantadas (João); as feitas, em `docs/historico/ideias-feitas.log`
 - PV3, PV11 e PV12 mesclados (#544 a #546); detalhes em `docs/historico/ESTADO-ate-2026-12-21.md`
 - PV6 mesclado (#547, só documentação): de 13 a 21/12 a extensão gravou 301 avisos de início e o app recebeu os 301;
-  nenhum se perdeu. O problema do aviso de início está fechado
+  nenhum se perdeu. Problema do aviso de início fechado
 - PV8 (PR aberto): corrigido o BOM do diagnóstico (#548); fechado o "Sair do Jogo" que fechou o JR4; adiados com
   motivo D-MUSICA-TELA (correção já decidida no ADR 0063) e A7 (até o E18)
 - PV0 mesclado (#550): tudo ligado de fábrica menos `markProblem`; extensão 1.5.0 lê chave ausente como ligada
 - PV14 mesclado (#551): mouse, barra e tela preta só na transmissão do app que abre pelo porteiro; o Trigger manda
-  `SUNSHINE_APP_NAME` e o app confere no `apps.json`. Falta o roteiro `docs/testes/pv14-sessao-so-no-playnite.md` no AP4.
-  Ramo `feat/pv0b-general-groups` já criado, com o registro do merge
-- **Próximo:** PV0b (3 grupos na tela Geral) → PV13 (remover os interruptores provados, por área, antes da `rc.1`).
+  `SUNSHINE_APP_NAME` e o app confere no `apps.json`. Falta o roteiro `docs/testes/pv14-sessao-so-no-playnite.md` no AP4
+- PV0b (PR aberto): tela Geral com Recursos (5 preferências), Recursos em teste (vazio, escondido) e Debug (2); as chaves
+  provadas saem da tela até o PV13 (adendo do ADR 0039; `FeatureGroup` no `FeatureCatalog`)
+- **Próximo:** PV13 (remover os interruptores provados, por área, antes da `rc.1`).
   Depois PV2, PV9, PV10 (decisão do João)
 - Bloqueios: nenhum. Problemas em aberto: `docs/progresso/ABERTOS.md` (gerado)
 - PV2 (abertura do overlay com jogo): PRs #519 a #525 mesclados. Decisão pendente: foto reduzida em 4K (custo de 63 a

@@ -69,7 +69,10 @@ modo professor): **Bloqueio** (ID) · **Pergunta** objetiva · **Opções** A e 
 ## Interruptor de recurso (feature flag)
 - Chave booleana em `features` no settings (ex.: `features.freezeBeforeShow`), lida por um serviço `IFeatureFlags` na
   Application; nunca `if` espalhado lendo o arquivo.
-- Na tela Geral, grupo "Recursos em teste" com a chave e uma frase do que ela faz.
+- Na tela Geral (PV0b, adendo do ADR 0039), cada chave tem um `FeatureGroup` em `FeatureCatalog`: chave nova de
+  lançamento é `Testing` (cartão "Recursos em teste", desligada); provada no aparelho vira `Proven` (ligada, fora da
+  tela, removida depois); preferência que fica é `Preference` ("Recursos") e ferramenta de diagnóstico é `Debug`, ambas
+  `permanente` no registro.
 - **Primeira preview:** a chave vem desligada; o usuário liga para testar. **Preview seguinte:** se o teste passou, vem
   ligada. **Versão estável seguinte:** a chave e o caminho antigo são removidos (registre no ROADMAP como limpeza).
 - Desligar a chave volta exatamente ao comportamento anterior, sem reiniciar o app.

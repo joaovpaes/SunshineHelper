@@ -188,7 +188,11 @@
     <sys:String x:Key="General.Updates">Atualizações</sys:String>
     <sys:String x:Key="General.More">Mais opções</sys:String>
     <sys:String x:Key="General.Features">Recursos em teste</sys:String>
-    <sys:String x:Key="General.Features.Hint">Recursos novos que vêm desligados. Ligue um para testá-lo; desligue para voltar ao jeito anterior do app. Vale na hora, sem reiniciar o app.</sys:String>
+    <sys:String x:Key="General.Features.Hint">Recursos novos que ainda não passaram no teste do aparelho. Ligue um para testá-lo; desligue para voltar ao jeito anterior do app. Vale na hora, sem reiniciar o app.</sys:String>
+    <sys:String x:Key="General.Preferences">Recursos</sys:String>
+    <sys:String x:Key="General.Preferences.Hint">O que o app faz na transmissão do Playnite. Ligue ou desligue como preferir; vale na hora, sem reiniciar o app.</sys:String>
+    <sys:String x:Key="General.Debug">Debug</sys:String>
+    <sys:String x:Key="General.Debug.Hint">Ferramentas para investigar um problema. Não mudam a transmissão.</sys:String>
     <sys:String x:Key="Feature.FreezeFirst.Name">Congelar o jogo antes do overlay e achá-lo pelo Playnite</sys:String>
     <sys:String x:Key="Feature.FreezeFirst.Hint">O overlay congela o jogo um instante antes de aparecer (a caixa de pausar deixa de valer; jogos em "pauseExceptions" do settings.json ficam de fora), e o app acha o jogo pelo Playnite em vez de pela janela da frente. Desligue para voltar ao jeito anterior.</sys:String>
     <sys:String x:Key="Feature.RestartOpenPlaynite.Name">Reabrir o Playnite quando a transmissão começa com ele já aberto</sys:String>

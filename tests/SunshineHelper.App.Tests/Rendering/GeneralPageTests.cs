@@ -42,6 +42,37 @@ public sealed class GeneralPageTests : IDisposable
         }
     }
 
+    [Fact]
+    public async Task The_switches_sit_in_features_and_debug_and_the_empty_testing_card_hides()
+    {
+        var host = await AppHost.StartOfflineAsync(AppSettings.CreateDefault(), _folder);
+        try
+        {
+            var environment = new FakeMainWindowEnvironment();
+            var seen = Sta.Run(() =>
+            {
+                var content = PageLayout.Open(host, environment, "General");
+                string[] Keys(string list) =>
+                    [.. ((System.Windows.Controls.Panel)content.FindName(list)).Children.OfType<CheckBox>().Select(b => (string)b.Tag)];
+                Visibility Shown(string panel) => ((FrameworkElement)content.FindName(panel)).Visibility;
+                return (Preferences: Keys("PreferencesList"), Debug: Keys("DebugList"), Testing: Keys("FeaturesList"),
+                    PreferencesShown: Shown("PreferencesPanel"), DebugShown: Shown("DebugPanel"), TestingShown: Shown("FeaturesPanel"));
+            });
+
+            seen.Preferences.Length.ShouldBe(5);
+            seen.Debug.ShouldBe(["diagnostics.markProblem", "diagnostics.eventIds"]);
+            seen.Testing.ShouldBeEmpty();
+            seen.PreferencesShown.ShouldBe(Visibility.Visible);
+            seen.DebugShown.ShouldBe(Visibility.Visible);
+            seen.TestingShown.ShouldBe(Visibility.Collapsed);
+            environment.Calls.ShouldBeEmpty("showing the page changes nothing");
+        }
+        finally
+        {
+            await host.DisposeAsync();
+        }
+    }
+
     [Theory]
     [InlineData(null, 0)]
     [InlineData("light", 1)]

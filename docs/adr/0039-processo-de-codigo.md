@@ -25,6 +25,22 @@ sem chave dificultam revisar e voltar atrás.
 - **Interruptor no 0.1:** grupo simples "Recursos em teste" na tela Geral **atual** (sem remodelação), dependente das
   configurações seguras do Q6 (C3). Desligado na primeira preview.
 
+## Adendo (2026-12-21, aceito pelo autor): três grupos de interruptores na tela Geral (PV0b)
+
+- **Problema:** com o PV0, quase todo interruptor de lançamento já veio ligado de fábrica; a lista "Recursos em teste"
+  ficou com 34 chaves, misturando o que ainda está em teste, preferências que ficam e ferramentas de diagnóstico.
+- **Decisão (João, ROADMAP PV0b):** cada chave tem um grupo em `FeatureCatalog` (`FeatureGroup`), e a tela Geral mostra:
+  - **Recursos:** preferências permanentes da pessoa (silenciar o Playnite, abrir as lojas em silêncio, esconder o mouse,
+    ocultar a barra, tela preta). Tipo `permanente` em `docs/interruptores.md`; nunca removidas por limpeza.
+  - **Recursos em teste:** só chave de lançamento que ainda não passou no aparelho; vem desligada; o cartão some quando
+    vazio.
+  - **Debug:** `diagnostics.markProblem` e `diagnostics.eventIds`, também `permanente`.
+  - Chave de lançamento já provada vem ligada e **sai da tela**; continua no `settings.json` até o PV13 removê-la com o
+    caminho antigo.
+- **Garantia:** testes conferem os grupos, que "em teste" vem desligada e "provada" vem ligada, e que o tipo do registro
+  bate com o grupo.
+- **Risco aceito:** até o PV13, desligar uma chave provada só pelo `settings.json`. PR do PV0b.
+
 ## Alternativas consideradas
 
 - **Só revisão humana:** o autor não é programador.

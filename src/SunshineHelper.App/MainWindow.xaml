@@ -1222,11 +1222,23 @@
                             Content="{DynamicResource General.Report.Generate}" Click="OnGenerateReport" />
 
                     </StackPanel></Border>
-<Border x:Name="FeaturesPanel" Margin="0,24,0,0" Style="{StaticResource Card}" Visibility="Collapsed"><StackPanel>
+<Border x:Name="PreferencesPanel" Margin="{StaticResource Space.Top.6}" Style="{StaticResource Card}" Visibility="Collapsed"><StackPanel>
+                        <TextBlock Style="{StaticResource Text.CardTitle}" Text="{DynamicResource General.Preferences}" />
+                        <TextBlock Margin="{StaticResource Space.Top.2}" Style="{StaticResource Text.Dim}" TextWrapping="Wrap"
+                                   Text="{DynamicResource General.Preferences.Hint}" />
+                        <StackPanel x:Name="PreferencesList" />
+</StackPanel></Border>
+<Border x:Name="FeaturesPanel" Margin="{StaticResource Space.Top.6}" Style="{StaticResource Card}" Visibility="Collapsed"><StackPanel>
                         <TextBlock Style="{StaticResource Text.CardTitle}" Text="{DynamicResource General.Features}" />
                         <TextBlock Margin="{StaticResource Space.Top.2}" Style="{StaticResource Text.Dim}" TextWrapping="Wrap"
                                    Text="{DynamicResource General.Features.Hint}" />
                         <StackPanel x:Name="FeaturesList" />
+</StackPanel></Border>
+<Border x:Name="DebugPanel" Margin="{StaticResource Space.Top.6}" Style="{StaticResource Card}" Visibility="Collapsed"><StackPanel>
+                        <TextBlock Style="{StaticResource Text.CardTitle}" Text="{DynamicResource General.Debug}" />
+                        <TextBlock Margin="{StaticResource Space.Top.2}" Style="{StaticResource Text.Dim}" TextWrapping="Wrap"
+                                   Text="{DynamicResource General.Debug.Hint}" />
+                        <StackPanel x:Name="DebugList" />
 </StackPanel></Border>
                 <TextBlock x:Name="GeneralMessage" Margin="{StaticResource Space.Top.4}" Style="{StaticResource Text.Dim}" TextWrapping="Wrap" />
             </StackPanel>

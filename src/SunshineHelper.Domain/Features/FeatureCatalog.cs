@@ -1,10 +1,27 @@
 namespace SunshineHelper.Domain.Features;
 
-/// <summary>One release switch the General screen can show. <see cref="TextKey"/> is the prefix of
+/// <summary>Where a switch sits on the General screen (PV0b, addendum of docs/adr/0039-processo-de-codigo.md).</summary>
+public enum FeatureGroup
+{
+    /// <summary>A launch switch already proven on a device: on by default, off the screen, removed by PV13.</summary>
+    Proven,
+
+    /// <summary>A launch switch still waiting for the device test: off by default, in "Features in testing".</summary>
+    Testing,
+
+    /// <summary>A permanent preference of the person: stays, in "Features".</summary>
+    Preference,
+
+    /// <summary>A permanent tool for tests and diagnosis: stays, in "Debug".</summary>
+    Debug,
+}
+
+/// <summary>One switch the General screen can show. <see cref="TextKey"/> is the prefix of
 /// the two UI strings (<c>TextKey.Name</c> and <c>TextKey.Hint</c>).</summary>
 /// <param name="OnByDefault">The state when the key is missing from the file (decided per release, ADR 0040; PV0 of
 /// 2026-12-21 turns on every switch proven on a device, all but "Mark problem").</param>
-public sealed record FeatureDefinition(string Key, string TextKey, bool OnByDefault = false);
+/// <param name="Group">The card of the General screen; a new launch switch is <see cref="FeatureGroup.Testing"/>.</param>
+public sealed record FeatureDefinition(string Key, string TextKey, bool OnByDefault = false, FeatureGroup Group = FeatureGroup.Proven);
 
 /// <summary>The release switches this build ships with. Every key here must also have a line in
 /// docs/interruptores.md (rule of the sh-padroes-codigo skill).</summary>
@@ -163,11 +180,11 @@ public static class FeatureCatalog
     [
         new FeatureDefinition(FreezeFirstKey, "Feature.FreezeFirst", OnByDefault: true),
         new FeatureDefinition(RestartOpenPlayniteKey, "Feature.RestartOpenPlaynite", OnByDefault: true),
-        new FeatureDefinition(MutePlayniteDuringGameKey, "Feature.MutePlayniteDuringGame", OnByDefault: true),
-        new FeatureDefinition(MarkProblemKey, "Feature.MarkProblem"),
+        new FeatureDefinition(MutePlayniteDuringGameKey, "Feature.MutePlayniteDuringGame", OnByDefault: true, Group: FeatureGroup.Preference),
+        new FeatureDefinition(MarkProblemKey, "Feature.MarkProblem", Group: FeatureGroup.Debug),
         new FeatureDefinition(CloseGameOnQuitKey, "Feature.CloseGameOnQuit", OnByDefault: true),
         new FeatureDefinition(InputThreadKey, "Feature.InputThread", OnByDefault: true),
-        new FeatureDefinition(EventIdsKey, "Feature.EventIds", OnByDefault: true),
+        new FeatureDefinition(EventIdsKey, "Feature.EventIds", OnByDefault: true, Group: FeatureGroup.Debug),
         new FeatureDefinition(BackToPlayniteKey, "Feature.BackToPlaynite", OnByDefault: true),
         new FeatureDefinition(CloseGameFromOverlayKey, "Feature.CloseGameFromOverlay", OnByDefault: true),
         new FeatureDefinition(NowPlayingKey, "Feature.NowPlaying", OnByDefault: true),
@@ -177,9 +194,9 @@ public static class FeatureCatalog
         new FeatureDefinition(PlayniteRescueMenuKey, "Feature.PlayniteRescueMenu", OnByDefault: true),
         new FeatureDefinition(CurtainKey, "Feature.Curtain", OnByDefault: true),
         new FeatureDefinition(ClearPlayniteSafeStartKey, "Feature.ClearPlayniteSafeStart", OnByDefault: true),
-        new FeatureDefinition(SilentLaunchersKey, "Feature.SilentLaunchers", OnByDefault: true),
-        new FeatureDefinition(HideTaskbarKey, "Feature.HideTaskbar", OnByDefault: true),
-        new FeatureDefinition(SessionBackdropKey, "Feature.SessionBackdrop", OnByDefault: true),
+        new FeatureDefinition(SilentLaunchersKey, "Feature.SilentLaunchers", OnByDefault: true, Group: FeatureGroup.Preference),
+        new FeatureDefinition(HideTaskbarKey, "Feature.HideTaskbar", OnByDefault: true, Group: FeatureGroup.Preference),
+        new FeatureDefinition(SessionBackdropKey, "Feature.SessionBackdrop", OnByDefault: true, Group: FeatureGroup.Preference),
         new FeatureDefinition(ReactivatePlayniteKey, "Feature.ReactivatePlaynite", OnByDefault: true),
         new FeatureDefinition(QuietPlayniteKey, "Feature.QuietPlaynite", OnByDefault: true),
         new FeatureDefinition(HoldStickComboKey, "Feature.HoldStickCombo", OnByDefault: true),
@@ -192,10 +209,13 @@ public static class FeatureCatalog
         new FeatureDefinition(SmoothWindowKey, "Feature.SmoothWindow", OnByDefault: true),
         new FeatureDefinition(PrepareWhileHeldKey, "Feature.PrepareWhileHeld", OnByDefault: true),
         new FeatureDefinition(CoverGameKey, "Feature.CoverGame", OnByDefault: true),
-        new FeatureDefinition(HideCursorKey, "Feature.HideCursor", OnByDefault: true),
+        new FeatureDefinition(HideCursorKey, "Feature.HideCursor", OnByDefault: true, Group: FeatureGroup.Preference),
         new FeatureDefinition(CreateProfileKey, "Feature.CreateProfile", OnByDefault: true),
         new FeatureDefinition(EndSessionKey, "Feature.EndSession", OnByDefault: true),
     ];
+
+    /// <summary>The switches of one card of the General screen, in catalog order.</summary>
+    public static IReadOnlyList<FeatureDefinition> InGroup(FeatureGroup group) => [.. All.Where(f => f.Group == group)];
 
     /// <summary>The state of a key the file does not mention: the catalog default; unknown keys are off.</summary>
     public static bool IsOnByDefault(string key) => All.Any(f => f.Key == key && f.OnByDefault);
