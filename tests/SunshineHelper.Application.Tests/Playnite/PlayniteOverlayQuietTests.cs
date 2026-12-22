@@ -1,12 +1,10 @@
 using Shouldly;
 using SunshineHelper.Application.CloseGame;
 using SunshineHelper.Application.Diagnostics;
-using SunshineHelper.Application.Features;
 using SunshineHelper.Application.Launcher;
 using SunshineHelper.Application.Playnite;
 using SunshineHelper.Application.Tests.Channel;
 using SunshineHelper.Application.Tests.Session;
-using SunshineHelper.Domain.Features;
 using SunshineHelper.Domain.Settings;
 using Xunit;
 
@@ -20,7 +18,6 @@ public class PlayniteOverlayQuietTests
 
     private readonly FakeFinder _finder = new();
     private readonly FakeActivation _activation = new();
-    private readonly FakeFlags _flags = new();
     private readonly ListDiagnosticLog _log = new();
     private string? _front = "Playnite.FullscreenApp";
 
@@ -186,20 +183,6 @@ public class PlayniteOverlayQuietTests
     }
 
     [Fact]
-    public void Interruptor_desligado_nao_faz_nada()
-    {
-        _flags.On = false;
-        var quiet = NewQuiet();
-
-        quiet.Begin();
-        quiet.Quiet("overlay opened");
-        quiet.Release();
-
-        _activation.Calls.ShouldBeEmpty();
-        _finder.AskedFor.ShouldBeEmpty();
-    }
-
-    [Fact]
     public void Usa_os_nomes_do_launcher_da_configuracao()
     {
         var settings = AppSettings.CreateDefault();
@@ -234,7 +217,6 @@ public class PlayniteOverlayQuietTests
             : new ForegroundWindow(ForegroundStatus.Found, new ProcessIdentity(7, _front, DateTimeOffset.UnixEpoch), PlayniteWindow),
         _activation,
         new FakeCurrentSettingsProvider(settings ?? AppSettings.CreateDefault()),
-        _flags,
         _log);
 
     private sealed class FakeFinder : IPlayniteWindowFinder
@@ -265,12 +247,5 @@ public class PlayniteOverlayQuietTests
             Calls.Add("off:" + window);
             return true;
         }
-    }
-
-    private sealed class FakeFlags : IFeatureFlags
-    {
-        public bool On { get; set; } = true;
-
-        public bool IsEnabled(string key) => On && key == FeatureCatalog.QuietPlayniteKey;
     }
 }

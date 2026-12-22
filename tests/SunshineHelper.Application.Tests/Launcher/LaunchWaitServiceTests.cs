@@ -52,7 +52,7 @@ public sealed class LaunchWaitServiceTests
     [Fact]
     public async Task ReopensAnOpenPlayniteAsItsOwnChild()
     {
-        var probe = new FakeProbe { On = true };
+        var probe = new FakeProbe();
         var target = new FakeTarget(openBefore: true, true, true, false, false) { ClosesAfterShutdown = probe };
 
         await RunAsync(target, probe);
@@ -63,25 +63,24 @@ public sealed class LaunchWaitServiceTests
     }
 
     [Theory]
-    [InlineData(false, false, false, "SwitchOff")]
-    [InlineData(true, true, false, "DesktopOpen")]
-    [InlineData(true, false, true, "GameRunning")]
-    public async Task KeepsTheOldWayWhenAConditionFails(bool on, bool desktop, bool game, string reason)
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task KeepsTheOldWayWhileAGameRuns(bool desktop)
     {
-        var probe = new FakeProbe { On = on, Desktop = desktop, Game = game };
+        var probe = new FakeProbe { Desktop = desktop, Game = true };
         var target = new FakeTarget(openBefore: true, true, false, false);
 
         await RunAsync(target, probe);
 
         probe.ShutdownRequests.ShouldBe(0);
-        _log.Lines[0].ShouldBe($"launchWait: not reopening 'Playnite.FullscreenApp.exe': {reason}");
+        _log.Lines[0].ShouldBe("launchWait: not reopening 'Playnite.FullscreenApp.exe': GameRunning");
         _log.Lines[1].ShouldEndWith("an instance was already open: yes");
     }
 
     [Fact]
     public async Task NeverKillsPlayniteWhenItDoesNotCloseInTime()
     {
-        var probe = new FakeProbe { On = true };
+        var probe = new FakeProbe();
         var target = new FakeTarget(openBefore: true, true, false, false);
 
         await RunAsync(target, probe);
@@ -94,7 +93,7 @@ public sealed class LaunchWaitServiceTests
     [Fact]
     public async Task KeepsTheOldWayWhenTheShutdownRequestFails()
     {
-        var probe = new FakeProbe { On = true, ShutdownFailure = "boom" };
+        var probe = new FakeProbe { ShutdownFailure = "boom" };
         var target = new FakeTarget(openBefore: true, true, false, false);
 
         await RunAsync(target, probe);
@@ -106,7 +105,7 @@ public sealed class LaunchWaitServiceTests
     [Fact]
     public async Task ReopensADesktopPlayniteAsAFullscreenChild()
     {
-        var probe = new FakeProbe { DesktopOn = true, Desktop = true, DesktopClosesAfterShutdown = true };
+        var probe = new FakeProbe { Desktop = true, DesktopClosesAfterShutdown = true };
         var target = new FakeTarget(openBefore: false, true, false, false);
 
         await RunAsync(target, probe);
@@ -119,7 +118,7 @@ public sealed class LaunchWaitServiceTests
     [Fact]
     public async Task RecordsTheDesktopPlayniteBeforeClosingIt()
     {
-        var probe = new FakeProbe { DesktopOn = true, Desktop = true, DesktopClosesAfterShutdown = true };
+        var probe = new FakeProbe { Desktop = true, DesktopClosesAfterShutdown = true };
         var target = new FakeTarget(openBefore: false, true, false, false);
 
         await RunAsync(target, probe);
@@ -131,7 +130,7 @@ public sealed class LaunchWaitServiceTests
     public async Task LeavesTheDesktopPlayniteOpenWhenItCannotBeRecorded()
     {
         // Without the record the app could not open it again at the end (P2).
-        var probe = new FakeProbe { DesktopOn = true, Desktop = true, MarkFailure = "IOException" };
+        var probe = new FakeProbe { Desktop = true, MarkFailure = "IOException" };
         var target = new FakeTarget(openBefore: false, true, false, false);
 
         await RunAsync(target, probe);
@@ -143,7 +142,7 @@ public sealed class LaunchWaitServiceTests
     [Fact]
     public async Task RecordsNothingWhenOnlyFullscreenPlayniteWasOpen()
     {
-        var probe = new FakeProbe { On = true };
+        var probe = new FakeProbe();
         var target = new FakeTarget(openBefore: true, true, false) { ClosesAfterShutdown = probe };
 
         await RunAsync(target, probe);
@@ -155,7 +154,7 @@ public sealed class LaunchWaitServiceTests
     public async Task WaitsForTheDesktopPlayniteToCloseTooBeforeReopening()
     {
         // Fullscreen is gone at once, desktop never: the gate must not start a copy that hands over again.
-        var probe = new FakeProbe { DesktopOn = true, Desktop = true };
+        var probe = new FakeProbe { Desktop = true };
         var target = new FakeTarget(openBefore: false, true, false, false);
 
         await RunAsync(target, probe);
@@ -165,22 +164,9 @@ public sealed class LaunchWaitServiceTests
     }
 
     [Fact]
-    public async Task SaysWhyItLeavesAnOpenDesktopPlayniteAlone()
-    {
-        var probe = new FakeProbe { On = true, Desktop = true };
-        var target = new FakeTarget(openBefore: false, true, false, false);
-
-        await RunAsync(target, probe);
-
-        probe.ShutdownRequests.ShouldBe(0);
-        _log.Lines[0].ShouldBe("launchWait: not reopening 'Playnite.FullscreenApp.exe': DesktopOpen");
-        _log.Lines[1].ShouldEndWith("an instance was already open: no");
-    }
-
-    [Fact]
     public async Task WritesNoReopenLineWhenNoPlayniteIsOpen()
     {
-        var probe = new FakeProbe { On = true, DesktopOn = true };
+        var probe = new FakeProbe();
         var target = new FakeTarget(openBefore: false, true, false, false);
 
         await RunAsync(target, probe);
@@ -191,7 +177,7 @@ public sealed class LaunchWaitServiceTests
     [Fact]
     public async Task ClearsPlaynitesSafeStartMarkerBeforeOpeningAClosedPlaynite()
     {
-        var safeStart = new FakeSafeStart { On = true, Result = new SafeStartClearResult(1, null) };
+        var safeStart = new FakeSafeStart { Result = new SafeStartClearResult(1, null) };
         var target = new FakeTarget(openBefore: false, true, false);
 
         await RunAsync(target, safeStart: safeStart);
@@ -205,7 +191,7 @@ public sealed class LaunchWaitServiceTests
     [Fact]
     public async Task WritesNothingWhenThereWasNoMarker()
     {
-        var safeStart = new FakeSafeStart { On = true };
+        var safeStart = new FakeSafeStart();
         var target = new FakeTarget(openBefore: false, true, false);
 
         await RunAsync(target, safeStart: safeStart);
@@ -215,12 +201,11 @@ public sealed class LaunchWaitServiceTests
     }
 
     [Theory]
-    [InlineData(false, false, false)]
-    [InlineData(true, true, false)]
-    [InlineData(true, false, true)]
-    public async Task LeavesTheMarkerAloneUnlessTheSwitchIsOnAndNoPlayniteRuns(bool on, bool desktop, bool fullscreen)
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    public async Task LeavesTheMarkerAloneWhileAPlayniteRuns(bool desktop, bool fullscreen)
     {
-        var safeStart = new FakeSafeStart { On = on, Desktop = desktop };
+        var safeStart = new FakeSafeStart { Desktop = desktop };
         var target = new FakeTarget(openBefore: fullscreen, true, false);
 
         await RunAsync(target, safeStart: safeStart);
@@ -231,8 +216,8 @@ public sealed class LaunchWaitServiceTests
     [Fact]
     public async Task ClearsTheMarkerAfterReopeningPlaynite()
     {
-        var probe = new FakeProbe { On = true };
-        var safeStart = new FakeSafeStart { On = true };
+        var probe = new FakeProbe();
+        var safeStart = new FakeSafeStart();
         var target = new FakeTarget(openBefore: true, true, false) { ClosesAfterShutdown = probe };
 
         await RunAsync(target, probe, safeStart);
@@ -243,7 +228,7 @@ public sealed class LaunchWaitServiceTests
     [Fact]
     public async Task StillOpensPlayniteWhenTheMarkerCannotBeRemoved()
     {
-        var safeStart = new FakeSafeStart { On = true, Result = new SafeStartClearResult(0, "UnauthorizedAccessException") };
+        var safeStart = new FakeSafeStart { Result = new SafeStartClearResult(0, "UnauthorizedAccessException") };
         var target = new FakeTarget(openBefore: false, true, false);
 
         await RunAsync(target, safeStart: safeStart);
@@ -257,7 +242,7 @@ public sealed class LaunchWaitServiceTests
     public async Task EndsTheStreamWhenThePersonSwitchesToWindowMode()
     {
         var target = new FakeTarget(openBefore: false, true, false, false);
-        var probe = new FakeProbe { DesktopOn = true, TakesOverFrom = target, DesktopClosesAfterShutdown = true };
+        var probe = new FakeProbe { TakesOverFrom = target, DesktopClosesAfterShutdown = true };
 
         await RunAsync(target, probe);
 
@@ -271,7 +256,7 @@ public sealed class LaunchWaitServiceTests
     public async Task WaitsBrieflyForWindowModeToAppear()
     {
         var target = new FakeTarget(openBefore: false, true, false, false);
-        var probe = new FakeProbe { DesktopOn = true, TakesOverFrom = target, GapReadings = 4, DesktopClosesAfterShutdown = true };
+        var probe = new FakeProbe { TakesOverFrom = target, GapReadings = 4, DesktopClosesAfterShutdown = true };
 
         await RunAsync(target, probe);
 
@@ -282,7 +267,7 @@ public sealed class LaunchWaitServiceTests
     public async Task EndsAsBeforeWhenWindowModeDoesNotAppear()
     {
         var target = new FakeTarget(openBefore: false, true, false, false);
-        var probe = new FakeProbe { DesktopOn = true };
+        var probe = new FakeProbe();
 
         await RunAsync(target, probe);
 
@@ -291,25 +276,23 @@ public sealed class LaunchWaitServiceTests
         _log.Lines[1].ShouldBe("launchWait: ending ('Playnite.FullscreenApp.exe'): closed");
     }
 
-    [Theory]
-    [InlineData(false, false, "SwitchOff")]
-    [InlineData(true, true, "GameRunning")]
-    public async Task LeavesWindowModeOpenWhenAConditionFails(bool on, bool game, string reason)
+    [Fact]
+    public async Task LeavesWindowModeOpenWhileAGameRuns()
     {
         var target = new FakeTarget(openBefore: false, true, false, false);
-        var probe = new FakeProbe { DesktopOn = on, Game = game, TakesOverFrom = target };
+        var probe = new FakeProbe { Game = true, TakesOverFrom = target };
 
         await RunAsync(target, probe);
 
         probe.ShutdownRequests.ShouldBe(0);
-        _log.Lines[1].ShouldBe($"launchWait: leaving desktop Playnite open after 'Playnite.FullscreenApp.exe' closed: {reason}");
+        _log.Lines[1].ShouldBe("launchWait: leaving desktop Playnite open after 'Playnite.FullscreenApp.exe' closed: GameRunning");
     }
 
     [Fact]
     public async Task NeverKillsWindowModeWhenItDoesNotCloseInTime()
     {
         var target = new FakeTarget(openBefore: false, true, false, false);
-        var probe = new FakeProbe { DesktopOn = true, TakesOverFrom = target };
+        var probe = new FakeProbe { TakesOverFrom = target };
 
         await RunAsync(target, probe);
 
@@ -322,7 +305,7 @@ public sealed class LaunchWaitServiceTests
     public async Task EndsAnywayWhenTheWindowModeShutdownRequestFails()
     {
         var target = new FakeTarget(openBefore: false, true, false, false);
-        var probe = new FakeProbe { DesktopOn = true, TakesOverFrom = target, ShutdownFailure = "boom" };
+        var probe = new FakeProbe { TakesOverFrom = target, ShutdownFailure = "boom" };
 
         await RunAsync(target, probe);
 
@@ -337,7 +320,7 @@ public sealed class LaunchWaitServiceTests
         var target = new FakeTarget(openBefore: false, true, true, false);
         DateTimeOffset started = _time.Now;
 
-        await RunAsync(target, new FakeProbe { DesktopOn = true }, release: new FakeRelease(_time, saysAfter: 2));
+        await RunAsync(target, new FakeProbe(), release: new FakeRelease(_time, saysAfter: 2));
 
         target.Readings.ShouldBe(3);
         (_time.Now - started).ShouldBeLessThan(TimeSpan.FromSeconds(2));
@@ -359,7 +342,7 @@ public sealed class LaunchWaitServiceTests
     public async Task KeepsWaitingWhenWindowModeIsOpenDespiteTheNotice()
     {
         var target = new FakeTarget(openBefore: false, true, false);
-        var probe = new FakeProbe { DesktopOn = true, TakesOverFrom = target };
+        var probe = new FakeProbe { TakesOverFrom = target };
 
         await RunAsync(target, probe, release: new FakeRelease(_time, saysAfter: 1));
 
@@ -446,10 +429,6 @@ public sealed class LaunchWaitServiceTests
 
     private sealed class FakeProbe : IPlayniteRestartProbe
     {
-        public bool On { get; init; }
-
-        public bool DesktopOn { get; init; }
-
         public bool Desktop { get; init; }
 
         /// <summary>Desktop Playnite quits once the shutdown request was sent.</summary>
@@ -473,10 +452,6 @@ public sealed class LaunchWaitServiceTests
             MarkedBeforeShutdown = ShutdownRequests == 0;
             return MarkFailure;
         }
-
-        public bool SwitchOn() => On;
-
-        public bool DesktopSwitchOn() => DesktopOn;
 
         /// <summary>Desktop Playnite shows up once this program has closed, as after a switch to window mode.</summary>
         public FakeTarget? TakesOverFrom { get; init; }
@@ -523,8 +498,6 @@ public sealed class LaunchWaitServiceTests
 
     private sealed class FakeSafeStart : IPlayniteSafeStart
     {
-        public bool On { get; init; }
-
         public bool Desktop { get; init; }
 
         public SafeStartClearResult Result { get; init; } = new(0, null);
@@ -534,8 +507,6 @@ public sealed class LaunchWaitServiceTests
         public int Clears { get; private set; }
 
         public bool ClearedBeforeStart { get; private set; }
-
-        public bool SwitchOn() => On;
 
         public bool DesktopOpen() => Desktop;
 

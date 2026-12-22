@@ -9,38 +9,6 @@ public sealed class WindowsPlayniteRestartProbeTests : IDisposable
 {
     private readonly string _folder = Directory.CreateTempSubdirectory("sh-restartprobe-").FullName;
 
-    [Theory]
-    [InlineData("{\"features\":{\"flags\":{\"launcher.restartOpenPlaynite\":true}}}", true)]
-    [InlineData("{\"features\":{\"flags\":{\"launcher.restartOpenPlaynite\":false}}}", false)]
-    [InlineData("{\"features\":{\"flags\":{}}}", true)]
-    [InlineData("{\"schemaVersion\":2}", true)]
-    [InlineData("[]", false)]
-    [InlineData("not json", false)]
-    public void ReadsTheSwitchAndTreatsAnythingElseAsOff(string settings, bool expected)
-    {
-        File.WriteAllText(Path.Combine(_folder, "settings.json"), settings);
-
-        Probe().SwitchOn().ShouldBe(expected);
-    }
-
-    [Theory]
-    [InlineData("{\"features\":{\"flags\":{}}}", true)]
-    [InlineData("{\"schemaVersion\":2}", true)]
-    [InlineData("{\"features\":{\"flags\":{\"launcher.restartDesktopPlaynite\":false}}}", false)]
-    [InlineData("not json", false)]
-    public void WindowModeSwitchTakesTheCatalogDefaultWhenTheFileDoesNotMentionIt(string settings, bool expected)
-    {
-        File.WriteAllText(Path.Combine(_folder, "settings.json"), settings);
-
-        Probe().DesktopSwitchOn().ShouldBe(expected);
-    }
-
-    [Fact]
-    public void ASettingsFileThatDoesNotExistIsOff()
-    {
-        Probe().SwitchOn().ShouldBeFalse();
-    }
-
     [Fact]
     public void NoGameWhenTheRecordIsMissing()
     {
@@ -69,7 +37,7 @@ public sealed class WindowsPlayniteRestartProbeTests : IDisposable
     public void Dispose() => Directory.Delete(_folder, recursive: true);
 
     private WindowsPlayniteRestartProbe Probe() =>
-        new("Playnite.FullscreenApp.exe", Path.Combine(_folder, "settings.json"), Path.Combine(_folder, "playnite-game.json"), Path.Combine(_folder, "mark.txt"));
+        new("Playnite.FullscreenApp.exe", Path.Combine(_folder, "playnite-game.json"), Path.Combine(_folder, "mark.txt"));
 
     private void WriteRecord(int processId) =>
         File.WriteAllText(

@@ -3,9 +3,7 @@ using SunshineHelper.Application.Audio;
 using SunshineHelper.Application.Channel;
 using SunshineHelper.Application.CloseGame;
 using SunshineHelper.Application.Diagnostics;
-using SunshineHelper.Application.Features;
 using SunshineHelper.Application.Session;
-using SunshineHelper.Domain.Features;
 using SunshineHelper.Domain.Session;
 
 namespace SunshineHelper.Application.Playnite;
@@ -45,7 +43,6 @@ public sealed class PlayniteInputModule : IEnvironmentModule
     private readonly Func<ForegroundWindow> _front;
     private readonly IPlayniteActivation _activation;
     private readonly ICurrentSettingsProvider _settings;
-    private readonly IFeatureFlags _flags;
     private readonly TimeProvider _time;
     private readonly IDiagnosticLog _log;
     private readonly object _gate = new();
@@ -58,7 +55,6 @@ public sealed class PlayniteInputModule : IEnvironmentModule
         Func<ForegroundWindow> front,
         IPlayniteActivation activation,
         ICurrentSettingsProvider settings,
-        IFeatureFlags flags,
         TimeProvider time,
         IDiagnosticLog log)
     {
@@ -66,7 +62,6 @@ public sealed class PlayniteInputModule : IEnvironmentModule
         _front = front;
         _activation = activation;
         _settings = settings;
-        _flags = flags;
         _time = time;
         _log = log;
     }
@@ -83,11 +78,6 @@ public sealed class PlayniteInputModule : IEnvironmentModule
     public Task<ApplyOutcome> ApplyAsync(DesiredEnvironment desired, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(desired);
-
-        if (!_flags.IsEnabled(FeatureCatalog.ReactivatePlayniteKey))
-        {
-            return Task.FromResult(ApplyOutcome.NothingToDo());
-        }
 
         lock (_gate)
         {
@@ -151,7 +141,7 @@ public sealed class PlayniteInputModule : IEnvironmentModule
     {
         lock (_gate)
         {
-            if (_watch is null || !_flags.IsEnabled(FeatureCatalog.ReactivatePlayniteKey))
+            if (_watch is null)
             {
                 return;
             }

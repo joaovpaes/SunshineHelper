@@ -2,10 +2,8 @@ using System.Collections.Concurrent;
 using Shouldly;
 using SunshineHelper.Application.Channel;
 using SunshineHelper.Application.CloseGame;
-using SunshineHelper.Application.Features;
 using SunshineHelper.Application.Launcher;
 using SunshineHelper.Application.Playnite;
-using SunshineHelper.Domain.Features;
 using SunshineHelper.Domain.Gamepad;
 using SunshineHelper.Domain.Settings;
 using Xunit;
@@ -59,7 +57,6 @@ public sealed class OverlayPlayniteQuietTests : OverlayHostTest
         () => new ForegroundWindow(ForegroundStatus.Found, new ProcessIdentity(100, "Playnite.FullscreenApp", DateTimeOffset.UnixEpoch), PlayniteWindow),
         new Activation(_calls),
         new Settings(),
-        new On(),
         Services.Lines);
 
     private sealed class Finder : IPlayniteWindowFinder
@@ -85,10 +82,5 @@ public sealed class OverlayPlayniteQuietTests : OverlayHostTest
     private sealed class Settings : ICurrentSettingsProvider
     {
         public AppSettings Current { get; } = AppSettings.CreateDefault();
-    }
-
-    private sealed class On : IFeatureFlags
-    {
-        public bool IsEnabled(string key) => key == FeatureCatalog.QuietPlayniteKey;
     }
 }

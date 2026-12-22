@@ -5,8 +5,8 @@
 - Situação: a automatizar
 - Destino: Playnite (uso-do-dia-a-dia.md)
 
-**Antes:** extensão 1.2.0 instalada (tela do Playnite no app › Atualizar). Na tela **Geral**, grupo **Recursos em teste**,
-ligar "Playnite durante a transmissão" (`playnite.sessionSettings`). Anote os valores de hoje em
+**Antes:** extensão 1.2.0 instalada (tela do Playnite no app › Atualizar). Sempre ligado desde o PV13d (a chave
+`playnite.sessionSettings` saiu). Anote os valores de hoje em
 `%APPDATA%\Playnite\config.json` (`AfterGameClose`, `ClientAutoShutdown.ShutdownClients`) e `fullscreenConfig.json`
 (`MinimizeAfterGameStartup`). O log do Playnite fica em `%APPDATA%\Playnite\playnite.log`.
 

@@ -20,12 +20,6 @@ public interface ILaunchWaitTarget
 /// (addendum 8 of docs/adr/0062-porteiro-da-transmissao-playnite-ja-aberto.md).</summary>
 public interface IPlayniteRestartProbe
 {
-    /// <summary>The switch <c>launcher.restartOpenPlaynite</c>. A missing or unreadable file is off.</summary>
-    bool SwitchOn();
-
-    /// <summary>The switch <c>launcher.restartDesktopPlaynite</c> (addendum 10). A missing or unreadable file is off.</summary>
-    bool DesktopSwitchOn();
-
     /// <summary>Whether desktop Playnite runs in this Windows session.</summary>
     bool DesktopOpen();
 
@@ -50,9 +44,6 @@ public readonly record struct SafeStartClearResult(int Removed, string? Failure)
 /// (addendum 9 of docs/adr/0062-porteiro-da-transmissao-playnite-ja-aberto.md).</summary>
 public interface IPlayniteSafeStart
 {
-    /// <summary>The switch <c>launcher.clearPlayniteSafeStart</c>. A missing or unreadable file is off.</summary>
-    bool SwitchOn();
-
     /// <summary>Whether desktop Playnite runs in this Windows session.</summary>
     bool DesktopOpen();
 
@@ -161,8 +152,7 @@ public sealed class LaunchWaitService(
     /// <summary>Returns whether a Playnite is still open afterwards.</summary>
     private async Task<bool> TryRestartAsync(IPlayniteRestartProbe probe, bool fullscreenOpen, CancellationToken cancellationToken)
     {
-        PlayniteRestartDecision decision = PlayniteRestartRule.Decide(
-            probe.SwitchOn(), probe.DesktopSwitchOn(), fullscreenOpen, probe.DesktopOpen(), probe.GameRunning());
+        PlayniteRestartDecision decision = PlayniteRestartRule.Decide(fullscreenOpen, probe.DesktopOpen(), probe.GameRunning());
         if (decision != PlayniteRestartDecision.Restart)
         {
             log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.LaunchNotReopening, $"not reopening '{target.Name}': {decision}");
@@ -218,8 +208,7 @@ public sealed class LaunchWaitService(
             await delay(_shutdownReading, cancellationToken).ConfigureAwait(false);
         }
 
-        PlayniteModeSwitchDecision decision = PlayniteModeSwitchRule.Decide(
-            probe.DesktopSwitchOn(), desktopAtStart, desktopOpen: true, probe.GameRunning());
+        PlayniteModeSwitchDecision decision = PlayniteModeSwitchRule.Decide(desktopAtStart, desktopOpen: true, probe.GameRunning());
         if (decision != PlayniteModeSwitchDecision.ShutDownDesktop)
         {
             log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.LaunchModeSwitch, $"leaving desktop Playnite open after '{target.Name}' closed: {decision}");
@@ -257,7 +246,7 @@ public sealed class LaunchWaitService(
     /// that was cut short, never the one of a Playnite still starting.</summary>
     private void ClearSafeStart(IPlayniteSafeStart marker)
     {
-        if (!marker.SwitchOn() || marker.DesktopOpen())
+        if (marker.DesktopOpen())
         {
             return;
         }

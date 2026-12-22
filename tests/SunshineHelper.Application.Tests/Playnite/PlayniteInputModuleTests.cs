@@ -2,12 +2,10 @@ using Shouldly;
 using SunshineHelper.Application.Audio;
 using SunshineHelper.Application.CloseGame;
 using SunshineHelper.Application.Diagnostics;
-using SunshineHelper.Application.Features;
 using SunshineHelper.Application.Launcher;
 using SunshineHelper.Application.Playnite;
 using SunshineHelper.Application.Session;
 using SunshineHelper.Application.Tests.Channel;
-using SunshineHelper.Domain.Features;
 using SunshineHelper.Domain.Session;
 using SunshineHelper.Domain.Settings;
 using Xunit;
@@ -20,20 +18,8 @@ public class PlayniteInputModuleTests
 
     private readonly FakeSignal _game = new();
     private readonly FakeActivation _activation = new();
-    private readonly FakeFlags _flags = new();
     private readonly TimerClock _time = new();
     private string? _front = "Playnite.FullscreenApp";
-
-    [Fact]
-    public async Task Interruptor_desligado_nao_vigia()
-    {
-        _flags.On = false;
-
-        var applied = await Start();
-
-        applied.Status.ShouldBe(ApplyStatus.NothingToDo);
-        _game.Watching.ShouldBeFalse();
-    }
 
     [Fact]
     public async Task Jogo_fechado_com_o_Playnite_na_frente_avisa_duas_vezes()
@@ -106,18 +92,6 @@ public class PlayniteInputModuleTests
         _activation.Windows.ShouldBeEmpty();
     }
 
-    [Fact]
-    public async Task Desligar_a_chave_durante_a_sessao_para_os_avisos()
-    {
-        await Start();
-        _game.Set(true);
-        _flags.On = false;
-
-        _time.Advance(TimeSpan.FromSeconds(30));
-
-        _activation.Windows.ShouldBeEmpty();
-    }
-
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
     private Task<ApplyOutcome> Start() => NewModule().ApplyAsync(new DesiredEnvironment(), Token);
@@ -129,7 +103,6 @@ public class PlayniteInputModuleTests
             : new ForegroundWindow(ForegroundStatus.Found, new ProcessIdentity(7, _front, DateTimeOffset.UnixEpoch), Window),
         _activation,
         new FakeCurrentSettingsProvider(AppSettings.CreateDefault()),
-        _flags,
         _time,
         NullDiagnosticLog.Instance);
 
@@ -175,13 +148,6 @@ public class PlayniteInputModuleTests
                 return ValueTask.CompletedTask;
             }
         }
-    }
-
-    private sealed class FakeFlags : IFeatureFlags
-    {
-        public bool On { get; set; } = true;
-
-        public bool IsEnabled(string key) => On && key == FeatureCatalog.ReactivatePlayniteKey;
     }
 
     private sealed class FakeActivation : IPlayniteActivation
