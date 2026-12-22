@@ -15,6 +15,8 @@
   Não dá para provocar no aparelho: se acontecer, conferir `curtain#6308` no `app.log`
 - **Falta no E23:** a prova do ADR 0034, à mão, pelo João: `docs/testes/e23-prova-da-cortina.md`. O teste automático do
   tablet está **suspenso** (João, 2026-12-22) até ser reformulado: não pedir nem rodar
+- **Roteiro manual vai para a tela do tablet:** `python tools/roteiro_tablet.py <id>` (skill `sh-roteiro-teste`)
+- **Próximo conserto:** D-RETOMADA-SEM-FUNDO, antes da prova do E23
 - **E24 fechado** (#572, #573): mais seis lojas e o cartão "Lojas de jogos"
 - **Próximo:** a prova do E23 (acima) e o E6 (rotina da próxima versão)
 - Bloqueios: nenhum. Problemas em aberto: `docs/progresso/ABERTOS.md` (gerado)
@@ -28,9 +30,10 @@
 - Toda sexta, antes das 17h: resumo da semana (`docs/regras/ciclo-e-cota.md`)
 
 ## Último teste no PC
+- 2026-12-22 · preview.8 no AP2, à mão, sem marcar voltas: JR2, JR6 e JR1 (2 vezes), 2 retomadas, 0 ERROR; achado
+  D-RETOMADA-SEM-FUNDO
 - 2026-12-21 · `main` (#543) e experiência, bloco `lista` no AP4: 7 de 8; 10b falhou (D-E2E-ATALHO-LINHA)
 - 2026-12-21 · #534 no celular: Khazan (28 s para sair), Wonder e saída pelo Playnite cobertos até o fim
-- 2026-12-20 · `main` (#523) no AP4, JR1, `coverGame` desligado e ligado: 0 falhas; números no `problemas.log`
 
 ## Aguardando o João (máx. 5 linhas: ID · o quê · tipo · bloqueia?)
 - E23 · prova da cortina à mão (`docs/testes/e23-prova-da-cortina.md`) · TESTE · bloqueia fechar o E23

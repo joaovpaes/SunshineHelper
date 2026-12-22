@@ -42,8 +42,9 @@ Abra este arquivo antes de planejar qualquer código novo que exija teste.
   Tire a marca e ponha o ID no `Fecha:` do mesmo PR.
 
 ## Teste completo no tablet (decisão do João, 2026-12-13)
-- **Suspenso desde 2026-12-22 (decisão do João):** não pedir nem rodar até o teste ser reformulado. Até lá, o que precisa do
-  AP4 vai a ele em roteiro curto em `docs/testes/`. O resto desta seção descreve a ferramenta e volta a valer depois.
+- **Suspenso desde 2026-12-22 (decisão do João):** não pedir nem rodar até o teste ser reformulado. Até lá, o que precisa de
+  aparelho vai a ele em roteiro curto em `docs/testes/`, mostrado em tela cheia no tablet pelo `tools/roteiro_tablet.py`, com a
+  transmissão pelo celular (AP2). O resto desta seção descreve a ferramenta e volta a valer depois.
 - `tools/tablet_e2e.ps1` é longo (cerca de 30 min; reserve 45). Roda **só depois de uma preview publicada**, adaptado ao
   que a preview trouxe. Não faz parte de PR nem da CI.
 - **Só com autorização do João**: o Claude pede antes (cartão) e o roteiro ainda pergunta numa janela no PC (padrão

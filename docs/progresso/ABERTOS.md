@@ -3,7 +3,7 @@
 Gerado do `problemas.log` por `python tools/gerar_indices.py`: não edite à mão. Aqui vai só o último registro de
 cada ID; a história inteira está no log.
 
-**Em aberto: 18**
+**Em aberto: 19**
 
 | ID | Aberto desde | Último registro | Registros | Resumo | Evidência |
 |---|---|---|---|---|---|
@@ -25,3 +25,4 @@ cada ID; a história inteira está no log.
 | D-MOUSE-ESCONDE-DE-NOVO | 2026-12-21 | 2026-12-21 | 1 | Mouse mostrado pela linha Mouse do overlay volta a sumir ao aplicar ajuste, trocar ou criar perfil: HideCursorModule.ApplyAsync esconde sempre, tambem na troca no meio da sessao. Menor; so com transi… | app.log 2026-12-21 11:56:10 e 11:56:14: change module session-cursor: Changed |
 | D-PLAYNITE-PRESO-EM-EXECUCAO | 2026-12-21 | 2026-12-21 | 1 | Xbox, Bloodborne: o Playnite ficou mostrando o jogo em execucao, sem motivo claro (relato do Joao). Provavel: o jogo reiniciou como processo novo e o Playnite seguiu o antigo. O app nao mexe no Playn… | relato do Joao 2026-12-21; app.log 00:06:41 notice Stopped ignorado com o jogo a frente |
 | D-E2E-JOGO-ERRADO | 2026-12-22 | 2026-12-22 | 1 | roteiro do tablet abriu na Steam um jogo que nao e de teste: um jogo novo empurrou a lista do Playnite e a posicao do jr-map.json ficou velha; o Joao cancelou. Correcao: conferir o id do jogo selecio… | e2e-20261222-172345, caso 18-JR2-01 |
+| D-RETOMADA-SEM-FUNDO | 2026-12-22 | 2026-12-22 | 1 | ao retomar a transmissao do Playnite, o app nao religa o fundo preto nem esconde a barra e o mouse: a retomada chega sem o nome do app e, desde o PV14 (#551), sem o nome vale 'nao e o Playnite'. Ante… | app.log 2026-12-22 17:52:10 e 17:55:06 (named False, session-backdrop NothingToDo); app-20261220.lo… |

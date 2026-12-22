@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Roteiro de teste</title><meta name="theme-color" content="">
+<link rel="icon" href="data:,"><link rel="stylesheet" href="tokens.css">
+<style>
+/* Servida pelo tools/roteiro_tablet.py. Só tokens do Sunrise DS (escala TV: lida de longe, com o controle na mão). */
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent;user-select:none}
+[hidden]{display:none!important}
+body{height:100dvh;display:flex;flex-direction:column;background:var(--color-bg);color:var(--color-text);font:var(--tv-body);overflow:hidden}
+button{font:var(--tv-item);color:var(--color-text);border:1px solid var(--color-line-strong);border-radius:var(--radius-sm);background:var(--color-surface-raised);
+  min-height:var(--space-16);padding:var(--space-2) var(--space-6);transition:transform var(--motion-fast) var(--ease)}
+button:active{transform:scale(.98)} button:focus-visible{outline:var(--focus-width) solid var(--color-focus)}
+button:disabled{opacity:var(--opacity-disabled)}
+button.sim{background:var(--color-accent);border-color:transparent;color:var(--color-on-accent)}
+button.nao{background:var(--color-danger-tint);border-color:transparent;color:var(--color-danger)}
+header{display:flex;align-items:center;gap:var(--space-3);padding:var(--space-4) var(--space-8);border-bottom:1px solid var(--color-line)}
+header button{min-height:var(--space-12);padding:0 var(--space-4)}
+#blocos{display:flex;gap:var(--space-2);flex:1;overflow-x:auto}
+#blocos button[aria-pressed=true]{background:var(--color-accent);border-color:transparent;color:var(--color-on-accent)}
+#blocos small{font:var(--tv-body);opacity:var(--opacity-hint);margin-left:var(--space-2)}
+main{flex:1;min-height:0;display:flex;gap:var(--space-6);padding:var(--space-6) var(--space-8)}
+#texto{flex:1;min-width:0;overflow-y:auto;display:flex;flex-direction:column;gap:var(--space-4)}
+.passo{display:flex;gap:var(--space-4);padding:var(--space-4) var(--space-5);background:var(--color-surface);border:1px solid var(--color-line);border-radius:var(--radius-lg)}
+.passo i{flex:none;width:var(--space-10);font:var(--tv-title);color:var(--color-accent-text)}
+.passo p,.nota{font:var(--tv-body)} .nota{color:var(--color-text-dim)} .nota b{color:var(--color-text)}
+aside{flex:none;width:34%;display:flex;flex-direction:column;gap:var(--space-4)}
+aside h1{font:var(--text-display)} aside h2{font:var(--tv-title)} aside .nota{overflow-wrap:anywhere}
+.barra{height:var(--space-2);background:var(--color-surface-raised);border-radius:var(--radius-pill);overflow:hidden}
+.barra i{display:block;height:100%;background:var(--color-accent)}
+aside .sim{flex:1;font:var(--tv-title)} aside .nao{min-height:calc(var(--space-16)*1.5);font:var(--tv-title)}
+#aviso{padding:var(--space-3) var(--space-4);background:var(--color-warn-tint);border-radius:var(--radius-md)}
+.folha{position:fixed;inset:0;display:flex;flex-direction:column;gap:var(--space-6);padding:var(--space-12);background:var(--color-bg);overflow-y:auto}
+.folha h1{font:var(--text-heading)} .linha{display:flex;flex-wrap:wrap;gap:var(--space-3)} .linha button[aria-pressed=true]{background:var(--color-accent);border-color:transparent;color:var(--color-on-accent)}
+.folha .linha:last-child{margin-top:auto}
+#motivos button::first-letter{text-transform:uppercase}
+#cobre{align-items:center;justify-content:center;text-align:center;border:0;width:100%}
+#cobre b{font:var(--text-display)}
+@media (orientation:portrait){main{flex-direction:column}aside{width:auto}aside .sim{min-height:calc(var(--space-16)*2)}}
+</style>
+</head>
+<body>
+<header><div id="blocos"></div><button id="ler">Ler tudo</button><button id="terminar">Terminar</button></header>
+<main>
+  <section id="texto"></section>
+  <aside>
+    <div><h1 id="bloco"></h1><p class="nota" id="nome"></p></div>
+    <h2 id="volta"></h2>
+    <div class="barra"><i id="cheio"></i></div>
+    <p id="aviso" hidden>3 falhas seguidas: pare este e toque no próximo, em cima.</p>
+    <button class="sim" id="ok">Deu certo</button>
+    <button class="nao" id="falhou">Falhou</button>
+    <button id="desfazer">Desfazer a última</button>
+  </aside>
+</main>
+<div class="folha" id="tudo" hidden></div>
+<div class="folha" id="falha" hidden>
+  <h1>Em qual passo falhou?</h1><div class="linha" id="passos"></div>
+  <h1>O que aconteceu?</h1><div class="linha" id="motivos"></div>
+  <div class="linha"><button id="voltar">Cancelar</button><button class="nao" id="gravar">Marcar falha</button></div>
+</div>
+<div class="folha" id="acabou" hidden><h1>Pronto, está guardado no PC</h1><p id="resumo"></p><p class="nota">Pode usar o tablet. Para continuar outro dia, peça o roteiro de novo.</p></div>
+<button class="folha" id="cobre"><b>Toque para ver o roteiro</b><span>Ele abre em tela cheia.</span></button>
+<script>
+const $ = id => document.getElementById(id);
+const tema = new URLSearchParams(location.search).get('tema') || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+document.documentElement.dataset.theme = tema;
+document.querySelector('meta[name=theme-color]').content = getComputedStyle(document.documentElement).getPropertyValue('--color-bg').trim();
+let t, leu = false, escolha = {}, acordado = null;
+
+async function mandar(para, corpo) {
+  const r = await fetch(para, corpo && { method: 'POST', body: JSON.stringify(corpo) });
+  if (!r.ok) throw new Error(r.status);
+  return r.json();
+}
+const fazer = async acao => { try { desenhar(await mandar('acao', acao)); } catch { $('cobre').hidden = false; } };
+function botao(texto, ligado, aoTocar) {
+  const b = document.createElement('button');
+  b.textContent = texto; b.setAttribute('aria-pressed', ligado); b.onclick = aoTocar;
+  return b;
+}
+const passo = p => `<div class="passo"><i>${p.n}</i><p>${p.html}</p></div>`;
+const notas = lista => lista.map(x => `<p class="nota">${x}</p>`).join('');
+
+function desenhar(nova) {
+  t = nova;
+  const item = t.itens[t.atual], blocos = [...new Set(t.itens.map(x => x.bloco))];
+  $('acabou').hidden = !t.fim; $('resumo').textContent = t.resultado;
+  $('blocos').replaceChildren(...blocos.map(nome => {
+    const todos = t.itens.filter(x => x.bloco === nome).length;
+    const feitos = t.eventos.filter(x => t.itens[x.item].bloco === nome).length;
+    const b = botao(nome, item?.bloco === nome, () => fazer({ acao: 'bloco', bloco: nome }));
+    b.append(Object.assign(document.createElement('small'), { textContent: `${feitos}/${todos}` }));
+    return b;
+  }));
+  for (const id of ['ok', 'falhou']) $(id).disabled = !item;
+  $('desfazer').disabled = !t.eventos.length;
+  if (!item) {
+    $('texto').innerHTML = '<p>Tudo marcado. Toque em <b>Terminar</b>, em cima.</p>';
+    $('bloco').textContent = 'Acabou'; $('nome').textContent = $('volta').textContent = ''; $('aviso').hidden = true; $('cheio').style.width = '100%';
+    return;
+  }
+  const seus = t.eventos.filter(x => t.itens[x.item].bloco === item.bloco);
+  $('bloco').textContent = item.bloco; $('nome').textContent = t.nomes[item.bloco] || '';
+  $('volta').textContent = item.de > 1 ? `Volta ${item.volta} de ${item.de}` + (item.passos.length > 1 ? (item.volta % 2 ? ' · ímpar' : ' · par') : '') : '';
+  $('cheio').style.width = 100 * seus.length / t.itens.filter(x => x.bloco === item.bloco).length + '%';
+  $('aviso').hidden = !(seus.length > 2 && seus.slice(-3).every(x => x.resultado === 'falha'));
+  $('texto').innerHTML = t.passos.filter(p => item.passos.includes(p.n)).map(passo).join('');
+  $('tudo').innerHTML = `<h1>${''}</h1>${notas(t.antes)}${t.passos.map(passo).join('')}${notas(t.depois)}`;
+  $('tudo').firstElementChild.textContent = t.titulo;
+  const fim = document.createElement('div'); fim.className = 'linha';
+  const b = botao(leu || t.eventos.length ? 'Voltar ao teste' : 'Começar', false, () => { leu = true; $('tudo').hidden = true; });
+  b.className = 'sim'; fim.append(b); $('tudo').append(fim);
+}
+function escolher() {
+  const item = t.itens[t.atual];
+  if (item.passos.length === 1) escolha.passo = item.passos[0];
+  $('passos').replaceChildren(...item.passos.map(n => botao(`Passo ${n}`, escolha.passo === n, () => { escolha.passo = n; escolher(); })));
+  $('motivos').replaceChildren(...t.motivos.map(m => botao(m, escolha.motivo === m, () => { escolha.motivo = m; escolher(); })));
+  $('gravar').disabled = !(escolha.passo && escolha.motivo);
+}
+$('ok').onclick = () => fazer({ acao: 'ok', item: t.atual });
+$('falhou').onclick = () => { escolha = {}; escolher(); $('falha').hidden = false; };
+$('voltar').onclick = () => { $('falha').hidden = true; };
+$('gravar').onclick = () => { $('falha').hidden = true; fazer({ acao: 'falha', item: t.atual, ...escolha }); };
+$('desfazer').onclick = () => fazer({ acao: 'desfazer' });
+$('ler').onclick = () => { $('tudo').hidden = false; $('tudo').scrollTop = 0; };
+$('terminar').onclick = () => fazer({ acao: 'terminar' });
+
+async function acordar() { try { acordado = await navigator.wakeLock.request('screen'); } catch { acordado = null; } }
+$('cobre').onclick = () => document.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
+document.onfullscreenchange = () => { $('cobre').hidden = !!document.fullscreenElement; acordar(); };
+document.onvisibilitychange = () => { if (!document.hidden) acordar(); avisar(); };
+async function avisar() {
+  try { if ((await mandar('vivo', { visivel: !document.hidden, cheia: !!document.fullscreenElement })).fim && !t.fim) desenhar(await mandar('tela')); } catch { /* o PC tenta de novo */ }
+}
+mandar('tela').then(nova => { desenhar(nova); $('tudo').hidden = nova.eventos.length > 0; avisar(); setInterval(avisar, 2000); });
+</script>
+</body>
+</html>
