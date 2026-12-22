@@ -34,14 +34,12 @@ public sealed partial class OverlaySession
     /// <param name="Frozen">The game was frozen within the limit, before the window shows.</param>
     private sealed record EarlyFreeze(Task<string> Report, string Freeze, Task<PauseOutcome?> Pause, bool Frozen = false);
 
-    private bool CoverGameOn => new FeatureFlags(_host.Settings).IsEnabled(FeatureCatalog.CoverGameKey);
-
-    /// <summary>PV2 (D-OVERLAY-PAUSA-QUADROS, <c>overlay.coverGame</c>): the picture of the frozen game the window shows
-    /// under its veil, so with FreeSync the screen no longer follows the stopped game. Only when the game was frozen
-    /// before the window shows; null otherwise, or when Windows refused, and the window is the one of today.</summary>
+    /// <summary>PV2 (D-OVERLAY-PAUSA-QUADROS): the picture of the frozen game the window shows under its veil, so with
+    /// FreeSync the screen no longer follows the stopped game. Only when the game was frozen before the window shows;
+    /// null otherwise, or when Windows refused, and the window shows the game behind it.</summary>
     private ScreenPicture? CoverFor(EarlyFreeze? early)
     {
-        if (early is not { Frozen: true } || !CoverGameOn)
+        if (early is not { Frozen: true })
         {
             return null;
         }
@@ -71,14 +69,9 @@ public sealed partial class OverlaySession
     /// taken once the run answered that the game is frozen, right before the window comes in.</summary>
     private void CoverLate(IOverlaySurface window)
     {
-        if (!CoverGameOn)
-        {
-            return;
-        }
-
         if (TakePicture() is { } picture && !window.CoverWith(picture))
         {
-            _host.Log(DiagnosticLevel.Info, "overlay", "the picture of the frozen game needs the window mixed by Windows (overlay.smoothWindow): the overlay shows the game behind it as before");
+            _host.Log(DiagnosticLevel.Info, "overlay", "the picture of the frozen game needs the window mixed by Windows: the overlay shows the game behind it as before");
         }
     }
 
@@ -94,14 +87,12 @@ public sealed partial class OverlaySession
     /// (D-OVERLAY-PRIMEIRA-ABERTURA). Over an administrator game the task asks for the front instead.</summary>
     private bool UnlocksBeforeFreeze(ForegroundWindow pauseTarget) =>
         _takeFocus
-        && new FeatureFlags(_host.Settings).IsEnabled(FeatureCatalog.UnlockBeforeFreezeKey)
         && !OverlayFrontService.NeedsTask(_host.OverlayFront.Classify(pauseTarget));
 
     /// <summary>This app's process when the freeze and the front go in one run of the administrator task: the
-    /// switch is on, the overlay takes the focus and the game in front runs as administrator. Null otherwise.</summary>
+    /// overlay takes the focus and the game in front runs as administrator. Null otherwise.</summary>
     private ProcessIdentity? AppForOneRun(ForegroundWindow pauseTarget) =>
         _takeFocus
-        && new FeatureFlags(_host.Settings).IsEnabled(FeatureCatalog.FreezeAndFrontKey)
         && OverlayFrontService.NeedsTask(_host.OverlayFront.Classify(pauseTarget))
             ? _host.OverlayFront.Self()
             : null;

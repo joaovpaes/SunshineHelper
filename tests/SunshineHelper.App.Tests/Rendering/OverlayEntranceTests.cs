@@ -52,19 +52,17 @@ public sealed class OverlayEntranceTests
         stillVisible.ShouldBeFalse();
     }
 
-    /// <summary>D-OVERLAY-PAUSA-QUADROS: with <c>overlay.smoothWindow</c> the window is not a WPF layered window (the
-    /// style WPF copies every frame for) and its background is clear; without it, all is as before.</summary>
-    [Theory]
-    [InlineData(true)]
-    [InlineData(false)]
-    public void Windows_mixes_the_overlay_only_with_the_switch_on(bool smooth)
+    /// <summary>D-OVERLAY-PAUSA-QUADROS: the window is not a WPF layered window (the style WPF copies every frame for)
+    /// and its background is clear.</summary>
+    [Fact]
+    public void Windows_mixes_the_overlay_with_the_game()
     {
         var (layered, alpha, log) = Sta.Run(() =>
         {
             Sta.UseTheme("Dark");
             Sta.UseTexts(longer: false);
             var lines = new List<string>();
-            var desktop = new WindowsOverlayDesktop(lines.Add, null, () => smooth);
+            var desktop = new WindowsOverlayDesktop(lines.Add, null);
             var window = (OverlayWindow)desktop.CreateSurface(name => name ?? string.Empty, cover: null);
             var target = HwndSource.FromHwnd(window.Handle)!.CompositionTarget!;
             bool perPixel = target.UsesPerPixelOpacity;
@@ -73,23 +71,21 @@ public sealed class OverlayEntranceTests
             return (perPixel, clear, lines);
         });
 
-        layered.ShouldBe(!smooth);
+        layered.ShouldBeFalse();
         alpha.ShouldBe((byte)0);
         log.ShouldBeEmpty();
     }
 
-    /// <summary>PV2 (<c>overlay.coverGame</c>): with the picture of the frozen game the window is opaque, not mixed by
-    /// anyone, whatever <c>overlay.smoothWindow</c> says, and shows the picture under the veil.</summary>
-    [Theory]
-    [InlineData(true)]
-    [InlineData(false)]
-    public void With_the_picture_the_window_is_opaque_and_shows_it(bool smooth)
+    /// <summary>PV2: with the picture of the frozen game the window is opaque, not mixed by anyone, and shows the
+    /// picture under the veil.</summary>
+    [Fact]
+    public void With_the_picture_the_window_is_opaque_and_shows_it()
     {
         var (layered, transparent, blended, shown) = Sta.Run(() =>
         {
             Sta.UseTheme("Dark");
             Sta.UseTexts(longer: false);
-            var desktop = new WindowsOverlayDesktop(null, null, () => smooth);
+            var desktop = new WindowsOverlayDesktop();
             var picture = new ScreenPicture(Picture(), 4, 4);
             var window = (OverlayWindow)desktop.CreateSurface(name => name ?? string.Empty, picture);
             var target = HwndSource.FromHwnd(window.Handle)!.CompositionTarget!;
@@ -104,19 +100,17 @@ public sealed class OverlayEntranceTests
         shown.ShouldBeTrue();
     }
 
-    /// <summary>PV2: the window opened unseen before the game froze (administrator game) takes the picture later only
-    /// when Windows mixes it; one mixed by WPF stays see-through and says no.</summary>
-    [Theory]
-    [InlineData(true)]
-    [InlineData(false)]
-    public void The_hidden_window_takes_the_picture_later_only_when_Windows_mixes_it(bool smooth)
+    /// <summary>PV2: the window opened unseen before the game froze (administrator game) takes the picture later,
+    /// as Windows mixes it.</summary>
+    [Fact]
+    public void The_hidden_window_takes_the_picture_later()
     {
         var (taken, shown, log) = Sta.Run(() =>
         {
             Sta.UseTheme("Dark");
             Sta.UseTexts(longer: false);
             var lines = new List<string>();
-            var desktop = new WindowsOverlayDesktop(lines.Add, null, () => smooth);
+            var desktop = new WindowsOverlayDesktop(lines.Add, null);
             var window = (OverlayWindow)desktop.CreateSurface(name => name ?? string.Empty, cover: null);
             IOverlaySurface surface = window;
             surface.OpenHidden();
@@ -127,8 +121,8 @@ public sealed class OverlayEntranceTests
             return (took, covers, lines);
         });
 
-        taken.ShouldBe(smooth);
-        shown.ShouldBe(smooth);
+        taken.ShouldBeTrue();
+        shown.ShouldBeTrue();
         log.ShouldBeEmpty();
     }
 

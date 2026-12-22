@@ -3,16 +3,16 @@ using Xunit;
 
 namespace SunshineHelper.App.Tests.Overlay;
 
-/// <summary>D-OVERLAY-PRIMEIRA-ABERTURA: with <c>overlay.warmUpWindow</c> on, the window is shown once outside the
+/// <summary>D-OVERLAY-PRIMEIRA-ABERTURA: the window is shown once outside the
 /// screen when the stream starts, without the focus and without touching the game.</summary>
 public sealed class OverlayWarmUpTests : OverlayHostTest
 {
     private static readonly TimeSpan _enough = TimeSpan.FromMilliseconds(100);
 
     [Fact]
-    public void Ligada_mostra_fora_da_tela_e_fecha_sem_foco_nem_pausa()
+    public void Mostra_fora_da_tela_e_fecha_sem_foco_nem_pausa()
     {
-        Start(freezeFirst: true, warmUpWindow: true);
+        Start(freezeFirst: true);
 
         Task warmUp = Host.WarmUpAsync();
         Journal.ShouldBe(["surface:open:offscreen"]);
@@ -24,20 +24,11 @@ public sealed class OverlayWarmUpTests : OverlayHostTest
         Logged("window shown once outside the screen").ShouldBeTrue();
     }
 
-    [Fact]
-    public void Desligada_nao_faz_nada()
-    {
-        Start(freezeFirst: true);
-
-        Host.WarmUpAsync().IsCompletedSuccessfully.ShouldBeTrue();
-
-        Journal.ShouldBeEmpty();
-    }
 
     [Fact]
     public void So_na_primeira_transmissao_do_app()
     {
-        Start(warmUpWindow: true);
+        Start();
         _ = Host.WarmUpAsync();
         Clock.Advance(_enough);
         Journal.Clear();
@@ -50,7 +41,7 @@ public sealed class OverlayWarmUpTests : OverlayHostTest
     [Fact]
     public void Com_o_overlay_aberto_nao_faz_nada()
     {
-        Start(warmUpWindow: true);
+        Start();
         Host.Open();
         Journal.Clear();
 
@@ -62,7 +53,7 @@ public sealed class OverlayWarmUpTests : OverlayHostTest
     [Fact]
     public void Abrir_no_meio_do_preparo_abre_normalmente_e_so_o_preparo_fecha()
     {
-        Start(freezeFirst: true, warmUpWindow: true);
+        Start(freezeFirst: true);
         _ = Host.WarmUpAsync();
 
         Host.Open();

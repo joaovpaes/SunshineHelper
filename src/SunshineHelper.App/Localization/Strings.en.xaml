@@ -157,8 +157,6 @@
     <sys:String x:Key="Feature.MarkProblem.Hint">Adds "Mark problem" to the tray and to the overlay. When used, the app keeps the last 2 minutes of the log, a picture of the main monitor and the current game in the diagnosticos\problemas folder, and writes a line to problemas.log. Nothing is sent anywhere. Turn it off to remove the item.</sys:String>
     <sys:String x:Key="Feature.CloseGameOnQuit.Name">Close the game on "Quit" in Moonlight</sys:String>
     <sys:String x:Key="Feature.CloseGameOnQuit.Hint">When you choose "Quit" in Moonlight, the app asks the game Playnite opened during the stream to close, like clicking its X, so a Steam game does not stay open on the PC. It never forces the game closed: if the game asks "are you sure?" or ignores the request, it stays open and the log says why. Turn it off to go back to how it worked before.</sys:String>
-    <sys:String x:Key="Feature.InputThread.Name">Read the overlay controller on its own thread</sys:String>
-    <sys:String x:Key="Feature.InputThread.Hint">The overlay reads the controller on a thread of its own instead of on each screen frame, so a slow frame no longer delays or loses a button press. Turn it off to go back to how it worked before.</sys:String>
     <sys:String x:Key="Feature.EventIds.Name">Number the lines of the app log</sys:String>
     <sys:String x:Key="Feature.EventIds.Hint">Each line of the app log gets an event code (such as overlay#2001), so a report or a diagnostic finds an event by its code and not by its wording. Turn it off to write the lines as before.</sys:String>
     <sys:String x:Key="Crash.Ui.Title">Something went wrong</sys:String>
@@ -765,18 +763,6 @@
     <sys:String x:Key="Overlay.Mouse.Hidden">Mouse hidden.</sys:String>
     <sys:String x:Key="Overlay.Mouse.Shown">Mouse visible until the stream ends. Press A again to hide it.</sys:String>
     <sys:String x:Key="Overlay.Mouse.Failed">Windows did not take the change. The mouse stayed as it was.</sys:String>
-    <sys:String x:Key="Feature.FreezeAndFront.Name">Smoother overlay over administrator games</sys:String>
-    <sys:String x:Key="Feature.FreezeAndFront.Hint">With a game running as administrator, the app pauses the game and brings the overlay forward in one step, and the panel only slides in once it is ready. Needs the permission for administrator games; if the Update button shows on the General screen, click it.</sys:String>
-    <sys:String x:Key="Feature.UnlockBeforeFreeze.Name">Faster overlay on the first opening over a game</sys:String>
-    <sys:String x:Key="Feature.UnlockBeforeFreeze.Hint">In some games, the first opening of the overlay takes more than half a second. With this option, the app gets ready before it pauses the game. If the game swaps the controller buttons on screen for keyboard keys, turn it off.</sys:String>
-    <sys:String x:Key="Feature.WarmUpWindow.Name">Overlay ready from the start of the stream</sys:String>
-    <sys:String x:Key="Feature.WarmUpWindow.Hint">The first opening of the overlay is usually slower than the others. With this option, the app gets the overlay ready when the stream starts, without showing anything on screen. It uses a little more memory in streams where you do not open the overlay.</sys:String>
-    <sys:String x:Key="Feature.SmoothWindow.Name">Smoother overlay animation</sys:String>
-    <sys:String x:Key="Feature.SmoothWindow.Hint">The overlay panel slides in and out with more frames per second. It looks the same. If the background turns black or shows wrong colors, turn it off.</sys:String>
-    <sys:String x:Key="Feature.PrepareWhileHeld.Name">Faster overlay opening over a game</sys:String>
-    <sys:String x:Key="Feature.PrepareWhileHeld.Hint">While you hold the overlay buttons, the app already looks for the game, so the overlay opens sooner. If the overlay pauses the wrong program, turn it off.</sys:String>
-    <sys:String x:Key="Feature.CoverGame.Name">Smooth overlay with FreeSync</sys:String>
-    <sys:String x:Key="Feature.CoverGame.Hint">With the game paused, the overlay shows a picture of it behind the panel. The screen then no longer follows the pace of the stopped game, and the panel slides in and out with more frames per second. If the colors behind the panel look wrong, turn it off.</sys:String>
     <sys:String x:Key="Feature.HideCursor.Name">Hide the mouse during the stream</sys:String>
     <sys:String x:Key="Feature.HideCursor.Hint">The mouse pointer disappears while the stream lasts, on the PC and on the device, and comes back as it was at the end. If the app closes with an error, it comes back when the app opens again or when you restart the PC. To show the mouse during the stream, use the "Mouse" row on the overlay's Settings and features tab.</sys:String>
     <sys:String x:Key="Overlay.Item.EndSession">End session</sys:String>

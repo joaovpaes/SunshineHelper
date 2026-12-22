@@ -67,15 +67,16 @@ public sealed partial class OverlaySession
     private TaskCompletionSource? _openCancelled;
 
     /// <summary>The app passes itself, <c>WindowsOverlayDesktop</c> and
-    /// <c>DispatcherOverlayClock</c>; the characterization tests pass fakes (ROADMAP PC2a).</summary>
-    public OverlaySession(IOverlayServices host, IOverlayDesktop desktop, IOverlayClock clock)
+    /// <c>DispatcherOverlayClock</c>; the characterization tests pass fakes (ROADMAP PC2a) and read the controller
+    /// at each frame (<paramref name="readInputOnOwnThread"/> false).</summary>
+    public OverlaySession(IOverlayServices host, IOverlayDesktop desktop, IOverlayClock clock, bool readInputOnOwnThread = true)
     {
         _host = host;
         _fireLog = new HostLog(host);
         _desktop = desktop;
         _clock = clock;
         _timer = clock.CreateTicker(TimeSpan.FromMilliseconds(16));
-        _input = new OverlayInputGate(host, clock);
+        _input = new OverlayInputGate(host, clock, readInputOnOwnThread);
         _freeze = new OverlayFreeze(host, desktop, clock, () => _window is null && !_closing);
         _timer.Tick += OnTick;
     }

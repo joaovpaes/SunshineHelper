@@ -14,14 +14,14 @@ public sealed class OverlayInputGateTests : OverlayHostTest
     private OverlayInputGate NewGate()
     {
         Start();
-        return new OverlayInputGate(Services, Clock);
+        return new OverlayInputGate(Services, Clock, ownThread: false);
     }
 
     private void Wait(TimeSpan time) => Clock.Advance(time);
 
     private OverlayInputGate NewThreadedGate()
     {
-        Start(inputThread: true);
+        Start();
         return new OverlayInputGate(Services, Clock);
     }
 
@@ -174,19 +174,9 @@ public sealed class OverlayInputGateTests : OverlayHostTest
         gate.RecordingChanged(null).ShouldBeFalse();
     }
 
-    [Fact]
-    public void Sem_o_interruptor_o_controle_e_lido_no_quadro_e_nao_numa_thread()
-    {
-        var gate = NewGate();
-
-        gate.Start();
-
-        gate.Started.ShouldBeTrue();
-        gate.Threaded.ShouldBeFalse();
-    }
 
     [Fact]
-    public void Com_o_interruptor_o_controle_e_lido_numa_thread_e_para_no_Stop()
+    public void O_controle_e_lido_numa_thread_e_para_no_Stop()
     {
         var gate = NewThreadedGate();
         Services.Gamepad.Held = GamepadButtons.A;
@@ -203,7 +193,7 @@ public sealed class OverlayInputGateTests : OverlayHostTest
     }
 
     [Fact]
-    public void Com_o_interruptor_o_botao_segurado_ao_abrir_nao_conta_e_o_seguinte_conta_uma_vez()
+    public void Na_thread_o_botao_segurado_ao_abrir_nao_conta_e_o_seguinte_conta_uma_vez()
     {
         var gate = NewThreadedGate();
         Services.Gamepad.Held = GamepadButtons.A;
@@ -229,7 +219,7 @@ public sealed class OverlayInputGateTests : OverlayHostTest
     }
 
     [Fact]
-    public async Task Com_o_interruptor_o_fechamento_espera_o_botao_ser_solto()
+    public async Task Na_thread_o_fechamento_espera_o_botao_ser_solto()
     {
         var gate = NewThreadedGate();
         Services.Gamepad.Held = GamepadButtons.B;

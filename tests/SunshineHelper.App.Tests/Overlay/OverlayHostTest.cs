@@ -75,8 +75,9 @@ public abstract class OverlayHostTest : IDisposable
 
     internal FakeTicker HoldTimer => Clock.Tickers[1];
 
-    /// <summary>Makes the host, not open yet.</summary>
-    internal void Start(bool pauseGame = true, bool takeFocus = true, bool freezeFirst = false, bool markProblem = false, bool inputThread = false, int? fpsLimit = null, bool oneRun = false, bool unlockBeforeFreeze = false, bool warmUpWindow = false, bool coverGame = false, bool hideCursor = false, bool playniteLauncher = false, string clientName = "Sala")
+    /// <summary>Makes the host, not open yet. It reads the controller at each frame, not on a thread of its own as the
+    /// app does, so what a test presses is read at once.</summary>
+    internal void Start(bool pauseGame = true, bool takeFocus = true, bool freezeFirst = false, bool markProblem = false, int? fpsLimit = null, bool hideCursor = false, bool playniteLauncher = false, string clientName = "Sala")
     {
         if (fpsLimit is not null || clientName != "Sala")
         {
@@ -95,12 +96,12 @@ public abstract class OverlayHostTest : IDisposable
             // With a name of their own: the factory names are read from the app's resources,
             // which ShortcutNames still asks WPF for directly.
             Shortcuts = new ShortcutsSettings { Items = [.. new ShortcutsSettings().Effective().Select(shortcut => shortcut with { Name = shortcut.Id })] },
-            Features = new FeatureSettings().With(FeatureCatalog.FreezeFirstKey, freezeFirst).With(FeatureCatalog.MarkProblemKey, markProblem).With(FeatureCatalog.InputThreadKey, inputThread).With(FeatureCatalog.FreezeAndFrontKey, oneRun).With(FeatureCatalog.UnlockBeforeFreezeKey, unlockBeforeFreeze).With(FeatureCatalog.WarmUpWindowKey, warmUpWindow).With(FeatureCatalog.CoverGameKey, coverGame).With(FeatureCatalog.HideCursorKey, hideCursor),
+            Features = new FeatureSettings().With(FeatureCatalog.FreezeFirstKey, freezeFirst).With(FeatureCatalog.MarkProblemKey, markProblem).With(FeatureCatalog.HideCursorKey, hideCursor),
             Launcher = playniteLauncher ? new LauncherSettings { ProcessNames = ["Playnite.FullscreenApp"] } : new LauncherSettings(),
             Controller = new ControllerSettings { Overlay = new OverlaySettings { PauseGame = pauseGame, TakeFocus = takeFocus } },
         };
         _services = new FakeOverlayServices(Journal, Env, SessionStore, _time, settings);
-        _host = new OverlaySession(_services, Desktop, Clock);
+        _host = new OverlaySession(_services, Desktop, Clock, readInputOnOwnThread: false);
     }
 
     /// <summary>Opens the overlay over the game and lets the first tick read the session.</summary>

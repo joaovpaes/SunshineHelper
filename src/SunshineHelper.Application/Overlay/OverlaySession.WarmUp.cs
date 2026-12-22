@@ -1,14 +1,12 @@
 using System.Globalization;
 using SunshineHelper.Application.Controller;
 using SunshineHelper.Application.Diagnostics;
-using SunshineHelper.Application.Features;
-using SunshineHelper.Domain.Features;
 
 namespace SunshineHelper.Application.Overlay;
 
 /// <summary>
 /// The first showing of the window, paid when a stream starts instead of over the game
-/// (D-OVERLAY-PRIMEIRA-ABERTURA), behind the switch <c>overlay.warmUpWindow</c>.
+/// (D-OVERLAY-PRIMEIRA-ABERTURA).
 /// </summary>
 public sealed partial class OverlaySession
 {
@@ -22,7 +20,7 @@ public sealed partial class OverlaySession
     /// controller or touches the game, and an opening meanwhile goes on as always.</summary>
     public async Task WarmUpAsync()
     {
-        if (_windowWarm || IsOpen || !new FeatureFlags(_host.Settings).IsEnabled(FeatureCatalog.WarmUpWindowKey))
+        if (_windowWarm || IsOpen)
         {
             return;
         }

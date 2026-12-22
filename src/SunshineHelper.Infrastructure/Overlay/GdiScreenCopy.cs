@@ -7,7 +7,7 @@ using Windows.Win32.UI.WindowsAndMessaging;
 namespace SunshineHelper.Infrastructure.Overlay;
 
 /// <summary>
-/// Copies the main screen as it is now into a bitmap (PV2, D-OVERLAY-PAUSA-QUADROS, switch <c>overlay.coverGame</c>): the
+/// Copies the main screen as it is now into a bitmap (PV2, D-OVERLAY-PAUSA-QUADROS): the
 /// overlay window shows the copy of the frozen game under its veil, opaque, so with FreeSync the screen no longer follows
 /// the stopped game. The copy is in SDR colors, whatever the screen is in.
 /// </summary>
