@@ -11,10 +11,11 @@
   Sunshine não aciona o app. Noutro atalho é configuração errada, sem código para isso
 - E23f mesclado (#567): fechar o jogo depois de pausar e retomar mantém a cortina até o Playnite soltar o jogo. Conferir no
   próximo teste completo do AP4 (caso 09) e só então fechar o D-CORTINA-FECHAR-APOS-RETOMADA
-- D-CORTINA-JANELA-NA-FRENTE (opção A do João): o jogo fechado que deixa uma janela na frente não prende mais a cortina; o
-  Playnite vem para a frente e nada é fechado. Não dá para provocar no aparelho: se acontecer, conferir `curtain#6308`
-- **Falta no E23:** D-RETOMADA-OUTRO-APP (menor) e a prova do ADR 0034 no AP4 (JR1 a JR4, 10 vezes cada)
-- **Próximo:** D-RETOMADA-OUTRO-APP. Defeito de tela: D-GERAL-TEXTO-CORTADO
+- #568 mesclado (opção A do João): a janela que o jogo fechado deixa na frente não prende mais a cortina; nada é fechado.
+  Não dá para provocar no aparelho: se acontecer, conferir `curtain#6308` no `app.log`
+- D-RETOMADA-OUTRO-APP corrigido: retomar outro app do Sunshine não aplica mais o perfil do Playnite nem mostra a cortina
+- **Falta no E23:** a prova do ADR 0034 no AP4 (JR1 a JR4, 10 vezes cada)
+- **Próximo:** D-GERAL-TEXTO-CORTADO (defeito de tela)
 - Bloqueios: nenhum. Problemas em aberto: `docs/progresso/ABERTOS.md` (gerado)
 - Microtravadas no celular ao abrir o overlay: medir com as estatísticas do Moonlight (sem ID; teste livre)
 - I41 mesclado (#527, #528; `transitions.hideCursor` desligado). **Falta o teste no aparelho:** o mouse some, a linha

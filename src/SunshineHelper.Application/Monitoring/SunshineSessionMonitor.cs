@@ -39,6 +39,9 @@ public sealed class SunshineSessionMonitor
     private readonly IDiagnosticLog _log;
 
     private SunshineSessionEvent? _lastEndingSignal;
+
+    /// <summary>The device whose stream a plain disconnect just reverted, for its <c>/resume</c>. Only good while
+    /// that stream is paused: once it is over, a <c>/resume</c> is about some other Sunshine app.</summary>
     private string? _pendingResumeClientName;
 
     public SunshineSessionMonitor(
@@ -97,15 +100,24 @@ public sealed class SunshineSessionMonitor
         switch (sunshineEvent)
         {
             case SunshineSessionEvent.ClientConnected:
-                // A fresh connection, not a /resume: whatever was pending is moot.
+                // Whatever was pending is moot. A /resume has already taken the name by the time it gets
+                // here, so one still kept is from a paused stream that ended with no /cancel (the app it
+                // showed was closed): Sunshine opens nothing else while that app is running.
                 _lastEndingSignal = null;
+                _pendingResumeClientName = null;
                 break;
 
             case SunshineSessionEvent.ClientDisconnected:
-            case SunshineSessionEvent.CancelRequested:
-                // "Session ended" says nothing on its own about which of the two
-                // preceded it (tests/fixtures/sunshine), so this is remembered here.
+                // "Session ended" says nothing on its own about which of the two, this or a
+                // /cancel, preceded it (tests/fixtures/sunshine), so this is remembered here.
                 _lastEndingSignal = sunshineEvent;
+                break;
+
+            case SunshineSessionEvent.CancelRequested:
+                // Remembered for the same reason. There is also nothing left to resume, and that cannot
+                // wait for "Session ended": a /cancel during a pause comes without one.
+                _lastEndingSignal = sunshineEvent;
+                _pendingResumeClientName = null;
                 break;
 
             case SunshineSessionEvent.SessionEnded:
@@ -173,8 +185,8 @@ public sealed class SunshineSessionMonitor
         if (_pendingResumeClientName is null)
         {
             // Reverted for some other reason (a crash recovered at startup, a manual
-            // --restore) with no profile this watcher applied itself. Not its call to
-            // reapply something it never put there.
+            // --restore), or the resume of another Sunshine app, with no profile this
+            // watcher applied itself. Not its call to reapply something it never put there.
             return;
         }
 

@@ -53,6 +53,74 @@ public class SunshineSessionMonitorTests
     }
 
     [Fact]
+    public async Task Pausar_e_retomar_duas_vezes_reaplica_nas_duas()
+    {
+        var cancellationToken = TestContext.Current.CancellationToken;
+        var test = new OrchestratorTest();
+        var profile = TestProfiles.FollowClient() with { RevertOnDisconnect = true };
+        using var handler = NewHandler(test, profile, out var settingsProvider);
+        var monitor = NewMonitor(test, handler, settingsProvider);
+
+        await test.Orchestrator.ApplyAsync(profile, TestProfiles.Request(), cancellationToken);
+
+        for (int pause = 1; pause <= 2; pause++)
+        {
+            await FeedAsync(monitor, SunshineSessionEvent.ClientDisconnected, SunshineSessionEvent.SessionEnded);
+            test.Store.Exists().ShouldBeFalse($"a pausa {pause} deveria devolver o PC");
+
+            // Sunshine logs CLIENT CONNECTED after a /resume as well (tests/fixtures/sunshine, phone).
+            await FeedAsync(monitor, SunshineSessionEvent.Resumed, SunshineSessionEvent.ClientConnected);
+            test.Store.Exists().ShouldBeTrue($"a retomada {pause} deveria reaplicar o perfil");
+        }
+    }
+
+    [Fact]
+    public async Task Resume_depois_de_encerrar_a_transmissao_pausada_nao_reaplica()
+    {
+        var cancellationToken = TestContext.Current.CancellationToken;
+        var test = new OrchestratorTest();
+        var profile = TestProfiles.FollowClient() with { RevertOnDisconnect = true };
+        using var handler = NewHandler(test, profile, out var settingsProvider);
+        var monitor = NewMonitor(test, handler, settingsProvider);
+
+        await test.Orchestrator.ApplyAsync(profile, TestProfiles.Request(), cancellationToken);
+        await FeedAsync(monitor, SunshineSessionEvent.ClientDisconnected, SunshineSessionEvent.SessionEnded);
+
+        // No "Session ended" follows a /cancel during a pause (tests/fixtures/sunshine, phone), and a /resume
+        // is logged even when Sunshine refuses it for having nothing running.
+        await FeedAsync(monitor, SunshineSessionEvent.CancelRequested, SunshineSessionEvent.Resumed);
+
+        test.Store.Exists().ShouldBeFalse("a transmissão pausada foi encerrada; não há o que retomar");
+    }
+
+    [Fact]
+    public async Task Retomar_outro_app_depois_de_o_pausado_fechar_sozinho_nao_reaplica()
+    {
+        var cancellationToken = TestContext.Current.CancellationToken;
+        var test = new OrchestratorTest();
+        var profile = TestProfiles.FollowClient() with { RevertOnDisconnect = true };
+        using var handler = NewHandler(test, profile, out var settingsProvider);
+        var monitor = NewMonitor(test, handler, settingsProvider);
+
+        await test.Orchestrator.ApplyAsync(profile, TestProfiles.Request(), cancellationToken);
+        await FeedAsync(monitor, SunshineSessionEvent.ClientDisconnected, SunshineSessionEvent.SessionEnded);
+
+        // Playnite closed during the pause: only the Undo Command says so, and the log has no /cancel
+        // (seen in app.log, 2026-12-16).
+        await handler.HandleAsync(new TriggerRequest { Op = TriggerOp.SessionEnd }, cancellationToken);
+
+        // Another Sunshine app, without the trigger commands, is opened, paused and resumed.
+        await FeedAsync(
+            monitor,
+            SunshineSessionEvent.ClientConnected,
+            SunshineSessionEvent.ClientDisconnected,
+            SunshineSessionEvent.SessionEnded,
+            SunshineSessionEvent.Resumed);
+
+        test.Store.Exists().ShouldBeFalse("o app retomado não é o que foi pausado com o perfil");
+    }
+
+    [Fact]
     public async Task Fim_no_log_avisa_mesmo_sem_nada_a_reverter()
     {
         var cancellationToken = TestContext.Current.CancellationToken;
@@ -184,6 +252,48 @@ public class SunshineSessionMonitorTests
         await monitor.RunAsync(cancellationToken);
 
         test.Store.Exists().ShouldBeFalse();
+    }
+
+    // D-RETOMADA-OUTRO-APP, line by line: Playnite is paused and quit from Moonlight, then another Sunshine app,
+    // without the trigger commands, is opened, paused and resumed.
+    [Fact]
+    public async Task RunAsync_retomar_outro_app_do_Sunshine_nao_aplica_perfil_nem_mostra_a_cortina()
+    {
+        var cancellationToken = TestContext.Current.CancellationToken;
+        var test = new OrchestratorTest();
+        var profile = TestProfiles.FollowClient() with { RevertOnDisconnect = true };
+        using var handler = NewHandler(test, profile, out var settingsProvider);
+        int curtains = 0;
+        handler.SessionApplying += (_, _, _) => curtains++;
+        var source = new FakeSunshineLogSource(
+            [
+                "[2026-11-22 09:09:22.645]: Info: CLIENT CONNECTED",
+                "[2026-11-22 09:09:39.998]: Info: CLIENT DISCONNECTED",
+                "[2026-11-22 09:09:40.350]: Debug: Session ended",
+                "[2026-11-22 09:10:03.372]: Debug: DESTINATION :: /cancel",
+                "[2026-11-22 09:11:22.645]: Info: CLIENT CONNECTED",
+                "[2026-11-22 09:11:39.998]: Info: CLIENT DISCONNECTED",
+                "[2026-11-22 09:11:40.350]: Debug: Session ended",
+                "[2026-11-22 09:11:48.354]: Debug: DESTINATION :: /resume",
+                "[2026-11-22 09:11:49.649]: Info: CLIENT CONNECTED",
+            ]);
+        var monitor = new SunshineSessionMonitor(source, handler, test.Store, settingsProvider);
+
+        await test.Orchestrator.ApplyAsync(profile, TestProfiles.Request(), cancellationToken);
+
+        await monitor.RunAsync(cancellationToken);
+
+        test.Store.Exists().ShouldBeFalse("o perfil é do Playnite, que já foi encerrado");
+        curtains.ShouldBe(0, "a cortina de conexão só aparece quando o app aplica um perfil");
+    }
+
+    /// <summary>Hands the monitor each event in the order Sunshine logs them.</summary>
+    private static async Task FeedAsync(SunshineSessionMonitor monitor, params SunshineSessionEvent[] events)
+    {
+        foreach (var sunshineEvent in events)
+        {
+            await monitor.HandleAsync(sunshineEvent, TestContext.Current.CancellationToken);
+        }
     }
 
     private static TriggerChannelHandler NewHandler(

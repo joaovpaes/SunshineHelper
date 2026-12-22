@@ -78,6 +78,21 @@ esses valores (comportamento já previsto em `ClientRequest`, cujos campos são 
 exatamente para isso). **Ponto a revisitar** se isso se mostrar insuficiente na prática:
 guardar o `ClientRequest` inteiro, não só o nome.
 
+### Ajuste D-RETOMADA-OUTRO-APP (até quando o nome guardado vale, 2026-12-22)
+
+- **Problema:** só um `/resume` apagava o nome guardado na pausa. Se a transmissão pausada
+  acabava, ele ficava, e o `/resume` de outro app do Sunshine, sem os comandos do Trigger,
+  aplicava o perfil do Playnite e mostrava a cortina de conexão.
+- **Regra:** o nome vale só enquanto aquela transmissão está pausada. Ele é apagado:
+  1. na linha do `/cancel`, sem esperar o `Session ended`, que não vem quando o `/cancel`
+     chega durante a pausa (fixture do celular);
+  2. em um `CLIENT CONNECTED` que ainda o encontra. Um `/resume` já o teria usado, e o
+     Sunshine recusa abrir outro app enquanto o pausado estiver rodando; então o app
+     pausado fechou sozinho, e a pausa acabou sem `/cancel`.
+- **Evidência:** nos logs do Sunshine de 2026-12-15 a 2026-12-22, 125 pausas acabaram pelo
+  `/cancel` e uma pelo fechamento do Playnite. As 142 retomadas registradas de 2026-11-23 a
+  2026-12-22, repassadas no código, dão o mesmo resultado antes e depois do ajuste.
+
 ### Como o arquivo é acompanhado
 
 `SunshineLogFileSource` (Infrastructure) faz *polling* (padrão 500 ms,
