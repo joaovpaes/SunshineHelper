@@ -21,9 +21,9 @@
 # A game may also tell how to leave it from its own menu, for case 15: "quit":{"bar":[[39,39],[56,40]],
 # "press":["down","down","a"],"confirm":["a"]}: "bar" are points (of the 96x54 screen print) that are white only on that
 # menu; "a" is pressed only while they are not, so that a saved game is never loaded by one press too many.
-# Needs %TEMP%\sunshinehelper-tablet\jr-map.json ({"JR1":{"right":2},"listReset":{"press":["ls","a"]},
-# "rescueMenu":{"press":["view","down","a"]}}: presses of "right" from the list's first game; the buttons that pick
-# another filter preset and back, which puts Playnite's selection on the first game (it remembers the last one) and
+# Needs %TEMP%\sunshinehelper-tablet\jr-map.json ({"JR1":{"right":2,"id":"<the game's id in Playnite>"},
+# "listReset":{"press":["ls","a"]},"rescueMenu":{"press":["view","down","a"]}}: presses of "right" from the list's first
+# game, and the id that must be the selected one before A opens it (Select-Game); the buttons that pick another filter preset and back, which puts Playnite's selection on the first game (it remembers the last one) and
 # leaves the person's preset chosen; and the buttons to "Restore the PC" in Playnite's menu)
 # Optional list-view.txt, same folder: the print (Get-ScreenPrint, numbers separated by spaces) of the list right
 # after listReset, to notice that B switched the view (row or grid) and switch it back.
@@ -225,9 +225,34 @@ function Test-PlayniteSound([string]$Wanted, [string]$When) {
 
 # ---- Playnite ---------------------------------------------------------------------------------------------------------
 
+function Get-PlayniteLog { Read-Shared (Join-Path $env:APPDATA 'Playnite\playnite.log') }
+
 # The last "a game is starting" line of Playnite's log (not shown anywhere: it has the game's name).
-function Get-LastGameStart {
-    @((Read-Shared (Join-Path $env:APPDATA 'Playnite\playnite.log')) -split "`n" -match '\|GamesEditor:Starting ')[-1]
+function Get-LastGameStart { @((Get-PlayniteLog) -split "`n" -match '\|GamesEditor:Starting ')[-1] }
+
+# The id, in Playnite's library, of the last game its list drew as selected since $Mark. Playnite only tells it by
+# complaining of a logo it did not find; a game with a logo is not told, and then nothing is opened.
+function Get-SelectedGame([int]$Mark) {
+    $log = Get-PlayniteLog
+    if ($log.Length -ge $Mark) { $log = $log.Substring($Mark) }   # otherwise it rotated
+    $found = [regex]::Matches($log, '\\ExtraMetadata\\Games\\([0-9a-f-]{36})\\')
+    if ($found.Count) { $found[$found.Count - 1].Groups[1].Value }
+}
+
+# Goes along the list until the game $Id is the selected one: near $Right, the place it had when jr-map.json was written,
+# and up to 10 places further, because a new game pushes the next ones (D-E2E-JOGO-ERRADO). False: it was not seen.
+function Select-Game([int]$Right, [string]$Id) {
+    if (-not $Id) { return $false }
+    $far = [Math]::Max(0, $Right - 3)
+    if ($far) { Press right -Times $far }
+    Start-Sleep 1
+    if (-not $far -and (Get-SelectedGame 0) -eq $Id) { return $true }
+    foreach ($step in 1..($Right - $far + 10)) {
+        $mark = (Get-PlayniteLog).Length   # only what this press selected counts
+        Press right; Start-Sleep 1
+        if ((Get-SelectedGame $mark) -eq $Id) { return $true }
+    }
+    return $false
 }
 function Reset-PlayniteList {
     foreach ($button in $jrMap.listReset.press) { Press $button; Start-Sleep -Milliseconds 900 }
@@ -738,7 +763,10 @@ function Open-Game([string]$Jr, [int]$Right, [string[]]$Programs) {
         Check "Playnite's list on screen to open $Jr" $false 'nothing was pressed'
         return $false
     }
-    Press right -Times $Right; Start-Sleep 1
+    if (-not (Select-Game $Right $jrMap.$Jr.id)) {
+        Check "$Jr found on Playnite's list" $false 'nothing was opened; check its "right" and "id" in jr-map.json'
+        return $false
+    }
     Press a; Start-Sleep 2; Press a
     $ok = Wait-Until { $Programs -contains (Get-ForegroundName) } 120
     $behind = @(Get-Process -Name $Programs -ErrorAction SilentlyContinue).Count -gt 0
