@@ -341,6 +341,50 @@ public class TriggerChannelHandlerTests
         log.Contains(DiagnosticLevel.Info, "elapsed -").ShouldBeTrue();
     }
 
+    [Fact]
+    public async Task SessionStart_com_modulo_que_falha_guarda_o_aviso_para_o_overlay_uma_vez()
+    {
+        var test = new OrchestratorTest();
+        test.Modules[2].ApplyFails = "RTSS sem permissão.";
+        var profile = TestProfiles.FollowClient();
+        using var handler = NewHandler(test, Settings(defaultProfileId: profile.Id, profile));
+
+        await handler.HandleAsync(StartRequest(), TestContext.Current.CancellationToken);
+
+        handler.TakeStartNotices().Select(notice => notice.Key + ":" + notice.ModuleId).ShouldBe(["Notice.NotChanged:c"]);
+        handler.TakeStartNotices().ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task O_fim_da_sessao_apaga_o_aviso_que_ninguem_viu()
+    {
+        var test = new OrchestratorTest();
+        test.Modules[2].ApplyFails = "RTSS sem permissão.";
+        var profile = TestProfiles.FollowClient();
+        using var handler = NewHandler(test, Settings(defaultProfileId: profile.Id, profile));
+        await handler.HandleAsync(StartRequest(), TestContext.Current.CancellationToken);
+
+        await handler.HandleAsync(EndRequest(), TestContext.Current.CancellationToken);
+
+        handler.TakeStartNotices().ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task Uma_sessao_nova_sem_falha_nao_herda_o_aviso_da_anterior()
+    {
+        var test = new OrchestratorTest();
+        test.Modules[2].ApplyFails = "RTSS sem permissão.";
+        var profile = TestProfiles.FollowClient();
+        using var handler = NewHandler(test, Settings(defaultProfileId: profile.Id, profile));
+        await handler.HandleAsync(StartRequest(), TestContext.Current.CancellationToken);
+        test.Modules[2].ApplyFails = null;
+
+        // Sunshine restarted without the Undo: the old session is put back first, then the new one starts clean.
+        await handler.HandleAsync(StartRequest(), TestContext.Current.CancellationToken);
+
+        handler.TakeStartNotices().ShouldBeEmpty();
+    }
+
     private static TriggerChannelHandler NewHandler(OrchestratorTest test, AppSettings settings) =>
         new(test.Orchestrator, new FakeCurrentSettingsProvider(settings));
 

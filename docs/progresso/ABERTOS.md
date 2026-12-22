@@ -3,7 +3,7 @@
 Gerado do `problemas.log` por `python tools/gerar_indices.py`: não edite à mão. Aqui vai só o último registro de
 cada ID; a história inteira está no log.
 
-**Em aberto: 21**
+**Em aberto: 19**
 
 | ID | Aberto desde | Último registro | Registros | Resumo | Evidência |
 |---|---|---|---|---|---|
@@ -13,14 +13,12 @@ cada ID; a história inteira está no log.
 | D-CI-CONSUMO-LIMITE | 2026-12-12 | 2026-12-19 | 6 | Causa: contador de tempo em passos de 15,6 ms; teste passa a contar ciclos (inclui a falha de 2026-12-18, 0,217, que nao estava anotada) | 78 medicoes: media 0,128, 2 falhas (runs 50414593970 e 50500494554); no PC do autor, variacao 7,8 -… |
 | CI-OVERLAY-FREEZEFIRST-INSTAVEL | 2026-12-13 | 2026-12-20 | 3 | De novo na CI do PR 520 (job windows, 1a tentativa; passou na 2a sem mudanca): Fechar_depois_do_limite_e_antes_da_pausa_terminar_retoma_o_jogo. Local: 0 falhas em 12 rodadas e em 25 sob carga. Outra… | run 50658629674, tentativa 1 |
 | CI-CURTAIN-COVER-INSTAVEL | 2026-12-14 | 2026-12-14 | 1 | CurtainCoverStoreTests.A_running_program_gives_its_icon falhou 1 vez no hook do push (depende de abrir o cmd.exe); passou 3/3 em seguida | verificar_rapido no push do ramo feat/i32-rtss-osd, 2026-12-14 |
-| D-OVERLAY-PRIMEIRA-ABERTURA | 2026-12-14 | 2026-12-20 | 10 | PV2 PR 2 no AP4 (JR1, overlay.prepareWhileHeld ligada, 1 rodada, 0 falhas): jogo achado ao segurar o combo em todas as aberturas; etapa de pausa (freeze-ms) 57 e ~34 -> 37 e ~17 ms; abertura (open-ms… | app.log 2026-12-20 19:55:48 a 19:58:50; e2e-20261220-194918; comparado com e2e-20261220-192148 |
 | D-E2E-PLAYNITE-SAFEMODE | 2026-12-15 | 2026-12-15 | 1 | Queda de energia deixou o Playnite com a pergunta de modo seguro aberta: ele ignora --shutdown e o roteiro falha com sintomas enganosos (controle recusado, PC fora da lista). O roteiro deveria avisar… | app.log 2026-12-15 21:39:30 e 21:41:47 not reopening ... did not close within 15 s; janela Startup… |
 | D-FECHAR-NO-LIMITE | 2026-12-15 | 2026-12-15 | 1 | O JR5 leva ~5 s para fechar, o limite: a cortina sai como 'nao fechou' e 4 ms depois o app ve que fechou (achado no log) | app.log 2026-12-14 23:36:16.133 closeGame#4006; 23:36:16.137 closeGame#4012 |
 | D-MODO-JANELA-NAO-VOLTA-NO-SAIR | 2026-12-15 | 2026-12-15 | 1 | Visto 1 vez, nao reproduzido: sessao manual curta (16 s) com Sair do Jogo pelo cleanup; o app marcou KeepForLater duas vezes (disconnect e Quit com a tela cheia ainda viva) e o modo janela nao voltou | app.log 2026-12-15 18:36:45 e 18:37:01 playnite#6205 KeepForLater |
 | D-OVERLAY-FLUIDEZ-60HZ | 2026-12-15 | 2026-12-15 | 1 | Joao sentiu a abertura e o fechamento do overlay pouco fluidos na TV (Xbox, 60 quadros); pode ser a taxa da tela; sem medida de quadros no log | relato do teste manual da v0.2.0-preview.3 |
 | D-CI-FATAL-NAO-SAI-20S | 2026-12-16 | 2026-12-16 | 2 | Causa vista pelo diagnostico do #488: WerFault (relatorio de erros do Windows) segurou o processo; saiu em 34 s, PC devolvido antes. Proximo passo: desligar o WER no runner ou medir sem ele (sem alar… | run do PR #490, job windows: threads=28, others=WerFault#4528, left after 34 s |
 | D-CORTINA-FECHAR-APOS-RETOMADA | 2026-12-16 | 2026-12-16 | 1 | Menor: depois de retomar, com o jogo atras da tela 'em execucao' do Playnite, fechar pelo combo faz a cortina sair em 0,5 s (o app esqueceu que o Playnite esta rodando o jogo); o jogo fica atras, sem… | app.log 2026-12-16 17:45:41 a 17:45:42 |
-| D-OVERLAY-PAUSA-QUADROS | 2026-12-16 | 2026-12-22 | 12 | PV2, foto reduzida (Joao escolheu a opcao A e depois manteve a foto na resolucao da tela): medido no PC de desenvolvimento, tela 2560x1440, 15 fotos por modo. Inteira ~27 ms (ler a tela ~23); reduzid… | bench GDI no scratchpad da sessao, 2026-12-22 |
 | CI-UITEST-TEMPO-ABERTURA | 2026-12-20 | 2026-12-20 | 1 | CI do PR 511: overlay-open-time mediana 159 ms (limite 150), 1a abertura 653; freeze-ms 119, 224 e 5 no jogo falso. 9 execucoes anteriores com a medida: 39 a 62 ms, uma com o mesmo codigo de src (50)… | run 50625188202, job 156211533668 |
 | D-OVERLAY-FECHAR-JOGO-2O-A | 2026-12-20 | 2026-12-20 | 1 | AP4, JR1, sobre o Playnite com o jogo congelado: Fechar o jogo pelo overlay abriu a pergunta, mas o 2o A (confirmar) nao foi aceito; o overlay ficou na pergunta ate a sessao acabar (80 s). Antes: qua… | app.log 2026-12-20 21:11:28 a 21:12:51 (overlay#2002); e2e-20261220-210643 001-fail.png |
 | D-OVERLAY-FECHAR-TRAVA | 2026-12-20 | 2026-12-20 | 2 | PV2, PR 1: o pedido de foco ao fechar saiu da linha que desenha a animacao de saida (FocusAsync). Em 292 saidas medidas, 3 pararam mais de 100 ms (128, 152 e 183); na de 183, ~173 foram esse pedido.… | app.log overlay#2006 e overlay#2007, 2026-12-16 a 2026-12-20 |

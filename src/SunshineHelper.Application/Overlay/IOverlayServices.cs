@@ -59,6 +59,9 @@ public interface IOverlayServices
     Task<EndSessionOutcome> EndSessionAsync(CancellationToken cancellationToken) =>
         Task.FromResult(new EndSessionOutcome(EndSessionResult.NoGate));
 
+    /// <summary>What did not work at the start of the stream (PV10), handed over once; empty when nothing to tell.</summary>
+    IReadOnlyList<UserNotice> TakeStartNotices() => [];
+
     WindowActionService WindowActions { get; }
 
     OverlayFrontService OverlayFront { get; }

@@ -32,4 +32,8 @@ public sealed record SessionApplyResult
     /// <summary>Anything that went wrong along the way but did not by itself stop the
     /// session, ready to show to the user.</summary>
     public IReadOnlyList<string> Problems { get; init; } = [];
+
+    /// <summary>The same in plain words, for the overlay to tell the person (PV10); the technical detail stays in
+    /// <see cref="Problems"/> and the log.</summary>
+    public IReadOnlyList<UserNotice> Notices { get; init; } = [];
 }

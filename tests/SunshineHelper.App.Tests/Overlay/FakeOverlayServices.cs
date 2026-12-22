@@ -100,6 +100,16 @@ internal sealed class FakeOverlayServices : IOverlayServices, IDisposable
 
     public Task<bool> CanEndSessionAsync() => Task.FromResult(CanEnd);
 
+    /// <summary>What did not work at the start of the stream (PV10); taken once, like the app does.</summary>
+    public List<UserNotice> StartNotices { get; } = [];
+
+    public IReadOnlyList<UserNotice> TakeStartNotices()
+    {
+        UserNotice[] taken = [.. StartNotices];
+        StartNotices.Clear();
+        return taken;
+    }
+
     public Task<EndSessionOutcome> EndSessionAsync(CancellationToken cancellationToken)
     {
         _journal.Add("app:end-session");
