@@ -333,3 +333,4 @@
 2026-12-21 | - | D-DIAG-SETTINGS-BOM | feito | #548 | - | fix(diagnostics): Strip the byte order mark when reading text for the report (PV8) | 37 | 0 | nao
 2026-12-21 | - | PV8 | feito | - | - | - | - | - | -
 2026-12-21 | - | PV0 | feito | #550 | - | feat(features): Turn every proven switch on by default (PV0) | 141 | 0 | nao
+2026-12-21 | - | PV14 | feito | #551 | - | fix(session): Hide mouse, taskbar and backdrop only in the gated Playnite stream (PV14) | 237 | 0 | nao

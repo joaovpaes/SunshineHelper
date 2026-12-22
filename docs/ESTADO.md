@@ -11,8 +11,9 @@
 - PV8 (PR aberto): corrigido o BOM do diagnóstico (#548); fechado o "Sair do Jogo" que fechou o JR4; adiados com
   motivo D-MUSICA-TELA (correção já decidida no ADR 0063) e A7 (até o E18)
 - PV0 mesclado (#550): tudo ligado de fábrica menos `markProblem`; extensão 1.5.0 lê chave ausente como ligada
-- PV14 (PR aberto): mouse, barra e tela preta só na transmissão do app que abre pelo porteiro; o Trigger manda
-  `SUNSHINE_APP_NAME` e o app confere no `apps.json`. Falta o roteiro `docs/testes/pv14-sessao-so-no-playnite.md` no AP4
+- PV14 mesclado (#551): mouse, barra e tela preta só na transmissão do app que abre pelo porteiro; o Trigger manda
+  `SUNSHINE_APP_NAME` e o app confere no `apps.json`. Falta o roteiro `docs/testes/pv14-sessao-so-no-playnite.md` no AP4.
+  Ramo `feat/pv0b-general-groups` já criado, com o registro do merge
 - **Próximo:** PV0b (3 grupos na tela Geral) → PV13 (remover os interruptores provados, por área, antes da `rc.1`).
   Depois PV2, PV9, PV10 (decisão do João)
 - Bloqueios: nenhum. Problemas em aberto: `docs/progresso/ABERTOS.md` (gerado)
