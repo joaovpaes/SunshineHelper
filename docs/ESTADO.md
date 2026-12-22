@@ -16,7 +16,7 @@
 - **Falta no E23:** a prova do ADR 0034, à mão, pelo João: `docs/testes/e23-prova-da-cortina.md`. O teste automático do
   tablet está **suspenso** (João, 2026-12-22) até ser reformulado: não pedir nem rodar
 - **Roteiro manual vai para a tela do tablet:** `python tools/roteiro_tablet.py <id>` (skill `sh-roteiro-teste`)
-- **Próximo conserto:** D-RETOMADA-SEM-FUNDO, antes da prova do E23
+- D-RETOMADA-SEM-FUNDO corrigido: falta atualizar o app do João e conferir
 - **E24 fechado** (#572, #573): mais seis lojas e o cartão "Lojas de jogos"
 - **Próximo:** a prova do E23 (acima) e o E6 (rotina da próxima versão)
 - Bloqueios: nenhum. Problemas em aberto: `docs/progresso/ABERTOS.md` (gerado)

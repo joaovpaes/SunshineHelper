@@ -97,7 +97,7 @@ public sealed class SessionOrchestrator
             }
 
             SessionSnapshot snapshot = SessionSnapshotSerializer.Deserialize(content);
-            return new StreamOrigin(snapshot.ClientName, snapshot.StreamStart);
+            return new StreamOrigin(snapshot.ClientName, snapshot.StreamStart, snapshot.Client?.GatedApp ?? false);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or SnapshotFormatException)
         {

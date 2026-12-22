@@ -17,7 +17,9 @@ No tablet (AP4):
    fica atrás do Playnite (`app.log`: `streamed app: named True, opens through the gate True` e `cursor: hidden for the session`).
 2. [ ] **Dado** o Playnite aberto, **quando** trocar de perfil no overlay, **então** o mouse continua escondido e a barra
    continua oculta.
-3. [ ] **Dado** o Playnite aberto, **quando** sair pelo Moonlight, **então** o mouse e a barra voltam como estavam.
+3. [ ] **Dado** o Playnite aberto, **quando** voltar à lista do Moonlight e abrir o Playnite de novo, **então** o mouse
+   continua escondido e a linha **Mouse** do overlay não diz "Indisponível". No log: `resumed True`.
+4. [ ] **Dado** o Playnite aberto, **quando** sair pelo Moonlight, **então** o mouse e a barra voltam como estavam.
 
 **Se algo falhar:** linhas `channel#1009`, `cursor`, `taskbar` e `backdrop` do `app.log`. Se o passo 1 disser
 `opens through the gate False`, conferir no Sunshine se o campo Command do app do Playnite começa pelo porteiro.

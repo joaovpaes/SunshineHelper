@@ -1,14 +1,14 @@
 # Prova da cortina: abrir e fechar sem o Windows aparecer
 
 - ID ou PR: E23 (critério de saída do 0.2, ADR 0034)
-- Versão: v0.2.0-preview.8
+- Versão: v0.2.0-preview.8 com a correção do D-RETOMADA-SEM-FUNDO
 - Situação: pendente
 - Voltas: JR1, JR2, JR3, JR4 x 10 (passos 1 a 4)
-- O que pode falhar: a barra de tarefas | a área de trabalho | a janela da loja | outra janela | a cortina não saiu | o jogo não respondeu ao controle | o PC não voltou ao que era | outra coisa
+- O que pode falhar: a barra de tarefas | a área de trabalho | a janela da loja | outra janela | a cortina não saiu | o jogo não respondeu ao controle | o PC não voltou ao que era | o mouse apareceu | outra coisa
 
 À mão por decisão do João (2026-12-22): o teste automático do tablet está suspenso até ser reformulado.
 
-**Antes:** app na `v0.2.0-preview.8` e extensão 1.6.0 do Playnite. O tablet mostra este roteiro, então a transmissão é pelo
+**Antes:** app com a correção da retomada e extensão 1.6.0 do Playnite. O tablet mostra este roteiro, então a transmissão é pelo
 **celular (AP2)**, com o controle ligado nele. Cada volta leva uns 2 minutos; dá para fazer um jogo por dia.
 
 **É falha:** aparecer, mesmo que por um instante, a área de trabalho, a barra de tarefas, uma janela do Windows ou a da loja.
@@ -25,6 +25,8 @@
 4. [ ] **Dado** o Playnite na tela, **quando** voltar à lista do Moonlight, segurar o Playnite e tocar em **Sair do Jogo**,
    **então** a transmissão acaba e o PC volta ao que era. No log: `session summary` com `reverted=ok`.
 5. [ ] **Com o JR1. Dado** o jogo aberto, **quando** voltar à lista do Moonlight, abrir o Playnite de novo e fechar o jogo,
-   **então** a cortina "Fechando" fica até o Playnite aparecer. No log: D-CORTINA-FECHAR-APOS-RETOMADA.
+   **então** o mouse e a barra de tarefas não aparecem, e a cortina "Fechando" fica até o Playnite aparecer. No log:
+   `resumed True`, `cursor: hidden for the session` e `backdrop: shown for the session` (D-RETOMADA-SEM-FUNDO,
+   D-CORTINA-FECHAR-APOS-RETOMADA).
 
 **Três falhas seguidas no mesmo jogo:** pare esse jogo e passe ao próximo.
