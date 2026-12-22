@@ -1,7 +1,5 @@
 using System.Globalization;
 using SunshineHelper.Application.Diagnostics;
-using SunshineHelper.Application.Features;
-using SunshineHelper.Domain.Features;
 
 namespace SunshineHelper.Application.Playnite;
 
@@ -11,7 +9,7 @@ public enum PlayniteRescueResult
     /// <summary>There was no request.</summary>
     None,
 
-    /// <summary>The request was dropped without doing anything: the switch is off, or it was too old or from the future.</summary>
+    /// <summary>The request was dropped without doing anything: it was too old or from the future.</summary>
     Ignored,
 
     /// <summary>The PC went back to how it was before the stream.</summary>
@@ -48,7 +46,6 @@ public sealed class PlayniteRescueService
     public static readonly TimeSpan MaxAhead = TimeSpan.FromMinutes(1);
 
     private readonly IPlayniteRescueRequest _request;
-    private readonly IFeatureFlags _flags;
     private readonly TimeProvider _time;
     private readonly IDiagnosticLog _log;
     private readonly Func<CancellationToken, Task<bool>> _restore;
@@ -56,14 +53,12 @@ public sealed class PlayniteRescueService
 
     public PlayniteRescueService(
         IPlayniteRescueRequest request,
-        IFeatureFlags flags,
         TimeProvider time,
         IDiagnosticLog log,
         Func<CancellationToken, Task<bool>> restore,
         Action<PlayniteRescueResult> report)
     {
         _request = request;
-        _flags = flags;
         _time = time;
         _log = log;
         _restore = restore;
@@ -79,13 +74,13 @@ public sealed class PlayniteRescueService
         }
 
         TimeSpan age = _time.GetUtcNow() - at.Value;
-        if (!_flags.IsEnabled(FeatureCatalog.PlayniteRescueMenuKey) || age > MaxAge || -age > MaxAhead)
+        if (age > MaxAge || -age > MaxAhead)
         {
             _log.Write(
                 DiagnosticLevel.Info,
                 "playnite",
                 DiagnosticEvents.PlayniteRescueIgnored,
-                string.Create(CultureInfo.InvariantCulture, $"Playnite menu restore request dropped (switch on: {_flags.IsEnabled(FeatureCatalog.PlayniteRescueMenuKey)}, age {age.TotalSeconds:0} s)."));
+                string.Create(CultureInfo.InvariantCulture, $"Playnite menu restore request dropped (age {age.TotalSeconds:0} s)."));
             return PlayniteRescueResult.Ignored;
         }
 

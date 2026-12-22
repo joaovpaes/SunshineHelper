@@ -28,7 +28,7 @@ public interface IPlayniteNoticeSource
 
 /// <summary>
 /// The last notice in <c>playnite-event.json</c>. Data from another program: only shown (the curtain, the overlay),
-/// never used to decide what is closed, paused or protected. Written only with the <c>playnite.notices</c> switch on.
+/// never used to decide what is closed, paused or protected. Written by the extension 1.1.0 or newer.
 /// </summary>
 public sealed record PlayniteNotice(PlayniteNoticeKind Kind, string Name, string InstallDirectory, string Source, string CoverPath, DateTimeOffset At)
 {

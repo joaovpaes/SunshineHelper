@@ -864,7 +864,6 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
         var request = new FilePlayniteRescueRequest();
         var service = new PlayniteRescueService(
             request,
-            new FeatureFlags(Settings),
             TimeProvider.System,
             _diagnosticLog,
             async ct => (await RestoreNowAsync(ct).ConfigureAwait(false)).Ok,

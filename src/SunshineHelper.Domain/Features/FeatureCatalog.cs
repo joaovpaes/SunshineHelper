@@ -44,18 +44,8 @@ public static class FeatureCatalog
     /// event by its code (M19, addendum of 2026-12-09 to docs/adr/0044-persistencia-de-dados-e-logs.md).</summary>
     public const string EventIdsKey = "diagnostics.eventIds";
 
-    /// <summary>The Playnite extension also tells the app "game starting", "start cancelled" and "game stopped", and
-    /// sends the cover's path (E12b, docs/adr/0035-extensao-do-playnite-em-csharp.md). The extension reads this key from
-    /// <c>settings.json</c> itself, so the name must not change.</summary>
-    public const string PlayniteNoticesKey = "playnite.notices";
-
-    /// <summary>"Restore the PC" in Playnite's main menu (E12d): the extension drops <c>playnite-rescue.json</c> and the app
-    /// runs "Restore now". The extension reads this key from <c>settings.json</c> itself (it shows the menu item only
-    /// with it on), so the name must not change (addendum E12d of docs/adr/0035-extensao-do-playnite-em-csharp.md).</summary>
-    public const string PlayniteRescueMenuKey = "playnite.rescueMenu";
-
     /// <summary>The transition curtain covers the screen while the stream connects and while a game starts or closes
-    /// (E23, docs/adr/0034-transicoes-sem-windows.md). Game start needs <see cref="PlayniteNoticesKey"/> too.</summary>
+    /// (E23, docs/adr/0034-transicoes-sem-windows.md).</summary>
     public const string CurtainKey = "transitions.curtain";
 
     /// <summary>The stores' programs open silently when the session starts and the ones the app opened are asked to quit
@@ -69,12 +59,6 @@ public static class FeatureCatalog
     /// <summary>A black window of the app stays just above the desktop during the stream session (E25b, addendum E25 of
     /// docs/adr/0034-transicoes-sem-windows.md).</summary>
     public const string SessionBackdropKey = "transitions.blackBackdrop";
-
-    /// <summary>The Playnite extension holds back the press of LS and of RS for a moment while the stream session is on, so
-    /// the overlay's combo (LS + RS) never reaches Playnite's filter panels; one stick alone goes through a moment later,
-    /// as always. The extension reads this key from <c>settings.json</c> itself, so the name must not change
-    /// (D-OVERLAY-PLAYNITE-ENTRADA, addendum 3 of docs/adr/0035-extensao-do-playnite-em-csharp.md).</summary>
-    public const string HoldStickComboKey = "playnite.holdStickCombo";
 
     /// <summary>At the start of the stream, while the PC sees no controller, a card at the top right asks to move a stick;
     /// it goes away when a controller is recognized or after a minute (I33, addendum I33 of
@@ -97,13 +81,10 @@ public static class FeatureCatalog
         new FeatureDefinition(MarkProblemKey, "Feature.MarkProblem", Group: FeatureGroup.Debug),
         new FeatureDefinition(CloseGameOnQuitKey, "Feature.CloseGameOnQuit", OnByDefault: true),
         new FeatureDefinition(EventIdsKey, "Feature.EventIds", OnByDefault: true, Group: FeatureGroup.Debug),
-        new FeatureDefinition(PlayniteNoticesKey, "Feature.PlayniteNotices", OnByDefault: true),
-        new FeatureDefinition(PlayniteRescueMenuKey, "Feature.PlayniteRescueMenu", OnByDefault: true),
         new FeatureDefinition(CurtainKey, "Feature.Curtain", OnByDefault: true),
         new FeatureDefinition(SilentLaunchersKey, "Feature.SilentLaunchers", OnByDefault: true, Group: FeatureGroup.Preference),
         new FeatureDefinition(HideTaskbarKey, "Feature.HideTaskbar", OnByDefault: true, Group: FeatureGroup.Preference),
         new FeatureDefinition(SessionBackdropKey, "Feature.SessionBackdrop", OnByDefault: true, Group: FeatureGroup.Preference),
-        new FeatureDefinition(HoldStickComboKey, "Feature.HoldStickCombo", OnByDefault: true),
         new FeatureDefinition(ControllerNoticeKey, "Feature.ControllerNotice", OnByDefault: true),
         new FeatureDefinition(HideCursorKey, "Feature.HideCursor", OnByDefault: true, Group: FeatureGroup.Preference),
     ];

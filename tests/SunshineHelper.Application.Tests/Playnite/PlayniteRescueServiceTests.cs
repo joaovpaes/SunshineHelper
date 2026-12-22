@@ -1,21 +1,18 @@
 using Shouldly;
 using SunshineHelper.Application.Diagnostics;
-using SunshineHelper.Application.Features;
 using SunshineHelper.Application.Playnite;
 using SunshineHelper.Application.Tests.Settings;
-using SunshineHelper.Domain.Features;
 using Xunit;
 
 namespace SunshineHelper.Application.Tests.Playnite;
 
-/// <summary>E12d: "Restore the PC" in Playnite's menu. The extension drops a request file; the app, if it is running and
-/// the switch is on, does the same "Restore now" as the overlay. A request that waited for a closed app is dropped.</summary>
+/// <summary>E12d: "Restore the PC" in Playnite's menu. The extension drops a request file; the app, if it is running, does
+/// the same "Restore now" as the overlay. A request that waited for a closed app is dropped.</summary>
 public class PlayniteRescueServiceTests
 {
     private static readonly DateTimeOffset _now = new(2026, 12, 11, 16, 0, 0, TimeSpan.Zero);
 
     private readonly FakeRequest _request = new();
-    private readonly FakeFlags _flags = new() { On = true };
     private readonly FakeTimeProvider _time = new(_now);
     private readonly List<PlayniteRescueResult> _reported = [];
     private int _restores;
@@ -25,7 +22,6 @@ public class PlayniteRescueServiceTests
 
     private PlayniteRescueService NewService() => new(
         _request,
-        _flags,
         _time,
         NullDiagnosticLog.Instance,
         _ =>
@@ -65,19 +61,6 @@ public class PlayniteRescueServiceTests
         (await NewService().HandleAsync(Token)).ShouldBe(PlayniteRescueResult.Failed);
 
         _reported.ShouldBe([PlayniteRescueResult.Failed]);
-    }
-
-    [Fact]
-    public async Task Interruptor_desligado_apaga_o_pedido_e_nao_restaura()
-    {
-        _flags.On = false;
-        _request.Pending = _now;
-
-        (await NewService().HandleAsync(Token)).ShouldBe(PlayniteRescueResult.Ignored);
-
-        _restores.ShouldBe(0);
-        _request.Pending.ShouldBeNull();
-        _reported.ShouldBeEmpty();
     }
 
     [Theory]
@@ -122,12 +105,5 @@ public class PlayniteRescueServiceTests
             {
             }
         }
-    }
-
-    private sealed class FakeFlags : IFeatureFlags
-    {
-        public bool On { get; set; }
-
-        public bool IsEnabled(string key) => On && key == FeatureCatalog.PlayniteRescueMenuKey;
     }
 }
