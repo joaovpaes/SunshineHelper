@@ -13,11 +13,9 @@
   próximo teste completo do AP4 (caso 09) e só então fechar o D-CORTINA-FECHAR-APOS-RETOMADA
 - #568 mesclado (opção A do João): a janela que o jogo fechado deixa na frente não prende mais a cortina; nada é fechado.
   Não dá para provocar no aparelho: se acontecer, conferir `curtain#6308` no `app.log`
-- #569 mesclado: retomar outro app do Sunshine não aplica mais o perfil do Playnite nem mostra a cortina
 - **Falta no E23:** a prova do ADR 0034, à mão, pelo João: `docs/testes/e23-prova-da-cortina.md`. O teste automático do
   tablet está **suspenso** (João, 2026-12-22) até ser reformulado: não pedir nem rodar
-- #572 mesclado (E24d, parte 1): mais seis lojas no catálogo e na cortina (adendo do ADR 0057)
-- #573 mesclado (E24d, parte 2; **E24 fechado**): cartão "Lojas de jogos" em Geral › Mais opções, no lugar da chave em "Recursos"
+- **E24 fechado** (#572, #573): mais seis lojas e o cartão "Lojas de jogos"
 - **Próximo:** a prova do E23 (acima) e o E6 (rotina da próxima versão)
 - Bloqueios: nenhum. Problemas em aberto: `docs/progresso/ABERTOS.md` (gerado)
 - Microtravadas no celular ao abrir o overlay: medir com as estatísticas do Moonlight (sem ID; teste livre)
