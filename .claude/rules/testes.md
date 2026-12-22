@@ -12,4 +12,5 @@ paths:
 - Roteiro manual e situações do índice: skill `sh-roteiro-teste`. Depois de mudar um roteiro: `python tools/gerar_indices.py`.
 - Teste em aparelho só no AP4; jogos só por ID (JR1 a JR4), nunca pelo nome (`docs/regras/escopo-e-aparelhos.md`).
 - Fixtures sem segredo nem dado pessoal: IP, MAC, `rikey`, `uniqueid`, usuário do Windows (P11).
-- O teste completo no tablet (`tools/tablet_e2e.ps1`) roda só depois de uma preview e com autorização do João.
+- O teste completo no tablet (`tools/tablet_e2e.ps1`) está **suspenso** (João, 2026-12-22) até ser reformulado: o que
+  precisa do AP4 vai em roteiro manual curto.

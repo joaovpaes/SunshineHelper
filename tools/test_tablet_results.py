@@ -385,6 +385,62 @@ class BlocoDaCortina(unittest.TestCase):
         self.assertEqual([c["result"] for c in d["cases"]], ["fail"] * 3)
 
 
+ABRIR = r"""
+$tree = [Management.Automation.Language.Parser]::ParseFile("TOOLS/tablet_e2e.ps1", [ref]$null, [ref]$null)
+$wanted = 'Get-SelectedGame', 'Select-Game', 'Open-Game'
+$tree.FindAll({ param($n) $n -is [Management.Automation.Language.FunctionDefinitionAst] -and $wanted -contains $n.Name }, $true) |
+    ForEach-Object { . ([scriptblock]::Create($_.Extent.Text)) }
+$list = LIST; $script:at = 0; $script:log = "C:\ExtraMetadata\Games\$($list[0])\\`n"; $script:said = @(); $script:checks = @()
+$jrMap = 'MAP' | ConvertFrom-Json; $stateDir = 'none'
+function Get-PlayniteLog { $script:log }
+function Press([string]$Buttons, [int]$Times = 1) {
+    foreach ($i in 1..$Times) {
+        if ($Buttons -eq 'right' -and $script:at + 1 -lt $list.Count) { $script:at++; $script:log += "C:\ExtraMetadata\Games\$($list[$script:at])\\`n" }
+        if ($Buttons -eq 'a') { $script:said += $list[$script:at] }
+    }
+}
+function Check([string]$Name, [bool]$Ok, [string]$Detail = '') { $script:checks += "$Ok $Name" }
+function Reset-PlayniteList { }
+function Get-LogMark { 0 }
+function Get-LogSince { '' }
+function Wait-Until([scriptblock]$Condition) { [bool](& $Condition) }
+function Get-ForegroundName { 'probe' }
+function Start-Sleep { }
+$ok = Open-Game 'JR2' RIGHT @('probe')
+ConvertTo-Json @{ ok = $ok; opened = @($script:said | Select-Object -Unique); checks = $script:checks }
+"""
+
+
+@unittest.skipUnless(SHELL, "sem PowerShell")
+class JogoCerto(unittest.TestCase):
+    """D-E2E-JOGO-ERRADO: o roteiro só aperta A quando o jogo selecionado é o do jr-map.json."""
+
+    IDS = [f"{i:08x}-0000-0000-0000-000000000000" for i in range(20)]
+
+    def abrir(self, posicao, jogo, mapa_com_id=True):
+        mapa = json.dumps({"JR2": {"right": posicao, **({"id": jogo} if mapa_com_id else {})}})
+        lista = "@('" + "','".join(self.IDS) + "')"
+        return json.loads(rodar(ABRIR.replace("TOOLS", str(TOOLS)).replace("LIST", lista).replace("MAP", mapa).replace("RIGHT", str(posicao))))
+
+    def test_na_posicao_do_mapa(self):
+        d = self.abrir(3, self.IDS[3])
+        self.assertEqual((d["ok"], d["opened"]), (True, [self.IDS[3]]))
+
+    def test_primeiro_da_lista(self):
+        self.assertEqual(self.abrir(0, self.IDS[0])["opened"], [self.IDS[0]])
+
+    def test_jogo_novo_empurrou_a_lista_procura_adiante(self):
+        self.assertEqual(self.abrir(3, self.IDS[5])["opened"], [self.IDS[5]])
+
+    def test_jogo_nao_achado_nao_abre_nada(self):
+        d = self.abrir(5, self.IDS[2])
+        self.assertEqual((d["ok"], d["opened"]), (False, []))
+        self.assertTrue(d["checks"][0].startswith("False"))
+
+    def test_mapa_sem_o_jogo_nao_abre_nada(self):
+        self.assertEqual(self.abrir(3, self.IDS[3], mapa_com_id=False)["opened"], [])
+
+
 @unittest.skipUnless(SHELL, "sem PowerShell")
 class Roteiro(unittest.TestCase):
     def test_os_arquivos_do_teste_no_tablet_nao_tem_erro_de_sintaxe(self):

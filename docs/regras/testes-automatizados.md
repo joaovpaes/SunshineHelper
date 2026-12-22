@@ -42,6 +42,8 @@ Abra este arquivo antes de planejar qualquer código novo que exija teste.
   Tire a marca e ponha o ID no `Fecha:` do mesmo PR.
 
 ## Teste completo no tablet (decisão do João, 2026-12-13)
+- **Suspenso desde 2026-12-22 (decisão do João):** não pedir nem rodar até o teste ser reformulado. Até lá, o que precisa do
+  AP4 vai a ele em roteiro curto em `docs/testes/`. O resto desta seção descreve a ferramenta e volta a valer depois.
 - `tools/tablet_e2e.ps1` é longo (cerca de 30 min; reserve 45). Roda **só depois de uma preview publicada**, adaptado ao
   que a preview trouxe. Não faz parte de PR nem da CI.
 - **Só com autorização do João**: o Claude pede antes (cartão) e o roteiro ainda pergunta numa janela no PC (padrão
@@ -55,6 +57,9 @@ Abra este arquivo antes de planejar qualquer código novo que exija teste.
   por segundo. Reprova a volta se aparecer janela que não seja a cortina, o fundo preto, o Playnite ou o jogo, da resposta
   do início da sessão até o jogo fechar; menos de 50 ms (3 quadros) vira nota. Vigia que parou ou ficou mais de 0,5 s sem
   olhar também reprova. Três voltas seguidas com falha param aquele jogo. Rode antes com `-Rounds 1`.
+- **Só abre o jogo certo (D-E2E-JOGO-ERRADO):** o `jr-map.json` guarda a posição e o `id` de cada jogo no Playnite. O
+  roteiro só aperta A quando o jogo selecionado é esse; se a lista mudou, procura até 10 posições adiante e, sem achar, não
+  abre nada.
 - **Pacote da execução (EV1, EV2, EV6):** `%TEMP%\sunshinehelper-tablet\e2e-<data>-<hora>`. Comece pelo `summary.md` (até
   3 KB): contagem, métricas e o que é falha nova, persistente ou consertada contra a execução anterior deste PC. As
   métricas (também em `results.json`, campo `metrics`) saem dos `app.log` dos casos: abertura do overlay (`open-ms`; 1ª

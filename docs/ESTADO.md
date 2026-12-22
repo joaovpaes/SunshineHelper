@@ -14,8 +14,8 @@
 - #568 mesclado (opção A do João): a janela que o jogo fechado deixa na frente não prende mais a cortina; nada é fechado.
   Não dá para provocar no aparelho: se acontecer, conferir `curtain#6308` no `app.log`
 - #569 mesclado: retomar outro app do Sunshine não aplica mais o perfil do Playnite nem mostra a cortina
-- **Falta no E23:** rodar a prova do ADR 0034 no AP4: `tablet_e2e.ps1 -Only cortina` (#574; JR1 a JR4, 10 vezes cada;
-  antes, `-Rounds 1`), com autorização
+- **Falta no E23:** a prova do ADR 0034, à mão, pelo João: `docs/testes/e23-prova-da-cortina.md`. O teste automático do
+  tablet está **suspenso** (João, 2026-12-22) até ser reformulado: não pedir nem rodar
 - #572 mesclado (E24d, parte 1): mais seis lojas no catálogo e na cortina (adendo do ADR 0057)
 - #573 mesclado (E24d, parte 2; **E24 fechado**): cartão "Lojas de jogos" em Geral › Mais opções, no lugar da chave em "Recursos"
 - **Próximo:** a prova do E23 (acima) e o E6 (rotina da próxima versão)
@@ -26,7 +26,7 @@
 - I42 testado no Fire TV (`overlay.createProfile` desligado)
 - I43 mesclado (#532 a #534; `overlay.endSession` desligado) e testado no celular. Falta ver no uso: encerrar **sem jogo**
   com a cortina
-- App de uso do João: build do #534; para voltar, pasta `volta-pr533` (app, porteiro e settings.json)
+- App de uso do João: `v0.2.0-preview.8`, extensão 1.6.0 e auxiliar atualizados (2026-12-22); sem cópia para voltar
 - Toda sexta, antes das 17h: resumo da semana (`docs/regras/ciclo-e-cota.md`)
 
 ## Último teste no PC
@@ -35,6 +35,7 @@
 - 2026-12-20 · `main` (#523) no AP4, JR1, `coverGame` desligado e ligado: 0 falhas; números no `problemas.log`
 
 ## Aguardando o João (máx. 5 linhas: ID · o quê · tipo · bloqueia?)
+- E23 · prova da cortina à mão (`docs/testes/e23-prova-da-cortina.md`) · TESTE · bloqueia fechar o E23
 - RV1, RV2, RV3, RV5, NB1 e NB4 · recomendações da revisão 40, validação e nome · DECISÃO · NB1 e NB4 antes da `v0.2.0`
 - SS0, ADR 0050 e limpeza pós-0.1 · assinatura, proposta a revisar e restos · DECISÃO · não bloqueia
 - D-MUSICA-TELA e ISSUE-4432 · licença para escrever ao Playnite · DECISÃO · não bloqueia
