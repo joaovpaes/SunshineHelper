@@ -40,6 +40,7 @@ public class CurtainServiceTests : ICurtainSurface, IPlayniteNoticeSource, IWind
     private readonly List<string> _kept = [];
     private readonly ListDiagnosticLog _log = new();
     private readonly List<string> _watches = [];
+    private readonly List<string> _playniteWatches = [];
     private Action? _windowGone;
     private bool _gate = true;
     private readonly GameNameResolver _names;
@@ -848,9 +849,11 @@ public class CurtainServiceTests : ICurtainSurface, IPlayniteNoticeSource, IWind
 
     IDisposable IGameWindowWatch.Watch(ProcessIdentity process, nint window, Action gone)
     {
-        _watches.Add($"watch:{process.Name}:{window}");
+        // Playnite's window is watched in every stream with the curtain (I43c): kept apart from the game's.
+        List<string> watches = process.Name.StartsWith("Playnite", StringComparison.Ordinal) ? _playniteWatches : _watches;
+        watches.Add($"watch:{process.Name}:{window}");
         _windowGone = gone;
-        return new Stop(() => _watches.Add("stop"));
+        return new Stop(() => watches.Add("stop"));
     }
 
     private sealed class Stop(Action action) : IDisposable
@@ -908,8 +911,7 @@ public class CurtainServiceTests : ICurtainSurface, IPlayniteNoticeSource, IWind
     private static AppSettings Settings(bool on) => AppSettings.CreateDefault() with
     {
         Launcher = new LauncherSettings { ProcessNames = ["Playnite.FullscreenApp"] },
-        // "End session" off unless a test turns it on: it adds the watch on Playnite (I43c), on by default since PV0.
-        Features = new FeatureSettings { Flags = new Dictionary<string, bool> { [FeatureCatalog.CurtainKey] = on, [FeatureCatalog.EndSessionKey] = false } },
+        Features = new FeatureSettings { Flags = new Dictionary<string, bool> { [FeatureCatalog.CurtainKey] = on } },
     };
 
     private string[] NoticeLines() =>
@@ -1089,30 +1091,18 @@ public class CurtainServiceTests : ICurtainSurface, IPlayniteNoticeSource, IWind
     }
 
     [Fact]
-    public void With_the_end_session_switch_off_Playnite_is_not_watched()
-    {
-        StreamingWithoutCurtain();
-
-        _watches.ShouldBeEmpty();
-    }
-
-    [Fact]
     public void The_window_of_Playnite_is_no_longer_watched_after_the_stream()
     {
         WatchingPlaynite();
 
         _service.StreamEnded();
 
-        _watches.ShouldBe(["watch:Playnite.FullscreenApp:1000", "stop"]);
+        _playniteWatches.ShouldBe(["watch:Playnite.FullscreenApp:1000", "stop"]);
     }
 
     private void WatchingPlaynite()
     {
-        AppSettings settings = Settings(on: true);
-        _settings.Current = settings with
-        {
-            Features = new FeatureSettings { Flags = new Dictionary<string, bool> { [FeatureCatalog.CurtainKey] = true, [FeatureCatalog.EndSessionKey] = true } },
-        };
+        _settings.Current = Settings(on: true);
         StreamingWithoutCurtain();
     }
 

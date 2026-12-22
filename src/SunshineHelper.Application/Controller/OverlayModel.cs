@@ -330,7 +330,7 @@ public sealed class OverlayModel
     }
 
     /// <summary>Lets a device without a profile get one, from the Profiles tab and from X on the "Settings and
-    /// features" tab (I42). Called after <see cref="Configure"/>, only with the switch on.</summary>
+    /// features" tab (I42). Called after <see cref="Configure"/> on every opening.</summary>
     public void ConfigureNewProfile(string? defaultProfileId)
     {
         Profiles?.OfferNewProfile();
@@ -390,7 +390,7 @@ public sealed class OverlayModel
         Selected = FirstAvailable();
     }
 
-    /// <summary>Makes "Back to Playnite" available. Called only with the switch on; it does not
+    /// <summary>Makes "Back to Playnite" available. Called on every opening; it does not
     /// depend on the session.</summary>
     public void ConfigureBackToPlaynite()
     {
@@ -398,7 +398,7 @@ public sealed class OverlayModel
         Selected = FirstAvailable();
     }
 
-    /// <summary>Makes "Close the game" available. Called only with the switch on; it does not
+    /// <summary>Makes "Close the game" available. Called on every opening; it does not
     /// depend on the session (the round itself says when there is no stream or no game).</summary>
     public void ConfigureCloseGame()
     {
@@ -406,7 +406,7 @@ public sealed class OverlayModel
         Selected = FirstAvailable();
     }
 
-    /// <summary>Draws "End session" on the home screen. Called only with the switch on; it answers once
+    /// <summary>Draws "End session" on the home screen. Called on every opening; it answers once
     /// <see cref="ShowEndSession"/> says it can work.</summary>
     public void ConfigureEndSession()
     {
@@ -422,7 +422,7 @@ public sealed class OverlayModel
     }
 
     /// <summary>Draws the RTSS telemetry row in the Resources part of the "Settings and features" tab (I32, I41b).
-    /// Called only with the switch on.</summary>
+    /// Called on every opening.</summary>
     public void ConfigureRtssOsd()
     {
         _hasRtssOsd = true;

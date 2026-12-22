@@ -580,11 +580,9 @@ function Test-LookOnlyTabs {
     }
 }
 
-# With "overlay.rtssOsd" on and RTSS open, the Shortcuts screen has the RTSS telemetry row first and opens on it (I32), so
+# With RTSS open, the Shortcuts screen has the RTSS telemetry row first and opens on it (I32; switch removed in PV13), so
 # every shortcut is one "down" further. Counting rows blindly sent Alt + F4 for Alt + Tab and ended the stream.
 function Get-ShortcutRowOffset {
-    $flags = (Read-Shared $settingsFile | ConvertFrom-Json).features.flags
-    if (-not $flags.'overlay.rtssOsd') { return 0 }
     if (Get-Process -Name RTSS -ErrorAction SilentlyContinue) { return 1 } else { return 0 }
 }
 

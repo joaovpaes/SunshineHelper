@@ -130,26 +130,11 @@ public sealed partial class OverlaySession
             _model.ConfigureMarkProblem();
         }
 
-        if (BackToPlayniteOn)
-        {
-            _model.ConfigureBackToPlaynite();
-        }
-
-        if (CloseGameOn)
-        {
-            _model.ConfigureCloseGame();
-        }
-
+        _model.ConfigureBackToPlaynite();
+        _model.ConfigureCloseGame();
         _endSessionRead = false;
-        if (EndSessionOn)
-        {
-            _model.ConfigureEndSession();
-        }
-
-        if (RtssOsdOn)
-        {
-            _model.ConfigureRtssOsd();
-        }
+        _model.ConfigureEndSession();
+        _model.ConfigureRtssOsd();
 
         if (HideCursorOn)
         {

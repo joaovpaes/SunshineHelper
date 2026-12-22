@@ -1,12 +1,10 @@
 using SunshineHelper.Application.Diagnostics;
-using SunshineHelper.Application.Features;
 using SunshineHelper.Application.Session;
-using SunshineHelper.Domain.Features;
 
 namespace SunshineHelper.Application.Overlay;
 
 /// <summary>
-/// The RTSS statistics row of the home screen (I32), behind the switch <c>overlay.rtssOsd</c>: A shows or hides RTSS's
+/// The RTSS statistics row of the home screen (I32): A shows or hides RTSS's
 /// statistics over the game. Only while a stream session is on, because the session's snapshot
 /// (<see cref="RtssOsdModule"/>) is what puts them back as they were at the end (P2).
 /// </summary>
@@ -14,11 +12,9 @@ public sealed partial class OverlaySession
 {
     private TimeSpan _nextOsdRead;
 
-    private bool RtssOsdOn => new FeatureFlags(_host.Settings).IsEnabled(FeatureCatalog.RtssOsdToggleKey);
-
     private async Task RefreshRtssOsdAsync(SessionStatus status)
     {
-        if (!RtssOsdOn || status.Kind != SessionStatusKind.Active)
+        if (status.Kind != SessionStatusKind.Active)
         {
             _model.ShowRtssOsd(null);
             _nextOsdRead = TimeSpan.Zero;

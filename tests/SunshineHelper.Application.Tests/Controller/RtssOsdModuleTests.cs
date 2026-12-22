@@ -1,11 +1,9 @@
 using System.Text.Json.Nodes;
 using Shouldly;
 using SunshineHelper.Application.Diagnostics;
-using SunshineHelper.Application.Features;
 using SunshineHelper.Application.Overlay;
 using SunshineHelper.Application.Session;
 using SunshineHelper.Application.Tests.Session;
-using SunshineHelper.Domain.Features;
 using SunshineHelper.Domain.Session;
 using Xunit;
 
@@ -16,15 +14,13 @@ namespace SunshineHelper.Application.Tests.Controller;
 public sealed class RtssOsdModuleTests
 {
     private readonly FakeOsd _osd = new();
-    private readonly FakeFlags _flags = new();
 
     [Fact]
-    public async Task Interruptor_desligado_nao_grava_nem_devolve_nada()
+    public async Task Snapshot_sem_nada_gravado_nao_devolve_nada()
     {
-        _flags.On = false;
+        // A snapshot of a build with the old switch off: nothing written down.
         var module = NewModule();
-
-        var snapshot = await module.CaptureAsync(Token);
+        var snapshot = new ModuleSnapshot { PayloadVersion = 1, Payload = null };
         _osd.Visible = false; // The person's own hotkey during the stream.
         var reverted = await module.RevertAsync(snapshot, Token);
 
@@ -63,13 +59,10 @@ public sealed class RtssOsdModuleTests
         _osd.Visible.ShouldBe(true);
     }
 
-    [Theory]
-    [InlineData(false, true)]
-    [InlineData(true, false)]
-    public async Task Sem_interruptor_ou_sem_Rtss_nao_ha_o_que_fazer(bool switchOn, bool rtssOpen)
+    [Fact]
+    public async Task Sem_Rtss_nao_ha_o_que_fazer()
     {
-        _flags.On = switchOn;
-        _osd.Visible = rtssOpen ? true : null;
+        _osd.Visible = null;
 
         var applied = await NewModule().ApplyAsync(new DesiredEnvironment(), Token);
 
@@ -183,16 +176,9 @@ public sealed class RtssOsdModuleTests
         _osd.Visible.ShouldBe(true);
     }
 
-    private RtssOsdModule NewModule() => new(_osd, _flags, NullDiagnosticLog.Instance);
+    private RtssOsdModule NewModule() => new(_osd, NullDiagnosticLog.Instance);
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
-
-    private sealed class FakeFlags : IFeatureFlags
-    {
-        public bool On { get; set; } = true;
-
-        public bool IsEnabled(string key) => On && key == FeatureCatalog.RtssOsdToggleKey;
-    }
 
     private sealed class FakeOsd : IRtssOsd
     {

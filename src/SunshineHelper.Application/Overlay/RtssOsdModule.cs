@@ -1,8 +1,6 @@
 using System.Text.Json.Nodes;
 using SunshineHelper.Application.Diagnostics;
-using SunshineHelper.Application.Features;
 using SunshineHelper.Application.Session;
-using SunshineHelper.Domain.Features;
 using SunshineHelper.Domain.Session;
 
 namespace SunshineHelper.Application.Overlay;
@@ -10,7 +8,6 @@ namespace SunshineHelper.Application.Overlay;
 /// <summary>
 /// Keeps how RTSS's statistics were when the stream started, so the switch of the overlay's home screen (I32) never
 /// outlives the session (P2): Capture only reads, Apply changes nothing, Revert puts the statistics back as they were.
-/// With the switch off nothing is written down and nothing is ever put back.
 /// </summary>
 public sealed class RtssOsdModule : IEnvironmentModule
 {
@@ -21,14 +18,12 @@ public sealed class RtssOsdModule : IEnvironmentModule
     private const string LogArea = "overlay";
 
     private readonly IRtssOsd _osd;
-    private readonly IFeatureFlags _flags;
     private readonly IDiagnosticLog _log;
     private bool _hidePending;
 
-    public RtssOsdModule(IRtssOsd osd, IFeatureFlags flags, IDiagnosticLog log)
+    public RtssOsdModule(IRtssOsd osd, IDiagnosticLog log)
     {
         _osd = osd;
-        _flags = flags;
         _log = log;
     }
 
@@ -42,7 +37,7 @@ public sealed class RtssOsdModule : IEnvironmentModule
 
     public Task<ModuleSnapshot> CaptureAsync(CancellationToken cancellationToken)
     {
-        bool? visible = _flags.IsEnabled(FeatureCatalog.RtssOsdToggleKey) ? _osd.Read() : null;
+        bool? visible = _osd.Read();
         _hidePending = visible is not null; // Nothing written down means nothing to put back, so nothing to hide.
         return Task.FromResult(new ModuleSnapshot
         {
@@ -59,7 +54,7 @@ public sealed class RtssOsdModule : IEnvironmentModule
     {
         bool hide = _hidePending;
         _hidePending = false;
-        if (!_flags.IsEnabled(FeatureCatalog.RtssOsdToggleKey) || _osd.Read() is not { } visible)
+        if (_osd.Read() is not { } visible)
         {
             return Task.FromResult(ApplyOutcome.NothingToDo());
         }
@@ -88,7 +83,7 @@ public sealed class RtssOsdModule : IEnvironmentModule
                 + $"que esta versão do app não lê (esperado {CurrentPayloadVersion})."));
         }
 
-        // Nothing written down (switch off, or RTSS closed at the start), RTSS closed now, or already as it was.
+        // Nothing written down (RTSS closed at the start, or a snapshot of a build with the switch off), RTSS closed now, or already as it was.
         if (snapshot.Payload?[VisibleField]?.GetValue<bool>() is not { } before || _osd.Read() is not { } now || now == before)
         {
             return Task.FromResult(RevertOutcome.Success());

@@ -8,26 +8,15 @@ using Xunit;
 
 namespace SunshineHelper.App.Tests.Overlay;
 
-/// <summary>The card of the open game on the home screen (E27a): behind the release switch.</summary>
+/// <summary>The card of the open game on the home screen (E27a).</summary>
 public sealed class OverlayNowPlayingTests : OverlayHostTest
 {
     private static readonly OverlayGame _game = new("Ashen Keep", "Steam", null);
 
     [Fact]
-    public void With_the_switch_off_there_is_no_card()
-    {
-        Start();
-        Services.Now = _game;
-        Host.Open();
-        Step();
-
-        Surface.View!.NowPlaying.ShouldBeNull();
-    }
-
-    [Fact]
     public void The_card_has_the_game_and_for_how_long_the_stream_has_been_on()
     {
-        Start(nowPlaying: true);
+        Start();
         Services.Now = _game;
         Host.Open();
         Step();
@@ -41,7 +30,7 @@ public sealed class OverlayNowPlayingTests : OverlayHostTest
     [Fact]
     public void Without_a_game_the_card_still_says_for_how_long()
     {
-        Start(nowPlaying: true);
+        Start();
         Host.Open();
         Step();
 

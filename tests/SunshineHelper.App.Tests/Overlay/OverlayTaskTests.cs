@@ -34,7 +34,7 @@ public sealed class OverlayTaskTests : OverlayHostTest
         UxTask task = Read().Single(t => t.Id == id);
         task.Steps.Length.ShouldBeLessThanOrEqualTo(task.Max);
 
-        Start(fpsLimit: id == "save-to-profile" ? 60 : null, createProfile: id == "create-profile", clientName: id == "create-profile" ? "Fire TV" : "Sala");
+        Start(fpsLimit: id == "save-to-profile" ? 60 : null, clientName: id == "create-profile" ? "Fire TV" : "Sala");
         Host.Open();
         Step();
         Journal.Clear();

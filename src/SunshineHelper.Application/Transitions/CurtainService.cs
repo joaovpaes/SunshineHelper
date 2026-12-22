@@ -512,7 +512,7 @@ public sealed class CurtainService
 
     private void WatchPlaynite(ForegroundWindow front)
     {
-        if (front.Process is not { } process || front.Window == 0 || !On || !_flags.IsEnabled(FeatureCatalog.EndSessionKey)
+        if (front.Process is not { } process || front.Window == 0 || !On
             || (_watchingPlaynite is not null && _playnite == (process, front.Window)))
         {
             return;

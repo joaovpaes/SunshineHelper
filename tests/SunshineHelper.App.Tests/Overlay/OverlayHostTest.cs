@@ -76,9 +76,9 @@ public abstract class OverlayHostTest : IDisposable
     internal FakeTicker HoldTimer => Clock.Tickers[1];
 
     /// <summary>Makes the host, not open yet.</summary>
-    internal void Start(bool pauseGame = true, bool takeFocus = true, bool freezeFirst = false, bool markProblem = false, bool inputThread = false, bool backToPlaynite = false, bool closeGame = false, bool nowPlaying = false, bool rtssWarning = false, int? fpsLimit = null, bool rtssOsd = false, bool oneRun = false, bool unlockBeforeFreeze = false, bool warmUpWindow = false, bool coverGame = false, bool hideCursor = false, bool createProfile = false, bool endSession = false, string clientName = "Sala")
+    internal void Start(bool pauseGame = true, bool takeFocus = true, bool freezeFirst = false, bool markProblem = false, bool inputThread = false, int? fpsLimit = null, bool oneRun = false, bool unlockBeforeFreeze = false, bool warmUpWindow = false, bool coverGame = false, bool hideCursor = false, bool playniteLauncher = false, string clientName = "Sala")
     {
-        if (rtssWarning || fpsLimit is not null || clientName != "Sala")
+        if (fpsLimit is not null || clientName != "Sala")
         {
             var request = TestProfiles.Request() with { Name = clientName };
             ActiveEnvironment active = ActiveEnvironment.FromProfile(TestProfiles.FollowClient(), request);
@@ -95,8 +95,8 @@ public abstract class OverlayHostTest : IDisposable
             // With a name of their own: the factory names are read from the app's resources,
             // which ShortcutNames still asks WPF for directly.
             Shortcuts = new ShortcutsSettings { Items = [.. new ShortcutsSettings().Effective().Select(shortcut => shortcut with { Name = shortcut.Id })] },
-            Features = new FeatureSettings().With(FeatureCatalog.FreezeFirstKey, freezeFirst).With(FeatureCatalog.MarkProblemKey, markProblem).With(FeatureCatalog.InputThreadKey, inputThread).With(FeatureCatalog.BackToPlayniteKey, backToPlaynite).With(FeatureCatalog.CloseGameFromOverlayKey, closeGame).With(FeatureCatalog.NowPlayingKey, nowPlaying).With(FeatureCatalog.RtssWarningKey, rtssWarning).With(FeatureCatalog.RtssOsdToggleKey, rtssOsd).With(FeatureCatalog.FreezeAndFrontKey, oneRun).With(FeatureCatalog.UnlockBeforeFreezeKey, unlockBeforeFreeze).With(FeatureCatalog.WarmUpWindowKey, warmUpWindow).With(FeatureCatalog.CoverGameKey, coverGame).With(FeatureCatalog.HideCursorKey, hideCursor).With(FeatureCatalog.CreateProfileKey, createProfile).With(FeatureCatalog.EndSessionKey, endSession),
-            Launcher = backToPlaynite ? new LauncherSettings { ProcessNames = ["Playnite.FullscreenApp"] } : new LauncherSettings(),
+            Features = new FeatureSettings().With(FeatureCatalog.FreezeFirstKey, freezeFirst).With(FeatureCatalog.MarkProblemKey, markProblem).With(FeatureCatalog.InputThreadKey, inputThread).With(FeatureCatalog.FreezeAndFrontKey, oneRun).With(FeatureCatalog.UnlockBeforeFreezeKey, unlockBeforeFreeze).With(FeatureCatalog.WarmUpWindowKey, warmUpWindow).With(FeatureCatalog.CoverGameKey, coverGame).With(FeatureCatalog.HideCursorKey, hideCursor),
+            Launcher = playniteLauncher ? new LauncherSettings { ProcessNames = ["Playnite.FullscreenApp"] } : new LauncherSettings(),
             Controller = new ControllerSettings { Overlay = new OverlaySettings { PauseGame = pauseGame, TakeFocus = takeFocus } },
         };
         _services = new FakeOverlayServices(Journal, Env, SessionStore, _time, settings);

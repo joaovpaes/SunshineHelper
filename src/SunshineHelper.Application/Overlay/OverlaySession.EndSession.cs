@@ -1,25 +1,20 @@
 using SunshineHelper.Application.CloseGame;
 using SunshineHelper.Application.Diagnostics;
-using SunshineHelper.Application.Features;
-using SunshineHelper.Domain.Features;
 
 namespace SunshineHelper.Application.Overlay;
 
 /// <summary>
-/// "End session" on the home screen (I43a, docs/adr/0068-encerrar-sessao-pelo-overlay.md), behind the switch
-/// <c>overlay.endSession</c>. After the question, A lets the frozen game and Playnite run, closes the overlay and
+/// "End session" on the home screen (I43a, docs/adr/0068-encerrar-sessao-pelo-overlay.md). After the question, A lets the frozen game and Playnite run, closes the overlay and
 /// starts <see cref="EndSessionService"/>; when it stops halfway, the alert of the close-game combo says why.
 /// </summary>
 public sealed partial class OverlaySession
 {
     private bool _endSessionRead;
 
-    private bool EndSessionOn => new FeatureFlags(_host.Settings).IsEnabled(FeatureCatalog.EndSessionKey);
-
     /// <summary>Once per opening: the gate lasts as long as the stream.</summary>
     private async Task RefreshEndSessionAsync()
     {
-        if (EndSessionOn && !_endSessionRead)
+        if (!_endSessionRead)
         {
             _endSessionRead = true;
             _model.ShowEndSession(await _host.CanEndSessionAsync());

@@ -1,21 +1,17 @@
 using SunshineHelper.Application.DesktopWindows;
 using SunshineHelper.Application.Diagnostics;
-using SunshineHelper.Application.Features;
-using SunshineHelper.Domain.Features;
 
 namespace SunshineHelper.Application.Overlay;
 
 /// <summary>
 /// "Back to Playnite" on the home screen (E19c-1, addendum of 2026-12-11 to
-/// docs/adr/0021-tela-janelas-do-overlay.md), behind the switch <c>overlay.backToPlaynite</c>.
+/// docs/adr/0021-tela-janelas-do-overlay.md).
 /// Playnite, frozen with the game while the overlay is open (Q3b, ADR 0030), runs again and is
 /// brought to the front the same way A on the Windows screen brings a window: the game stays frozen
 /// until it is back in front, 10 minutes pass or the stream ends.
 /// </summary>
 public sealed partial class OverlaySession
 {
-    private bool BackToPlayniteOn => new FeatureFlags(_host.Settings).IsEnabled(FeatureCatalog.BackToPlayniteKey);
-
     private async Task BackToPlayniteAsync()
     {
         _busy = true;

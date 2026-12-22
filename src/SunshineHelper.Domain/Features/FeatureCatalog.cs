@@ -60,22 +60,6 @@ public static class FeatureCatalog
     /// event by its code (M19, addendum of 2026-12-09 to docs/adr/0044-persistencia-de-dados-e-logs.md).</summary>
     public const string EventIdsKey = "diagnostics.eventIds";
 
-    /// <summary>"Back to Playnite" on the overlay's home screen: Playnite runs again and comes to the
-    /// front, the game stays frozen until it is back in front (E19c-1, addendum of
-    /// docs/adr/0021-tela-janelas-do-overlay.md).</summary>
-    public const string BackToPlayniteKey = "overlay.backToPlaynite";
-
-    /// <summary>The card of the overlay's home screen: the open game with its cover and for how long the stream
-    /// has been on (E27a).</summary>
-    public const string NowPlayingKey = "overlay.nowPlaying";
-
-    /// <summary>The "RTSS is closed" row of the overlay's home screen, with A to open it (E27b).</summary>
-    public const string RtssWarningKey = "overlay.rtssWarning";
-
-    /// <summary>"Close the game" on the overlay's home screen: asks the game to close (as the X does),
-    /// a second choice ends it (E19c-2, addendum 10 of docs/adr/0016-fechar-jogo-pelo-controle.md).</summary>
-    public const string CloseGameFromOverlayKey = "overlay.closeGame";
-
     /// <summary>The Playnite extension also tells the app "game starting", "start cancelled" and "game stopped", and
     /// sends the cover's path (E12b, docs/adr/0035-extensao-do-playnite-em-csharp.md). The extension reads this key from
     /// <c>settings.json</c> itself, so the name must not change.</summary>
@@ -133,10 +117,6 @@ public static class FeatureCatalog
     /// docs/adr/0015-overlay-pelo-controle.md).</summary>
     public const string ControllerNoticeKey = "session.controllerNotice";
 
-    /// <summary>A row of the overlay's home screen shows or hides RTSS's statistics over the game; they go back as they
-    /// were when the stream ends (I32, addendum I32 of docs/adr/0015-overlay-pelo-controle.md).</summary>
-    public const string RtssOsdToggleKey = "overlay.rtssOsd";
-
     /// <summary>Over a game that runs as administrator, one run of the task freezes it and brings the overlay to the
     /// front; the window opens unseen and slides in when that run answered (D-OVERLAY-ADMIN-FLUIDEZ, section 8 of
     /// docs/adr/0017-fechar-jogo-de-administrador.md).</summary>
@@ -168,14 +148,6 @@ public static class FeatureCatalog
     /// pointers come back at the end (I41, docs/adr/0066-ocultar-o-mouse-na-transmissao.md).</summary>
     public const string HideCursorKey = "transitions.hideCursor";
 
-    /// <summary>"Create profile" on the overlay for a device that has none and streams with the default profile (I42,
-    /// addendum of docs/adr/0023-salvar-no-perfil-pelo-overlay.md).</summary>
-    public const string CreateProfileKey = "overlay.createProfile";
-
-    /// <summary>"End session" on the overlay's home screen: asks the game and then Playnite to close, and the stream ends
-    /// (I43a, docs/adr/0068-encerrar-sessao-pelo-overlay.md).</summary>
-    public const string EndSessionKey = "overlay.endSession";
-
     public static IReadOnlyList<FeatureDefinition> All { get; } =
     [
         new FeatureDefinition(FreezeFirstKey, "Feature.FreezeFirst", OnByDefault: true),
@@ -185,10 +157,6 @@ public static class FeatureCatalog
         new FeatureDefinition(CloseGameOnQuitKey, "Feature.CloseGameOnQuit", OnByDefault: true),
         new FeatureDefinition(InputThreadKey, "Feature.InputThread", OnByDefault: true),
         new FeatureDefinition(EventIdsKey, "Feature.EventIds", OnByDefault: true, Group: FeatureGroup.Debug),
-        new FeatureDefinition(BackToPlayniteKey, "Feature.BackToPlaynite", OnByDefault: true),
-        new FeatureDefinition(CloseGameFromOverlayKey, "Feature.CloseGameFromOverlay", OnByDefault: true),
-        new FeatureDefinition(NowPlayingKey, "Feature.NowPlaying", OnByDefault: true),
-        new FeatureDefinition(RtssWarningKey, "Feature.RtssWarning", OnByDefault: true),
         new FeatureDefinition(PlayniteNoticesKey, "Feature.PlayniteNotices", OnByDefault: true),
         new FeatureDefinition(PlayniteSessionSettingsKey, "Feature.PlayniteSessionSettings", OnByDefault: true),
         new FeatureDefinition(PlayniteRescueMenuKey, "Feature.PlayniteRescueMenu", OnByDefault: true),
@@ -202,7 +170,6 @@ public static class FeatureCatalog
         new FeatureDefinition(HoldStickComboKey, "Feature.HoldStickCombo", OnByDefault: true),
         new FeatureDefinition(RestartDesktopPlayniteKey, "Feature.RestartDesktopPlaynite", OnByDefault: true),
         new FeatureDefinition(ControllerNoticeKey, "Feature.ControllerNotice", OnByDefault: true),
-        new FeatureDefinition(RtssOsdToggleKey, "Feature.RtssOsd", OnByDefault: true),
         new FeatureDefinition(FreezeAndFrontKey, "Feature.FreezeAndFront", OnByDefault: true),
         new FeatureDefinition(UnlockBeforeFreezeKey, "Feature.UnlockBeforeFreeze", OnByDefault: true),
         new FeatureDefinition(WarmUpWindowKey, "Feature.WarmUpWindow", OnByDefault: true),
@@ -210,8 +177,6 @@ public static class FeatureCatalog
         new FeatureDefinition(PrepareWhileHeldKey, "Feature.PrepareWhileHeld", OnByDefault: true),
         new FeatureDefinition(CoverGameKey, "Feature.CoverGame", OnByDefault: true),
         new FeatureDefinition(HideCursorKey, "Feature.HideCursor", OnByDefault: true, Group: FeatureGroup.Preference),
-        new FeatureDefinition(CreateProfileKey, "Feature.CreateProfile", OnByDefault: true),
-        new FeatureDefinition(EndSessionKey, "Feature.EndSession", OnByDefault: true),
     ];
 
     /// <summary>The switches of one card of the General screen, in catalog order.</summary>

@@ -7,7 +7,7 @@ namespace SunshineHelper.Application.CloseGame;
 
 /// <summary>
 /// "Close the game" chosen on the overlay's home screen (E19c-2, addendum 10 of
-/// docs/adr/0016-fechar-jogo-pelo-controle.md), behind the switch <c>overlay.closeGame</c>.
+/// docs/adr/0016-fechar-jogo-pelo-controle.md).
 /// </summary>
 public sealed partial class CloseGameService
 {

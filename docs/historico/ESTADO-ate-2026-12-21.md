@@ -68,3 +68,8 @@
   na bandeja e no Painel; a conferência entra no `relatorio-sessao.md` e no pacote. Só detecta (P8), sem interruptor
 - PV12 mesclado (#546, só documentação): a "tela cheia que fecha e abre" é o modo janela fechando pelo porteiro
   (adendo 10 do ADR 0062); nada a corrigir
+
+## Saiu do ESTADO em 2026-12-21 (PV13a)
+- PV3, PV11 e PV12 mesclados (#544 a #546); detalhes em `docs/historico/ESTADO-ate-2026-12-21.md`
+- PV6 mesclado (#547, só documentação): de 13 a 21/12 a extensão gravou 301 avisos de início e o app recebeu os 301;
+  nenhum se perdeu. Problema do aviso de início fechado

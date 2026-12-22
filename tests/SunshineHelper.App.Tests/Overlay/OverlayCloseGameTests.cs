@@ -7,8 +7,8 @@ using Xunit;
 
 namespace SunshineHelper.App.Tests.Overlay;
 
-/// <summary>"Close the game" on the overlay's home screen (E19c-2, addendum 10 of ADR 0016): behind the
-/// release switch, always after a question; the game runs again, the overlay closes and the game is
+/// <summary>"Close the game" on the overlay's home screen (E19c-2, addendum 10 of ADR 0016):
+/// always after a question; the game runs again, the overlay closes and the game is
 /// asked to close; how it went is said by the alert of the close-game combo.</summary>
 public sealed class OverlayCloseGameTests : OverlayHostTest
 {
@@ -20,19 +20,9 @@ public sealed class OverlayCloseGameTests : OverlayHostTest
     }
 
     [Fact]
-    public void With_the_switch_off_the_entry_says_soon()
-    {
-        Start();
-        Host.Open();
-        Step();
-
-        Surface.Model!.IsAvailable(OverlayItem.CloseGame).ShouldBeFalse();
-    }
-
-    [Fact]
     public void A_only_opens_the_question_and_B_cancels_it_without_touching_the_game()
     {
-        Start(closeGame: true);
+        Start();
         PlayniteKnowsTheGame();
         Host.Open();
         Step();
@@ -54,7 +44,7 @@ public sealed class OverlayCloseGameTests : OverlayHostTest
     [Fact]
     public void Confirming_lets_the_game_run_closes_the_overlay_and_asks_the_game_to_close()
     {
-        Start(closeGame: true);
+        Start();
         PlayniteKnowsTheGame();
         Env.ClosesPolitely.Add(Game.Id);
         Host.Open();
@@ -79,7 +69,7 @@ public sealed class OverlayCloseGameTests : OverlayHostTest
     public void A_frame_250_ms_late_is_logged_once_every_5_seconds()
     {
         // D-OVERLAY-FECHAR-SEGUNDO-A: the second A got lost in a slow frame, and nothing in the log said so.
-        Start(closeGame: true);
+        Start();
         Host.Open();
         Step();
 
@@ -95,7 +85,7 @@ public sealed class OverlayCloseGameTests : OverlayHostTest
     public void Closing_tells_the_frames_over_100_ms_by_screen()
     {
         // EV6: the tablet test sums these lines (tools/tablet_results.ps1).
-        Start(closeGame: true);
+        Start();
         Host.Open();
         Step();
         Clock.Advance(TimeSpan.FromMilliseconds(150));
@@ -110,7 +100,7 @@ public sealed class OverlayCloseGameTests : OverlayHostTest
     [Fact]
     public void Frames_on_time_log_nothing()
     {
-        Start(closeGame: true);
+        Start();
         Host.Open();
         for (int i = 0; i < 20; i++)
         {
@@ -123,7 +113,7 @@ public sealed class OverlayCloseGameTests : OverlayHostTest
     [Fact]
     public void A_game_that_does_not_close_says_so_and_choosing_again_ends_it()
     {
-        Start(closeGame: true);
+        Start();
         PlayniteKnowsTheGame();
         Host.Open();
         Step();
@@ -144,7 +134,7 @@ public sealed class OverlayCloseGameTests : OverlayHostTest
     [Fact]
     public void Without_a_game_from_Playnite_the_alert_says_it_found_none_and_nothing_is_closed()
     {
-        Start(closeGame: true);
+        Start();
         Host.Open();
         Step();
 
