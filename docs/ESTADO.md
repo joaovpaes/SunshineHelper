@@ -13,7 +13,7 @@
 - PV0 mesclado (#550): tudo ligado de fábrica menos `markProblem`; extensão 1.5.0 lê chave ausente como ligada
 - PV14 mesclado (#551): mouse, barra e tela preta só na transmissão do app que abre pelo porteiro; o Trigger manda
   `SUNSHINE_APP_NAME` e o app confere no `apps.json`. Falta o roteiro `docs/testes/pv14-sessao-so-no-playnite.md` no AP4
-- PV0b (PR aberto): tela Geral com Recursos (5 preferências), Recursos em teste (vazio, escondido) e Debug (2); as chaves
+- PV0b mesclado (#552): tela Geral com Recursos (5 preferências), Recursos em teste (vazio, escondido) e Debug (2); as chaves
   provadas saem da tela até o PV13 (adendo do ADR 0039; `FeatureGroup` no `FeatureCatalog`)
 - **Próximo:** PV13 (remover os interruptores provados, por área, antes da `rc.1`).
   Depois PV2, PV9, PV10 (decisão do João)
