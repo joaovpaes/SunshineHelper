@@ -42,7 +42,6 @@ docs/progresso/.cota-pendente.json
 # UI check tools (tools/ui)
 node_modules/
 tools/ui/gallery/out/
-tools/ui/gallery/playwright-install.log
 __pycache__/
 
 # Local progress report (tools/relatorio_progresso.py)

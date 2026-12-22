@@ -216,12 +216,17 @@ jobs:
         with:
           node-version: 24
 
+      # No --with-deps: its apt-get has no time limit and hung for 7 to 8 minutes, and the runner image already has the
+      # libraries (it ships Chrome). A missing one fails the gallery with its name. Each attempt has its own limit.
       - name: UI gallery (L1)
         if: ${{ !cancelled() }}
         working-directory: tools/ui/gallery
         run: |
           npm ci --no-audit --no-fund 2>&1 | tee -a "$GITHUB_WORKSPACE/ci.log"
-          npx playwright install --with-deps chromium > playwright-install.log 2>&1 || { tail -20 playwright-install.log; exit 1; }
+          install_browser() {
+            timeout -k 5 90 npx playwright install chromium-headless-shell 2>&1 | tee -a "$GITHUB_WORKSPACE/ci.log"
+          }
+          install_browser || { echo '::warning::The browser install failed or took over 90 s; trying once more.'; install_browser; }
           npm test --silent 2>&1 | tee -a "$GITHUB_WORKSPACE/ci.log"
 
       - name: Error summary
