@@ -49,6 +49,7 @@ public sealed class TriggerChannelHandler : IDisposable
     private readonly QuitGameCloser? _quitCloser;
     private readonly SilentLaunchersModule? _silentLaunchers;
     private readonly PlayniteDesktopModule? _playniteDesktop;
+    private readonly IGatedAppCheck? _gatedApp;
 
     /// <summary>The stream a plain disconnect just reverted, for a <c>/resume</c> of the same
     /// client (addendum 8 of docs/adr/0016-fechar-jogo-pelo-controle.md). Only touched under
@@ -62,7 +63,8 @@ public sealed class TriggerChannelHandler : IDisposable
         DeviceRegistry? devices = null,
         QuitGameCloser? quitCloser = null,
         SilentLaunchersModule? silentLaunchers = null,
-        PlayniteDesktopModule? playniteDesktop = null)
+        PlayniteDesktopModule? playniteDesktop = null,
+        IGatedAppCheck? gatedApp = null)
     {
         _orchestrator = orchestrator;
         _settingsProvider = settingsProvider;
@@ -71,6 +73,7 @@ public sealed class TriggerChannelHandler : IDisposable
         _quitCloser = quitCloser;
         _silentLaunchers = silentLaunchers;
         _playniteDesktop = playniteDesktop;
+        _gatedApp = gatedApp;
     }
 
     /// <summary>Raised after a <c>session-end</c> was answered and logged (ROADMAP T1: the session report).
@@ -472,14 +475,26 @@ public sealed class TriggerChannelHandler : IDisposable
         return null;
     }
 
-    private static ClientRequest ToClientRequest(ClientInfo? client) => new()
+    private ClientRequest ToClientRequest(ClientInfo? client)
     {
-        Name = client?.Name,
-        Width = client?.Width,
-        Height = client?.Height,
-        Fps = client?.Fps,
-        Hdr = client?.Hdr,
-    };
+        bool gated = _gatedApp?.OpensThroughGate(client?.App) ?? false;
+
+        // Whether the app was named at all, never its name: it is the person's own label.
+        _log.Write(
+            DiagnosticLevel.Info,
+            "channel",
+            DiagnosticEvents.StreamedApp,
+            $"streamed app: named {client?.App is { Length: > 0 }}, opens through the gate {gated}");
+        return new ClientRequest
+        {
+            Name = client?.Name,
+            Width = client?.Width,
+            Height = client?.Height,
+            Fps = client?.Fps,
+            Hdr = client?.Hdr,
+            GatedApp = gated,
+        };
+    }
 
     private static string? JoinProblems(IReadOnlyList<string> problems) =>
         problems.Count == 0 ? null : string.Join(" ", problems);

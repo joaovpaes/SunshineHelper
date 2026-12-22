@@ -25,6 +25,10 @@ public sealed class HideCursorModule : IEnvironmentModule
     private readonly IFeatureFlags _flags;
     private readonly IDiagnosticLog _log;
 
+    /// <summary>This session's snapshot says to reload the pointers at the end: only then may the apply hide them, also
+    /// in a change in the middle with the switch turned on after the start.</summary>
+    private volatile bool _mayHide;
+
     public HideCursorModule(SessionCursor cursor, IFeatureFlags flags, IDiagnosticLog log)
     {
         _cursor = cursor;
@@ -40,15 +44,12 @@ public sealed class HideCursorModule : IEnvironmentModule
     public bool SurvivesReboot => false;
 
     /// <summary>Nothing to read from Windows (the person's pointers stay saved in their profile): it notes whether this
-    /// session will hide the pointer, and then the overlay's "Mouse" row works until the revert (I41b).</summary>
+    /// session may hide the pointer, so the end reloads the pointers. Which app is streamed is only known at the apply
+    /// (PV14): a session that never hid it only has Windows reload the person's own pointers, which changes nothing.</summary>
     public Task<ModuleSnapshot> CaptureAsync(CancellationToken cancellationToken)
     {
         bool hide = _flags.IsEnabled(FeatureCatalog.HideCursorKey);
-        if (hide)
-        {
-            _cursor.Arm();
-        }
-
+        _mayHide = hide;
         return Task.FromResult(new ModuleSnapshot
         {
             PayloadVersion = CurrentPayloadVersion,
@@ -56,15 +57,18 @@ public sealed class HideCursorModule : IEnvironmentModule
         });
     }
 
+    /// <summary>Hides the pointer only in the Playnite stream (PV14: Desktop needs the mouse); from then on the overlay's
+    /// "Mouse" row works until the revert (I41b). The snapshot already says to reload the pointers at the end.</summary>
     public Task<ApplyOutcome> ApplyAsync(DesiredEnvironment desired, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(desired);
 
-        if (!_flags.IsEnabled(FeatureCatalog.HideCursorKey))
+        if (!_mayHide || !_flags.IsEnabled(FeatureCatalog.HideCursorKey) || !desired.GatedApp)
         {
             return Task.FromResult(ApplyOutcome.NothingToDo());
         }
 
+        _cursor.Arm();
         if (!_cursor.Hide())
         {
             return Task.FromResult(ApplyOutcome.Failed("O Windows não aceitou esconder o mouse."));
@@ -85,6 +89,7 @@ public sealed class HideCursorModule : IEnvironmentModule
                 + $"que esta versão do app não lê (esperado {CurrentPayloadVersion})."));
         }
 
+        _mayHide = false;
         _cursor.Disarm();
         if (snapshot.Payload?[HideField]?.GetValue<bool>() is not true)
         {

@@ -615,7 +615,7 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
             new FeatureFlags(settings),
             settings,
             diagnosticLog);
-        var handler = new TriggerChannelHandler(orchestrator, settings, diagnosticLog, devices, quitCloser, offline ? null : silentLaunchers, offline ? null : playniteDesktop);
+        var handler = new TriggerChannelHandler(orchestrator, settings, diagnosticLog, devices, quitCloser, offline ? null : silentLaunchers, offline ? null : playniteDesktop, new GatedAppCheck(new TriggerFiles(), settings));
         var pipeServer = new NamedPipeChannelServer(handler);
 
         // T1: the session report, written off the channel's thread so the end of a session never waits for it.

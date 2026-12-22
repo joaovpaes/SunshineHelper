@@ -53,9 +53,10 @@ public sealed class HideTaskbarModule : IEnvironmentModule
     {
         ArgumentNullException.ThrowIfNull(desired);
 
-        if (!_flags.IsEnabled(FeatureCatalog.HideTaskbarKey) || _taskbar.IsAutoHide() is not false)
+        // Off, not the Playnite stream (PV14: Desktop keeps its taskbar), already hiding, or no taskbar to ask.
+        if (!_flags.IsEnabled(FeatureCatalog.HideTaskbarKey) || !desired.GatedApp || _taskbar.IsAutoHide() is not false)
         {
-            return Task.FromResult(ApplyOutcome.NothingToDo()); // Off, already hiding, or no taskbar to ask.
+            return Task.FromResult(ApplyOutcome.NothingToDo());
         }
 
         if (!_taskbar.SetAutoHide(true))

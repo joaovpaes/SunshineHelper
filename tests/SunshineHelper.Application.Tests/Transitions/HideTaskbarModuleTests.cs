@@ -24,7 +24,7 @@ public class HideTaskbarModuleTests
         var module = NewModule();
 
         var snapshot = await module.CaptureAsync(Token);
-        var applied = await module.ApplyAsync(new DesiredEnvironment(), Token);
+        var applied = await module.ApplyAsync(Playnite, Token);
 
         applied.Status.ShouldBe(ApplyStatus.NothingToDo);
         _taskbar.Sets.ShouldBeEmpty();
@@ -41,7 +41,7 @@ public class HideTaskbarModuleTests
         _taskbar.Sets.ShouldBeEmpty();
         snapshot.Payload!["autoHide"]!.GetValue<bool>().ShouldBeFalse();
 
-        var applied = await module.ApplyAsync(new DesiredEnvironment(), Token);
+        var applied = await module.ApplyAsync(Playnite, Token);
 
         applied.Status.ShouldBe(ApplyStatus.Changed);
         _taskbar.AutoHide.ShouldBe(true);
@@ -52,7 +52,7 @@ public class HideTaskbarModuleTests
     {
         var module = NewModule();
         var snapshot = await module.CaptureAsync(Token);
-        await module.ApplyAsync(new DesiredEnvironment(), Token);
+        await module.ApplyAsync(Playnite, Token);
 
         var reverted = await module.RevertAsync(snapshot, Token);
 
@@ -68,7 +68,7 @@ public class HideTaskbarModuleTests
         var module = NewModule();
 
         var snapshot = await module.CaptureAsync(Token);
-        var applied = await module.ApplyAsync(new DesiredEnvironment(), Token);
+        var applied = await module.ApplyAsync(Playnite, Token);
         await module.RevertAsync(snapshot, Token);
 
         applied.Status.ShouldBe(ApplyStatus.NothingToDo);
@@ -81,7 +81,7 @@ public class HideTaskbarModuleTests
     {
         var module = NewModule();
         var snapshot = await module.CaptureAsync(Token);
-        await module.ApplyAsync(new DesiredEnvironment(), Token);
+        await module.ApplyAsync(Playnite, Token);
         _taskbar.AutoHide = false;
 
         var reverted = await module.RevertAsync(snapshot, Token);
@@ -110,7 +110,7 @@ public class HideTaskbarModuleTests
         var module = NewModule();
         await module.CaptureAsync(Token);
 
-        var applied = await module.ApplyAsync(new DesiredEnvironment(), Token);
+        var applied = await module.ApplyAsync(Playnite, Token);
 
         applied.Status.ShouldBe(ApplyStatus.Failed);
         applied.ErrorMessage.ShouldNotBeNullOrWhiteSpace();
@@ -123,7 +123,7 @@ public class HideTaskbarModuleTests
         var module = NewModule();
 
         var snapshot = await module.CaptureAsync(Token);
-        var applied = await module.ApplyAsync(new DesiredEnvironment(), Token);
+        var applied = await module.ApplyAsync(Playnite, Token);
         var reverted = await module.RevertAsync(snapshot, Token);
 
         applied.Status.ShouldBe(ApplyStatus.NothingToDo);
@@ -148,6 +148,23 @@ public class HideTaskbarModuleTests
     {
         NewModule().SurvivesReboot.ShouldBeTrue();
     }
+
+    [Fact]
+    public async Task No_app_Desktop_a_barra_fica_como_estava()
+    {
+        var module = NewModule();
+
+        var snapshot = await module.CaptureAsync(Token);
+        var applied = await module.ApplyAsync(new DesiredEnvironment(), Token);
+        var reverted = await module.RevertAsync(snapshot, Token);
+
+        applied.Status.ShouldBe(ApplyStatus.NothingToDo);
+        reverted.Reverted.ShouldBeTrue();
+        _taskbar.Sets.ShouldBeEmpty();
+        _taskbar.AutoHide.ShouldBe(false);
+    }
+
+    private static DesiredEnvironment Playnite => new() { GatedApp = true };
 
     private HideTaskbarModule NewModule() => new(_taskbar, _flags, NullDiagnosticLog.Instance);
 

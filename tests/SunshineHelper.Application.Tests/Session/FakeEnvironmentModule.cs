@@ -90,9 +90,13 @@ internal sealed class FakeEnvironmentModule : IEnvironmentModule
         });
     }
 
+    /// <summary>What the last apply was asked for.</summary>
+    public DesiredEnvironment? LastDesired { get; private set; }
+
     public Task<ApplyOutcome> ApplyAsync(DesiredEnvironment desired, CancellationToken cancellationToken)
     {
         Record("apply");
+        LastDesired = desired;
         WhileApplying?.Invoke();
 
         if (ApplyHangs)

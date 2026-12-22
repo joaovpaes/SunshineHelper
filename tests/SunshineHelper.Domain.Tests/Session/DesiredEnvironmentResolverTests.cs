@@ -33,6 +33,19 @@ public class DesiredEnvironmentResolverTests
         desired.IsEmpty.ShouldBeFalse();
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Resolve_leva_se_o_app_abre_pelo_porteiro_sem_contar_como_mudanca(bool gated)
+    {
+        var desired = DesiredEnvironmentResolver.Resolve(
+            Profile(ProfileValueMode.Leave, ProfileValueMode.Leave, ProfileValueMode.Leave),
+            new ClientRequest { Name = "Sala", GatedApp = gated });
+
+        desired.GatedApp.ShouldBe(gated);
+        desired.IsEmpty.ShouldBeTrue();
+    }
+
     [Fact]
     public void Resolve_modo_follow_client_sem_dados_do_cliente_deixa_quieto()
     {
