@@ -165,6 +165,9 @@ A parte do Playnite por sessão foi feita no E12 (adendos do ADR 0035). Launcher
   sessão é respeitado). O Windows guarda a opção depois de reiniciar (`SurvivesReboot`): depois de uma queda, o snapshot
   devolve no próximo login (R3, ADR 0045). Sem Explorer, nada muda. Interruptor `transitions.hideTaskbar` (desligado).
   Log `taskbar#6501` (ligou/desligou) e `#6502` (o Windows recusou devolver).
+  **Correção (2026-12-22, D-BARRA-TROCA-NO-MEIO):** trocar resolução, HDR ou FPS no overlay aplica todos os módulos de
+  novo. Com a barra já oculta, este respondia "nada a fazer", e no meio da sessão isso quer dizer "devolva": a barra voltava.
+  Agora ele lembra que foi a sessão que a ocultou e responde "mudou"; ela só volta no fim.
 - **Fundo preto (E25b):** janela preta do app logo acima da área de trabalho (não no fundo de tudo, onde a área de
   trabalho a cobriria), sem foco, fora da barra e do Alt+Tab, cobrindo a tela principal e acompanhando a resolução; some
   com o app. Interruptor próprio. A posição na pilha de janelas só se prova no AP4.

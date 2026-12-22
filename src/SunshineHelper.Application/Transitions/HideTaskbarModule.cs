@@ -24,6 +24,9 @@ public sealed class HideTaskbarModule : IEnvironmentModule
     private readonly IFeatureFlags _flags;
     private readonly IDiagnosticLog _log;
 
+    // True while this session is the one hiding the taskbar; false when the person already had it hidden.
+    private bool _hiddenBySession;
+
     public HideTaskbarModule(ITaskbar taskbar, IFeatureFlags flags, IDiagnosticLog log)
     {
         _taskbar = taskbar;
@@ -41,6 +44,7 @@ public sealed class HideTaskbarModule : IEnvironmentModule
 
     public Task<ModuleSnapshot> CaptureAsync(CancellationToken cancellationToken)
     {
+        _hiddenBySession = false;
         bool? autoHide = _taskbar.IsAutoHide();
         return Task.FromResult(new ModuleSnapshot
         {
@@ -53,10 +57,18 @@ public sealed class HideTaskbarModule : IEnvironmentModule
     {
         ArgumentNullException.ThrowIfNull(desired);
 
-        // Off, not the Playnite stream (PV14: Desktop keeps its taskbar), already hiding, or no taskbar to ask.
-        if (!_flags.IsEnabled(FeatureCatalog.HideTaskbarKey) || !desired.GatedApp || _taskbar.IsAutoHide() is not false)
+        // Off, or not the Playnite stream (PV14: Desktop keeps its taskbar).
+        if (!_flags.IsEnabled(FeatureCatalog.HideTaskbarKey) || !desired.GatedApp)
         {
             return Task.FromResult(ApplyOutcome.NothingToDo());
+        }
+
+        // Already hiding, or no taskbar to ask. A change in the middle of the stream applies every module again: hidden by
+        // this session is still "changed", because "nothing to do" would show the taskbar right away
+        // (D-BARRA-TROCA-NO-MEIO).
+        if (_taskbar.IsAutoHide() is not false)
+        {
+            return Task.FromResult(_hiddenBySession ? ApplyOutcome.Changed() : ApplyOutcome.NothingToDo());
         }
 
         if (!_taskbar.SetAutoHide(true))
@@ -64,6 +76,7 @@ public sealed class HideTaskbarModule : IEnvironmentModule
             return Task.FromResult(ApplyOutcome.Failed("O Windows não aceitou ocultar a barra de tarefas automaticamente."));
         }
 
+        _hiddenBySession = true;
         _log.Write(DiagnosticLevel.Info, LogArea, DiagnosticEvents.TaskbarChanged, "taskbar: auto-hide on for the session");
         return Task.FromResult(ApplyOutcome.Changed());
     }
@@ -78,6 +91,8 @@ public sealed class HideTaskbarModule : IEnvironmentModule
                 $"O snapshot da barra de tarefas foi gravado numa versão ({snapshot.PayloadVersion}) "
                 + $"que esta versão do app não lê (esperado {CurrentPayloadVersion})."));
         }
+
+        _hiddenBySession = false;
 
         // Only a taskbar that was shown before is shown again, and only while it still hides: the person may have
         // changed it during the session.

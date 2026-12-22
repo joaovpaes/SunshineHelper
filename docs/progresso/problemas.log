@@ -318,3 +318,5 @@
 2026-12-22 | D-LAUNCHER-SEM-MOUSE | aberto | 0 | launcher pede atencao, a pessoa aperta A e a janela da loja faz uma pergunta, mas o mouse da sessao esta escondido e ela nao consegue escolher (relato do Joao; no ensaio do E23) | app.log 2026-12-22 17:27:46 (pulled back to show the launcher) sem linha de cursor ate o fim da transmissao
 2026-12-22 | D-RETOMADA-SEM-FUNDO | resolvido | 0 | Mesclado (#579): fix(session): Remember the Playnite stream when it is resumed (E23) | PR #579
 2026-12-22 | D-CORTINA-FECHAR-APOS-RETOMADA | resolvido | 0 | Mesclado (#579): fix(session): Remember the Playnite stream when it is resumed (E23) | PR #579
+2026-12-22 | D-LAUNCHER-SEM-MOUSE | resolvido | 0 | Mesclado (#580): fix(curtain): Show the pointer while a launcher waits for the person (E23) | PR #580
+2026-12-22 | D-BARRA-TROCA-NO-MEIO | aberto | 0 | trocar resolucao, HDR ou FPS no overlay faz a barra de tarefas voltar no meio da transmissao; a troca seguinte a esconde de novo | app.log 2026-12-22 17:50:59, 18:39:01, 18:39:46 e 18:40:40 (change module 'session-taskbar': NothingToDo e taskbar: auto-hide back off)

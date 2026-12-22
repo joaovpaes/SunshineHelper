@@ -3,6 +3,7 @@
 - ID ou PR: E23 (critério de saída do 0.2, ADR 0034)
 - Versão: v0.2.0-preview.8 com as correções #579 e #580
 - Situação: pendente
+- Voltas feitas (contadas no `app.log`, não pelas marcas): 2026-12-22, `main` c265885, JR1 2 e JR2 3, no AP3 e no AP2, 0 falhas; JR3 e JR4, nenhuma
 - Voltas: JR1, JR2, JR3, JR4 x 10 (passos 1 a 4)
 - O que pode falhar: a barra de tarefas | a área de trabalho | a janela da loja | outra janela | a cortina não saiu | o jogo não respondeu ao controle | o PC não voltou ao que era | o mouse apareceu | o mouse não voltou no aviso do launcher | outra coisa
 
@@ -26,9 +27,9 @@
    `shown (Close)`.
 4. [ ] **Dado** o Playnite na tela, **quando** voltar à lista do Moonlight, segurar o Playnite e tocar em **Sair do Jogo**,
    **então** a transmissão acaba e o PC volta ao que era. No log: `session summary` com `reverted=ok`.
-5. [ ] **Com o JR1. Dado** o jogo aberto, **quando** voltar à lista do Moonlight, abrir o Playnite de novo e fechar o jogo,
+5. [x] **Com o JR1. Dado** o jogo aberto, **quando** voltar à lista do Moonlight, abrir o Playnite de novo e fechar o jogo,
    **então** o mouse e a barra de tarefas não aparecem, e a cortina "Fechando" fica até o Playnite aparecer. No log:
    `resumed True`, `cursor: hidden for the session` e `backdrop: shown for the session` (D-RETOMADA-SEM-FUNDO,
-   D-CORTINA-FECHAR-APOS-RETOMADA).
+   D-CORTINA-FECHAR-APOS-RETOMADA). _2026-12-22, `main` c265885, AP2, com o JR2: ok._
 
 **Três falhas seguidas no mesmo jogo:** pare esse jogo e passe ao próximo.

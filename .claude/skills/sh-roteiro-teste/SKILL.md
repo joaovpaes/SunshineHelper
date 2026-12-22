@@ -52,7 +52,8 @@ esperar que ele peça.
    `- O que pode falhar: a barra | outra janela`. A linha de log fica no fim do passo, depois de "No log:" (não vai à tela).
 4. Tablet fora do cabo: o comando avisa; peça o cabo ao João num cartão e rode de novo. Rodar de novo continua de onde parou
    (`--zerar` recomeça; `--resultado` só lê).
-5. Com o resultado, confira o `app.log` nos horários de `%LOCALAPPDATA%\SunshineHelper\roteiros\<id>.json` e registre.
+5. Com o resultado, confira o `app.log` nos horários de `%LOCALAPPDATA%\SunshineHelper\roteiros\<id>.json` e registre só o
+   que o log mostra. Com o aviso `ATENÇÃO`, as marcas foram toques para avançar: conte as voltas no log.
 
 ## Checklist de regressão de 15 minutos
 - Fica em `docs/testes/regressao-15min.md` (fora do índice e do limite de 5 passos). Uma lista numerada, na ordem de execução, que cabe em 15 minutos; cada item cita o ID ou o PR de origem.
