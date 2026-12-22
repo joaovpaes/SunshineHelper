@@ -7,7 +7,7 @@
 # Each run leaves a package in %TEMP%\sunshinehelper-tablet\e2e-<date>-<time>: see tablet_results.ps1 (EV1). It stays on
 # this PC: app.log may have a game's title, and settings-before.json is a plain copy of the settings.
 #
-# Usage: powershell -File tools\tablet_e2e.ps1 [-Only lista,sessao,JR1] [-List] [-DesktopFirst]
+# Usage: powershell -File tools\tablet_e2e.ps1 [-Only lista,sessao,JR1] [-Rounds 10] [-List] [-DesktopFirst]
 #   -DesktopFirst  Playnite in window mode is open before the stream; each quit must bring it back
 #   controle  the "waiting for the controller" card and icon (I33)
 #   animacao  the overlay slides in and out on Playnite's list (measured with tablet_watch.ps1)
@@ -15,6 +15,9 @@
 #   sessao  pause, resume, quit and reconnect, with no game
 #   JR1..   one reference game each: launch, adjust, pause, back to Playnite, close, and leaving from inside the game
 #   janela  Playnite's "switch to window mode" must end the stream and leave window mode open
+#   cortina  the proof of ADR 0034 (E23), never run by default: JR1 to JR4, -Rounds times each, connect, launch and close
+#           with only the curtain, Playnite and the game on screen (tablet_front.ps1). About 2.5 min per round;
+#           "cortina-JR2" runs one game only
 # A game may also tell how to leave it from its own menu, for case 15: "quit":{"bar":[[39,39],[56,40]],
 # "press":["down","down","a"],"confirm":["a"]}: "bar" are points (of the 96x54 screen print) that are white only on that
 # menu; "a" is pressed only while they are not, so that a saved game is never loaded by one press too many.
@@ -25,9 +28,9 @@
 # Optional list-view.txt, same folder: the print (Get-ScreenPrint, numbers separated by spaces) of the list right
 # after listReset, to notice that B switched the view (row or grid) and switch it back.
 # and %LOCALAPPDATA%\SunshineHelper\matriz-local.json (program -> JRn). Game names never enter the repository.
-param([string[]]$Only = @('controle', 'animacao', 'lista', 'sessao', 'janela', 'JR1', 'JR2', 'JR3', 'JR4', 'JR5', 'JR6'), [switch]$List, [switch]$DesktopFirst)
+param([string[]]$Only = @('controle', 'animacao', 'lista', 'sessao', 'janela', 'JR1', 'JR2', 'JR3', 'JR4', 'JR5', 'JR6'), [int]$Rounds = 10, [switch]$List, [switch]$DesktopFirst)
 
-$Only = @($Only | ForEach-Object { $_ -split ',' })
+$Only = @($Only | ForEach-Object { $_ -split ',' } | ForEach-Object { if ($_ -eq 'cortina') { 1..4 | ForEach-Object { "cortina-JR$_" } } else { $_ } })
 if ($List) { "blocks: $($Only -join ', ')"; return }
 
 . (Join-Path $PSScriptRoot 'tablet_adb.ps1') load
@@ -104,6 +107,9 @@ if ($Only -contains 'janela') { $plan += [ordered]@{ '16' = 2 } }
 foreach ($jr in $Only | Where-Object { $_ -match '^JR\d$' }) {
     foreach ($step in @(@('02', 2), @('17', 0.3), @('12', 0.5), @('08', 1.5), @('10', 0.5), @('03', 1), @('09', 0.5), @('15', 1.5), @('04', 0.5))) { $plan["$($step[0])-$jr"] = $step[1] }
 }
+foreach ($block in $Only | Where-Object { $_ -match '^cortina-JR\d$' }) {
+    foreach ($n in 1..$Rounds) { $plan['18-{0}-{1:00}' -f ($block -replace '^cortina-'), $n] = 2.5 }
+}
 $statusFile = Join-Path $stateDir 'e2e-status.json'
 
 function Set-Status([string]$Phase, [string]$Case = '') {
@@ -140,9 +146,9 @@ function Test-Case([string]$Id, [string]$Title, [scriptblock]$Body) {
             try { if (Test-StreamShown) { Press b; Press b } } catch { }   # out of a half-open overlay
         }
     }
-    # Only the cases "02" and "15" open a game: in the others, one that started took a press meant for the overlay.
+    # Only the cases "02", "15" and "18" open a game: in the others, one that started took a press meant for the overlay.
     $gameAfter = Get-LastGameStart
-    if ($Id -notlike '02*' -and $Id -notlike '15*' -and $gameAfter -and $gameAfter -ne $gameBefore) {
+    if ($Id -notlike '02*' -and $Id -notlike '15*' -and $Id -notlike '18*' -and $gameAfter -and $gameAfter -ne $gameBefore) {
         Check 'no game started by itself' $false 'a press with the overlay open reached Playnite (D-OVERLAY-PLAYNITE-ENTRADA)'
         # In the list block, a new session puts things back for the next cases (quitting asks the game to close).
         if ($Id -notlike '*-*') {
@@ -306,6 +312,29 @@ function Watch-Screen([string]$Name, [scriptblock]$Body) {
         $f = $line.Split(';')
         if ($f.Count -ge 6) { [pscustomobject]@{ Ms = [int]$f[0]; Accent = [int]$f[1]; Hash = $f[2]; Panel = [int]$f[3]; Line = $f[4]; Console = $f[5] } }
     }
+}
+
+# Runs $Body while a hidden process tells which programs show on the screen (tablet_front.ps1); returns its looks. The
+# lines stay with the case, with the reference games as JR1, JR2...
+function Watch-Front([scriptblock]$Body) {
+    $file = "cases/$($script:current.Id)/screen.csv"
+    $out = Join-Path $runDir $file
+    New-Item -ItemType Directory -Force (Split-Path $out) | Out-Null
+    $stop = "$out.stop"
+    $process = Start-Process powershell -WindowStyle Hidden -PassThru -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File',
+        "`"$(Join-Path $PSScriptRoot 'tablet_front.ps1')`"", '-OutFile', "`"$out`"", '-StopFile', "`"$stop`""
+    try {
+        if (-not (Wait-Until { (Test-Path $out) -and (Get-Item $out).Length -gt 0 } 20)) { throw 'the screen watch did not start.' }
+        & $Body | Out-Null
+    } finally {
+        New-Item -ItemType File -Force $stop | Out-Null
+        if (-not $process.WaitForExit(10000)) { $process.Kill() }
+        Remove-Item $stop -ErrorAction SilentlyContinue
+        $text = Hide-Games (Read-Shared $out) $games
+        [System.IO.File]::WriteAllText($out, $text)
+        $script:current.Files.Add($file)
+    }
+    Read-ScreenLooks $text
 }
 
 function Test-NoConsole($Samples, [string]$When) {
@@ -913,6 +942,68 @@ function Invoke-GameBlock([string]$Jr) {
     Test-Case "04-$Jr" "${Jr}: Sair do Jogo pelo Moonlight" { Stop-Session "after $Jr" }
 }
 
+# ---- The curtain, many times over (E23) ----------------------------------------------------------------------------------
+
+# From the moment the PC answered the stream until the game closed, only what belongs there was on the screen.
+function Test-NoWindows($Looks, [string]$Jr, $From, $To) {
+    if (-not $From -or -not $To) { Check 'the time to judge was told in app.log' $false; return }
+    $seen = Measure-ScreenWatch $Looks @('SunshineHelper', 'backdrop', 'Playnite.FullscreenApp', $Jr) $From $To
+    Check 'the screen was watched the whole time' $seen.complete "$([int]($To - $From).TotalSeconds) s; longest pause $($seen.longestGapMs) ms"
+    Check 'nothing of Windows on the screen' (-not $seen.shown) (Format-ScreenSpans $seen.shown)
+    if ($seen.flashes) { Note "on the screen for under 50 ms: $(Format-ScreenSpans $seen.flashes)" }
+    if ($seen.drawnOver) { Note "drawn over the screen by other tools, not a window: $($seen.drawnOver -join ', ')" }
+}
+
+# One round: a new stream, the game from Playnite's list, close it (odd rounds from the overlay, even ones by View + Y)
+# and quit. What the PC shows after the quit is not judged: nobody sees it.
+function Invoke-CurtainRound([string]$Jr, [int]$Number, [int]$Right, [string[]]$Programs) {
+    Test-Case ('18-{0}-{1:00}' -f $Jr, $Number) "${Jr}: conectar, abrir e fechar sem o Windows aparecer (volta $Number)" {
+        $script:from = $null; $script:to = $null
+        $looks = @(Watch-Front {
+                $mark = Get-LogMark
+                try {
+                    Start-Stream
+                    $script:from = Get-LogTime (Get-LogSince $mark) "op 'session-start', ok True"
+                    Check 'curtain shown when connecting' ((Get-LogSince $mark) -match 'curtain#\d+: shown \(Connect\)')
+                    if (Open-Game $Jr $Right $Programs) {
+                        Start-Sleep 25   # menus and loading
+                        $game = Get-ForegroundName
+                        $closing = Get-LogMark
+                        if ($Number % 2) {
+                            Open-Overlay; Press a   # Back to Playnite
+                            Check 'Back to Playnite puts Playnite in front' (Wait-Until { (Get-ForegroundName) -match 'Playnite' } 15) (Get-ForegroundName)
+                            Open-Overlay; Press down; Press a; Press a   # Close game, and yes
+                        } else { Press 'view,y' -Hold 6500 }
+                        Check 'game closed' (Wait-Until { -not (Get-Process -Name $Programs -ErrorAction SilentlyContinue) } 40) "in front before: $game"
+                        Check 'the curtain left after the game' (Wait-Until { (Get-LogSince $closing) -match '(?s)curtain#\d+: (shown \(Close\)|now Close).*curtain#\d+: left' } 40)
+                        Start-Sleep 5
+                        Check 'the curtain waited for Playnite to let go of the game' ((Get-LogSince $closing) -match $coveredUntilStopped)
+                        Check 'Playnite back in front' ((Get-ForegroundName) -match 'Playnite') (Get-ForegroundName)
+                    }
+                } finally {
+                    $script:to = Get-Date
+                    if (Get-Session) { Stop-Session "after round $Number" }
+                }
+            })
+        Test-NoWindows $looks $Jr $script:from $script:to
+        # Left open, the reference game this round opened would spoil the next one.
+        $left = @(Get-Process -Name $Programs -ErrorAction SilentlyContinue)
+        Check 'no game left for the next round' ($left.Count -eq 0)
+        $left | Stop-Process -Force -ErrorAction SilentlyContinue
+    }
+}
+
+function Invoke-CurtainBlock([string]$Jr) {
+    $programs = @($games.PSObject.Properties | Where-Object Value -eq $Jr | ForEach-Object { $_.Name -replace '\.exe$' })
+    if ($null -eq $jrMap.$Jr.right -or -not $programs) { throw "$Jr is not in jr-map.json and matriz-local.json." }
+    $failed = 0
+    foreach ($n in 1..$Rounds) {
+        Invoke-Block { Invoke-CurtainRound $Jr $n $jrMap.$Jr.right $programs }
+        if ((Get-CaseResult $results[$results.Count - 1].Checks) -eq 'fail') { $failed++ } else { $failed = 0 }
+        if ($failed -ge 3) { Write-Host "${Jr}: three rounds in a row failed, its other rounds did not run."; return }
+    }
+}
+
 function Invoke-LauncherCheck {
     $opened = @([regex]::Matches((Get-LogSince $startMark), 'silent launcher (\w+): opened') | ForEach-Object { $_.Groups[1].Value } | Select-Object -Unique)
     if (-not $opened) { return }   # no launcher was opened by the app (Steam was already open, or no game needed it)
@@ -978,6 +1069,7 @@ try {
     if ($Only -contains 'sessao') { Invoke-Block { Invoke-SessionBlock } }
     if ($Only -contains 'janela') { Invoke-Block { Invoke-DesktopModeBlock } }
     foreach ($jr in $Only | Where-Object { $_ -match '^JR\d$' }) { Invoke-Block { Invoke-GameBlock $jr } }
+    foreach ($block in $Only | Where-Object { $_ -match '^cortina-JR\d$' }) { Invoke-CurtainBlock ($block -replace '^cortina-') }
     Invoke-LauncherCheck
 } catch {
     if ($_.Exception.Message -ne 'CANCELLED') { $run.State = 'error'; throw }
