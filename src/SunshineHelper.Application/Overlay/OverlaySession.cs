@@ -111,6 +111,7 @@ public sealed partial class OverlaySession
         _sessionId = null;
         _note = null;
         _noteKind = OverlayNoteKind.None;
+        TellStartNotices();
         _timeoutNote = null;
         _hidden = false;
         _statusText = Text("Overlay.Status.Streaming");
@@ -1383,6 +1384,21 @@ public sealed partial class OverlaySession
     }
 
     /// <summary>A text with its <c>{0}</c> and <c>{1}</c> filled in.</summary>
+    /// <summary>PV10 (I29): what did not work at the start of the stream, the first time the overlay opens; the app
+    /// hands it over once, so the next opening is quiet.</summary>
+    private void TellStartNotices()
+    {
+        IReadOnlyList<UserNotice> notices = _host.TakeStartNotices();
+        if (notices.Count == 0)
+        {
+            return;
+        }
+
+        _note = Fill("Overlay.StartWarnings", UserNotice.Join(notices, Text));
+        _noteKind = OverlayNoteKind.Warn;
+        _host.Log(DiagnosticLevel.Warning, "overlay", "start notices shown: " + string.Join(", ", notices.Select(notice => notice.Key)));
+    }
+
     private string Fill(string key, string first, string second = "") =>
         Text(key)
             .Replace("{0}", first, StringComparison.Ordinal)

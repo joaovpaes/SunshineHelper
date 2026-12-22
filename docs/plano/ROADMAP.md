@@ -46,7 +46,7 @@ As linhas estão na ordem de execução.
 | PV0b | Tela Geral com três grupos: **Recursos** (preferências permanentes: silenciar o Playnite, launchers, mouse, barra, tela preta), **Recursos em teste** (só o que ainda não passou no aparelho; escondido quando vazio) e **Debug** (`markProblem`, `eventIds`); regra na skill `sh-padroes-codigo` e ADR | — | 0.2 | Fase 1 | feito | PV0 | — | — |
 | PV13 | Remover os interruptores de lançamento já provados e o caminho antigo, em PRs por área (overlay; Playnite e porteiro; telas e experiência); extensão sem as chaves que lê sozinha. Antes da `rc.1` (João, 2026-12-21) | — | 0.2 | Fase 1 | feito | PV0b | — | — |
 | PV14 | D-SESSAO-APP-DESKTOP: ocultar mouse, barra e tela preta só na transmissão do Playnite (com o porteiro), não no app Desktop. Antes da `preview.8` | — | 0.2 | Fase 1 | feito | PV0 | 0034 | — |
-| PV2 | Abertura do overlay com jogo (D-OVERLAY-PRIMEIRA-ABERTURA): preparar enquanto o combo é segurado (proposta); fechar sem travar a animação (D-OVERLAY-FECHAR-TRAVA) | — | 0.2 | Fase 1 | em andamento | — | 0029 | — |
+| PV2 | Abertura do overlay com jogo (D-OVERLAY-PRIMEIRA-ABERTURA): preparar enquanto o combo é segurado (proposta); fechar sem travar a animação (D-OVERLAY-FECHAR-TRAVA) | — | 0.2 | Fase 1 | feito | — | 0029 | — |
 | PV3 | Telas Ajustes e Perfis do overlay com quadros longos (D-OVERLAY-AJUSTES-TRAVA): medir por tela e corrigir o mais lento | — | 0.2 | Fase 1 | feito | EV6 | — | — |
 | PV6 | E23-AVISO-INICIO: fechar ou reproduzir com o log novo | — | 0.2 | Fase 1 | feito | — | — | — |
 | PV8 | Triagem com o João: D-MUSICA-TELA, D-SAIR-JOGO-ABERTO, D-DIAG-SETTINGS-BOM e A7 (fechar, adiar com motivo ou corrigir) | — | 0.2 | Fase 1 | feito | — | — | — |

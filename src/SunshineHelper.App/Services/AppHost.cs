@@ -167,6 +167,8 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
 
     public bool CurtainCoversEndSession => CurtainReady?.Invoke() == true;
 
+    public IReadOnlyList<UserNotice> TakeStartNotices() => _handler.TakeStartNotices();
+
     public Task<bool> CanEndSessionAsync() =>
         EndSession is { } service ? Task.Run(service.Available) : Task.FromResult(false);
 

@@ -200,6 +200,7 @@ public sealed class SessionOrchestrator
         }
 
         List<string> warnings = [];
+        List<UserNotice> notices = [];
         foreach (var module in _modules)
         {
             snapshot = snapshot.WithModuleState(module.Id, ModuleApplyState.Applying);
@@ -268,9 +269,11 @@ public sealed class SessionOrchestrator
 
                 Log(DiagnosticLevel.Warning, $"module '{module.Id}' put back on its own; the session goes on without it");
                 warnings.Add($"'{module.Id}' não foi aplicado nesta sessão: {outcome.ErrorMessage}");
+                AddCause(notices, new UserNotice(UserNotice.NotChanged, module.Id), outcome);
                 if (undo.ErrorMessage is { } undoWarning)
                 {
                     warnings.Add($"'{module.Id}': {undoWarning}");
+                    notices.Add(new UserNotice(UserNotice.PartlyRestored, module.Id));
                 }
             }
         }
@@ -295,6 +298,7 @@ public sealed class SessionOrchestrator
             Status = SessionApplyStatus.Applied,
             Elapsed = Elapsed(startedAt),
             Problems = problems,
+            Notices = notices,
         };
     }
 
@@ -833,6 +837,8 @@ public sealed class SessionOrchestrator
             EnvironmentRestored = environmentRestored,
             Elapsed = Elapsed(startedAt),
             Problems = problems ?? [],
+            // The stream still opens: the overlay says the profile did not go in (PV10).
+            Notices = [new UserNotice(environmentRestored ? UserNotice.StartFailed : UserNotice.StartFailedNotRestored)],
         };
 
     private static SessionRestoreResult RestoreFailed(string error) => new()

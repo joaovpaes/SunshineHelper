@@ -672,6 +672,7 @@
     <sys:String x:Key="Overlay.Applying">Aplicando…</sys:String>
     <sys:String x:Key="Overlay.Applied">Pronto: os valores novos estão valendo.</sys:String>
     <sys:String x:Key="Overlay.AppliedWithWarnings">Aplicado, com avisos: {0}</sys:String>
+    <sys:String x:Key="Overlay.StartWarnings">No começo da transmissão: {0}</sys:String>
     <sys:String x:Key="Overlay.ChangeFailed">Não deu para mudar agora. Nada foi alterado. Feche o overlay, abra de novo e tente outra vez.</sys:String>
     <sys:String x:Key="Controller.ComboTip">Dica: os botões do combo também chegam ao jogo e ao launcher no instante em que você aperta (no Playnite, por exemplo, RS abre os filtros). Prefira botões que eles não usam: LT e RT quase nunca fazem algo em menus, como em LT + RT + View.</sys:String>
     <sys:String x:Key="Controller.Overlay.Enable">Abrir o overlay segurando este combo durante a transmissão</sys:String>
@@ -806,6 +807,8 @@
     <sys:String x:Key="Notice.NotRestored">Não deu para devolver {0} ao que era antes. O app guardou o valor antigo e tenta de novo mais tarde.</sys:String>
     <sys:String x:Key="Notice.PartlyRestored">Confira {0}: pode não ter voltado por completo.</sys:String>
     <sys:String x:Key="Notice.ChangeIncomplete">A troca parou no meio. Tudo volta ao que era antes no fim da transmissão.</sys:String>
+    <sys:String x:Key="Notice.StartFailed">O perfil não foi aplicado: o app não conseguiu ler ou anotar o estado do PC. A transmissão segue com o PC como estava. Feche e abra o app antes da próxima.</sys:String>
+    <sys:String x:Key="Notice.StartFailedNotRestored">O perfil não foi aplicado, e parte do PC não voltou ao que era antes. O app guardou os valores antigos e tenta de novo no fim da transmissão.</sys:String>
     <sys:String x:Key="Notice.ChangeNotRecorded">A troca foi feita, mas o app não conseguiu anotar. No fim da transmissão, confira a tela.</sys:String>
     <sys:String x:Key="Notice.RecordUnreadable">Não deu para ler o que o app anotou na última transmissão, então nada foi devolvido. Confira resolução, HDR e limite de FPS.</sys:String>
     <sys:String x:Key="Notice.RecordNotDeleted">Tudo voltou ao normal, mas o app não conseguiu apagar a anotação da transmissão. Feche e abra o app.</sys:String>

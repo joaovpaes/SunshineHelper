@@ -672,6 +672,7 @@
     <sys:String x:Key="Overlay.Applying">Applying…</sys:String>
     <sys:String x:Key="Overlay.Applied">Done: the new values are in effect.</sys:String>
     <sys:String x:Key="Overlay.AppliedWithWarnings">Applied, with warnings: {0}</sys:String>
+    <sys:String x:Key="Overlay.StartWarnings">When the stream started: {0}</sys:String>
     <sys:String x:Key="Overlay.ChangeFailed">Could not change it now. Nothing was changed. Close the overlay, open it again and retry.</sys:String>
     <sys:String x:Key="Controller.ComboTip">Tip: the combo's buttons also reach the game and the launcher the moment you press them (in Playnite, for example, RS opens the filters). Prefer buttons they do not use: LT and RT rarely do anything in menus, as in LT + RT + View.</sys:String>
     <sys:String x:Key="Controller.Overlay.Enable">Open the overlay by holding this combo during a stream</sys:String>
@@ -806,6 +807,8 @@
     <sys:String x:Key="Notice.NotRestored">Could not put {0} back as it was. The app kept the old value and tries again later.</sys:String>
     <sys:String x:Key="Notice.PartlyRestored">Check {0}: it may not be fully back.</sys:String>
     <sys:String x:Key="Notice.ChangeIncomplete">The change stopped halfway. Everything goes back at the end of the stream.</sys:String>
+    <sys:String x:Key="Notice.StartFailed">The profile was not applied: the app could not read or note down how the PC was set. The stream goes on with the PC as it was. Close and open the app before the next one.</sys:String>
+    <sys:String x:Key="Notice.StartFailedNotRestored">The profile was not applied, and part of the PC did not go back to how it was. The app kept the old values and tries again at the end of the stream.</sys:String>
     <sys:String x:Key="Notice.ChangeNotRecorded">The change was made, but the app could not write it down. Check the screen when the stream ends.</sys:String>
     <sys:String x:Key="Notice.RecordUnreadable">Could not read what the app wrote down in the last stream, so nothing was put back. Check resolution, HDR and FPS limit.</sys:String>
     <sys:String x:Key="Notice.RecordNotDeleted">Everything is back to normal, but the app could not delete its stream note. Close and reopen the app.</sys:String>

@@ -56,6 +56,9 @@ public sealed class TriggerChannelHandler : IDisposable
     /// <see cref="_gate"/>; any other start or end forgets it.</summary>
     private StreamOrigin? _disconnected;
 
+    /// <summary>What did not work at the start of the stream in progress, until the overlay shows it (PV10).</summary>
+    private IReadOnlyList<UserNotice> _startNotices = [];
+
     public TriggerChannelHandler(
         SessionOrchestrator orchestrator,
         ICurrentSettingsProvider settingsProvider,
@@ -97,6 +100,10 @@ public sealed class TriggerChannelHandler : IDisposable
     public event Action<bool>? SessionApplyFinished;
 
     public void Dispose() => _gate.Dispose();
+
+    /// <summary>What did not work at the start of the stream in progress, in plain words (PV10), handed over once:
+    /// the overlay shows it the first time it opens. Empty when everything went in, or after the stream ended.</summary>
+    public IReadOnlyList<UserNotice> TakeStartNotices() => Interlocked.Exchange(ref _startNotices, []);
 
     /// <param name="serverLifetime">Cancelled only when the app itself is shutting down —
     /// never by the pipe connection going away, so a slow apply/revert is never abandoned
@@ -294,6 +301,7 @@ public sealed class TriggerChannelHandler : IDisposable
         // environment would lose the user's own values (docs/adr/0011). A /resume does not
         // prove the old session is dead, so it keeps the plain refusal.
         DateTimeOffset? streamStartedAt = ResumedStreamStart(request);
+        _ = TakeStartNotices();
         List<string> notes = [];
         if (!string.Equals(request.Reason, SessionStartReason.Resume, StringComparison.Ordinal)
             && _orchestrator.HasSessionOnDisk)
@@ -346,6 +354,11 @@ public sealed class TriggerChannelHandler : IDisposable
         }
 
         var result = await _orchestrator.ApplyAsync(profile, clientRequest, streamStartedAt, cancellationToken).ConfigureAwait(false);
+        if (result.Status != SessionApplyStatus.Refused)
+        {
+            Volatile.Write(ref _startNotices, result.Notices);
+        }
+
         if (announce)
         {
             SessionApplyFinished?.Invoke(result.Status == SessionApplyStatus.Applied);
@@ -394,6 +407,7 @@ public sealed class TriggerChannelHandler : IDisposable
         // A plain disconnect leaves the launcher open: the client may still /resume, and
         // Sunshine ends the stream on its own if the app it launched is gone.
         bool disconnect = string.Equals(request.Reason, SessionEndReason.Disconnect, StringComparison.Ordinal);
+        _ = TakeStartNotices();
         HashSet<string> modulesToLeave = disconnect
             ? new HashSet<string>(StringComparer.Ordinal) { LauncherModule.ModuleId, SilentLaunchersModule.ModuleId }
             : new HashSet<string>(StringComparer.Ordinal);
