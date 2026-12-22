@@ -56,6 +56,59 @@ public sealed class VisualRulesTests : IDisposable
         fine.ShouldBeEmpty("a collapsed element is not on the screen, so it cannot be cut");
     }
 
+    /// <summary>D-GERAL-TEXTO-CORTADO: a horizontal stack gives the text all the width it asks for, so the text is whole and
+    /// the box around it is what cuts it.</summary>
+    [Fact]
+    public void A_text_cut_by_the_box_around_it_is_caught()
+    {
+        var (cut, whole) = Sta.Run(() =>
+        {
+            Sta.EnsureApplication();
+            return (VisualRules.ClippedTexts(Row(80)), VisualRules.ClippedTexts(Row(600)));
+        });
+
+        cut.ShouldHaveSingleItem().ShouldContain("A text far");
+        whole.ShouldBeEmpty();
+
+        static Border Row(double width)
+        {
+            var row = new StackPanel { Orientation = Orientation.Horizontal };
+            row.Children.Add(new TextBlock { Text = "A text far too long for its box", FontSize = 20 });
+            var box = new Border { Width = width, Child = row };
+            box.Measure(new Size(800, 100));
+            box.Arrange(new Rect(0, 0, 800, 100));
+            return box;
+        }
+    }
+
+    /// <summary>D-GERAL-TEXTO-CORTADO: the label of a switch goes to the next line when it does not fit, and stays on one
+    /// line (at the height of the switch) when it does.</summary>
+    [Fact]
+    public void The_label_of_a_switch_wraps_instead_of_being_cut()
+    {
+        var (narrow, wide, cut) = Sta.Run(() =>
+        {
+            Sta.EnsureApplication();
+            var (small, large) = (Switch(200), Switch(800));
+            return (small.ActualHeight, large.ActualHeight, VisualRules.ClippedTexts(small));
+        });
+
+        cut.ShouldBeEmpty();
+        wide.ShouldBe(VisualRules.MinimumTarget, 0.5);
+        narrow.ShouldBeGreaterThan(wide);
+
+        static System.Windows.Controls.CheckBox Switch(double width)
+        {
+            var box = new System.Windows.Controls.CheckBox { Content = "A label far too long for one line of this narrow box" };
+            var panel = new StackPanel { Width = width };
+            panel.Children.Add(box);
+            panel.Measure(new Size(width, 400));
+            panel.Arrange(new Rect(0, 0, width, 400));
+            panel.UpdateLayout();
+            return box;
+        }
+    }
+
     [Fact]
     public async Task Every_screen_stays_within_its_rule_baseline()
     {
@@ -94,7 +147,18 @@ public sealed class VisualRulesTests : IDisposable
                 found["Overlay-" + screen + "|clipped"] = VisualRules.ClippedTexts(window.PanelBorder);
             }
 
-            // The same screens with every text 40% longer: nothing may get cut because of the language.
+            // The app's other language, then every text 40% longer: nothing may get cut because of the language.
+            Sta.UseTexts(longer: false, "pt-BR");
+            foreach (string page in PageLayout.PageNames)
+            {
+                found[page + "|clipped-pt"] = VisualRules.ClippedTexts(PageLayout.Open(host, new FakeMainWindowEnvironment(), page));
+            }
+
+            foreach (string screen in OverlayLayout.ScreenNames)
+            {
+                found["Overlay-" + screen + "|clipped-pt"] = VisualRules.ClippedTexts(OverlayLayout.Open(screen).PanelBorder);
+            }
+
             Sta.UseTexts(longer: true);
             foreach (string page in PageLayout.PageNames)
             {

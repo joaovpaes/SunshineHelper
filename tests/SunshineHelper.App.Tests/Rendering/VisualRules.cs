@@ -31,14 +31,14 @@ internal static class VisualRules
     public static IReadOnlyList<string> UnnamedTargets(DependencyObject root) =>
         [.. Targets(root).Where(c => string.IsNullOrWhiteSpace(UIElementAutomationPeer.CreatePeerForElement(c)?.GetName())).Select(Describe)];
 
-    /// <summary>A text is cut when WPF clips it to its box (a text that does not fit its slot, one line or wrapped), or
-    /// when a one-line text ends in "…" (trimming).</summary>
+    /// <summary>A text is cut when WPF clips it to its box (a text that does not fit its slot, one line or wrapped), when
+    /// a box around it cuts its side, or when a one-line text ends in "…" (trimming).</summary>
     public static IReadOnlyList<string> ClippedTexts(DependencyObject root)
     {
         var found = new List<string>();
         foreach (var block in Shown(root).OfType<TextBlock>().Where(b => b.ActualWidth > 0 && b.Text.Length > 0))
         {
-            bool cut = LayoutInformation.GetLayoutClip(block) is not null;
+            bool cut = LayoutInformation.GetLayoutClip(block) is not null || CutByABoxAround(block);
             if (!cut && block.TextTrimming != TextTrimming.None && block.TextWrapping == TextWrapping.NoWrap)
             {
                 var typeface = new Typeface(block.FontFamily, block.FontStyle, block.FontWeight, block.FontStretch);
@@ -53,6 +53,27 @@ internal static class VisualRules
         }
 
         return found;
+    }
+
+    /// <summary>True when an element up the tree cuts the left or the right side of the text. A horizontal stack gives the
+    /// text all the width it asks for, so the text itself is whole and the stack is what gets clipped. The search ends
+    /// at a scroll area: what is out of its view can be reached.</summary>
+    private static bool CutByABoxAround(TextBlock block)
+    {
+        var size = new Rect(0, 0, block.ActualWidth, block.ActualHeight);
+        for (var parent = VisualTreeHelper.GetParent(block); parent is Visual box and not ScrollContentPresenter; parent = VisualTreeHelper.GetParent(parent))
+        {
+            if (parent is FrameworkElement element && LayoutInformation.GetLayoutClip(element) is { } clip)
+            {
+                var text = block.TransformToAncestor(box).TransformBounds(size);
+                if (text.Left < clip.Bounds.Left - 0.5 || text.Right > clip.Bounds.Right + 0.5)
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     public static IReadOnlyList<string> SmallFonts(DependencyObject root, double minimum) =>

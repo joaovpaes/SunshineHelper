@@ -21,7 +21,7 @@
                 BorderThickness="{StaticResource Line.Right}"
                 Padding="{StaticResource Pad.Side}">
             <DockPanel>
-                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="{StaticResource Pad.Logo}">
+                <DockPanel DockPanel.Dock="Top" Margin="{StaticResource Pad.Logo}">
                     <Viewbox Width="{StaticResource Size.Mark}" Height="{StaticResource Size.Mark}">
                         <Grid>
                             <Path Data="{StaticResource Brand.Block}" Fill="{DynamicResource Brush.Accent}" />
@@ -35,7 +35,7 @@
                         <TextBlock Style="{StaticResource Text.Brand}" Text="{DynamicResource App.Title}" />
                         <TextBlock Style="{StaticResource Text.Foot}" Text="{DynamicResource App.Tagline}" />
                     </StackPanel>
-                </StackPanel>
+                </DockPanel>
                 <Border DockPanel.Dock="Bottom" Padding="{StaticResource Pad.SideFoot}"
                         BorderBrush="{DynamicResource Brush.Line}" BorderThickness="{StaticResource Line.Top}">
                     <StackPanel>
