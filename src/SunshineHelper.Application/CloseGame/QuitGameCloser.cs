@@ -1,10 +1,8 @@
 using System.Globalization;
 using SunshineHelper.Application.Channel;
 using SunshineHelper.Application.Diagnostics;
-using SunshineHelper.Application.Features;
 using SunshineHelper.Application.Launcher;
 using SunshineHelper.Application.Pause;
-using SunshineHelper.Domain.Features;
 using SunshineHelper.Domain.Settings;
 
 namespace SunshineHelper.Application.CloseGame;
@@ -48,7 +46,7 @@ public sealed record QuitChoice(GameCandidate? Game, QuitChoiceReason Reason, st
 /// Asks the game Playnite opened during the stream to close when the stream ends with "Quit" in
 /// Moonlight, because Sunshine only ends the programs of its own app (Playnite) and a game started by
 /// another launcher (Steam) stays open (addendum 9 of docs/adr/0016-fechar-jogo-pelo-controle.md,
-/// ROADMAP M35). Behind <see cref="FeatureCatalog.CloseGameOnQuitKey"/>, off by default.
+/// ROADMAP M35). Always on since PV13f (2026-12-22).
 /// </summary>
 /// <remarks>
 /// <para><b>Who.</b> <see cref="Choose"/> runs before the session is put back, while the launcher may
@@ -68,7 +66,6 @@ public sealed class QuitGameCloser
     private readonly IGameWindowController _windows;
     private readonly IProcessController _processes;
     private readonly IElevatedGameCloser _elevated;
-    private readonly IFeatureFlags _flags;
     private readonly ICurrentSettingsProvider _settings;
     private readonly IDiagnosticLog _log;
 
@@ -77,7 +74,6 @@ public sealed class QuitGameCloser
         IGameWindowController windows,
         IProcessController processes,
         IElevatedGameCloser elevated,
-        IFeatureFlags flags,
         ICurrentSettingsProvider settings,
         IDiagnosticLog? log = null)
     {
@@ -85,20 +81,15 @@ public sealed class QuitGameCloser
         ArgumentNullException.ThrowIfNull(windows);
         ArgumentNullException.ThrowIfNull(processes);
         ArgumentNullException.ThrowIfNull(elevated);
-        ArgumentNullException.ThrowIfNull(flags);
         ArgumentNullException.ThrowIfNull(settings);
 
         _resolver = resolver;
         _windows = windows;
         _processes = processes;
         _elevated = elevated;
-        _flags = flags;
         _settings = settings;
         _log = log ?? NullDiagnosticLog.Instance;
     }
-
-    /// <summary>True when the switch is on.</summary>
-    public bool Enabled => _flags.IsEnabled(FeatureCatalog.CloseGameOnQuitKey);
 
     /// <summary>The last close started by <see cref="StartClosing"/> (completed when none); for tests
     /// and for the log to be complete before the app exits.</summary>

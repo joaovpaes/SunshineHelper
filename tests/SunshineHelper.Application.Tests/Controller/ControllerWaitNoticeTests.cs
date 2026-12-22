@@ -1,8 +1,6 @@
 using Shouldly;
 using SunshineHelper.Application.Controller;
 using SunshineHelper.Application.Diagnostics;
-using SunshineHelper.Application.Features;
-using SunshineHelper.Domain.Features;
 using SunshineHelper.Domain.Gamepad;
 using Xunit;
 
@@ -14,31 +12,9 @@ public class ControllerWaitNoticeTests
 {
     private readonly ScriptedGamepadReader _reader = new();
     private readonly ManualTimeProvider _time = new();
-    private readonly FakeFlags _flags = new() { On = true };
     private readonly ListLog _log = new();
 
-    private ControllerWaitNotice Create() => new(_reader, _flags, _time, _log);
-
-    [Fact]
-    public void Com_o_interruptor_desligado_nada_aparece_mas_o_log_mede_o_controle()
-    {
-        _flags.On = false;
-        var notice = Create();
-
-        notice.StreamStarted();
-        notice.Step(curtainUp: false);
-        notice.IsVisible.ShouldBeFalse();
-        notice.IsWatching.ShouldBeTrue();
-
-        _time.AdvanceMilliseconds(9_000);
-        _reader.Connect(3, GamepadButtons.None);
-        notice.Step(curtainUp: false);
-
-        notice.IsVisible.ShouldBeFalse();
-        notice.IsWatching.ShouldBeFalse();
-        _log.Lines.ShouldContain("controller wait: stream started: watching for a controller (card off)");
-        _log.Lines.ShouldContain("controller wait: controller recognized on slot 3, 9000 ms after the stream started; card off");
-    }
+    private ControllerWaitNotice Create() => new(_reader, _time, _log);
 
     [Fact]
     public void O_log_conta_a_cortina_o_cartao_e_o_icone_com_os_tempos()
@@ -56,7 +32,7 @@ public class ControllerWaitNoticeTests
 
         _log.Lines.ShouldBe(
         [
-            "controller wait: stream started: watching for a controller (card on)",
+            "controller wait: stream started: watching for a controller",
             "controller wait: the curtain is up 0 ms after the stream started: the card waits for it",
             "controller wait: the curtain left 5000 ms after the stream started",
             "controller wait: card shown: no controller 5000 ms after the stream started",
@@ -239,28 +215,14 @@ public class ControllerWaitNoticeTests
     }
 
     [Fact]
-    public void Usa_a_chave_do_catalogo_e_um_codigo_de_evento_do_controle()
+    public void Usa_um_codigo_de_evento_do_controle()
     {
         var notice = Create();
         notice.StreamStarted();
         notice.Step(curtainUp: false);
 
-        _flags.Asked.ShouldContain(FeatureCatalog.ControllerNoticeKey);
         DiagnosticEvents.ControllerWaitNotice.Id.ShouldBe(2108);
         _log.Events.ShouldContain(DiagnosticEvents.ControllerWaitNotice);
-    }
-
-    private sealed class FakeFlags : IFeatureFlags
-    {
-        public bool On { get; set; }
-
-        public List<string> Asked { get; } = [];
-
-        public bool IsEnabled(string key)
-        {
-            Asked.Add(key);
-            return On;
-        }
     }
 
     private sealed class ListLog : IDiagnosticLog

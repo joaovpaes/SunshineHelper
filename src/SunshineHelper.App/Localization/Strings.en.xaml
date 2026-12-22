@@ -155,8 +155,6 @@
     <sys:String x:Key="Problem.Failed.Text">Could not write to the diagnosticos\problemas folder. Check the disk space.</sys:String>
     <sys:String x:Key="Feature.MarkProblem.Name">Mark problem (tray and overlay)</sys:String>
     <sys:String x:Key="Feature.MarkProblem.Hint">Adds "Mark problem" to the tray and to the overlay. When used, the app keeps the last 2 minutes of the log, a picture of the main monitor and the current game in the diagnosticos\problemas folder, and writes a line to problemas.log. Nothing is sent anywhere. Turn it off to remove the item.</sys:String>
-    <sys:String x:Key="Feature.CloseGameOnQuit.Name">Close the game on "Quit" in Moonlight</sys:String>
-    <sys:String x:Key="Feature.CloseGameOnQuit.Hint">When you choose "Quit" in Moonlight, the app asks the game Playnite opened during the stream to close, like clicking its X, so a Steam game does not stay open on the PC. It never forces the game closed: if the game asks "are you sure?" or ignores the request, it stays open and the log says why. Turn it off to go back to how it worked before.</sys:String>
     <sys:String x:Key="Feature.EventIds.Name">Number the lines of the app log</sys:String>
     <sys:String x:Key="Feature.EventIds.Hint">Each line of the app log gets an event code (such as overlay#2001), so a report or a diagnostic finds an event by its code and not by its wording. Turn it off to write the lines as before.</sys:String>
     <sys:String x:Key="Crash.Ui.Title">Something went wrong</sys:String>
@@ -694,16 +692,12 @@
     <sys:String x:Key="ControllerWait.Title">Waiting for the controller to connect…</sys:String>
     <sys:String x:Key="CloseAlert.Busy">Still closing the game</sys:String>
     <sys:String x:Key="CloseAlert.Busy.Hint">Wait for the previous request to finish.</sys:String>
-    <sys:String x:Key="Feature.Curtain.Name">Transition curtain</sys:String>
-    <sys:String x:Key="Feature.Curtain.Hint">Covers the screen while the stream connects and while a game starts or closes, so Windows does not show.</sys:String>
     <sys:String x:Key="Feature.SilentLaunchers.Name">Open the stores silently for the stream</sys:String>
     <sys:String x:Key="Feature.SilentLaunchers.Hint">Opens Steam without a window when the stream starts and, 5 minutes after it ends, asks it to quit. Only what the app opened is closed, and it waits while a Steam game is running.</sys:String>
     <sys:String x:Key="Feature.HideTaskbar.Name">Hide the taskbar during the stream</sys:String>
     <sys:String x:Key="Feature.HideTaskbar.Hint">Turns on Windows' "automatically hide the taskbar" while the stream lasts and puts your choice back at the end. If it already hid itself, nothing changes.</sys:String>
     <sys:String x:Key="Feature.SessionBackdrop.Name">Black screen behind everything during the stream</sys:String>
     <sys:String x:Key="Feature.SessionBackdrop.Hint">A black window of the app stays behind every other window while the stream lasts, so the wallpaper and the desktop icons never show between the game and Playnite. The wallpaper does not change, and the window goes away at the end.</sys:String>
-    <sys:String x:Key="Feature.ControllerNotice.Name">Waiting for the controller notice</sys:String>
-    <sys:String x:Key="Feature.ControllerNotice.Hint">At the start of the stream, while the PC does not see the controller yet, a notice in the corner of the screen says it is waiting for the controller. After 30 seconds it turns into a small "controller disconnected" icon that blinks gently until the controller is recognized.</sys:String>
     <sys:String x:Key="PlayniteRescue.Title">SunshineHelper · Restore the PC</sys:String>
     <sys:String x:Key="PlayniteRescue.Restored">The PC is back to how it was before the stream.</sys:String>
     <sys:String x:Key="PlayniteRescue.Failed">Could not restore everything. Open SunshineHelper to see what is left.</sys:String>

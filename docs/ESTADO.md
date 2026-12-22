@@ -12,9 +12,10 @@
   provadas saem da tela até o PV13 (adendo do ADR 0039; `FeatureGroup` no `FeatureCatalog`)
 - PV13a (#553), PV13b (#554) e PV13c (#555) mesclados: saem 15 chaves do overlay; o jogo sempre congela antes do overlay
 - PV13d mesclado (#556): saem 6 chaves do porteiro e do Playnite no app; o porteiro não lê mais o `settings.json`
-- PV13e (PR aberto): extensão 1.6.0 sem ler o `settings.json`; saem `playnite.notices`, `playnite.rescueMenu` e
-  `playnite.holdStickCombo` (adendo de 2026-12-22 do ADR 0035)
-- **Próximo:** PV13f (telas e experiência). Depois PV2, PV9, PV10 (decisão do João)
+- PV13e mesclado (#557): extensão 1.6.0 sem ler o `settings.json`; saem 3 chaves da extensão (adendo do ADR 0035)
+- PV13f (PR aberto, fecha o PV13): saem `transitions.curtain`, `session.controllerNotice` e `session.closeGameOnQuit`;
+  nenhuma chave "provada" sobra (o grupo `Proven` fica vazio para os próximos)
+- **Próximo:** PV2, PV9, PV10 (decisão do João)
 - Bloqueios: nenhum. Problemas em aberto: `docs/progresso/ABERTOS.md` (gerado)
 - PV2 (abertura do overlay com jogo): PRs #519 a #525 mesclados. Decisão pendente: foto reduzida em 4K (custo de 63 a
   94 ms) ou seguir para a I40. Microtravadas no celular: medir com as estatísticas do Moonlight

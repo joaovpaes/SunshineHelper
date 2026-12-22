@@ -261,9 +261,9 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
         remove => _handler.SessionEndAnswered -= value;
     }
 
-    /// <summary>The "waiting for the controller" card's rules (I33), over the real controllers and the app's switches.</summary>
+    /// <summary>The "waiting for the controller" card's rules (I33), over the real controllers.</summary>
     internal ControllerWaitNotice CreateControllerWaitNotice() =>
-        new(GamepadReader, new FeatureFlags(Settings), TimeProvider.System, _diagnosticLog);
+        new(GamepadReader, TimeProvider.System, _diagnosticLog);
 
     /// <summary>The curtain service over the real windows and processes; <paramref name="notices"/> is Playnite's
     /// notice file, for the caller to watch.</summary>
@@ -603,13 +603,12 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
         var devices = new DeviceRegistry(new FileSettingsFileStore(), paths.Devices, TimeProvider.System, diagnosticLog);
         await devices.LoadAsync(cancellationToken).ConfigureAwait(false);
 
-        // M35: "Quit" in Moonlight asks the game Playnite opened to close (off by default).
+        // M35: "Quit" in Moonlight asks the game Playnite opened to close.
         var quitCloser = new QuitGameCloser(
             gameTargets,
             gameWindows,
             new WindowsProcessController(),
             new WindowsElevatedGameCloser(),
-            new FeatureFlags(settings),
             settings,
             diagnosticLog);
         var handler = new TriggerChannelHandler(orchestrator, settings, diagnosticLog, devices, quitCloser, offline ? null : silentLaunchers, offline ? null : playniteDesktop, new GatedAppCheck(new TriggerFiles(), settings));

@@ -6,8 +6,8 @@
 - Destino: S-ADB (tablet)
 - Último resultado: 2026-12-12, AP4, aprovado (JR4: capa do Playnite ao abrir, já na primeira vez, e ao fechar por View + Y; ícone e cartão gerado só nos testes automáticos, porque a biblioteca toda tem capa)
 
-**Antes:** extensão 1.6.0 do Playnite e "Cortina de transição" (`transitions.curtain`) ligada (padrão); os avisos do
-Playnite não têm mais interruptor (PV13e).
+**Antes:** extensão 1.6.0 do Playnite; a cortina (PV13f) e os avisos do Playnite (PV13e) não têm mais
+interruptor.
 
 No tablet (AP4), o Claude conduz com o controle virtual:
 

@@ -2,11 +2,9 @@ using System.Globalization;
 using SunshineHelper.Application.Channel;
 using SunshineHelper.Application.CloseGame;
 using SunshineHelper.Application.Diagnostics;
-using SunshineHelper.Application.Features;
 using SunshineHelper.Application.Launcher;
 using SunshineHelper.Application.Pause;
 using SunshineHelper.Application.Playnite;
-using SunshineHelper.Domain.Features;
 using SunshineHelper.Domain.Gamepad;
 using SunshineHelper.Domain.Session;
 using SunshineHelper.Domain.Settings;
@@ -95,7 +93,6 @@ public sealed class CurtainService
     private readonly TimeProvider _time;
     private readonly IDiagnosticLog _log;
     private readonly IGameWindowWatch _gameWatch;
-    private readonly FeatureFlags _flags;
     private readonly CurtainTimings _timings = CurtainTimings.Default;
 
     private CurtainState _state = CurtainState.Hidden;
@@ -170,7 +167,6 @@ public sealed class CurtainService
         _log = log;
         _gameWatch = gameWatch;
         _gateRunning = gateRunning;
-        _flags = new FeatureFlags(settings);
     }
 
     /// <summary>True while the app must call <see cref="Tick"/>.</summary>
@@ -206,7 +202,7 @@ public sealed class CurtainService
     }
 
     /// <summary>The switch, and the choice of the profile the stream connected with.</summary>
-    private bool On => _show && _flags.IsEnabled(FeatureCatalog.CurtainKey);
+    private bool On => _show;
 
     public void StreamStarting(string device, ClientProfile profile, DesiredEnvironment desired)
     {

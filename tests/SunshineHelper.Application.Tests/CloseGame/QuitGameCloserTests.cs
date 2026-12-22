@@ -34,14 +34,6 @@ public sealed class QuitGameCloserTests
     }
 
     [Fact]
-    public void Desligado_por_padrao()
-    {
-        NewCloser().Enabled.ShouldBeFalse();
-        _fakes.Flags.On = true;
-        NewCloser().Enabled.ShouldBeTrue();
-    }
-
-    [Fact]
     public void Escolhe_o_jogo_aberto_durante_a_transmissao()
     {
         ProcessIdentity game = GameInFolder();

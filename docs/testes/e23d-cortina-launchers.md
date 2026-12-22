@@ -6,8 +6,8 @@
 - Destino: S-ADB (tablet)
 - Último resultado: 2026-12-12, AP4, aprovado nos passos 1 a 4 (JR3 e JR4 com a loja minimizada; A e B com uma loja de teste; conexão com loja insistindo)
 
-**Antes:** extensão 1.6.0 do Playnite e "Cortina de transição" (`transitions.curtain`) ligada (padrão); os avisos do
-Playnite não têm mais interruptor (PV13e).
+**Antes:** extensão 1.6.0 do Playnite; a cortina (PV13f) e os avisos do Playnite (PV13e) não têm mais
+interruptor.
 
 No tablet (AP4), o Claude conduz com o controle virtual:
 
@@ -21,4 +21,4 @@ No tablet (AP4), o Claude conduz com o controle virtual:
 4. [ ] **Dada** uma janela com o nome de processo de uma loja que é minimizada e não volta, **quando** passarem 20 s de
    "jogo iniciando" sem o jogo, **então** o aviso aparece; **A** traz a janela de volta à frente; **B** tira o aviso.
 
-**Se algo falhar:** linhas `curtain` do `app.log`; desligar o interruptor faz a cortina sair na hora.
+**Se algo falhar:** linhas `curtain` do `app.log`; o perfil do aparelho sem cortina não a mostra.

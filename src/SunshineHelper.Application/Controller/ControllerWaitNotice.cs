@@ -1,7 +1,5 @@
 using System.Globalization;
 using SunshineHelper.Application.Diagnostics;
-using SunshineHelper.Application.Features;
-using SunshineHelper.Domain.Features;
 
 namespace SunshineHelper.Application.Controller;
 
@@ -25,8 +23,7 @@ public enum ControllerWaitLook
 /// controller; after <see cref="Limit"/> the card gives way to a small blinking "controller disconnected" icon.
 /// </summary>
 /// <remarks>
-/// <para>Armed when a stream starts (also on a resume). The card shows only with
-/// <see cref="FeatureCatalog.ControllerNoticeKey"/> on, but every step goes to the log (<c>controller#2108</c>) either way:
+/// <para>Armed when a stream starts (also on a resume). Every step goes to the log (<c>controller#2108</c>):
 /// stream start, curtain up and gone, card shown, card turned into the icon, the controller's slot and how many ms it took
 /// from the stream's start and from the card, or the stream's end with none. While the curtain is up nothing shows: the card waits for it to leave. <see cref="Limit"/> after it showed, the
 /// card turns into the icon, which stays. Both go away when any controller is recognized or when the stream ends. A
@@ -46,23 +43,19 @@ public sealed class ControllerWaitNotice
     private const int Slots = 4;
 
     private readonly IGamepadReader _reader;
-    private readonly IFeatureFlags _flags;
     private readonly TimeProvider _time;
     private readonly IDiagnosticLog _log;
 
     private long _armedAt;
     private long _shownAt;
-    private bool _showCard;
     private bool _curtainSeen;
     private bool _curtainLeft;
 
-    public ControllerWaitNotice(IGamepadReader reader, IFeatureFlags flags, TimeProvider? timeProvider = null, IDiagnosticLog? log = null)
+    public ControllerWaitNotice(IGamepadReader reader, TimeProvider? timeProvider = null, IDiagnosticLog? log = null)
     {
         ArgumentNullException.ThrowIfNull(reader);
-        ArgumentNullException.ThrowIfNull(flags);
 
         _reader = reader;
-        _flags = flags;
         _time = timeProvider ?? TimeProvider.System;
         _log = log ?? NullDiagnosticLog.Instance;
     }
@@ -76,8 +69,8 @@ public sealed class ControllerWaitNotice
     /// <summary>True while the card or the icon is on screen.</summary>
     public bool IsVisible => Look != ControllerWaitLook.Hidden;
 
-    /// <summary>A stream started (or came back from a pause): watch for a controller again. The card only shows with the
-    /// switch on; the times go to the log either way, to measure how long a controller takes to reach the PC.</summary>
+    /// <summary>A stream started (or came back from a pause): watch for a controller again. The times go to the log, to
+    /// measure how long a controller takes to reach the PC.</summary>
     public void StreamStarted()
     {
         if (IsWatching)
@@ -87,12 +80,11 @@ public sealed class ControllerWaitNotice
 
         Look = ControllerWaitLook.Hidden;
         IsWatching = true;
-        _showCard = _flags.IsEnabled(FeatureCatalog.ControllerNoticeKey);
         _armedAt = _time.GetTimestamp();
         _shownAt = 0;
         _curtainSeen = false;
         _curtainLeft = false;
-        Write($"stream started: watching for a controller (card {(_showCard ? "on" : "off")})");
+        Write($"stream started: watching for a controller");
     }
 
     /// <summary>The stream ended: the card or the icon goes away and nothing is read any more.</summary>
@@ -120,15 +112,10 @@ public sealed class ControllerWaitNotice
         if (slot >= 0)
         {
             string card = _shownAt == 0
-                ? (_showCard ? "the card was not needed" : "card off")
+                ? "the card was not needed"
                 : $"{LookName()} hidden, {Milliseconds(_shownAt)} ms after the card showed";
             Write($"controller recognized on slot {slot.ToString(CultureInfo.InvariantCulture)}, {Milliseconds(_armedAt)} ms after the stream started; {card}");
             Stop();
-            return;
-        }
-
-        if (!_showCard)
-        {
             return;
         }
 

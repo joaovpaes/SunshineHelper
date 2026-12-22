@@ -8,7 +8,6 @@ using SunshineHelper.Application.Tests.CloseGame;
 using SunshineHelper.Application.Tests.Session;
 using SunshineHelper.Application.Tests.Settings;
 using SunshineHelper.Application.Transitions;
-using SunshineHelper.Domain.Features;
 using SunshineHelper.Domain.Gamepad;
 using SunshineHelper.Domain.Session;
 using SunshineHelper.Domain.Settings;
@@ -24,7 +23,7 @@ public class CurtainServiceTests : ICurtainSurface, IPlayniteNoticeSource, IWind
     private readonly FakeGameEnvironment _env = new();
     private readonly QuitFakes _fakes = new();
     private readonly FakeTimeProvider _time = new(_start);
-    private readonly FakeCurrentSettingsProvider _settings = new(Settings(on: true));
+    private readonly FakeCurrentSettingsProvider _settings = new(Settings());
     private readonly List<string> _screen = [];
     private readonly CurtainService _service;
     private readonly ProcessIdentity _playnite;
@@ -257,13 +256,13 @@ public class CurtainServiceTests : ICurtainSurface, IPlayniteNoticeSource, IWind
     }
 
     [Fact]
-    public void With_the_switch_off_nothing_shows()
+    public void An_old_curtain_switch_set_to_off_no_longer_turns_it_off()
     {
-        _settings.Current = Settings(on: false);
+        _settings.Current = Settings(oldSwitch: false);
 
         Connect();
 
-        _screen.ShouldBeEmpty();
+        _screen.ShouldBe(["show"]);
     }
 
     [Fact]
@@ -668,8 +667,7 @@ public class CurtainServiceTests : ICurtainSurface, IPlayniteNoticeSource, IWind
     [Fact]
     public void With_the_curtain_off_the_launcher_window_is_not_watched()
     {
-        _settings.Current = Settings(on: false);
-        Connect();
+        Connect(new() { Show = false });
         Notice("starting");
 
         Notice("stopped");
@@ -823,18 +821,6 @@ public class CurtainServiceTests : ICurtainSurface, IPlayniteNoticeSource, IWind
         _watches.ShouldBe(["watch:Charlie:2000", "stop"]);
     }
 
-    [Fact]
-    public void With_the_switch_off_the_window_that_goes_covers_nothing()
-    {
-        GameInFrontAfterStart();
-        _env.Focus(_playnite);
-        _settings.Current = Settings(on: false);
-
-        _windowGone!();
-
-        _screen[^1].ShouldBe("hide");
-    }
-
     /// <summary>A game started by Playnite whose window is in front: the curtain of its start left and the window is watched.</summary>
     private void GameInFrontAfterStart()
     {
@@ -908,10 +894,13 @@ public class CurtainServiceTests : ICurtainSurface, IPlayniteNoticeSource, IWind
 
     IDisposable IPlayniteNoticeSource.Watch(Action changed) => throw new NotSupportedException();
 
-    private static AppSettings Settings(bool on) => AppSettings.CreateDefault() with
+    /// <param name="oldSwitch">The value of <c>transitions.curtain</c>, removed by PV13f, still in an old file.</param>
+    private static AppSettings Settings(bool? oldSwitch = null) => AppSettings.CreateDefault() with
     {
         Launcher = new LauncherSettings { ProcessNames = ["Playnite.FullscreenApp"] },
-        Features = new FeatureSettings { Flags = new Dictionary<string, bool> { [FeatureCatalog.CurtainKey] = on } },
+        Features = oldSwitch is { } value
+            ? new FeatureSettings { Flags = new Dictionary<string, bool> { ["transitions.curtain"] = value } }
+            : new FeatureSettings(),
     };
 
     private string[] NoticeLines() =>
@@ -941,10 +930,9 @@ public class CurtainServiceTests : ICurtainSurface, IPlayniteNoticeSource, IWind
     }
 
     [Fact]
-    public void A_notice_with_the_switch_off_says_so()
+    public void A_notice_with_the_curtain_off_says_so()
     {
-        _settings.Current = Settings(on: false);
-        Connect();
+        Connect(new() { Show = false });
 
         Notice("starting");
 
@@ -1031,8 +1019,7 @@ public class CurtainServiceTests : ICurtainSurface, IPlayniteNoticeSource, IWind
         _service.CoversEndSession.ShouldBeFalse();
         _service.EndSessionStage(EndSessionStage.ClosingPlaynite);
 
-        _settings.Current = Settings(on: false);
-        Connect();
+        Connect(new() { Show = false });
         _service.CoversEndSession.ShouldBeFalse();
         _service.EndSessionStage(EndSessionStage.ClosingPlaynite);
 
@@ -1102,7 +1089,7 @@ public class CurtainServiceTests : ICurtainSurface, IPlayniteNoticeSource, IWind
 
     private void WatchingPlaynite()
     {
-        _settings.Current = Settings(on: true);
+        _settings.Current = Settings();
         StreamingWithoutCurtain();
     }
 
