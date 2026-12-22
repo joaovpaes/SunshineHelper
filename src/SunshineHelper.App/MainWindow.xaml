@@ -160,10 +160,10 @@
                     <TextBlock x:Name="PageDescription" Margin="{StaticResource Space.Top.2}" Style="{StaticResource Text.Dim}" />
                 </StackPanel>
             </DockPanel>
-            <Border x:Name="NotReadyCard" Margin="0,32,0,0" Padding="16"
+            <Border x:Name="NotReadyCard" Margin="{StaticResource Space.Top.8}" Padding="{StaticResource Pad.Callout}"
                     Background="{DynamicResource Brush.Panel}"
                     BorderBrush="{DynamicResource Brush.Line}"
-                    BorderThickness="1"
+                    BorderThickness="{StaticResource Line.Thickness}"
                     CornerRadius="{StaticResource Radius.Medium}">
                 <TextBlock Style="{StaticResource Text.Dim}" Text="{DynamicResource Page.NotReady}" />
             </Border>
@@ -1003,36 +1003,36 @@
                     <Border x:Name="ShortcutEditor" Margin="{StaticResource Space.Top.4}" Padding="{StaticResource Pad.Callout}" Visibility="Collapsed"
                             Background="{DynamicResource Brush.PanelRaised}"
                             BorderBrush="{DynamicResource Brush.Line}"
-                            BorderThickness="1"
+                            BorderThickness="{StaticResource Line.Thickness}"
                             CornerRadius="{StaticResource Radius.Medium}"
                             PreviewKeyDown="OnShortcutPreviewKeyDown">
                         <StackPanel>
                             <TextBlock Style="{StaticResource Text.Label}" Text="{DynamicResource Shortcuts.Editor.Name}" />
-                            <TextBox x:Name="ShortcutNameBox" Margin="0,8,0,0" Padding="6,4" MaxLength="40" />
-                            <TextBlock Margin="0,16,0,0" Style="{StaticResource Text.Label}"
+                            <TextBox x:Name="ShortcutNameBox" Margin="{StaticResource Space.Top.2}" MaxLength="40" />
+                            <TextBlock Margin="{StaticResource Space.Top.4}" Style="{StaticResource Text.Label}"
                                        Text="{DynamicResource Shortcuts.Editor.Keys}" />
-                            <WrapPanel Margin="0,8,0,0">
-                                <CheckBox x:Name="ShortcutCtrlBox" Margin="0,0,16,0" Content="Ctrl"
+                            <WrapPanel Margin="{StaticResource Space.Top.2}">
+                                <CheckBox x:Name="ShortcutCtrlBox" Margin="{StaticResource Space.Right.4}" Content="Ctrl"
                                           Checked="OnShortcutEditorChanged" Unchecked="OnShortcutEditorChanged" />
-                                <CheckBox x:Name="ShortcutAltBox" Margin="0,0,16,0" Content="Alt"
+                                <CheckBox x:Name="ShortcutAltBox" Margin="{StaticResource Space.Right.4}" Content="Alt"
                                           Checked="OnShortcutEditorChanged" Unchecked="OnShortcutEditorChanged" />
-                                <CheckBox x:Name="ShortcutShiftBox" Margin="0,0,16,0" Content="Shift"
+                                <CheckBox x:Name="ShortcutShiftBox" Margin="{StaticResource Space.Right.4}" Content="Shift"
                                           Checked="OnShortcutEditorChanged" Unchecked="OnShortcutEditorChanged" />
-                                <CheckBox x:Name="ShortcutWinBox" Margin="0,0,16,0" Content="Win"
+                                <CheckBox x:Name="ShortcutWinBox" Margin="{StaticResource Space.Right.4}" Content="Win"
                                           Checked="OnShortcutEditorChanged" Unchecked="OnShortcutEditorChanged" />
                             </WrapPanel>
-                            <TextBlock Margin="0,4,0,0" Style="{StaticResource Text.Dim}" TextWrapping="Wrap"
+                            <TextBlock Margin="{StaticResource Space.Top.1}" Style="{StaticResource Text.Dim}" TextWrapping="Wrap"
                                        Text="{DynamicResource Shortcuts.Editor.WinHint}" />
-                            <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
-                                <ComboBox x:Name="ShortcutKeyBox" Width="170"
+                            <StackPanel Orientation="Horizontal" Margin="{StaticResource Space.Top.3}">
+                                <ComboBox x:Name="ShortcutKeyBox" Width="{StaticResource Size.FieldMode}"
                                           SelectionChanged="OnShortcutEditorChanged" />
-                                <Button x:Name="ShortcutRecordButton" Margin="8,0,0,0" Padding="12,6"
+                                <Button x:Name="ShortcutRecordButton" Margin="{StaticResource Space.Left.2}" Padding="{StaticResource Space.Button}"
                                         Style="{StaticResource Button.Secondary}"
                                         Content="{DynamicResource Shortcuts.Editor.Record}"
                                         Click="OnRecordShortcutKey" />
                             </StackPanel>
-                            <TextBlock x:Name="ShortcutPreview" Margin="0,16,0,0" Style="{StaticResource Text.Title}" />
-                            <TextBlock x:Name="ShortcutEditorError" Margin="0,8,0,0" Style="{StaticResource Text.Dim}"
+                            <TextBlock x:Name="ShortcutPreview" Margin="{StaticResource Space.Top.4}" Style="{StaticResource Text.Title}" />
+                            <TextBlock x:Name="ShortcutEditorError" Margin="{StaticResource Space.Top.2}" Style="{StaticResource Text.Dim}"
                                        TextWrapping="Wrap" />
                             <DockPanel Margin="{StaticResource Space.Top.4}" LastChildFill="False">
                                 <StackPanel x:Name="ShortcutEditActions" DockPanel.Dock="Right" Orientation="Horizontal">
@@ -1045,9 +1045,9 @@
                                             Style="{StaticResource Button.Secondary}"
                                             Content="{DynamicResource Shortcuts.Delete}" Click="OnDeleteShortcut" />
                                 </StackPanel>
-                                <Button x:Name="SaveShortcutButton" Padding="16,8" Style="{StaticResource Button.Primary}"
+                                <Button x:Name="SaveShortcutButton" Style="{StaticResource Button.Primary}"
                                         Content="{DynamicResource Shortcuts.Editor.Save}" Click="OnSaveShortcut" />
-                                <Button Margin="8,0,0,0" Padding="16,8" Style="{StaticResource Button.Secondary}"
+                                <Button Margin="{StaticResource Space.Left.2}" Style="{StaticResource Button.Secondary}"
                                         Content="{DynamicResource Shortcuts.Editor.Cancel}" Click="OnCancelShortcut" />
                             </DockPanel>
                         </StackPanel>
@@ -1135,94 +1135,94 @@
 
                 <TextBlock Margin="{StaticResource Space.Top.8}" Style="{StaticResource Text.CardTitle}" Text="{DynamicResource General.More}" />
 
-<Border Margin="0,24,0,0" Style="{StaticResource Card}"><StackPanel>
+<Border Margin="{StaticResource Space.Top.6}" Style="{StaticResource Card}"><StackPanel>
                     <TextBlock Style="{StaticResource Text.CardTitle}" Text="{DynamicResource General.LogPath}" />
-                    <DockPanel Margin="0,8,0,0">
-                        <Button DockPanel.Dock="Right" Margin="8,0,0,0"
+                    <DockPanel Margin="{StaticResource Space.Top.2}">
+                        <Button DockPanel.Dock="Right" Margin="{StaticResource Space.Left.2}"
                                 Style="{StaticResource Button.Secondary}"
                                 Content="{DynamicResource General.Browse}" Click="OnBrowseLog" />
                         <TextBox x:Name="LogPathBox" />
                     </DockPanel>
-                    <TextBlock Margin="0,8,0,0" Style="{StaticResource Text.Dim}" TextWrapping="Wrap"
+                    <TextBlock Margin="{StaticResource Space.Top.2}" Style="{StaticResource Text.Dim}" TextWrapping="Wrap"
                                Text="{DynamicResource General.LogPath.Hint}" />
-                    <Button x:Name="SaveLogPathButton" Margin="0,16,0,0" HorizontalAlignment="Left"
+                    <Button x:Name="SaveLogPathButton" Margin="{StaticResource Space.Top.4}" HorizontalAlignment="Left"
                             Style="{StaticResource Button.Primary}"
                             Content="{DynamicResource General.Save}" Click="OnSaveLogPath" />
 </StackPanel></Border>
-<Border Margin="0,24,0,0" Style="{StaticResource Card}"><StackPanel>
+<Border Margin="{StaticResource Space.Top.6}" Style="{StaticResource Card}"><StackPanel>
                     <TextBlock Style="{StaticResource Text.CardTitle}" Text="{DynamicResource General.Launcher}" />
-                    <TextBlock Margin="0,8,0,0" Style="{StaticResource Text.Dim}" TextWrapping="Wrap"
+                    <TextBlock Margin="{StaticResource Space.Top.2}" Style="{StaticResource Text.Dim}" TextWrapping="Wrap"
                                Text="{DynamicResource General.Launcher.Hint}" />
-                    <TextBox x:Name="LauncherNamesBox" Margin="0,8,0,0" Height="72"
+                    <TextBox x:Name="LauncherNamesBox" Margin="{StaticResource Space.Top.2}" Height="{StaticResource Size.TextArea}"
                              AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" />
-                    <TextBlock Margin="0,16,0,0" Style="{StaticResource Text.Label}" Text="{DynamicResource General.Launcher.Delay}" />
-                    <TextBox x:Name="LauncherDelayBox" Margin="0,8,0,0" Width="120" HorizontalAlignment="Left" />
-                    <TextBlock Margin="0,8,0,0" Style="{StaticResource Text.Dim}" TextWrapping="Wrap"
+                    <TextBlock Margin="{StaticResource Space.Top.4}" Style="{StaticResource Text.Label}" Text="{DynamicResource General.Launcher.Delay}" />
+                    <TextBox x:Name="LauncherDelayBox" Margin="{StaticResource Space.Top.2}" Width="{StaticResource Size.FieldValue}" HorizontalAlignment="Left" />
+                    <TextBlock Margin="{StaticResource Space.Top.2}" Style="{StaticResource Text.Dim}" TextWrapping="Wrap"
                                Text="{DynamicResource General.Launcher.Delay.Hint}" />
-                    <Button x:Name="SaveLauncherButton" Margin="0,16,0,0" HorizontalAlignment="Left"
+                    <Button x:Name="SaveLauncherButton" Margin="{StaticResource Space.Top.4}" HorizontalAlignment="Left"
                             Style="{StaticResource Button.Primary}"
                             Content="{DynamicResource General.Save}" Click="OnSaveLauncher" />
 </StackPanel></Border>
-<Border Margin="0,24,0,0" Style="{StaticResource Card}"><StackPanel>
+<Border Margin="{StaticResource Space.Top.6}" Style="{StaticResource Card}"><StackPanel>
                     <TextBlock Style="{StaticResource Text.CardTitle}" Text="{DynamicResource General.CloseGame}" />
-                    <CheckBox x:Name="CloseGameBox" Margin="0,8,0,0"
+                    <CheckBox x:Name="CloseGameBox" Margin="{StaticResource Space.Top.2}"
                               Content="{DynamicResource General.CloseGame.Enable}"
                               Checked="OnCloseGameChanged" Unchecked="OnCloseGameChanged" />
-                    <TextBlock Margin="0,8,0,0" Style="{StaticResource Text.Dim}" TextWrapping="Wrap"
+                    <TextBlock Margin="{StaticResource Space.Top.2}" Style="{StaticResource Text.Dim}" TextWrapping="Wrap"
                                Text="{DynamicResource General.CloseGame.Hint}" />
-                    <TextBlock x:Name="CloseGameWarning" Margin="0,8,0,0" Style="{StaticResource Text.Dim}" TextWrapping="Wrap" />
-                    <CheckBox x:Name="CloseGameReturnBox" Margin="0,16,0,0"
+                    <TextBlock x:Name="CloseGameWarning" Margin="{StaticResource Space.Top.2}" Style="{StaticResource Text.Dim}" TextWrapping="Wrap" />
+                    <CheckBox x:Name="CloseGameReturnBox" Margin="{StaticResource Space.Top.4}"
                               Content="{DynamicResource General.CloseGame.Return}"
                               Checked="OnCloseGameChanged" Unchecked="OnCloseGameChanged" />
-                    <CheckBox x:Name="CloseGameForceBox" Margin="0,8,0,0"
+                    <CheckBox x:Name="CloseGameForceBox" Margin="{StaticResource Space.Top.2}"
                               Content="{DynamicResource General.CloseGame.Force}"
                               Checked="OnCloseGameChanged" Unchecked="OnCloseGameChanged" />
-                    <TextBlock Margin="0,8,0,0" Style="{StaticResource Text.Dim}" TextWrapping="Wrap"
+                    <TextBlock Margin="{StaticResource Space.Top.2}" Style="{StaticResource Text.Dim}" TextWrapping="Wrap"
                                Text="{DynamicResource General.CloseGame.Force.Hint}" />
-                    <TextBlock Margin="0,16,0,0" Style="{StaticResource Text.Label}" Text="{DynamicResource General.CloseGame.Admin}" />
-                    <TextBlock Margin="0,8,0,0" Style="{StaticResource Text.Dim}" TextWrapping="Wrap"
+                    <TextBlock Margin="{StaticResource Space.Top.4}" Style="{StaticResource Text.Label}" Text="{DynamicResource General.CloseGame.Admin}" />
+                    <TextBlock Margin="{StaticResource Space.Top.2}" Style="{StaticResource Text.Dim}" TextWrapping="Wrap"
                                Text="{DynamicResource General.CloseGame.Admin.Hint}" />
-                    <TextBlock x:Name="ElevatedCloseStatus" Margin="0,8,0,0" TextWrapping="Wrap" />
-                    <StackPanel Margin="0,8,0,0" Orientation="Horizontal">
+                    <TextBlock x:Name="ElevatedCloseStatus" Margin="{StaticResource Space.Top.2}" TextWrapping="Wrap" />
+                    <StackPanel Margin="{StaticResource Space.Top.2}" Orientation="Horizontal">
                         <Button x:Name="ElevatedCloseAllowButton" IsEnabled="False"
                                 Style="{StaticResource Button.Secondary}"
                                 Content="{DynamicResource General.CloseGame.Admin.Allow}" Click="OnAllowElevatedClose" />
-                        <Button x:Name="ElevatedCloseRemoveButton" Margin="8,0,0,0" IsEnabled="False"
+                        <Button x:Name="ElevatedCloseRemoveButton" Margin="{StaticResource Space.Left.2}" IsEnabled="False"
                                 Style="{StaticResource Button.Secondary}"
                                 Content="{DynamicResource General.CloseGame.Admin.Remove}" Click="OnRemoveElevatedClose" />
                     </StackPanel>
 </StackPanel></Border>
-<Border Margin="0,24,0,0" Style="{StaticResource Card}"><StackPanel>
+<Border Margin="{StaticResource Space.Top.6}" Style="{StaticResource Card}"><StackPanel>
                     <TextBlock Style="{StaticResource Text.CardTitle}" Text="{DynamicResource General.Playnite}" />
-                    <TextBlock Margin="0,8,0,0" Style="{StaticResource Text.Dim}" TextWrapping="Wrap"
+                    <TextBlock Margin="{StaticResource Space.Top.2}" Style="{StaticResource Text.Dim}" TextWrapping="Wrap"
                                Text="{DynamicResource General.Playnite.Hint}" />
-                    <Grid Margin="0,8,0,0">
+                    <Grid Margin="{StaticResource Space.Top.2}">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <TextBox x:Name="PlayniteFolderBox" TextChanged="OnPlayniteFolderChanged" />
-                        <Button Grid.Column="1" Margin="8,0,0,0"
+                        <Button Grid.Column="1" Margin="{StaticResource Space.Left.2}"
                                 Style="{StaticResource Button.Secondary}"
                                 Content="{DynamicResource General.Playnite.Browse}" Click="OnPlayniteBrowse" />
                     </Grid>
-                    <TextBlock x:Name="PlayniteStatus" Margin="0,8,0,0" TextWrapping="Wrap" />
-                    <StackPanel Margin="0,8,0,0" Orientation="Horizontal">
+                    <TextBlock x:Name="PlayniteStatus" Margin="{StaticResource Space.Top.2}" TextWrapping="Wrap" />
+                    <StackPanel Margin="{StaticResource Space.Top.2}" Orientation="Horizontal">
                         <Button x:Name="PlayniteInstallButton" IsEnabled="False"
                                 Style="{StaticResource Button.Secondary}"
                                 Content="{DynamicResource General.Playnite.Install}" Click="OnPlayniteInstall" />
-                        <Button x:Name="PlayniteRemoveButton" Margin="8,0,0,0" IsEnabled="False"
+                        <Button x:Name="PlayniteRemoveButton" Margin="{StaticResource Space.Left.2}" IsEnabled="False"
                                 Style="{StaticResource Button.Secondary}"
                                 Content="{DynamicResource General.Playnite.Remove}" Click="OnPlayniteRemove" />
                     </StackPanel>
 </StackPanel></Border>
-<Border Margin="0,24,0,0" Style="{StaticResource Card}"><StackPanel>
+<Border Margin="{StaticResource Space.Top.6}" Style="{StaticResource Card}"><StackPanel>
                     <TextBlock Style="{StaticResource Text.CardTitle}" Text="{DynamicResource General.Report}" />
-                    <TextBlock Margin="0,8,0,0" Style="{StaticResource Text.Dim}" TextWrapping="Wrap"
+                    <TextBlock Margin="{StaticResource Space.Top.2}" Style="{StaticResource Text.Dim}" TextWrapping="Wrap"
                                Text="{DynamicResource General.Report.Hint}" />
-                    <TextBox x:Name="ReportDescriptionBox" Margin="0,8,0,0" Height="96"
+                    <TextBox x:Name="ReportDescriptionBox" Margin="{StaticResource Space.Top.2}" Height="{StaticResource Size.TextArea}"
                              AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" />
-                    <Button Margin="0,16,0,0" HorizontalAlignment="Left"
+                    <Button Margin="{StaticResource Space.Top.4}" HorizontalAlignment="Left"
                             Style="{StaticResource Button.Secondary}"
                             Content="{DynamicResource General.Report.Generate}" Click="OnGenerateReport" />
 

@@ -68,4 +68,32 @@ public sealed class ShortcutsPageTests : IDisposable
             await host.DisposeAsync();
         }
     }
+
+    /// <summary>E18w: the reference pictures draw the page with the editor closed, so the open one is checked by the rules.</summary>
+    [Theory]
+    [InlineData("Dark")]
+    [InlineData("Light")]
+    public async Task The_open_editor_cuts_no_text_and_keeps_the_target_size(string theme)
+    {
+        var host = await AppHost.StartOfflineAsync(AppSettings.CreateDefault(), _folder);
+        try
+        {
+            var (clipped, small) = Sta.Run(() =>
+            {
+                var content = PageLayout.Open(host, new FakeMainWindowEnvironment(), "Shortcuts", theme);
+                ((Panel)content.FindName("ShortcutsList")).Children.OfType<Button>().First()
+                    .RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+                content.UpdateLayout();
+                var editor = (Border)content.FindName("ShortcutEditor");
+                return (VisualRules.ClippedTexts(editor), VisualRules.SmallTargets(editor, VisualRules.MinimumTarget));
+            });
+
+            clipped.ShouldBeEmpty();
+            small.ShouldBeEmpty();
+        }
+        finally
+        {
+            await host.DisposeAsync();
+        }
+    }
 }

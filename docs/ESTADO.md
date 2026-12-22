@@ -15,8 +15,8 @@
   sem interruptor. Posição corrigida (#561): aviso no topo da aba Início, em campo próprio
 - PV9 mesclado (#562): cartões do canto superior direito opacos e maiores, com as letras do overlay (adendo 12 do ADR 0016)
 - E18u e E18v mesclados (#563, #564): aba Controle do editor; combos só valem no Salvar (adendo E18 do ADR 0020)
-- A7 (PR deste ramo): L1 sem exceções (contraste já vinha do #402; faltava o foco do segmentado)
-- **Próximo:** fim do E18: os 60 tamanhos fora do tema no `MainWindow.xaml` (`tools/ui/literals-baseline.json`)
+- L1 sem exceções (#565); E18w (PR deste ramo) fecha o E18: nenhum tamanho solto no `MainWindow.xaml`
+- **Próximo:** E23, o que falta da cortina (Fase 1). Defeito novo: D-GERAL-TEXTO-CORTADO
 - Bloqueios: nenhum. Problemas em aberto: `docs/progresso/ABERTOS.md` (gerado)
 - Microtravadas no celular ao abrir o overlay: medir com as estatísticas do Moonlight (sem ID; teste livre)
 - I41 mesclado (#527, #528; `transitions.hideCursor` desligado). **Falta o teste no aparelho:** o mouse some, a linha
