@@ -832,6 +832,9 @@ function Invoke-DesktopModeBlock {
     }
 }
 
+# app.log of a closing: from the curtain going up to Playnite saying the game stopped, the curtain never left.
+$coveredUntilStopped = '(?s)curtain#\d+: (shown \(Close\)|now Close)(?:(?!curtain#\d+: left).)*?curtain#\d+: notice: Stopped'
+
 function Invoke-GameBlock([string]$Jr) {
     $right = $jrMap.$Jr.right
     $programs = @($games.PSObject.Properties | Where-Object Value -eq $Jr | ForEach-Object { $_.Name -replace '\.exe$' })
@@ -877,6 +880,7 @@ function Invoke-GameBlock([string]$Jr) {
         Test-Applied 'profile back after resuming'
     }
     Test-Case "09-$Jr" "${Jr}: fechar o jogo e conferir o controle" {
+        $mark = Get-LogMark
         if ($number % 2) {   # odd games: Back to Playnite, then Close game, both from the overlay
             Open-Overlay; Press a
             Check 'Back to Playnite puts Playnite in front' (Wait-Until { (Get-ForegroundName) -match 'Playnite' } 15) (Get-ForegroundName)
@@ -890,6 +894,8 @@ function Invoke-GameBlock([string]$Jr) {
         }
         Check 'game closed' (Wait-Until { -not (Get-Process -Name $script:game -ErrorAction SilentlyContinue) } 40)
         Start-Sleep 8
+        # The stream was paused and resumed before this case: the app must still know that Playnite runs the game.
+        Check 'the curtain waited for Playnite to let go of the game' ((Get-LogSince $mark) -match $coveredUntilStopped) 'known: D-CORTINA-FECHAR-APOS-RETOMADA'
         Check 'Playnite back in front' ((Get-ForegroundName) -match 'Playnite') (Get-ForegroundName)
         Test-PlayniteSound 'audible' "after $Jr closed"
         Test-PlayniteResponds 'after leaving the game'

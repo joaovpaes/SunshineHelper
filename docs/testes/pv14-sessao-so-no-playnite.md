@@ -6,7 +6,8 @@
 - Destino: S-ADB (tablet), quando o roteiro do tablet abrir o app Desktop
 
 **Antes:** app, Trigger e porteiro deste PR na pasta do app (o Trigger novo é o que manda o nome do app). O app do
-Playnite no Sunshine abre pelo porteiro (`SunshineHelper.LaunchWait.exe`). Interruptores de fábrica (todos ligados).
+Playnite no Sunshine abre pelo porteiro (`SunshineHelper.LaunchWait.exe`), e a lista do Sunshine tem também um app
+**Desktop**, sem comando (hoje o PC de teste só tem o Playnite). Interruptores de fábrica (todos ligados).
 
 No tablet (AP4):
 
