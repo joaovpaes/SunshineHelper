@@ -2,22 +2,32 @@ using System.Windows;
 using System.Windows.Controls;
 using SunshineHelper.Domain.Features;
 using CheckBox = System.Windows.Controls.CheckBox;
+using Panel = System.Windows.Controls.Panel;
 
 namespace SunshineHelper.App;
 
 /// <summary>
-/// The "Recursos em teste" group of the General screen (PC3, docs/adr/0039-processo-de-codigo.md):
-/// one check box per switch in <see cref="FeatureCatalog"/>. The group stays hidden while the
-/// catalog is empty. Saving publishes the settings, so the change is live without a restart.
+/// The switch cards of the General screen (PC3 and PV0b, docs/adr/0039-processo-de-codigo.md): "Features" (permanent
+/// preferences), "Features in testing" (launch switches not yet proven on a device) and "Debug", one check box per switch
+/// of <see cref="FeatureCatalog"/> in that group. A card with no switch stays hidden; a proven launch switch shows in
+/// none. Saving publishes the settings, so the change is live without a restart.
 /// </summary>
 public partial class MainWindow
 {
     private void FillFeatures()
     {
-        FeaturesList.Children.Clear();
-        FeaturesPanel.Visibility = FeatureCatalog.All.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
+        FillGroup(FeatureGroup.Preference, PreferencesPanel, PreferencesList);
+        FillGroup(FeatureGroup.Testing, FeaturesPanel, FeaturesList);
+        FillGroup(FeatureGroup.Debug, DebugPanel, DebugList);
+    }
 
-        foreach (var feature in FeatureCatalog.All)
+    private void FillGroup(FeatureGroup group, FrameworkElement panel, Panel list)
+    {
+        list.Children.Clear();
+        var features = FeatureCatalog.InGroup(group);
+        panel.Visibility = features.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
+
+        foreach (var feature in features)
         {
             var box = new CheckBox
             {
@@ -28,12 +38,12 @@ public partial class MainWindow
             box.SetResourceReference(ContentControl.ContentProperty, feature.TextKey + ".Name");
             box.Checked += OnFeatureChanged;
             box.Unchecked += OnFeatureChanged;
-            FeaturesList.Children.Add(box);
+            list.Children.Add(box);
 
             var hint = new TextBlock { Margin = (Thickness)FindResource("Space.Top.2"), TextWrapping = TextWrapping.Wrap };
             hint.SetResourceReference(FrameworkElement.StyleProperty, "Text.Dim");
             hint.SetResourceReference(TextBlock.TextProperty, feature.TextKey + ".Hint");
-            FeaturesList.Children.Add(hint);
+            list.Children.Add(hint);
         }
     }
 

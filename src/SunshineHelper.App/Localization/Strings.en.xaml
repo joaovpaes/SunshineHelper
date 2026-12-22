@@ -188,7 +188,11 @@
     <sys:String x:Key="General.Updates">Updates</sys:String>
     <sys:String x:Key="General.More">More options</sys:String>
     <sys:String x:Key="General.Features">Features in testing</sys:String>
-    <sys:String x:Key="General.Features.Hint">New features that come switched off. Turn one on to try it; turn it off to go back to how the app worked before. It takes effect right away, without restarting the app.</sys:String>
+    <sys:String x:Key="General.Features.Hint">New features that have not passed the device test yet. Turn one on to try it; turn it off to go back to how the app worked before. It takes effect right away, without restarting the app.</sys:String>
+    <sys:String x:Key="General.Preferences">Features</sys:String>
+    <sys:String x:Key="General.Preferences.Hint">What the app does in the Playnite stream. Turn each one on or off as you like; it takes effect right away, without restarting the app.</sys:String>
+    <sys:String x:Key="General.Debug">Debug</sys:String>
+    <sys:String x:Key="General.Debug.Hint">Tools to look into a problem. They do not change the stream.</sys:String>
     <sys:String x:Key="Feature.FreezeFirst.Name">Freeze the game before the overlay and find it through Playnite</sys:String>
     <sys:String x:Key="Feature.FreezeFirst.Hint">The overlay freezes the game right before it appears (the pause box stops counting; games in "pauseExceptions" in settings.json are left out), and the app finds the game through Playnite instead of the window in front. Turn it off to go back to how it worked before.</sys:String>
     <sys:String x:Key="Feature.RestartOpenPlaynite.Name">Reopen Playnite when the stream starts with it already open</sys:String>

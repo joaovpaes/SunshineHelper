@@ -95,6 +95,45 @@ public class FeatureFlagsTests
         }
     }
 
+    [Fact]
+    public void Tela_Geral_separa_preferencias_teste_e_debug()
+    {
+        // PV0b (decision of the author, 2026-12-21): permanent preferences, the tools for tests, and the launch switches
+        // still waiting for a device; a proven launch switch leaves the screen until PV13 removes it.
+        FeatureCatalog.InGroup(FeatureGroup.Preference).Select(f => f.Key).ShouldBe(
+        [
+            FeatureCatalog.MutePlayniteDuringGameKey,
+            FeatureCatalog.SilentLaunchersKey,
+            FeatureCatalog.HideTaskbarKey,
+            FeatureCatalog.SessionBackdropKey,
+            FeatureCatalog.HideCursorKey,
+        ], ignoreOrder: true);
+        FeatureCatalog.InGroup(FeatureGroup.Debug).Select(f => f.Key).ShouldBe(
+            [FeatureCatalog.MarkProblemKey, FeatureCatalog.EventIdsKey], ignoreOrder: true);
+        FeatureCatalog.InGroup(FeatureGroup.Testing).ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void Chave_em_teste_vem_desligada_e_chave_provada_vem_ligada()
+    {
+        FeatureCatalog.InGroup(FeatureGroup.Testing).ShouldAllBe(f => !f.OnByDefault);
+        FeatureCatalog.InGroup(FeatureGroup.Proven).ShouldAllBe(f => f.OnByDefault);
+        FeatureCatalog.InGroup(FeatureGroup.Preference).ShouldAllBe(f => f.OnByDefault);
+    }
+
+    [Fact]
+    public void Preferencia_e_debug_sao_permanentes_no_registro_e_o_resto_e_de_lancamento()
+    {
+        string[] lines = File.ReadAllLines(Path.Combine(FindRepoRoot(), "docs", "interruptores.md"));
+        foreach (var feature in FeatureCatalog.All)
+        {
+            string line = lines.Single(l => l.StartsWith($"| `{feature.Key}` |", StringComparison.Ordinal));
+            string type = line.Split('|')[2].Trim();
+            bool permanent = feature.Group is FeatureGroup.Preference or FeatureGroup.Debug;
+            type.ShouldBe(permanent ? "permanente" : "lançamento", feature.Key);
+        }
+    }
+
     private static string FindRepoRoot()
     {
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
