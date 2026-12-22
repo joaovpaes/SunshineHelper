@@ -16,7 +16,8 @@
 - #569 mesclado: retomar outro app do Sunshine não aplica mais o perfil do Playnite nem mostra a cortina
 - **Falta no E23:** a prova do ADR 0034 no AP4 (JR1 a JR4, 10 vezes cada)
 - #572 mesclado (E24d, parte 1): mais seis lojas no catálogo e na cortina (adendo do ADR 0057)
-- **E24d, parte 2 (este PR):** cartão "Lojas de jogos" em Geral › Mais opções; a chave principal saiu de "Recursos"
+- **E24d, parte 2 (este PR):** cartão "Lojas de jogos" em Geral › Mais opções; a chave principal saiu de "Recursos".
+  Com ele o E24 fecha; na Fase 1 faltam a prova do E23 (acima) e o E6 (rotina da próxima versão)
 - Bloqueios: nenhum. Problemas em aberto: `docs/progresso/ABERTOS.md` (gerado)
 - Microtravadas no celular ao abrir o overlay: medir com as estatísticas do Moonlight (sem ID; teste livre)
 - I41 mesclado (#527, #528; `transitions.hideCursor` desligado). **Falta o teste no aparelho:** o mouse some, a linha
