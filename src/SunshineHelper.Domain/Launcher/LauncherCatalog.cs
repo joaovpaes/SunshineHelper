@@ -25,7 +25,9 @@ public enum LauncherClass
 /// <summary>
 /// One launcher of the matrix. <paramref name="Id"/> is the key in <c>launcher.silentOpen</c>;
 /// <paramref name="SilentArguments"/> null means it is never opened by the app;
-/// <paramref name="GracefulExitArguments"/> null means the app never closes it.
+/// <paramref name="GracefulExitArguments"/> null means the app never closes it;
+/// <paramref name="WaitsForPlay"/> means the game only starts after someone presses Play in its window, so the curtain
+/// asks at once instead of minimizing it (E24d).
 /// </summary>
 public sealed record LauncherEntry(
     CurtainLauncher Launcher,
@@ -34,12 +36,13 @@ public sealed record LauncherEntry(
     LauncherClass Class,
     string? SilentArguments,
     string? GracefulExitArguments,
-    bool SilentOpenByDefault);
+    bool SilentOpenByDefault,
+    bool WaitsForPlay = false);
 
 /// <summary>
 /// What the app knows about each launcher (E24, docs/adr/0034-transicoes-sem-windows.md addendum E24, docs/adr/0057).
-/// Only Steam opens silently by default and only Steam has a graceful exit the app uses. The predicted ones with a
-/// reported parameter keep it so the person can turn them on; the reports are in docs/matriz-launchers.md.
+/// Only Steam opens silently by default; only Steam and itch have a graceful exit the app uses. The predicted ones with a
+/// parameter keep it so the person can turn them on; the sources are in docs/matriz-launchers.md.
 /// </summary>
 public static class LauncherCatalog
 {
@@ -53,6 +56,13 @@ public static class LauncherCatalog
         new(CurtainLauncher.Ubisoft, "ubisoft", LauncherTestState.Predicted, LauncherClass.Uncertain, null, null, SilentOpenByDefault: false),
         new(CurtainLauncher.Epic, "epic", LauncherTestState.Predicted, LauncherClass.Uncertain, null, null, SilentOpenByDefault: false),
         new(CurtainLauncher.BattleNet, "battlenet", LauncherTestState.Predicted, LauncherClass.Uncertain, "--autostarted", null, SilentOpenByDefault: false),
+        new(CurtainLauncher.Riot, "riot", LauncherTestState.Predicted, LauncherClass.CurtainOnly, null, null, SilentOpenByDefault: false, WaitsForPlay: true),
+        new(CurtainLauncher.Red, "red", LauncherTestState.Predicted, LauncherClass.CurtainOnly, null, null, SilentOpenByDefault: false, WaitsForPlay: true),
+        new(CurtainLauncher.Rockstar, "rockstar", LauncherTestState.Predicted, LauncherClass.Uncertain, null, null, SilentOpenByDefault: false),
+        new(CurtainLauncher.Amazon, "amazon", LauncherTestState.Predicted, LauncherClass.Uncertain, null, null, SilentOpenByDefault: false),
+        // Both parameters are in itch's own documentation; its window at the start of a game was not seen yet.
+        new(CurtainLauncher.Itch, "itch", LauncherTestState.Predicted, LauncherClass.Uncertain, "--hidden", "--shutdown", SilentOpenByDefault: false),
+        new(CurtainLauncher.HoYoPlay, "hoyoplay", LauncherTestState.Predicted, LauncherClass.Uncertain, null, null, SilentOpenByDefault: false),
     ];
 
     public static LauncherEntry Of(CurtainLauncher launcher) => All.First(entry => entry.Launcher == launcher);

@@ -54,7 +54,7 @@ Conferido no PC em 05/12/2026 (T7), só por leitura: os quatro instalados. No JR
 que o Playnite inicia. O JR2 está marcado no Windows para rodar como administrador. No JR3, não há registro de abertura
 pelo Playnite nos logs lidos (a confirmar na primeira bateria com ele).
 
-Launchers testados: Steam e app Xbox. Previstos, não testados: GOG Galaxy, EA app, Ubisoft Connect, Epic e Battle.net. Jogos online com anticheat e multiplayer online: adiados (não testados).
+Launchers testados: Steam e app Xbox. Previstos, não testados: GOG Galaxy, EA app, Ubisoft Connect, Epic, Battle.net, Riot Client, REDlauncher, Rockstar Games Launcher, Amazon Games, itch.io e HoYoPlay. Jogos online com anticheat e multiplayer online: adiados (não testados).
 
 ## Linha de base
 Em 03/12/2026 o autor já havia usado a versão atual em todos os aparelhos e controles e ela o atendia melhor que a solução
@@ -135,7 +135,7 @@ Checked on the PC on 2026-12-05 (T7), read-only: all four installed. In JR1 the 
 Playnite starts. JR2 is flagged in Windows to run as administrator. For JR3 the logs read show no launch through
 Playnite (to confirm in the first round with it).
 
-Launchers tested: Steam and the Xbox app. Predicted, not tested: GOG Galaxy, EA app, Ubisoft Connect, Epic and Battle.net. Online games with anti-cheat and online multiplayer: postponed (not tested).
+Launchers tested: Steam and the Xbox app. Predicted, not tested: GOG Galaxy, EA app, Ubisoft Connect, Epic, Battle.net, Riot Client, REDlauncher, Rockstar Games Launcher, Amazon Games, itch.io and HoYoPlay. Online games with anti-cheat and online multiplayer: postponed (not tested).
 
 ## Baseline
 On 03/12/2026 the author had already used the current version on all devices and controllers and it met his needs better than his previous solution. The overlay defects still happen at times: the game does not always pause, Playnite receives input while the overlay is open and the music does not come back. This is an observation, without numbers; the rounds below record the measurements.

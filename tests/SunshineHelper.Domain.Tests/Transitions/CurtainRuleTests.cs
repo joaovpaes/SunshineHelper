@@ -257,6 +257,51 @@ public class CurtainRuleTests
     }
 
     [Fact]
+    public void Loja_que_espera_o_Jogar_pergunta_na_hora_ao_abrir_um_jogo()
+    {
+        var step = CurtainRule.Tick(Open(CurtainKind.Launch), CurtainFront.WaitingLauncher, _t0.AddSeconds(1), _timings);
+
+        step.Actions.ShouldBe(CurtainActions.ShowAttention);
+        step.State.Phase.ShouldBe(CurtainPhase.Attention);
+
+        var next = CurtainRule.Tick(step.State, CurtainFront.WaitingLauncher, _t0.AddSeconds(2), _timings);
+        next.Actions.ShouldBe(CurtainActions.None);
+    }
+
+    [Fact]
+    public void Loja_que_espera_o_Jogar_fica_a_mostra_depois_do_A()
+    {
+        var asked = CurtainRule.Tick(Open(CurtainKind.Launch), CurtainFront.WaitingLauncher, _t0.AddSeconds(1), _timings).State;
+        var shown = CurtainRule.PressA(asked, _t0.AddSeconds(2)).State;
+
+        var step = CurtainRule.Tick(shown, CurtainFront.WaitingLauncher, _t0.AddSeconds(30), _timings);
+
+        step.Actions.ShouldBe(CurtainActions.None);
+        step.State.Phase.ShouldBe(CurtainPhase.Retracted);
+    }
+
+    [Fact]
+    public void Loja_que_espera_o_Jogar_e_minimizada_depois_do_B_e_nao_pergunta_de_novo()
+    {
+        var asked = CurtainRule.Tick(Open(CurtainKind.Launch), CurtainFront.WaitingLauncher, _t0.AddSeconds(1), _timings).State;
+
+        var step = CurtainRule.Tick(CurtainRule.PressB(asked).State, CurtainFront.WaitingLauncher, _t0.AddSeconds(3), _timings);
+
+        step.Actions.ShouldBe(CurtainActions.MinimizeFront);
+        step.State.Phase.ShouldBe(CurtainPhase.Covering);
+    }
+
+    [Theory]
+    [InlineData(CurtainKind.Connect)]
+    [InlineData(CurtainKind.Close)]
+    public void Loja_que_espera_o_Jogar_e_minimizada_como_as_outras_fora_da_abertura(CurtainKind kind)
+    {
+        var step = CurtainRule.Tick(Open(kind), CurtainFront.WaitingLauncher, _t0.AddSeconds(1), _timings);
+
+        step.Actions.ShouldBe(CurtainActions.MinimizeFront);
+    }
+
+    [Fact]
     public void Launcher_que_sai_da_frente_sozinho_tira_o_aviso()
     {
         var state = LauncherFor(_timings.LauncherAttention);

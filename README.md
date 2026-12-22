@@ -51,7 +51,7 @@ The author tests on six devices (details and method in [docs/matriz-dispositivos
 
 Controllers used: Xbox Series, Xbox Elite Series 2 and GameSir X5 Lite (phone).
 
-Games and launchers: tested with games that need no launcher (normal user and administrator), the Microsoft Store (Xbox app) and Steam. GOG Galaxy, EA app, Ubisoft Connect, Epic and Battle.net are predicted from public information, not tested. Online multiplayer with anti-cheat is not tested yet.
+Games and launchers: tested with games that need no launcher (normal user and administrator), the Microsoft Store (Xbox app) and Steam. GOG Galaxy, EA app, Ubisoft Connect, Epic, Battle.net, Riot Client, REDlauncher, Rockstar Games Launcher, Amazon Games, itch.io and HoYoPlay are predicted from public information, not tested. Online multiplayer with anti-cheat is not tested yet.
 
 These are one person's observations, not guarantees. The Xbox client is a community build, not an official Moonlight
 app: SunshineHelper is tested with it but does not promise support for problems that only happen in that client.
@@ -262,7 +262,7 @@ O autor testa em seis aparelhos (detalhes e método em [docs/matriz-dispositivos
 
 Controles usados: Xbox Series, Xbox Elite Series 2 e GameSir X5 Lite (celular).
 
-Jogos e launchers: testado com jogos sem launcher (usuário normal e administrador), a loja da Microsoft (app Xbox) e a Steam. GOG Galaxy, EA app, Ubisoft Connect, Epic e Battle.net são previstos a partir de informação pública, não testados. Multiplayer online com anticheat ainda não foi testado.
+Jogos e launchers: testado com jogos sem launcher (usuário normal e administrador), a loja da Microsoft (app Xbox) e a Steam. GOG Galaxy, EA app, Ubisoft Connect, Epic, Battle.net, Riot Client, REDlauncher, Rockstar Games Launcher, Amazon Games, itch.io e HoYoPlay são previstos a partir de informação pública, não testados. Multiplayer online com anticheat ainda não foi testado.
 
 São observações de uma pessoa, não garantias. O cliente do Xbox é uma versão da comunidade, não o app oficial do
 Moonlight: o SunshineHelper é testado com ele, mas não promete suporte a problemas que só acontecem nesse cliente.

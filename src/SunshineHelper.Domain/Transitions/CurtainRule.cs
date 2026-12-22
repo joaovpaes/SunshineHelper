@@ -50,6 +50,10 @@ public enum CurtainFront
     /// <summary>A window of a known launcher (Steam, the Xbox service…): minimized, never closed.</summary>
     KnownLauncher,
 
+    /// <summary>A known launcher that only starts the game after someone presses Play in it (E24d): when opening a game it is
+    /// asked about at once; anywhere else it is like <see cref="KnownLauncher"/>.</summary>
+    WaitingLauncher,
+
     /// <summary>A question box of any other program (Playnite's safe-mode question, a game's error): someone must answer
     /// it, so the curtain leaves at once (addendum E23-CORTINA-DIALOGO of ADR 0034).</summary>
     Question,
@@ -295,6 +299,12 @@ public static class CurtainRule
             return new(state, CurtainActions.None);
         }
 
+        bool waitsForPlay = front == CurtainFront.WaitingLauncher;
+        if (waitsForPlay)
+        {
+            front = CurtainFront.KnownLauncher;
+        }
+
         if (front == CurtainFront.Target)
         {
             int confirmed = state.Confirmed + 1;
@@ -352,7 +362,7 @@ public static class CurtainRule
             return new(state with { PlayniteAskedAt = now }, CurtainActions.FocusPlaynite);
         }
 
-        return front == CurtainFront.KnownLauncher ? Launcher(state, now, timings) : Quiet(state, now, timings);
+        return front == CurtainFront.KnownLauncher ? Launcher(state, waitsForPlay, now, timings) : Quiet(state, now, timings);
     }
 
     /// <summary>The store counts as seen at <paramref name="now"/>: a restored window takes a moment to show up.</summary>
@@ -405,7 +415,7 @@ public static class CurtainRule
         return new(CurtainState.Hidden, attention | CurtainActions.Hide | CurtainActions.NoticeTimeout);
     }
 
-    private static CurtainStep Launcher(CurtainState state, DateTimeOffset now, CurtainTimings timings)
+    private static CurtainStep Launcher(CurtainState state, bool waitsForPlay, DateTimeOffset now, CurtainTimings timings)
     {
         DateTimeOffset since = state.LauncherSince is { } start && state.LauncherLastSeen is { } lastSeen && now - lastSeen <= timings.LauncherGone
             ? start
@@ -413,7 +423,8 @@ public static class CurtainRule
         state = state with { LauncherSince = since, LauncherLastSeen = now };
 
         // Ending the session never asks: the store is on its way out or stays behind, and the stream ends anyway.
-        return !EndsSession(state.Kind) && !state.AttentionAsked && now - since >= timings.LauncherAttention
+        bool longEnough = now - since >= timings.LauncherAttention || (waitsForPlay && state.Kind == CurtainKind.Launch);
+        return !EndsSession(state.Kind) && !state.AttentionAsked && longEnough
             ? new(state with { Phase = CurtainPhase.Attention }, CurtainActions.ShowAttention)
             : new(state with { LauncherHidden = true }, CurtainActions.MinimizeFront);
     }

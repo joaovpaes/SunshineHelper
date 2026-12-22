@@ -231,6 +231,8 @@ public sealed class SilentLaunchersModuleTests : IDisposable
         }
 
         public bool IsGameRunning(CurtainLauncher launcher) => GameRunning;
+
+        public bool Owns(CurtainLauncher launcher, int processId) => false;
     }
 
     private sealed class FakeFlags : IFeatureFlags

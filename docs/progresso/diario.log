@@ -351,3 +351,4 @@
 2026-12-22 | - | D-CORTINA-JANELA-NA-FRENTE | feito | #568 | - | fix(curtain): Bring Playnite back when the closed game leaves a window in front (E23) | 221 | 0 | nao
 2026-12-22 | - | D-RETOMADA-OUTRO-APP | feito | #569 | - | fix(session): Forget the paused device once its stream is over (E23) | 54 | 0 | nao
 2026-12-22 | - | CI-PLAYWRIGHT-INSTALACAO | feito | #570 | - | ci: Install the gallery browser without apt (CI-PLAYWRIGHT-INSTALACAO) | 20 | 0 | nao
+2026-12-22 | - | D-GERAL-TEXTO-CORTADO | feito | #571 | - | fix(ui): Wrap the label of a switch instead of cutting it (D-GERAL-TEXTO-CORTADO) | 33 | 0 | nao

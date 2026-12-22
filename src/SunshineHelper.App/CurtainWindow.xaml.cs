@@ -8,6 +8,7 @@ using System.Windows.Media.Animation;
 using System.Windows.Shapes;
 using SunshineHelper.Application.Transitions;
 using SunshineHelper.Domain.Gamepad;
+using SunshineHelper.Domain.Launcher;
 using SunshineHelper.Domain.Settings;
 using SunshineHelper.Domain.Transitions;
 using SunshineHelper.Infrastructure.Display;
@@ -224,7 +225,10 @@ public partial class CurtainWindow : Window
         string name = Text("Curtain.Launcher." + launcher);
         string title = Format("Curtain.Attention.Title", name);
         AttentionTitle.Text = string.Concat(title[..1].ToUpper(CultureInfo.CurrentUICulture), title.AsSpan(1));
-        AttentionLead.Text = Text(view.Kind == CurtainKind.Launch ? "Curtain.Attention.Lead.Launch" : "Curtain.Attention.Lead");
+        AttentionLead.Text = Text(
+            view.Kind != CurtainKind.Launch ? "Curtain.Attention.Lead"
+            : LauncherCatalog.Of(launcher).WaitsForPlay ? "Curtain.Attention.Lead.Play"
+            : "Curtain.Attention.Lead.Launch");
         ShowText.Text = Format("Curtain.Attention.Show", name);
         WaitText.Text = Text("Curtain.Attention.Wait");
         ControllerGlyphs.Show(ShowKey, [GamepadButtons.A], _ => Text("Button.A"), compact: true);

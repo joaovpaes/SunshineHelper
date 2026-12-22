@@ -10,6 +10,10 @@ public interface ILauncherPrograms
     /// Read-only (P8).</summary>
     string? PathOf(CurtainLauncher launcher);
 
+    /// <summary>Whether the running program is the launcher's own, by its folder: for a name that games also use
+    /// (<see cref="KnownLaunchers.CandidateOf"/>). False when the folder cannot be read.</summary>
+    bool Owns(CurtainLauncher launcher, int processId);
+
     /// <summary>Starts the program without waiting for it; null when Windows could not start it.</summary>
     ProcessIdentity? Start(string path, string arguments);
 

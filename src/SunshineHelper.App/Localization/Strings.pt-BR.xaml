@@ -789,6 +789,7 @@
     <sys:String x:Key="Curtain.Step.EndingStream">Encerrando a transmissão</sys:String>
     <sys:String x:Key="Curtain.Attention.Title">{0} precisa de atenção</sys:String>
     <sys:String x:Key="Curtain.Attention.Lead.Launch">Atualização ou login pendente antes de abrir o jogo.</sys:String>
+    <sys:String x:Key="Curtain.Attention.Lead.Play">Para o jogo abrir, aperte Jogar na janela que vai aparecer.</sys:String>
     <sys:String x:Key="Curtain.Attention.Lead">Atualização ou login pendente.</sys:String>
     <sys:String x:Key="Curtain.Attention.Show">Mostrar {0}</sys:String>
     <sys:String x:Key="Curtain.Attention.Wait">Continuar esperando</sys:String>
@@ -802,6 +803,12 @@
     <sys:String x:Key="Curtain.Launcher.Ubisoft">o Ubisoft Connect</sys:String>
     <sys:String x:Key="Curtain.Launcher.Epic">a Epic Games</sys:String>
     <sys:String x:Key="Curtain.Launcher.BattleNet">o Battle.net</sys:String>
+    <sys:String x:Key="Curtain.Launcher.Riot">o Riot Client</sys:String>
+    <sys:String x:Key="Curtain.Launcher.Red">o REDlauncher</sys:String>
+    <sys:String x:Key="Curtain.Launcher.Rockstar">o Rockstar Games Launcher</sys:String>
+    <sys:String x:Key="Curtain.Launcher.Amazon">o Amazon Games</sys:String>
+    <sys:String x:Key="Curtain.Launcher.Itch">o app do itch.io</sys:String>
+    <sys:String x:Key="Curtain.Launcher.HoYoPlay">o HoYoPlay</sys:String>
     <sys:String x:Key="Notice.NotChanged">Não deu para mudar {0}: continua como antes da transmissão. O resto do perfil foi aplicado.</sys:String>
     <sys:String x:Key="Notice.ChangeStuck">Não deu para mudar {0}. O app volta ao que era antes no fim da transmissão.</sys:String>
     <sys:String x:Key="Notice.NotRestored">Não deu para devolver {0} ao que era antes. O app guardou o valor antigo e tenta de novo mais tarde.</sys:String>

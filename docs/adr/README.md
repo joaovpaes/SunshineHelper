@@ -61,7 +61,7 @@ Formato e modelo: `0000-template.md`. Um ADR por arquivo; quando um deles for tr
 | 0054 | Aviso de sessão: o Claude diz quando abrir sessão nova, compactar ou continuar, por eventos | aceita | 2026-12-03 |
 | 0055 | Ciclo guiado pela cota (construção, fechamento, teste), janela de 5 horas e limite de falhas flexível | aceita | 2026-12-03 |
 | 0056 | Registro e triagem de ideias (`ideias.log`, issue "Ideia", triagem na abertura do ciclo) | aceita | 2026-12-03 |
-| 0057 | Cobertura de teste: launchers testados (Steam, app Xbox) e previstos por modelo; anticheat e multiplayer online adiados | aceita | 2026-12-03 |
+| 0057 | Cobertura de teste: launchers testados (Steam, app Xbox) e previstos por modelo; anticheat e multiplayer online adiados | aceita; adendo E24d: mais seis lojas previstas (Riot, CD Projekt RED, Rockstar, Amazon, itch.io, HoYoPlay); loja que espera o "Jogar" pergunta na hora | 2026-12-22 |
 | 0058 | Monitor virtual por driver existente no método do Vibepollo; exceção ao 0041 só para este item, com condições C1 a C8; sem adaptador HDMI; adendo: candidatos do S9 revistos, critérios C9 a C12 e U1-VD | aceita (direção; o driver sai do S9) | 2026-12-04 |
 | 0059 | Cartão de pedido: um por mensagem, no fim, quatro tipos com resposta fixa; palavras exatas para mesclar, publicar e apagar; "Aguardando o João" | aceita | 2026-12-04 |
 | 0060 | Identidade visual: ícone do app (desenho óptico por tamanho e 4 estados de bandeja) e cartões da cortina (4 fontes de capa, sem baixar imagens; cartão do aparelho no perfil) | aceita | — |

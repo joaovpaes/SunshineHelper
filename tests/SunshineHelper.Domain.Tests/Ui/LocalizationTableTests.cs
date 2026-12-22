@@ -43,6 +43,20 @@ public class LocalizationTableTests
     }
 
     [Fact]
+    public void Toda_loja_da_cortina_tem_nome_nos_dois_idiomas()
+    {
+        // The curtain names a store by "Curtain.Launcher.<enum name>".
+        var pt = XamlDictionary.ReadTexts(Portuguese);
+        var en = XamlDictionary.ReadTexts(English);
+
+        foreach (var name in Enum.GetNames<SunshineHelper.Domain.Transitions.CurtainLauncher>())
+        {
+            pt.ShouldContainKey($"Curtain.Launcher.{name}");
+            en.ShouldContainKey($"Curtain.Launcher.{name}");
+        }
+    }
+
+    [Fact]
     public void Todo_botao_do_controle_tem_nome_nos_dois_idiomas()
     {
         // The Controller screen names a button by "Button.<enum name>".

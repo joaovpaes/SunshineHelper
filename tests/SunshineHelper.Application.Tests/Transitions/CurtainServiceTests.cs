@@ -44,6 +44,7 @@ public class CurtainServiceTests : ICurtainSurface, IPlayniteNoticeSource, IWind
     private readonly List<string> _playniteWatches = [];
     private Action? _windowGone;
     private readonly FakeSignal _signal = new();
+    private readonly FakeStorePrograms _programs = new();
     private bool _gate = true;
     private readonly GameNameResolver _names;
 
@@ -65,6 +66,7 @@ public class CurtainServiceTests : ICurtainSurface, IPlayniteNoticeSource, IWind
             _log,
             this,
             _signal,
+            new LauncherIdentifier(_programs),
             () => _gate);
         _playnite = _env.Start(100, "Playnite.FullscreenApp", _start);
         _game = _env.Start(200, "Charlie", _start);
@@ -649,6 +651,37 @@ public class CurtainServiceTests : ICurtainSurface, IPlayniteNoticeSource, IWind
         _minimized.ShouldBe(1);
         _env.Calls.ShouldNotContain(call => call.StartsWith("close:", StringComparison.Ordinal));
         _service.IsActive.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void A_store_that_waits_for_Play_is_asked_about_at_once_and_not_minimized()
+    {
+        StreamingWithoutCurtain();
+        Notice("starting");
+        _env.Focus(_env.Start(300, "Riot Client", _start));
+
+        _service.Tick();
+
+        _view!.Attention.ShouldBe(CurtainLauncher.Riot);
+        _minimized.ShouldBe(0);
+    }
+
+    [Fact]
+    public void A_shared_program_name_is_a_store_only_when_it_runs_from_the_store_folder()
+    {
+        StreamingWithoutCurtain();
+        Notice("starting");
+        _env.Focus(_env.Start(300, "Launcher", _start));
+
+        _service.Tick();
+        _service.Tick();
+        _minimized.ShouldBe(0, "some game's own launcher");
+        _programs.Asked.ShouldBe(1, "one answer per program is enough");
+
+        _programs.Owned = 301;
+        _env.Focus(_env.Start(301, "Launcher", _start));
+        _service.Tick();
+        _minimized.ShouldBe(1);
     }
 
     [Fact]
@@ -1322,6 +1355,25 @@ public class CurtainServiceTests : ICurtainSurface, IPlayniteNoticeSource, IWind
     }
 
     /// <summary>A game start with Steam in front long enough for the curtain to ask.</summary>
+    private sealed class FakeStorePrograms : ILauncherPrograms
+    {
+        public int Owned { get; set; }
+
+        public int Asked { get; private set; }
+
+        public bool Owns(CurtainLauncher launcher, int processId)
+        {
+            Asked++;
+            return launcher == CurtainLauncher.Rockstar && processId == Owned;
+        }
+
+        public string? PathOf(CurtainLauncher launcher) => null;
+
+        public ProcessIdentity? Start(string path, string arguments) => null;
+
+        public bool IsGameRunning(CurtainLauncher launcher) => false;
+    }
+
     private void AskAboutSteam()
     {
         StreamingWithoutCurtain();

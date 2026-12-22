@@ -789,6 +789,7 @@
     <sys:String x:Key="Curtain.Step.EndingStream">Ending the stream</sys:String>
     <sys:String x:Key="Curtain.Attention.Title">{0} needs your attention</sys:String>
     <sys:String x:Key="Curtain.Attention.Lead.Launch">An update or a sign-in is waiting before the game can open.</sys:String>
+    <sys:String x:Key="Curtain.Attention.Lead.Play">To start the game, press Play in the window that will open.</sys:String>
     <sys:String x:Key="Curtain.Attention.Lead">An update or a sign-in is waiting.</sys:String>
     <sys:String x:Key="Curtain.Attention.Show">Show {0}</sys:String>
     <sys:String x:Key="Curtain.Attention.Wait">Keep waiting</sys:String>
@@ -802,6 +803,12 @@
     <sys:String x:Key="Curtain.Launcher.Ubisoft">Ubisoft Connect</sys:String>
     <sys:String x:Key="Curtain.Launcher.Epic">Epic Games</sys:String>
     <sys:String x:Key="Curtain.Launcher.BattleNet">Battle.net</sys:String>
+    <sys:String x:Key="Curtain.Launcher.Riot">the Riot Client</sys:String>
+    <sys:String x:Key="Curtain.Launcher.Red">REDlauncher</sys:String>
+    <sys:String x:Key="Curtain.Launcher.Rockstar">the Rockstar Games Launcher</sys:String>
+    <sys:String x:Key="Curtain.Launcher.Amazon">Amazon Games</sys:String>
+    <sys:String x:Key="Curtain.Launcher.Itch">the itch.io app</sys:String>
+    <sys:String x:Key="Curtain.Launcher.HoYoPlay">HoYoPlay</sys:String>
     <sys:String x:Key="Notice.NotChanged">Could not change {0}: it stays as it was before the stream. The rest of the profile was applied.</sys:String>
     <sys:String x:Key="Notice.ChangeStuck">Could not change {0}. The app puts it back at the end of the stream.</sys:String>
     <sys:String x:Key="Notice.NotRestored">Could not put {0} back as it was. The app kept the old value and tries again later.</sys:String>
