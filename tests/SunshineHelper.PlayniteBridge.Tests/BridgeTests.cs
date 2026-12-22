@@ -225,7 +225,8 @@ public sealed class BridgeTests : IDisposable
     [InlineData("{\"features\":{\"flags\":{\"playnite.notices\":true}}}", true)]
     [InlineData("{ \"playnite.notices\" : true }", true)]
     [InlineData("{\"features\":{\"flags\":{\"playnite.notices\":false}}}", false)]
-    [InlineData("{\"features\":{\"flags\":{\"overlay.closeGame\":true}}}", false)]
+    [InlineData("{\"features\":{\"flags\":{\"overlay.closeGame\":true}}}", true)]
+    [InlineData("{ \"schemaVersion\": 3 }", true)]
     [InlineData("", false)]
     public void The_extension_reads_the_switch_from_the_apps_settings(string settings, bool expected)
     {
@@ -250,7 +251,7 @@ public sealed class BridgeTests : IDisposable
     [Theory]
     [InlineData("{\"features\":{\"flags\":{\"playnite.rescueMenu\":true}}}", true)]
     [InlineData("{\"features\":{\"flags\":{\"playnite.rescueMenu\":false}}}", false)]
-    [InlineData("{\"features\":{\"flags\":{\"playnite.notices\":true}}}", false)]
+    [InlineData("{\"features\":{\"flags\":{\"playnite.notices\":false}}}", true)]
     public void The_restore_menu_reads_its_own_switch(string settings, bool expected)
     {
         Directory.CreateDirectory(_folder);
@@ -266,10 +267,24 @@ public sealed class BridgeTests : IDisposable
     }
 
     [Fact]
-    public void The_switch_key_matches_the_apps_catalog()
+    public void The_switch_keys_and_their_default_match_the_apps_catalog()
     {
+        // The extension reads a key the file does not mention as on: the catalog must say the same for all three.
         FeatureCatalog.PlayniteNoticesKey.ShouldBe("playnite.notices");
-        FeatureCatalog.IsOnByDefault(FeatureCatalog.PlayniteNoticesKey).ShouldBeFalse();
+        FeatureCatalog.PlayniteRescueMenuKey.ShouldBe("playnite.rescueMenu");
+        FeatureCatalog.HoldStickComboKey.ShouldBe("playnite.holdStickCombo");
+        foreach (string key in new[] { FeatureCatalog.PlayniteNoticesKey, FeatureCatalog.PlayniteRescueMenuKey, FeatureCatalog.HoldStickComboKey })
+        {
+            FeatureCatalog.IsOnByDefault(key).ShouldBeTrue();
+            File.WriteAllText(Path.Combine(CreateFolder(), NoticesSwitch.SettingsFileName), "{}");
+            NoticesSwitch.IsOn(_folder, key).ShouldBeTrue();
+        }
+    }
+
+    private string CreateFolder()
+    {
+        Directory.CreateDirectory(_folder);
+        return _folder;
     }
 
     [Fact]

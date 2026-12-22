@@ -16,9 +16,9 @@ public sealed class WindowsPlayniteSafeStartTests : IDisposable
     [Theory]
     [InlineData("{\"features\":{\"flags\":{\"launcher.clearPlayniteSafeStart\":true}}}", true)]
     [InlineData("{\"features\":{\"flags\":{\"launcher.clearPlayniteSafeStart\":false}}}", false)]
-    [InlineData("{\"features\":{\"flags\":{\"launcher.restartOpenPlaynite\":true}}}", false)]
+    [InlineData("{\"features\":{\"flags\":{\"launcher.restartOpenPlaynite\":false}}}", true)] // Not mentioned: catalog default (on since PV0).
     [InlineData("not json", false)]
-    public void ReadsItsOwnSwitchAndTreatsAnythingElseAsOff(string settings, bool expected)
+    public void ReadsItsOwnSwitchAndTreatsAnUnreadableFileAsOff(string settings, bool expected)
     {
         File.WriteAllText(Path.Combine(_folder, "settings.json"), settings);
 

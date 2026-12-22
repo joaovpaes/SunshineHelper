@@ -10,7 +10,9 @@
   nenhum se perdeu. O problema do aviso de início está fechado
 - PV8 (PR aberto): corrigido o BOM do diagnóstico (#548); fechado o "Sair do Jogo" que fechou o JR4; adiados com
   motivo D-MUSICA-TELA (correção já decidida no ADR 0063) e A7 (até o E18)
-- **Próximo:** os demais da Fase 1 esperam decisão do João (PV0, PV2, PV9, PV10)
+- PV0 (PR aberto): tudo ligado de fábrica menos `markProblem`; extensão 1.5.0 lê chave ausente como ligada
+- **Próximo:** PV14 (mouse, barra e tela preta só no Playnite) → PV0b (3 grupos na tela Geral) → PV13 (remover os
+  interruptores provados, por área, antes da `rc.1`). Depois PV2, PV9, PV10 (decisão do João)
 - Bloqueios: nenhum. Problemas em aberto: `docs/progresso/ABERTOS.md` (gerado)
 - PV2 (abertura do overlay com jogo): PRs #519 a #525 mesclados. Decisão pendente: foto reduzida em 4K (custo de 63 a
   94 ms) ou seguir para a I40. Microtravadas no celular: medir com as estatísticas do Moonlight
@@ -19,8 +21,6 @@
 - I42 testado no Fire TV (`overlay.createProfile` desligado)
 - I43 mesclado (#532 a #534; `overlay.endSession` desligado) e testado no celular. Falta ver no uso: encerrar **sem jogo**
   com a cortina e a linha apagada no app Desktop
-- PV0: 34 interruptores, 22 desligados; o estado de fábrica se decide antes da `preview.8`. `overlay.endSession` pede
-  `launcher.clearPlayniteSafeStart` ligado; `overlay.coverGame` fica atrás do interruptor (João, 2026-12-20)
 - App de uso do João: build do #534; para voltar, pasta `volta-pr533` (app, porteiro e settings.json)
 - Toda sexta, antes das 17h: resumo da semana (`docs/regras/ciclo-e-cota.md`)
 
@@ -30,7 +30,7 @@
 - 2026-12-20 · `main` (#523) no AP4, JR1, `coverGame` desligado e ligado: 0 falhas; números no `problemas.log`
 
 ## Aguardando o João (máx. 5 linhas: ID · o quê · tipo · bloqueia?)
-- PV0, PV8, PV9, PV10 e E18 (aba Controle do editor) · decisões da Fase 1 · DECISÃO · PV0 bloqueia a `preview.8`
+- PV8, PV9, PV10 e E18 (aba Controle do editor) · decisões da Fase 1 · DECISÃO · não bloqueia
 - RV1, RV2, RV3, RV5, NB1 e NB4 · recomendações da revisão 40, validação e nome · DECISÃO · NB1 e NB4 antes da `v0.2.0`
 - SS0, ADR 0050 e limpeza pós-0.1 · assinatura, proposta a revisar e restos · DECISÃO · não bloqueia
 - D-MUSICA-TELA e ISSUE-4432 · licença para escrever ao Playnite · DECISÃO · não bloqueia
