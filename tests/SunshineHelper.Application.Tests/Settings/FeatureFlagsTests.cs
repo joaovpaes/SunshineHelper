@@ -103,11 +103,11 @@ public class FeatureFlagsTests
         FeatureCatalog.InGroup(FeatureGroup.Preference).Select(f => f.Key).ShouldBe(
         [
             FeatureCatalog.MutePlayniteDuringGameKey,
-            FeatureCatalog.SilentLaunchersKey,
             FeatureCatalog.HideTaskbarKey,
             FeatureCatalog.SessionBackdropKey,
             FeatureCatalog.HideCursorKey,
         ], ignoreOrder: true);
+        FeatureCatalog.InGroup(FeatureGroup.Stores).Select(f => f.Key).ShouldBe([FeatureCatalog.SilentLaunchersKey]);
         FeatureCatalog.InGroup(FeatureGroup.Debug).Select(f => f.Key).ShouldBe(
             [FeatureCatalog.MarkProblemKey, FeatureCatalog.EventIdsKey], ignoreOrder: true);
         FeatureCatalog.InGroup(FeatureGroup.Testing).ShouldBeEmpty();
@@ -129,7 +129,7 @@ public class FeatureFlagsTests
         {
             string line = lines.Single(l => l.StartsWith($"| `{feature.Key}` |", StringComparison.Ordinal));
             string type = line.Split('|')[2].Trim();
-            bool permanent = feature.Group is FeatureGroup.Preference or FeatureGroup.Debug;
+            bool permanent = feature.Group is FeatureGroup.Preference or FeatureGroup.Stores or FeatureGroup.Debug;
             type.ShouldBe(permanent ? "permanente" : "lançamento", feature.Key);
         }
     }

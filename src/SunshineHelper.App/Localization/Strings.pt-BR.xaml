@@ -211,6 +211,27 @@
     <sys:String x:Key="General.Launcher.Delay.Hint">0 a 30000. Deixe em 0 se o launcher já fecha direito. A mudança vale a partir da próxima transmissão.</sys:String>
     <sys:String x:Key="General.Launcher.Saved">Salvo. Vale a partir da próxima transmissão.</sys:String>
     <sys:String x:Key="General.Launcher.DelayInvalid">Atraso inválido: use um número inteiro de 0 a 30000.</sys:String>
+    <sys:String x:Key="General.Stores">Lojas de jogos</sys:String>
+    <sys:String x:Key="General.Stores.ClosesAfter">O app pede para fechar 5 minutos depois do fim da transmissão</sys:String>
+    <sys:String x:Key="General.Stores.StaysOpen">O app abre, mas não fecha no fim</sys:String>
+    <sys:String x:Key="General.Stores.NotFound">Não encontrado neste PC</sys:String>
+    <sys:String x:Key="General.Stores.WaitsForPlay">Espera você apertar Jogar: a cortina pergunta se mostra a janela</sys:String>
+    <sys:String x:Key="General.Stores.CurtainOnly">Não tem modo silencioso: a cortina cobre a janela</sys:String>
+    <sys:String x:Key="General.Stores.Predicted">Previsto, não testado</sys:String>
+    <sys:String x:Key="General.Stores.Curtain">Só a cortina</sys:String>
+    <sys:String x:Key="General.Stores.Name.Steam">Steam</sys:String>
+    <sys:String x:Key="General.Stores.Name.Ea">EA app</sys:String>
+    <sys:String x:Key="General.Stores.Name.BattleNet">Battle.net</sys:String>
+    <sys:String x:Key="General.Stores.Name.Itch">itch.io</sys:String>
+    <sys:String x:Key="General.Stores.Name.Xbox">App Xbox</sys:String>
+    <sys:String x:Key="General.Stores.Name.Gog">GOG Galaxy</sys:String>
+    <sys:String x:Key="General.Stores.Name.Ubisoft">Ubisoft Connect</sys:String>
+    <sys:String x:Key="General.Stores.Name.Epic">Epic Games</sys:String>
+    <sys:String x:Key="General.Stores.Name.Riot">Riot Client</sys:String>
+    <sys:String x:Key="General.Stores.Name.Red">REDlauncher (CD Projekt RED)</sys:String>
+    <sys:String x:Key="General.Stores.Name.Rockstar">Rockstar Games Launcher</sys:String>
+    <sys:String x:Key="General.Stores.Name.Amazon">Amazon Games</sys:String>
+    <sys:String x:Key="General.Stores.Name.HoYoPlay">HoYoPlay</sys:String>
 
     <sys:String x:Key="General.CloseGame">Fechar o jogo com o controle</sys:String>
     <sys:String x:Key="General.CloseGame.Enable">Fechar o jogo que está na frente segurando o combo no controle (veja a tela Controle; de fábrica, View + Y por 5 segundos)</sys:String>
@@ -694,7 +715,7 @@
     <sys:String x:Key="CloseAlert.Busy">Ainda fechando o jogo</sys:String>
     <sys:String x:Key="CloseAlert.Busy.Hint">Espere o pedido anterior terminar.</sys:String>
     <sys:String x:Key="Feature.SilentLaunchers.Name">Abrir as lojas em silêncio na transmissão</sys:String>
-    <sys:String x:Key="Feature.SilentLaunchers.Hint">Abre o Steam sem janela quando a transmissão começa e, 5 minutos depois do fim, pede para ele fechar. Só fecha o que o app abriu, e espera se houver um jogo da Steam rodando.</sys:String>
+    <sys:String x:Key="Feature.SilentLaunchers.Hint">A loja abre sem janela quando a transmissão começa e já fica pronta para o jogo. O app nunca mexe na loja que você já tinha aberto.</sys:String>
     <sys:String x:Key="Feature.HideTaskbar.Name">Ocultar a barra de tarefas na transmissão</sys:String>
     <sys:String x:Key="Feature.HideTaskbar.Hint">Liga o "ocultar automaticamente a barra de tarefas" do Windows enquanto a transmissão dura e devolve a sua escolha no fim. Se ela já se ocultava, nada muda.</sys:String>
     <sys:String x:Key="Feature.SessionBackdrop.Name">Tela preta atrás de tudo na transmissão</sys:String>

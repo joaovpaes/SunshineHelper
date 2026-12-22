@@ -3,6 +3,7 @@ using System.Windows.Controls.Primitives;
 using Shouldly;
 using SunshineHelper.App.Services;
 using SunshineHelper.Domain.Settings;
+using SunshineHelper.Domain.Transitions;
 using Xunit;
 using Button = System.Windows.Controls.Button;
 using CheckBox = System.Windows.Controls.CheckBox;
@@ -55,11 +56,12 @@ public sealed class GeneralPageTests : IDisposable
                 string[] Keys(string list) =>
                     [.. ((System.Windows.Controls.Panel)content.FindName(list)).Children.OfType<CheckBox>().Select(b => (string)b.Tag)];
                 Visibility Shown(string panel) => ((FrameworkElement)content.FindName(panel)).Visibility;
-                return (Preferences: Keys("PreferencesList"), Debug: Keys("DebugList"), Testing: Keys("FeaturesList"),
+                return (Preferences: Keys("PreferencesList"), Stores: Keys("StoresSwitch"), Debug: Keys("DebugList"), Testing: Keys("FeaturesList"),
                     PreferencesShown: Shown("PreferencesPanel"), DebugShown: Shown("DebugPanel"), TestingShown: Shown("FeaturesPanel"));
             });
 
-            seen.Preferences.Length.ShouldBe(5);
+            seen.Preferences.Length.ShouldBe(4);
+            seen.Stores.ShouldBe(["transitions.silentLaunchers"]);
             seen.Debug.ShouldBe(["diagnostics.markProblem", "diagnostics.eventIds"]);
             seen.Testing.ShouldBeEmpty();
             seen.PreferencesShown.ShouldBe(Visibility.Visible);
@@ -72,6 +74,118 @@ public sealed class GeneralPageTests : IDisposable
             await host.DisposeAsync();
         }
     }
+
+    [Fact]
+    public async Task The_stores_card_has_a_switch_only_for_the_stores_that_open_silently()
+    {
+        var host = await AppHost.StartOfflineAsync(AppSettings.CreateDefault(), _folder);
+        try
+        {
+            var environment = new FakeMainWindowEnvironment();
+            var seen = Sta.Run(() =>
+            {
+                var content = PageLayout.Open(host, environment, "General");
+                return (Rows: ((System.Windows.Controls.Panel)content.FindName("StoresList")).Children.Count,
+                    Boxes: StoreBoxes(content).Select(b => (b.Tag, b.IsChecked, b.IsEnabled)).ToArray());
+            });
+
+            seen.Rows.ShouldBe(13);
+            seen.Boxes.ShouldBe(
+            [
+                (CurtainLauncher.Steam, true, true),
+                (CurtainLauncher.Ea, false, true),
+                (CurtainLauncher.BattleNet, false, true),
+                (CurtainLauncher.Itch, false, false),
+            ]);
+            environment.Calls.ShouldBeEmpty("showing the page changes nothing");
+        }
+        finally
+        {
+            await host.DisposeAsync();
+        }
+    }
+
+    [Fact]
+    public async Task With_the_main_switch_off_the_stores_keep_their_choice_and_cannot_be_changed()
+    {
+        var settings = AppSettings.CreateDefault();
+        settings = settings with { Features = settings.Features.With("transitions.silentLaunchers", false) };
+        var host = await AppHost.StartOfflineAsync(settings, _folder);
+        try
+        {
+            var boxes = Sta.Run(() => StoreBoxes(PageLayout.Open(host, new FakeMainWindowEnvironment(), "General"))
+                .Select(b => (b.IsChecked, b.IsEnabled)).ToArray());
+
+            boxes[0].ShouldBe((true, false));
+            boxes.ShouldAllBe(b => !b.IsEnabled);
+        }
+        finally
+        {
+            await host.DisposeAsync();
+        }
+    }
+
+    [Fact]
+    public async Task Turning_a_store_on_saves_that_choice_alone()
+    {
+        var host = await AppHost.StartOfflineAsync(AppSettings.CreateDefault(), _folder);
+        try
+        {
+            Sta.Run(() =>
+            {
+                var content = PageLayout.Open(host, new FakeMainWindowEnvironment(), "General");
+                return Change(StoreBoxes(content).Single(b => b.Tag is CurtainLauncher.Ea), on: true, () => host.Settings.Current.Launcher.SilentOpen.Count > 0);
+            }).ShouldBeTrue("the choice is saved");
+
+            host.Settings.Current.Launcher.SilentOpen.ShouldBe(new Dictionary<string, bool> { ["ea"] = true });
+            host.Settings.Current.Features.IsEnabled("transitions.silentLaunchers").ShouldBeTrue();
+        }
+        finally
+        {
+            await host.DisposeAsync();
+        }
+    }
+
+    [Fact]
+    public async Task Turning_the_main_switch_off_disables_the_stores_at_once()
+    {
+        var host = await AppHost.StartOfflineAsync(AppSettings.CreateDefault(), _folder);
+        try
+        {
+            Sta.Run(() =>
+            {
+                var content = PageLayout.Open(host, new FakeMainWindowEnvironment(), "General");
+                var main = ((System.Windows.Controls.Panel)content.FindName("StoresSwitch")).Children.OfType<CheckBox>().Single();
+                return Change(main, on: false, () => StoreBoxes(content).All(b => !b.IsEnabled));
+            }).ShouldBeTrue("the rows follow the main switch without reopening the page");
+
+            host.Settings.Current.Features.IsEnabled("transitions.silentLaunchers").ShouldBeFalse();
+        }
+        finally
+        {
+            await host.DisposeAsync();
+        }
+    }
+
+    /// <summary>Flips the switch as a click does and lets the window's thread work until <paramref name="done"/> (10 s at most).</summary>
+    private static bool Change(CheckBox box, bool on, Func<bool> done)
+    {
+        var dispatcher = System.Windows.Threading.Dispatcher.CurrentDispatcher;
+        dispatcher.Invoke(() => box.IsChecked = on);
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        while (!done() && clock.Elapsed < TimeSpan.FromSeconds(10))
+        {
+            dispatcher.Invoke(() => { }, System.Windows.Threading.DispatcherPriority.Background);
+            Thread.Sleep(10);
+        }
+
+        return done();
+    }
+
+    private static IEnumerable<CheckBox> StoreBoxes(FrameworkElement content) =>
+        ((System.Windows.Controls.Panel)content.FindName("StoresList")).Children.OfType<System.Windows.Controls.Border>()
+            .SelectMany(row => ((System.Windows.Controls.DockPanel)row.Child).Children.OfType<System.Windows.Controls.StackPanel>())
+            .SelectMany(part => part.Children.OfType<CheckBox>());
 
     [Theory]
     [InlineData(null, 0)]

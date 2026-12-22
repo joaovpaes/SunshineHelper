@@ -155,7 +155,8 @@ A parte do Playnite por sessão foi feita no E12 (adendos do ADR 0035). Launcher
   `transitions.silentLaunchers` (desligado); E24c linha `launcher:`; E24d tela, depois do protótipo.
 - **Lojas novas e tela (E24d, 2026-12-22):** mais seis lojas previstas e a pergunta imediata para a loja que espera o
   "Jogar" (adendo do ADR 0057). Tela aprovada pelo autor: cartão próprio "Lojas de jogos" em Geral › Mais opções, com a
-  chave principal e uma linha por loja.
+  chave principal e uma linha por loja. Só as lojas com modo silencioso têm chave e são procuradas no PC; com a chave
+  principal desligada, as linhas ficam apagadas e guardam a escolha.
 
 ### Adendo E25 (ambiente de sessão, 2026-12-12)
 - **Barra de tarefas (E25a):** módulo `session-taskbar` do snapshot (ordem 8), pelo pedido documentado da barra

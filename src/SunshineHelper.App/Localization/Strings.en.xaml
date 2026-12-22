@@ -211,6 +211,27 @@
     <sys:String x:Key="General.Launcher.Delay.Hint">0 to 30000. Leave at 0 if the launcher already closes properly. Takes effect from the next stream.</sys:String>
     <sys:String x:Key="General.Launcher.Saved">Saved. Takes effect from the next stream.</sys:String>
     <sys:String x:Key="General.Launcher.DelayInvalid">Invalid delay: use a whole number from 0 to 30000.</sys:String>
+    <sys:String x:Key="General.Stores">Game stores</sys:String>
+    <sys:String x:Key="General.Stores.ClosesAfter">The app asks it to close 5 minutes after the stream ends</sys:String>
+    <sys:String x:Key="General.Stores.StaysOpen">The app opens it, but does not close it at the end</sys:String>
+    <sys:String x:Key="General.Stores.NotFound">Not found on this PC</sys:String>
+    <sys:String x:Key="General.Stores.WaitsForPlay">Waits for you to press Play: the curtain asks whether to show its window</sys:String>
+    <sys:String x:Key="General.Stores.CurtainOnly">Has no silent mode: the curtain covers its window</sys:String>
+    <sys:String x:Key="General.Stores.Predicted">Predicted, not tested</sys:String>
+    <sys:String x:Key="General.Stores.Curtain">Curtain only</sys:String>
+    <sys:String x:Key="General.Stores.Name.Steam">Steam</sys:String>
+    <sys:String x:Key="General.Stores.Name.Ea">EA app</sys:String>
+    <sys:String x:Key="General.Stores.Name.BattleNet">Battle.net</sys:String>
+    <sys:String x:Key="General.Stores.Name.Itch">itch.io</sys:String>
+    <sys:String x:Key="General.Stores.Name.Xbox">Xbox app</sys:String>
+    <sys:String x:Key="General.Stores.Name.Gog">GOG Galaxy</sys:String>
+    <sys:String x:Key="General.Stores.Name.Ubisoft">Ubisoft Connect</sys:String>
+    <sys:String x:Key="General.Stores.Name.Epic">Epic Games</sys:String>
+    <sys:String x:Key="General.Stores.Name.Riot">Riot Client</sys:String>
+    <sys:String x:Key="General.Stores.Name.Red">REDlauncher (CD Projekt RED)</sys:String>
+    <sys:String x:Key="General.Stores.Name.Rockstar">Rockstar Games Launcher</sys:String>
+    <sys:String x:Key="General.Stores.Name.Amazon">Amazon Games</sys:String>
+    <sys:String x:Key="General.Stores.Name.HoYoPlay">HoYoPlay</sys:String>
 
     <sys:String x:Key="General.CloseGame">Close the game with the controller</sys:String>
     <sys:String x:Key="General.CloseGame.Enable">Close the game in front by holding its combo on the controller (see the Controller screen; View + Y for 5 seconds by default)</sys:String>
@@ -694,7 +715,7 @@
     <sys:String x:Key="CloseAlert.Busy">Still closing the game</sys:String>
     <sys:String x:Key="CloseAlert.Busy.Hint">Wait for the previous request to finish.</sys:String>
     <sys:String x:Key="Feature.SilentLaunchers.Name">Open the stores silently for the stream</sys:String>
-    <sys:String x:Key="Feature.SilentLaunchers.Hint">Opens Steam without a window when the stream starts and, 5 minutes after it ends, asks it to quit. Only what the app opened is closed, and it waits while a Steam game is running.</sys:String>
+    <sys:String x:Key="Feature.SilentLaunchers.Hint">The store opens without a window when the stream starts and is ready for the game. The app never touches a store you already had open.</sys:String>
     <sys:String x:Key="Feature.HideTaskbar.Name">Hide the taskbar during the stream</sys:String>
     <sys:String x:Key="Feature.HideTaskbar.Hint">Turns on Windows' "automatically hide the taskbar" while the stream lasts and puts your choice back at the end. If it already hid itself, nothing changes.</sys:String>
     <sys:String x:Key="Feature.SessionBackdrop.Name">Black screen behind everything during the stream</sys:String>

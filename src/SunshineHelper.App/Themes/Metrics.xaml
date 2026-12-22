@@ -36,6 +36,7 @@
     <Duration x:Key="Motion.Pulse">0:0:1</Duration>
     <sys:Double x:Key="Opacity.Hint">0.7</sys:Double>
     <sys:Double x:Key="Opacity.HintDim">0.4</sys:Double>
+    <sys:Double x:Key="Opacity.Disabled">0.55</sys:Double>
     <Duration x:Key="Motion.Screen">0:0:0.320</Duration>
     <KeySpline x:Key="Motion.Curve">0.2,0 0,1</KeySpline>
     <Thickness x:Key="Pad.Card">32</Thickness>

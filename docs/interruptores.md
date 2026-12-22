@@ -3,9 +3,10 @@
 Uma linha por chave de `features` no `settings.json` (regras na skill `sh-padroes-codigo`). Tipo: `lançamento` (removida
 depois) ou `permanente` (preferência do usuário). Estado: desligada, ligada ou removida. A infraestrutura é a PC3; chave nova: acrescente a linha aqui e o item em `FeatureCatalog`.
 
-Na tela Geral (PV0b, adendo do ADR 0039): `permanente` aparece em **Recursos** (preferência) ou em **Debug**
-(`diagnostics.*`); `lançamento` desligada aparece em **Recursos em teste**; `lançamento` já provada no aparelho vem ligada,
-sai da tela e é removida no PV13. O grupo de cada chave fica em `FeatureCatalog` (`FeatureGroup`).
+Na tela Geral (PV0b, adendo do ADR 0039): `permanente` aparece em **Recursos** (preferência), em **Lojas de jogos**
+(`transitions.silentLaunchers`, E24d) ou em **Debug** (`diagnostics.*`); `lançamento` desligada aparece em **Recursos em
+teste**; `lançamento` já provada no aparelho vem ligada, sai da tela e é removida no PV13. O grupo de cada chave fica em
+`FeatureCatalog` (`FeatureGroup`).
 
 | chave | tipo | o que liga | criada em | remover até | estado |
 |---|---|---|---|---|---|

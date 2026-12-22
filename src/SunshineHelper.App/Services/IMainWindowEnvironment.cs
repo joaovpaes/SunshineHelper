@@ -2,8 +2,11 @@ using System.Diagnostics;
 using System.IO;
 using SunshineHelper.Application.CloseGame;
 using SunshineHelper.Application.Playnite;
+using SunshineHelper.Domain.Launcher;
+using SunshineHelper.Domain.Transitions;
 using SunshineHelper.Infrastructure.CloseGame;
 using SunshineHelper.Infrastructure.Diagnostics;
+using SunshineHelper.Infrastructure.Launcher;
 using SunshineHelper.Infrastructure.Playnite;
 using SunshineHelper.Infrastructure.Startup;
 
@@ -31,6 +34,9 @@ internal interface IMainWindowEnvironment
 
     bool IsRtssRunning();
 
+    /// <summary>The stores found on the PC, among the ones the app can open silently (E24d). Only reads.</summary>
+    IReadOnlyCollection<CurtainLauncher> FindStores();
+
     /// <summary>Opens a web page in the user's browser.</summary>
     void OpenLink(Uri link);
 
@@ -52,6 +58,7 @@ internal sealed class WindowsMainWindowEnvironment : IMainWindowEnvironment
 {
     private readonly WindowsStartupRegistration _startup = new();
     private readonly WindowsElevatedCloseSetup _elevatedClose = new();
+    private readonly WindowsLauncherPrograms _stores = new();
 
     public PlayniteExtensionService Playnite { get; } = new(
         new FilePlayniteFiles(),
@@ -81,6 +88,9 @@ internal sealed class WindowsMainWindowEnvironment : IMainWindowEnvironment
 
     public void OpenLink(Uri link) =>
         Process.Start(new ProcessStartInfo(link.AbsoluteUri) { UseShellExecute = true })?.Dispose();
+
+    public IReadOnlyCollection<CurtainLauncher> FindStores() =>
+        [.. LauncherCatalog.All.Select(entry => entry.Launcher).Where(launcher => _stores.PathOf(launcher) is not null)];
 
     public bool IsRtssRunning()
     {
