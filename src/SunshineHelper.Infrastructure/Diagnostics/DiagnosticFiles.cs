@@ -12,7 +12,7 @@ public static class DiagnosticFiles
     public const int MaxTextBytes = 256 * 1024;
     public const int MaxTailBytes = 1024 * 1024;
 
-    /// <summary>The first <paramref name="maxBytes"/> of a small text file; null when it cannot be read.</summary>
+    /// <summary>The first <paramref name="maxBytes"/> of a small text file, without a leading byte order mark; null when it cannot be read.</summary>
     public static string? ReadText(string path, int maxBytes = MaxTextBytes)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(path);
@@ -22,7 +22,7 @@ public static class DiagnosticFiles
             using var stream = Open(path);
             byte[] buffer = new byte[(int)Math.Min(maxBytes, stream.Length)];
             int read = stream.ReadAtLeast(buffer, buffer.Length, throwOnEndOfStream: false);
-            return Encoding.UTF8.GetString(buffer, 0, read);
+            return Encoding.UTF8.GetString(buffer, 0, read).TrimStart('\uFEFF');
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {

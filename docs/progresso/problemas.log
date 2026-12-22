@@ -284,3 +284,4 @@
 2026-12-21 | CI-CORTINA-ORDEM-INSTAVEL | resolvido | 2 | Mesclado (#537): test(curtain): Stop two window tests from failing at random | PR #537
 2026-12-21 | D-E2E-ATALHO-LINHA | aberto | 2 | roteiro do tablet (10b) escolhe a linha errada na aba Atalhos: o app enviou Esc no lugar de Win+D; parece a posição da linha, não o app | e2e-20261221-192339 e e2e-20261221-193121, cases/10b/app.log: shortcut: sent 'Escape' (Esc)
 2026-12-21 | D-OVERLAY-AJUSTES-TRAVA | resolvido | 0 | Mesclado (#544): perf(overlay): Count frames during a resolution or HDR change apart (PV3) | PR #544
+2026-12-21 | E23-AVISO-INICIO | resolvido | 2 | Mesclado (#547): docs(state): Close E23-AVISO-INICIO with the start notices matched (PV6) | PR #547

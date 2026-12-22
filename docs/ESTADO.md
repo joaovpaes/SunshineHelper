@@ -5,15 +5,12 @@
 - Marco: 0.2 · Transições. Plano: revisão 40 ajustada (ROADMAP): Fase 0 → Fase 1 → refino → `v0.2.0-rc.1` → `v0.2.0`
 - Fase 0 mesclada (#539 a #543: CI1, CI2, EV1, EV2, EV6); detalhes em `docs/historico/ESTADO-ate-2026-12-21.md`
 - `ideias.log` só com ideias não implantadas (João); as feitas, em `docs/historico/ideias-feitas.log`
-- PV3 mesclado (#544): os quadros lentos de Ajustes e Perfis (até ~1 s) são da troca de resolução ou HDR do Windows;
-  a medição agora os separa
-- PV11 mesclado (#545): o app confere ViGEmBus, `gamepad_driver = vigembus` e `gamepad = x360` a cada 30 s e avisa
-  na bandeja e no Painel; a conferência entra no `relatorio-sessao.md` e no pacote. Só detecta (P8), sem interruptor
-- PV12 mesclado (#546, só documentação): a "tela cheia que fecha e abre" é o modo janela fechando pelo porteiro
-  (adendo 10 do ADR 0062); nada a corrigir
-- PV6 (PR aberto, só documentação): de 13 a 21/12 a extensão gravou 301 avisos de início e o app recebeu os 301, dia a
-  dia; nenhum se perdeu. Fecha E23-AVISO-INICIO
-- **Próximo:** os demais da Fase 1 esperam decisão do João (PV0, PV2, PV8 a PV10)
+- PV3, PV11 e PV12 mesclados (#544 a #546); detalhes em `docs/historico/ESTADO-ate-2026-12-21.md`
+- PV6 mesclado (#547, só documentação): de 13 a 21/12 a extensão gravou 301 avisos de início e o app recebeu os 301;
+  nenhum se perdeu. O problema do aviso de início está fechado
+- PV8 aprovado pelo João (2026-12-21): corrigir D-DIAG-SETTINGS-BOM (este PR); fechar D-SAIR-JOGO-ABERTO; adiar
+  D-MUSICA-TELA (ADR 0063) e A7 (até o E18). Falta o PR de documentação com os motivos
+- **Próximo:** PR de documentação do PV8; os demais da Fase 1 esperam decisão do João (PV0, PV2, PV9, PV10)
 - Bloqueios: nenhum. Problemas em aberto: `docs/progresso/ABERTOS.md` (gerado)
 - PV2 (abertura do overlay com jogo): PRs #519 a #525 mesclados. Decisão pendente: foto reduzida em 4K (custo de 63 a
   94 ms) ou seguir para a I40. Microtravadas no celular: medir com as estatísticas do Moonlight
@@ -39,7 +36,7 @@
 - D-MUSICA-TELA e ISSUE-4432 · licença para escrever ao Playnite · DECISÃO · não bloqueia
 
 ## Ajustes de processo pendentes (máx. 5 linhas; levar no próximo PR de trabalho)
-- Fechamento do #546 e do PV6 (`ROADMAP.md`, `diario.log`, este arquivo): levados no PR do PV6
+- Fechamento do #546 e do PV6 (`ROADMAP.md`, `diario.log`, `problemas.log`): levados no PR do PV8
 
 ## Histórico
 `docs/historico/ESTADO-ate-2026-12-21.md` tem o texto inteiro até esta data (não ler na rotina)

@@ -3,7 +3,7 @@
 Gerado do `problemas.log` por `python tools/gerar_indices.py`: não edite à mão. Aqui vai só o último registro de
 cada ID; a história inteira está no log.
 
-**Em aberto: 24**
+**Em aberto: 23**
 
 | ID | Aberto desde | Último registro | Registros | Resumo | Evidência |
 |---|---|---|---|---|---|
@@ -13,7 +13,6 @@ cada ID; a história inteira está no log.
 | D-DIAG-SETTINGS-BOM | 2026-12-09 | 2026-12-09 | 1 | Pacote de diagnóstico diz 'settings.json is not valid JSON' quando o arquivo tem BOM (menor): ReadText mantém U+FEFF e JsonNode.Parse falha; o app lê normalmente | diagnostico-20261209-1642.md secao 6; SettingsSource.cs; DiagnosticFiles.ReadText |
 | E18a | 2026-12-10 | 2026-12-10 | 1 | CI windows: OverlayRenderingTests.An_overlay_screen_draws_the_same_picture_twice falha so no runner (1a tela difere entre 2 desenhos); local passa; aquecimento nao resolveu | runs 48461461641 e 48462731820 |
 | D-CI-CONSUMO-LIMITE | 2026-12-12 | 2026-12-19 | 6 | Causa: contador de tempo em passos de 15,6 ms; teste passa a contar ciclos (inclui a falha de 2026-12-18, 0,217, que nao estava anotada) | 78 medicoes: media 0,128, 2 falhas (runs 50414593970 e 50500494554); no PC do autor, variacao 7,8 -… |
-| E23-AVISO-INICIO | 2026-12-12 | 2026-12-13 | 2 | O log nao explicava (descartes silenciosos); acrescentado registro do aviso no app (curtain#6306) e na extensao 1.3.1; esperar repetir | app-20261212.log: nada entre 11:17:27 e 11:19:09; playnite.log 11:18:22 Starting CONTROL Resonant |
 | CI-OVERLAY-FREEZEFIRST-INSTAVEL | 2026-12-13 | 2026-12-20 | 3 | De novo na CI do PR 520 (job windows, 1a tentativa; passou na 2a sem mudanca): Fechar_depois_do_limite_e_antes_da_pausa_terminar_retoma_o_jogo. Local: 0 falhas em 12 rodadas e em 25 sob carga. Outra… | run 50658629674, tentativa 1 |
 | CI-CURTAIN-COVER-INSTAVEL | 2026-12-14 | 2026-12-14 | 1 | CurtainCoverStoreTests.A_running_program_gives_its_icon falhou 1 vez no hook do push (depende de abrir o cmd.exe); passou 3/3 em seguida | verificar_rapido no push do ramo feat/i32-rtss-osd, 2026-12-14 |
 | D-OVERLAY-PRIMEIRA-ABERTURA | 2026-12-14 | 2026-12-20 | 10 | PV2 PR 2 no AP4 (JR1, overlay.prepareWhileHeld ligada, 1 rodada, 0 falhas): jogo achado ao segurar o combo em todas as aberturas; etapa de pausa (freeze-ms) 57 e ~34 -> 37 e ~17 ms; abertura (open-ms… | app.log 2026-12-20 19:55:48 a 19:58:50; e2e-20261220-194918; comparado com e2e-20261220-192148 |
