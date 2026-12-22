@@ -9,14 +9,13 @@
 - PV14 (#551): falta o roteiro `docs/testes/pv14-sessao-so-no-playnite.md` no AP4, só com o Playnite
 - **Decisão do João (2026-12-22):** os comandos do Trigger vão só no atalho que abre o Playnite; sem eles, outro app do
   Sunshine não aciona o app. Noutro atalho é configuração errada, sem código para isso
-- E23f mesclado (#567): fechar o jogo depois de pausar e retomar mantém a cortina até o Playnite soltar o jogo. Conferir no
-  próximo teste completo do AP4 (caso 09) e só então fechar o D-CORTINA-FECHAR-APOS-RETOMADA
+- E23f (#567) provado no AP2 em 2026-12-22: 2 de 2 fechamentos depois de retomar cobertos até o Playnite soltar o jogo
 - #568 mesclado (opção A do João): a janela que o jogo fechado deixa na frente não prende mais a cortina; nada é fechado.
   Não dá para provocar no aparelho: se acontecer, conferir `curtain#6308` no `app.log`
 - **Falta no E23:** a prova do ADR 0034, à mão, pelo João: `docs/testes/e23-prova-da-cortina.md`. O teste automático do
   tablet está **suspenso** (João, 2026-12-22) até ser reformulado: não pedir nem rodar
 - **Roteiro manual vai para a tela do tablet:** `python tools/roteiro_tablet.py <id>` (skill `sh-roteiro-teste`)
-- #579 e D-LAUNCHER-SEM-MOUSE corrigidos: conferir no app do João
+- Retomada (#579) e mouse no launcher (#580) corrigidos: conferir no app do João
 - **E24 fechado** (#572, #573): mais seis lojas e o cartão "Lojas de jogos"
 - **Próximo:** a prova do E23 (acima) e o E6 (rotina da próxima versão)
 - Bloqueios: nenhum. Problemas em aberto: `docs/progresso/ABERTOS.md` (gerado)
@@ -30,8 +29,8 @@
 - Toda sexta, antes das 17h: resumo da semana (`docs/regras/ciclo-e-cota.md`)
 
 ## Último teste no PC
-- 2026-12-22 · preview.8 no AP2, à mão, sem marcar voltas: JR2, JR6 e JR1 (2 vezes), 2 retomadas, 0 ERROR; achado
-  D-RETOMADA-SEM-FUNDO
+- 2026-12-22 · preview.8 no AP2, à mão, sem marcar voltas: JR2, JR6 e JR1 (2 vezes), 2 retomadas, 0 ERROR; achou o
+  mouse da retomada (#579)
 - 2026-12-21 · `main` (#543) e experiência, bloco `lista` no AP4: 7 de 8; 10b falhou (D-E2E-ATALHO-LINHA)
 
 ## Aguardando o João (máx. 5 linhas: ID · o quê · tipo · bloqueia?)
