@@ -3,11 +3,10 @@
 Gerado do `problemas.log` por `python tools/gerar_indices.py`: não edite à mão. Aqui vai só o último registro de
 cada ID; a história inteira está no log.
 
-**Em aberto: 19**
+**Em aberto: 20**
 
 | ID | Aberto desde | Último registro | Registros | Resumo | Evidência |
 |---|---|---|---|---|---|
-| A7 | 2026-12-05 | 2026-12-21 | 2 | triagem PV8 (2026-12-21): adiado ate o E18; excecao do L1 mantida (PR 180); mexer antes refaria o trabalho | PR 180 |
 | D-MUSICA-TELA | 2026-12-05 | 2026-12-21 | 7 | triagem PV8 (2026-12-21): adiado; a correcao ja esta decidida no ADR 0063 (silenciar o Playnite pelo mixer), entra com o E46; contorno: desmarcar Silenciar quando em segundo plano | ADR 0063; ADR 0022 adendo 6 |
 | E18a | 2026-12-10 | 2026-12-10 | 1 | CI windows: OverlayRenderingTests.An_overlay_screen_draws_the_same_picture_twice falha so no runner (1a tela difere entre 2 desenhos); local passa; aquecimento nao resolveu | runs 48461461641 e 48462731820 |
 | D-CI-CONSUMO-LIMITE | 2026-12-12 | 2026-12-19 | 6 | Causa: contador de tempo em passos de 15,6 ms; teste passa a contar ciclos (inclui a falha de 2026-12-18, 0,217, que nao estava anotada) | 78 medicoes: media 0,128, 2 falhas (runs 50414593970 e 50500494554); no PC do autor, variacao 7,8 -… |
@@ -26,3 +25,5 @@ cada ID; a história inteira está no log.
 | D-E2E-ATALHO-LINHA | 2026-12-21 | 2026-12-21 | 1 | roteiro do tablet (10b) escolhe a linha errada na aba Atalhos: o app enviou Esc no lugar de Win+D; parece a posição da linha, não o app | e2e-20261221-192339 e e2e-20261221-193121, cases/10b/app.log: shortcut: sent 'Escape' (Esc) |
 | D-MOUSE-ESCONDE-DE-NOVO | 2026-12-21 | 2026-12-21 | 1 | Mouse mostrado pela linha Mouse do overlay volta a sumir ao aplicar ajuste, trocar ou criar perfil: HideCursorModule.ApplyAsync esconde sempre, tambem na troca no meio da sessao. Menor; so com transi… | app.log 2026-12-21 11:56:10 e 11:56:14: change module session-cursor: Changed |
 | D-PLAYNITE-PRESO-EM-EXECUCAO | 2026-12-21 | 2026-12-21 | 1 | Xbox, Bloodborne: o Playnite ficou mostrando o jogo em execucao, sem motivo claro (relato do Joao). Provavel: o jogo reiniciou como processo novo e o Playnite seguiu o antigo. O app nao mexe no Playn… | relato do Joao 2026-12-21; app.log 00:06:41 notice Stopped ignorado com o jogo a frente |
+| CI-PLAYWRIGHT-INSTALACAO | 2026-12-22 | 2026-12-22 | 1 | npx playwright install --with-deps travou no job rapido e estourou os 10 min (PR 565, 1a tentativa; passou na 2a sem mudanca). Normal da etapa: 24 a 37 s; no mesmo dia, 175 s na main. Proximo passo:… | runs 51103239604 (tentativa 1) e 51096485180 |
+| D-GERAL-TEXTO-CORTADO | 2026-12-22 | 2026-12-22 | 1 | Tela Geral, cartao Fechar o jogo com o controle: o texto da chave sai cortado no fim na largura padrao da janela (1240); a chave do Sunrise desenha o texto numa linha so, sem quebrar. Ja existia ante… | Controls.xaml, estilo de CheckBox (StackPanel horizontal); MainWindow.xaml CloseGameBox; imagem da… |

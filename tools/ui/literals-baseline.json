@@ -1,48 +1,4 @@
 {
-  "src/SunshineHelper.App/CloseGameAlertWindow.xaml": {
-    "color · #232B3A": 2,
-    "color · #98A2B5": 1,
-    "color · #E8ECF4": 1,
-    "color · #F210151F": 1,
-    "color · #FF5C6C": 1,
-    "size · BorderThickness=\"1\"": 1,
-    "size · CornerRadius=\"10\"": 1,
-    "size · CornerRadius=\"3\"": 2,
-    "size · FontSize=\"12\"": 1,
-    "size · FontSize=\"16\"": 1,
-    "size · Height=\"5\"": 1,
-    "size · Margin=\"0,10,0,0\"": 1,
-    "size · Margin=\"0,8,0,0\"": 1,
-    "size · Padding=\"16,12\"": 1,
-    "size · Width=\"340\"": 1
-  },
-  "src/SunshineHelper.App/CloseGameAlertWindow.xaml.cs": {
-    "color · #3DDC97": 1,
-    "color · #5A97FF": 1,
-    "color · #98A2B5": 1,
-    "color · #E8ECF4": 1,
-    "color · #FF5C6C": 1,
-    "color · #FFB020": 1
-  },
-  "src/SunshineHelper.App/MainWindow.xaml": {
-    "size · BorderThickness=\"1\"": 2,
-    "size · Height=\"72\"": 1,
-    "size · Height=\"96\"": 1,
-    "size · Margin=\"0,0,16,0\"": 4,
-    "size · Margin=\"0,12,0,0\"": 1,
-    "size · Margin=\"0,16,0,0\"": 8,
-    "size · Margin=\"0,24,0,0\"": 6,
-    "size · Margin=\"0,32,0,0\"": 1,
-    "size · Margin=\"0,4,0,0\"": 1,
-    "size · Margin=\"0,8,0,0\"": 23,
-    "size · Margin=\"8,0,0,0\"": 6,
-    "size · Padding=\"12,6\"": 1,
-    "size · Padding=\"16\"": 1,
-    "size · Padding=\"16,8\"": 2,
-    "size · Padding=\"6,4\"": 1,
-    "size · Width=\"120\"": 1,
-    "size · Width=\"170\"": 1
-  },
   "src/SunshineHelper.Infrastructure/Display/WindowsScreenResolutions.cs": {
     "size · MinHeight = 600": 1,
     "size · MinWidth = 800": 1

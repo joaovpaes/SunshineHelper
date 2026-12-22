@@ -51,7 +51,9 @@
     <DropShadowEffect x:Key="Shadow.2" BlurRadius="20" ShadowDepth="6" Direction="270" Opacity="0.35"/>
     <DropShadowEffect x:Key="Shadow.3" BlurRadius="56" ShadowDepth="18" Direction="270" Opacity="0.50"/>
     <!-- The same grid as margins and paddings, where XAML asks for a Thickness. -->
+    <Thickness x:Key="Space.Top.1">0,4,0,0</Thickness>
     <Thickness x:Key="Space.Top.2">0,8,0,0</Thickness>
+    <Thickness x:Key="Space.Top.3">0,12,0,0</Thickness>
     <Thickness x:Key="Space.Top.4">0,16,0,0</Thickness>
     <Thickness x:Key="Space.Top.6">0,24,0,0</Thickness>
     <Thickness x:Key="Space.Top.8">0,32,0,0</Thickness>
@@ -125,6 +127,7 @@
     <Thickness x:Key="Pad.Bumper">10,0</Thickness>
     <Thickness x:Key="Space.Left.4">16,0,0,0</Thickness>
     <Thickness x:Key="Space.Right.3">0,0,12,0</Thickness>
+    <Thickness x:Key="Space.Right.4">0,0,16,0</Thickness>
     <!-- Panel: the band of the stream and the four blocks. -->
     <sys:Double x:Key="Size.HeroMark">64</sys:Double>
     <GridLength x:Key="Size.GridGap">24</GridLength>
