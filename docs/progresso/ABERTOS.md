@@ -3,7 +3,7 @@
 Gerado do `problemas.log` por `python tools/gerar_indices.py`: não edite à mão. Aqui vai só o último registro de
 cada ID; a história inteira está no log.
 
-**Em aberto: 20**
+**Em aberto: 19**
 
 | ID | Aberto desde | Último registro | Registros | Resumo | Evidência |
 |---|---|---|---|---|---|
@@ -24,6 +24,5 @@ cada ID; a história inteira está no log.
 | D-E2E-ATALHO-LINHA | 2026-12-21 | 2026-12-21 | 1 | roteiro do tablet (10b) escolhe a linha errada na aba Atalhos: o app enviou Esc no lugar de Win+D; parece a posição da linha, não o app | e2e-20261221-192339 e e2e-20261221-193121, cases/10b/app.log: shortcut: sent 'Escape' (Esc) |
 | D-MOUSE-ESCONDE-DE-NOVO | 2026-12-21 | 2026-12-21 | 1 | Mouse mostrado pela linha Mouse do overlay volta a sumir ao aplicar ajuste, trocar ou criar perfil: HideCursorModule.ApplyAsync esconde sempre, tambem na troca no meio da sessao. Menor; so com transi… | app.log 2026-12-21 11:56:10 e 11:56:14: change module session-cursor: Changed |
 | D-PLAYNITE-PRESO-EM-EXECUCAO | 2026-12-21 | 2026-12-21 | 1 | Xbox, Bloodborne: o Playnite ficou mostrando o jogo em execucao, sem motivo claro (relato do Joao). Provavel: o jogo reiniciou como processo novo e o Playnite seguiu o antigo. O app nao mexe no Playn… | relato do Joao 2026-12-21; app.log 00:06:41 notice Stopped ignorado com o jogo a frente |
-| CI-PLAYWRIGHT-INSTALACAO | 2026-12-22 | 2026-12-22 | 1 | npx playwright install --with-deps travou no job rapido e estourou os 10 min (PR 565, 1a tentativa; passou na 2a sem mudanca). Normal da etapa: 24 a 37 s; no mesmo dia, 175 s na main. Proximo passo:… | runs 51103239604 (tentativa 1) e 51096485180 |
+| CI-PLAYWRIGHT-INSTALACAO | 2026-12-22 | 2026-12-22 | 3 | Causa mais provavel: o apt-get do --with-deps, que roda pelo sudo e nao tem limite de tempo. Nas duas travas nao havia o processo separado que baixa o navegador (esse ja tem limite de 30 s e 5 tentat… | processos vivos no cancelamento, runs 51103239604 e 51130426199 (tentativa 1); coreBundle.js do pla… |
 | D-GERAL-TEXTO-CORTADO | 2026-12-22 | 2026-12-22 | 1 | Tela Geral, cartao Fechar o jogo com o controle: o texto da chave sai cortado no fim na largura padrao da janela (1240); a chave do Sunrise desenha o texto numa linha so, sem quebrar. Ja existia ante… | Controls.xaml, estilo de CheckBox (StackPanel horizontal); MainWindow.xaml CloseGameBox; imagem da… |
-| D-RETOMADA-OUTRO-APP | 2026-12-22 | 2026-12-22 | 2 | Corrigido: o nome guardado na pausa vale so enquanto aquela transmissao esta pausada. E apagado no /cancel (que durante a pausa vem sem Session ended) e numa conexao nova que ainda o encontra, porque… | sunshine.log de 2026-12-15 a 2026-12-22; app.log 2026-12-16 11:24:49; SunshineSessionMonitorTests (… |
