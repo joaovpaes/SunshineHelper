@@ -1,17 +1,19 @@
 # Prova da cortina: abrir e fechar sem o Windows aparecer
 
 - ID ou PR: E23 (critério de saída do 0.2, ADR 0034)
-- Versão: v0.2.0-preview.8 com a correção do D-RETOMADA-SEM-FUNDO
+- Versão: v0.2.0-preview.8 com as correções #579 e #580
 - Situação: pendente
 - Voltas: JR1, JR2, JR3, JR4 x 10 (passos 1 a 4)
-- O que pode falhar: a barra de tarefas | a área de trabalho | a janela da loja | outra janela | a cortina não saiu | o jogo não respondeu ao controle | o PC não voltou ao que era | o mouse apareceu | outra coisa
+- O que pode falhar: a barra de tarefas | a área de trabalho | a janela da loja | outra janela | a cortina não saiu | o jogo não respondeu ao controle | o PC não voltou ao que era | o mouse apareceu | o mouse não voltou no aviso do launcher | outra coisa
 
 À mão por decisão do João (2026-12-22): o teste automático do tablet está suspenso até ser reformulado.
 
-**Antes:** app com a correção da retomada e extensão 1.6.0 do Playnite. O tablet mostra este roteiro, então a transmissão é pelo
+**Antes:** app com as correções do mouse e extensão 1.6.0 do Playnite. O tablet mostra este roteiro, então a transmissão é pelo
 **celular (AP2)**, com o controle ligado nele. Cada volta leva uns 2 minutos; dá para fazer um jogo por dia.
 
 **É falha:** aparecer, mesmo que por um instante, a área de trabalho, a barra de tarefas, uma janela do Windows ou a da loja.
+
+**Se o launcher pedir atenção:** aperte A. O mouse volta para você escolher na janela dele e some quando o jogo aparecer.
 
 **Não é falha:** a cortina, a tela preta, o Playnite, o jogo e a loja que você mesmo mandou mostrar com o A.
 
