@@ -3,21 +3,20 @@
 
 ## Agora
 - Marco: 0.2 · Transições. Plano: revisão 40 ajustada (ROADMAP): Fase 0 → Fase 1 → refino → `v0.2.0-rc.1` → `v0.2.0`
-- Fase 0 (#539 a #543), PV3, PV11, PV12 (#544 a #546) e PV6 (#547) mesclados; detalhes em `docs/historico/ESTADO-ate-2026-12-21.md`
+- Fase 0 (#539 a #543), PV3, PV11, PV12 (#544 a #546), PV6 (#547), PV8 (#549) e PV0 (#550) mesclados; detalhes em `docs/historico/ESTADO-ate-2026-12-21.md`
 - `ideias.log` só com ideias não implantadas (João); as feitas, em `docs/historico/ideias-feitas.log`
-- PV8 (#549) e PV0 (#550) mesclados; detalhes no histórico
 - PV14 mesclado (#551): mouse, barra e tela preta só na transmissão do app que abre pelo porteiro; o Trigger manda
   `SUNSHINE_APP_NAME` e o app confere no `apps.json`. Falta o roteiro `docs/testes/pv14-sessao-so-no-playnite.md` no AP4
-- PV0b mesclado (#552): tela Geral com Recursos (5 preferências), Recursos em teste (vazio, escondido) e Debug (2); as chaves
-  provadas saem da tela até o PV13 (adendo do ADR 0039; `FeatureGroup` no `FeatureCatalog`)
+- PV0b mesclado (#552): tela Geral com Recursos (5 preferências), Recursos em teste (vazio, escondido) e Debug (2)
+  (adendo do ADR 0039; `FeatureGroup` no `FeatureCatalog`)
 - PV13 feito (#553 a #558): saem as chaves provadas (overlay, porteiro, Playnite, extensão 1.6.0); `Proven` fica vazio
 - PV2 mesclado (#559): foto do overlay na resolução da tela (adendo 5 do ADR 0015); captura pela placa virou a I45
 - PV10 mesclado (#560): item do perfil que falha no começo vira aviso na 1ª abertura do overlay (João escolheu A);
   sem interruptor. Posição corrigida (#561): aviso no topo da aba Início, em campo próprio
 - PV9 mesclado (#562): cartões do canto superior direito opacos e maiores, com as letras do overlay (adendo 12 do ADR 0016)
-- E18u mesclado (#563): aba Controle do editor, combos só valem no Salvar, sem − e + (João escolheu A; adendo E18 do ADR 0020)
-- E18v (PR deste ramo): desenho dessa aba igual à tela 14 do protótipo
-- **Próximo:** A7, as exceções do L1 que esperavam o E18
+- E18u e E18v mesclados (#563, #564): aba Controle do editor; combos só valem no Salvar (adendo E18 do ADR 0020)
+- A7 (PR deste ramo): L1 sem exceções (contraste já vinha do #402; faltava o foco do segmentado)
+- **Próximo:** fim do E18: os 60 tamanhos fora do tema no `MainWindow.xaml` (`tools/ui/literals-baseline.json`)
 - Bloqueios: nenhum. Problemas em aberto: `docs/progresso/ABERTOS.md` (gerado)
 - Microtravadas no celular ao abrir o overlay: medir com as estatísticas do Moonlight (sem ID; teste livre)
 - I41 mesclado (#527, #528; `transitions.hideCursor` desligado). **Falta o teste no aparelho:** o mouse some, a linha
