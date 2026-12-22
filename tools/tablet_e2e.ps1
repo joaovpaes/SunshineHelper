@@ -1,7 +1,7 @@
 ﻿# End-to-end test of the whole stream experience on the test tablet (AP4), with a timer per case and a PASS/FAIL report.
 # Drives the tablet with tablet_adb.ps1 (virtual controller, Moonlight) and judges on the PC (tablet_pc_state.ps1).
 # The person must leave the PC, the tablet and every other controller alone while it runs.
-# It takes about 45 minutes: run it only after a preview is published, when the person asks. It never starts by itself: a window on
+# The default list is planned for about 70 minutes: run it only after a preview is published, when the person asks. It never starts by itself: a window on
 # the PC asks first (default "No"). To cancel: hold Ctrl+Shift+Q for 1 s on the PC's keyboard, or create the file
 # %TEMP%\sunshinehelper-tablet\e2e-cancel; the script then ends the session, puts the PC back and reports what ran.
 # Each run leaves a package in %TEMP%\sunshinehelper-tablet\e2e-<date>-<time>: see tablet_results.ps1 (EV1). It stays on
@@ -15,6 +15,8 @@
 #   sessao  pause, resume, quit and reconnect, with no game
 #   JR1..   one reference game each: launch, adjust, pause, back to Playnite, close, and leaving from inside the game
 #   janela  Playnite's "switch to window mode" must end the stream and leave window mode open
+#   jogos   finds every reference game on Playnite's list and opens none (about 4 min). It also runs first, by itself,
+#           whenever a game is going to be opened: one that is not found stops the test there
 #   cortina  the proof of ADR 0034 (E23), never run by default: JR1 to JR4, -Rounds times each, connect, launch and close
 #           with only the curtain, Playnite and the game on screen (tablet_front.ps1). About 2.5 min per round;
 #           "cortina-JR2" runs one game only
@@ -99,9 +101,12 @@ $script:shotNumber = 1
 
 # Planned minutes of each case, for the progress bar of the box on screen (tablet_status.ps1).
 $plan = [ordered]@{}
+$jrs = @($Only | Where-Object { $_ -match 'JR\d$' } | ForEach-Object { $_ -replace '^cortina-' } | Select-Object -Unique)
+if ($Only -contains 'jogos') { $jrs = @(1..6 | ForEach-Object { "JR$_" }) }
+if ($jrs) { $plan['00'] = 1 + 0.5 * $jrs.Count }
 if ($Only -contains 'controle') { $plan += [ordered]@{ '13' = 2.5 } }
 if ($Only -contains 'animacao') { $plan += [ordered]@{ '14' = 1 } }
-if ($Only -contains 'lista') { $plan += [ordered]@{ '01' = 1; '06' = 1; '07' = 0.5; '10a' = 1; '10b' = 0.5; '10c' = 0.5; '10d' = 0.5 } }
+if ($Only -contains 'lista') { $plan += [ordered]@{ '01' = 1; '06' = 1; '07' = 0.5; '10a' = 1; '10b' = 0.5; '10e' = 0.7; '10c' = 0.5; '10d' = 0.5 } }
 if ($Only -contains 'sessao') { $plan += [ordered]@{ '03' = 1; '04' = 0.5; '05' = 1 } }
 if ($Only -contains 'janela') { $plan += [ordered]@{ '16' = 2 } }
 foreach ($jr in $Only | Where-Object { $_ -match '^JR\d$' }) {
@@ -148,6 +153,13 @@ function Test-Case([string]$Id, [string]$Title, [scriptblock]$Body) {
     }
     # Only the cases "02", "15" and "18" open a game: in the others, one that started took a press meant for the overlay.
     $gameAfter = Get-LastGameStart
+    # A press that reached Playnite by accident may open any game: one that is not of the test ends it all.
+    if ($gameAfter -and $gameAfter -ne $gameBefore -and -not (Test-LastStart @($jrMap.PSObject.Properties | ForEach-Object { $_.Value.id }))) {
+        Check 'only games of the test were opened' $false 'Playnite started another game: the test stops here; see whether it is still open'
+        Complete-Case $started $logMark $tabletMark
+        if ($script:cancelArmed) { throw 'CANCELLED' }
+        return
+    }
     if ($Id -notlike '02*' -and $Id -notlike '15*' -and $Id -notlike '18*' -and $gameAfter -and $gameAfter -ne $gameBefore) {
         Check 'no game started by itself' $false 'a press with the overlay open reached Playnite (D-OVERLAY-PLAYNITE-ENTRADA)'
         # In the list block, a new session puts things back for the next cases (quitting asks the game to close).
@@ -230,27 +242,42 @@ function Get-PlayniteLog { Read-Shared (Join-Path $env:APPDATA 'Playnite\playnit
 # The last "a game is starting" line of Playnite's log (not shown anywhere: it has the game's name).
 function Get-LastGameStart { @((Get-PlayniteLog) -split "`n" -match '\|GamesEditor:Starting ')[-1] }
 
-# The id, in Playnite's library, of the last game its list drew as selected since $Mark. Playnite only tells it by
-# complaining of a logo it did not find; a game with a logo is not told, and then nothing is opened.
-function Get-SelectedGame([int]$Mark) {
-    $log = Get-PlayniteLog
-    if ($log.Length -ge $Mark) { $log = $log.Substring($Mark) }   # otherwise it rotated
-    $found = [regex]::Matches($log, '\\ExtraMetadata\\Games\\([0-9a-f-]{36})\\')
-    if ($found.Count) { $found[$found.Count - 1].Groups[1].Value }
+# The last game Playnite started is one of $Ids.
+function Test-LastStart([string[]]$Ids) {
+    $line = Get-LastGameStart
+    return [bool]@($Ids | Where-Object { $_ -and $line -like "*, $_, *" }).Count
+}
+
+# The id, in Playnite's library, of the last game its list drew as selected, if that was after $From. Playnite only tells it
+# by complaining of a logo it did not find; a game with a logo is not told, and then nothing is opened. The time is the one
+# Playnite wrote in the line, not when the line was read: neither an old line nor a late one counts for a newer press.
+function Get-SelectedGame([datetime]$From) {
+    $last = [regex]::Match((Get-PlayniteLog),
+        '(?m)^(\d\d-\d\d \d\d:\d\d:\d\d\.\d{3})[^\n]*\\ExtraMetadata\\Games\\([0-9a-f-]{36})\\', 'RightToLeft')
+    if ($last.Success -and [datetime]::ParseExact($last.Groups[1].Value, 'dd-MM HH:mm:ss.fff', $null) -ge $From) { $last.Groups[2].Value }
+}
+
+# Moves one place and tells whether $Id was selected from that press on.
+function Test-Selected([string]$Button, [string]$Id, [int]$Seconds = 1) {
+    $from = Get-Date
+    Press $Button; Start-Sleep $Seconds
+    return (Get-SelectedGame $from) -eq $Id
 }
 
 # Goes along the list until the game $Id is the selected one: near $Right, the place it had when jr-map.json was written,
 # and up to 10 places further, because a new game pushes the next ones (D-E2E-JOGO-ERRADO). False: it was not seen.
+# Each find is proved: with no press on its way any more, leaving it and coming back must select it again. Presses that
+# arrive late (up to 2 s) would otherwise go past it, and a neighbor with a logo would not tell.
 function Select-Game([int]$Right, [string]$Id) {
     if (-not $Id) { return $false }
     $far = [Math]::Max(0, $Right - 3)
     if ($far) { Press right -Times $far }
     Start-Sleep 1
-    if (-not $far -and (Get-SelectedGame 0) -eq $Id) { return $true }
+    if (-not $far -and -not (Test-Selected right $Id 2) -and (Test-Selected left $Id 2)) { return $true }   # the first one of all
     foreach ($step in 1..($Right - $far + 10)) {
-        $mark = (Get-PlayniteLog).Length   # only what this press selected counts
-        Press right; Start-Sleep 1
-        if ((Get-SelectedGame $mark) -eq $Id) { return $true }
+        if (-not (Test-Selected right $Id)) { continue }
+        Start-Sleep 1
+        if (-not (Test-Selected left $Id 2) -and (Test-Selected right $Id 2)) { return $true }
     }
     return $false
 }
@@ -513,6 +540,7 @@ function Step-Row([string]$Name, [string]$Direction, [int]$Row) {
 }
 
 function Test-AdjustOneByOne {
+    $start = Get-LogMark
     Open-Tab 2
     foreach ($round in 1..3) {
         $dir = if ($round % 2) { 'right' } else { 'left' }
@@ -522,6 +550,25 @@ function Test-AdjustOneByOne {
         Press up -Times 2
     }
     Press y; Press a; Start-Sleep 3; Close-Tab
+    $log = Get-LogSince $start
+    Check 'the taskbar stays hidden through the changes' ($log -match "change module 'session-taskbar': Changed" -and
+        $log -notmatch 'taskbar: auto-hide back off') 'known: D-BARRA-TROCA-NO-MEIO'
+}
+
+# The "Mouse" row is the last one of the Adjust screen (I41b). The pointer the person shows stays through a change
+# (D-MOUSE-ESCONDE-DE-NOVO) and hides again from the same row.
+function Test-MouseRow {
+    $start = Get-LogMark
+    Open-Tab 2; Press down -Times 6; Press a
+    Check 'the Mouse row shows the pointer' (Wait-Until { (Get-LogSince $start) -match 'cursor: shown from the overlay' } 6)
+    $shown = Get-LogMark
+    Press up -Times 6; Press down -Times 2
+    Step-Row 'FPS with the pointer shown' 'right' 2
+    Check 'the pointer stays shown through the change' ((Get-LogSince $shown) -notmatch 'cursor: hidden') 'known: D-MOUSE-ESCONDE-DE-NOVO'
+    Press y; Press a; Start-Sleep 3
+    Press down -Times 6; Press a
+    Check 'the Mouse row hides the pointer again' (Wait-Until { (Get-LogSince $shown) -match 'cursor: hidden from the overlay' } 6)
+    Close-Tab
 }
 
 function Test-AdjustTogether {
@@ -634,23 +681,18 @@ function Test-LookOnlyTabs {
     }
 }
 
-# With RTSS open, the Shortcuts screen has the RTSS telemetry row first and opens on it (I32; switch removed in PV13), so
-# every shortcut is one "down" further. Counting rows blindly sent Alt + F4 for Alt + Tab and ended the stream.
-function Get-ShortcutRowOffset {
-    if (Get-Process -Name RTSS -ErrorAction SilentlyContinue) { return 1 } else { return 0 }
-}
-
+# The rows are the app's factory order (ShortcutsSettings.cs), told by the tests: a wrong row once sent Alt + F4 for Alt + Tab
+# and ended the stream. The RTSS row left this screen in I41b (D-E2E-ATALHO-LINHA).
 function Test-Shortcuts {
-    $offset = Get-ShortcutRowOffset
     $mark = Get-LogMark
-    Open-Tab 4; Press down -Times (2 + $offset); Press a   # "Desktop" (Win+D)
+    Open-Tab 4; Press down -Times 2; Press a   # "Desktop" (Win+D)
     $sent = Wait-Until { (Get-LogSince $mark) -match "shortcut: sent '[^']*' \(Win \+ D\)" } 6
     Check 'the app sent Win+D (the right row was chosen)' $sent
     if (-not $sent) { return }   # another row was sent: do not press more shortcuts blind (Alt + F4 closes Playnite)
     Check 'shortcut Win+D leaves Playnite' (Wait-Until { (Get-ForegroundName) -notmatch 'Playnite' } 6) (Get-ForegroundName)
     Start-Sleep 1
     $mark = Get-LogMark
-    Open-Tab 4; Press down -Times (1 + $offset); Press a   # "Switch window" (Alt+Tab)
+    Open-Tab 4; Press down; Press a   # "Switch window" (Alt+Tab)
     Check 'the app sent Alt+Tab (the right row was chosen)' (Wait-Until { (Get-LogSince $mark) -match "shortcut: sent '[^']*' \(Alt \+ Tab\)" } 6)
     Check 'shortcut Alt+Tab returns to Playnite' (Wait-Until { (Get-ForegroundName) -match 'Playnite' } 6) (Get-ForegroundName)
 }
@@ -724,6 +766,7 @@ function Invoke-ListBlock {
     Test-Case '10b' 'sem jogo: pacote, problema, atalhos e outras abas' {
         Test-Package; Test-ProblemTab; Test-Shortcuts; Test-LookOnlyTabs; Test-PlayniteResponds 'after the overlay'
     }
+    Test-Case '10e' 'sem jogo: linha Mouse do overlay' { Test-MouseRow }
     Test-Case '10c' 'sem jogo: Restaurar agora e sair' { Test-RestoreNow; Stop-Session 'after quitting' }
     Test-Case '10d' 'restaurar pelo menu do Playnite' {
         if (-not $jrMap.rescueMenu.press) { throw 'rescueMenu is not in jr-map.json.' }
@@ -754,8 +797,8 @@ function Invoke-SessionBlock {
 }
 
 # Picks the game on Playnite's list and waits for it to take the front by itself (D-JOGO-ATRAS-DO-PLAYNITE).
-function Open-Game([string]$Jr, [int]$Right, [string[]]$Programs) {
-    $mark = Get-LogMark
+# Puts Playnite's selection on $Jr and opens nothing. False: it was not found, and the case says so.
+function Find-Game([string]$Jr, [int]$Right) {
     Reset-PlayniteList
     # On another view (or on Playnite's "game running" screen), "right N times" would open some other game.
     $view = Join-Path $stateDir 'list-view.txt'
@@ -763,11 +806,21 @@ function Open-Game([string]$Jr, [int]$Right, [string[]]$Programs) {
         Check "Playnite's list on screen to open $Jr" $false 'nothing was pressed'
         return $false
     }
-    if (-not (Select-Game $Right $jrMap.$Jr.id)) {
-        Check "$Jr found on Playnite's list" $false 'nothing was opened; check its "right" and "id" in jr-map.json'
-        return $false
-    }
+    $found = Select-Game $Right $jrMap.$Jr.id
+    if (-not $found) { Reset-PlayniteList; $found = Select-Game $Right $jrMap.$Jr.id }   # a late press may have gone past it
+    Check "$Jr is the game selected on Playnite's list" $found $(if (-not $found) { 'nothing was opened; check its "right" and "id" in jr-map.json' })
+    return $found
+}
+
+function Open-Game([string]$Jr, [int]$Right, [string[]]$Programs) {
+    $mark = Get-LogMark
+    if (-not (Find-Game $Jr $Right)) { return $false }
+    $before = Get-LastGameStart
     Press a; Start-Sleep 2; Press a
+    if ((Wait-Until { (Get-LastGameStart) -ne $before } 20) -and -not (Test-LastStart @($jrMap.$Jr.id))) {
+        Check "the game Playnite started is $Jr" $false 'it is another one: the test stops here; see whether it is still open'
+        throw 'CANCELLED'
+    }
     $ok = Wait-Until { $Programs -contains (Get-ForegroundName) } 120
     $behind = @(Get-Process -Name $Programs -ErrorAction SilentlyContinue).Count -gt 0
     Check "$Jr is in front" $ok $(if (-not $ok) { "in front: $(Get-ForegroundName); $(if ($behind) { 'the game is running behind' } else { 'the game is not running' })" })
@@ -891,6 +944,17 @@ function Invoke-DesktopModeBlock {
 
 # app.log of a closing: from the curtain going up to Playnite saying the game stopped, the curtain never left.
 $coveredUntilStopped = '(?s)curtain#\d+: (shown \(Close\)|now Close)(?:(?!curtain#\d+: left).)*?curtain#\d+: notice: Stopped'
+
+# Before any game is opened: each one of this run is found on the list, by its id. One that is not found ends the test.
+function Invoke-FindBlock([string[]]$Jrs) {
+    Test-Case '00' 'os jogos do teste estão na lista (nenhum é aberto)' {
+        Start-Stream
+        $missing = 0
+        foreach ($jr in $Jrs) { if (-not (Find-Game $jr $jrMap.$jr.right)) { $missing++ } }
+        Stop-Session 'after finding the games'
+        if ($missing) { throw 'CANCELLED' }
+    }
+}
 
 function Invoke-GameBlock([string]$Jr) {
     $right = $jrMap.$Jr.right
@@ -1091,6 +1155,7 @@ Start-Process powershell -WindowStyle Hidden -ArgumentList '-NoProfile', '-Execu
     "`"$(Join-Path $PSScriptRoot 'tablet_status.ps1')`"", '-StatusFile', "`"$statusFile`"", '-ParentId', $PID, '-CancelFile', "`"$cancelFile`""
 $script:cancelArmed = $true
 try {
+    if ($jrs) { Invoke-Block { Invoke-FindBlock $jrs } }
     if ($Only -contains 'controle') { Invoke-Block { Invoke-ControllerBlock } }
     if ($Only -contains 'animacao') { Invoke-Block { Invoke-AnimationBlock } }
     if ($Only -contains 'lista') { Invoke-Block { Invoke-ListBlock } }

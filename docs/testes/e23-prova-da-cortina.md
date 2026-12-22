@@ -2,12 +2,13 @@
 
 - ID ou PR: E23 (critério de saída do 0.2, ADR 0034)
 - Versão: v0.2.0-preview.8 com as correções #579 e #580
-- Situação: pendente
+- Situação: automatizado
+- Destino: `tools/tablet_e2e.ps1 -Only cortina -Rounds 10`
 - Voltas feitas (contadas no `app.log`, não pelas marcas): 2026-12-22, `main` c265885, JR1 2 e JR2 3, no AP3 e no AP2, 0 falhas; JR3 e JR4, nenhuma
 - Voltas: JR1, JR2, JR3, JR4 x 10 (passos 1 a 4)
 - O que pode falhar: a barra de tarefas | a área de trabalho | a janela da loja | outra janela | a cortina não saiu | o jogo não respondeu ao controle | o PC não voltou ao que era | o mouse apareceu | o mouse não voltou no aviso do launcher | outra coisa
 
-À mão por decisão do João (2026-12-22): o teste automático do tablet está suspenso até ser reformulado.
+O João voltou ao teste automático em 2026-12-22. Este roteiro fica para conferir à mão, se ele quiser.
 
 **Antes:** app com as correções do mouse e extensão 1.6.0 do Playnite. O tablet mostra este roteiro, então a transmissão é pelo
 **celular (AP2)**, com o controle ligado nele. Cada volta leva uns 2 minutos; dá para fazer um jogo por dia.

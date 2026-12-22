@@ -42,11 +42,10 @@ Abra este arquivo antes de planejar qualquer código novo que exija teste.
   Tire a marca e ponha o ID no `Fecha:` do mesmo PR.
 
 ## Teste completo no tablet (decisão do João, 2026-12-13)
-- **Suspenso desde 2026-12-22 (decisão do João):** não pedir nem rodar até o teste ser reformulado. Até lá, o que precisa de
-  aparelho vai a ele em roteiro curto em `docs/testes/`, mostrado em tela cheia no tablet pelo `tools/roteiro_tablet.py`, com a
-  transmissão pelo celular (AP2). O resto desta seção descreve a ferramenta e volta a valer depois.
-- `tools/tablet_e2e.ps1` é longo (cerca de 30 min; reserve 45). Roda **só depois de uma preview publicada**, adaptado ao
-  que a preview trouxe. Não faz parte de PR nem da CI.
+- **Voltou a valer em 2026-12-22 (João):** ficou suspenso naquele dia, depois de abrir um jogo errado. Ele desistiu do roteiro à
+  mão, com uma condição: **só abrir os jogos certos** (abaixo). Se ele pedir um roteiro à mão, vale o `tools/roteiro_tablet.py`.
+- `tools/tablet_e2e.ps1` é longo: a lista padrão, cerca de 1h10 previstos; a `cortina` com 10 voltas, cerca de 1h45. Roda **só
+  depois de uma preview publicada**, adaptado ao que a preview trouxe. Não faz parte de PR nem da CI.
 - **Só com autorização do João**: o Claude pede antes (cartão) e o roteiro ainda pergunta numa janela no PC (padrão
   "Não").
 - **Cancelar:** segurar Ctrl + Shift + Q por 1 segundo (ou pedir no chat: o Claude cria `e2e-cancel` em
@@ -58,9 +57,12 @@ Abra este arquivo antes de planejar qualquer código novo que exija teste.
   por segundo. Reprova a volta se aparecer janela que não seja a cortina, o fundo preto, o Playnite ou o jogo, da resposta
   do início da sessão até o jogo fechar; menos de 50 ms (3 quadros) vira nota. Vigia que parou ou ficou mais de 0,5 s sem
   olhar também reprova. Três voltas seguidas com falha param aquele jogo. Rode antes com `-Rounds 1`.
-- **Só abre o jogo certo (D-E2E-JOGO-ERRADO):** o `jr-map.json` guarda a posição e o `id` de cada jogo no Playnite. O
-  roteiro só aperta A quando o jogo selecionado é esse; se a lista mudou, procura até 10 posições adiante e, sem achar, não
-  abre nada.
+- **Só abre o jogo certo (D-E2E-JOGO-ERRADO):** o `jr-map.json` guarda a posição e o `id` de cada jogo no Playnite. Três travas:
+  - **Caso 00, sempre o primeiro:** acha na lista todos os jogos da rodada, sem abrir nenhum. Faltou um, o teste acaba ali.
+    `-Only jogos` roda só ele (cerca de 4 min).
+  - **Antes do A:** o jogo selecionado tem de ser aquele `id`, pela hora que o Playnite escreveu no log; o roteiro sai dele, volta e
+    confere de novo. Se a lista mudou, procura até 10 posições adiante; sem achar, não abre nada.
+  - **Depois do A, e no fim de todo caso:** se o Playnite iniciou outro jogo, o teste inteiro para.
 - **Pacote da execução (EV1, EV2, EV6):** `%TEMP%\sunshinehelper-tablet\e2e-<data>-<hora>`. Comece pelo `summary.md` (até
   3 KB): contagem, métricas e o que é falha nova, persistente ou consertada contra a execução anterior deste PC. As
   métricas (também em `results.json`, campo `metrics`) saem dos `app.log` dos casos: abertura do overlay (`open-ms`; 1ª

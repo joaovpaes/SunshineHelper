@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Testes do pacote por execução do teste no tablet (ROADMAP EV1, EV2): tools/tablet_results.ps1, o logcat por caso, o
 summary.md com a diferença contra a execução anterior e o vigia da tela do bloco "cortina" (E23)."""
-import json, os, pathlib, shutil, subprocess, tempfile, unittest
+import json, os, pathlib, re, shutil, subprocess, tempfile, unittest
 
 TOOLS = pathlib.Path(__file__).resolve().parent
 # No PC, o Windows PowerShell (o mesmo que roda o teste no tablet); na CI (Linux), o pwsh.
@@ -387,44 +387,104 @@ class BlocoDaCortina(unittest.TestCase):
 
 ABRIR = r"""
 $tree = [Management.Automation.Language.Parser]::ParseFile("TOOLS/tablet_e2e.ps1", [ref]$null, [ref]$null)
-$wanted = 'Get-SelectedGame', 'Select-Game', 'Open-Game'
+$wanted = 'Get-LastGameStart', 'Test-LastStart', 'Get-SelectedGame', 'Test-Selected', 'Select-Game', 'Find-Game', 'Open-Game', 'Invoke-FindBlock'
 $tree.FindAll({ param($n) $n -is [Management.Automation.Language.FunctionDefinitionAst] -and $wanted -contains $n.Name }, $true) |
     ForEach-Object { . ([scriptblock]::Create($_.Extent.Text)) }
-$list = LIST; $script:at = 0; $script:log = "C:\ExtraMetadata\Games\$($list[0])\\`n"; $script:said = @(); $script:checks = @()
-$jrMap = 'MAP' | ConvertFrom-Json; $stateDir = 'none'
-function Get-PlayniteLog { $script:log }
-function Press([string]$Buttons, [int]$Times = 1) {
-    foreach ($i in 1..$Times) {
-        if ($Buttons -eq 'right' -and $script:at + 1 -lt $list.Count) { $script:at++; $script:log += "C:\ExtraMetadata\Games\$($list[$script:at])\\`n" }
-        if ($Buttons -eq 'a') { $script:said += $list[$script:at] }
+$list = LIST; $jrMap = 'MAP' | ConvertFrom-Json; $stateDir = 'none'
+# A list that starts over for each try. $Slow: the presses, from the first to the last, that arrive only $Lag seconds later.
+function New-List([int[]]$Logos = @(), [int[]]$Slow = @(0, 0), [double]$Lag = 0, [bool]$Late = $false, [string]$Other = '') {
+    $script:logos = $Logos; $script:slow = $Slow; $script:lag = $Lag; $script:late = $Late; $script:other = $Other
+    $script:now = [datetime]::Today.AddHours(12); $script:last = $script:now; $script:way = New-Object System.Collections.Queue
+    $script:at = 0; $script:log = "STALE`n"; $script:unread = ''; $script:presses = 0; $script:page = 0
+    $script:said = @(); $script:checks = @(); $script:ended = 0
+}
+# Playnite writes one line for each game it selects, unless the game has a logo; $Late: it is read only after the next one.
+function Show {
+    if ($script:logos -contains $script:at) { return }
+    $line = "$($script:now.ToString('dd-MM HH:mm:ss.fff'))|WARN |Probe:Image not found: C:\ExtraMetadata\Games\$($list[$script:at])\Logo.png`n"
+    if ($script:late) { $script:log += $script:unread; $script:unread = $line } else { $script:log += $line }
+}
+function Receive([string]$Button) {
+    $to = $script:at + $(switch ($Button) { 'right' { 1 } 'left' { -1 } default { 0 } })
+    if ($to -ne $script:at -and $to -ge 0 -and $to -lt $list.Count) { $script:at = $to; Show }
+    if ($Button -eq 'a' -and ++$script:page % 2 -eq 0) {   # the first A only opens the game's page
+        $game = if ($script:other) { $script:other } else { $list[$script:at] }
+        $script:said += $game; $script:log += "x|INFO |GamesEditor:Starting Probe, $game, ActivityId`n"
     }
 }
+# The clock of the test: presses on their way arrive in order, each at its time.
+function Step-Clock([double]$Seconds) {
+    $until = $script:now.AddSeconds($Seconds)
+    while ($script:way.Count -and $script:way.Peek().At -le $until) { $next = $script:way.Dequeue(); $script:now = $next.At; Receive $next.Button }
+    $script:now = $until
+}
+function Get-Date { $script:now }
+function Start-Sleep([double]$Seconds) { Step-Clock $Seconds }
+function Wait-Until([scriptblock]$Condition, [int]$Seconds) {
+    foreach ($i in 0..($Seconds * 2)) { if (& $Condition) { return $true }; Step-Clock 0.5 }
+    return $false
+}
+function Press([string]$Buttons, [int]$Times = 1) {
+    foreach ($i in 1..$Times) {
+        $script:presses++
+        $lag = if ($script:presses -ge $script:slow[0] -and $script:presses -le $script:slow[1]) { $script:lag } else { 0.05 }
+        $at = $script:now.AddSeconds($lag)
+        if ($at -lt $script:last) { $at = $script:last }
+        $script:last = $at; $script:way.Enqueue(@{ At = $at; Button = $Buttons })
+        Step-Clock 0.3
+    }
+}
+function Get-PlayniteLog { $script:log }
 function Check([string]$Name, [bool]$Ok, [string]$Detail = '') { $script:checks += "$Ok $Name" }
-function Reset-PlayniteList { }
+function Reset-PlayniteList { $script:at = 0; Show }
+function Test-Case([string]$Id, [string]$Title, [scriptblock]$Body) { & $Body }
+function Start-Stream { }
+function Stop-Session { $script:ended++ }
 function Get-LogMark { 0 }
 function Get-LogSince { '' }
-function Wait-Until([scriptblock]$Condition) { [bool](& $Condition) }
 function Get-ForegroundName { 'probe' }
-function Start-Sleep { }
-$ok = Open-Game 'JR2' RIGHT @('probe')
-ConvertTo-Json @{ ok = $ok; opened = @($script:said | Select-Object -Unique); checks = $script:checks }
+NEWLIST
+try { $ok = ACTION } catch { $ok = $_.Exception.Message }
+ConvertTo-Json @{ ok = $ok; opened = @($script:said); checks = $script:checks; ended = $script:ended }
 """
+
+
+TOQUES = r"""& {
+    $count = @{ few = @{ right = 0; none = 0; wrong = 0 }; all = @{ right = 0; none = 0; wrong = 0 } }
+    foreach ($lag in 0.7, 1.4, 1.9) { foreach ($logos in @(), @(2), @(4)) { foreach ($first in 1..9) { foreach ($many in 1, 2, 99) {
+        New-List -Logos $logos -Slow $first, ($first + $many - 1) -Lag $lag
+        try { [void](Open-Game 'JR2' 3 @('probe')) } catch { }   # another game started: counted below
+        $what = if (-not $script:said) { 'none' } elseif ($script:said[0] -eq $list[3]) { 'right' } else { 'wrong' }
+        $count[$(if ($many -gt 2) { 'all' } else { 'few' })][$what]++
+    } } } }
+    $count
+}"""
 
 
 @unittest.skipUnless(SHELL, "sem PowerShell")
 class JogoCerto(unittest.TestCase):
-    """D-E2E-JOGO-ERRADO: o roteiro só aperta A quando o jogo selecionado é o do jr-map.json."""
+    """D-E2E-JOGO-ERRADO: o roteiro só abre o jogo que o jr-map.json diz; na dúvida, não abre nada."""
 
     IDS = [f"{i:08x}-0000-0000-0000-000000000000" for i in range(20)]
 
-    def abrir(self, posicao, jogo, mapa_com_id=True):
-        mapa = json.dumps({"JR2": {"right": posicao, **({"id": jogo} if mapa_com_id else {})}})
-        lista = "@('" + "','".join(self.IDS) + "')"
-        return json.loads(rodar(ABRIR.replace("TOOLS", str(TOOLS)).replace("LIST", lista).replace("MAP", mapa).replace("RIGHT", str(posicao))))
+    def rodar(self, acao, mapa, antiga="", lista=""):
+        linha = f"01-01 00:00:00.000|WARN |Probe:C:\\ExtraMetadata\\Games\\{antiga}\\Logo.png" if antiga else ""
+        codigo = ABRIR
+        for de, para in (("TOOLS", str(TOOLS)), ("LIST;", "@('" + "','".join(self.IDS) + "');"), ("MAP", json.dumps(mapa)),
+                         ("STALE", linha), ("NEWLIST", f"New-List {lista}"), ("ACTION", acao)):
+            codigo = codigo.replace(de, para)
+        return json.loads(rodar(codigo))
+
+    def abrir(self, posicao, jogo, mapa_com_id=True, **como):
+        mapa = {"JR2": {"right": posicao, **({"id": jogo} if mapa_com_id else {})}}
+        return self.rodar(f"Open-Game 'JR2' {posicao} @('probe')", mapa, **como)
 
     def test_na_posicao_do_mapa(self):
         d = self.abrir(3, self.IDS[3])
         self.assertEqual((d["ok"], d["opened"]), (True, [self.IDS[3]]))
+
+    def test_longe_na_lista(self):
+        self.assertEqual(self.abrir(15, self.IDS[15])["opened"], [self.IDS[15]])
 
     def test_primeiro_da_lista(self):
         self.assertEqual(self.abrir(0, self.IDS[0])["opened"], [self.IDS[0]])
@@ -440,6 +500,69 @@ class JogoCerto(unittest.TestCase):
     def test_mapa_sem_o_jogo_nao_abre_nada(self):
         self.assertEqual(self.abrir(3, self.IDS[3], mapa_com_id=False)["opened"], [])
 
+    def test_linha_antiga_do_jogo_nao_conta(self):
+        """O jogo jogado por último aparece no log antes da busca, e o primeiro da lista, com logo, não aparece."""
+        self.assertEqual(self.abrir(3, self.IDS[3], antiga=self.IDS[3], lista="-Logos 0")["opened"], [self.IDS[3]])
+
+    def test_linha_lida_com_atraso_nao_abre_o_vizinho(self):
+        self.assertEqual(self.abrir(3, self.IDS[3], lista="-Late $true")["opened"], [])
+
+    def test_vizinhos_com_logo_nao_atrapalham(self):
+        self.assertEqual(self.abrir(5, self.IDS[5], lista="-Logos 4, 6")["opened"], [self.IDS[5]])
+
+    def test_toques_atrasados_nunca_abrem_outro_jogo(self):
+        """243 situações: toques que chegam até 2 s depois, com e sem vizinho que não aparece no log."""
+        d = self.rodar(TOQUES, {"JR2": {"right": 3, "id": self.IDS[3]}})["ok"]
+        self.assertEqual(d["few"], {"right": 162, "none": 0, "wrong": 0}, "um ou dois atrasados: sempre acha o certo")
+        self.assertEqual(d["all"]["wrong"], 0, "todos atrasados: pode desistir, nunca errar")
+
+    def test_playnite_iniciou_outro_jogo_o_teste_inteiro_para(self):
+        d = self.abrir(3, self.IDS[3], lista=f"-Other '{self.IDS[9]}'")
+        self.assertEqual(d["ok"], "CANCELLED")
+        self.assertTrue(d["checks"][-1].startswith("False"))
+
+    def test_antes_de_tudo_acha_todos_os_jogos_sem_abrir_nenhum(self):
+        mapa = {"JR1": {"right": 3, "id": self.IDS[3]}, "JR2": {"right": 9, "id": self.IDS[9]}}
+        d = self.rodar("Invoke-FindBlock @('JR1', 'JR2')", mapa)
+        self.assertNotEqual(d["ok"], "CANCELLED")
+        self.assertEqual((d["opened"], d["ended"]), ([], 1))
+        self.assertEqual([x[:4] for x in d["checks"]], ["True", "True"])
+
+    def test_faltou_um_jogo_o_teste_para_antes_de_abrir_qualquer_um(self):
+        mapa = {"JR1": {"right": 9, "id": self.IDS[2]}, "JR2": {"right": 9, "id": self.IDS[9]}}
+        d = self.rodar("Invoke-FindBlock @('JR1', 'JR2')", mapa)
+        self.assertEqual((d["ok"], d["opened"], d["ended"]), ("CANCELLED", [], 1))
+
+
+@unittest.skipUnless(SHELL, "sem PowerShell")
+class LinhasDosAtalhos(unittest.TestCase):
+    """D-E2E-ATALHO-LINHA: a linha apertada na aba Atalhos é a da ordem de fábrica do app."""
+
+    def test_as_linhas_do_caso_10b_sao_as_do_app(self):
+        app = (TOOLS.parent / "src/SunshineHelper.Domain/Settings/ShortcutsSettings.cs").read_text(encoding="utf-8-sig")
+        ordem = re.findall(r'new KeyShortcut \{ Id = "(\w+)"', app)
+        d = json.loads(rodar(ATALHOS.replace("TOOLS", str(TOOLS))))
+        self.assertEqual(d, [ordem.index("desktop"), ordem.index("switchWindow")])
+
+
+# Test-Shortcuts de verdade, com o RTSS aberto: quantos "para baixo" antes de cada A.
+ATALHOS = r"""
+$tree = [Management.Automation.Language.Parser]::ParseFile("TOOLS/tablet_e2e.ps1", [ref]$null, [ref]$null)
+$tree.FindAll({ param($n) $n -is [Management.Automation.Language.FunctionDefinitionAst] -and $n.Name -match 'Shortcut' }, $true) |
+    ForEach-Object { . ([scriptblock]::Create($_.Extent.Text)) }
+$script:down = 0; $script:rows = @()
+function Get-Process { 'RTSS' }
+function Open-Tab { $script:down = 0 }
+function Press([string]$Buttons, [int]$Times = 1) { if ($Buttons -eq 'down') { $script:down += $Times } else { $script:rows += $script:down } }
+function Wait-Until { $true }
+function Check { }
+function Get-LogMark { 0 }
+function Get-ForegroundName { 'probe' }
+function Start-Sleep { }
+Test-Shortcuts
+ConvertTo-Json $script:rows
+"""
+
 
 @unittest.skipUnless(SHELL, "sem PowerShell")
 class Roteiro(unittest.TestCase):
@@ -451,7 +574,7 @@ class Roteiro(unittest.TestCase):
     def test_execucao_com_tablet_e_tela_falsos(self):
         """As funções de verdade do tablet_e2e.ps1 rodam quatro casos; só o tablet, a tela e o app.log são falsos."""
         with tempfile.TemporaryDirectory() as pasta:
-            rodar(FALSO.replace("PASTA", pasta).replace("TOOLS", str(TOOLS)))
+            rodar(FALSO.replace("PASTA", pasta).replace("TOOLS", str(TOOLS)).replace("STRANGE", ""))
             raiz = pathlib.Path(pasta)
             dados = json.loads((raiz / "results.json").read_text(encoding="utf-8"))
             self.assertEqual([(c["id"], c["result"]) for c in dados["cases"]],
@@ -474,12 +597,20 @@ class Roteiro(unittest.TestCase):
             self.assertIn("- 02 · fails: broke (JR1)", sumario)
             self.assertIn("sem execução anterior", sumario)
 
+    def test_so_jogos_do_teste_podem_abrir_em_qualquer_caso(self):
+        for jogo, parou in ("id-of-jr1", "False"), ("id-of-another", "True"):
+            with tempfile.TemporaryDirectory() as pasta:
+                rodar(FALSO.replace("PASTA", pasta).replace("TOOLS", str(TOOLS)).replace("STRANGE", jogo))
+                self.assertEqual(pathlib.Path(pasta, "stopped.txt").read_text().strip(), parou, jogo)
+                caso = json.loads(pathlib.Path(pasta, "results.json").read_text(encoding="utf-8"))["cases"][-1]
+                self.assertEqual((caso["id"], caso["result"]), ("02-JR1", "fail" if parou == "True" else "pass"), jogo)
+
 
 # Tudo de tablet_e2e.ps1 entre "Report" e "Playnite", com o que fala com o aparelho trocado por falsos.
 FALSO = r"""
 foreach ($file in 'tablet_adb.ps1', 'tablet_e2e.ps1') {
     $tree = [Management.Automation.Language.Parser]::ParseFile("TOOLS/$file", [ref]$null, [ref]$null)
-    $wanted = 'Hide-Private', 'Get-HiddenNames', 'Write-Hidden', 'Check', 'Note', 'Keep-Shot', 'Test-Case', 'Complete-Case', 'Get-ScriptBuild', 'Save-Report'
+    $wanted = 'Hide-Private', 'Get-HiddenNames', 'Write-Hidden', 'Check', 'Note', 'Keep-Shot', 'Test-Case', 'Complete-Case', 'Get-ScriptBuild', 'Save-Report', 'Test-LastStart'
     $functions = $tree.FindAll({ param($n) $n -is [Management.Automation.Language.FunctionDefinitionAst] -and $wanted -contains $n.Name }, $true)
     $functions | ForEach-Object { . ([scriptblock]::Create($_.Extent.Text)) }
     $rules = $tree.Find({ param($n) $n -is [Management.Automation.Language.AssignmentStatementAst] -and $n.Left.Extent.Text -eq '$script:redactRules' }, $true)
@@ -496,13 +627,19 @@ function Get-LogSince([int]$Mark) { $script:log.Substring($Mark) }
 function Get-TabletClock { "since $($script:current.Id)" }
 function Invoke-Logcat([string]$From) { Write-Hidden $From $Out }
 function Invoke-PcShot { Set-Content -LiteralPath $Out 'picture' }
-function Get-LastGameStart { }
+$script:lastStart = $null; $jrMap = '{"JR1":{"id":"id-of-jr1"}}' | ConvertFrom-Json
+function Get-LastGameStart { $script:lastStart }
 function Set-Status { }
 $run = @{ State = 'running'; Started = Get-Date; Seconds = 0; Blocks = @('lista'); Script = Get-ScriptBuild; App = Get-AppBuild '1.0+a' }
 Test-Case '01' 'passes' { Keep-Shot 'open'; Check 'fine' $true }
 Test-Case '02' 'fails' { $script:log += "line of 02: 192.168.0.9 probe-game`n"; Keep-Shot 'open'; Check 'broke' $false 'probe-game' }
 Test-Case '03' 'to look at' { Check 'fine' $true; Keep-Shot 'tab' -Asked }
 try { Test-Case '04' 'cancelled' { Keep-Shot 'open'; throw 'CANCELLED' } } catch { if ($_.Exception.Message -ne 'CANCELLED') { throw } }
+if ('STRANGE') {
+    $script:stopped = $false
+    try { Test-Case '02-JR1' 'opens another game' { Check 'fine' $true; $script:lastStart = 'x|GamesEditor:Starting Probe, STRANGE, y' } } catch { $script:stopped = $_.Exception.Message -eq 'CANCELLED' }
+    Set-Content 'PASTA/stopped.txt' "$script:stopped"
+}
 """
 
 
