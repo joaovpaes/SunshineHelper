@@ -37,6 +37,9 @@ public sealed record ProfileFormInput
 
     /// <summary>Empty means "use the global launcher delay".</summary>
     public string LauncherDelayText { get; init; } = string.Empty;
+
+    /// <summary>The combos of the profile (<see cref="ProfileComboDraft"/>); null means "use the global ones".</summary>
+    public ProfileControllerSettings? Controller { get; init; }
 }
 
 /// <summary>What is wrong with a profile form; the screen maps each one to a message in
@@ -152,9 +155,7 @@ public static class ProfileForm
             Display = new DisplayProfileSettings { Resolution = resolution, Hdr = hdr, FpsLimit = fps },
             LauncherDelayMs = delay,
             RevertOnDisconnect = input.RevertOnDisconnect,
-            // Not editable here (docs/adr/0020-combos-por-perfil-e-gravacao-pelo-overlay.md): whatever
-            // the file or the overlay saved stays.
-            Controller = existing?.Controller,
+            Controller = input.Controller,
             Curtain = card with { Show = input.ShowCurtain },
         };
 
@@ -195,6 +196,7 @@ public static class ProfileForm
             ShowCurtain = profile.Curtain.Show,
             Card = profile.Curtain with { Show = true },
             LauncherDelayText = profile.LauncherDelayMs?.ToString(CultureInfo.InvariantCulture) ?? string.Empty,
+            Controller = profile.Controller,
         };
     }
 

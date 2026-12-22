@@ -2,8 +2,8 @@
 
 - ID ou PR: PR J4 do ADR 0020
 - Versão: —
-- Situação: melhoria contínua
-- Destino: fora do 0.1 (E48c): ganha teste quando a área for mexida
+- Situação: automatizado
+- Destino: `ProfileCombosTabTests`, `ProfileComboDraftTests` e `ComboRecordingTests` (E18; a aba mudou: só vale depois de Salvar, sem − e +)
 
 **Antes:** um controle ligado ao PC (ou grave pelo overlay, [adr0020-pr-j3-overlay-1](adr0020-pr-j3-overlay-1.md)).
 

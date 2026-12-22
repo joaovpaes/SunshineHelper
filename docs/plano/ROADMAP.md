@@ -50,7 +50,7 @@ As linhas estão na ordem de execução.
 | PV3 | Telas Ajustes e Perfis do overlay com quadros longos (D-OVERLAY-AJUSTES-TRAVA): medir por tela e corrigir o mais lento | — | 0.2 | Fase 1 | feito | EV6 | — | — |
 | PV6 | E23-AVISO-INICIO: fechar ou reproduzir com o log novo | — | 0.2 | Fase 1 | feito | — | — | — |
 | PV8 | Triagem com o João: D-MUSICA-TELA, D-SAIR-JOGO-ABERTO, D-DIAG-SETTINGS-BOM e A7 (fechar, adiar com motivo ou corrigir) | — | 0.2 | Fase 1 | feito | — | — | — |
-| PV9 | Relógio do Playnite atrás do cartão de espera do controle: decisão do João | — | 0.2 | Fase 1 | a fazer | — | — | — |
+| PV9 | Relógio do Playnite atrás do cartão de espera do controle: decisão do João | — | 0.2 | Fase 1 | feito | — | — | — |
 | PV10 | I29, aviso quando um item do perfil falha no começo da transmissão: decisão do João | — | 0.2 | Fase 1 | feito | — | — | — |
 | PV11 | CT1: autoverificação, pacote de diagnóstico e aviso em linguagem simples quando o Sunshine não usa `gamepad_driver = vigembus` com `gamepad = x360`, ou o ViGEmBus não está instalado | — | 0.2 | Fase 1 | feito | — | 0042 | — |
 | PV12 | Playnite em modo janela antes da transmissão: a tela cheia às vezes fecha e abre de novo no começo; reproduzir no AP4 com `-DesktopFirst`; corrigir ou documentar | — | 0.2 | Fase 1 | feito | — | 0062 | — |

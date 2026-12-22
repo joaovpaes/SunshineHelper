@@ -372,7 +372,7 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
         _handler.ChangeEnvironmentIfCurrentAsync(sessionId, active, cancellationToken);
 
     /// <summary>The controller reader, shared by the watcher and the Controller screen.</summary>
-    public IGamepadReader GamepadReader { get; private set; } = new XInputGamepadReader();
+    public IGamepadReader GamepadReader { get; internal set; } = new XInputGamepadReader();
 
     /// <summary>The snapshot store, for the <c>--ui-test</c> scenario that stands a stream up.</summary>
     internal ISessionSnapshotStore SnapshotStore => _store;

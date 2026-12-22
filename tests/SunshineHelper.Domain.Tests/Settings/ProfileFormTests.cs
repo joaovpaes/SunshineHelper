@@ -32,10 +32,37 @@ public class ProfileFormTests
             Controller = new ProfileControllerSettings { CloseGameCombo = combo },
         };
 
-        var result = ProfileForm.Build(Valid() with { Name = "Sala TV" }, existing, NoIds());
+        var result = ProfileForm.Build(ProfileForm.FromProfile(existing) with { Name = "Sala TV" }, existing, NoIds());
 
         result.Profile!.Controller.ShouldNotBeNull().CloseGameCombo.ShouldBe(combo);
         result.Profile.Controller!.OverlayCombo.ShouldBeNull();
+    }
+
+    [Fact]
+    public void Tirar_o_combo_no_formulario_tira_do_perfil_ao_salvar()
+    {
+        var combo = new ComboSettings { Buttons = [GamepadButtons.LeftShoulder, GamepadButtons.RightShoulder, GamepadButtons.Y], HoldMs = 5000 };
+        var existing = ProfileForm.Build(Valid(), null, NoIds()).Profile! with
+        {
+            Controller = new ProfileControllerSettings { CloseGameCombo = combo },
+        };
+
+        var result = ProfileForm.Build(ProfileForm.FromProfile(existing) with { Controller = null }, existing, NoIds());
+
+        result.Profile!.Controller.ShouldBeNull();
+    }
+
+    [Fact]
+    public void A_copia_de_um_perfil_leva_os_combos()
+    {
+        var combos = new ProfileControllerSettings
+        {
+            CloseGameCombo = new ComboSettings { Buttons = [GamepadButtons.LeftShoulder, GamepadButtons.RightShoulder, GamepadButtons.Y], HoldMs = 5000 },
+        };
+        var original = ProfileForm.Build(Valid(), null, NoIds()).Profile! with { Controller = combos };
+        var copy = ProfileForm.FromProfile(original) with { Name = "Copia", ClientNamesText = string.Empty };
+
+        ProfileForm.Build(copy, null, [original.Id]).Profile!.Controller.ShouldBe(combos);
     }
 
     [Fact]
