@@ -50,6 +50,11 @@ Abra este arquivo antes de planejar qualquer código novo que exija teste.
   `%TEMP%\sunshinehelper-tablet`). O roteiro encerra a sessão, devolve o PC e relata o que rodou.
 - Na tela do PC aparece a caixa "Teste automatizado em execução" (`tools/tablet_status.ps1`): progresso, tempo, falhas e
   como cancelar. Não rouba o foco e não sai nas capturas. Sem o Claude: dois cliques em `tools/testar_tablet.cmd`.
+- **Bloco `cortina` (E23, prova do ADR 0034):** fora da lista padrão; `-Only cortina` (ou `cortina-JR2`) `-Rounds 10`,
+  cerca de 2,5 min por volta: conectar, abrir e fechar o jogo, com o `tools/tablet_front.ps1` olhando a tela umas 60 vezes
+  por segundo. Reprova a volta se aparecer janela que não seja a cortina, o fundo preto, o Playnite ou o jogo, da resposta
+  do início da sessão até o jogo fechar; menos de 50 ms (3 quadros) vira nota. Vigia que parou ou ficou mais de 0,5 s sem
+  olhar também reprova. Três voltas seguidas com falha param aquele jogo. Rode antes com `-Rounds 1`.
 - **Pacote da execução (EV1, EV2, EV6):** `%TEMP%\sunshinehelper-tablet\e2e-<data>-<hora>`. Comece pelo `summary.md` (até
   3 KB): contagem, métricas e o que é falha nova, persistente ou consertada contra a execução anterior deste PC. As
   métricas (também em `results.json`, campo `metrics`) saem dos `app.log` dos casos: abertura do overlay (`open-ms`; 1ª

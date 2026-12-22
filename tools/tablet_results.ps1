@@ -5,7 +5,8 @@
 # <run>\results.json   state (running, done, cancelled, error), commit of the script, version and commit of the app, and
 #                      per case: result (pass, fail, cancelled, not-judged), start, seconds, checks and files
 # <run>\report.md      the same, to be read by a person
-# <run>\cases\<id>\    app.log and moonlight.log of that case only (private data hidden); pictures only when it failed
+# <run>\cases\<id>\    app.log and moonlight.log of that case only (private data hidden); pictures only when it failed;
+#                      screen.csv in the block "cortina" (tablet_front.ps1)
 # <run>\summary.md     up to 3 KB, the first thing to read (EV2): counts, the metrics (EV6), and what is new, fixed
 #                      and still failing against the newest earlier run of this PC
 
@@ -58,6 +59,66 @@ function Remove-UnneededShots($Case, [string]$RunDir) {
         Remove-Item -LiteralPath (Join-Path $RunDir $file) -ErrorAction SilentlyContinue
         [void]$Case.Files.Remove($file)
     }
+}
+
+# ---- What showed on the screen (E23) ----------------------------------------------------------------------------------
+# From the lines of tablet_front.ps1: which programs a person would have seen on the PC's screen, and for how long.
+
+function Read-ScreenLooks([string]$Text) {
+    foreach ($line in $Text -split "`r?`n") {
+        $fields = $line.Trim() -split ';', 3
+        if ($fields.Count -lt 3) { continue }   # empty, or caught mid-write
+        $shown = [ordered]@{}
+        foreach ($part in $fields[2] -split ',') {
+            $name, $share = $part -split '=', 2
+            if ($share) { $shown[$name] = [double]::Parse($share, [Globalization.CultureInfo]::InvariantCulture) }
+        }
+        [pscustomobject]@{ At = [datetime]::ParseExact($fields[0], 'yyyy-MM-dd HH:mm:ss.fff', [Globalization.CultureInfo]::InvariantCulture); Gap = [int]$fields[1]; Shown = $shown }
+    }
+}
+
+# Every program out of $Allowed that showed between $From and $To: "shown", or "flashes" when it lasted under $FlashMs
+# (three frames at 60 per second). "complete" is false when the watch did not cover the whole time: then it proves nothing.
+function Measure-ScreenWatch($Looks, [string[]]$Allowed, [datetime]$From, [datetime]$To, [int]$FlashMs = 50, [int]$MaxGapMs = 500) {
+    $looks = @($Looks | Where-Object { $_ })
+    $spans = New-Object System.Collections.Generic.List[object]
+    $drawn = New-Object System.Collections.Generic.List[string]
+    $open = @{}; $gap = 0
+    $complete = $looks.Count -gt 0 -and $looks[0].At -le $From -and ($To - $looks[-1].At).TotalMilliseconds -le 1500
+    for ($i = 0; $i -lt $looks.Count; $i++) {
+        $look = $looks[$i]
+        $start = if ($look.At -gt $From) { $look.At } else { $From }
+        $end = if ($i + 1 -lt $looks.Count -and $looks[$i + 1].At -lt $To) { $looks[$i + 1].At } else { $To }
+        if ($start -ge $end) { continue }
+        $gap = [Math]::Max($gap, $look.Gap)
+        $now = @{}
+        foreach ($name in $look.Shown.Keys) {
+            if ($Allowed -contains $name) { continue }
+            if ($name -eq '?') { $complete = $false; continue }
+            if ($name[0] -eq '~') { if (-not $drawn.Contains($name.Substring(1))) { $drawn.Add($name.Substring(1)) }; continue }
+            $span = $open[$name]
+            if (-not $span) {
+                $span = [pscustomobject]@{ program = $name; at = $start.ToString('HH:mm:ss.fff'); ms = 0; share = 0.0 }
+                $spans.Add($span)
+            }
+            $span.ms += [int][Math]::Round(($end - $start).TotalMilliseconds)
+            $span.share = [Math]::Max($span.share, $look.Shown[$name])
+            $now[$name] = $span
+        }
+        $open = $now
+    }
+    [pscustomobject]@{
+        complete = $complete -and $gap -le $MaxGapMs; longestGapMs = $gap; drawnOver = $drawn.ToArray()
+        shown = @($spans | Where-Object { $_.ms -ge $FlashMs }); flashes = @($spans | Where-Object { $_.ms -lt $FlashMs })
+    }
+}
+
+# "steamwebhelper 1000 ms at 10:00:02.000 (35% of the screen)", up to five.
+function Format-ScreenSpans($Spans) {
+    $spans = @($Spans)
+    $text = @($spans | Select-Object -First 5 | ForEach-Object { "$($_.program) $($_.ms) ms at $($_.at) ($($_.share)% of the screen)" }) -join '; '
+    if ($spans.Count -gt 5) { $text += "; and $($spans.Count - 5) more" }
+    $text
 }
 
 # ---- Metrics (EV6) ----------------------------------------------------------------------------------------------------
