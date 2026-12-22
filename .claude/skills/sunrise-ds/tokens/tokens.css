@@ -55,7 +55,7 @@
   --space-6: 24px; --space-8: 32px; --space-10: 40px; --space-12: 48px; --space-16: 64px;
   /* Cantos discretos como no dashboard do Xbox; pill só para glifos e pontos */
   --radius-xs: 1px; --radius-sm: 2px; --radius-md: 2px; --radius-lg: 3px; --radius-xl: 4px; --radius-pill: 999px;
-  --motion-fast: 120ms; --motion-base: 200ms; --motion-slow: 320ms; --motion-overlay: 600ms; --motion-pulse: 1000ms; --opacity-hint: 0.7; --opacity-hint-dim: 0.4; --ease: cubic-bezier(.2,0,0,1);
+  --motion-fast: 120ms; --motion-base: 200ms; --motion-slow: 320ms; --motion-overlay: 600ms; --motion-pulse: 1000ms; --opacity-hint: 0.7; --opacity-hint-dim: 0.4; --opacity-disabled: 0.55; --ease: cubic-bezier(.2,0,0,1);
   /* Foco no estilo Xbox: contorno sólido (branco no escuro, preto no claro) e leve aumento */
   --focus-width: 3px; --focus-ring: 0 0 0 var(--focus-width) var(--color-focus); --focus-scale: 1.03;
   /* Botões do controle (letras coloridas sobre botão escuro, como no controle Series) */

@@ -1,6 +1,7 @@
 using SunshineHelper.App.Services;
 using SunshineHelper.Application.CloseGame;
 using SunshineHelper.Application.Playnite;
+using SunshineHelper.Domain.Transitions;
 
 namespace SunshineHelper.App.Tests.Rendering;
 
@@ -38,6 +39,11 @@ internal sealed class FakeMainWindowEnvironment : IMainWindowEnvironment
     }
 
     public bool IsRtssRunning() => false;
+
+    public IReadOnlyCollection<CurtainLauncher> InstalledStores { get; set; } =
+        [CurtainLauncher.Steam, CurtainLauncher.Ea, CurtainLauncher.BattleNet];
+
+    public IReadOnlyCollection<CurtainLauncher> FindStores() => InstalledStores;
 
     public void OpenLink(Uri link) => Calls.Add("OpenLink " + link.AbsoluteUri);
 

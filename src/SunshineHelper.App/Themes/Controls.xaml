@@ -599,7 +599,7 @@
                                 <Border x:Name="Knob" CornerRadius="{StaticResource Radius.XSmall}" Width="{StaticResource Size.ToggleKnob}" Height="{StaticResource Size.ToggleKnob}" HorizontalAlignment="Left"
                                          Margin="{StaticResource Toggle.KnobOff}" Background="{DynamicResource Brush.OnAccent}" />
                             </Grid>
-                            <ContentPresenter Margin="{StaticResource Space.Left.3}" VerticalAlignment="Center" RecognizesAccessKey="True">
+                            <ContentPresenter x:Name="Label" Margin="{StaticResource Space.Left.3}" VerticalAlignment="Center" RecognizesAccessKey="True">
                                 <ContentPresenter.Resources>
                                     <Style TargetType="TextBlock">
                                         <Setter Property="TextWrapping" Value="Wrap" />
@@ -609,6 +609,10 @@
                         </DockPanel>
                     </Border>
                     <ControlTemplate.Triggers>
+                        <!-- A switch at the end of a row has its label on the left: no gap after it. -->
+                        <Trigger Property="HasContent" Value="False">
+                            <Setter TargetName="Label" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
                         <Trigger Property="IsChecked" Value="True">
                             <Setter TargetName="Track" Property="Background" Value="{DynamicResource Brush.Accent}" />
                             <Setter TargetName="Knob" Property="HorizontalAlignment" Value="Right" />
@@ -618,7 +622,7 @@
                             <Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource Brush.Focus}" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter Property="Opacity" Value="0.55" />
+                            <Setter Property="Opacity" Value="{StaticResource Opacity.Disabled}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -869,7 +873,7 @@
                             <Setter TargetName="Ring" Property="BorderBrush" Value="{DynamicResource Brush.Focus}" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter Property="Opacity" Value="0.55" />
+                            <Setter Property="Opacity" Value="{StaticResource Opacity.Disabled}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>

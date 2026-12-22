@@ -12,6 +12,9 @@ public enum FeatureGroup
     /// <summary>A permanent preference of the person: stays, in "Features".</summary>
     Preference,
 
+    /// <summary>A permanent preference too: the main switch of the "Game stores" card, above its stores (E24d).</summary>
+    Stores,
+
     /// <summary>A permanent tool for tests and diagnosis: stays, in "Debug".</summary>
     Debug,
 }
@@ -60,7 +63,7 @@ public static class FeatureCatalog
         new FeatureDefinition(MutePlayniteDuringGameKey, "Feature.MutePlayniteDuringGame", OnByDefault: true, Group: FeatureGroup.Preference),
         new FeatureDefinition(MarkProblemKey, "Feature.MarkProblem", Group: FeatureGroup.Debug),
         new FeatureDefinition(EventIdsKey, "Feature.EventIds", OnByDefault: true, Group: FeatureGroup.Debug),
-        new FeatureDefinition(SilentLaunchersKey, "Feature.SilentLaunchers", OnByDefault: true, Group: FeatureGroup.Preference),
+        new FeatureDefinition(SilentLaunchersKey, "Feature.SilentLaunchers", OnByDefault: true, Group: FeatureGroup.Stores),
         new FeatureDefinition(HideTaskbarKey, "Feature.HideTaskbar", OnByDefault: true, Group: FeatureGroup.Preference),
         new FeatureDefinition(SessionBackdropKey, "Feature.SessionBackdrop", OnByDefault: true, Group: FeatureGroup.Preference),
         new FeatureDefinition(HideCursorKey, "Feature.HideCursor", OnByDefault: true, Group: FeatureGroup.Preference),

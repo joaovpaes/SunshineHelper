@@ -53,6 +53,16 @@ public class LocalizationTableTests
         {
             pt.ShouldContainKey($"Curtain.Launcher.{name}");
             en.ShouldContainKey($"Curtain.Launcher.{name}");
+
+            // The "Game stores" card names it without the article.
+            pt.ShouldContainKey($"General.Stores.Name.{name}");
+            en.ShouldContainKey($"General.Stores.Name.{name}");
+        }
+
+        foreach (var detail in Enum.GetNames<SunshineHelper.Domain.Launcher.StoreDetail>())
+        {
+            pt.ShouldContainKey($"General.Stores.{detail}");
+            en.ShouldContainKey($"General.Stores.{detail}");
         }
     }
 

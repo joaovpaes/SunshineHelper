@@ -1135,6 +1135,11 @@
 
                 <TextBlock Margin="{StaticResource Space.Top.8}" Style="{StaticResource Text.CardTitle}" Text="{DynamicResource General.More}" />
 
+<Border x:Name="StoresPanel" Margin="{StaticResource Space.Top.6}" Style="{StaticResource Card}"><StackPanel>
+                    <TextBlock Style="{StaticResource Text.CardTitle}" Text="{DynamicResource General.Stores}" />
+                    <StackPanel x:Name="StoresSwitch" />
+                    <StackPanel x:Name="StoresList" Margin="{StaticResource Space.Top.6}" />
+</StackPanel></Border>
 <Border Margin="{StaticResource Space.Top.6}" Style="{StaticResource Card}"><StackPanel>
                     <TextBlock Style="{StaticResource Text.CardTitle}" Text="{DynamicResource General.LogPath}" />
                     <DockPanel Margin="{StaticResource Space.Top.2}">
