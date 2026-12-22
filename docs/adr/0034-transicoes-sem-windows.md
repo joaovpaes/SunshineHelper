@@ -217,7 +217,8 @@ A parte do Playnite por sessão foi feita no E12 (adendos do ADR 0035). Launcher
 - **Registro:** `curtain#6307` "game window gone; in front: <programa>".
 - **Limite conhecido:** jogo que já estava aberto quando a transmissão começou e nunca passou pela cortina de iniciar ou de
   retomada não tem a janela vigiada (segue o comportamento anterior). Jogo de administrador: o gancho de um programa sem
-  administrador pode não receber o evento; **provar no AP4 com o JR2**.
+  administrador pode não receber o evento; **provar no AP4 com o JR2**. Provado pelo `app.log` de 2026-12-18 21:54:31
+  (JR2 como administrador: `curtain#6307` e a cortina "jogo parou").
 
 ### Adendo D-CORTINA-FECHAR-DEMORADO (jogo que demora a sair, 2026-12-16, decisão do autor: opção A)
 - **Problema (`app.log` de 2026-12-16):** o Khazan sai cerca de 30 s depois do pedido; a cortina de fechar saía aos 5 s
@@ -245,6 +246,20 @@ A parte do Playnite por sessão foi feita no E12 (adendos do ADR 0035). Launcher
 - **Registro:** `channel#1009` "streamed app: named <sim/não>, opens through the gate <sim/não>" (nunca o nome do app).
 - **Custo aceito:** quem usa o Playnite sem o porteiro perde os três recursos até configurar o porteiro. App renomeado no
   Sunshine durante a transmissão vale na próxima.
+
+### Ajuste D-CORTINA-FECHAR-APOS-RETOMADA (fechar o jogo depois de retomar, 2026-12-22)
+- **Problema (`app.log` de 2026-12-16 a 2026-12-21):** nos 43 fechamentos feitos depois de pausar e retomar a transmissão
+  com o jogo aberto, a cortina saiu antes do aviso "jogo parou" (de 0,7 a 31 s antes), e aparecia a tela "em execução" do
+  Playnite. Nos 64 feitos na mesma transmissão em que o jogo abriu, ela esperou.
+- **Causa:** o app só sabia que o Playnite estava com um jogo pelo aviso "jogo iniciando", e o fim da transmissão apaga
+  essa lembrança.
+- **Ajuste, sem regra nova (a saída do adendo E23c passa a valer também depois da retomada):** ao começar a transmissão, o
+  app lê o registro da extensão (`IPlayniteGameSignal`, a mesma leitura do mudo e do "Encerrar sessão"). Registro deixado
+  por um Playnite que já fechou não conta.
+- **Também:** a janela do Playnite que some com esse jogo aberto deixa de ser tomada pelo fim da transmissão (I43c).
+- **Registro:** `curtain#6306` "the stream starts with a game open in Playnite".
+- **Custo aceito:** com o Playnite preso em "em execução" (D-PLAYNITE-PRESO-EM-EXECUCAO), a cortina de fechar vai até o
+  limite também depois de uma retomada, como já ia sem ela.
 
 ### Nota do spike S1 (2026-12-09)
 Cortina × JR1 a JR4 feito pelo teste automatizado no AP4 (`docs/plano/s1-resultado.md`): nenhum dos 4 usa tela cheia

@@ -1,4 +1,5 @@
 using System.Globalization;
+using SunshineHelper.Application.Audio;
 using SunshineHelper.Application.Channel;
 using SunshineHelper.Application.CloseGame;
 using SunshineHelper.Application.Diagnostics;
@@ -93,6 +94,7 @@ public sealed class CurtainService
     private readonly TimeProvider _time;
     private readonly IDiagnosticLog _log;
     private readonly IGameWindowWatch _gameWatch;
+    private readonly IPlayniteGameSignal _playniteGame;
     private readonly CurtainTimings _timings = CurtainTimings.Default;
 
     private CurtainState _state = CurtainState.Hidden;
@@ -151,6 +153,7 @@ public sealed class CurtainService
         TimeProvider time,
         IDiagnosticLog log,
         IGameWindowWatch gameWatch,
+        IPlayniteGameSignal playniteGame,
         Func<bool>? gateRunning = null)
     {
         _surface = surface;
@@ -166,6 +169,7 @@ public sealed class CurtainService
         _time = time;
         _log = log;
         _gameWatch = gameWatch;
+        _playniteGame = playniteGame;
         _gateRunning = gateRunning;
     }
 
@@ -226,6 +230,14 @@ public sealed class CurtainService
         }
 
         Open(CurtainKind.Connect);
+
+        // Playnite said "starting" in the stream before the pause, and the end of that stream forgot it: closing the game
+        // must still wait for its "game running" screen to go (D-CORTINA-FECHAR-APOS-RETOMADA).
+        _playniteRunsGame = _playniteGame.GameIsOpen();
+        if (_playniteRunsGame)
+        {
+            LogNotice("the stream starts with a game open in Playnite");
+        }
     }
 
     private CurtainCard CardOf(ProfileCurtainSettings curtain) => new(

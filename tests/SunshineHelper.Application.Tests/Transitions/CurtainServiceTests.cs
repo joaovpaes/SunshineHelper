@@ -1,4 +1,5 @@
 using Shouldly;
+using SunshineHelper.Application.Audio;
 using SunshineHelper.Application.CloseGame;
 using SunshineHelper.Application.Launcher;
 using SunshineHelper.Application.Pause;
@@ -41,6 +42,7 @@ public class CurtainServiceTests : ICurtainSurface, IPlayniteNoticeSource, IWind
     private readonly List<string> _watches = [];
     private readonly List<string> _playniteWatches = [];
     private Action? _windowGone;
+    private readonly FakeSignal _signal = new();
     private bool _gate = true;
     private readonly GameNameResolver _names;
 
@@ -61,6 +63,7 @@ public class CurtainServiceTests : ICurtainSurface, IPlayniteNoticeSource, IWind
             _time,
             _log,
             this,
+            _signal,
             () => _gate);
         _playnite = _env.Start(100, "Playnite.FullscreenApp", _start);
         _game = _env.Start(200, "Charlie", _start);
@@ -419,6 +422,48 @@ public class CurtainServiceTests : ICurtainSurface, IPlayniteNoticeSource, IWind
 
         _screen[^1].ShouldBe("hide");
         _view!.Kind.ShouldBe(CurtainKind.Close);
+    }
+
+    [Fact]
+    public void Closing_a_game_after_resuming_the_stream_still_waits_for_the_running_screen_to_go()
+    {
+        // D-CORTINA-FECHAR-APOS-RETOMADA: Playnite said "starting" in the stream before the pause.
+        StreamingWithoutCurtain();
+        Notice("starting");
+        _signal.Open = true;
+        _service.StreamEnded();
+        StreamingWithoutCurtain();
+
+        _service.CloseStarted("Delta");
+        _service.CloseSettled(true);
+        _env.Focus(_playnite);
+        _service.Tick();
+        _service.Tick();
+        _service.IsActive.ShouldBeTrue("Playnite still shows the game running");
+
+        Notice("stopped");
+        _time.Now += CurtainService.RunningScreenFade;
+        _service.Tick();
+        _service.Tick();
+
+        _screen[^1].ShouldBe("hide");
+        _log.Entries.ShouldContain(entry => entry.Message == "the stream starts with a game open in Playnite");
+    }
+
+    [Fact]
+    public void A_start_said_by_a_Playnite_that_is_gone_does_not_hold_the_next_stream()
+    {
+        // No stream was on, and that Playnite closed without saying the game stopped.
+        Notice("starting");
+        StreamingWithoutCurtain();
+
+        _service.CloseStarted("Delta");
+        _service.CloseSettled(true);
+        _env.Focus(_playnite);
+        _service.Tick();
+        _service.Tick();
+
+        _screen[^1].ShouldBe("hide");
     }
 
     [Fact]
@@ -847,6 +892,15 @@ public class CurtainServiceTests : ICurtainSurface, IPlayniteNoticeSource, IWind
         public void Dispose() => action();
     }
 
+    private sealed class FakeSignal : IPlayniteGameSignal
+    {
+        public bool Open { get; set; }
+
+        public bool GameIsOpen() => Open;
+
+        public IDisposable Watch(Action changed) => throw new NotSupportedException();
+    }
+
     private List<string> LauncherLines() =>
         [.. _log.Entries.Where(entry => entry.Message.StartsWith("game from ", StringComparison.Ordinal)).Select(entry => entry.Message)];
 
@@ -1075,6 +1129,17 @@ public class CurtainServiceTests : ICurtainSurface, IPlayniteNoticeSource, IWind
         Notice("starting");
         PlayniteCloses();
         _view!.Kind.ShouldBe(CurtainKind.Launch);
+    }
+
+    [Fact]
+    public void Playnites_window_that_goes_after_resuming_with_the_game_open_is_not_the_end()
+    {
+        _signal.Open = true;
+        WatchingPlaynite();
+
+        PlayniteCloses();
+
+        _screen.ShouldBeEmpty();
     }
 
     [Fact]

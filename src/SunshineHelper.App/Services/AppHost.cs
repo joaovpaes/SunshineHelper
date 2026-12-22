@@ -290,6 +290,7 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
             TimeProvider.System,
             _diagnosticLog,
             new WindowsGameWindowWatch(post),
+            new FilePlayniteGameSignal(log: _diagnosticLog),
             new WindowsEndSessionPlaynite().GateRunning);
     }
 
