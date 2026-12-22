@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Threading;
 using SunshineHelper.Application.Controller;
@@ -9,9 +10,10 @@ namespace SunshineHelper.App;
 
 /// <summary>
 /// The "Controle" part of the Profiles screen (docs/adr/0020-combos-por-perfil-e-gravacao-pelo-overlay.md,
-/// section 6): for each combo, whether the profile uses the global one or has its own, with record,
-/// hold time and "use the global". The rules live in <see cref="ComboRecording"/> and
-/// <see cref="ComboEdits"/> (tested); this file only draws and reads the controller while recording.
+/// section 6 and addendum E18): for each combo, whether the profile uses the global one or has its own,
+/// with record and "use the global". Like the other tabs, nothing is saved before "Save". The rules live
+/// in <see cref="ProfileComboDraft"/>, <see cref="ComboRecording"/> and <see cref="ComboEdits"/> (tested);
+/// this file only draws and reads the controller while recording.
 /// </summary>
 public partial class MainWindow
 {
@@ -19,8 +21,10 @@ public partial class MainWindow
 
     private readonly DispatcherTimer _profileRecordTimer = new() { Interval = TimeSpan.FromMilliseconds(50) };
     private readonly List<ProfileComboRow> _profileComboRows = [];
-    private readonly StackPanel _profileCombosBody = new();
-    private readonly TextBlock _profileCombosNote = new();
+
+    /// <summary>The combos on the form, saved or not; null when the profile uses the global ones.</summary>
+    private ProfileControllerSettings? _profileCombos;
+
     private ComboRecording? _profileRecording;
     private ProfileComboRow? _profileRecordingRow;
 
@@ -41,10 +45,6 @@ public partial class MainWindow
         public System.Windows.Controls.Button Record { get; } = new();
 
         public System.Windows.Controls.Button UseGlobal { get; } = new();
-
-        public System.Windows.Controls.Button Less { get; } = new();
-
-        public System.Windows.Controls.Button More { get; } = new();
     }
 
     private void BuildProfileCombos()
@@ -54,14 +54,8 @@ public partial class MainWindow
         var hint = new TextBlock { Style = (Style)FindResource("Text.Dim") };
         hint.SetResourceReference(TextBlock.TextProperty, "Profiles.Combos.Hint");
 
-        _profileCombosNote.SetResourceReference(MarginProperty, "Space.Top.2");
-        _profileCombosNote.Style = (Style)FindResource("Text.Dim");
-        _profileCombosNote.SetResourceReference(TextBlock.TextProperty, "Profiles.Combos.SaveFirst");
-
         ProfileCombosHost.Children.Add(title);
         ProfileCombosHost.Children.Add(hint);
-        ProfileCombosHost.Children.Add(_profileCombosNote);
-        ProfileCombosHost.Children.Add(_profileCombosBody);
 
         foreach (string comboId in _profileComboIds)
         {
@@ -75,73 +69,81 @@ public partial class MainWindow
             row.Record.SetResourceReference(MarginProperty, "Space.Buttons");
             row.Record.Style = (Style)FindResource("Button.Primary");
             row.Record.Click += (_, _) => OnProfileComboRecord(row);
+            AutomationProperties.SetAutomationId(row.Record, "ProfileComboRecord." + comboId);
 
             row.UseGlobal.SetResourceReference(MarginProperty, "Space.Buttons");
             row.UseGlobal.Style = (Style)FindResource("Button.Secondary");
             row.UseGlobal.SetResourceReference(ContentControl.ContentProperty, "Profiles.Combos.UseGlobal");
-            row.UseGlobal.Click += async (_, _) => await OnProfileComboUseGlobalAsync(row);
-
-            row.Less.SetResourceReference(MarginProperty, "Space.Buttons");
-            row.Less.Style = (Style)FindResource("Button.Secondary");
-            row.Less.SetResourceReference(ContentControl.ContentProperty, "Controller.Hold.Less");
-            row.Less.Click += async (_, _) => await OnProfileComboHoldAsync(row, -HoldStepMs);
-
-            row.More.SetResourceReference(MarginProperty, "Space.Buttons");
-            row.More.Style = (Style)FindResource("Button.Secondary");
-            row.More.SetResourceReference(ContentControl.ContentProperty, "Controller.Hold.More");
-            row.More.Click += async (_, _) => await OnProfileComboHoldAsync(row, HoldStepMs);
+            row.UseGlobal.Click += (_, _) => OnProfileComboUseGlobal(row);
+            AutomationProperties.SetAutomationId(row.UseGlobal, "ProfileComboUseGlobal." + comboId);
 
             var buttons = new WrapPanel();
             buttons.Children.Add(row.Record);
             buttons.Children.Add(row.UseGlobal);
-            buttons.Children.Add(row.Less);
-            buttons.Children.Add(row.More);
 
             row.Message.SetResourceReference(MarginProperty, "Space.Top.2");
             row.Message.Style = (Style)FindResource("Text.Dim");
 
-            _profileCombosBody.Children.Add(name);
-            _profileCombosBody.Children.Add(row.State);
-            _profileCombosBody.Children.Add(buttons);
-            _profileCombosBody.Children.Add(row.Message);
+            ProfileCombosHost.Children.Add(name);
+            ProfileCombosHost.Children.Add(row.State);
+            ProfileCombosHost.Children.Add(buttons);
+            ProfileCombosHost.Children.Add(row.Message);
             _profileComboRows.Add(row);
         }
     }
 
-    /// <summary>Puts the combos of the profile on screen from the saved settings.</summary>
-    private void ShowProfileCombos()
-    {
-        var settings = _host.Settings.Current;
-        var profile = FindProfile(settings, _editingProfileId);
-        _profileCombosNote.Visibility = profile is null ? Visibility.Visible : Visibility.Collapsed;
-        _profileCombosBody.Visibility = profile is null ? Visibility.Collapsed : Visibility.Visible;
-        if (profile is null)
-        {
-            return;
-        }
+    /// <summary>The settings as they would be with the combos on the form.</summary>
+    private ProfileComboDraft ComboDraft() => ProfileComboDraft.Of(_host.Settings.Current, _editingProfileId, _profileCombos);
 
+    /// <summary>The form was filled with a profile: its combos, with no message left from the one before.</summary>
+    private void FillProfileCombos(ProfileControllerSettings? combos)
+    {
+        _profileCombos = combos;
         foreach (var row in _profileComboRows)
         {
-            var combo = ComboEdits.InEffect(settings, row.ComboId, profile.Id);
-            bool own = ComboEdits.HasOwn(settings, row.ComboId, profile.Id);
+            row.Message.Text = string.Empty;
+        }
+
+        ShowProfileCombos();
+    }
+
+    /// <summary>A change on this tab: it goes to the form and waits for "Save" like the other fields.</summary>
+    private void PutProfileCombos(ProfileControllerSettings? combos)
+    {
+        _profileCombos = combos;
+        ShowProfileCombos();
+        UpdateEditorState();
+    }
+
+    /// <summary>Puts the combos of the form on screen.</summary>
+    private void ShowProfileCombos()
+    {
+        var draft = ComboDraft();
+        foreach (var row in _profileComboRows)
+        {
+            var combo = ComboEdits.InEffect(draft.Settings, row.ComboId, draft.ProfileId);
+            bool own = ComboEdits.HasOwn(draft.Settings, row.ComboId, draft.ProfileId);
             row.State.Text = string.Format(
                 CultureInfo.CurrentCulture,
                 Text(own ? "Profiles.Combos.Own" : "Profiles.Combos.UsesGlobal"),
                 DescribeButtons(combo.ToMask()),
                 HoldSeconds(combo.HoldMs));
             row.UseGlobal.IsEnabled = own;
-            row.Less.IsEnabled = own;
-            row.More.IsEnabled = own;
             row.Record.SetResourceReference(
                 ContentControl.ContentProperty,
                 ReferenceEquals(row, _profileRecordingRow) ? "Controller.Record.Cancel" : "Profiles.Combos.Record");
         }
     }
 
-    /// <summary>Stops a recording in progress without saving; the caller redraws the rows.</summary>
+    /// <summary>Stops a recording in progress and leaves the form as it was; the caller redraws the rows.</summary>
     private void CancelProfileRecording()
     {
         _profileRecordTimer.Stop();
+        if (_profileRecordingRow is { } row)
+        {
+            row.Message.Text = string.Empty;
+        }
+
         _profileRecording = null;
         _profileRecordingRow = null;
     }
@@ -151,13 +153,7 @@ public partial class MainWindow
         if (_profileRecording is not null)
         {
             CancelProfileRecording();
-            row.Message.Text = string.Empty;
             ShowProfileCombos();
-            return;
-        }
-
-        if (_editingProfileId is not { } profileId)
-        {
             return;
         }
 
@@ -169,7 +165,8 @@ public partial class MainWindow
             return;
         }
 
-        _profileRecording = new ComboRecording(_host.Settings.Current, row.ComboId, profileId);
+        var draft = ComboDraft();
+        _profileRecording = new ComboRecording(draft.Settings, row.ComboId, draft.ProfileId);
         _profileRecordingRow = row;
         row.Message.Text = Text("Overlay.Control.Record.Releasing");
         ShowProfileCombos();
@@ -177,9 +174,7 @@ public partial class MainWindow
     }
 
     /// <summary>One look at the controllers every 50 ms while a combo is being recorded here.</summary>
-    private void OnProfileRecordTick() => _host.Fire(OnProfileRecordTickAsync(), "ui", "OnProfileRecordTick");
-
-    private async Task OnProfileRecordTickAsync()
+    private void OnProfileRecordTick()
     {
         if (_profileRecording is not { } recording || _profileRecordingRow is not { } row || _controllerPoller is null)
         {
@@ -191,8 +186,8 @@ public partial class MainWindow
         recording.Feed(new GamepadSample(_controllerPoller.AnyConnected, held));
         if (recording.Stage == ComboRecordingStage.Proposed)
         {
-            // Here a person is at the PC with the controller in hand: a good combo is kept without
-            // another question. The overlay combo still has to be held once, as everywhere.
+            // Here a person is at the PC with the controller in hand: a good combo goes to the form
+            // without another question. The overlay combo still has to be held once, as everywhere.
             recording.Save();
         }
 
@@ -227,48 +222,34 @@ public partial class MainWindow
                 };
                 row.Message.Text = Text("Overlay.Control.Notice." + notice);
                 return;
-            case ComboRecordingStage.Saved:
+            case ComboRecordingStage.Saved when recording.Result is { } result:
                 CancelProfileRecording();
-                var combo = new ComboSettings { Buttons = ComboCheck.Split(recording.Recorded), HoldMs = recording.HoldMs };
-                string comboId = recording.ComboId;
-                string? profileId = recording.ProfileId;
-                bool saved = await TrySaveProfilesAsync(settings => ComboEdits.WithCombo(settings, comboId, combo, profileId));
-                ShowProfileCombos();
-                row.Message.Text = saved ? Text("Profiles.Combos.Saved") : string.Empty;
+                PutProfileCombos(ComboEdits.Find(result, recording.ProfileId)?.Controller);
+                row.Message.Text = Text("Profiles.Combos.Pending");
                 return;
             default:
                 return;
         }
     }
 
-    private async Task OnProfileComboUseGlobalAsync(ProfileComboRow row)
+    private void OnProfileComboUseGlobal(ProfileComboRow row)
     {
-        if (_editingProfileId is not { } profileId)
+        CancelProfileRecording();
+        var draft = ComboDraft();
+        var changed = ComboEdits.UseGlobal(draft.Settings, row.ComboId, draft.ProfileId);
+
+        // The profile's other combo may have the buttons of the global one: say it here, not at "Save".
+        var combo = ComboEdits.InEffect(changed, row.ComboId, draft.ProfileId);
+        var issues = ComboCheck.Check(combo.ToMask(), combo.HoldMs, ComboEdits.OtherInEffect(changed, row.ComboId, draft.ProfileId).ToMask());
+        if (issues.Count > 0)
         {
+            ShowProfileCombos();
+            row.Message.Text = DescribeIssues(issues);
             return;
         }
 
-        CancelProfileRecording();
-        string comboId = row.ComboId;
-        bool saved = await TrySaveProfilesAsync(settings => ComboEdits.HasOwn(settings, comboId, profileId) ? ComboEdits.UseGlobal(settings, comboId, profileId) : settings);
-        ShowProfileCombos();
-        row.Message.Text = saved ? Text("Profiles.Combos.Saved") : string.Empty;
-    }
-
-    private async Task OnProfileComboHoldAsync(ProfileComboRow row, int deltaMs)
-    {
-        if (_editingProfileId is not { } profileId)
-        {
-            return;
-        }
-
-        CancelProfileRecording();
-        string comboId = row.ComboId;
-
-        // Only a combo of the profile's own is changed here; changing the one it borrows from the
-        // global settings would change every other profile too.
-        _ = await TrySaveProfilesAsync(settings => ComboEdits.HasOwn(settings, comboId, profileId) ? ComboEdits.ChangeHold(settings, comboId, profileId, deltaMs) : settings);
-        ShowProfileCombos();
+        PutProfileCombos(draft.CombosIn(changed));
+        row.Message.Text = string.Empty;
     }
 
     /// <summary>On the Controller screen: which profiles have a combo of their own, since that

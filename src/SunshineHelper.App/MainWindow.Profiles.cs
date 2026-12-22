@@ -79,7 +79,7 @@ public partial class MainWindow
         ProfilesMessage.Text = string.Empty;
         _loadingProfiles = false;
         UpdateModeFields();
-        ShowProfileCombos();
+        FillProfileCombos(input.Controller);
 
         _shownProfile = profile;
         _shownInput = ReadProfileForm();
@@ -123,6 +123,7 @@ public partial class MainWindow
         LauncherDelayText = ProfileDelayBox.Text,
         ShowCurtain = ShowCurtainBox.IsChecked == true,
         Card = _card,
+        Controller = _profileCombos,
     };
 
     private void OnProfileSelected(object sender, SelectionChangedEventArgs e)

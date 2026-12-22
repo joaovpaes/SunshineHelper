@@ -135,7 +135,8 @@ public static class ComboEdits
         }
     }
 
-    private static AppSettings Replace(AppSettings settings, ClientProfile changed)
+    /// <summary>The settings with <paramref name="changed"/> in the place of the profile with its id.</summary>
+    internal static AppSettings Replace(AppSettings settings, ClientProfile changed)
     {
         var profiles = new List<ClientProfile>(settings.Profiles.Count);
         foreach (ClientProfile profile in settings.Profiles)

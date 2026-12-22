@@ -317,7 +317,8 @@ demorar alguns segundos para voltar.
   Um combo novo **do overlay** só vale depois de você segurá-lo uma vez (15 s); sem isso, fica o de antes, para você não
   ficar trancado fora. O combo do overlay não pode ser desligado de dentro do overlay (só na tela do app).
 - **Combo por perfil:** na tela **Perfis**, cada perfil tem a parte **Combos do controle neste perfil**:
-  usa o global, ou um combo só dele (gravado com um controle ligado ao PC, ou pelo overlay durante a transmissão). Serve
+  usa o global, ou um combo só dele (gravado com um controle ligado ao PC, ou pelo overlay durante a transmissão). No app,
+  o combo gravado só vale depois de **Salvar**; o tempo de segurar só de um perfil muda na aba **Controle** do overlay. Serve
   para o controle do celular, que já usa **Select + Y** para parear: no perfil do celular, grave outro combo para fechar o
   jogo (por exemplo LB + RB + Y). Trocar de perfil pela tela Ajustes do overlay troca os combos em até 1 s. A tela
   **Controle** do app continua sendo a dos combos globais e avisa quais perfis têm combo próprio.

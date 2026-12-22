@@ -181,3 +181,23 @@ desenha esta aba; o desenho foi escolhido pelo João (opção A).
 
 B volta um passo; trocar de aba volta aos cartões. As regras da seção 3 (onde o tempo é salvo, o combo do overlay não
 se desliga por ele) e a gravação da seção 4 não mudam. Sem interruptor: muda o desenho, não o que o app faz no PC.
+
+## Adendo E18 (2026-12-22, aceito pelo autor): a aba Controle do editor só vale depois de Salvar
+
+O editor de perfil diz "mudanças só valem depois de salvar", mas a aba Controle gravava na hora: **Cancelar** não desfazia
+um combo gravado por engano. O protótipo não tem os botões − e + do tempo. Decisão do João (opção A):
+
+- **Combos no rascunho:** gravar e "Usar o global" mudam só o formulário, como os outros campos ("Alterações não salvas",
+  **Salvar**, **Cancelar**). A confirmação de segurar o combo novo do overlay uma vez (seção 5) continua.
+- **Sem − e + no editor:** o tempo só de um perfil muda na aba Controle do overlay, durante a transmissão. O combo gravado
+  no editor fica com o tempo do combo que substitui.
+
+Detalhes técnicos, decididos no PR:
+
+- **Perfil novo:** pode ter combos antes do primeiro **Salvar**; a cópia feita com **Duplicar** leva os combos do original.
+- **"Usar o global" é recusado** quando o outro combo do perfil já tem os botões do global, com o motivo na hora.
+- **Risco aceito:** com edições abertas no editor, um combo gravado pelo overlay no mesmo perfil é coberto por **Salvar**,
+  como já acontece com resolução, HDR e FPS; a tela avisa antes.
+
+Regra em `ProfileComboDraft` (Domain). Troca a seção 6 no que diz respeito ao tempo na tela Perfis. O desenho igual ao
+protótipo vem em PR próprio.

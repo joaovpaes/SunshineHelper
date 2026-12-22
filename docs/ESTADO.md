@@ -14,8 +14,9 @@
 - PV2 mesclado (#559): foto do overlay na resolução da tela (adendo 5 do ADR 0015); captura pela placa virou a I45
 - PV10 mesclado (#560): item do perfil que falha no começo vira aviso na 1ª abertura do overlay (João escolheu A);
   sem interruptor. Posição corrigida (#561): aviso no topo da aba Início, em campo próprio
-- PV9 (PR deste ramo): cartões do canto superior direito opacos e maiores, com as letras do overlay (adendo 12 do ADR 0016)
-- **Próximo:** E18 (decisão do João: aba Controle do editor)
+- PV9 mesclado (#562): cartões do canto superior direito opacos e maiores, com as letras do overlay (adendo 12 do ADR 0016)
+- E18, aba Controle do editor (João escolheu A; PR deste ramo): combos só valem no Salvar, sem − e + (adendo E18 do ADR 0020)
+- **Próximo:** E18, desenho dessa aba igual ao protótipo (PR visual); depois o A7
 - Bloqueios: nenhum. Problemas em aberto: `docs/progresso/ABERTOS.md` (gerado)
 - Microtravadas no celular ao abrir o overlay: medir com as estatísticas do Moonlight (sem ID; teste livre)
 - I41 mesclado (#527, #528; `transitions.hideCursor` desligado). **Falta o teste no aparelho:** o mouse some, a linha
@@ -32,7 +33,6 @@
 - 2026-12-20 · `main` (#523) no AP4, JR1, `coverGame` desligado e ligado: 0 falhas; números no `problemas.log`
 
 ## Aguardando o João (máx. 5 linhas: ID · o quê · tipo · bloqueia?)
-- E18 (aba Controle do editor) · decisão da Fase 1 · DECISÃO · não bloqueia
 - RV1, RV2, RV3, RV5, NB1 e NB4 · recomendações da revisão 40, validação e nome · DECISÃO · NB1 e NB4 antes da `v0.2.0`
 - SS0, ADR 0050 e limpeza pós-0.1 · assinatura, proposta a revisar e restos · DECISÃO · não bloqueia
 - D-MUSICA-TELA e ISSUE-4432 · licença para escrever ao Playnite · DECISÃO · não bloqueia
