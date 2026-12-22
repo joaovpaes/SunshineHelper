@@ -330,3 +330,5 @@
 2026-12-21 | - | PV12 | feito | #546 | - | docs(adr): Explain the Playnite restart seen at stream start with window mode open (PV12) | 20 | 0 | nao
 2026-12-21 | - | PV6 | feito | #547 | - | docs(state): Close E23-AVISO-INICIO with the start notices matched (PV6) | 14 | 0 | nao
 2026-12-21 | - | E23-AVISO-INICIO | feito | #547 | - | docs(state): Close E23-AVISO-INICIO with the start notices matched (PV6) | 14 | 0 | nao
+2026-12-21 | - | D-DIAG-SETTINGS-BOM | feito | #548 | - | fix(diagnostics): Strip the byte order mark when reading text for the report (PV8) | 37 | 0 | nao
+2026-12-21 | - | PV8 | feito | - | - | - | - | - | -

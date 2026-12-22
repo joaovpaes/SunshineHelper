@@ -8,9 +8,9 @@
 - PV3, PV11 e PV12 mesclados (#544 a #546); detalhes em `docs/historico/ESTADO-ate-2026-12-21.md`
 - PV6 mesclado (#547, só documentação): de 13 a 21/12 a extensão gravou 301 avisos de início e o app recebeu os 301;
   nenhum se perdeu. O problema do aviso de início está fechado
-- PV8 aprovado pelo João (2026-12-21): corrigir D-DIAG-SETTINGS-BOM (este PR); fechar D-SAIR-JOGO-ABERTO; adiar
-  D-MUSICA-TELA (ADR 0063) e A7 (até o E18). Falta o PR de documentação com os motivos
-- **Próximo:** PR de documentação do PV8; os demais da Fase 1 esperam decisão do João (PV0, PV2, PV9, PV10)
+- PV8 (PR aberto): corrigido o BOM do diagnóstico (#548); fechado o "Sair do Jogo" que fechou o JR4; adiados com
+  motivo D-MUSICA-TELA (correção já decidida no ADR 0063) e A7 (até o E18)
+- **Próximo:** os demais da Fase 1 esperam decisão do João (PV0, PV2, PV9, PV10)
 - Bloqueios: nenhum. Problemas em aberto: `docs/progresso/ABERTOS.md` (gerado)
 - PV2 (abertura do overlay com jogo): PRs #519 a #525 mesclados. Decisão pendente: foto reduzida em 4K (custo de 63 a
   94 ms) ou seguir para a I40. Microtravadas no celular: medir com as estatísticas do Moonlight
@@ -36,7 +36,7 @@
 - D-MUSICA-TELA e ISSUE-4432 · licença para escrever ao Playnite · DECISÃO · não bloqueia
 
 ## Ajustes de processo pendentes (máx. 5 linhas; levar no próximo PR de trabalho)
-- Fechamento do #546 e do PV6 (`ROADMAP.md`, `diario.log`, `problemas.log`): levados no PR do PV8
+- nenhum
 
 ## Histórico
 `docs/historico/ESTADO-ate-2026-12-21.md` tem o texto inteiro até esta data (não ler na rotina)

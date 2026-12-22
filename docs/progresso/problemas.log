@@ -285,3 +285,7 @@
 2026-12-21 | D-E2E-ATALHO-LINHA | aberto | 2 | roteiro do tablet (10b) escolhe a linha errada na aba Atalhos: o app enviou Esc no lugar de Win+D; parece a posição da linha, não o app | e2e-20261221-192339 e e2e-20261221-193121, cases/10b/app.log: shortcut: sent 'Escape' (Esc)
 2026-12-21 | D-OVERLAY-AJUSTES-TRAVA | resolvido | 0 | Mesclado (#544): perf(overlay): Count frames during a resolution or HDR change apart (PV3) | PR #544
 2026-12-21 | E23-AVISO-INICIO | resolvido | 2 | Mesclado (#547): docs(state): Close E23-AVISO-INICIO with the start notices matched (PV6) | PR #547
+2026-12-21 | D-DIAG-SETTINGS-BOM | resolvido | 0 | Mesclado (#548): fix(diagnostics): Strip the byte order mark when reading text for the report (PV8) | PR #548
+2026-12-21 | D-SAIR-JOGO-ABERTO | descartado | 2 | triagem PV8 (2026-12-21): nao repetiu em 13 dias; fechar o launcher que o app abriu e o desenho do E24; reabrir se voltar | ABERTOS.md; adendo E24 do ADR 0034
+2026-12-21 | D-MUSICA-TELA | aberto | 6 | triagem PV8 (2026-12-21): adiado; a correcao ja esta decidida no ADR 0063 (silenciar o Playnite pelo mixer), entra com o E46; contorno: desmarcar Silenciar quando em segundo plano | ADR 0063; ADR 0022 adendo 6
+2026-12-21 | A7 | aberto | 1 | triagem PV8 (2026-12-21): adiado ate o E18; excecao do L1 mantida (PR 180); mexer antes refaria o trabalho | PR 180
