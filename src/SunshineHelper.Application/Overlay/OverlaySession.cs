@@ -56,6 +56,7 @@ public sealed partial class OverlaySession
     private string? _sessionId;
     private string? _note;
     private OverlayNoteKind _noteKind;
+    private string? _startNote;
     private OverlayScreen _lastScreen;
     private TimeSpan _nextWindowsRefresh;
     private TimeSpan _nextPlayniteQuiet;
@@ -91,7 +92,7 @@ public sealed partial class OverlaySession
 
     /// <summary>What the overlay shows right now, for the <c>--ui-test</c> mode (ROADMAP TA5b): which
     /// screen, which row, the question and the note. Read-only; nothing in the app depends on it.</summary>
-    public OverlayProbe Probe => new(_model.Screen, _model.Selected, _model.Confirming, _note, _noteKind);
+    public OverlayProbe Probe => new(_model.Screen, _model.Selected, _model.Confirming, _note, _noteKind, _startNote);
 
     /// <summary>Opens the overlay. Does nothing when it is already open.</summary>
     public void Open()
@@ -1181,6 +1182,8 @@ public sealed partial class OverlaySession
         string profileText = change.ProfileId ?? "-";
         if (result is { Status: SessionChangeStatus.Changed } done)
         {
+            // What the start could not do no longer describes the PC.
+            _startNote = null;
             if (done.Notices.Count == 0)
             {
                 _note = Text("Overlay.Applied");
@@ -1315,6 +1318,7 @@ public sealed partial class OverlaySession
         if (error is null)
         {
             _model.MarkRestored();
+            _startNote = null;
             _statusText = Text("Overlay.Status.Restored");
             _statusIdle = true;
             _note = Text("Overlay.Restored");
@@ -1380,25 +1384,25 @@ public sealed partial class OverlaySession
     {
         _window?.Render(
             _model,
-            new OverlayView(_statusText, _statusIdle, _note, _noteKind, _busy, _host.Pause.IsPaused, _host.PlayniteMuted, _nowPlaying, _host.Pause.FrozenProcess));
+            new OverlayView(_statusText, _statusIdle, _note, _noteKind, _busy, _host.Pause.IsPaused, _host.PlayniteMuted, _nowPlaying, _host.Pause.FrozenProcess, _startNote));
     }
 
-    /// <summary>A text with its <c>{0}</c> and <c>{1}</c> filled in.</summary>
     /// <summary>PV10 (I29): what did not work at the start of the stream, the first time the overlay opens; the app
-    /// hands it over once, so the next opening is quiet.</summary>
+    /// hands it over once, so the next opening is quiet. Apart from the note, which other messages replace.</summary>
     private void TellStartNotices()
     {
         IReadOnlyList<UserNotice> notices = _host.TakeStartNotices();
         if (notices.Count == 0)
         {
+            _startNote = null;
             return;
         }
 
-        _note = Fill("Overlay.StartWarnings", UserNotice.Join(notices, Text));
-        _noteKind = OverlayNoteKind.Warn;
+        _startNote = Fill("Overlay.StartWarnings", UserNotice.Join(notices, Text));
         _host.Log(DiagnosticLevel.Warning, "overlay", "start notices shown: " + string.Join(", ", notices.Select(notice => notice.Key)));
     }
 
+    /// <summary>A text with its <c>{0}</c> and <c>{1}</c> filled in.</summary>
     private string Fill(string key, string first, string second = "") =>
         Text(key)
             .Replace("{0}", first, StringComparison.Ordinal)

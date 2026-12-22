@@ -1,12 +1,14 @@
 using Shouldly;
-using SunshineHelper.Application.Overlay;
+using SunshineHelper.Application.Controller;
+using SunshineHelper.Application.Pause;
 using SunshineHelper.Application.Session;
 using SunshineHelper.Domain.Gamepad;
 using Xunit;
 
 namespace SunshineHelper.App.Tests.Overlay;
 
-/// <summary>PV10 (I29): what did not work at the start of the stream shows the first time the overlay opens, once.</summary>
+/// <summary>PV10 (I29): what did not work at the start of the stream shows the first time the overlay opens, once, in a
+/// place of its own at the top of the home screen (D-OVERLAY-AVISO-INICIO).</summary>
 public sealed class OverlayStartNoticeTests : OverlayHostTest
 {
     [Fact]
@@ -22,8 +24,9 @@ public sealed class OverlayStartNoticeTests : OverlayHostTest
         Host.Open();
         Step();
 
-        Host.Probe.Note.ShouldBe("start: no fps. no rtss.");
-        Host.Probe.NoteKind.ShouldBe(OverlayNoteKind.Warn);
+        Host.Probe.StartNote.ShouldBe("start: no fps. no rtss.");
+        Surface.View!.StartNote.ShouldBe("start: no fps. no rtss.");
+        Surface.View!.Note.ShouldBeNull();
         Warned("start notices shown").ShouldBeTrue();
     }
 
@@ -40,7 +43,55 @@ public sealed class OverlayStartNoticeTests : OverlayHostTest
         Host.Open();
         Step();
 
-        Host.Probe.Note.ShouldBeNull();
+        Surface.View!.StartNote.ShouldBeNull();
+    }
+
+    [Fact]
+    public void A_pause_that_fails_in_the_same_opening_does_not_take_its_place()
+    {
+        Start();
+        Services.StartNotices.Add(new UserNotice(UserNotice.NotChanged, "fps"));
+        Services.Pauser.FreezeResult = ProcessPauseResult.Failed;
+
+        Host.Open();
+        Step();
+
+        Surface.View!.StartNote.ShouldNotBeNull();
+        Surface.View!.Note.ShouldBe("Overlay.Note.NotPausedFailed");
+    }
+
+    [Fact]
+    public void A_pause_that_ends_late_takes_away_only_its_own_note()
+    {
+        Start();
+        Services.StartNotices.Add(new UserNotice(UserNotice.NotChanged, "fps"));
+        var hold = Services.PausedStore.Hold = new TaskCompletionSource();
+        Host.Open();
+        Clock.Advance(TimeSpan.FromMilliseconds(300));
+        Surface.View!.Note.ShouldBe("Overlay.Note.NotPausedSlow");
+
+        hold.SetResult();
+        Step();
+
+        Surface.View!.Note.ShouldBeNull();
+        Surface.View!.StartNote.ShouldNotBeNull();
+    }
+
+    [Fact]
+    public void A_profile_applied_from_the_overlay_takes_it_away()
+    {
+        Start();
+        Services.StartNotices.Add(new UserNotice(UserNotice.NotChanged, "fps"));
+        Host.Open();
+        Step();
+        GoTo(OverlayScreen.Profiles);
+        Surface.View!.StartNote.ShouldNotBeNull();
+
+        Press(GamepadButtons.DPadDown);
+        Press(GamepadButtons.A);
+
+        Surface.View!.Note.ShouldBe("Overlay.Applied");
+        Surface.View!.StartNote.ShouldBeNull();
     }
 
     [Fact]
@@ -51,6 +102,7 @@ public sealed class OverlayStartNoticeTests : OverlayHostTest
         Host.Open();
         Step();
 
-        Host.Probe.Note.ShouldBeNull();
+        Surface.View!.StartNote.ShouldBeNull();
+        Surface.View!.Note.ShouldBeNull();
     }
 }

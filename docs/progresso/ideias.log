@@ -23,7 +23,6 @@
 2026-12-13 | I25 | nova | claude | - | Congelar o jogo tambem quando a transmissao e pausada (voltar ao Moonlight); hoje so congela com o overlay aberto | -
 2026-12-13 | I26 | nova | claude | - | Overlay oferece so as resolucoes que o driver de video aceita (2000x1200 do tablet e recusada) | -
 2026-12-14 | I28 | nova | usuario | - | Editor de perfil: resolucao escolhida em lista (combo) das resolucoes que o driver aceita no monitor da transmissao, em vez de digitar largura x altura; cobre o limite do driver e evita resolucoes invalidas. Fazer junto com a ideia da mensagem de recusa | -
-2026-12-14 | I29 | nova | usuario | - | Avisar o usuario quando um item do perfil falha no comeco da transmissao (hoje so vai ao log; o aviso do overlay so aparece na troca de perfil) | -
 2026-12-14 | I34 | nova | usuario | 0.2 | Antes da versao estavel 0.2, como ultima etapa de correcao: avaliar separar o OverlaySession.cs (muito grande) por funcao, sem mudar comportamento | -
 2026-12-14 | I34 | aceita | usuario | 0.2 | Antes da versao estavel 0.2, como ultima etapa de correcao: avaliar separar o OverlaySession.cs (muito grande) por funcao, sem mudar comportamento | I34
 2026-12-15 | I35 | nova | usuario | - | Limpar a memoria do PC pelo overlay (como o 'Aumentar' do Microsoft PC Manager), com recurso proprio; ativada pela pessoa, nao e gatilho automatico | -

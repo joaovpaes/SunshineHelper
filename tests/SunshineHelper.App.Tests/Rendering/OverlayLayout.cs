@@ -25,8 +25,9 @@ internal static class OverlayLayout
     /// <summary>The game the fixed data has frozen.</summary>
     private static ProcessIdentity Game => new(10, "ashen_keep", _streamStart.AddMinutes(1));
 
-    /// <summary>The overlay window on <paramref name="screenName"/>; its <c>PanelBorder</c> is the panel.</summary>
-    public static OverlayWindow Open(string screenName, OverlayNowPlaying? nowPlaying = null)
+    /// <summary>The overlay window on <paramref name="screenName"/>; its <c>PanelBorder</c> is the panel. The start note
+    /// is what did not work when the stream began (PV10); null in the reference pictures.</summary>
+    public static OverlayWindow Open(string screenName, OverlayNowPlaying? nowPlaying = null, string? startNote = null, string note = "Profile applied", double width = 768)
     {
         // The overlay is always dark and always asks the app for its texts: put both in place, whatever ran before.
         Sta.UseTheme("Dark");
@@ -35,9 +36,9 @@ internal static class OverlayLayout
         window.PanelHost.LayoutTransform = Transform.Identity;
         window.FooterHost.LayoutTransform = Transform.Identity;
         window.ConfirmLayer.LayoutTransform = Transform.Identity;
-        window.PanelBorder.Width = 768;
+        window.PanelBorder.Width = width;
 
-        var view = new OverlayView("Streaming to Tablet", false, "Profile applied", OverlayNoteKind.Ok, false, true, true, nowPlaying, Game);
+        var view = new OverlayView("Streaming to Tablet", false, note, OverlayNoteKind.Ok, false, true, true, nowPlaying, Game, startNote);
         window.Render(Model(screenName), view);
 
         var content = (FrameworkElement)window.Content;

@@ -12,8 +12,8 @@
   provadas saem da tela até o PV13 (adendo do ADR 0039; `FeatureGroup` no `FeatureCatalog`)
 - PV13 feito (#553 a #558): saem as chaves provadas (overlay, porteiro, Playnite, extensão 1.6.0); `Proven` fica vazio
 - PV2 mesclado (#559): foto do overlay na resolução da tela (adendo 5 do ADR 0015); captura pela placa virou a I45
-- PV10 (PR deste ramo): item do perfil que falha no começo vira aviso na 1ª abertura do overlay (João escolheu A);
-  sem interruptor (só texto na linha de aviso que já existe)
+- PV10 mesclado (#560): item do perfil que falha no começo vira aviso na 1ª abertura do overlay (João escolheu A);
+  sem interruptor. D-OVERLAY-AVISO-INICIO (PR deste ramo): o aviso vai para o topo da aba Início, em campo próprio
 - **Próximo:** PV9 (decisão do João)
 - Bloqueios: nenhum. Problemas em aberto: `docs/progresso/ABERTOS.md` (gerado)
 - Microtravadas no celular ao abrir o overlay: medir com as estatísticas do Moonlight (sem ID; teste livre)

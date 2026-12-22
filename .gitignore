@@ -35,6 +35,7 @@ settings.local.json
 !tests/fixtures/**/*.log
 # Project progress logs are versioned (no personal data, P11)
 !docs/progresso/*.log
+!docs/historico/ideias-feitas.log
 # Pending quota measurement of the PR in progress (tools/fechar_pr.py inicio)
 docs/progresso/.cota-pendente.json
 
