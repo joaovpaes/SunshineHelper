@@ -1,5 +1,4 @@
 using SunshineHelper.Application.Launcher;
-using SunshineHelper.Domain.Features;
 
 namespace SunshineHelper.Infrastructure.Launcher;
 
@@ -12,14 +11,12 @@ namespace SunshineHelper.Infrastructure.Launcher;
 /// file is ever deleted, never anything else of Playnite (P5). Like <see cref="WindowsPlayniteRestartProbe"/>,
 /// this file is also compiled into SunshineHelper.LaunchWait by link: no reflection, only the framework.
 /// </summary>
-public sealed class WindowsPlayniteSafeStart(string program, string settingsPath, string appDataFolder) : IPlayniteSafeStart
+public sealed class WindowsPlayniteSafeStart(string program, string appDataFolder) : IPlayniteSafeStart
 {
     public const string MarkerFileName = "safestart.flag";
 
     public static string DefaultAppDataFolder { get; } = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Playnite");
-
-    public bool SwitchOn() => WindowsPlayniteRestartProbe.ReadSwitch(settingsPath, FeatureCatalog.ClearPlayniteSafeStartKey);
 
     public bool DesktopOpen() => WindowsPlayniteRestartProbe.IsRunningInThisSession(WindowsPlayniteRestartProbe.DesktopProcessName);
 

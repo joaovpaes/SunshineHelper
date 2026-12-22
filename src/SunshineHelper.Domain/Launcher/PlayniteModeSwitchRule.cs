@@ -6,7 +6,6 @@ public enum PlayniteModeSwitchDecision
     ShutDownDesktop,
 
     NoDesktop,
-    SwitchOff,
 
     /// <summary>Desktop Playnite was already open when the gate started the fullscreen one: it did not come from a
     /// switch of mode, so it is left alone.</summary>
@@ -22,16 +21,11 @@ public enum PlayniteModeSwitchDecision
 /// </summary>
 public static class PlayniteModeSwitchRule
 {
-    public static PlayniteModeSwitchDecision Decide(bool switchOn, bool desktopOpenAtStart, bool desktopOpen, bool gameRunning)
+    public static PlayniteModeSwitchDecision Decide(bool desktopOpenAtStart, bool desktopOpen, bool gameRunning)
     {
         if (!desktopOpen)
         {
             return PlayniteModeSwitchDecision.NoDesktop;
-        }
-
-        if (!switchOn)
-        {
-            return PlayniteModeSwitchDecision.SwitchOff;
         }
 
         if (desktopOpenAtStart)

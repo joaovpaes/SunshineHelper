@@ -189,8 +189,6 @@
     <sys:String x:Key="General.Preferences.Hint">O que o app faz na transmissão do Playnite. Ligue ou desligue como preferir; vale na hora, sem reiniciar o app.</sys:String>
     <sys:String x:Key="General.Debug">Debug</sys:String>
     <sys:String x:Key="General.Debug.Hint">Ferramentas para investigar um problema. Não mudam a transmissão.</sys:String>
-    <sys:String x:Key="Feature.RestartOpenPlaynite.Name">Reabrir o Playnite quando a transmissão começa com ele já aberto</sys:String>
-    <sys:String x:Key="Feature.RestartOpenPlaynite.Hint">Só com o porteiro configurado no Sunshine. Se o Playnite (tela cheia) já estava aberto e nenhum jogo roda, o porteiro pede que ele saia e o abre de novo, para o combo de fechar conseguir fechar um jogo de administrador. A tela mostra a área de trabalho por alguns segundos. Desligue para voltar ao jeito anterior.</sys:String>
     <sys:String x:Key="Feature.MutePlayniteDuringGame.Name">Silenciar o Playnite enquanto um jogo roda na transmissão</sys:String>
     <sys:String x:Key="Feature.MutePlayniteDuringGame.Hint">Enquanto um jogo aberto pelo Playnite roda na transmissão, o app silencia o Playnite (só ele, no mixer do Windows) para a música do menu não tocar por baixo do jogo, e tira o mudo quando o jogo fecha ou a transmissão acaba. Se você já tinha silenciado o Playnite, nada muda. Desligue para voltar ao jeito anterior.</sys:String>
     <sys:String x:Key="General.Startup">Iniciar com o Windows</sys:String>
@@ -698,13 +696,9 @@
     <sys:String x:Key="CloseAlert.Busy.Hint">Espere o pedido anterior terminar.</sys:String>
     <sys:String x:Key="Feature.PlayniteNotices.Name">Avisos do Playnite (iniciando, cancelado, parou)</sys:String>
     <sys:String x:Key="Feature.PlayniteNotices.Hint">A extensão do Playnite também avisa o app quando um jogo está iniciando, quando o início é cancelado e quando o jogo para, e qual é a capa do jogo (só o caminho de uma imagem que o Playnite já guarda). Nada muda na tela ainda: a cortina e o overlay vão usar. Vale a partir do próximo jogo iniciado no Playnite.</sys:String>
-    <sys:String x:Key="Feature.PlayniteSessionSettings.Name">Playnite durante a transmissão (fica na tela, volta, sem música)</sys:String>
-    <sys:String x:Key="Feature.PlayniteSessionSettings.Hint">Durante a transmissão, a extensão do Playnite deixa o Playnite na tela quando o jogo inicia, traz o Playnite de volta quando o jogo fecha, não fecha os launchers e silencia a música do menu. No fim da transmissão, as suas opções do Playnite voltam; o que você mudar no Playnite durante a transmissão fica valendo. Precisa da extensão 1.2.0.</sys:String>
     <sys:String x:Key="Feature.PlayniteRescueMenu.Name">Restaurar o PC pelo menu do Playnite</sys:String>
     <sys:String x:Key="Feature.PlayniteRescueMenu.Hint">Põe "SunshineHelper: Restaurar o PC" no menu principal do Playnite. Escolher o item faz o mesmo que "Restaurar agora" do overlay: a tela, o HDR, o limite de FPS e as opções do Playnite voltam ao que eram antes da transmissão. Precisa da extensão 1.3.0 e do app aberto.</sys:String>
     <sys:String x:Key="Feature.Curtain.Name">Cortina de transição</sys:String>
-    <sys:String x:Key="Feature.ClearPlayniteSafeStart.Name">Pular a pergunta de modo seguro do Playnite na transmissão</sys:String>
-    <sys:String x:Key="Feature.ClearPlayniteSafeStart.Hint">Só com o porteiro configurado no Sunshine. Quando uma transmissão termina com o Playnite ainda abrindo, na próxima vez ele pergunta sobre o modo seguro e a transmissão espera um mouse. O porteiro apaga essa marca que sobrou antes de abrir o Playnite. Abrindo o Playnite no PC, a pergunta continua.</sys:String>
     <sys:String x:Key="Feature.Curtain.Hint">Cobre a tela enquanto a transmissão conecta e enquanto um jogo abre ou fecha, para o Windows não aparecer. A abertura do jogo precisa também dos avisos do Playnite ligados.</sys:String>
     <sys:String x:Key="Feature.SilentLaunchers.Name">Abrir as lojas em silêncio na transmissão</sys:String>
     <sys:String x:Key="Feature.SilentLaunchers.Hint">Abre o Steam sem janela quando a transmissão começa e, 5 minutos depois do fim, pede para ele fechar. Só fecha o que o app abriu, e espera se houver um jogo da Steam rodando.</sys:String>
@@ -712,14 +706,8 @@
     <sys:String x:Key="Feature.HideTaskbar.Hint">Liga o "ocultar automaticamente a barra de tarefas" do Windows enquanto a transmissão dura e devolve a sua escolha no fim. Se ela já se ocultava, nada muda.</sys:String>
     <sys:String x:Key="Feature.SessionBackdrop.Name">Tela preta atrás de tudo na transmissão</sys:String>
     <sys:String x:Key="Feature.SessionBackdrop.Hint">Uma janela preta do app fica atrás de todas as outras enquanto a transmissão dura, para o papel de parede e os ícones da área de trabalho nunca aparecerem entre o jogo e o Playnite. O papel de parede não muda, e a janela some no fim.</sys:String>
-    <sys:String x:Key="Feature.ReactivatePlaynite.Name">Devolver o controle ao Playnite depois de um jogo</sys:String>
-    <sys:String x:Key="Feature.ReactivatePlaynite.Hint">O Playnite em tela cheia ignora o controle quando fica na frente sem ter sido reativado (um jogo que abre por trás dele, por exemplo). Durante a transmissão, alguns segundos depois de um jogo abrir ou fechar, se o Playnite está na frente, o app avisa a ele que está ativo. Nada muda na tela nem nos arquivos do Playnite.</sys:String>
-    <sys:String x:Key="Feature.QuietPlaynite.Name">Não deixar os botões do overlay chegarem ao Playnite</sys:String>
-    <sys:String x:Key="Feature.QuietPlaynite.Hint">Depois de uma troca de HDR ou de resolução, o Playnite em tela cheia pode voltar a receber o controle por trás do overlay, e um A do overlay pode abrir um jogo. Enquanto o overlay está aberto, o app avisa ao Playnite que ele não é o programa ativo e, quando o overlay fecha sobre ele, avisa que está ativo de novo. Nada muda na tela nem nos arquivos do Playnite.</sys:String>
     <sys:String x:Key="Feature.HoldStickCombo.Name">Não deixar o combo do overlay abrir os filtros do Playnite</sys:String>
     <sys:String x:Key="Feature.HoldStickCombo.Hint">Enquanto a transmissão está ligada, a extensão do Playnite segura por um instante o aperto do LS e do RS. Apertando os dois, o overlay abre sem o Playnite abrir os painéis de filtros; um analógico sozinho funciona como antes, só um instante depois. Precisa da extensão SunshineHelper 1.5.0 no Playnite. Nada muda nos arquivos do Playnite.</sys:String>
-    <sys:String x:Key="Feature.RestartDesktopPlaynite.Name">Reabrir o Playnite quando a transmissão começa com ele aberto em modo janela</sys:String>
-    <sys:String x:Key="Feature.RestartDesktopPlaynite.Hint">Só com o porteiro configurado no Sunshine. Se o Playnite estava aberto em modo janela e nenhum jogo roda, o porteiro pede que ele saia e o abre em tela cheia, para Sair do Jogo no Moonlight fechar o Playnite. A tela mostra a área de trabalho por alguns segundos. No fim da transmissão, o app abre o modo janela de novo.</sys:String>
     <sys:String x:Key="Feature.ControllerNotice.Name">Aviso de esperando o controle</sys:String>
     <sys:String x:Key="Feature.ControllerNotice.Hint">No começo da transmissão, enquanto o PC ainda não vê o controle, um aviso no canto da tela diz que espera o controle. Depois de 30 segundos ele vira um ícone pequeno de controle desconectado, que pisca de leve até o controle ser reconhecido.</sys:String>
     <sys:String x:Key="PlayniteRescue.Title">SunshineHelper · Restaurar o PC</sys:String>

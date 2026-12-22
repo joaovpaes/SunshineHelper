@@ -1,8 +1,6 @@
 using System.Text.Json.Nodes;
 using SunshineHelper.Application.Diagnostics;
-using SunshineHelper.Application.Features;
 using SunshineHelper.Application.Session;
-using SunshineHelper.Domain.Features;
 using SunshineHelper.Domain.Launcher;
 using SunshineHelper.Domain.Session;
 
@@ -32,7 +30,7 @@ public interface IPlayniteDesktop
 /// (P2; addendum 10 of docs/adr/0062-porteiro-da-transmissao-playnite-ja-aberto.md). The gate records the change,
 /// because it runs after the session has been applied; this module only puts it back.
 /// </summary>
-public sealed class PlayniteDesktopModule(IPlayniteDesktop desktop, IFeatureFlags flags, IDiagnosticLog log) : IEnvironmentModule
+public sealed class PlayniteDesktopModule(IPlayniteDesktop desktop, IDiagnosticLog log) : IEnvironmentModule
 {
     public const string ModuleId = "playnite-desktop";
 
@@ -50,7 +48,7 @@ public sealed class PlayniteDesktopModule(IPlayniteDesktop desktop, IFeatureFlag
         Task.FromResult(new ModuleSnapshot { PayloadVersion = CurrentPayloadVersion, Payload = new JsonObject() });
 
     public Task<ApplyOutcome> ApplyAsync(DesiredEnvironment desired, CancellationToken cancellationToken) =>
-        Task.FromResult(flags.IsEnabled(FeatureCatalog.RestartDesktopPlayniteKey) ? ApplyOutcome.Changed() : ApplyOutcome.NothingToDo());
+        Task.FromResult(ApplyOutcome.Changed());
 
     public Task<RevertOutcome> RevertAsync(ModuleSnapshot snapshot, CancellationToken cancellationToken) =>
         Task.FromResult(ReopenIfMarked());

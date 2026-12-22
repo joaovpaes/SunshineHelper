@@ -15,7 +15,7 @@ public sealed class WindowsPlayniteDesktopTests : IDisposable
     public void ReadsTheMarkTheGateWroteAndForgetsIt()
     {
         var gate = new WindowsPlayniteRestartProbe(
-            Path.Combine(_folder, "Playnite.FullscreenApp.exe"), "settings.json", "game.json", MarkPath);
+            Path.Combine(_folder, "Playnite.FullscreenApp.exe"), "game.json", MarkPath);
 
         gate.MarkDesktopClosed().ShouldBeNull();
         var desktop = new WindowsPlayniteDesktop(MarkPath);

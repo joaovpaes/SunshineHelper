@@ -1,7 +1,5 @@
 using System.Text.Json.Nodes;
-using SunshineHelper.Application.Features;
 using SunshineHelper.Application.Session;
-using SunshineHelper.Domain.Features;
 using SunshineHelper.Domain.Session;
 
 namespace SunshineHelper.Application.Playnite;
@@ -29,12 +27,10 @@ public sealed class PlayniteSessionModule : IEnvironmentModule
     private const int CurrentPayloadVersion = 1;
 
     private readonly IPlayniteSessionRequest _request;
-    private readonly IFeatureFlags _flags;
 
-    public PlayniteSessionModule(IPlayniteSessionRequest request, IFeatureFlags flags)
+    public PlayniteSessionModule(IPlayniteSessionRequest request)
     {
         _request = request;
-        _flags = flags;
     }
 
     public string Id => ModuleId;
@@ -51,17 +47,12 @@ public sealed class PlayniteSessionModule : IEnvironmentModule
     {
         ArgumentNullException.ThrowIfNull(desired);
 
-        if (!_flags.IsEnabled(FeatureCatalog.PlayniteSessionSettingsKey))
-        {
-            return Task.FromResult(ApplyOutcome.NothingToDo());
-        }
-
         return Task.FromResult(_request.Write()
             ? ApplyOutcome.Changed()
             : ApplyOutcome.Failed("Não foi possível pedir à extensão do Playnite os ajustes da sessão."));
     }
 
-    /// <summary>Deletes the request with the switch off too: a file left by an older session must go.</summary>
+    /// <summary>Deletes the request even when this session did not write it: a file left by an older session must go.</summary>
     public Task<RevertOutcome> RevertAsync(ModuleSnapshot snapshot, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(snapshot);

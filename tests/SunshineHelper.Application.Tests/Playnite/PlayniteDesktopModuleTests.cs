@@ -1,13 +1,11 @@
 using Shouldly;
 using SunshineHelper.Application.Channel;
 using SunshineHelper.Application.Diagnostics;
-using SunshineHelper.Application.Features;
 using SunshineHelper.Application.Playnite;
 using SunshineHelper.Application.Session;
 using SunshineHelper.Application.Tests.Channel;
 using SunshineHelper.Application.Tests.Session;
 using SunshineHelper.Application.Tests.Settings;
-using SunshineHelper.Domain.Features;
 using SunshineHelper.Domain.Session;
 using SunshineHelper.Domain.Settings;
 using SunshineHelper.Protocol;
@@ -18,18 +16,13 @@ namespace SunshineHelper.Application.Tests.Playnite;
 public sealed class PlayniteDesktopModuleTests
 {
     private readonly FakeDesktop _desktop = new();
-    private readonly FakeFlags _flags = new();
 
-    [Theory]
-    [InlineData(true, ApplyStatus.Changed)]
-    [InlineData(false, ApplyStatus.NothingToDo)]
-    public async Task IsRevertedAtTheEndOnlyWithTheSwitchOn(bool on, ApplyStatus expected)
+    [Fact]
+    public async Task IsAlwaysRevertedAtTheEnd()
     {
-        _flags.On = on;
-
         ApplyOutcome outcome = await Module().ApplyAsync(new DesiredEnvironment(), TestContext.Current.CancellationToken);
 
-        outcome.Status.ShouldBe(expected);
+        outcome.Status.ShouldBe(ApplyStatus.Changed);
         _desktop.Started.ShouldBeEmpty();
     }
 
@@ -102,7 +95,6 @@ public sealed class PlayniteDesktopModuleTests
     {
         // AP4, 2026-12-14: Moonlight leaves the stream before "Quit", so the disconnect reverts the session
         // with fullscreen Playnite still open, and the quit finds nothing left to revert.
-        _flags.On = true;
         _desktop.Mark = new PlayniteDesktopMark("x", FromThisBoot: true);
         _desktop.FullscreenOpen = true;
         using var handler = NewHandler();
@@ -151,20 +143,13 @@ public sealed class PlayniteDesktopModuleTests
             new TriggerRequest { Op = op, Reason = reason, Client = new ClientInfo { Name = "Tablet" } },
             TestContext.Current.CancellationToken);
 
-    private PlayniteDesktopModule Module() => new(_desktop, _flags, new RecordingLog());
+    private PlayniteDesktopModule Module() => new(_desktop, new RecordingLog());
 
     private async Task<RevertOutcome> RevertAsync()
     {
         PlayniteDesktopModule module = Module();
         ModuleSnapshot snapshot = await module.CaptureAsync(TestContext.Current.CancellationToken);
         return await module.RevertAsync(snapshot, TestContext.Current.CancellationToken);
-    }
-
-    private sealed class FakeFlags : IFeatureFlags
-    {
-        public bool On { get; set; }
-
-        public bool IsEnabled(string key) => On && key == FeatureCatalog.RestartDesktopPlayniteKey;
     }
 
     private sealed class RecordingLog : IDiagnosticLog

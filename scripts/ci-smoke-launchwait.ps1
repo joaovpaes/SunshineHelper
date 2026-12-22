@@ -1,9 +1,9 @@
 # TA4b (F-7): the published gate (SunshineHelper.LaunchWait) against a Playnite of pretend, on the CI runner.
 # Replaces steps 1, 3, 4 and 5 of the manual script f7-porteiro-reabre-playnite (docs/testes).
-#   1. Switch on, Playnite open, no game, no desktop mode: the gate asks it to quit, starts it again, and ends
-#      (exit 0) when it closes.
-#   2. A game still running: nothing is closed ("GameRunning"). Desktop Playnite open: "DesktopOpen".
-#   3. Switch off: "SwitchOff" and the behavior of before.
+#   1. Playnite open, no game, no desktop mode: the gate asks it to quit, starts it again, and ends (exit 0) when it
+#      closes.
+#   2. A game still running: nothing is closed ("GameRunning").
+# Since PV13d the gate reads no switch: the cases with desktop Playnite open are in LaunchWaitServiceTests.
 # What stays for the tablet: the real Playnite saving its data on --shutdown and showing again on the screen.
 # It writes under %LOCALAPPDATA%\SunshineHelper: only run it on a disposable machine (the CI runner).
 param(
@@ -17,26 +17,16 @@ if (-not $env:CI -and -not $Force) { throw 'Only on the CI runner (it writes the
 
 $data = Join-Path $env:LOCALAPPDATA 'SunshineHelper'
 $appLog = Join-Path $data 'logs\app.log'
-$settingsPath = Join-Path $data 'settings.json'
 $recordPath = Join-Path $data 'playnite-game.json'
 $tempRoot = if ($env:RUNNER_TEMP) { $env:RUNNER_TEMP } else { $env:TEMP }
 $work = Join-Path $tempRoot ('launchwait-' + [guid]::NewGuid().ToString('n'))
 $fullscreenFolder = Join-Path $work 'fullscreen'
-$desktopFolder = Join-Path $work 'desktop'
 $fullscreen = Join-Path $fullscreenFolder 'Playnite.FullscreenApp.exe'
 $name = "'Playnite.FullscreenApp.exe'"
 
 function Assert-That([bool]$Condition, [string]$Message) {
     if (-not $Condition) { throw $Message }
     Write-Host "ok: $Message"
-}
-
-function Set-Switch([bool]$On) {
-    New-Item -ItemType Directory -Path $data -Force | Out-Null
-    # The window-mode switch is on by default: written off here, so "desktop Playnite open" means nothing is closed.
-    $flags = @{ 'launcher.restartOpenPlaynite' = $On; 'launcher.restartDesktopPlaynite' = $false }
-    $json = @{ schemaVersion = 2; features = @{ flags = $flags } } | ConvertTo-Json -Depth 5
-    Set-Content $settingsPath $json -Encoding utf8
 }
 
 # The log is written in batches: wait for the line, looking only at what came after $Mark.
@@ -83,17 +73,13 @@ function Stop-AllUntilGateEnds($Gate, [string]$Exe) {
     Remove-Item (Join-Path $fullscreenFolder 'shutdown.flag') -ErrorAction SilentlyContinue
 }
 
-$backup = if (Test-Path $settingsPath) { Get-Content $settingsPath -Raw } else { $null }
 $helper = $null
 try {
-    New-Item -ItemType Directory -Path $fullscreenFolder, $desktopFolder -Force | Out-Null
+    New-Item -ItemType Directory -Path $fullscreenFolder -Force | Out-Null
     Copy-Item (Join-Path (Split-Path $FakePlayniteExe) '*') $fullscreenFolder -Recurse -Force
-    # Desktop Playnite only has to exist as a process with that name: a copy of cmd.exe waiting on ping.
-    Copy-Item "$env:SystemRoot\System32\cmd.exe" (Join-Path $desktopFolder 'Playnite.DesktopApp.exe')
     Remove-Item $recordPath -ErrorAction SilentlyContinue
 
-    # --- 1. Switch on, Playnite open: it is closed, started again, and the gate ends when it closes -------
-    Set-Switch $true
+    # --- 1. Playnite open: it is closed, started again, and the gate ends when it closes ------------------
     $first = Start-Process $fullscreen -PassThru
     $null = $first.Handle
     Assert-That (Wait-Until { (Get-StartCount) -eq 1 }) 'the pretend Playnite is open'
@@ -110,7 +96,7 @@ try {
     Assert-That ($gate.ExitCode -eq 0) 'closing Playnite ends the gate, which exits 0 (the stream would end)'
     Assert-That (Wait-LogLine $mark "ending (${name}): closed") 'the log says the gate ended because Playnite closed'
 
-    # --- 2a. A game still running: nothing is closed ------------------------------------------------------
+    # --- 2. A game still running: nothing is closed ------------------------------------------------------
     $helper = Start-Process cmd.exe -ArgumentList '/c ping -n 100 127.0.0.1' -PassThru -WindowStyle Hidden
     $null = $helper.Handle
     $record = @{ schemaVersion = 1; name = 'Fake Game'; processId = $helper.Id; installDirectory = $work; startedAt = (Get-Date).ToUniversalTime().ToString('o') } | ConvertTo-Json
@@ -126,38 +112,12 @@ try {
     Remove-Item $recordPath -ErrorAction SilentlyContinue
     $helper.Kill(); $helper = $null
     Stop-Ours
-
-    # --- 2b. Desktop Playnite open: nothing is closed ------------------------------------------------------
-    $desktop = Start-Process (Join-Path $desktopFolder 'Playnite.DesktopApp.exe') -ArgumentList '/c ping -n 100 127.0.0.1' -PassThru -WindowStyle Hidden
-    $null = $desktop.Handle
-    $other = Start-Process $fullscreen -PassThru
-    $null = $other.Handle
-    Start-Sleep -Seconds 1
-    $mark = Get-LogMark
-    $gate = Start-Gate
-    Assert-That (Wait-LogLine $mark "not reopening ${name}: DesktopOpen") 'with the desktop Playnite open, nothing is closed'
-    Assert-That (-not $other.HasExited) 'the fullscreen Playnite that was open is still open'
-    Stop-AllUntilGateEnds $gate $fullscreen
-    $desktop.Kill()
-    Stop-Ours
-
-    # --- 3. Switch off: the behavior of before ---------------------------------------------------------------
-    Set-Switch $false
-    $off = Start-Process $fullscreen -PassThru
-    $null = $off.Handle
-    Start-Sleep -Seconds 1
-    $mark = Get-LogMark
-    $gate = Start-Gate
-    Assert-That (Wait-LogLine $mark "not reopening ${name}: SwitchOff") 'with the switch off, Playnite is not closed'
-    Assert-That (-not $off.HasExited) 'with the switch off, the Playnite that was open is untouched'
-    Stop-AllUntilGateEnds $gate $fullscreen
 }
 finally {
     if ($helper -and -not $helper.HasExited) { $helper.Kill() }
     Stop-Ours
     Get-Process 'SunshineHelper.LaunchWait' -ErrorAction SilentlyContinue | Where-Object { $_.Id -eq $gate.Id } | Stop-Process -Force
     Remove-Item $recordPath -ErrorAction SilentlyContinue
-    if ($null -ne $backup) { Set-Content $settingsPath $backup -Encoding utf8 -NoNewline } else { Remove-Item $settingsPath -ErrorAction SilentlyContinue }
     Remove-Item $work -Recurse -Force -ErrorAction SilentlyContinue
 }
 exit 0

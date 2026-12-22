@@ -22,10 +22,10 @@ try
     // Only the fullscreen Playnite is ever reopened (P7); any other program just gets the plain gate.
     bool playnite = target.Name.Equals("Playnite.FullscreenApp.exe", StringComparison.OrdinalIgnoreCase);
     IPlayniteRestartProbe? restart = playnite
-        ? new WindowsPlayniteRestartProbe(args[0], WindowsPlayniteRestartProbe.DefaultSettingsPath, WindowsPlayniteRestartProbe.DefaultGameRecordPath, WindowsPlayniteRestartProbe.DefaultDesktopMarkPath)
+        ? new WindowsPlayniteRestartProbe(args[0], WindowsPlayniteRestartProbe.DefaultGameRecordPath, WindowsPlayniteRestartProbe.DefaultDesktopMarkPath)
         : null;
     IPlayniteSafeStart? safeStart = playnite
-        ? new WindowsPlayniteSafeStart(args[0], WindowsPlayniteRestartProbe.DefaultSettingsPath, WindowsPlayniteSafeStart.DefaultAppDataFolder)
+        ? new WindowsPlayniteSafeStart(args[0], WindowsPlayniteSafeStart.DefaultAppDataFolder)
         : null;
     using LaunchWaitRelease? release = playnite ? LaunchWaitRelease.TryCreate() : null;
     await new LaunchWaitService(target, log, TimeProvider.System, Task.Delay, restart, safeStart, release)

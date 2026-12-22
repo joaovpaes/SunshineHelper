@@ -1,8 +1,6 @@
 using SunshineHelper.Application.Channel;
 using SunshineHelper.Application.CloseGame;
 using SunshineHelper.Application.Diagnostics;
-using SunshineHelper.Application.Features;
-using SunshineHelper.Domain.Features;
 
 namespace SunshineHelper.Application.Playnite;
 
@@ -29,7 +27,6 @@ public sealed class PlayniteOverlayQuiet
     private readonly Func<ForegroundWindow> _front;
     private readonly IPlayniteActivation _activation;
     private readonly ICurrentSettingsProvider _settings;
-    private readonly IFeatureFlags _flags;
     private readonly IDiagnosticLog _log;
     private readonly object _gate = new();
     private bool _open;
@@ -42,14 +39,12 @@ public sealed class PlayniteOverlayQuiet
         Func<ForegroundWindow> front,
         IPlayniteActivation activation,
         ICurrentSettingsProvider settings,
-        IFeatureFlags flags,
         IDiagnosticLog log)
     {
         _finder = finder;
         _front = front;
         _activation = activation;
         _settings = settings;
-        _flags = flags;
         _log = log;
     }
 
@@ -59,7 +54,7 @@ public sealed class PlayniteOverlayQuiet
     {
         lock (_gate)
         {
-            _open = _flags.IsEnabled(FeatureCatalog.QuietPlayniteKey);
+            _open = true;
             _quieted = false;
             _leftInactive = false;
             _window = 0;
@@ -103,7 +98,7 @@ public sealed class PlayniteOverlayQuiet
 
         try
         {
-            if (_open && _window != 0 && _flags.IsEnabled(FeatureCatalog.QuietPlayniteKey))
+            if (_open && _window != 0)
             {
                 _ = _activation.Deactivate(_window);
             }
@@ -115,12 +110,12 @@ public sealed class PlayniteOverlayQuiet
     }
 
     /// <summary>Tells a running Playnite it is not the active program; <paramref name="moment"/> says when, for the
-    /// log. Does nothing when the overlay is closed, when the switch is off or when Playnite is not running.</summary>
+    /// log. Does nothing when the overlay is closed or when Playnite is not running.</summary>
     public void Quiet(string moment)
     {
         lock (_gate)
         {
-            if (!_open || !_flags.IsEnabled(FeatureCatalog.QuietPlayniteKey))
+            if (!_open)
             {
                 return;
             }

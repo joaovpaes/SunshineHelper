@@ -224,7 +224,6 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
         _gameWindows.GetForeground,
         new WindowsPlayniteActivation(),
         Settings,
-        new FeatureFlags(Settings),
         _diagnosticLog);
 
     /// <summary>What the on-screen alert of the close-game combo should show (held, cancelled,
@@ -545,11 +544,10 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
             new WindowsGameWindowController().GetForeground,
             new WindowsPlayniteActivation(),
             settings,
-            new FeatureFlags(settings),
             TimeProvider.System,
             diagnosticLog);
 
-        var playniteDesktop = new PlayniteDesktopModule(new WindowsPlayniteDesktop(), new FeatureFlags(settings), diagnosticLog);
+        var playniteDesktop = new PlayniteDesktopModule(new WindowsPlayniteDesktop(), diagnosticLog);
 
         // One count of display changes for HDR and resolution (D-TELA-CONFERENCIA-ANTIGA).
         var displayTurns = new DisplayChangeTurns();
@@ -563,7 +561,7 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
                     new LauncherModule(new WindowsProcessController(), settings),
                     playniteAudio,
                     playniteDesktop,
-                    new PlayniteSessionModule(new FilePlayniteSessionRequest(), new FeatureFlags(settings)),
+                    new PlayniteSessionModule(new FilePlayniteSessionRequest()),
                     silentLaunchers,
                     new HideTaskbarModule(new WindowsTaskbar(), new FeatureFlags(settings), diagnosticLog),
                     .. (backdrop is null

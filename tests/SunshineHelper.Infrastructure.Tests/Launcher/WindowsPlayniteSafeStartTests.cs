@@ -13,18 +13,6 @@ public sealed class WindowsPlayniteSafeStartTests : IDisposable
 
     private string ProgramFolder => Directory.CreateDirectory(Path.Combine(_folder, "program")).FullName;
 
-    [Theory]
-    [InlineData("{\"features\":{\"flags\":{\"launcher.clearPlayniteSafeStart\":true}}}", true)]
-    [InlineData("{\"features\":{\"flags\":{\"launcher.clearPlayniteSafeStart\":false}}}", false)]
-    [InlineData("{\"features\":{\"flags\":{\"launcher.restartOpenPlaynite\":false}}}", true)] // Not mentioned: catalog default (on since PV0).
-    [InlineData("not json", false)]
-    public void ReadsItsOwnSwitchAndTreatsAnUnreadableFileAsOff(string settings, bool expected)
-    {
-        File.WriteAllText(Path.Combine(_folder, "settings.json"), settings);
-
-        Marker().SwitchOn().ShouldBe(expected);
-    }
-
     [Fact]
     public void RemovesTheMarkerFromBothPlacesPlayniteKeepsIt()
     {
@@ -64,5 +52,5 @@ public sealed class WindowsPlayniteSafeStartTests : IDisposable
     public void Dispose() => Directory.Delete(_folder, recursive: true);
 
     private WindowsPlayniteSafeStart Marker() =>
-        new(Path.Combine(ProgramFolder, "Playnite.FullscreenApp.exe"), Path.Combine(_folder, "settings.json"), AppData);
+        new(Path.Combine(ProgramFolder, "Playnite.FullscreenApp.exe"), AppData);
 }

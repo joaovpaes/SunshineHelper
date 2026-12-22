@@ -27,15 +27,6 @@ public sealed record FeatureDefinition(string Key, string TextKey, bool OnByDefa
 /// docs/interruptores.md (rule of the sh-padroes-codigo skill).</summary>
 public static class FeatureCatalog
 {
-    /// <summary>The gate reopens a fullscreen Playnite that was already open, so the close combo finds
-    /// the game's lineage (F-7, addendum 8 of docs/adr/0062-porteiro-da-transmissao-playnite-ja-aberto.md).</summary>
-    public const string RestartOpenPlayniteKey = "launcher.restartOpenPlaynite";
-
-    /// <summary>The gate also reopens a desktop Playnite that was already open, which would otherwise open the fullscreen
-    /// one outside the gate's lineage, so "Quit" in Moonlight closes it (D-STREAM-NAO-PARA, addendum 10 of
-    /// docs/adr/0062-porteiro-da-transmissao-playnite-ja-aberto.md).</summary>
-    public const string RestartDesktopPlayniteKey = "launcher.restartDesktopPlaynite";
-
     /// <summary>Mutes Playnite in the Windows mixer while a game runs in the stream (Q4,
     /// docs/adr/0063-silenciar-o-playnite-durante-o-jogo.md).</summary>
     public const string MutePlayniteDuringGameKey = "audio.mutePlayniteDuringGame";
@@ -58,11 +49,6 @@ public static class FeatureCatalog
     /// <c>settings.json</c> itself, so the name must not change.</summary>
     public const string PlayniteNoticesKey = "playnite.notices";
 
-    /// <summary>During the stream session the Playnite extension keeps Playnite on screen when a game starts, brings it
-    /// back when the game closes, leaves the launchers open and mutes the menu music; at the end it puts the person's
-    /// values back (E12c, ADR 0034 table; addendum E12c of docs/adr/0035-extensao-do-playnite-em-csharp.md).</summary>
-    public const string PlayniteSessionSettingsKey = "playnite.sessionSettings";
-
     /// <summary>"Restore the PC" in Playnite's main menu (E12d): the extension drops <c>playnite-rescue.json</c> and the app
     /// runs "Restore now". The extension reads this key from <c>settings.json</c> itself (it shows the menu item only
     /// with it on), so the name must not change (addendum E12d of docs/adr/0035-extensao-do-playnite-em-csharp.md).</summary>
@@ -71,11 +57,6 @@ public static class FeatureCatalog
     /// <summary>The transition curtain covers the screen while the stream connects and while a game starts or closes
     /// (E23, docs/adr/0034-transicoes-sem-windows.md). Game start needs <see cref="PlayniteNoticesKey"/> too.</summary>
     public const string CurtainKey = "transitions.curtain";
-
-    /// <summary>The gate deletes Playnite's leftover safe-start marker before opening a closed Playnite, so the safe-mode
-    /// question never blocks the stream (D-PLAYNITE-SAFEMODE, addendum 9 of
-    /// docs/adr/0062-porteiro-da-transmissao-playnite-ja-aberto.md).</summary>
-    public const string ClearPlayniteSafeStartKey = "launcher.clearPlayniteSafeStart";
 
     /// <summary>The stores' programs open silently when the session starts and the ones the app opened are asked to quit
     /// 5 minutes after it ends (E24, addendum E24 of docs/adr/0034-transicoes-sem-windows.md).</summary>
@@ -88,16 +69,6 @@ public static class FeatureCatalog
     /// <summary>A black window of the app stays just above the desktop during the stream session (E25b, addendum E25 of
     /// docs/adr/0034-transicoes-sem-windows.md).</summary>
     public const string SessionBackdropKey = "transitions.blackBackdrop";
-
-    /// <summary>A few moments after a game opens or closes in the stream, a Playnite in front is told it is the active
-    /// program, so it takes the controller again (D-PLAYNITE-CONTROLE-SAIDA, addendum of
-    /// docs/adr/0035-extensao-do-playnite-em-csharp.md).</summary>
-    public const string ReactivatePlayniteKey = "playnite.reactivate";
-
-    /// <summary>While the overlay is open, Playnite is told it is not the active program, so the overlay's buttons do not
-    /// also reach it after a change of the screen; it is told it is active again when the overlay closes over it
-    /// (D-OVERLAY-PLAYNITE-ENTRADA, addendum of docs/adr/0035-extensao-do-playnite-em-csharp.md).</summary>
-    public const string QuietPlayniteKey = "playnite.quietUnderOverlay";
 
     /// <summary>The Playnite extension holds back the press of LS and of RS for a moment while the stream session is on, so
     /// the overlay's combo (LS + RS) never reaches Playnite's filter panels; one stick alone goes through a moment later,
@@ -122,23 +93,17 @@ public static class FeatureCatalog
 
     public static IReadOnlyList<FeatureDefinition> All { get; } =
     [
-        new FeatureDefinition(RestartOpenPlayniteKey, "Feature.RestartOpenPlaynite", OnByDefault: true),
         new FeatureDefinition(MutePlayniteDuringGameKey, "Feature.MutePlayniteDuringGame", OnByDefault: true, Group: FeatureGroup.Preference),
         new FeatureDefinition(MarkProblemKey, "Feature.MarkProblem", Group: FeatureGroup.Debug),
         new FeatureDefinition(CloseGameOnQuitKey, "Feature.CloseGameOnQuit", OnByDefault: true),
         new FeatureDefinition(EventIdsKey, "Feature.EventIds", OnByDefault: true, Group: FeatureGroup.Debug),
         new FeatureDefinition(PlayniteNoticesKey, "Feature.PlayniteNotices", OnByDefault: true),
-        new FeatureDefinition(PlayniteSessionSettingsKey, "Feature.PlayniteSessionSettings", OnByDefault: true),
         new FeatureDefinition(PlayniteRescueMenuKey, "Feature.PlayniteRescueMenu", OnByDefault: true),
         new FeatureDefinition(CurtainKey, "Feature.Curtain", OnByDefault: true),
-        new FeatureDefinition(ClearPlayniteSafeStartKey, "Feature.ClearPlayniteSafeStart", OnByDefault: true),
         new FeatureDefinition(SilentLaunchersKey, "Feature.SilentLaunchers", OnByDefault: true, Group: FeatureGroup.Preference),
         new FeatureDefinition(HideTaskbarKey, "Feature.HideTaskbar", OnByDefault: true, Group: FeatureGroup.Preference),
         new FeatureDefinition(SessionBackdropKey, "Feature.SessionBackdrop", OnByDefault: true, Group: FeatureGroup.Preference),
-        new FeatureDefinition(ReactivatePlayniteKey, "Feature.ReactivatePlaynite", OnByDefault: true),
-        new FeatureDefinition(QuietPlayniteKey, "Feature.QuietPlaynite", OnByDefault: true),
         new FeatureDefinition(HoldStickComboKey, "Feature.HoldStickCombo", OnByDefault: true),
-        new FeatureDefinition(RestartDesktopPlayniteKey, "Feature.RestartDesktopPlaynite", OnByDefault: true),
         new FeatureDefinition(ControllerNoticeKey, "Feature.ControllerNotice", OnByDefault: true),
         new FeatureDefinition(HideCursorKey, "Feature.HideCursor", OnByDefault: true, Group: FeatureGroup.Preference),
     ];

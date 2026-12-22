@@ -10,24 +10,23 @@ public sealed class PlayniteModeSwitchRuleTests
     [Fact]
     public void ShutsDownTheDesktopPlayniteThatTookOverDuringTheStream()
     {
-        PlayniteModeSwitchRule.Decide(switchOn: true, desktopOpenAtStart: false, desktopOpen: true, gameRunning: false)
+        PlayniteModeSwitchRule.Decide(desktopOpenAtStart: false, desktopOpen: true, gameRunning: false)
             .ShouldBe(PlayniteModeSwitchDecision.ShutDownDesktop);
     }
 
     [Theory]
-    [InlineData(true, false, false, false, PlayniteModeSwitchDecision.NoDesktop)]
-    [InlineData(false, false, true, false, PlayniteModeSwitchDecision.SwitchOff)]
-    [InlineData(true, true, true, false, PlayniteModeSwitchDecision.OpenBefore)]
-    [InlineData(true, false, true, true, PlayniteModeSwitchDecision.GameRunning)]
-    public void LeavesPlayniteAloneWhenAnyConditionFails(bool on, bool atStart, bool desktop, bool game, PlayniteModeSwitchDecision expected)
+    [InlineData(false, false, false, PlayniteModeSwitchDecision.NoDesktop)]
+    [InlineData(true, true, false, PlayniteModeSwitchDecision.OpenBefore)]
+    [InlineData(false, true, true, PlayniteModeSwitchDecision.GameRunning)]
+    public void LeavesPlayniteAloneWhenAnyConditionFails(bool atStart, bool desktop, bool game, PlayniteModeSwitchDecision expected)
     {
-        PlayniteModeSwitchRule.Decide(on, atStart, desktop, game).ShouldBe(expected);
+        PlayniteModeSwitchRule.Decide(atStart, desktop, game).ShouldBe(expected);
     }
 
     [Fact]
     public void WithoutADesktopPlayniteThereIsNothingToDecide()
     {
-        PlayniteModeSwitchRule.Decide(switchOn: false, desktopOpenAtStart: true, desktopOpen: false, gameRunning: true)
+        PlayniteModeSwitchRule.Decide(desktopOpenAtStart: true, desktopOpen: false, gameRunning: true)
             .ShouldBe(PlayniteModeSwitchDecision.NoDesktop);
     }
 }
