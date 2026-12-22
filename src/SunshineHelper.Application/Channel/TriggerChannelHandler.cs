@@ -51,8 +51,8 @@ public sealed class TriggerChannelHandler : IDisposable
     private readonly PlayniteDesktopModule? _playniteDesktop;
     private readonly IGatedAppCheck? _gatedApp;
 
-    /// <summary>The stream a plain disconnect just reverted, for a <c>/resume</c> of the same
-    /// client (addendum 8 of docs/adr/0016-fechar-jogo-pelo-controle.md). Only touched under
+    /// <summary>The stream a plain disconnect just reverted, for a <c>/resume</c>: when it began, for the same
+    /// client (addendum 8 of docs/adr/0016-fechar-jogo-pelo-controle.md), and its app. Only touched under
     /// <see cref="_gate"/>; any other start or end forgets it.</summary>
     private StreamOrigin? _disconnected;
 
@@ -300,7 +300,8 @@ public sealed class TriggerChannelHandler : IDisposable
         // snapshot is only deleted after a complete revert, and capturing over a modified
         // environment would lose the user's own values (docs/adr/0011). A /resume does not
         // prove the old session is dead, so it keeps the plain refusal.
-        DateTimeOffset? streamStartedAt = ResumedStreamStart(request);
+        StreamOrigin? paused = TakePausedStream(request);
+        DateTimeOffset? streamStartedAt = ResumedStreamStart(paused, request);
         _ = TakeStartNotices();
         List<string> notes = [];
         if (!string.Equals(request.Reason, SessionStartReason.Resume, StringComparison.Ordinal)
@@ -323,7 +324,7 @@ public sealed class TriggerChannelHandler : IDisposable
             notes.AddRange(leftover.Problems);
         }
 
-        var clientRequest = ToClientRequest(request.Client);
+        var clientRequest = ToClientRequest(request.Client, paused);
         var settings = _settingsProvider.Current;
         var profile = ClientProfileSelector.Select(settings, clientRequest);
 
@@ -385,21 +386,26 @@ public sealed class TriggerChannelHandler : IDisposable
         };
     }
 
-    /// <summary>The start kept for a <c>/resume</c> of the client that just disconnected;
-    /// null for anything else, so in doubt the stream starts now and protects more.</summary>
-    private DateTimeOffset? ResumedStreamStart(TriggerRequest request)
+    /// <summary>The stream a <c>/resume</c> goes on with; null for any other start, which forgets it.</summary>
+    private StreamOrigin? TakePausedStream(TriggerRequest request)
     {
         StreamOrigin? disconnected = _disconnected;
         _disconnected = null;
-        if (disconnected is not { ClientName: { Length: > 0 } name }
-            || !string.Equals(name, request.Client?.Name, StringComparison.Ordinal)
-            || !string.Equals(request.Reason, SessionStartReason.Resume, StringComparison.Ordinal))
+        return string.Equals(request.Reason, SessionStartReason.Resume, StringComparison.Ordinal) ? disconnected : null;
+    }
+
+    /// <summary>The start kept for a <c>/resume</c> of the client that just disconnected;
+    /// null for anything else, so in doubt the stream starts now and protects more.</summary>
+    private DateTimeOffset? ResumedStreamStart(StreamOrigin? paused, TriggerRequest request)
+    {
+        if (paused is not { ClientName: { Length: > 0 } name }
+            || !string.Equals(name, request.Client?.Name, StringComparison.Ordinal))
         {
             return null;
         }
 
         _log.Write(DiagnosticLevel.Info, "channel", DiagnosticEvents.ResumeSameClient, "resume of the same client: keeping when the stream began");
-        return disconnected.StartedAt;
+        return paused.StartedAt;
     }
 
     private async Task<ChannelResponse> EndAsync(TriggerRequest request, CancellationToken cancellationToken)
@@ -489,16 +495,18 @@ public sealed class TriggerChannelHandler : IDisposable
         return null;
     }
 
-    private ClientRequest ToClientRequest(ClientInfo? client)
+    private ClientRequest ToClientRequest(ClientInfo? client, StreamOrigin? paused)
     {
-        bool gated = _gatedApp?.OpensThroughGate(client?.App) ?? false;
+        // A /resume comes from Sunshine's log, which does not name the app; it is the one that was paused, on any device
+        // (D-RETOMADA-SEM-FUNDO).
+        bool gated = client?.App is { Length: > 0 } ? _gatedApp?.OpensThroughGate(client.App) ?? false : paused?.GatedApp ?? false;
 
         // Whether the app was named at all, never its name: it is the person's own label.
         _log.Write(
             DiagnosticLevel.Info,
             "channel",
             DiagnosticEvents.StreamedApp,
-            $"streamed app: named {client?.App is { Length: > 0 }}, opens through the gate {gated}");
+            $"streamed app: named {client?.App is { Length: > 0 }}, opens through the gate {gated}, resumed {paused is not null}");
         return new ClientRequest
         {
             Name = client?.Name,

@@ -254,6 +254,10 @@ A parte do Playnite por sessão foi feita no E12 (adendos do ADR 0035). Launcher
   Sunshine durante a transmissão vale na próxima.
 - **Correção (2026-12-22):** o problema acima não vale "em toda transmissão". Um app do Sunshine sem os comandos do Trigger
   no próprio atalho não aciona o app. O adendo fica como proteção para quem os puser também em outro atalho.
+- **Correção (D-RETOMADA-SEM-FUNDO, 2026-12-22):** a retomada nasce do log do Sunshine, que não diz o nome do app; sem nome,
+  os três recursos ficavam desligados depois de pausar e voltar. Agora a pausa guarda se era a transmissão do Playnite, e a
+  retomada vale o que ela guardou, em qualquer aparelho. Início novo ou transmissão encerrada não herdam. O `channel#1009`
+  ganhou "resumed <sim/não>".
 
 ### Ajuste D-CORTINA-FECHAR-APOS-RETOMADA (fechar o jogo depois de retomar, 2026-12-22)
 - **Problema (`app.log` de 2026-12-16 a 2026-12-21):** nos 43 fechamentos feitos depois de pausar e retomar a transmissão
