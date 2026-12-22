@@ -6,8 +6,8 @@
 - Destino: S-ADB (tablet)
 - Último resultado: 2026-12-12, AP4, aprovado nos passos 1 a 4 (JR3 e JR4 com a loja minimizada; A e B com uma loja de teste; conexão com loja insistindo)
 
-**Antes:** extensão 1.3.0 do Playnite e os interruptores "Cortina de transição" (`transitions.curtain`) e "Avisos do
-Playnite" (`playnite.notices`) ligados.
+**Antes:** extensão 1.6.0 do Playnite e "Cortina de transição" (`transitions.curtain`) ligada (padrão); os avisos do
+Playnite não têm mais interruptor (PV13e).
 
 No tablet (AP4), o Claude conduz com o controle virtual:
 

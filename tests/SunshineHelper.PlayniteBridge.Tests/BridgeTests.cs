@@ -27,7 +27,7 @@ public sealed class BridgeTests : IDisposable
 
     private string NoticeFile => Path.Combine(_folder, BridgeFiles.NoticeFileName);
 
-    private Bridge NewBridge(bool notices = false) => new(new BridgeFiles(_folder), () => _now, () => notices);
+    private Bridge NewBridge() => new(new BridgeFiles(_folder), () => _now);
 
     [Fact]
     public void Game_started_writes_a_record_the_app_reads()
@@ -58,14 +58,14 @@ public sealed class BridgeTests : IDisposable
     }
 
     [Fact]
-    public void The_file_has_no_byte_order_mark_and_the_script_schema()
+    public void The_file_has_no_byte_order_mark_and_the_cover_schema()
     {
         NewBridge().GameStarted("JR2", -5, null, null);
 
         byte[] bytes = File.ReadAllBytes(GameFile);
         bytes[0].ShouldBe((byte)'{');
         string text = File.ReadAllText(GameFile);
-        text.ShouldStartWith("{\"schemaVersion\":1,");
+        text.ShouldStartWith("{\"schemaVersion\":2,");
         text.ShouldContain("\"processId\":0,");
     }
 
@@ -129,28 +129,31 @@ public sealed class BridgeTests : IDisposable
     [Fact]
     public void The_start_notice_reports_what_happened_to_it()
     {
-        NewBridge(notices: false).GameStarting("JR1", null, null, null).ShouldBe(NoticeOutcome.SwitchOff);
-        NewBridge(notices: true).GameStarting(" ", null, null, null).ShouldBe(NoticeOutcome.NoName);
-        NewBridge(notices: true).GameStarting("JR1", null, null, null).ShouldBe(NoticeOutcome.Written);
+        NewBridge().GameStarting(" ", null, null, null).ShouldBe(NoticeOutcome.NoName);
+        NewBridge().GameStarting("JR1", null, null, null).ShouldBe(NoticeOutcome.Written);
 
         File.Delete(NoticeFile);
         Directory.CreateDirectory(NoticeFile); // a folder where the file should be: the write fails
-        NewBridge(notices: true).GameStarting("JR1", null, null, null).ShouldBe(NoticeOutcome.NotWritten);
+        NewBridge().GameStarting("JR1", null, null, null).ShouldBe(NoticeOutcome.NotWritten);
     }
 
     [Fact]
-    public void With_the_switch_off_nothing_new_is_written()
+    public void The_old_switches_set_to_false_in_the_apps_settings_change_nothing()
     {
-        Bridge bridge = NewBridge(notices: false);
-        bridge.GameStarting("JR1", @"C:\Games\JR1", "Steam", @"C:\covers\JR1.png");
-        bridge.GameStartupCancelled("JR1", null, null, null);
-        bridge.GameStarted("JR1", 7, null, null, @"C:\covers\JR1.png");
-        bridge.GameStopped("JR1", null, null);
+        // PV13e (extension 1.6.0): the extension no longer reads settings.json; a file from an older app still
+        // carrying the three keys off must not turn anything off.
+        Directory.CreateDirectory(_folder);
+        File.WriteAllText(
+            Path.Combine(_folder, "settings.json"),
+            "{\"features\":{\"flags\":{\"playnite.notices\":false,\"playnite.rescueMenu\":false,\"playnite.holdStickCombo\":false}}}");
+        Bridge bridge = NewBridge();
 
-        File.Exists(NoticeFile).ShouldBeFalse();
+        bridge.GameStarting("JR1", @"C:\Games\JR1", "Steam", @"C:\covers\JR1.png").ShouldBe(NoticeOutcome.Written);
         bridge.GameStarted("JR1", 7, null, null, @"C:\covers\JR1.png");
-        File.ReadAllText(GameFile).ShouldStartWith("{\"schemaVersion\":1,");
-        File.ReadAllText(GameFile).ShouldNotContain("coverPath");
+
+        File.Exists(NoticeFile).ShouldBeTrue();
+        File.ReadAllText(GameFile).ShouldStartWith("{\"schemaVersion\":2,");
+        bridge.RescueRequested().ShouldBeTrue();
     }
 
     [Theory]
@@ -159,7 +162,7 @@ public sealed class BridgeTests : IDisposable
     [InlineData("stopped", PlayniteNoticeKind.Stopped)]
     public void With_the_switch_on_each_notice_is_written_and_the_app_reads_it(string wire, PlayniteNoticeKind kind)
     {
-        Bridge bridge = NewBridge(notices: true);
+        Bridge bridge = NewBridge();
         switch (kind)
         {
             case PlayniteNoticeKind.Starting:
@@ -188,7 +191,7 @@ public sealed class BridgeTests : IDisposable
     [Fact]
     public void With_the_switch_on_the_game_record_carries_the_cover_in_schema_2()
     {
-        NewBridge(notices: true).GameStarted("JR1", 7, @"C:\Games\JR1", "Steam", @"C:\covers\JR1.png");
+        NewBridge().GameStarted("JR1", 7, @"C:\Games\JR1", "Steam", @"C:\covers\JR1.png");
 
         string text = File.ReadAllText(GameFile);
         text.ShouldStartWith("{\"schemaVersion\":2,");
@@ -201,7 +204,7 @@ public sealed class BridgeTests : IDisposable
     [Fact]
     public void A_game_without_a_cover_writes_an_empty_path_and_stopped_still_deletes_the_record()
     {
-        Bridge bridge = NewBridge(notices: true);
+        Bridge bridge = NewBridge();
         bridge.GameStarted("JR1", 7, null, null, null);
         PlayniteGameRecord.TryParse(File.ReadAllText(GameFile))!.CoverPath.ShouldBe(string.Empty);
 
@@ -214,26 +217,11 @@ public sealed class BridgeTests : IDisposable
     [Fact]
     public void A_notice_without_a_name_writes_nothing()
     {
-        Bridge bridge = NewBridge(notices: true);
+        Bridge bridge = NewBridge();
         bridge.GameStarting(" ", null, null, null);
         bridge.GameStopped(null, null, null);
 
         File.Exists(NoticeFile).ShouldBeFalse();
-    }
-
-    [Theory]
-    [InlineData("{\"features\":{\"flags\":{\"playnite.notices\":true}}}", true)]
-    [InlineData("{ \"playnite.notices\" : true }", true)]
-    [InlineData("{\"features\":{\"flags\":{\"playnite.notices\":false}}}", false)]
-    [InlineData("{\"features\":{\"flags\":{\"overlay.closeGame\":true}}}", true)]
-    [InlineData("{ \"schemaVersion\": 3 }", true)]
-    [InlineData("", false)]
-    public void The_extension_reads_the_switch_from_the_apps_settings(string settings, bool expected)
-    {
-        Directory.CreateDirectory(_folder);
-        File.WriteAllText(Path.Combine(_folder, NoticesSwitch.SettingsFileName), settings);
-
-        NoticesSwitch.IsOn(_folder).ShouldBe(expected);
     }
 
     [Fact]
@@ -248,43 +236,14 @@ public sealed class BridgeTests : IDisposable
         File.Exists(Path.Combine(_folder, BridgeFiles.RescueFileName + ".tmp")).ShouldBeFalse();
     }
 
-    [Theory]
-    [InlineData("{\"features\":{\"flags\":{\"playnite.rescueMenu\":true}}}", true)]
-    [InlineData("{\"features\":{\"flags\":{\"playnite.rescueMenu\":false}}}", false)]
-    [InlineData("{\"features\":{\"flags\":{\"playnite.notices\":false}}}", true)]
-    public void The_restore_menu_reads_its_own_switch(string settings, bool expected)
-    {
-        Directory.CreateDirectory(_folder);
-        File.WriteAllText(Path.Combine(_folder, NoticesSwitch.SettingsFileName), settings);
-
-        NoticesSwitch.IsOn(_folder, FeatureCatalog.PlayniteRescueMenuKey).ShouldBe(expected);
-    }
-
     [Fact]
-    public void Without_a_settings_file_the_switch_is_off()
+    public void The_app_no_longer_ships_the_switches_the_extension_used_to_read()
     {
-        NoticesSwitch.IsOn(_folder).ShouldBeFalse();
-    }
-
-    [Fact]
-    public void The_switch_keys_and_their_default_match_the_apps_catalog()
-    {
-        // The extension reads a key the file does not mention as on: the catalog must say the same for all three.
-        FeatureCatalog.PlayniteNoticesKey.ShouldBe("playnite.notices");
-        FeatureCatalog.PlayniteRescueMenuKey.ShouldBe("playnite.rescueMenu");
-        FeatureCatalog.HoldStickComboKey.ShouldBe("playnite.holdStickCombo");
-        foreach (string key in new[] { FeatureCatalog.PlayniteNoticesKey, FeatureCatalog.PlayniteRescueMenuKey, FeatureCatalog.HoldStickComboKey })
+        // PV13e: with the keys gone from the catalog, a leftover key in settings.json is ignored by the app too.
+        foreach (string key in new[] { "playnite.notices", "playnite.rescueMenu", "playnite.holdStickCombo" })
         {
-            FeatureCatalog.IsOnByDefault(key).ShouldBeTrue();
-            File.WriteAllText(Path.Combine(CreateFolder(), NoticesSwitch.SettingsFileName), "{}");
-            NoticesSwitch.IsOn(_folder, key).ShouldBeTrue();
+            FeatureCatalog.All.ShouldNotContain(f => f.Key == key);
         }
-    }
-
-    private string CreateFolder()
-    {
-        Directory.CreateDirectory(_folder);
-        return _folder;
     }
 
     [Fact]

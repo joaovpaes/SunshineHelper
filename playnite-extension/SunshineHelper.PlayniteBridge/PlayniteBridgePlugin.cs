@@ -18,13 +18,7 @@ public sealed class PlayniteBridgePlugin : GenericPlugin
 {
     private static readonly ILogger _log = LogManager.GetLogger();
 
-    private const string RescueSwitchKey = "playnite.rescueMenu";
-    private const string StickShieldKey = "playnite.holdStickCombo";
-
-    private readonly Bridge _bridge = new(
-        new BridgeFiles(BridgeFiles.DefaultFolder()),
-        () => DateTime.UtcNow,
-        () => NoticesSwitch.IsOn(BridgeFiles.DefaultFolder()));
+    private readonly Bridge _bridge = new(new BridgeFiles(BridgeFiles.DefaultFolder()), () => DateTime.UtcNow);
 
     private readonly BridgeFiles _files = new(BridgeFiles.DefaultFolder());
     private readonly SessionKeeper _session;
@@ -54,15 +48,10 @@ public sealed class PlayniteBridgePlugin : GenericPlugin
         Run(StartShield);
     }
 
-    /// <summary>E12d: "SunshineHelper: Restore the PC" in Playnite's main menu, only with the app's
-    /// <c>playnite.rescueMenu</c> switch on. Picking it drops a file; the app does the restoring.</summary>
+    /// <summary>E12d: "SunshineHelper: Restore the PC" in Playnite's main menu. Picking it drops a file; the app does the
+    /// restoring.</summary>
     public override IEnumerable<MainMenuItem> GetMainMenuItems(GetMainMenuItemsArgs args)
     {
-        if (!NoticesSwitch.IsOn(BridgeFiles.DefaultFolder(), RescueSwitchKey))
-        {
-            yield break;
-        }
-
         bool portuguese = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "pt";
         yield return new MainMenuItem
         {
@@ -135,11 +124,10 @@ public sealed class PlayniteBridgePlugin : GenericPlugin
         }
     }
 
-    /// <summary>D-OVERLAY-PLAYNITE-ENTRADA: only in a stream session and only with the app's switch on.</summary>
+    /// <summary>D-OVERLAY-PLAYNITE-ENTRADA: only in a stream session.</summary>
     private void StartShield()
     {
-        _shield = new StickComboShield(() =>
-            _files.Exists(BridgeFiles.SessionFileName) && NoticesSwitch.IsOn(BridgeFiles.DefaultFolder(), StickShieldKey));
+        _shield = new StickComboShield(() => _files.Exists(BridgeFiles.SessionFileName));
         _shield.Start();
     }
 

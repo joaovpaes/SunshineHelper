@@ -193,3 +193,17 @@ Arquivo ausente, vazio ou ilegível continua desligado (a extensão age como no 
 
 **Consequências.** Com a extensão 1.4.0 ou anterior instalada, as três seguem desligadas até a pessoa atualizar a
 extensão pela tela do app (D-PLAYNITE-EXTENSAO-DESATUALIZADA); as notas da `preview.8` pedem para conferir a 1.5.0.
+
+## Adendo de 2026-12-22 · PV13e: a extensão não lê mais chaves do app (extensão 1.6.0)
+
+**Contexto.** O PV13 remove os interruptores de lançamento já provados (adendo do ADR 0039). As três chaves que a
+extensão lia sozinha (`playnite.notices`, `playnite.rescueMenu`, `playnite.holdStickCombo`) estavam ligadas por padrão
+desde o PV0.
+
+**Decisão.** A extensão 1.6.0 não lê o `settings.json`: os avisos e a capa, o item "Restaurar o PC" do menu e a trava do
+combo LS + RS (só com a transmissão ligada) ficam sempre ligados. As chaves saem do catálogo do app, e o app deixa de
+conferir `playnite.rescueMenu` ao receber o pedido de restaurar. Chave que sobrou no arquivo é ignorada pelos dois.
+
+**Consequências.** Com a extensão 1.5.0 instalada nada muda, desde que a pessoa não tenha desligado alguma das três
+(o app não grava mais essas chaves; uma `false` antiga segue valendo para a 1.5.0 até a atualização da extensão pela
+tela do app). O `Bridge` perde o resultado `SwitchOff`.

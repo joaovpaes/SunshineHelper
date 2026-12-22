@@ -5,15 +5,14 @@
 - Situação: a automatizar
 - Destino: Playnite (uso-do-dia-a-dia.md)
 
-**Antes:** extensão 1.3.0 instalada (tela do Playnite no app › Atualizar) e Playnite reaberto. Na tela **Geral**, grupo
-**Recursos em teste**, ligar "Restaurar o PC pelo menu do Playnite" (`playnite.rescueMenu`). O log do Playnite fica em
-`%APPDATA%\Playnite\playnite.log`.
+**Antes:** extensão 1.6.0 instalada (tela do Playnite no app › Atualizar) e Playnite reaberto. Desde o PV13e o item é
+sempre mostrado (sem interruptor). O log do Playnite fica em `%APPDATA%\Playnite\playnite.log`.
 
 Passos 1 a 3 sem jogo e sem aparelho (o Claude roda no PC; o passo 1 só confere o item no menu):
 
-1. [ ] **Dado** o interruptor ligado, **quando** abrir o menu principal do Playnite (modo desktop), **então** existe o item
-   "SunshineHelper › Restaurar o PC". Com o interruptor desligado, o item não aparece.
-2. [ ] **Dado** o app aberto e a chave `playnite.rescueMenu` ligada, **quando** gravar à mão `playnite-rescue.json` (com
+1. [ ] **Quando** abrir o menu principal do Playnite (modo desktop), **então** existe o item
+   "SunshineHelper › Restaurar o PC".
+2. [ ] **Dado** o app aberto, **quando** gravar à mão `playnite-rescue.json` (com
    `at` de agora) em `%LOCALAPPDATA%\SunshineHelper`, **então** o arquivo some em segundos e o `app.log` tem o evento
    `playnite-rescue-requested`.
 3. [ ] **Dado** o app **fechado**, **quando** deixar o arquivo e abrir o app dois minutos depois, **então** o arquivo some e o
