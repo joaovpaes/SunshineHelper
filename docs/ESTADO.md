@@ -10,7 +10,8 @@
   nenhum se perdeu. O problema do aviso de início está fechado
 - PV8 (PR aberto): corrigido o BOM do diagnóstico (#548); fechado o "Sair do Jogo" que fechou o JR4; adiados com
   motivo D-MUSICA-TELA (correção já decidida no ADR 0063) e A7 (até o E18)
-- PV0 (PR aberto): tudo ligado de fábrica menos `markProblem`; extensão 1.5.0 lê chave ausente como ligada
+- PV0 mesclado (#550): tudo ligado de fábrica menos `markProblem`; extensão 1.5.0 lê chave ausente como ligada.
+  Ramo `fix/pv14-session-only-playnite` já criado, com o registro do merge
 - **Próximo:** PV14 (mouse, barra e tela preta só no Playnite) → PV0b (3 grupos na tela Geral) → PV13 (remover os
   interruptores provados, por área, antes da `rc.1`). Depois PV2, PV9, PV10 (decisão do João)
 - Bloqueios: nenhum. Problemas em aberto: `docs/progresso/ABERTOS.md` (gerado)
