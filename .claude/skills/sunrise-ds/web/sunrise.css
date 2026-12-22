@@ -240,11 +240,11 @@ svg.i.xl{width:32px;height:32px;stroke-width:1.6}
 .modal p{font:var(--tv-body);color:var(--color-text-dim)}
 .modal .acts{display:flex;gap:var(--space-3);margin-top:var(--space-6)}
 .modal .acts .oi{justify-content:center;padding:var(--space-3);font:var(--tv-item)}
-.toast{position:absolute;top:24px;right:24px;width:360px;padding:var(--space-5) var(--space-6);background:var(--color-surface-overlay);backdrop-filter:blur(18px);border:1px solid var(--color-line);border-radius:var(--radius-lg);box-shadow:var(--shadow-3);display:none}
+.toast{position:absolute;top:24px;right:24px;width:480px;padding:var(--space-5);background:var(--color-surface);border:1px solid var(--color-line);border-radius:var(--radius-lg);box-shadow:var(--shadow-3);display:none}
 .toast.on{display:block;animation:in var(--motion-base) var(--ease)}
 .toast .top{display:flex;align-items:center;gap:var(--space-3);margin-bottom:var(--space-3)}
-.toast b{font:var(--text-subtitle)}
-.toast .hint{display:flex;align-items:center;flex-wrap:wrap;gap:6px;color:var(--color-text-dim);font:var(--text-caption);margin-top:var(--space-3);min-height:24px}
+.toast b{font:var(--tv-item)}
+.toast .hint{display:flex;align-items:center;flex-wrap:wrap;gap:6px;color:var(--color-text-dim);font:var(--tv-body);margin-top:var(--space-4);min-height:24px}
 .ovl-controls{display:flex;align-items:center;gap:var(--space-3);margin-top:var(--space-4);flex-wrap:wrap;color:var(--color-text-dim)}
 .kbd{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;min-width:24px;height:22px;font:600 12px/1 var(--font-mono);padding:0 7px;border:1px solid var(--color-line-strong);border-bottom-width:2px;border-radius:6px;color:var(--color-text)}
 /* ===== Cortina de transição (componente) =====

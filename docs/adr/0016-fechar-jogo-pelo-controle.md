@@ -258,6 +258,24 @@ ou o fim da transmissão nesse meio-tempo ganham da espera (ela não faz nada). 
 teto do pedido (`politeTimeoutMs`) não muda. Sem interruptor: corrige um aviso falso sem nova ação sobre o jogo.
 Código: `CloseGameService.WatchLateExitAsync` e `CloseGameAlertModel.ClosedLate`, com testes.
 
+### 12. Adendo (2026-12-22, aceito pelo autor, PV9): cartões do canto opacos e maiores
+
+**Problema.** O cartão do canto superior direito (aviso de fechar o jogo, espera do controle e "Encerrar sessão") era 94%
+opaco e a janela não desfoca o que está atrás: o relógio do Playnite aparecia fraco sob o texto (visto no AP4 em
+2026-12-14). As letras de 14 e 12 px não se leem em tela pequena (pedido do autor), abaixo do mínimo de 18 px do Sunrise
+DS para tela vista de longe. E o título não quebrava linha: nome de jogo comprido saía cortado.
+
+**Decisão.** Um só cartão para todos esses avisos, no mesmo canto: fundo **100% opaco** (`Brush.Surface`), título de 20 px
+(`FontSize.TV.Item`), frase de 18 px (`FontSize.TV.Body`), largura de 480 px (`Size.Alert`, antes 340), barra de 8 px
+(`Size.AlertBar`), círculo da espera de 32 px (`Size.AlertRing`). O título e a linha dos botões quebram em vez de cortar.
+O ícone de controle desconectado não muda. Sem interruptor: mudança só visual.
+
+**Alternativas recusadas.** Descer o cartão para baixo do relógio (cada tema do Playnite põe o relógio em um lugar);
+deixar como estava.
+
+**Código.** `App/CloseGameAlertWindow*.cs`, com testes em `AlertCardTests`. O `tools/tablet_watch.ps1` olha uma área maior
+do canto, para caber o cartão novo.
+
 ## Alternativas consideradas
 
 - **Encerrar direto, como o AutoHotkey:** mais simples, mas perde o progresso dos jogos que salvam ao fechar e

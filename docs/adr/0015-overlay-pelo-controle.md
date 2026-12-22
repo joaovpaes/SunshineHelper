@@ -248,7 +248,7 @@ botões não fazem nada e a pessoa não sabe por quê. O João decidiu (2026-12-
 causa do atraso agora (Sunshine e Moonlight, P5), mas deixando o log pronto para essa investigação.
 
 **Decisão (João, 2026-12-14: opção B; depois do primeiro teste no AP4, a forma abaixo e "pode seguir" na opção A).**
-- **Cartão** idêntico ao aviso de fechar o jogo (mesma janela, canto superior direito, sempre escuro, sem foco e sem
+- **Cartão** (fundo e tamanho: adendo PV9 do ADR 0016) idêntico ao aviso de fechar o jogo (mesma janela, canto superior direito, sempre escuro, sem foco e sem
   clique), só com "Aguardando conexão com o Controle…" (pt-BR e en) e, ao lado, um **círculo** que se completa nos
   30 s em que o cartão fica (o contador). O protótipo não tem essa tela.
 - **30 s** depois de aparecer, sem controle, o cartão dá lugar a um **ícone de controle desconectado** (o ícone do

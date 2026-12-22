@@ -57,7 +57,7 @@ public static class ShWatch {
     // The top right corner where the cards show, and one line at 85% of the height over the overlay's side.
     public static string Sample(int width, int height) {
         double scale = height / 1080.0;
-        int cornerW = (int)(400 * scale), cornerH = (int)(160 * scale);
+        int cornerW = (int)(560 * scale), cornerH = (int)(240 * scale);
         using (var corner = new Bitmap(cornerW, cornerH, PixelFormat.Format32bppArgb))
         using (var line = new Bitmap((int)(width * 0.38), 1, PixelFormat.Format32bppArgb))
         using (var gCorner = Graphics.FromImage(corner))

@@ -13,7 +13,7 @@
 | Segmentado | SurfaceRaised; raio MD; opção 7×14 raio XS; selecionada Surface | — | 2 a 4 opções mutuamente exclusivas (ex.: Seguir o cliente / Fixar / Não mexer) |
 | Callout | raio MD; padding 16; ícone 24 | info, warn | Título em negrito + frase; ação à direita |
 | Modal | raio XL (4); padding 40; Shadow.3; fundo com véu 55% | confirmação, alerta | Título em pergunta; ação explícita ("Restaurar", "Cancelar") |
-| Aviso flutuante (toast) | 340 de largura; SurfaceOverlay + desfoque; barra de progresso 8 | progresso de combo | Não rouba foco nem clique |
+| Aviso flutuante (toast) | 480 de largura; `Surface` opaco (a janela não desfoca o que está atrás); padding 20; título TV.Item, frase TV.Body; ícone 24; barra de progresso 8; círculo 32 | progresso de combo, espera do controle | Não rouba foco nem clique; texto comprido quebra, nunca corta |
 | Stepper | círculo 28; barra 2 px; feito = Ok com check; atual = verde com contorno Focus | — | Até 5 passos com nome curto |
 | Diff (antes/depois) | grade 5 colunas; antes riscado TextMute mono; depois Ok mono | — | Uma linha por valor alterado |
 | Log | mono 13/20; colunas hora, nível, área, mensagem | INFO Info, WARN Warn, ERRO Danger | Área em AccentText para leitura rápida |
