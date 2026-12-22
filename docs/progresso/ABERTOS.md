@@ -3,14 +3,12 @@
 Gerado do `problemas.log` por `python tools/gerar_indices.py`: não edite à mão. Aqui vai só o último registro de
 cada ID; a história inteira está no log.
 
-**Em aberto: 23**
+**Em aberto: 21**
 
 | ID | Aberto desde | Último registro | Registros | Resumo | Evidência |
 |---|---|---|---|---|---|
-| A7 | 2026-12-05 | 2026-12-05 | 1 | design system (minor): Info e Danger sobre o tint em SurfaceRaised no tema escuro (4,47 e 4,27:1) e opção marcada do segmentado sem contorno de foco; aceitos como exceção no L1 até o E18 (opção A, de… | PR #180 |
-| D-MUSICA-TELA | 2026-12-05 | 2026-12-05 | 6 | causa confirmada no PC (AP2): com Silenciar quando em segundo plano desmarcado no Playnite, a musica nao volta na troca de resolucao e HDR; quem religa e o caminho de ativacao do Playnite, que ignora… | teste do autor em 2026-12-05; FullscreenApplication.cs PropertyChanged IsActive |
-| D-SAIR-JOGO-ABERTO | 2026-12-08 | 2026-12-08 | 2 | Q4 de 2026-12-08 23:4x: nas duas vezes o Sair do Jogo (tablet_adb stop) fechou tambem o JR4 (jr4-launcher sumiu); o defeito nao repetiu. Manter M31; reavaliar com mais amostras | Get-Process jr4-launcher* vazio logo apos stop as 23:42:5x e 23:45:2x |
-| D-DIAG-SETTINGS-BOM | 2026-12-09 | 2026-12-09 | 1 | Pacote de diagnóstico diz 'settings.json is not valid JSON' quando o arquivo tem BOM (menor): ReadText mantém U+FEFF e JsonNode.Parse falha; o app lê normalmente | diagnostico-20261209-1642.md secao 6; SettingsSource.cs; DiagnosticFiles.ReadText |
+| A7 | 2026-12-05 | 2026-12-21 | 2 | triagem PV8 (2026-12-21): adiado ate o E18; excecao do L1 mantida (PR 180); mexer antes refaria o trabalho | PR 180 |
+| D-MUSICA-TELA | 2026-12-05 | 2026-12-21 | 7 | triagem PV8 (2026-12-21): adiado; a correcao ja esta decidida no ADR 0063 (silenciar o Playnite pelo mixer), entra com o E46; contorno: desmarcar Silenciar quando em segundo plano | ADR 0063; ADR 0022 adendo 6 |
 | E18a | 2026-12-10 | 2026-12-10 | 1 | CI windows: OverlayRenderingTests.An_overlay_screen_draws_the_same_picture_twice falha so no runner (1a tela difere entre 2 desenhos); local passa; aquecimento nao resolveu | runs 48461461641 e 48462731820 |
 | D-CI-CONSUMO-LIMITE | 2026-12-12 | 2026-12-19 | 6 | Causa: contador de tempo em passos de 15,6 ms; teste passa a contar ciclos (inclui a falha de 2026-12-18, 0,217, que nao estava anotada) | 78 medicoes: media 0,128, 2 falhas (runs 50414593970 e 50500494554); no PC do autor, variacao 7,8 -… |
 | CI-OVERLAY-FREEZEFIRST-INSTAVEL | 2026-12-13 | 2026-12-20 | 3 | De novo na CI do PR 520 (job windows, 1a tentativa; passou na 2a sem mudanca): Fechar_depois_do_limite_e_antes_da_pausa_terminar_retoma_o_jogo. Local: 0 falhas em 12 rodadas e em 25 sob carga. Outra… | run 50658629674, tentativa 1 |
