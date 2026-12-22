@@ -1,7 +1,7 @@
 ﻿# End-to-end test of the whole stream experience on the test tablet (AP4), with a timer per case and a PASS/FAIL report.
 # Drives the tablet with tablet_adb.ps1 (virtual controller, Moonlight) and judges on the PC (tablet_pc_state.ps1).
 # The person must leave the PC, the tablet and every other controller alone while it runs.
-# It takes about 45 minutes: run it only after a preview is published, when the person asks. It never starts by itself: a window on
+# The default list is planned for about 70 minutes: run it only after a preview is published, when the person asks. It never starts by itself: a window on
 # the PC asks first (default "No"). To cancel: hold Ctrl+Shift+Q for 1 s on the PC's keyboard, or create the file
 # %TEMP%\sunshinehelper-tablet\e2e-cancel; the script then ends the session, puts the PC back and reports what ran.
 # Each run leaves a package in %TEMP%\sunshinehelper-tablet\e2e-<date>-<time>: see tablet_results.ps1 (EV1). It stays on
