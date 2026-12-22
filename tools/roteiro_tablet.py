@@ -35,6 +35,7 @@ ESTILO = os.path.join(RAIZ, ".claude", "skills", "sunrise-ds", "tokens", "tokens
 PORTA = 8917   # a do tablet; no PC é uma livre qualquer
 MOTIVOS = ["Não aconteceu o esperado", "Apareceu algo a mais", "Demorou demais", "Outra coisa"]
 UMA_VEZ = "Uma vez só"
+VOLTA_MINIMA = 20   # segundos: abrir e fechar um jogo leva mais que isso
 
 
 # ---- O roteiro (docs/testes/<id>.md) -----------------------------------------------------------------------------------
@@ -136,6 +137,16 @@ def resultado(r, e):
         texto = f"{len(feitos) - len(falhas)} ok" if feitos else "não feito"
         partes.append(f"{bloco}: {texto}" + (f", {len(falhas)} falhou ({'; '.join(falhas)})" if falhas else ""))
     return "; ".join(partes)
+
+
+def relato(r, e):
+    """O resultado para quem registra. Volta marcada logo depois da outra foi só um toque para avançar: não é prova."""
+    horas = [datetime.datetime.fromisoformat(x["hora"]) for x in e["eventos"]]
+    seguidas = sum(1 for x, antes, hora in zip(e["eventos"][1:], horas, horas[1:])
+                   if x["resultado"] == "ok" and r["itens"][x["item"]]["bloco"] != UMA_VEZ and r["itens"][x["item"]]["de"] > 1
+                   and (hora - antes).total_seconds() < VOLTA_MINIMA)
+    aviso = f"\nATENÇÃO: {seguidas} voltas marcadas em menos de {VOLTA_MINIMA} s: conte no app.log as que aconteceram"
+    return resultado(r, e) + (aviso if seguidas else "")
 
 
 def guardar(arquivo, e):
@@ -344,7 +355,7 @@ def main():
             roteiro = ler_roteiro(f.read())
         arquivo = os.path.join(PASTA, "roteiros", ident + ".json")
         if a.resultado:
-            print(resultado(roteiro, carregar(arquivo, roteiro)))
+            print(relato(roteiro, carregar(arquivo, roteiro)))
             return 0
         tablet = Tablet(a.serial)
         sessao = Sessao(roteiro, arquivo, nomes_locais(), a.zerar)
@@ -358,7 +369,7 @@ def main():
         finally:
             tablet.largar()
             servidor.shutdown()
-        print(f"acabou: {motivo}\n{resultado(roteiro, sessao.estado)}")
+        print(f"acabou: {motivo}\n{relato(roteiro, sessao.estado)}")
         return 0
     except (OSError, ValueError, RuntimeError, subprocess.TimeoutExpired) as e:
         print(f"erro: {e}")

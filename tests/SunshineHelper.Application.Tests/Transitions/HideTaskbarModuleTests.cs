@@ -3,6 +3,7 @@ using Shouldly;
 using SunshineHelper.Application.Diagnostics;
 using SunshineHelper.Application.Features;
 using SunshineHelper.Application.Session;
+using SunshineHelper.Application.Tests.Session;
 using SunshineHelper.Application.Transitions;
 using SunshineHelper.Domain.Features;
 using SunshineHelper.Domain.Session;
@@ -162,6 +163,70 @@ public class HideTaskbarModuleTests
         reverted.Reverted.ShouldBeTrue();
         _taskbar.Sets.ShouldBeEmpty();
         _taskbar.AutoHide.ShouldBe(false);
+    }
+
+    // D-BARRA-TROCA-NO-MEIO: every other change of resolution, HDR or FPS in the overlay showed the taskbar again.
+    [Fact]
+    public async Task Trocas_no_meio_da_sessao_mantem_a_barra_oculta_ate_o_fim()
+    {
+        var orchestrator = new SessionOrchestrator([NewModule()], new FakeSessionSnapshotStore(), new FakeBootIdentityProvider(), TimeProvider.System);
+        await orchestrator.ApplyAsync(TestProfiles.FollowClient(), new ClientRequest { Name = "Sala", GatedApp = true }, null, Token);
+
+        for (int fps = 30; fps <= 90; fps += 30)
+        {
+            var change = new ActiveEnvironment { ProfileId = "sala", Environment = new DesiredEnvironment { FpsLimit = fps } };
+            (await orchestrator.ChangeAsync(change, new HashSet<string>(StringComparer.Ordinal), cancellationToken: Token)).Status.ShouldBe(SessionChangeStatus.Changed);
+            _taskbar.AutoHide.ShouldBe(true);
+        }
+
+        await orchestrator.RestoreAsync(Token);
+
+        _taskbar.Sets.ShouldBe([true, false], "hidden once, shown once");
+    }
+
+    [Fact]
+    public async Task Barra_que_nao_responde_durante_a_troca_ainda_volta_no_fim()
+    {
+        var orchestrator = new SessionOrchestrator([NewModule()], new FakeSessionSnapshotStore(), new FakeBootIdentityProvider(), TimeProvider.System);
+        await orchestrator.ApplyAsync(TestProfiles.FollowClient(), new ClientRequest { Name = "Sala", GatedApp = true }, null, Token);
+
+        _taskbar.AutoHide = null; // Explorer is restarting.
+        var change = new ActiveEnvironment { ProfileId = "sala", Environment = new DesiredEnvironment { FpsLimit = 60 } };
+        await orchestrator.ChangeAsync(change, new HashSet<string>(StringComparer.Ordinal), cancellationToken: Token);
+        _taskbar.AutoHide = true;
+
+        await orchestrator.RestoreAsync(Token);
+
+        _taskbar.AutoHide.ShouldBe(false);
+    }
+
+    [Fact]
+    public async Task Interruptor_desligado_no_meio_da_sessao_devolve_a_barra_na_troca_seguinte()
+    {
+        var module = NewModule();
+        await module.CaptureAsync(Token);
+        await module.ApplyAsync(Playnite, Token);
+
+        _flags.On = false;
+
+        (await module.ApplyAsync(Playnite, Token)).Status.ShouldBe(ApplyStatus.NothingToDo, "the session puts it back");
+    }
+
+    [Fact]
+    public async Task Barra_que_a_pessoa_passou_a_ocultar_entre_duas_sessoes_e_dela()
+    {
+        var module = NewModule();
+        var first = await module.CaptureAsync(Token);
+        await module.ApplyAsync(Playnite, Token);
+        await module.RevertAsync(first, Token);
+        _taskbar.AutoHide = true;
+        _taskbar.Sets.Clear();
+
+        var second = await module.CaptureAsync(Token);
+        (await module.ApplyAsync(Playnite, Token)).Status.ShouldBe(ApplyStatus.NothingToDo);
+        await module.RevertAsync(second, Token);
+
+        _taskbar.Sets.ShouldBeEmpty();
     }
 
     private static DesiredEnvironment Playnite => new() { GatedApp = true };

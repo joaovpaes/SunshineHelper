@@ -355,3 +355,4 @@
 2026-12-22 | - | E24 | feito | #573 | - | feat(ui): Add the Game stores card to the General screen (E24d) | 303 | 0 | nao
 2026-12-22 | - | D-RETOMADA-SEM-FUNDO | feito | #579 | - | fix(session): Remember the Playnite stream when it is resumed (E23) | 65 | 0 | nao
 2026-12-22 | - | D-CORTINA-FECHAR-APOS-RETOMADA | feito | #579 | - | fix(session): Remember the Playnite stream when it is resumed (E23) | 65 | 0 | nao
+2026-12-22 | - | D-LAUNCHER-SEM-MOUSE | feito | #580 | - | fix(curtain): Show the pointer while a launcher waits for the person (E23) | 101 | 0 | nao

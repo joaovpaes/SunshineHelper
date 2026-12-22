@@ -1,4 +1,5 @@
 """Testes do roteiro manual na tela do tablet (tools/roteiro_tablet.py). Sem tablet: o adb nunca roda aqui."""
+import datetime
 import json
 import os
 import sys
@@ -70,8 +71,9 @@ class Andamento(unittest.TestCase):
         self.r = rt.ler_roteiro(COM_VOLTAS)
         self.e = rt.estado_novo(self.r)
 
-    def aplicar(self, **acao):
-        return rt.aplicar(self.r, self.e, acao, "2026-12-22 18:00:00")
+    def aplicar(self, segundos=120, **acao):
+        self.agora = getattr(self, "agora", datetime.datetime(2026, 12, 22, 18)) + datetime.timedelta(seconds=segundos)
+        return rt.aplicar(self.r, self.e, acao, str(self.agora))
 
     def test_deu_certo_vai_para_a_proxima_volta(self):
         self.assertTrue(self.aplicar(acao="ok", item=0))
@@ -109,6 +111,18 @@ class Andamento(unittest.TestCase):
         self.aplicar(acao="falha", item=1, passo=2, motivo="a barra")
         self.assertEqual(rt.resultado(self.r, self.e),
                          "JR1: 1 ok, 1 falhou (volta 2, passo 2: a barra); JR2: não feito; Uma vez só: não feito")
+
+    def test_voltas_marcadas_em_sequencia_sao_avisadas(self):
+        """O João pode tocar só para avançar: 41 marcas em 27 s (2026-12-22) não são 40 voltas."""
+        for i in range(5):
+            self.aplicar(acao="ok", item=i, segundos=1)
+        self.assertIn("ATENÇÃO: 3 voltas marcadas em menos de 20 s", rt.relato(self.r, self.e))
+        self.assertNotIn("ATENÇÃO", rt.resultado(self.r, self.e), "a página do tablet não mostra o aviso")
+
+    def test_voltas_no_tempo_certo_nao_geram_aviso(self):
+        for i in range(5):
+            self.aplicar(acao="ok", item=i)
+        self.assertEqual(rt.relato(self.r, self.e), rt.resultado(self.r, self.e))
 
 
 class Nomes(unittest.TestCase):

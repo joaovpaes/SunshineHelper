@@ -51,3 +51,6 @@
 - #573 mesclado (E24d, parte 2; E24 fechado): cartão "Lojas de jogos" em Geral › Mais opções, no lugar da chave em "Recursos"
 - 2026-12-20 · `main` (#523) no AP4, JR1, `coverGame` desligado e ligado: 0 falhas; números no `problemas.log`
 - 2026-12-21 · #534 no celular: Khazan (28 s para sair), Wonder e saída pelo Playnite cobertos até o fim
+- E23f (#567) provado no AP2 em 2026-12-22: 2 de 2 fechamentos depois de retomar cobertos até o Playnite soltar o jogo
+- I43 (#532 a #534) provado: "Encerrar sessão" sem jogo coberto pela cortina até o fim, no AP2 e no AP3 (2 de 2, 2026-12-22)
+- 2026-12-22 · preview.8 no AP2, à mão: JR2, JR6 e JR1 (2 vezes), 2 retomadas, 0 ERROR; achou o mouse da retomada (#579)
