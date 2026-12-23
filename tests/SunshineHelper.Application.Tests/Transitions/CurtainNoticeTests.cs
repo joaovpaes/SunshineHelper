@@ -66,6 +66,21 @@ public sealed class CurtainNoticeTests : CurtainServiceTest
     }
 
     [Fact]
+    public void A_cancelled_start_keeps_the_card_of_the_game()
+    {
+        StreamingWithoutCurtain();
+        _found = new(CurtainCoverSource.Playnite, "copy.jpg");
+        Notice("starting");
+
+        Notice("cancelled");
+
+        _view!.Kind.ShouldBe(CurtainKind.BackToPlaynite);
+        _view.Game.ShouldBe("Delta");
+        _view.Source.ShouldBe("Steam");
+        _view.Cover.ShouldBe(_found);
+    }
+
+    [Fact]
     public void A_start_without_a_source_or_a_folder_waits_for_no_folder()
     {
         StreamingWithoutCurtain();

@@ -1,5 +1,6 @@
 using Shouldly;
 using SunshineHelper.Application.Diagnostics;
+using SunshineHelper.Application.Pause;
 using SunshineHelper.Application.Transitions;
 using SunshineHelper.Domain.Settings;
 using SunshineHelper.Domain.Transitions;
@@ -34,6 +35,74 @@ public sealed class CurtainStreamTests : CurtainServiceTest
         _view.Game.ShouldBeNull();
         _view.Source.ShouldBeNull();
         _view.Steps[0].State.ShouldBe(CurtainStepState.Running, "this profile is not applied yet");
+    }
+
+    // REF9a: what a pause of the stream keeps and what it forgets, before the session's record (ADR 0069) holds it.
+    [Fact]
+    public void After_a_pause_the_folder_Playnite_gave_still_tells_which_window_is_the_game()
+    {
+        StreamingWithoutCurtain();
+        Notice("starting");
+        _service.StreamEnded();
+        _fakes.Search.InFolder.Add(new FoundProcess(_game, 1, Elevated: false));
+        Connect();
+        _service.StreamApplied(true);
+        _env.Focus(_game);
+
+        TickTwice();
+
+        _screen[^1].ShouldBe("hide");
+        _fakes.Search.Folders.Distinct().ShouldBe([@"C:\Games\Delta"]);
+    }
+
+    [Fact]
+    public void After_a_pause_closing_the_game_still_finds_the_picture_Playnite_sent()
+    {
+        StreamingWithoutCurtain();
+        Notice("starting", cover: "cover.png");
+        _service.StreamEnded();
+        StreamingWithoutCurtain();
+
+        _service.CloseStarted("Delta");
+
+        _asked[^1].ShouldBe("Delta|cover.png|0");
+    }
+
+    // D-CORTINA-SEM-CAPA-RETOMADA: a known defect, for CE2 to fix.
+    [Fact]
+    public void After_a_pause_a_game_left_by_its_own_menu_has_no_name_and_no_picture()
+    {
+        _found = new(CurtainCoverSource.Playnite, "copy.jpg");
+        GameInFrontAfterStart();
+        _service.StreamEnded();
+        Connect();
+        _service.StreamApplied(true);
+        TickTwice();
+        _asked.Clear();
+        _env.Focus(_playnite);
+
+        _windowGone!();
+
+        _view!.Kind.ShouldBe(CurtainKind.GameEnded);
+        _view.Game.ShouldBeNull();
+        _view.Cover.ShouldBe(CurtainCover.Generated);
+        _asked.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void A_start_with_no_stream_says_nothing_about_the_game_to_the_next_one()
+    {
+        Notice("starting", cover: "cover.png");
+        _fakes.Search.InFolder.Add(new FoundProcess(_game, 1, Elevated: false));
+        Connect();
+        _service.StreamApplied(true);
+        _env.Focus(_game);
+        TickTwice();
+        _service.IsActive.ShouldBeTrue("its folder was not kept");
+
+        _service.CloseStarted("Delta");
+
+        _asked.ShouldBe(["Delta||0"], "nor its picture");
     }
 
     [Fact]
@@ -110,6 +179,34 @@ public sealed class CurtainStreamTests : CurtainServiceTest
         _screen.ShouldBeEmpty();
         _service.CoversEndSession.ShouldBeFalse();
         _log.Lines(DiagnosticEvents.CurtainNotice).ShouldBe(["notice: Starting (no stream)"]);
+    }
+
+    [Fact]
+    public void A_game_that_stopped_before_the_stream_still_gives_its_screen_time_to_fade()
+    {
+        Notice("stopped");
+        StreamingWithoutCurtain();
+        _service.CloseStarted("Delta");
+
+        TickTwice();
+        _service.IsActive.ShouldBeTrue("the hour of the stop counts with or without a stream");
+
+        _time.Now += CurtainService.RunningScreenFade;
+        TickTwice();
+        _service.IsActive.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void A_cancelled_start_is_not_a_game_that_stopped()
+    {
+        StreamingWithoutCurtain();
+        Notice("starting");
+        Notice("cancelled");
+        _service.CloseStarted("Delta");
+
+        TickTwice();
+
+        _service.IsActive.ShouldBeFalse("no game ran: there is no screen of it to fade");
     }
 
     [Fact]
