@@ -14,7 +14,8 @@
 - **E23 provado no tablet (2026-12-22, #583):** JR1 a JR4, 10 vezes cada, 0 falhas, sem o Windows aparecer. O teste completo passou em
   69 de 70 casos, em duas partes (a luz caiu no meio); o outro era defeito do roteiro, corrigido e provado
 - **Queda de luz no meio da transmissão:** o app devolveu o PC sozinho ao religar (tela, HDR, FPS, barra, mouse e som)
-- **Achado sem correção:** D-OVERLAY-TRANCO-PLAYNITE, overlay sobre o Playnite com quadro de até 544 ms. Passa do portão da `rc.1`
+- **Achado sem correção:** D-OVERLAY-TRANCO-PLAYNITE: sobre o Playnite, o overlay para por até 1045 ms (6 de 9 aberturas à mão, 1 de 45
+  no tablet; sobre jogo, 0 de 90). Passa do portão da `rc.1`
 - Sem prova: sair do JR2 por dentro do jogo (administrador); falta o menu dele no `jr-map.json`
 - Mouse no aviso do launcher (#580): falta um aviso acontecer no aparelho (`curtain#6304` no `app.log`)
 - **Próximo:** o E6 (rotina da próxima versão) e a decisão do João sobre o tranco
