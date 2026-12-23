@@ -645,6 +645,51 @@ ConvertTo-Json $script:rows
 """
 
 
+FLUIDEZ = r"""
+$tree = [Management.Automation.Language.Parser]::ParseFile("TOOLS/tablet_e2e.ps1", [ref]$null, [ref]$null)
+$tree.FindAll({ param($n) $n -is [Management.Automation.Language.FunctionDefinitionAst] -and $n.Name -in 'Get-SlideRates', 'Test-OverlayUncapped' }, $true) |
+    ForEach-Object { . ([scriptblock]::Create($_.Extent.Text)) }
+$rates = @(RATES); $script:at = 0; $script:log = ''; $script:fps = 'START'; $script:checks = @(); $script:back = $false
+function Write-Slide([string]$Way) {
+    if ($script:at -lt $rates.Count) {
+        $script:log += "2026-01-02 10:00:00.000 [INFO] overlay#2006: slide ${Way}: 49 frames in 589 ms ($($rates[$script:at]) per second), longest gap 27 ms; asked for 180 per second`n"
+        $script:at++
+    }
+}
+function Get-LogMark { $script:log.Length }
+function Get-LogSince([int]$Mark) { $script:log.Substring($Mark) }
+function Get-Asked { @{ Fps = $script:fps } }
+function Test-Change([hashtable]$Want) { $script:fps = $Want.Fps }
+function Open-Tab([int]$Index) { }
+function Close-Tab { }
+function Open-Overlay { Write-Slide 'in' }
+function Close-Overlay { Write-Slide 'out' }
+function Press([string]$Buttons) { if ($Buttons -eq 'y') { $script:back = $true } }
+function Start-Sleep { }
+function Wait-Until([scriptblock]$Condition, [int]$Seconds) { & $Condition }
+function Check([string]$Name, [bool]$Ok, [string]$Detail) { $script:checks += $Ok }
+Test-OverlayUncapped
+"$($script:checks -join ' ') back=$($script:back)"
+"""
+
+
+@unittest.skipUnless(SHELL, "sem PowerShell")
+class OverlaySemFreio(unittest.TestCase):
+    """FL1: com o limite do jogo em 60, o overlay anima acima de 100 quadros por segundo."""
+    def julgar(self, quadros, comeco="90"):
+        return rodar(FLUIDEZ.replace("TOOLS", str(TOOLS)).replace("RATES", ", ".join(map(str, quadros))).replace("START", comeco))
+
+    def test_solto_passa_mesmo_com_um_tranco_do_playnite(self):
+        self.assertEqual(self.julgar([158, 160, 40, 171, 150, 162, 139, 155, 160, 149]), "True True True back=True")
+
+    def test_preso_pelo_rtss_reprova(self):
+        self.assertEqual(self.julgar([60, 62, 61, 65, 60, 59, 62, 60, 61, 64], "60"), "True True False back=True")
+
+    def test_sem_medida_no_log_reprova(self):
+        self.assertEqual(self.julgar([]), "True False False back=True")
+        self.assertEqual(self.julgar([160]), "True False True back=True")
+
+
 @unittest.skipUnless(SHELL, "sem PowerShell")
 class Roteiro(unittest.TestCase):
     def test_os_arquivos_do_teste_no_tablet_nao_tem_erro_de_sintaxe(self):
