@@ -3,8 +3,8 @@
 
 ## Agora
 - **Próximo: REF9b** (ADR 0069, sem mudar comportamento): processo e janela do jogo, pedido de fechar, janela que sumiu e etapas de encerrar
-  no dono do estado. Feita a REF9a: a cortina lê dele a sessão e o jogo contado pelo Playnite. Para provar igual: a cortina de antes e a de
-  agora lado a lado, em `docs/plano/briefings/comparador-cortina-ref9a.zip`, fora do git
+  no dono do estado. Ramo `refactor/ref9b-game-process`, só com este registro. Antes, ler a passagem de bastão do #591 (REF9a). Para provar
+  igual: a cortina de antes e a de agora lado a lado, em `docs/plano/briefings/comparador-cortina-ref9a.zip`, fora do git
 - **Linha de base do Refino:** feita (abaixo). Cópia em `docs/plano/briefings/linha-de-base-refino-2026-12-23`, fora do git
 - **Plano até a `rc.1`, aceito pelo João em 2026-12-23:** `docs/plano/plano-2026-12-23.md` (causa, prova, código e decisões de cada etapa)
 - **Ordem:** Refino (REF1 a REF10) → FL2 a FL4 (fluidez) → CE1 a CE5 (controle do estado) → E6 → `rc.1`
