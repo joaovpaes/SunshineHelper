@@ -151,7 +151,8 @@ jobs:
           $name = "SunshineHelper-$env:TAG-win-x64"
           $stage = Join-Path 'dist' $name
           New-Item -ItemType Directory -Path $stage -Force | Out-Null
-          Copy-Item 'publish/app/SunshineHelper.exe' $stage
+          # The DLL stays out of the single file so RTSS sees a WPF app (ADR 0024, addendum); the app needs it next to it.
+          Copy-Item 'publish/app/SunshineHelper.exe', 'publish/app/PresentationFramework.dll' $stage
           Copy-Item 'publish/trigger/SunshineHelper.Trigger.exe' $stage
           Copy-Item 'publish/elevated/SunshineHelper.Elevated.exe' $stage
           Copy-Item 'publish/launchwait/SunshineHelper.LaunchWait.exe' $stage

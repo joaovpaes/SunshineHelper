@@ -2,22 +2,26 @@
 Última atualização: 2026-12-23 · estável `v0.1.0` · preview `v0.2.0-preview.8` (teste: #575)
 
 ## Agora
-- **Próximo: FL1** (soltar o freio do RTSS), etapa 2 do plano. Se o #584 ainda estiver aberto, ele vem antes: o que falta está no corpo dele
+- **Próximo: Refino** (REF1 e REF8, só testes), etapa 3 do plano. Antes, a linha de base: teste completo no tablet (cerca de 1h15, com
+  autorização do João)
 - **Plano até a `rc.1`, aceito pelo João em 2026-12-23:** `docs/plano/plano-2026-12-23.md` (causa, prova, código e decisões de cada etapa)
-- **Ordem:** FL1 → Refino (REF1 a REF10) → FL2 a FL4 (fluidez) → CE1 a CE5 (controle do estado) → E6 → `rc.1`
+- **Ordem:** Refino (REF1 a REF10) → FL2 a FL4 (fluidez) → CE1 a CE5 (controle do estado) → E6 → `rc.1`
 - **Do CE1 ao CE5, a regra passa pelo João antes do código**, uma por vez (mudam ADR)
-- **Fluidez só se mede no app publicado** (um arquivo): build de pasta escapa do RTSS e engana (D-RTSS-FREIA-OVERLAY)
+- **O app publicado são dois arquivos** (`SunshineHelper.exe` e `PresentationFramework.dll`): sem a DLL ao lado, ele não abre (FL1)
+- **Achado no teste do FL1:** quando o overlay para, os toques contam errado (D-OVERLAY-TOQUE-NA-PARADA); sugerido junto da FL3
 - **Com o João transmitindo:** não compilar, não dar push nem usar o tablet
 - Marco 0.2 · Transições: Fase 0 e Fase 1 mescladas, menos o E23 (falta o CE2) e o E6
 - O teste longo do João no celular (2026-12-23) vale pelo do Xbox. Provou o #580, o #581 e o #585; achou 6 defeitos, todos no plano
 - **Decisão do João (2026-12-22):** os comandos do Trigger vão só no atalho que abre o Playnite; noutro atalho é configuração errada, sem
   código para isso
 - #568: se a janela que um jogo fechado deixa na frente prender a cortina, conferir `curtain#6308` no `app.log`
-- App de uso do João: `main` do #585, extensão 1.6.0; para voltar: `C:\Projetos\volta-preview.8`
+- App de uso do João: o do #587 (fb267d1), extensão 1.6.0; para voltar: `C:\Projetos\volta-main-92be585`
 - Bloqueios: nenhum. Problemas em aberto: `docs/progresso/ABERTOS.md` (gerado)
 - Toda sexta, antes das 17h: resumo da semana (`docs/regras/ciclo-e-cota.md`)
 
 ## Último teste no PC
+- 2026-12-23 · #587 no AP4 (animação e lista): overlay a 172 quadros por segundo com o limite em 60; 11 de 12 casos; o 06 falhou por toque
+  contado errado durante paradas do overlay
 - 2026-12-23 · #584 no AP4, app `main` 92be585: lista, JR2 e JR6, 29 de 29 casos (5 resoluções, 4 limites de quadros, HDR). O caso do Playnite atrás do jogo não serviu e saiu (D-E2E-ACORDAR-PLAYNITE)
 - 2026-12-23 · `main` 92be585 no celular, uso livre do João: 10 transmissões, 18 inícios de jogo, 0 ERROR
 - 2026-12-22 · `main` 6c6d5db no AP4: cortina 40 de 40 voltas e teste completo (JR1 a JR6)

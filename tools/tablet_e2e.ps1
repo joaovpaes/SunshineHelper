@@ -10,7 +10,7 @@
 # Usage: powershell -File tools\tablet_e2e.ps1 [-Only lista,sessao,JR1] [-Rounds 10] [-List] [-DesktopFirst]
 #   -DesktopFirst  Playnite in window mode is open before the stream; each quit must bring it back
 #   controle  the "waiting for the controller" card and icon (I33)
-#   animacao  the overlay slides in and out on Playnite's list (measured with tablet_watch.ps1)
+#   animacao  the overlay slides in and out on Playnite's list (measured with tablet_watch.ps1), also with the cap in 60 (FL1)
 #   lista   overlay on Playnite's list, the Adjust screen and every overlay function, with no game
 #   sessao  pause, resume, quit and reconnect, with no game
 #   JR1..   one reference game each: launch, adjust, pause, back to Playnite, close, and leaving from inside the game
@@ -103,7 +103,7 @@ $jrs = @($Only | Where-Object { $_ -match 'JR\d$' } | ForEach-Object { $_ -repla
 if ($Only -contains 'jogos') { $jrs = @(1..6 | ForEach-Object { "JR$_" }) }
 if ($jrs) { $plan['00'] = 1 + 0.5 * $jrs.Count }
 if ($Only -contains 'controle') { $plan += [ordered]@{ '13' = 2.5 } }
-if ($Only -contains 'animacao') { $plan += [ordered]@{ '14' = 1 } }
+if ($Only -contains 'animacao') { $plan += [ordered]@{ '14' = 1; '14b' = 1.2 } }
 if ($Only -contains 'lista') { $plan += [ordered]@{ '01' = 1; '06' = 1.2; '07' = 1.1; '10a' = 1; '10b' = 0.5; '10e' = 0.7; '10c' = 0.5; '10d' = 0.5 } }
 if ($Only -contains 'sessao') { $plan += [ordered]@{ '03' = 1; '04' = 0.5; '05' = 1 } }
 if ($Only -contains 'janela') { $plan += [ordered]@{ '16' = 2 } }
@@ -427,6 +427,28 @@ function Test-OverlayAnimation {
         $out = @(Watch-Screen "close-$n" { Start-Sleep -Milliseconds 500; Close-Overlay; Start-Sleep -Milliseconds 500 })
         Check "closing ${n}: the panel slides out" ((Get-SlideSteps $out) -ge 4) "$(Get-SlideSteps $out) pictures between open and closed, $($out.Count) looks"
     }
+}
+
+# The frames per second of each slide told in a piece of app.log.
+function Get-SlideRates([string]$Log) {
+    @([regex]::Matches($Log, 'overlay#2006: slide \w+: \d+ frames in \d+ ms \((\d+) per second\)') | ForEach-Object { [int]$_.Groups[1].Value } | Sort-Object)
+}
+
+# FL1 (D-RTSS-FREIA-OVERLAY): with the game's cap in 60 the overlay still moves at the screen's own rate. Held by RTSS, no
+# slide ever passed 65. The median, because one hitch of Playnite behind it (FL3) slows a slide down without any cap.
+function Test-OverlayUncapped {
+    Open-Tab 2
+    if ((Get-Asked).Fps -ne '60') { Test-Change @{ Fps = '60' } }
+    Close-Tab
+    $mark = Get-LogMark
+    foreach ($n in 1..5) { Open-Overlay; Close-Overlay }
+    Wait-Until { @(Get-SlideRates (Get-LogSince $mark)).Count -ge 10 } 5 | Out-Null   # the log is written in batches
+    $rates = @(Get-SlideRates (Get-LogSince $mark))
+    $median = if ($rates) { $rates[[int][Math]::Floor($rates.Count / 2)] } else { 0 }
+    Check 'the cap was 60 while the overlay moved' ((Get-Asked).Fps -eq '60') "asked: $((Get-Asked).Fps)"
+    Check 'every slide was told in app.log' ($rates.Count -ge 10) "$($rates.Count) of 10"
+    Check 'the overlay moves above 100 per second with the cap in 60' ($median -gt 100) "median $median, all: $($rates -join ' ') (D-RTSS-FREIA-OVERLAY)"
+    Open-Tab 2; Press y; Press a; Start-Sleep 3; Close-Tab
 }
 
 # The bar of the close-game card grows while View + Y is held: many widths, never going back before it is full.
@@ -813,6 +835,9 @@ function Invoke-AnimationBlock {
         Start-Stream
         Start-Sleep 2
         Test-OverlayAnimation
+    }
+    Test-Case '14b' 'com o limite em 60 quadros, o overlay segue fluido (FL1)' {
+        Test-OverlayUncapped
         Stop-Session 'after the animation check'
     }
 }
