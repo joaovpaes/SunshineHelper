@@ -1,5 +1,8 @@
 using Shouldly;
 using SunshineHelper.Application.Controller;
+using SunshineHelper.Application.Diagnostics;
+using SunshineHelper.Application.Overlay;
+using SunshineHelper.Domain.Gamepad;
 using Xunit;
 
 namespace SunshineHelper.App.Tests.Overlay;
@@ -41,5 +44,46 @@ public sealed class OverlayMarkProblemTests : OverlayHostTest
         Host.Probe.Selected.ShouldNotBeNull();
         Host.Probe.Confirming.ShouldBeFalse();
         Host.Probe.Note.ShouldBeNull();
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_mark_that_was_not_kept_is_a_warning(bool throws)
+    {
+        Start(markProblem: true);
+        Services.MarkAnswer = () => throws
+            ? throw new InvalidOperationException("broken")
+            : new ProblemMark(false, string.Empty, "-", 0, false);
+        Host.Open();
+        Step();
+
+        Choose(OverlayItem.MarkProblem);
+
+        SpinWait.SpinUntil(() => Host.Probe.NoteKind == OverlayNoteKind.Warn, TimeSpan.FromSeconds(5)).ShouldBeTrue();
+        Host.Probe.Note.ShouldBe("Overlay.MarkProblem.Failed");
+        Host.IsOpen.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void A_second_A_while_the_first_mark_is_made_does_not_make_another()
+    {
+        Start(markProblem: true);
+        using var ready = new ManualResetEventSlim();
+        Services.MarkAnswer = () =>
+        {
+            ready.Wait(TimeSpan.FromSeconds(5));
+            return new ProblemMark(true, "problema-test", "-", 0, false);
+        };
+        Host.Open();
+        Step();
+        Choose(OverlayItem.MarkProblem);
+        SpinWait.SpinUntil(() => Journal.Contains("app:mark-problem:Overlay"), TimeSpan.FromSeconds(5)).ShouldBeTrue();
+
+        Press(GamepadButtons.A);
+        ready.Set();
+
+        SpinWait.SpinUntil(() => Host.Probe.Note == "Overlay.MarkProblem.Saved", TimeSpan.FromSeconds(5)).ShouldBeTrue();
+        Journal.Count(line => line == "app:mark-problem:Overlay").ShouldBe(1);
     }
 }

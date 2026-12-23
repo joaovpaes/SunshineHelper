@@ -10,9 +10,17 @@ internal sealed class FakeDesktopWindowList(FakeGameEnvironment env) : IDesktopW
 
     public int Reads { get; private set; }
 
+    /// <summary>When set, Windows refuses to list the windows.</summary>
+    public Exception? Error { get; set; }
+
     public IReadOnlyList<DesktopWindow> List()
     {
         Reads++;
+        if (Error is { } error)
+        {
+            throw error;
+        }
+
         var result = new List<DesktopWindow>();
         foreach (var window in Windows)
         {

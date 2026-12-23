@@ -3,14 +3,14 @@
 Gerado do `problemas.log` por `python tools/gerar_indices.py`: não edite à mão. Aqui vai só o último registro de
 cada ID; a história inteira está no log.
 
-**Em aberto: 23**
+**Em aberto: 22**
 
 | ID | Aberto desde | Último registro | Registros | Resumo | Evidência |
 |---|---|---|---|---|---|
 | D-MUSICA-TELA | 2026-12-05 | 2026-12-21 | 7 | triagem PV8 (2026-12-21): adiado; a correcao ja esta decidida no ADR 0063 (silenciar o Playnite pelo mixer), entra com o E46; contorno: desmarcar Silenciar quando em segundo plano | ADR 0063; ADR 0022 adendo 6 |
 | E18a | 2026-12-10 | 2026-12-10 | 1 | CI windows: OverlayRenderingTests.An_overlay_screen_draws_the_same_picture_twice falha so no runner (1a tela difere entre 2 desenhos); local passa; aquecimento nao resolveu | runs 48461461641 e 48462731820 |
 | D-CI-CONSUMO-LIMITE | 2026-12-12 | 2026-12-19 | 6 | Causa: contador de tempo em passos de 15,6 ms; teste passa a contar ciclos (inclui a falha de 2026-12-18, 0,217, que nao estava anotada) | 78 medicoes: media 0,128, 2 falhas (runs 50414593970 e 50500494554); no PC do autor, variacao 7,8 -… |
-| CI-OVERLAY-FREEZEFIRST-INSTAVEL | 2026-12-13 | 2026-12-20 | 3 | De novo na CI do PR 520 (job windows, 1a tentativa; passou na 2a sem mudanca): Fechar_depois_do_limite_e_antes_da_pausa_terminar_retoma_o_jogo. Local: 0 falhas em 12 rodadas e em 25 sob carga. Outra… | run 50658629674, tentativa 1 |
+| CI-OVERLAY-FREEZEFIRST-INSTAVEL | 2026-12-13 | 2026-12-23 | 4 | Causa reproduzida no PC (REF1): com todas as linhas de execucao ocupadas por 4 s, a espera fixa de 2 s do teste acaba antes de a retomada rodar; o app esta certo. Esperar pela linha do app.log passa… | prova local de 2026-12-23, teste temporario nao guardado |
 | CI-CURTAIN-COVER-INSTAVEL | 2026-12-14 | 2026-12-14 | 1 | CurtainCoverStoreTests.A_running_program_gives_its_icon falhou 1 vez no hook do push (depende de abrir o cmd.exe); passou 3/3 em seguida | verificar_rapido no push do ramo feat/i32-rtss-osd, 2026-12-14 |
 | D-E2E-PLAYNITE-SAFEMODE | 2026-12-15 | 2026-12-15 | 1 | Queda de energia deixou o Playnite com a pergunta de modo seguro aberta: ele ignora --shutdown e o roteiro falha com sintomas enganosos (controle recusado, PC fora da lista). O roteiro deveria avisar… | app.log 2026-12-15 21:39:30 e 21:41:47 not reopening ... did not close within 15 s; janela Startup… |
 | D-MODO-JANELA-NAO-VOLTA-NO-SAIR | 2026-12-15 | 2026-12-15 | 1 | Visto 1 vez, nao reproduzido: sessao manual curta (16 s) com Sair do Jogo pelo cleanup; o app marcou KeepForLater duas vezes (disconnect e Quit com a tela cheia ainda viva) e o modo janela nao voltou | app.log 2026-12-15 18:36:45 e 18:37:01 playnite#6205 KeepForLater |
@@ -29,4 +29,3 @@ cada ID; a história inteira está no log.
 | D-FOTO-PRETA-RESOLUCAO | 2026-12-23 | 2026-12-23 | 1 | Trocar a resolucao pelo overlay com o jogo congelado deixa o fundo preto em vez da imagem do jogo: CoverBehind torna o veu opaco. Veio antes da foto do jogo e nao e preciso quando a foto ja cobre a t… | app.log 2026-12-23: 6 de 6 trocas de resolucao com o jogo congelado; OverlaySession.cs:1172 e Overl… |
 | D-LOJA-FECHADA-CORTINA | 2026-12-23 | 2026-12-23 | 1 | A pessoa fecha a loja (launcher) em vez de abrir o jogo: a cortina de inicio volta por ate 60 s, nao pergunta de novo e nao mostra nenhuma saida; so o atalho do overlay responde. O Playnite nao avisa… | app.log 2026-12-23 (Battle.net): pergunta 08:47:37, A 08:47:39, cortina de volta 08:47:54, overlay… |
 | D-OVERLAY-TOQUE-NA-PARADA | 2026-12-23 | 2026-12-23 | 1 | Quando o overlay para por mais de 400 ms, ele conta errado os toques do controle: um direcional apertado na hora da parada anda 2 vezes, e 2 toques dentro da mesma parada viram 1. No teste do tablet,… | e2e-20261223-152517, caso 06 (2 de 24 trocas erradas; 0 de 148 nas 6 rodadas anteriores), com parad… |
-| D-RTSS-FREIA-OVERLAY | 2026-12-23 | 2026-12-23 | 1 | No app instalado, o RTSS se prende ao nosso processo e aplica no overlay o limite de quadros do jogo: com 120 fica liso, com 60 ou 90 fica picado. O RTSS ignora programas WPF, mas os reconhece pelo P… | overlay#2006 de 2026-12-21 a 23: app instalado, 0 de 405 animacoes acima do limite; versoes de test… |

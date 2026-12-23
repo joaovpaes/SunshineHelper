@@ -190,4 +190,22 @@ public sealed class OverlayCreateProfileTests : OverlayHostTest
         Surface.Model!.Profiles!.Entries[0].IsActive.ShouldBeTrue();
         Warned("the session keeps the profile it had").ShouldBeTrue();
     }
+
+    [Fact]
+    public void An_error_in_the_switch_keeps_the_new_profile_for_the_next_stream()
+    {
+        Desktop.Texts["Overlay.NewProfile.CreatedForNext"] = "next time: {0}";
+        Open();
+        GoToCreateRow();
+        Press(GamepadButtons.A);
+        Services.OnChange = () => throw new InvalidOperationException("the display is busy");
+
+        Press(GamepadButtons.A);
+
+        Saved.Count.ShouldBe(3);
+        Surface.Model!.Profiles!.Entries[0].IsActive.ShouldBeTrue();
+        Surface.View!.Note.ShouldBe("next time: " + Device);
+        Surface.View.Busy.ShouldBeFalse();
+        Warned("the session keeps the profile it had: the display is busy").ShouldBeTrue();
+    }
 }

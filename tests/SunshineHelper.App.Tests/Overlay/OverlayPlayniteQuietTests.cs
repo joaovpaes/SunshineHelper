@@ -2,7 +2,9 @@ using System.Collections.Concurrent;
 using Shouldly;
 using SunshineHelper.Application.Channel;
 using SunshineHelper.Application.CloseGame;
+using SunshineHelper.Application.Controller;
 using SunshineHelper.Application.Launcher;
+using SunshineHelper.Application.Pause;
 using SunshineHelper.Application.Playnite;
 using SunshineHelper.Domain.Gamepad;
 using SunshineHelper.Domain.Settings;
@@ -52,9 +54,9 @@ public sealed class OverlayPlayniteQuietTests : OverlayHostTest
         _calls.ShouldBeEmpty();
     }
 
-    private PlayniteOverlayQuiet NewQuiet() => new(
+    private PlayniteOverlayQuiet NewQuiet(Func<ForegroundWindow>? front = null) => new(
         new Finder(),
-        () => new ForegroundWindow(ForegroundStatus.Found, new ProcessIdentity(100, "Playnite.FullscreenApp", DateTimeOffset.UnixEpoch), PlayniteWindow),
+        front ?? (() => new ForegroundWindow(ForegroundStatus.Found, new ProcessIdentity(100, "Playnite.FullscreenApp", DateTimeOffset.UnixEpoch), PlayniteWindow)),
         new Activation(_calls),
         new Settings(),
         Services.Lines);
@@ -84,5 +86,26 @@ public sealed class OverlayPlayniteQuietTests : OverlayHostTest
     private sealed class Settings : ICurrentSettingsProvider
     {
         public AppSettings Current { get; } = AppSettings.CreateDefault();
+    }
+
+    [Fact]
+    public void Closing_the_game_tells_Playnite_it_is_back_in_front()
+    {
+        // D-PLAYNITE-PRESO-EM-EXECUCAO: with the game in front when the overlay closes, Playnite stays "not active";
+        // it must not stay so after the game is gone.
+        Start();
+        Services.PlayniteQuiet = NewQuiet(() => Env.Foreground);
+        Services.Playnite.Record(@"D:\Games\Charlie");
+        Services.Playnite.Search.InFolder.Add(new FoundProcess(Game, GameWindow, Elevated: false));
+        Env.ClosesPolitely.Add(Game.Id);
+        Host.Open();
+        Step();
+        SpinWait.SpinUntil(() => !_calls.IsEmpty, TimeSpan.FromSeconds(5)).ShouldBeTrue();
+
+        Choose(OverlayItem.CloseGame);
+        Press(GamepadButtons.A);
+
+        Host.IsOpen.ShouldBeFalse();
+        SpinWait.SpinUntil(() => _calls.Contains("on:" + PlayniteWindow), TimeSpan.FromSeconds(5)).ShouldBeTrue();
     }
 }

@@ -1,5 +1,7 @@
 using Shouldly;
 using SunshineHelper.Application.CloseGame;
+using SunshineHelper.Application.Controller;
+using SunshineHelper.Domain.Gamepad;
 using Xunit;
 
 namespace SunshineHelper.App.Tests.Overlay;
@@ -101,4 +103,49 @@ public sealed class OverlayOneRunTests : OverlayHostTest
         Journal.ShouldBe(["read:game-front", "unlock-key", "freeze:200", "picture", "surface:open:focus", "focus:overlay"]);
     }
 
+    [Fact]
+    public void Buttons_pressed_before_the_window_shows_are_not_choices()
+    {
+        Start();
+        var hold = Services.AdminTask.Hold = new TaskCompletionSource();
+        OpenOverAdministrator();
+
+        Press(GamepadButtons.B);
+        Press(GamepadButtons.RightShoulder);
+        Services.Gamepad.Held = GamepadButtons.B;
+        Step();
+
+        Host.IsOpen.ShouldBeTrue();
+        hold.SetResult();
+        Journal.ShouldContain("surface:reveal");
+
+        // B is still down from before: it only counts after it is let go and pressed again.
+        // The window is what tells: an overlay waiting for B to be let go so that it can finish closing is still "open".
+        Step();
+        Step();
+        Journal.ShouldNotContain("surface:close");
+        Surface.Model!.Screen.ShouldBe(OverlayScreen.Home);
+
+        Services.Gamepad.Held = GamepadButtons.None;
+        Step();
+        Step();
+        Press(GamepadButtons.B);
+        Host.IsOpen.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void An_answer_after_the_window_showed_takes_the_note_away_and_does_not_ask_for_the_front_again()
+    {
+        Start();
+        var hold = Services.AdminTask.Hold = new TaskCompletionSource();
+        OpenOverAdministrator();
+        Clock.Advance(TimeSpan.FromMilliseconds(1500));
+        Surface.View!.Note.ShouldBe("Overlay.Note.NotPausedSlow");
+
+        hold.SetResult();
+
+        Surface.View!.Note.ShouldBeNull();
+        Surface.View.GameFrozen.ShouldBeTrue();
+        Journal.ShouldNotContain("task:Focus:777");
+    }
 }

@@ -1,5 +1,6 @@
 using Shouldly;
 using SunshineHelper.Application.Controller;
+using SunshineHelper.Application.DesktopWindows;
 using Xunit;
 
 namespace SunshineHelper.App.Tests.Overlay;
@@ -49,5 +50,37 @@ public sealed class OverlayBackToPlayniteTests : OverlayHostTest
         Journal.ShouldNotContain("surface:close");
         Surface.View!.ToString().ShouldContain("Overlay.BackToPlaynite.NotFound");
         Warned("Playnite").ShouldBeTrue();
+    }
+
+    [Fact]
+    public void Playnite_is_found_among_the_other_windows()
+    {
+        Start(playniteLauncher: true);
+        Show(Other, OtherWindow);
+        Services.WindowList.Windows.Add(new DesktopWindow(5000, "Título", null, false, false));
+        Show(Env.Start(100, "Playnite.FullscreenApp", Game.StartedAt.AddMinutes(-5)), PlayniteWindow);
+        Host.Open();
+        Step();
+        Journal.Clear();
+
+        Choose(OverlayItem.BackToPlaynite);
+
+        Journal.ShouldBe(["restore:4000", "focus:4000", "surface:close"]);
+    }
+
+    [Fact]
+    public void An_error_letting_Playnite_run_still_brings_it_to_the_front()
+    {
+        Start(playniteLauncher: true);
+        Show(Env.Start(100, "Playnite.FullscreenApp", Game.StartedAt.AddMinutes(-5)), PlayniteWindow);
+        Host.Open();
+        Step();
+        Services.PausedStore.ReadError = new InvalidOperationException("broken");
+
+        Choose(OverlayItem.BackToPlaynite);
+
+        Journal.ShouldContain("focus:4000");
+        Host.IsOpen.ShouldBeFalse();
+        Warned("could not resume the launcher: broken").ShouldBeTrue();
     }
 }
