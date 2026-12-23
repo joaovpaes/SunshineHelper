@@ -55,3 +55,10 @@
 - I43 (#532 a #534) provado: "Encerrar sessão" sem jogo coberto pela cortina até o fim, no AP2 e no AP3 (2 de 2, 2026-12-22)
 - 2026-12-22 · preview.8 no AP2, à mão: JR2, JR6 e JR1 (2 vezes), 2 retomadas, 0 ERROR; achou o mouse da retomada (#579)
 - Retomada (#567, #579) provada no AP2 em 2026-12-22: mouse, barra e fundo voltam; 3 de 3 fechamentos cobertos até o fim
+
+## Linhas tiradas do ESTADO em 2026-12-23 (D-JOGO-ABRE-SOZINHO)
+- **Queda de luz no meio da transmissão:** o app devolveu o PC sozinho ao religar (tela, HDR, FPS, barra, mouse e som)
+- I41 (#527, #528): o mouse some e volta no fim, provado no AP2 e no AP3. A linha "Mouse" do overlay, no tablet
+- I42 testado no Fire TV (`overlay.createProfile` desligado)
+- 2026-12-22 · `main` c265885 à mão no AP3 e no AP2: JR1 (2) e JR2 (3), 3 retomadas, 2 "Encerrar sessão" sem jogo, 0 ERROR;
+  achou a barra que voltava na troca do overlay (#581)

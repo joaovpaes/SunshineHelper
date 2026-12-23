@@ -14,6 +14,19 @@ public sealed class WindowsPlayniteActivation : IPlayniteActivation
 {
     private const uint ActivateAppMessage = 0x001C;
 
+    public unsafe PlaynitePlace Place(nint window)
+    {
+        uint playnite = 0;
+        if (PInvoke.GetWindowThreadProcessId(new HWND(window), &playnite) == 0)
+        {
+            return PlaynitePlace.Gone;
+        }
+
+        uint front = 0; // Stays 0 when no window is in front.
+        _ = PInvoke.GetWindowThreadProcessId(PInvoke.GetForegroundWindow(), &front);
+        return front == playnite ? PlaynitePlace.InFront : PlaynitePlace.Behind;
+    }
+
     public bool Activate(nint window) => Post(window, active: true);
 
     public bool Deactivate(nint window) => Post(window, active: false);
