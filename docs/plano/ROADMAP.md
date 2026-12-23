@@ -65,8 +65,12 @@ As linhas estão na ordem de execução.
 | FL1 | **Soltar o freio do RTSS no overlay** (D-RTSS-FREIA-OVERLAY): o pacote deixa o `PresentationFramework.dll` fora do arquivo único, e o RTSS para de limitar o app | — | 0.2 | Antes do refino | feito | — | 0024 | — |
 | I34 | = REF2. Avaliar separar o `OverlaySession.cs` (1.402 linhas; 2.147 com as partes) por função | — | 0.2 | Refino | a fazer | — | — | — |
 | REF1 | Testes de caracterização da OverlaySession (abas, voltar, fechar, restaurar, congelar, controle, fim da sessão), sem mudar nada | — | 0.2 | Refino | feito | — | — | — |
-| REF8 | Testes de caracterização da cortina, do fechar jogo, da pausa e do encerrar sessão, sem mudar nada | — | 0.2 | Refino | a fazer | — | — | — |
-| REF9 | **Um só dono do estado da sessão** (que jogo e que loja estão abertos, o que a tela mostra, o que pode vir depois): desenho em ADR novo, com Opus e aprovação do João; depois, uma fatia por PR | — | 0.2 | Refino | a fazer | REF1, REF8 | — | — |
+| REF8 | Testes de caracterização da cortina, do fechar jogo, da pausa e do encerrar sessão, sem mudar nada | — | 0.2 | Refino | feito | — | — | — |
+| REF9 | **Um só dono do estado da sessão** (que jogo e que loja estão abertos, o que a tela mostra, o que pode vir depois): desenho em ADR novo, com Opus e aprovação do João; depois, uma fatia por PR | — | 0.2 | Refino | a fazer | REF1, REF8 | 0069 | — |
+| REF9a | O registro, a regra e o dono; a cortina passa a ler dele a sessão e o jogo contado pelo Playnite | — | 0.2 | Refino | a fazer | REF9 aceito, linha de base no tablet | 0069 | — |
+| REF9b | Processo e janela do jogo, pedido de fechar, janela que sumiu e etapas de encerrar no registro | — | 0.2 | Refino | a fazer | REF9a | 0069 | — |
+| REF9c | Uma leitura só do `playnite-game.json` no app, com as duas respostas (jogo aberto; jogo que pode ter ficado aberto) | — | 0.2 | Refino | a fazer | REF9a | 0069 | — |
+| REF9d | A loja e a tela do app no registro; saem os atalhos entre as janelas | — | 0.2 | Refino | a fazer | REF9b | 0069 | — |
 | REF2 | Separar a OverlaySession por função, um PR por fatia; nenhum arquivo acima de ~500 linhas; desenho com Opus | — | 0.2 | Refino | a fazer | REF1, REF9 | — | — |
 | REF3 | `catch (Exception)` da OverlaySession e do SessionOrchestrator: nenhum sem registro ou justificativa | — | 0.2 | Refino | a fazer | — | — | — |
 | REF4 | `_ = ...Async()` pelo SafeFire e `Thread.Sleep` fora da thread da tela (contar de novo antes) | — | 0.2 | Refino | a fazer | — | — | — |

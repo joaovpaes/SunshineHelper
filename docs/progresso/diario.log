@@ -369,3 +369,4 @@
 2026-12-23 | - | FL1 | feito | #587 | - | fix(package): Keep RTSS from limiting the overlay (FL1) | 171 | 0 | nao
 2026-12-23 | - | D-RTSS-FREIA-OVERLAY | feito | #587 | - | fix(package): Keep RTSS from limiting the overlay (FL1) | 171 | 0 | nao
 2026-12-23 | - | REF1 | feito | #588 | - | test(overlay): Characterize the overlay session before the refactor (REF1) | 24 | 0 | nao
+2026-12-23 | - | REF8 | feito | #589 | - | test(session): Characterize the curtain, close, pause and end session before the refactor (REF8) | 12 | 0 | nao
