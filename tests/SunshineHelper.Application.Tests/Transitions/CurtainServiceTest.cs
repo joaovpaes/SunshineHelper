@@ -4,6 +4,7 @@ using SunshineHelper.Application.CloseGame;
 using SunshineHelper.Application.Launcher;
 using SunshineHelper.Application.Pause;
 using SunshineHelper.Application.Playnite;
+using SunshineHelper.Application.Session;
 using SunshineHelper.Application.Tests.Channel;
 using SunshineHelper.Application.Tests.CloseGame;
 using SunshineHelper.Application.Tests.Session;
@@ -25,6 +26,7 @@ public abstract class CurtainServiceTest : ICurtainSurface, IPlayniteNoticeSourc
     private protected readonly FakeTimeProvider _time = new(_start);
     private protected readonly FakeCurrentSettingsProvider _settings = new(Settings());
     private protected readonly List<string> _screen = [];
+    private protected readonly LiveSessionOwner _live;
     private protected readonly CurtainService _service;
     private protected readonly ProcessIdentity _playnite;
     private protected readonly ProcessIdentity _game;
@@ -55,6 +57,7 @@ public abstract class CurtainServiceTest : ICurtainSurface, IPlayniteNoticeSourc
     protected CurtainServiceTest()
     {
         _names = new GameNameResolver(_fakes.Source, new QuitFakes.FakeLookup());
+        _live = new LiveSessionOwner(_log);
         _service = new CurtainService(
             this,
             this,
@@ -71,6 +74,7 @@ public abstract class CurtainServiceTest : ICurtainSurface, IPlayniteNoticeSourc
             this,
             _signal,
             new LauncherIdentifier(_programs),
+            _live,
             () => _gate,
             _cursor);
         _cursor.Arm();

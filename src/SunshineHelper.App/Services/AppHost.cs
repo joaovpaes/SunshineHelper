@@ -61,6 +61,7 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
     private PlayniteOverlayQuiet? _playniteQuiet;
     private ProblemMarker? _problemMarker;
     private readonly IDiagnosticLog _diagnosticLog;
+    private readonly LiveSessionOwner _live;
     private readonly SemaphoreSlim _updateGate = new(1, 1);
     private readonly IGameWindowController _gameWindows;
     private CancellationTokenSource? _monitorStopping;
@@ -97,6 +98,7 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
         _settingsService = settingsService;
         _store = store;
         _diagnosticLog = diagnosticLog;
+        _live = new LiveSessionOwner(diagnosticLog);
         Devices = devices;
         Pause = pause;
         _gameWindows = gameWindows;
@@ -292,6 +294,7 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
             new WindowsGameWindowWatch(post),
             new FilePlayniteGameSignal(log: _diagnosticLog),
             new LauncherIdentifier(new WindowsLauncherPrograms()),
+            _live,
             new WindowsEndSessionPlaynite().GateRunning,
             _sessionCursor);
     }

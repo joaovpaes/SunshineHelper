@@ -112,6 +112,9 @@ public static class DiagnosticEvents
 
     public static DiagnosticEvent StreamedApp { get; } = new(1009, "streamed-app");
 
+    /// <summary>What the app knows about the stream and its game changed (ADR 0069): never a name, a store or a path.</summary>
+    public static DiagnosticEvent LiveSessionChanged { get; } = new(1010, "live-session-changed");
+
     public static DiagnosticEvent ControllerReadFailed { get; } = new(2101, "controller-read-failed");
 
     public static DiagnosticEvent ControllerProfileReadFailed { get; } = new(2102, "controller-profile-read-failed");
@@ -383,6 +386,7 @@ public static class DiagnosticEvents
         ResumeSameClient,
         SessionSummary,
         StreamedApp,
+        LiveSessionChanged,
         ControllerReadFailed,
         ControllerProfileReadFailed,
         ControllerDisconnected,

@@ -182,6 +182,34 @@ public sealed class CurtainStreamTests : CurtainServiceTest
     }
 
     [Fact]
+    public void A_game_that_stopped_before_the_stream_still_gives_its_screen_time_to_fade()
+    {
+        Notice("stopped");
+        StreamingWithoutCurtain();
+        _service.CloseStarted("Delta");
+
+        TickTwice();
+        _service.IsActive.ShouldBeTrue("the hour of the stop counts with or without a stream");
+
+        _time.Now += CurtainService.RunningScreenFade;
+        TickTwice();
+        _service.IsActive.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void A_cancelled_start_is_not_a_game_that_stopped()
+    {
+        StreamingWithoutCurtain();
+        Notice("starting");
+        Notice("cancelled");
+        _service.CloseStarted("Delta");
+
+        TickTwice();
+
+        _service.IsActive.ShouldBeFalse("no game ran: there is no screen of it to fade");
+    }
+
+    [Fact]
     public void Two_ends_in_a_row_stop_watching_once()
     {
         GameInFrontAfterStart();
