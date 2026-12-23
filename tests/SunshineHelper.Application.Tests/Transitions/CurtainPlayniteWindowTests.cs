@@ -1,0 +1,149 @@
+using Shouldly;
+using SunshineHelper.Application.CloseGame;
+using SunshineHelper.Application.Diagnostics;
+using SunshineHelper.Application.Transitions;
+using SunshineHelper.Domain.Transitions;
+using Xunit;
+
+namespace SunshineHelper.Application.Tests.Transitions;
+
+/// <summary>REF8: Playnite's own window, watched for the person leaving by its menu (I43c).</summary>
+public sealed class CurtainPlayniteWindowTests : CurtainServiceTest
+{
+    private const string Watched = "watch:Playnite.FullscreenApp:1000";
+
+    [Fact]
+    public void It_is_watched_only_when_the_curtain_leaves()
+    {
+        Connect();
+        _env.Focus(_playnite);
+
+        _service.Tick();
+        _playniteWatches.ShouldBeEmpty();
+
+        _service.Tick();
+        _playniteWatches.ShouldBe([Watched]);
+    }
+
+    [Fact]
+    public void Its_loading_picture_at_the_limit_is_not_watched()
+    {
+        Connect();
+        _env.Focus(_playnite);
+        _covers = false;
+        _time.Now += CurtainTimings.Default.Connect;
+
+        _service.Tick();
+
+        _screen.ShouldBe(["show", "timeout", "hide"]);
+        _playniteWatches.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void The_same_window_is_watched_once_and_a_new_one_takes_its_place()
+    {
+        GameInFrontAfterStart();
+        _env.Focus(_playnite);
+        Notice("stopped");
+        _playniteWatches.ShouldBe([Watched]);
+
+        _env.Foreground = new ForegroundWindow(ForegroundStatus.Found, _playnite, 1001);
+        _time.Now += TimeSpan.FromSeconds(1);
+        Notice("stopped");
+
+        _playniteWatches.ShouldBe([Watched, "stop", "watch:Playnite.FullscreenApp:1001"]);
+    }
+
+    [Fact]
+    public void Without_a_window_handle_there_is_nothing_to_watch()
+    {
+        StreamingWithoutCurtain();
+        _env.Foreground = new ForegroundWindow(ForegroundStatus.Found, _playnite, 0);
+
+        Notice("stopped");
+
+        _playniteWatches.ShouldBe([Watched]);
+    }
+
+    [Fact]
+    public void The_same_window_that_hid_and_came_back_takes_the_curtain_away_and_is_watched_again()
+    {
+        WatchingPlaynite();
+        PlayniteCloses();
+        _playniteWatches.ShouldBe([Watched, "stop"]);
+        _log.Coded.ShouldContain((DiagnosticEvents.CurtainGameGone, DiagnosticLevel.Info, "Playnite's window gone, with no game open"));
+
+        _env.Focus(_playnite);
+        TickTwice();
+
+        _screen.ShouldBe(["show", "hide"]);
+        _playniteWatches.ShouldBe([Watched, "stop", Watched]);
+    }
+
+    // D-CORTINA-FECHAR-SOZINHA: Playnite said "stopped" early, and the game of the Xbox store goes on.
+    [Fact]
+    public void Its_window_that_goes_with_a_game_still_watched_is_not_the_end()
+    {
+        GameInFrontAfterStart();
+        Notice("stopped");
+        int drawn = _screen.Count;
+
+        _playniteGone!();
+
+        _screen.Count.ShouldBe(drawn);
+        _log.Lines(DiagnosticEvents.CurtainGameGone).ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void Its_window_that_goes_while_the_session_ends_does_not_bring_back_a_curtain_that_left()
+    {
+        StreamingWithoutCurtain();
+        _service.EndSessionStage(EndSessionStage.ClosingPlaynite);
+        _question = true;
+        _service.Tick();
+        _screen.ShouldBe(["show", "hide"]);
+
+        _playniteGone!();
+
+        _screen.ShouldBe(["show", "hide"]);
+    }
+
+    [Fact]
+    public void Its_window_that_goes_after_the_stream_covers_nothing()
+    {
+        StreamingWithoutCurtain();
+        _service.StreamEnded();
+
+        _playniteGone!();
+
+        _screen.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void After_closing_a_game_a_new_window_of_Playnite_is_as_good_as_the_old_one()
+    {
+        GameInFrontAfterStart();
+        _service.CloseStarted("Delta");
+        Notice("stopped");
+        _time.Now += CurtainService.RunningScreenFade;
+        _env.Foreground = new ForegroundWindow(ForegroundStatus.Found, _playnite, 1001);
+
+        TickTwice();
+
+        _service.IsActive.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void A_store_in_the_way_while_Playnite_leaves_is_minimized_without_asking_Playnite_back()
+    {
+        WatchingPlaynite();
+        PlayniteCloses();
+        _env.Calls.Clear();
+        _env.Focus(_env.Start(300, "steam", _start));
+
+        _service.Tick();
+
+        _minimized.ShouldBe(1);
+        _env.Calls.ShouldNotContain("front:Playnite.FullscreenApp");
+    }
+}

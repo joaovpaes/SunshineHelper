@@ -1,70 +1,15 @@
 using Shouldly;
 using SunshineHelper.Application.Controller;
 using SunshineHelper.Application.Diagnostics;
-using SunshineHelper.Application.Launcher;
 using SunshineHelper.Application.Pause;
-using SunshineHelper.Application.Playnite;
-using SunshineHelper.Application.Session;
-using SunshineHelper.Application.Tests.Channel;
-using SunshineHelper.Application.Tests.CloseGame;
-using SunshineHelper.Application.Tests.Session;
-using SunshineHelper.Application.Tests.Settings;
-using SunshineHelper.Domain.Session;
 using SunshineHelper.Domain.Settings;
 using Xunit;
 
 namespace SunshineHelper.Application.Tests.Pause;
 
 /// <summary>Q2a: the game is found through Playnite before the window in front.</summary>
-public sealed class GamePauseServiceTargetTests : IDisposable
+public sealed class GamePauseServiceTargetTests : GamePauseServiceTargetTest
 {
-    private const string Folder = @"D:\Games\Alpha";
-    private static readonly DateTimeOffset _sessionStart = new(2026, 11, 29, 10, 0, 0, TimeSpan.Zero);
-
-    private readonly FakeGameEnvironment _env = new();
-    private readonly FakeProcessPauser _pauser = new();
-    private readonly FakeSessionSnapshotStore _session = new();
-    private readonly FakeSessionSnapshotStore _paused = new();
-    private readonly FakeTimeProvider _time = new(_sessionStart.AddMinutes(30));
-    private readonly ListDiagnosticLog _log = new();
-    private readonly FakeCurrentSettingsProvider _settings;
-    private readonly Source _source = new();
-    private readonly Lookup _lookup = new();
-    private readonly Search _search = new();
-    private readonly GamePauseService _service;
-    private readonly ProcessIdentity _playnite;
-    private readonly ProcessIdentity _front;
-    private readonly ProcessIdentity _game;
-
-    public GamePauseServiceTargetTests()
-    {
-        _settings = new FakeCurrentSettingsProvider(
-            AppSettings.CreateDefault() with
-            {
-                Launcher = new LauncherSettings { ProcessNames = ["Playnite.FullscreenApp"] },
-                Controller = new ControllerSettings { Overlay = new OverlaySettings() },
-            });
-        _session.Content = SessionSnapshotSerializer.Serialize(
-            SessionSnapshot.Create("sessao-1", BootIdentity.Unknown, _sessionStart, [], "tv-4k", "Sala").WithState(SessionState.Applied));
-        var targets = new PauseTargetResolver(new GameNameResolver(_source, _lookup), _search);
-        _service = new GamePauseService(_env, _pauser, _paused, _settings, new SessionStatusReader(_session), _time, _log, _env, targets);
-
-        _playnite = _env.Start(100, "Playnite.FullscreenApp", _sessionStart.AddSeconds(2));
-        _front = _env.Start(300, "Discord", _sessionStart.AddHours(-2));
-        // The game was open before the stream began: Playnite still points at it.
-        _game = _env.Start(200, "AlphaRecomp", _sessionStart.AddHours(-1));
-        _env.Focus(_front);
-
-        _source.Text = "{ \"schemaVersion\": 1, \"name\": \"Alpha\", \"processId\": 200, \"installDirectory\": \""
-            + Folder.Replace("\\", "\\\\", StringComparison.Ordinal) + "\", \"startedAt\": \"2026-11-29T09:00:00Z\" }";
-        _lookup.Running[200] = "AlphaRecomp";
-        _search.ById[200] = new FoundProcess(_game, 2000, Elevated: false);
-    }
-
-    private static CancellationToken Token => TestContext.Current.CancellationToken;
-
-    public void Dispose() => _service.Dispose();
-
     [Fact]
     public async Task Acha_o_jogo_pela_extensao_mesmo_aberto_antes_da_sessao()
     {
@@ -327,41 +272,5 @@ public sealed class GamePauseServiceTargetTests : IDisposable
         PausedGame record = PausedGameSerializer.TryDeserialize(old)!;
         record.Launcher.ShouldBeNull();
         PausedGameSerializer.Serialize(record).ShouldNotContain("launcher");
-    }
-
-
-    private sealed class Source : IPlayniteGameSource
-    {
-        public string? Text { get; set; }
-
-        public string? Read() => Text;
-    }
-
-    private sealed class Lookup : IGameProcessLookup
-    {
-        public Dictionary<int, string> Running { get; } = [];
-
-        public string? NameOfProcess(int processId, DateTimeOffset startedNoLaterThan) =>
-            Running.TryGetValue(processId, out string? name) ? name : null;
-
-        public IReadOnlyList<string> ExecutablePathsOf(string processName) => [];
-    }
-
-    private sealed class Search : IGameProcessSearch
-    {
-        public Dictionary<int, FoundProcess> ById { get; } = [];
-
-        public List<FoundProcess> InFolder { get; } = [];
-
-        public FoundProcess? Find(int processId) => ById.GetValueOrDefault(processId);
-
-        public IReadOnlyList<FoundProcess> WindowedInFolder(string folder) => folder == Folder ? InFolder : [];
-
-        public IReadOnlyList<FoundProcess> WindowedDescendantsOf(int processId) => [];
-
-        public List<FoundProcess> Launchers { get; } = [];
-
-        public IReadOnlyList<FoundProcess> ByName(IReadOnlyList<string> processNames) =>
-            [.. Launchers.Where(found => processNames.Contains(found.Process.Name, StringComparer.OrdinalIgnoreCase))];
     }
 }

@@ -2,8 +2,8 @@
 Última atualização: 2026-12-23 · estável `v0.1.0` · preview `v0.2.0-preview.8` (teste: #575)
 
 ## Agora
-- **Próximo: REF8** (só testes: cortina, fechar jogo, pausa e encerrar sessão), etapa 3 do plano. Ramo
-  `test/ref8-curtain-close-pause` já criado, só com o fechamento do #588 (REF1: overlay com 264 testes)
+- **Próximo: REF9** (um só dono do estado da sessão), etapa 3 do plano: desenho em ADR novo, com Opus e aprovação do João. Os testes de
+  antes do Refino estão prontos: REF1 (overlay) e REF8 (cortina, fechar jogo, pausa e encerrar sessão)
 - **Linha de base do Refino:** teste completo no tablet, antes do primeiro PR que mude o código do app; também repete o caso 06
 - **Plano até a `rc.1`, aceito pelo João em 2026-12-23:** `docs/plano/plano-2026-12-23.md` (causa, prova, código e decisões de cada etapa)
 - **Ordem:** Refino (REF1 a REF10) → FL2 a FL4 (fluidez) → CE1 a CE5 (controle do estado) → E6 → `rc.1`

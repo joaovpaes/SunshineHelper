@@ -12,8 +12,10 @@ internal sealed class QuitFakes
 
     public FakeSearch Search { get; } = new();
 
-    public void Record(string folder) =>
-        Source.Text = "{ \"schemaVersion\": 1, \"name\": \"Delta\", \"processId\": 0, \"installDirectory\": \""
+    public FakeLookup Lookup { get; } = new();
+
+    public void Record(string folder, int processId = 0) =>
+        Source.Text = "{ \"schemaVersion\": 1, \"name\": \"Delta\", \"processId\": " + processId + ", \"installDirectory\": \""
             + folder.Replace("\\", "\\\\", StringComparison.Ordinal) + "\", \"startedAt\": \"2026-12-09T20:01:00Z\" }";
 
     public QuitGameCloser NewCloser(FakeGameEnvironment env, ICurrentSettingsProvider settings) =>
@@ -28,7 +30,9 @@ internal sealed class QuitFakes
 
     internal sealed class FakeLookup : IGameProcessLookup
     {
-        public string? NameOfProcess(int processId, DateTimeOffset startedNoLaterThan) => null;
+        public Dictionary<int, string> Running { get; } = [];
+
+        public string? NameOfProcess(int processId, DateTimeOffset startedNoLaterThan) => Running.GetValueOrDefault(processId);
 
         public IReadOnlyList<string> ExecutablePathsOf(string processName) => [];
     }
@@ -37,7 +41,9 @@ internal sealed class QuitFakes
     {
         public List<FoundProcess> InFolder { get; } = [];
 
-        public FoundProcess? Find(int processId) => null;
+        public Dictionary<int, FoundProcess> ById { get; } = [];
+
+        public FoundProcess? Find(int processId) => ById.GetValueOrDefault(processId);
 
         public IReadOnlyList<FoundProcess> WindowedInFolder(string folder) => InFolder;
 
