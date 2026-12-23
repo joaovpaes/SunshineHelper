@@ -4,7 +4,7 @@
 - Versão: v0.2.0-preview.8 com as correções #579 e #580
 - Situação: automatizado
 - Destino: `tools/tablet_e2e.ps1 -Only cortina -Rounds 10`
-- Voltas feitas (contadas no `app.log`, não pelas marcas): 2026-12-22, `main` c265885, JR1 2 e JR2 3, no AP3 e no AP2, 0 falhas; JR3 e JR4, nenhuma
+- Voltas feitas (contadas no `app.log`, não pelas marcas): 2026-12-22, `main` c265885, JR1 2 e JR2 3, no AP3 e no AP2, 0 falhas; pelo teste do tablet (AP4), `main` 6c6d5db, JR1 a JR4 10 cada, 0 falhas
 - Voltas: JR1, JR2, JR3, JR4 x 10 (passos 1 a 4)
 - O que pode falhar: a barra de tarefas | a área de trabalho | a janela da loja | outra janela | a cortina não saiu | o jogo não respondeu ao controle | o PC não voltou ao que era | o mouse apareceu | o mouse não voltou no aviso do launcher | outra coisa
 

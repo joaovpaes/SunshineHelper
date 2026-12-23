@@ -745,6 +745,17 @@ function Stop-Session([string]$When) {
             @([regex]::Matches((Get-LogSince $script:streamMark), 'backdrop: (shown|taken down)'))[-1].Value -match 'taken down' } 15)
 }
 
+# The view the person had, at the end of the run. After a game Playnite's list stays on it, looks like the first picture in
+# neither view, and a session may end in the wrong one; only Playnite's setting tells, once it closed. A short stream fixes it.
+function Restore-PersonView {
+    Wait-Until { -not (Get-Session) -and -not (Get-Process Playnite.FullscreenApp -ErrorAction SilentlyContinue) } 60 | Out-Null
+    if ((Test-RowView) -eq $personRow) { return }
+    Note "Playnite's list ended in the other view; a short stream puts it back"
+    try { Start-Stream; if (-not $personRow) { Press b; Start-Sleep 1 } }
+    catch { Note "it was not put back: $(Hide-Private $_.Exception.Message)" }
+    finally { Invoke-Cleanup }
+}
+
 # ---- Blocks -------------------------------------------------------------------------------------------------------------
 
 function Invoke-ControllerBlock {
@@ -1183,6 +1194,7 @@ try {
     Test-Case 'fim' 'encerrando e conferindo o PC' {
         try { if (Test-StreamShown) { Press b -Times 2 } } catch { }   # an overlay left open
         Invoke-Cleanup
+        if ($run.State -eq 'running') { Restore-PersonView }   # not when the person asked to stop
         Test-Restored 'at the end'
         $left = @($games.PSObject.Properties | ForEach-Object { $_.Name -replace '\.exe$' } | Where-Object { Get-Process -Name $_ -ErrorAction SilentlyContinue })
         Check 'no game process left behind' ($left.Count -eq 0) ($left -join ', ')

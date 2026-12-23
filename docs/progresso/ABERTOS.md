@@ -3,7 +3,7 @@
 Gerado do `problemas.log` por `python tools/gerar_indices.py`: não edite à mão. Aqui vai só o último registro de
 cada ID; a história inteira está no log.
 
-**Em aberto: 19**
+**Em aberto: 20**
 
 | ID | Aberto desde | Último registro | Registros | Resumo | Evidência |
 |---|---|---|---|---|---|
@@ -26,3 +26,4 @@ cada ID; a história inteira está no log.
 | D-BARRA-TROCA-NO-MEIO | 2026-12-22 | 2026-12-22 | 2 | corrigido no #581; falta ver no tablet (caso 06) | HideTaskbarModuleTests: 4 testes novos |
 | D-E2E-JOGO-ERRADO | 2026-12-22 | 2026-12-22 | 2 | a 1a correcao (#577) ainda deixava dois furos: linha antiga do log nas primeiras posicoes da lista e linha atrasada. Agora: caso 00 acha todos os jogos sem abrir, a selecao e provada pela hora do log… | test_tablet_results.JogoCerto: 243 situacoes, 0 erradas (sem a prova, 10 de 162); no historico do P… |
 | D-E2E-VISTA-GRADE | 2026-12-22 | 2026-12-22 | 1 | Defeito do roteiro: ao encerrar uma sessao sem jogo aberto, o B na lista troca a fileira do Playnite pela grade (HorizontalLayout), e 'direita N vezes' nao passa do fim da linha; o JR2 (30a posicao)… | e2e-20261222-194012 (18-JR2-01); experiencia de 2026-12-22 19:56: B muda 69% da tela e o Playnite g… |
+| D-OVERLAY-TRANCO-PLAYNITE | 2026-12-22 | 2026-12-22 | 1 | Overlay aberto sobre o Playnite engasga as vezes na tela Inicio, quase sempre nos primeiros 30 s da transmissao: em 2026-12-22, 7 aberturas com quadro acima de 250 ms (maximo 544), 6 no uso a mao do… | app.log 2026-12-22 17:55:33, 18:31:52, 18:36:00, 18:40:42, 18:40:55, 18:41:03 e 22:00:31 (overlay#2… |
