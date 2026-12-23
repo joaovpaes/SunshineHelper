@@ -1,7 +1,7 @@
 ﻿# End-to-end test of the whole stream experience on the test tablet (AP4), with a timer per case and a PASS/FAIL report.
 # Drives the tablet with tablet_adb.ps1 (virtual controller, Moonlight) and judges on the PC (tablet_pc_state.ps1).
 # The person must leave the PC, the tablet and every other controller alone while it runs.
-# The default list is planned for about 70 minutes: run it only after a preview is published, when the person asks. It never starts by itself: a window on
+# The default list is planned for about 75 minutes: run it only after a preview is published, when the person asks. It never starts by itself: a window on
 # the PC asks first (default "No"). To cancel: hold Ctrl+Shift+Q for 1 s on the PC's keyboard, or create the file
 # %TEMP%\sunshinehelper-tablet\e2e-cancel; the script then ends the session, puts the PC back and reports what ran.
 # Each run leaves a package in %TEMP%\sunshinehelper-tablet\e2e-<date>-<time>: see tablet_results.ps1 (EV1). It stays on
@@ -104,11 +104,11 @@ if ($Only -contains 'jogos') { $jrs = @(1..6 | ForEach-Object { "JR$_" }) }
 if ($jrs) { $plan['00'] = 1 + 0.5 * $jrs.Count }
 if ($Only -contains 'controle') { $plan += [ordered]@{ '13' = 2.5 } }
 if ($Only -contains 'animacao') { $plan += [ordered]@{ '14' = 1 } }
-if ($Only -contains 'lista') { $plan += [ordered]@{ '01' = 1; '06' = 1; '07' = 0.5; '10a' = 1; '10b' = 0.5; '10e' = 0.7; '10c' = 0.5; '10d' = 0.5 } }
+if ($Only -contains 'lista') { $plan += [ordered]@{ '01' = 1; '06' = 1.2; '07' = 1.1; '10a' = 1; '10b' = 0.5; '10e' = 0.7; '10c' = 0.5; '10d' = 0.5 } }
 if ($Only -contains 'sessao') { $plan += [ordered]@{ '03' = 1; '04' = 0.5; '05' = 1 } }
 if ($Only -contains 'janela') { $plan += [ordered]@{ '16' = 2 } }
 foreach ($jr in $Only | Where-Object { $_ -match '^JR\d$' }) {
-    foreach ($step in @(@('02', 2), @('17', 0.3), @('12', 0.5), @('08', 1.5), @('10', 0.5), @('03', 1), @('09', 0.5), @('15', 1.5), @('04', 0.5))) { $plan["$($step[0])-$jr"] = $step[1] }
+    foreach ($step in @(@('02', 2), @('17', 0.3), @('12', 0.5), @('08', 2.3), @('10', 0.5), @('03', 1), @('09', 0.5), @('15', 1.5), @('04', 0.5))) { $plan["$($step[0])-$jr"] = $step[1] }
 }
 foreach ($block in $Only | Where-Object { $_ -match '^cortina-JR\d$' }) {
     foreach ($n in 1..$Rounds) { $plan['18-{0}-{1:00}' -f ($block -replace '^cortina-'), $n] = 2.5 }
@@ -502,60 +502,112 @@ function Get-Wanted {
         Fps = if ($null -ne $env.fpsLimit) { [int]$env.fpsLimit } else { $baseline.Fps }
     }
 }
+# $Mark: from before a change made on the Adjust screen. The video driver refuses a resolution the screen does not take: the
+# app must warn, put the screen back as it was before the stream and keep the rest. Any other warning is a failure.
 function Test-Applied([string]$Name, [int]$Mark = -1) {
-    $script:refused = $null
+    $taken = if ($Mark -ge 0) { Get-ScreenModes }
     $ok = Wait-Until {
         $wanted = Get-Wanted
-        # A resolution the video driver refuses: the app warns, puts the screen back and goes on with the rest.
-        if ($Mark -ge 0 -and (Get-LogSince $Mark) -match 'display: requested (\d+x\d+) .*DISP_CHANGE_BADMODE') {
-            $script:refused = $Matches[1]
-            $wanted.Resolution = $baseline.Resolution
-        }
+        $script:refused = $Mark -ge 0 -and $taken -notcontains $wanted.Resolution
+        if ($script:refused) { $wanted.Resolution = $baseline.Resolution }
         (Format-PcState (Get-PcState)) -eq (Format-PcState $wanted)
     } 20
-    if ($script:refused) { Note "${Name}: the video driver refused $($script:refused); the app warned and kept the rest" }
     Check $Name $ok "asked $(Format-PcState (Get-Wanted)); PC $(Format-PcState (Get-PcState))"
-}
-function Get-AskedKey { ConvertTo-Json (Get-Session).active.environment -Compress }
-
-# A on the Adjust screen; true when the session's values changed.
-function Submit-Change([string]$Before) {
-    Press a
-    return Wait-Until { (Get-AskedKey) -ne $Before } 6
-}
-# The screen matches before the change ends, and the overlay ignores presses until then. If it closed by itself
-# meanwhile, that is a defect: record it and open the same row again so the other rows are still tested.
-function Confirm-OverlayStayed([string]$Name, [int]$Mark, [int]$Row) {
+    if ($Mark -lt 0) { return }
     Wait-Until { (Get-LogSince $Mark) -match 'overlay: change: done' } 15 | Out-Null
-    Start-Sleep 1
-    if ((Get-LogSince $Mark) -notmatch 'overlay: closed') { return }
-    Check "${Name}: the overlay stays open" $false 'it closed by itself (D-OVERLAY-FECHA-SOZINHO)'
-    Open-Tab 2
-    if ($Row) { Press down -Times $Row }
+    $warning = [regex]::Match((Get-LogSince $Mark), 'overlay: change: done with warnings[^\r\n]*').Value
+    if ($script:refused) { Check "${Name}: the screen does not take it, and the app warned" ($warning -match 'DISP_CHANGE_BADMODE') $warning }
+    elseif ($warning) { Check "${Name}: no warning" $false $warning }
 }
-# One row of the Adjust screen: step, apply, check. At the end of the list it steps the other way.
-function Step-Row([string]$Name, [string]$Direction, [int]$Row) {
-    $before = Get-AskedKey
-    $mark = Get-LogMark
-    Press $Direction
-    if (-not (Submit-Change $before)) {
-        Press $(if ($Direction -eq 'right') { 'left' } else { 'right' })
-        if (-not (Submit-Change $before)) { Check "$Name changes" $false 'A applied nothing'; return }
+
+# ---- The Adjust screen -------------------------------------------------------------------------------------------------
+# Its three rows, from the top: Resolution, Hdr and Fps. Every value is a text; '' is "Original".
+
+function Format-Size($Size) { if ($Size.width) { "$($Size.width)x$($Size.height)" } else { '' } }
+
+# What the session asks for in each row.
+function Get-Asked {
+    $now = (Get-Session).active.environment
+    @{ Resolution = Format-Size $now.resolution; Hdr = "$($now.hdr)"; Fps = "$($now.fpsLimit)" }
+}
+
+# What the overlay offers in each row, in its order (AdjustModel.cs): the resolutions from the biggest, the ones the screen
+# takes (from 800x600) with the tablet's and the profiles'; no FPS limit (0), then the caps from the lowest.
+function Get-OverlayValues {
+    $session = Get-Session
+    $now = $session.active.environment
+    $fixed = @{}
+    foreach ($of in 'resolution', 'fpsLimit') {
+        $fixed.$of = @($settings.profiles | ForEach-Object { $_.display.$of } | Where-Object { $_.mode -eq 'fixed' } | ForEach-Object { $_.fixedValue })
     }
-    Test-Applied $Name $mark
-    Confirm-OverlayStayed $Name $mark $Row
+    $sizes = @(Get-ScreenModes | Where-Object { [int]($_ -split 'x')[0] -ge 800 -and [int]($_ -split 'x')[1] -ge 600 }) +
+        @($session.client, $now.resolution + $fixed.resolution | ForEach-Object { Format-Size $_ } | Where-Object { $_ })
+    $caps = 30, 40, 45, 60, 90, 120, 144, $session.client.fps, $now.fpsLimit + $fixed.fpsLimit
+    @{
+        Resolution = @('') + @($sizes | Sort-Object { [int]($_ -split 'x')[0] }, { [int]($_ -split 'x')[1] } -Descending -Unique)
+        Hdr = '', 'True', 'False'
+        Fps = @('', '0') + @($caps | Where-Object { $_ -gt 0 } | Sort-Object -Unique | ForEach-Object { "$_" })
+    }
+}
+
+# What this test picks in a row (D-E2E-RESOLUCOES), in an order that makes each one a change. The last resolution is the
+# tablet's own: where the screen does not take it, it proves the app's warning.
+function Get-TestValues([string]$Row) {
+    $values = @{
+        Resolution = '1280x720', '1600x900', '1920x1080', '2560x1440', '3840x2160'
+        Hdr = 'True', 'False', ''
+        Fps = '30', '60', '90', '120'
+    }.$Row
+    if ($values[0] -eq (Get-Asked).$Row) { $values = @($values[1..($values.Count - 1)]) + $values[0] }
+    if ($Row -eq 'Resolution') { $values += Format-Size (Get-Session).client }
+    return $values
+}
+
+# One change: picks the values of $Want (row = value), from the first row and back to it, applies them all with one A and
+# checks the PC. The value is chosen by its place on the list, so the session must then ask for exactly that value.
+function Test-Change([hashtable]$Want, [string]$Name) {
+    $order = 'Resolution', 'Hdr', 'Fps'
+    $rows = @($order | Where-Object { $Want.ContainsKey($_) })
+    if (-not $Name) {
+        $label = @{ Resolution = ''; Hdr = 'HDR '; Fps = 'FPS ' }
+        $Name = @($rows | ForEach-Object { $label.$_ + $(if ($Want.$_) { $Want.$_ } else { 'Original' }) }) -join ', '
+    }
+    $offered = Get-OverlayValues
+    if ($rows | Where-Object { $offered.$_ -notcontains $Want.$_ }) { Note "${Name}: the overlay does not offer it on this screen"; return }
+    $now = Get-Asked
+    $at = 0
+    foreach ($row in $rows) {
+        Press down -Times ([array]::IndexOf($order, $row) - $at)
+        $at = [array]::IndexOf($order, $row)
+        $steps = [array]::IndexOf($offered.$row, $Want.$row) - [array]::IndexOf($offered.$row, $now.$row)
+        Press $(if ($steps -gt 0) { 'right' } else { 'left' }) -Times ([Math]::Abs($steps))
+    }
+    Press up -Times $at
+    $mark = Get-LogMark
+    Press a
+    if (-not (Wait-Until { $asked = Get-Asked; -not ($rows | Where-Object { $asked.$_ -ne $Want.$_ }) } 6)) {
+        Check $Name $false "the session asks for $(Format-PcState (Get-Wanted))"
+        Close-Tab; Open-Tab 2   # drops what was picked and not applied
+        return
+    }
+    Test-Applied $Name $mark   # until the change ended: before that the overlay ignores presses
+    Start-Sleep 1
+    # Closed by itself meanwhile is a defect: record it and open the tab again, so that the other values are still tested.
+    if ((Get-LogSince $mark) -match 'overlay: closed') {
+        Check "${Name}: the overlay stays open" $false 'it closed by itself (D-OVERLAY-FECHA-SOZINHO)'
+        Open-Tab 2
+    }
 }
 
 function Test-AdjustOneByOne {
     $start = Get-LogMark
     Open-Tab 2
-    foreach ($round in 1..3) {
-        $dir = if ($round % 2) { 'right' } else { 'left' }
-        Step-Row "round ${round}: resolution alone" $dir 0
-        Press down; Step-Row "round ${round}: HDR alone" $dir 1
-        Press down; Step-Row "round ${round}: FPS alone" $dir 2
-        Press up -Times 2
-    }
+    $size = Get-TestValues 'Resolution'; $hdr = Get-TestValues 'Hdr'; $fps = Get-TestValues 'Fps'
+    $changes = @{ Resolution = $size[0] }, @{ Fps = $fps[0] }, @{ Resolution = $size[1] }, @{ Hdr = $hdr[0] },
+        @{ Resolution = $size[2] }, @{ Fps = $fps[1] }, @{ Resolution = $size[3] }, @{ Hdr = $hdr[1] },
+        @{ Resolution = $size[4] }, @{ Fps = $fps[2] }, @{ Resolution = $size[5] }, @{ Fps = $fps[3] }
+    foreach ($change in $changes) { Test-Change $change }
+    if ((Get-ScreenModes) -contains $size[5]) { Note "this screen takes the tablet's own $($size[5]): the warning was not proved" }
     Press y; Press a; Start-Sleep 3; Close-Tab
     $log = Get-LogSince $start
     Check 'the taskbar stays hidden through the changes' ($log -match "change module 'session-taskbar': Changed" -and
@@ -569,8 +621,8 @@ function Test-MouseRow {
     Open-Tab 2; Press down -Times 6; Press a
     Check 'the Mouse row shows the pointer' (Wait-Until { (Get-LogSince $start) -match 'cursor: shown from the overlay' } 6)
     $shown = Get-LogMark
-    Press up -Times 6; Press down -Times 2
-    Step-Row 'FPS with the pointer shown' 'right' 2
+    Press up -Times 6
+    Test-Change @{ Fps = (Get-TestValues 'Fps')[0] } 'FPS with the pointer shown'
     Check 'the pointer stays shown through the change' ((Get-LogSince $shown) -notmatch 'cursor: hidden') 'known: D-MOUSE-ESCONDE-DE-NOVO'
     Press y; Press a; Start-Sleep 3
     Press down -Times 6; Press a
@@ -580,17 +632,8 @@ function Test-MouseRow {
 
 function Test-AdjustTogether {
     Open-Tab 2
-    foreach ($round in 1..3) {
-        $dir = if ($round % 2) { 'right' } else { 'left' }
-        $before = Get-AskedKey
-        $mark = Get-LogMark
-        Press $dir; Press down; Press $dir; Press down; Press $dir; Press up -Times 2
-        if (Submit-Change $before) {
-            Test-Applied "round ${round}: the three at once" $mark
-            Confirm-OverlayStayed "round ${round}: the three at once" $mark 0
-        }
-        else { Check "round ${round}: the three at once" $false 'A applied nothing' }
-    }
+    $size = Get-TestValues 'Resolution'; $hdr = Get-TestValues 'Hdr'; $fps = Get-TestValues 'Fps'
+    foreach ($i in 0..5) { Test-Change @{ Resolution = $size[$i]; Hdr = $hdr[$i % 3]; Fps = $fps[$i % 4] } }
     Press y; Press a; Start-Sleep 3; Close-Tab
 }
 
@@ -661,11 +704,11 @@ function Get-TabletProfileKey {
 function Test-SaveToProfile {
     $original = Get-TabletProfileKey
     Open-Tab 2
-    Press down -Times 2
-    Step-Row 'FPS changed before saving' 'right'
+    $fps = (Get-Asked).Fps
+    Test-Change @{ Fps = (Get-TestValues 'Fps')[0] } 'FPS changed before saving'
     Press x; Press a
     Check 'Save to profile writes it' (Wait-Until { (Get-TabletProfileKey) -ne $original } 10)
-    Step-Row 'FPS back before saving' 'left'
+    Test-Change @{ Fps = $fps } 'FPS back before saving'
     Press x; Press a
     Check 'Save to profile puts it back' (Wait-Until { (Get-TabletProfileKey) -eq $original } 10)
     Close-Tab
@@ -863,9 +906,10 @@ function Test-QuitMenu($Bar) {
 # Leaves by the game's own menu, as the person does. False when the menu never showed.
 function Invoke-QuitByMenu([string]$Jr, $Quit) {
     # A change of HDR with the game open came before the game that stayed stuck (D-JOGO-PRESO-APOS-SAIR).
-    Open-Tab 2; Press down
-    Step-Row 'HDR changed before leaving' 'right' 1
-    Step-Row 'HDR back before leaving' 'left' 1
+    Open-Tab 2
+    $hdr = (Get-Asked).Hdr
+    Test-Change @{ Hdr = (Get-TestValues 'Hdr')[0] } 'HDR changed before leaving'
+    Test-Change @{ Hdr = $hdr } 'HDR back before leaving'
     Close-Tab
     $found = $false
     foreach ($try in 1..12) {
@@ -890,7 +934,8 @@ function Test-QuitFromInside([string]$Jr, [string]$Game) {
             if (-not $byMenu) {
                 Get-Process -Name $Game -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne 0 } | ForEach-Object { $_.CloseMainWindow() }
             }
-            # The PC cannot close an administrator game's window: nothing to judge then.
+            # The PC cannot close an administrator game's window: nothing to judge then. JR2 is one, and João left it from
+            # inside by hand (2026-12-22): no note for it.
             $script:deaf = -not $byMenu -and -not (Wait-Until { -not (Get-Process -Name $Game -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne 0 }) } 10)
             if ($script:deaf) { return }
             $asked = [System.Diagnostics.Stopwatch]::StartNew()
@@ -898,7 +943,10 @@ function Test-QuitFromInside([string]$Jr, [string]$Game) {
             $script:goneSeconds = [int]$asked.Elapsed.TotalSeconds
             Start-Sleep 8
         })
-    if ($script:deaf) { Note "${Jr}: it did not obey the window close (administrator game?); needs its menu in jr-map.json"; return }
+    if ($script:deaf) {
+        if ($Jr -ne 'JR2') { Note "${Jr}: it did not obey the window close (administrator game?); needs its menu in jr-map.json" }
+        return
+    }
     Check "$Jr process ends after leaving from inside" $script:gone "$($script:goneSeconds) s; known: D-JOGO-PRESO-APOS-SAIR"
     if (-not $script:gone) { Stop-Process -Name $Game -Force -ErrorAction SilentlyContinue; Start-Sleep 5 }
     Check "curtain shown when $Jr is left from inside" ((Get-LogSince $mark) -match 'curtain#\d+: shown \((Close|GameEnded)\)') 'known: D-CORTINA-SAIDA-PELO-JOGO'
