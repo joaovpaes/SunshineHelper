@@ -69,3 +69,9 @@ no `OnGameStopped`.
 O assistente não vai desmarcar a opção **Silenciar quando em segundo plano** (E46, ideia I12): este módulo, ligado
 por padrão e provado no AP4, já cobre o defeito sem mexer em arquivo do Playnite. O item 10 da Decisão e a
 alternativa "Trazer o E46 para o 0.1" deixam de valer.
+
+## Adendo (2026-12-23): som novo do Playnite com o jogo aberto
+
+Uma janela do próprio Playnite, atrás do jogo, abre uma sessão de áudio nova (D-JOGO-ABRE-SOZINHO, ADR 0035). O evento
+caía na recuperação do item 5 e tirava o mudo no meio do jogo (`app.log` 2026-12-23 00:16:55, `audio#5001`). Com a
+transmissão ligada e um jogo aberto, ele agora repõe o mudo e a nota fica; a recuperação do item 5 vale nos outros casos.

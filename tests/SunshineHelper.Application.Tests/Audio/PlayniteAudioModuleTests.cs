@@ -142,6 +142,40 @@ public class PlayniteAudioModuleTests
     }
 
     [Fact]
+    public async Task Som_novo_do_Playnite_com_o_jogo_aberto_nao_tira_o_mudo()
+    {
+        var module = NewModule();
+        await module.ApplyAsync(new DesiredEnvironment(), Token);
+        _game.Open();
+        _mixer.Muted = false; // A new audio session of Playnite, behind the game, comes without the mute.
+
+        await module.RecoverAsync();
+
+        _mixer.Muted.ShouldBeTrue();
+        _note.Exists.ShouldBeTrue();
+
+        _game.Close();
+
+        _mixer.Muted.ShouldBeFalse();
+        _note.Exists.ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task Som_novo_com_o_jogo_aberto_e_erro_do_Core_Audio_vira_aviso()
+    {
+        var log = new ListLog();
+        var module = NewModule(log);
+        await module.ApplyAsync(new DesiredEnvironment(), Token);
+        _game.Open();
+        _mixer.Throw = true;
+
+        await module.RecoverAsync();
+
+        log.Warnings.ShouldBe(1);
+        _note.Exists.ShouldBeTrue();
+    }
+
+    [Fact]
     public async Task Recuperacao_sem_nota_nao_mexe_no_mixer()
     {
         var module = NewModule();

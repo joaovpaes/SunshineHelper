@@ -546,6 +546,7 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
         // D-PLAYNITE-CONTROLE-SAIDA: a Playnite left in front without being activated ignores the controller.
         var playniteInput = new PlayniteInputModule(
             new FilePlayniteGameSignal(log: diagnosticLog),
+            new WindowsPlayniteWindowFinder(),
             new WindowsGameWindowController().GetForeground,
             new WindowsPlayniteActivation(),
             settings,

@@ -1,5 +1,6 @@
 using System.Runtime.InteropServices;
 using Shouldly;
+using SunshineHelper.Application.Playnite;
 using SunshineHelper.Infrastructure.Playnite;
 using Xunit;
 
@@ -83,6 +84,33 @@ public sealed class WindowsPlayniteActivationTests
         }
     }
 
+    [Fact]
+    public void Janela_que_nao_esta_na_frente_fica_atras_e_depois_de_fechada_nao_existe()
+    {
+        WindowProcedure procedure = DefWindowProc;
+        nint window = CreateHiddenWindow(procedure);
+        try
+        {
+            new WindowsPlayniteActivation().Place(window).ShouldBe(PlaynitePlace.Behind);
+        }
+        finally
+        {
+            DestroyWindow(window);
+            GC.KeepAlive(procedure);
+        }
+
+        new WindowsPlayniteActivation().Place(window).ShouldBe(PlaynitePlace.Gone);
+    }
+
+    [Fact]
+    public void Janela_do_programa_na_frente_e_reconhecida()
+    {
+        nint front = GetForegroundWindow();
+        Assert.SkipWhen(front == 0, "No window in front on this PC.");
+
+        new WindowsPlayniteActivation().Place(front).ShouldBe(PlaynitePlace.InFront);
+    }
+
     private static nint CreateHiddenWindow(WindowProcedure procedure)
     {
         nint window = CreateWindowEx(0, "STATIC", null, 0, 0, 0, 0, 0, 0, 0, 0, 0);
@@ -105,6 +133,9 @@ public sealed class WindowsPlayniteActivationTests
         nint menu,
         nint instance,
         nint parameter);
+
+    [DllImport("user32.dll")]
+    private static extern nint GetForegroundWindow();
 
     [DllImport("user32.dll", EntryPoint = "SetWindowLongPtrW")]
     private static extern nint SetWindowLongPtr(nint window, int index, nint value);

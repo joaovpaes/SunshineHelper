@@ -207,3 +207,37 @@ conferir `playnite.rescueMenu` ao receber o pedido de restaurar. Chave que sobro
 **Consequências.** Com a extensão 1.5.0 instalada nada muda, desde que a pessoa não tenha desligado alguma das três
 (o app não grava mais essas chaves; uma `false` antiga segue valendo para a 1.5.0 até a atualização da extensão pela
 tela do app). O `Bridge` perde o resultado `SwitchOff`.
+
+## Adendo de 2026-12-23 · D-JOGO-ABRE-SOZINHO: atrás do jogo, o Playnite não ouve o controle
+
+**Problema (João, Xbox, `main` 6c6d5db).** Com um jogo na frente, o Playnite iniciou outro, nas duas transmissões da
+noite. No `playnite.log`, a janela de progresso do fim da atualização da biblioteca abre atrás do jogo (00:16:54 e
+00:19:56); em menos de 0,2 s o Playnite procura o foco, anda na lista com os botões do jogo e, 10 e 15 s depois, inicia
+outro. O adendo 2 já dizia que essa janela o reativa, mas só tratava do overlay aberto: com um jogo na frente valia "o
+estado que o Windows deixaria".
+
+**Prova (no PC, 2026-12-23).** Um programa WPF de teste, atrás de outro, recebe `Activated` até 20 ms depois de abrir uma
+janela de progresso e, nas vezes vistas, `Deactivated` quando ela fecha. No histórico do PC, das 202 vezes em que a janela
+apareceu atrás de um jogo, o Playnite ficou acordado em 4, duas delas nessa noite. Por que às vezes ele não volta a
+dormir não ficou provado; a decisão não depende disso.
+
+**Decisão (correção pedida pelo João, "pode seguir").** Na transmissão, enquanto há jogo aberto, o módulo
+`playnite-input` olha a cada 250 ms quem está na frente:
+
+- outro programa: posta `WM_ACTIVATEAPP(0)` ao Playnite;
+- o Playnite, depois de ter sido calado: posta `WM_ACTIVATEAPP(1)`, uma vez.
+
+O próprio app conta como outro programa: ele fica na frente com o overlay aberto e ainda por um instante depois de
+fechá-lo (`app.log`, 00:18:15). Sem janela do Playnite, procura de novo a cada 2 s. O limite é o dos adendos anteriores:
+não move o foco nem altera o PC ou arquivos do Playnite (P5). Sem interruptor, por ser correção de defeito.
+
+**Custo (P13), medido no PC.** Por volta, duas leituras de janela (até 0,3 µs) e um aviso (até 6 µs), sem consultar
+processos. Com o jogo pausado, o Playnite congelado junta os avisos, os do overlay e estes, por até 10 minutos
+(`MaxPause`): um programa de teste leu tudo isso em 36 ms ao voltar a rodar.
+
+**Consequências.** O Playnite pode ficar acordado por um instante (na prova, 158 ms em média e 283 ms no máximo), pouco
+para a sequência de botões que inicia um jogo. De volta à frente, ele aceita o controle sem esperar a conferência de 2 s.
+
+**Alternativas recusadas.** Ouvir as janelas do Playnite por evento do Windows (só cobre a causa conhecida); tratar na
+extensão (pega a ativação na hora, mas depende de atualizar a extensão em cada PC); pedir para desligar a atualização da
+biblioteca ao abrir (muda o Playnite da pessoa e não cobre outras janelas).

@@ -18,7 +18,9 @@ public class PlayniteInputModuleTests
 
     private readonly FakeSignal _game = new();
     private readonly FakeActivation _activation = new();
+    private readonly FakeFinder _finder = new();
     private readonly TimerClock _time = new();
+    private readonly ListLog _log = new();
     private string? _front = "Playnite.FullscreenApp";
 
     [Fact]
@@ -92,21 +94,154 @@ public class PlayniteInputModuleTests
         _activation.Windows.ShouldBeEmpty();
     }
 
+    [Theory]
+    [InlineData("SomeGame")]
+    [InlineData("SunshineHelper")] // The overlay, and a moment after it closes.
+    [InlineData(null)]
+    public async Task Playnite_que_acorda_atras_de_outro_programa_volta_a_ignorar_o_controle(string? front)
+    {
+        await StartWithGameInFront();
+        _front = front;
+        _time.Advance(TimeSpan.FromSeconds(50));
+
+        _activation.Awake = true; // Its own progress window, when the library update ends (D-JOGO-ABRE-SOZINHO).
+        _time.Advance(TimeSpan.FromMilliseconds(250));
+
+        _activation.Awake.ShouldBeFalse();
+        _activation.Windows.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task Transmissao_retomada_com_o_jogo_aberto_tambem_protege()
+    {
+        _game.IsOpen = true;
+        _front = "SomeGame";
+        _activation.Awake = true;
+
+        await Start();
+        _time.Advance(TimeSpan.FromMilliseconds(250));
+
+        _activation.Awake.ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task Playnite_na_frente_com_jogo_aberto_nao_e_calado()
+    {
+        await Start();
+
+        _game.Set(true);
+        _time.Advance(TimeSpan.FromSeconds(30));
+
+        _activation.Quieted.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task Playnite_que_volta_para_a_frente_aceita_o_controle_de_novo()
+    {
+        await StartWithGameInFront();
+        _time.Advance(TimeSpan.FromSeconds(20)); // Past the two checks that follow a game's opening.
+        _activation.Awake.ShouldBeFalse();
+
+        _front = "Playnite.FullscreenApp";
+        _time.Advance(TimeSpan.FromSeconds(3));
+
+        _activation.Awake.ShouldBeTrue();
+        _activation.Windows.ShouldBe([Window]); // Once, not at every turn.
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Jogo_fechado_ou_transmissao_encerrada_para_os_avisos(bool endOfStream)
+    {
+        var module = NewModule();
+        await module.ApplyAsync(new DesiredEnvironment(), Token);
+        _front = "SomeGame";
+        _game.Set(true);
+        _time.Advance(TimeSpan.FromSeconds(1));
+        int sent = _activation.Quieted.Count;
+        sent.ShouldBeGreaterThan(0);
+
+        if (endOfStream)
+        {
+            await module.RevertAsync(new ModuleSnapshot { PayloadVersion = 1 }, Token);
+        }
+        else
+        {
+            _game.Set(false);
+        }
+
+        _time.Advance(TimeSpan.FromSeconds(30));
+
+        _activation.Quieted.Count.ShouldBe(sent);
+    }
+
+    [Fact]
+    public async Task Playnite_fechado_e_procurado_de_novo_sem_pressa()
+    {
+        _finder.Found = 0;
+
+        await StartWithGameInFront();
+        _time.Advance(TimeSpan.FromSeconds(10));
+
+        _finder.Calls.ShouldBeInRange(4, 6); // Every 2 s: it reads the process list (P13).
+        _activation.Quieted.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task Janela_do_Playnite_que_fechou_e_trocada_na_hora()
+    {
+        const nint Progress = 0x99;
+        _finder.Found = Progress;
+        await StartWithGameInFront();
+        _time.Advance(TimeSpan.FromSeconds(1));
+
+        _finder.Found = Window;
+        _activation.Closed = Progress;
+        _time.Advance(TimeSpan.FromMilliseconds(250));
+
+        _activation.Quieted[^1].ShouldBe(Window);
+    }
+
+    [Fact]
+    public async Task O_log_diz_uma_vez_que_calou_e_uma_vez_que_devolveu()
+    {
+        await StartWithGameInFront();
+        _time.Advance(TimeSpan.FromSeconds(20));
+        _front = "Playnite.FullscreenApp";
+        _time.Advance(TimeSpan.FromSeconds(20));
+
+        _log.Messages.Count(m => m == "behind 'SomeGame': told Playnite it is not active, and again while it stays there").ShouldBe(1);
+        _log.Messages.Count(m => m == "back in front: told Playnite it is active").ShouldBe(1);
+    }
+
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
     private Task<ApplyOutcome> Start() => NewModule().ApplyAsync(new DesiredEnvironment(), Token);
 
-    private PlayniteInputModule NewModule() => new(
-        _game,
-        () => _front is null
-            ? ForegroundWindow.Nothing
-            : new ForegroundWindow(ForegroundStatus.Found, new ProcessIdentity(7, _front, DateTimeOffset.UnixEpoch), Window),
-        _activation,
-        new FakeCurrentSettingsProvider(AppSettings.CreateDefault()),
-        _time,
-        NullDiagnosticLog.Instance);
+    private async Task StartWithGameInFront()
+    {
+        await Start();
+        _front = "SomeGame";
+        _game.Set(true);
+    }
 
-    /// <summary>A clock whose one-shot timers fire while it is advanced.</summary>
+    private PlayniteInputModule NewModule()
+    {
+        _activation.InFront = () => _front == "Playnite.FullscreenApp";
+        return new(
+            _game,
+            _finder,
+            () => _front is null
+                ? ForegroundWindow.Nothing
+                : new ForegroundWindow(ForegroundStatus.Found, new ProcessIdentity(7, _front, DateTimeOffset.UnixEpoch), Window),
+            _activation,
+            new FakeCurrentSettingsProvider(AppSettings.CreateDefault()),
+            _time,
+            _log);
+    }
+
+    /// <summary>A clock whose one-shot timers fire while it is advanced; one that fired can be armed again.</summary>
     private sealed class TimerClock : TimeProvider
     {
         private readonly List<Timer> _timers = [];
@@ -114,8 +249,8 @@ public class PlayniteInputModuleTests
 
         public override ITimer CreateTimer(TimerCallback callback, object? state, TimeSpan dueTime, TimeSpan period)
         {
-            var timer = new Timer(this, () => callback(state), _now + dueTime);
-            _timers.Add(timer);
+            var timer = new Timer(this, () => callback(state));
+            timer.Change(dueTime, period);
             return timer;
         }
 
@@ -132,15 +267,32 @@ public class PlayniteInputModuleTests
             _now = until;
         }
 
-        private sealed class Timer(TimerClock owner, Action fire, TimeSpan due) : ITimer
+        private sealed class Timer(TimerClock owner, Action fire) : ITimer
         {
-            public TimeSpan Due => due;
+            private bool _disposed;
+
+            public TimeSpan Due { get; private set; }
 
             public void Fire() => fire();
 
-            public bool Change(TimeSpan dueTime, TimeSpan period) => false;
+            public bool Change(TimeSpan dueTime, TimeSpan period)
+            {
+                if (_disposed)
+                {
+                    return false;
+                }
 
-            public void Dispose() => owner._timers.Remove(this);
+                Due = owner._now + dueTime;
+                owner._timers.Remove(this);
+                owner._timers.Add(this);
+                return true;
+            }
+
+            public void Dispose()
+            {
+                _disposed = true;
+                owner._timers.Remove(this);
+            }
 
             public ValueTask DisposeAsync()
             {
@@ -152,15 +304,57 @@ public class PlayniteInputModuleTests
 
     private sealed class FakeActivation : IPlayniteActivation
     {
+        /// <summary>The windows told that they are active.</summary>
         public List<nint> Windows { get; } = [];
+
+        /// <summary>The windows told that they are not.</summary>
+        public List<nint> Quieted { get; } = [];
+
+        /// <summary>What Playnite takes itself for: the last thing it was told, or what a window of its own did.</summary>
+        public bool Awake { get; set; }
+
+        public Func<bool> InFront { get; set; } = () => true;
+
+        public nint Closed { get; set; }
+
+        public PlaynitePlace Place(nint window) =>
+            window == Closed ? PlaynitePlace.Gone
+            : InFront() ? PlaynitePlace.InFront
+            : PlaynitePlace.Behind;
 
         public bool Activate(nint window)
         {
             Windows.Add(window);
+            Awake = true;
             return true;
         }
 
-        public bool Deactivate(nint window) => throw new InvalidOperationException("This module never tells Playnite it is not active.");
+        public bool Deactivate(nint window)
+        {
+            Quieted.Add(window);
+            Awake = false;
+            return true;
+        }
+    }
+
+    private sealed class FakeFinder : IPlayniteWindowFinder
+    {
+        public nint Found { get; set; } = Window;
+
+        public int Calls { get; private set; }
+
+        public nint MainWindow(IReadOnlyList<string> processNames)
+        {
+            Calls++;
+            return Found;
+        }
+    }
+
+    private sealed class ListLog : IDiagnosticLog
+    {
+        public List<string> Messages { get; } = [];
+
+        public void Write(DiagnosticLevel level, string area, string message) => Messages.Add(message);
     }
 
     private sealed class FakeSignal : IPlayniteGameSignal
