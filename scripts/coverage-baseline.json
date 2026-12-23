@@ -3,9 +3,9 @@
   "tolerancePoints": 0.3,
   "assemblies": {
     "SunshineHelper.Domain": 99.7,
-    "SunshineHelper.Application": 92.6,
+    "SunshineHelper.Application": 97.0,
     "SunshineHelper.Infrastructure": 61.5,
     "SunshineHelper.Protocol": 100.0,
-    "SunshineHelper": 68.5
+    "SunshineHelper": 77.8
   }
 }
