@@ -63,6 +63,8 @@ Abra este arquivo antes de planejar qualquer código novo que exija teste.
   - **Antes do A:** o jogo selecionado tem de ser aquele `id`, pela hora que o Playnite escreveu no log; o roteiro sai dele, volta e
     confere de novo. Se a lista mudou, procura até 10 posições adiante; sem achar, não abre nada.
   - **Depois do A, e no fim de todo caso:** se o Playnite iniciou outro jogo, o teste inteiro para.
+  - **Lista em fileira (D-E2E-VISTA-GRADE):** o B na lista troca a fileira do Playnite pela grade, onde "direita" não passa do
+    fim da linha. O roteiro põe em fileira no começo de cada transmissão e devolve a vista que a pessoa usa.
 - **Pacote da execução (EV1, EV2, EV6):** `%TEMP%\sunshinehelper-tablet\e2e-<data>-<hora>`. Comece pelo `summary.md` (até
   3 KB): contagem, métricas e o que é falha nova, persistente ou consertada contra a execução anterior deste PC. As
   métricas (também em `results.json`, campo `metrics`) saem dos `app.log` dos casos: abertura do overlay (`open-ms`; 1ª

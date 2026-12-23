@@ -534,6 +534,87 @@ class JogoCerto(unittest.TestCase):
         self.assertEqual((d["ok"], d["opened"], d["ended"]), ("CANCELLED", [], 1))
 
 
+# Uma sessão de verdade do tablet_e2e.ps1 (Start-Stream e Stop-Session) com um Playnite falso: na lista, o B troca a fileira
+# pela grade; com algo aberto por cima, só fecha. A vista vai para o arquivo dele quando ele fecha. Depois de um jogo, a lista fica
+# nele ("game"), e a tela não se parece com a do começo em nenhuma das duas vistas.
+VISTA = r"""
+$wanted = 'Test-RowView', 'Open-PlayniteList', 'Reset-PlayniteList', 'Restore-ListView', 'Start-Stream', 'Stop-Session', 'Restore-PersonView', 'Compare-ScreenPrint', 'Read-Shared'
+foreach ($file in 'tablet_pc_state.ps1', 'tablet_e2e.ps1') {
+    $tree = [Management.Automation.Language.Parser]::ParseFile("TOOLS/$file", [ref]$null, [ref]$null)
+    $tree.FindAll({ param($n) $n -is [Management.Automation.Language.FunctionDefinitionAst] -and $wanted -contains $n.Name }, $true) |
+        ForEach-Object { . ([scriptblock]::Create($_.Extent.Text)) }
+}
+$stateDir = 'PASTA'; $listSettings = 'PASTA/fullscreenConfig.json'; $DesktopFirst = $false; $script:seen = @()
+$jrMap = '{"listReset":{"press":["ls","a"]}}' | ConvertFrom-Json
+function Save-Playnite { [IO.File]::WriteAllText($listSettings, "{`"HorizontalLayout`":$("$script:row".ToLower())}") }
+function Get-ScreenPrint { , [int[]](@($(if ($script:row) { 10 } else { 200 }) + $(if ($script:game) { 50 } else { 0 })) * 40) }
+function Press([string]$Buttons, [int]$Times = 1) {
+    foreach ($i in 1..$Times) { if ($Buttons -eq 'b') { if ($script:above) { $script:above = $false } else { $script:row = -not $script:row } } }
+}
+function Invoke-Stream { $script:above = $false; $script:game = $false; $script:streams++ }
+function Invoke-Cleanup { Save-Playnite }
+function Get-Process { }
+function Invoke-Quit { Save-Playnite }
+function Get-LogMark { 0 }
+function Get-LogSince { "op 'session-start', ok True backdrop: shown curtain#1: left backdrop: taken down" }
+function Wait-Until([scriptblock]$Condition) { [bool](& $Condition) }
+function Get-Session { $true }
+function Test-StreamShown { $true }
+function Get-ForegroundName { 'Playnite.FullscreenApp' }
+foreach ($name in 'Check', 'Note', 'Start-Sleep', 'Test-Applied', 'Test-Restored') { Set-Item "function:$name" { } }
+$script:row = $VIEW; Save-Playnite; $personRow = $script:row
+foreach ($state in STATES) {
+    Start-Stream; $script:seen += $script:row
+    $script:above = $state -eq 'above'; $script:game = $state -eq 'game'; Stop-Session 'here'; $script:seen += $script:row
+}
+$before = $script:streams; Restore-PersonView
+ConvertTo-Json @{ seen = $script:seen; end = Test-RowView; extra = $script:streams - $before }
+"""
+
+
+@unittest.skipUnless(SHELL, "sem PowerShell")
+class VistaDaLista(unittest.TestCase):
+    """D-E2E-VISTA-GRADE: "direita N vezes" só vale na fileira; na grade, não passa do fim da linha."""
+
+    def sessoes(self, fileira, *estados):
+        with tempfile.TemporaryDirectory() as pasta:
+            codigo = VISTA
+            for de, para in (("TOOLS", str(TOOLS)), ("PASTA", pasta), ("VIEW", str(fileira).lower()),
+                             ("STATES", "@('" + "', '".join(estados) + "')")):
+                codigo = codigo.replace(de, para)
+            d = json.loads(rodar(codigo))
+        self.assertEqual(d["seen"][::2], [True] * len(estados), "ao procurar um jogo, sempre a fileira")
+        self.assertEqual(d["end"], fileira, "no fim do teste, a vista da pessoa")
+        return d["seen"][1::2], d["extra"]   # a vista ao encerrar cada uma; transmissões a mais para devolvê-la
+
+    def test_sessao_sem_jogo_nao_troca_a_vista(self):
+        self.assertEqual(self.sessoes(True, "list", "list", "list"), ([True] * 3, 0))
+
+    def test_com_algo_aberto_por_cima_da_lista_tambem_nao(self):
+        self.assertEqual(self.sessoes(True, "above", "list", "above"), ([True] * 3, 0))
+
+    def test_quem_usa_a_grade_a_tem_de_volta(self):
+        self.assertEqual(self.sessoes(False, "list", "above", "list"), ([False] * 3, 0))
+
+    def test_depois_de_um_jogo_a_tela_nao_diz_a_vista_e_uma_transmissao_curta_a_devolve(self):
+        for fileira in True, False:
+            self.assertEqual(self.sessoes(fileira, "list", "game")[1], 1)
+
+
+@unittest.skipUnless(SHELL, "sem PowerShell")
+class FotoDaFalha(unittest.TestCase):
+    def test_foto_tirada_durante_a_vigia_da_tela_vai_para_o_arquivo_dela(self):
+        """Watch-Front e Watch-Screen têm a própria variável $out: a foto era gravada por cima do arquivo da vigia, e sumia."""
+        codigo = r"""
+$tree = [Management.Automation.Language.Parser]::ParseFile("TOOLS/tablet_adb.ps1", [ref]$null, [ref]$null)
+$tree.FindAll({ param($n) $n -is [Management.Automation.Language.FunctionDefinitionAst] -and $n.Name -eq 'Get-ShotPath' }, $true) |
+    ForEach-Object { . ([scriptblock]::Create($_.Extent.Text)) }
+function Watch-Probe { $out = 'screen.csv'; Get-ShotPath 'pc' }
+$script:Out = 'fail.png'; Watch-Probe
+"""
+        self.assertEqual(rodar(codigo.replace("TOOLS", str(TOOLS))), "fail.png")
+
+
 @unittest.skipUnless(SHELL, "sem PowerShell")
 class LinhasDosAtalhos(unittest.TestCase):
     """D-E2E-ATALHO-LINHA: a linha apertada na aba Atalhos é a da ordem de fábrica do app."""
