@@ -2,7 +2,7 @@
 Última atualização: 2026-12-23 · estável `v0.1.0` · preview `v0.2.0-preview.8` (teste: #575)
 
 ## Agora
-- **Próximo: FL1** (soltar o freio do RTSS), etapa 2 do plano. Se o #584 ainda estiver aberto, ele vem antes: o que falta está no corpo dele
+- **Próximo: FL1** (soltar o freio do RTSS), etapa 2 do plano. Ramo `fix/fl1-rtss-freia-overlay` já criado, só com o fechamento do #584
 - **Plano até a `rc.1`, aceito pelo João em 2026-12-23:** `docs/plano/plano-2026-12-23.md` (causa, prova, código e decisões de cada etapa)
 - **Ordem:** FL1 → Refino (REF1 a REF10) → FL2 a FL4 (fluidez) → CE1 a CE5 (controle do estado) → E6 → `rc.1`
 - **Do CE1 ao CE5, a regra passa pelo João antes do código**, uma por vez (mudam ADR)

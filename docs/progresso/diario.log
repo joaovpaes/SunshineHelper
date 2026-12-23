@@ -363,3 +363,6 @@
 2026-12-22 | - | D-BARRA-TROCA-NO-MEIO | feito | #583 | - | fix(e2e): Keep Playnite's list in one row while the tablet test looks for a game (E23) | 172 | 0 | nao
 2026-12-22 | - | D-MOUSE-ESCONDE-DE-NOVO | feito | #583 | - | fix(e2e): Keep Playnite's list in one row while the tablet test looks for a game (E23) | 172 | 0 | nao
 2026-12-23 | - | E23 | em andamento | #586 | - | reaberto no plano de 2026-12-23: falta a saida da cortina quando a pessoa fecha a loja (CE2) | 354 | 0 | nao
+2026-12-23 | - | D-E2E-RESOLUCOES | feito | #584 | - | test(e2e): Pick every resolution and frame cap by value in the tablet test (D-E2E-RESOLUCOES) | 566 | 0 | nao
+2026-12-23 | - | D-TESTE-CANAL-DO-APP | feito | #584 | - | test(e2e): Pick every resolution and frame cap by value in the tablet test (D-E2E-RESOLUCOES) | 566 | 0 | nao
+2026-12-23 | - | D-E2E-PC-PROCURANDO | feito | #584 | - | test(e2e): Pick every resolution and frame cap by value in the tablet test (D-E2E-RESOLUCOES) | 566 | 0 | nao
