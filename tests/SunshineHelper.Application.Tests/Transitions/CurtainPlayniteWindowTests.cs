@@ -109,6 +109,19 @@ public sealed class CurtainPlayniteWindowTests : CurtainServiceTest
     }
 
     [Fact]
+    public void Its_window_that_goes_after_an_ending_that_stopped_is_covered()
+    {
+        StreamingWithoutCurtain();
+        _service.EndSessionStage(EndSessionStage.ClosingPlaynite);
+        _service.EndSessionFinished(EndSessionResult.PlayniteStillOpen);
+
+        _playniteGone!();
+
+        _screen.ShouldBe(["show", "hide", "show"]);
+        _view!.Kind.ShouldBe(CurtainKind.PlayniteLeft);
+    }
+
+    [Fact]
     public void Its_window_that_goes_after_the_stream_covers_nothing()
     {
         StreamingWithoutCurtain();

@@ -169,6 +169,102 @@ public sealed class CurtainGameWindowTests : CurtainServiceTest
         _service.IsActive.ShouldBeTrue("Playnite already said this game stopped");
     }
 
+    // REF9b: how long the program whose window went is still expected back, before the session's record (ADR 0069) holds it.
+    [Theory]
+    [InlineData("Charlie")]
+    [InlineData("CHARLIE")]
+    public void A_game_that_restarts_is_recognized_even_after_Playnite_said_it_stopped(string program)
+    {
+        WindowGoes();
+        Notice("stopped");
+
+        GameIsBack(program);
+
+        _service.IsActive.ShouldBeFalse();
+        _log.Lines(DiagnosticEvents.CurtainLeft)[^1].ShouldBe("left: the game came back");
+        _watches.ShouldBe(["watch:Charlie:2000", "stop", $"watch:{program}:2010"]);
+    }
+
+    [Fact]
+    public void A_game_that_restarts_is_recognized_under_the_next_curtain_too()
+    {
+        WindowGoes();
+        Notice("stopped");
+        _time.Now += CurtainService.RunningScreenFade;
+        TickTwice();
+        _service.IsActive.ShouldBeFalse("Playnite is in front");
+        StoppedWithDiscordInFront();
+
+        GameIsBack();
+
+        _service.IsActive.ShouldBeFalse();
+        _log.Lines(DiagnosticEvents.CurtainLeft)[^1].ShouldBe("left: the game came back");
+    }
+
+    [Theory]
+    [InlineData("a close request")]
+    [InlineData("the end of the session")]
+    [InlineData("Playnite leaving")]
+    [InlineData("another stream")]
+    public void Nobody_expects_the_game_back_after(string what)
+    {
+        WindowGoes();
+        switch (what)
+        {
+            case "a close request":
+                _service.CloseStarted("Delta");
+                _service.CloseSettled(gone: false);
+                break;
+            case "the end of the session":
+                _service.EndSessionStage(EndSessionStage.ClosingGame);
+                _service.EndSessionFinished(EndSessionResult.GameStillOpen);
+                break;
+            case "Playnite leaving":
+                Notice("stopped");
+                _playniteGone!();
+                _view!.Kind.ShouldBe(CurtainKind.PlayniteLeft);
+                TickTwice();
+                break;
+            default:
+                _service.StreamEnded();
+                StreamingWithoutCurtain();
+                break;
+        }
+
+        _service.IsActive.ShouldBeFalse();
+        StoppedWithDiscordInFront();
+
+        GameIsBack();
+
+        _service.IsActive.ShouldBeTrue("it is one more window in front, not the game of this curtain");
+    }
+
+    [Fact]
+    public void A_game_that_only_changed_windows_is_still_watched()
+    {
+        GameInFrontAfterStart();
+        _windowGone!();
+        _watches.ShouldBe(["watch:Charlie:2000"]);
+        _env.Focus(_playnite);
+
+        _windowGone!();
+
+        _view!.Kind.ShouldBe(CurtainKind.GameEnded);
+    }
+
+    [Fact]
+    public void A_cancelled_start_stops_watching_the_game_before_it()
+    {
+        GameInFrontAfterStart();
+
+        Notice("cancelled");
+
+        _watches.ShouldBe(["watch:Charlie:2000", "stop"]);
+        _env.Focus(_playnite);
+        _windowGone!();
+        _service.IsActive.ShouldBeFalse();
+    }
+
     [Fact]
     public void A_Playnite_in_a_window_does_not_have_to_fill_the_screen()
     {
@@ -203,10 +299,28 @@ public sealed class CurtainGameWindowTests : CurtainServiceTest
         _env.Focus(_game);
     }
 
-    /// <summary>The same program in front again, as a new process.</summary>
-    private void GameIsBack()
+    private void WindowGoes()
     {
-        _env.Focus(_env.Start(201, "Charlie", _start));
+        GameInFrontAfterStart();
+        _env.Focus(_playnite);
+        _windowGone!();
+        _view!.Kind.ShouldBe(CurtainKind.GameEnded);
+    }
+
+    /// <summary>One more notice, with neither Playnite nor the game in front: it brings the curtain by itself.</summary>
+    private void StoppedWithDiscordInFront()
+    {
+        _env.Focus(_env.Start(400, "Discord", _start));
+        _time.Now += TimeSpan.FromSeconds(1);
+        Notice("stopped");
+        _view!.Kind.ShouldBe(CurtainKind.GameEnded);
+        _service.IsActive.ShouldBeTrue();
+    }
+
+    /// <summary>The same program in front again, as a new process.</summary>
+    private void GameIsBack(string program = "Charlie")
+    {
+        _env.Focus(_env.Start(201, program, _start));
         _service.Tick();
     }
 }
