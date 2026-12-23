@@ -16,9 +16,11 @@ As referências "seção N" apontam para o documento da adaptação. Decisões: 
 
 ## Marco 0.2 — Transições (uma preview ao fim de cada bloco; versão estável `0.2.0`)
 
-Plano da revisão 40, ajustado pelo João em 2026-12-20. Ordem: **Fase 0** (documentação e evidência) → **Fase 1** (defeitos e
-funções que faltam, em previews) → **Refino** (sobre a última preview da Fase 1, que é a linha de base) → `v0.2.0-rc.1` →
-`v0.2.0` (o mesmo commit da candidata). Itens feitos do marco: `docs/historico/ROADMAP-feitos-ate-2026-12-20.md`.
+Plano da revisão 40, ajustado pelo João em 2026-12-20 e em 2026-12-23. Ordem: **Fase 0** (documentação e evidência) → **Fase 1**
+(defeitos e funções que faltam, em previews) → **Antes do refino** (#584, D-E2E-RESOLUCOES, e FL1) → **Refino** → **Fluidez** →
+**Controle** (do estado do app) → `v0.2.0-rc.1` → `v0.2.0` (o mesmo commit da candidata). A linha de base do Refino é um teste completo
+depois do FL1, com o app no formato publicado. Causa, prova, código e decisões de cada etapa nova: `docs/plano/plano-2026-12-23.md`.
+Itens feitos do marco: `docs/historico/ROADMAP-feitos-ate-2026-12-20.md`.
 
 **Portão da `v0.2.0-rc.1`:** nenhum defeito alto aberto, e os médios só com decisão registrada; dois testes completos
 seguidos no AP4 sem falha do app; overlay com p95 < 150 ms (jogo comum e de administrador); nenhum quadro > 250 ms nas
@@ -58,16 +60,28 @@ As linhas estão na ordem de execução.
 | I42 | **Criar perfil pelo overlay** para o aparelho que está usando o perfil padrão: nome do aparelho, ajustes em uso, confirmação; o perfil padrão não muda. Antes do código: adendo ao ADR 0023 (hoje, criar perfil é só pela tela Perfis) e desenho da tela aprovado pelo João | — | 0.2 | Fase 1 | testado no PC | — | 0023 | — |
 | I43 | **Encerrar sessão pelo overlay** (opção A do João, 2026-12-21), em três PRs: **I43a** (mesclado, #532; testado no celular, 2026-12-21) linha "Encerrar sessão" na aba Início, com pergunta (A encerra, B cancela): fecha o jogo, pede ao Playnite `--shutdown`, o porteiro termina e o Sunshine encerra a transmissão, sem a senha do Sunshine; se o jogo não fechar, nada é forçado e a tela avisa; **I43c** (mesclado, #534; testado no celular, 2026-12-21) espera até 45 s o jogo que já fechou a janela, sem mouse nem aviso por cima da cortina, e cortina ao sair pelo Playnite; **I43b** (mesclado, #533) cortina de saída, com desenho aprovado antes (o protótipo não tem). Antes do código: ADR e prova da sequência num aparelho | — | 0.2 | Fase 1 | em andamento | #532 | 0068, 0062, 0016, 0034 | — |
 | E18 | Sunrise DS · temas e controles base (seção 10.3); as mudanças aparecem como diferenças visuais aprovadas pelo autor; **ícone do app e da bandeja, marca unificada, editor de perfil e o campo `curtain` do perfil (seção 38)**; corrigir as 3 exceções do L1 (`docs/progresso/problemas.log`, A7) | E | 0.2 | Fase 1 | feito | E37 | 0033, 0060 | — |
-| E23 | **Cortina de transição**: conectar, iniciar, fechar e forçar fechamento sem o Windows aparecer; launcher pedindo atenção; início cancelado ou sem janela → "Voltar ao Playnite" (seção 11.1); **cartões com 4 fontes de capa e cache (seção 38.3)** | E | 0.2 | Fase 1 | em andamento | E12, S1 | 0034, 0060 | — |
+| E23 | **Cortina de transição**: conectar, iniciar, fechar e forçar fechamento sem o Windows aparecer; launcher pedindo atenção; início cancelado ou sem janela → "Voltar ao Playnite" (seção 11.1); **cartões com 4 fontes de capa e cache (seção 38.3)**. Falta a saída da cortina quando a pessoa fecha a loja (CE2) | E | 0.2 | Fase 1 | em andamento | E12, S1 | 0034, 0060 | — |
 | E24 | **Launchers silenciosos**: detecção pelo próprio app e abertura silenciosa por launcher no início da sessão; fechamento gracioso e com atraso no fim; **só o Steam liga por padrão** (testado); os previstos (GOG, EA, Ubisoft, Epic, Battle.net e, no E24d, Riot, CD Projekt RED, Rockstar, Amazon, itch.io e HoYoPlay) ficam desligados e etiquetados em Geral › Lojas de jogos; o app Xbox só tem a cortina (seções 11.1 e 34) | E | 0.2 | Fase 1 | feito | S3 | 0034, 0057 | — |
-| E6 | Rotina por versão (SS3; M20): conferir a assinatura, quando houver; WDSI e aviso nas notas **só se o Defender alertar** (adendo do ADR 0047, 2026-12-20) | E | 0.2 | Fase 1 | a fazer | — | 0047 | — |
+| FL1 | **Soltar o freio do RTSS no overlay** (D-RTSS-FREIA-OVERLAY): o pacote deixa o `PresentationFramework.dll` fora do arquivo único, e o RTSS para de limitar o app | — | 0.2 | Antes do refino | a fazer | — | 0024 | — |
 | I34 | = REF2. Avaliar separar o `OverlaySession.cs` (1.402 linhas; 2.147 com as partes) por função | — | 0.2 | Refino | a fazer | — | — | — |
 | REF1 | Testes de caracterização da OverlaySession (abas, voltar, fechar, restaurar, congelar, controle, fim da sessão), sem mudar nada | — | 0.2 | Refino | a fazer | — | — | — |
-| REF2 | Separar a OverlaySession por função, um PR por fatia; nenhum arquivo acima de ~500 linhas; desenho com Opus | — | 0.2 | Refino | a fazer | REF1 | — | — |
+| REF8 | Testes de caracterização da cortina, do fechar jogo, da pausa e do encerrar sessão, sem mudar nada | — | 0.2 | Refino | a fazer | — | — | — |
+| REF9 | **Um só dono do estado da sessão** (que jogo e que loja estão abertos, o que a tela mostra, o que pode vir depois): desenho em ADR novo, com Opus e aprovação do João; depois, uma fatia por PR | — | 0.2 | Refino | a fazer | REF1, REF8 | — | — |
+| REF2 | Separar a OverlaySession por função, um PR por fatia; nenhum arquivo acima de ~500 linhas; desenho com Opus | — | 0.2 | Refino | a fazer | REF1, REF9 | — | — |
 | REF3 | `catch (Exception)` da OverlaySession e do SessionOrchestrator: nenhum sem registro ou justificativa | — | 0.2 | Refino | a fazer | — | — | — |
 | REF4 | `_ = ...Async()` pelo SafeFire e `Thread.Sleep` fora da thread da tela (contar de novo antes) | — | 0.2 | Refino | a fazer | — | — | — |
 | REF5 | Avaliar OverlayWindow.xaml.cs e AppHost.cs: separar só com risco baixo; decisão registrada (M15 e M16 não mudam) | — | 0.2 | Refino | a fazer | — | — | — |
+| REF10 | Organização do projeto (pedido do João, 2026-12-23): destino de cada arquivo acima de 500 linhas, nomes de pasta e `docs/MAPA-DO-CODIGO.md` em dia | — | 0.2 | Refino | a fazer | REF2, REF9 | — | — |
 | REF7 | `/code-review` local uma vez sobre o refino; achados tratados ou descartados com motivo | — | 0.2 | Refino | a fazer | — | — | — |
+| FL2 | A imagem do jogo continua na troca de resolução pelo overlay (D-FOTO-PRETA-RESOLUCAO) | — | 0.2 | Fluidez | a fazer | — | 0015 | — |
+| FL3 | Overlay sem trancos com o Playnite ocupado por trás (D-OVERLAY-TRANCO-PLAYNITE): provar a causa, depois corrigir | — | 0.2 | Fluidez | a fazer | FL1 | 0030 | — |
+| FL4 | Saída do overlay ao fechar o jogo (D-OVERLAY-FECHAR-TRAVA): medir depois do FL1 e corrigir se precisar | — | 0.2 | Fluidez | a fazer | FL1 | 0015 | — |
+| CE1 | **Forçar o jogo que não fecha em 45 s** (D-FECHAR-SEM-JANELA, D-PLAYNITE-PRESO-EM-EXECUCAO). Decisão do João (2026-12-23); a regra passa por ele antes do código | — | 0.2 | Controle | a fazer | REF9 | 0016, 0017, 0068 | — |
+| CE2 | **Toda cortina com saída escrita**; loja fechada pela pessoa volta ao Playnite; capa depois da retomada (D-LOJA-FECHADA-CORTINA, D-CORTINA-SEM-CAPA-RETOMADA). Fecha o E23; regra aprovada antes do código | — | 0.2 | Controle | a fazer | REF9 | 0034 | — |
+| CE3 | **"Encerrar sessão" confere se a transmissão acabou** e trata o que a segura (D-ENCERRAR-NAO-TERMINA); regra aprovada antes do código | — | 0.2 | Controle | a fazer | REF9 | 0068, 0062 | — |
+| CE4 | **Encerrar programas abertos antes da transmissão**, com confirmação. Decisão do João (2026-12-23); a regra passa por ele antes do código | — | 0.2 | Controle | a fazer | REF9 | 0016, 0021 | — |
+| CE5 | **Modo desktop, só para corrigir erros**: Playnite minimizado, aviso e volta pelo overlay. Decisão do João (2026-12-23); a regra e a tela passam por ele antes do código | — | 0.2 | Controle | a fazer | REF9, CE4 | 0062, 0034, 0066 | — |
+| E6 | Rotina por versão (SS3; M20): conferir a assinatura, quando houver; WDSI e aviso nas notas **só se o Defender alertar** (adendo do ADR 0047, 2026-12-20) | E | 0.2 | Candidata | a fazer | — | 0047 | — |
 | T10 | **Aparelhos de referência AP1 a AP6 e a matriz** (`docs/matriz-dispositivos.md`, criada no A5): bateria BT-A e BT-B **só no AP4** (tablet Redmi; adendo 2 do ADR 0053); os outros aparelhos são uso do dia a dia e complementam a matriz (seção 31) | — | 0.2 | contínuo | em andamento | — | 0053 | — |
 | PF7 | **Comparação com e sem o app** por aparelho (mesma resolução, HDR e FPS; Prep Command desligado): prova de que o app não piora a latência nem a fluidez (P13); feita no AP4 (adendo 2 do ADR 0053) | — | 0.2 | contínuo | em andamento | — | 0043 | — |
 | S4 | Teste dos controles do autor (Xbox Series e Elite 2): todos os botões, traseiros, Share, vibração e resposta, pelo ViGEmBus como Xbox 360; resultado na matriz. **Estendido (ADR 0053):** o caminho do controle no AP4; AP1 e AP3 viram uso do dia a dia (adendo 2); e o possível conflito dos combos com **View** com o Menu rápido do Moonlight Xbox (seção 31.7). **Só teste, sem código** (ADR 0042) | — | 0.2 | contínuo | em andamento | — | 0042, 0053 | — |

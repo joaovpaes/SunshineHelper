@@ -72,6 +72,20 @@ class Problemas(unittest.TestCase):
         self.assertEqual(conferir("T8"), [])
 
 
+class Proximo(unittest.TestCase):
+    """A abertura da sessão mostra só as primeiras linhas de "Agora": o próximo passo tem de estar nelas."""
+
+    def test_proximo_no_topo_passa(self):
+        self.assertEqual(conferir("## Agora\n- **Próximo: DOC6**: fazer\n- outra coisa\n"), [])
+
+    def test_proximo_fora_do_topo_falha(self):
+        for agora in ("- Marco: 0.2\n- **Próximo:** DOC6\n", "\n- Marco: 0.2\n", ""):
+            with self.subTest(agora):
+                erros = conferir("# Estado\n\n## Agora\n" + agora + "\n## Histórico\n- **Próximo:** aqui não vale\n")
+                self.assertEqual(len(erros), 1)
+                self.assertIn("Próximo", erros[0])
+
+
 class Claude(unittest.TestCase):
     def test_no_limite_passa_e_um_byte_a_mais_falha(self):
         self.assertEqual(cd.conferir_claude("a" * cd.MAX_CLAUDE), [])
