@@ -13,7 +13,8 @@
 #   animacao  the overlay slides in and out on Playnite's list (measured with tablet_watch.ps1)
 #   lista   overlay on Playnite's list, the Adjust screen and every overlay function, with no game
 #   sessao  pause, resume, quit and reconnect, with no game
-#   JR1..   one reference game each: launch, adjust, pause, back to Playnite, close, and leaving from inside the game
+#   JR1..   one reference game each: launch, Playnite deaf behind it, adjust, pause, back to Playnite, close, and leaving
+#           from inside the game
 #   janela  Playnite's "switch to window mode" must end the stream and leave window mode open
 #   jogos   finds every reference game on Playnite's list and opens none (about 4 min). It also runs first, by itself,
 #           whenever a game is going to be opened: one that is not found stops the test there
@@ -108,7 +109,7 @@ if ($Only -contains 'lista') { $plan += [ordered]@{ '01' = 1; '06' = 1.2; '07' =
 if ($Only -contains 'sessao') { $plan += [ordered]@{ '03' = 1; '04' = 0.5; '05' = 1 } }
 if ($Only -contains 'janela') { $plan += [ordered]@{ '16' = 2 } }
 foreach ($jr in $Only | Where-Object { $_ -match '^JR\d$' }) {
-    foreach ($step in @(@('02', 2), @('17', 0.3), @('12', 0.5), @('08', 2.3), @('10', 0.5), @('03', 1), @('09', 0.5), @('15', 1.5), @('04', 0.5))) { $plan["$($step[0])-$jr"] = $step[1] }
+    foreach ($step in @(@('02', 2), @('17', 0.3), @('19', 0.3), @('12', 0.5), @('08', 2.3), @('10', 0.5), @('03', 1.2), @('09', 0.5), @('15', 1.5), @('04', 0.5))) { $plan["$($step[0])-$jr"] = $step[1] }
 }
 foreach ($block in $Only | Where-Object { $_ -match '^cortina-JR\d$' }) {
     foreach ($n in 1..$Rounds) { $plan['18-{0}-{1:00}' -f ($block -replace '^cortina-'), $n] = 2.5 }
@@ -673,6 +674,62 @@ function Test-PlayniteDeaf([string]$When) {
     if ($changed -gt $noise + 1.5) { Press b }   # a panel the combo opened in Playnite (D-OVERLAY-PLAYNITE-ENTRADA)
 }
 
+# Tells Playnite that it became the active program, as Windows does when one of its windows opens. The message goes to every
+# window of its thread, because WPF listens on a hidden one (WindowsPlayniteActivation.cs). False: it reached no window.
+function Send-PlayniteAwake {
+    if (-not ('ShWake' -as [type])) {
+        Add-Type -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+public static class ShWake {
+    delegate bool EnumProc(IntPtr window, IntPtr data);
+    [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr window, IntPtr pid);
+    [DllImport("user32.dll")] static extern bool EnumThreadWindows(uint thread, EnumProc proc, IntPtr data);
+    [DllImport("user32.dll")] static extern bool SendNotifyMessageW(IntPtr window, uint message, IntPtr wParam, IntPtr lParam);
+    public static bool Send(IntPtr window) {
+        uint thread = GetWindowThreadProcessId(window, IntPtr.Zero);
+        bool reached = false;                                                 // 0x1C: WM_ACTIVATEAPP
+        if (thread != 0) EnumThreadWindows(thread, (w, d) => { reached |= SendNotifyMessageW(w, 0x1C, (IntPtr)1, IntPtr.Zero); return true; }, IntPtr.Zero);
+        return reached;
+    }
+}
+'@
+    }
+    $playnite = Get-Process Playnite.FullscreenApp -ErrorAction SilentlyContinue | Select-Object -First 1
+    return [bool]($playnite -and [ShWake]::Send($playnite.MainWindowHandle))
+}
+
+# Behind a game Playnite must ignore the controller (D-JOGO-ABRE-SOZINHO, ADR 0035): when its library update ends it opens a
+# window there, takes itself for the active program, and the buttons meant for the game start another one. The real window comes
+# once a stream and seldom leaves it awake (4 of 202 times), so this wakes it before each button. B leaves the game's page, right
+# and left go along the list, and Playnite's log tells each step (Get-SelectedGame). Never A: awake, Playnite would start a game
+# that is not of the test; in the game, it could load what the person saved.
+function Test-PlayniteBehind([string]$Jr, [string]$When) {
+    if (-not (Wait-Until { (Get-ForegroundName) -eq $script:game } 10)) {
+        Check "$Jr in front $When" $false "in front: $(Get-ForegroundName); no button was pressed"
+        return
+    }
+    $from = Get-Date
+    $woken = 0
+    foreach ($button in 'b', 'right', 'left', 'b', 'right', 'left') {
+        if (Send-PlayniteAwake) { $woken++ }
+        Start-Sleep -Milliseconds 600   # the app puts it back to sleep in up to 300 ms
+        Press $button
+    }
+    Start-Sleep 2   # its log
+    $windows = [regex]::Matches(((Get-PlayniteLog) -split '\|GamesEditor:Starting ')[-1], 'Show dialog window Playnite\.Windows\.ProgressWindow').Count
+    Check "Playnite was woken up behind $Jr $When" ($woken -eq 6) "$woken of 6 times"
+    Check "Playnite, awake behind $Jr, ignores the controller $When" (-not (Get-SelectedGame $from)) "its own progress window opened $windows time(s) with the game open; known: D-JOGO-ABRE-SOZINHO"
+    Test-PlayniteSound 'muted' "behind $Jr $When"   # waking up brought its music back too
+}
+
+# In front again, the same buttons must show in Playnite's log: otherwise the silence Test-PlayniteBehind asks for proves nothing.
+function Test-PlayniteBack {
+    $from = Get-Date
+    Test-PlayniteResponds 'after leaving the game'
+    Check "Playnite's log tells its moves on the list" (Wait-Until { Get-SelectedGame $from } 3) 'what case 19 judges by'
+}
+
 # ---- Overlay functions -------------------------------------------------------------------------------------------------
 
 function Test-Package {
@@ -1052,6 +1109,7 @@ function Invoke-GameBlock([string]$Jr) {
         Check "${Jr}: cortina não abriu" (-not ($log -match 'curtain#\d+: shown \(GameEnded\)'))
         Check "$Jr ainda à frente" ((Get-ForegroundName) -eq $script:game) (Get-ForegroundName)
     }
+    Test-Case "19-$Jr" "${Jr}: atrás do jogo, o Playnite não ouve o controle" { Test-PlayniteBehind $Jr 'after opening it' }
     Test-Case "12-$Jr" "${Jr}: tempo para abrir o overlay" {
         $looks = @(Watch-Screen "openings-$Jr" { Test-OverlayOpening })
         Test-NoConsole $looks "while the overlay opened and closed over $Jr"
@@ -1067,6 +1125,7 @@ function Invoke-GameBlock([string]$Jr) {
         Resume-Stream
         Check 'game running after resuming' (Wait-Until { -not (Test-Frozen $script:game) } 30)
         Test-Applied 'profile back after resuming'
+        Test-PlayniteBehind $Jr 'after resuming'
     }
     Test-Case "09-$Jr" "${Jr}: fechar o jogo e conferir o controle" {
         $mark = Get-LogMark
@@ -1087,7 +1146,7 @@ function Invoke-GameBlock([string]$Jr) {
         Check 'the curtain waited for Playnite to let go of the game' ((Get-LogSince $mark) -match $coveredUntilStopped) 'known: D-CORTINA-FECHAR-APOS-RETOMADA'
         Check 'Playnite back in front' ((Get-ForegroundName) -match 'Playnite') (Get-ForegroundName)
         Test-PlayniteSound 'audible' "after $Jr closed"
-        Test-PlayniteResponds 'after leaving the game'
+        Test-PlayniteBack
     }
     Test-Case "15-$Jr" "${Jr}: sair por dentro do jogo mostra a cortina" {
         # After a game Playnite may keep it selected, and "right N times" counts from the first one: only a new stream
