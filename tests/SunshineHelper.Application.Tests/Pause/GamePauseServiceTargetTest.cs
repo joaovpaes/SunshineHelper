@@ -1,4 +1,3 @@
-using SunshineHelper.Application.Launcher;
 using SunshineHelper.Application.Pause;
 using SunshineHelper.Application.Playnite;
 using SunshineHelper.Application.Session;

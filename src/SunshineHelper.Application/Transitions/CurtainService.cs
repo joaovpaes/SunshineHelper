@@ -298,7 +298,7 @@ public sealed class CurtainService
         if (first)
         {
             StopWatchingGame();
-            _endingGame = stage == CloseGame.EndSessionStage.ClosingGame;
+            _endingGame = stage == Domain.Session.EndSessionStage.ClosingGame;
             Open(CurtainKind.EndSession);
         }
         else if (IsActive && _state.Kind == CurtainKind.EndSession)
@@ -939,9 +939,9 @@ public sealed class CurtainService
                     Step(CurtainStepText.PlayniteInFront, CurtainStepState.Running),
                 ];
             case CurtainKind.PlayniteLeft:
-                return EndSessionSteps(CloseGame.EndSessionStage.ClosingPlaynite, withGame: false);
+                return EndSessionSteps(Domain.Session.EndSessionStage.ClosingPlaynite, withGame: false);
             case CurtainKind.EndSession:
-                return EndSessionSteps(_ending ?? CloseGame.EndSessionStage.EndingStream, _endingGame);
+                return EndSessionSteps(_ending ?? Domain.Session.EndSessionStage.EndingStream, _endingGame);
             default:
                 return [Step(CurtainStepText.PlayniteInFront, CurtainStepState.Running)];
         }
@@ -952,18 +952,18 @@ public sealed class CurtainService
         List<CurtainStepView> steps = [];
         if (withGame)
         {
-            steps.Add(stage == CloseGame.EndSessionStage.ClosingGame
+            steps.Add(stage == Domain.Session.EndSessionStage.ClosingGame
                 ? new(CurtainStepText.ClosingGame, CurtainStepState.Running)
                 : new(CurtainStepText.GameClosed, CurtainStepState.Done));
         }
 
         steps.Add(stage switch
         {
-            CloseGame.EndSessionStage.ClosingGame => new(CurtainStepText.ClosingPlaynite, CurtainStepState.Pending),
-            CloseGame.EndSessionStage.ClosingPlaynite => new(CurtainStepText.ClosingPlaynite, CurtainStepState.Running),
+            Domain.Session.EndSessionStage.ClosingGame => new(CurtainStepText.ClosingPlaynite, CurtainStepState.Pending),
+            Domain.Session.EndSessionStage.ClosingPlaynite => new(CurtainStepText.ClosingPlaynite, CurtainStepState.Running),
             _ => new(CurtainStepText.PlayniteClosed, CurtainStepState.Done),
         });
-        steps.Add(new(CurtainStepText.EndingStream, stage == CloseGame.EndSessionStage.EndingStream ? CurtainStepState.Running : CurtainStepState.Pending));
+        steps.Add(new(CurtainStepText.EndingStream, stage == Domain.Session.EndSessionStage.EndingStream ? CurtainStepState.Running : CurtainStepState.Pending));
         return steps;
     }
 }

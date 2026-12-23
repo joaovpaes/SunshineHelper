@@ -2,6 +2,7 @@ using System.Globalization;
 using SunshineHelper.Application.Audio;
 using SunshineHelper.Application.Diagnostics;
 using SunshineHelper.Application.Session;
+using SunshineHelper.Domain.Session;
 
 namespace SunshineHelper.Application.CloseGame;
 
@@ -22,17 +23,6 @@ public interface IEndSessionPlaynite
     /// <summary>Tells the gate that Playnite is closed, so it lets go of the stream at once instead of waiting to be sure
     /// (addendum 12 of ADR 0062). False when no gate is listening: it then finds out by itself.</summary>
     bool ReleaseGate();
-}
-
-/// <summary>How far "End session" is, for the curtain (I43b).</summary>
-public enum EndSessionStage
-{
-    /// <summary>Only when there is a game to close.</summary>
-    ClosingGame,
-    ClosingPlaynite,
-
-    /// <summary>Playnite closed: the gate and Sunshine do the rest.</summary>
-    EndingStream,
 }
 
 /// <summary>How "End session" went.</summary>

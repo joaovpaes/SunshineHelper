@@ -1,7 +1,7 @@
 using System.Diagnostics;
-using SunshineHelper.Application.Launcher;
 using SunshineHelper.Application.Overlay;
 using SunshineHelper.Application.Transitions;
+using SunshineHelper.Domain.Session;
 using SunshineHelper.Infrastructure.CloseGame;
 using SunshineHelper.Infrastructure.Launcher;
 using SunshineHelper.Infrastructure.Overlay;

@@ -1,8 +1,8 @@
 using Shouldly;
 using SunshineHelper.Application.CloseGame;
-using SunshineHelper.Application.Launcher;
 using SunshineHelper.Application.Pause;
 using SunshineHelper.Application.Tests.Channel;
+using SunshineHelper.Domain.Session;
 using SunshineHelper.Domain.Settings;
 using Xunit;
 

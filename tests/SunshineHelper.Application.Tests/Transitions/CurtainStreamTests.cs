@@ -2,6 +2,7 @@ using Shouldly;
 using SunshineHelper.Application.Diagnostics;
 using SunshineHelper.Application.Pause;
 using SunshineHelper.Application.Transitions;
+using SunshineHelper.Domain.Session;
 using SunshineHelper.Domain.Settings;
 using SunshineHelper.Domain.Transitions;
 using Xunit;
@@ -120,10 +121,10 @@ public sealed class CurtainStreamTests : CurtainServiceTest
     public void A_stream_that_starts_while_another_was_ending_covers_its_own_end()
     {
         StreamingWithoutCurtain();
-        _service.EndSessionStage(Application.CloseGame.EndSessionStage.ClosingPlaynite);
+        _service.EndSessionStage(EndSessionStage.ClosingPlaynite);
         StreamingWithoutCurtain();
 
-        _service.EndSessionStage(Application.CloseGame.EndSessionStage.ClosingPlaynite);
+        _service.EndSessionStage(EndSessionStage.ClosingPlaynite);
 
         _screen.ShouldBe(["show"]);
     }

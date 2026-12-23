@@ -1,5 +1,6 @@
 using Shouldly;
 using SunshineHelper.Application.CloseGame;
+using SunshineHelper.Domain.Session;
 using SunshineHelper.Domain.Transitions;
 using Xunit;
 

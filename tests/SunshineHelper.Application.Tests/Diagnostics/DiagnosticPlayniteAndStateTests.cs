@@ -1,6 +1,5 @@
 using Shouldly;
 using SunshineHelper.Application.Diagnostics;
-using SunshineHelper.Application.Launcher;
 using SunshineHelper.Application.Pause;
 using SunshineHelper.Application.Session;
 using SunshineHelper.Domain.Session;

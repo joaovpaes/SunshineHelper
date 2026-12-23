@@ -1,4 +1,4 @@
-using SunshineHelper.Application.Launcher;
+using SunshineHelper.Domain.Session;
 using SunshineHelper.Domain.Settings;
 
 namespace SunshineHelper.Application.CloseGame;

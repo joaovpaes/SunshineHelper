@@ -2,7 +2,6 @@ using SunshineHelper.Application.CloseGame;
 using SunshineHelper.Application.Controller;
 using SunshineHelper.Application.DesktopWindows;
 using SunshineHelper.Application.Diagnostics;
-using SunshineHelper.Application.Launcher;
 using SunshineHelper.Application.Overlay;
 using SunshineHelper.Application.Pause;
 using SunshineHelper.Application.Playnite;

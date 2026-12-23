@@ -1,7 +1,7 @@
 using System.Globalization;
 using System.Runtime.InteropServices;
 using SunshineHelper.Application.CloseGame;
-using SunshineHelper.Application.Launcher;
+using SunshineHelper.Domain.Session;
 
 namespace SunshineHelper.Infrastructure.CloseGame;
 

@@ -1,5 +1,5 @@
-using SunshineHelper.Application.Launcher;
 using SunshineHelper.Application.Transitions;
+using SunshineHelper.Domain.Session;
 using Windows.Win32;
 using Windows.Win32.Foundation;
 using Windows.Win32.UI.Accessibility;

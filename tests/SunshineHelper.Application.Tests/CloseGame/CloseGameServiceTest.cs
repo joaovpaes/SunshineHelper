@@ -1,5 +1,4 @@
 using SunshineHelper.Application.CloseGame;
-using SunshineHelper.Application.Launcher;
 using SunshineHelper.Application.Session;
 using SunshineHelper.Application.Tests.Channel;
 using SunshineHelper.Application.Tests.Session;

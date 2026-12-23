@@ -1,6 +1,6 @@
 using System.Diagnostics;
 using SunshineHelper.Application.DesktopWindows;
-using SunshineHelper.Application.Launcher;
+using SunshineHelper.Domain.Session;
 using SunshineHelper.Infrastructure.CloseGame;
 using SunshineHelper.Infrastructure.Launcher;
 using Windows.Win32;

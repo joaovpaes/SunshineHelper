@@ -1,6 +1,6 @@
 using Shouldly;
-using SunshineHelper.Application.Launcher;
 using SunshineHelper.Application.Pause;
+using SunshineHelper.Domain.Session;
 using Xunit;
 
 namespace SunshineHelper.Application.Tests.Pause;

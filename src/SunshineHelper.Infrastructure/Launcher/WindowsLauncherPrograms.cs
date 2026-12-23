@@ -4,6 +4,7 @@ using System.Security;
 using System.Text.Json;
 using Microsoft.Win32;
 using SunshineHelper.Application.Launcher;
+using SunshineHelper.Domain.Session;
 using SunshineHelper.Domain.Transitions;
 
 namespace SunshineHelper.Infrastructure.Launcher;

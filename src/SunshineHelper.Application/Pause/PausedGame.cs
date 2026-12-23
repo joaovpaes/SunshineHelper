@@ -1,6 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using SunshineHelper.Application.Launcher;
+using SunshineHelper.Domain.Session;
 
 namespace SunshineHelper.Application.Pause;
 
