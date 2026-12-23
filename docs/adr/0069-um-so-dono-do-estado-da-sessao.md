@@ -1,6 +1,6 @@
 # 0069. Um só dono do estado da sessão
 
-- Status: proposta
+- Status: aceita (2026-12-23, pelo autor)
 - Data: 2026-12-23
 - Pilares: P1 (experiência de transmissão), P2 (estado anterior), P4 (privilégio mínimo), P10 (qualidade comprovada), P13 (custo)
 - Plano: REF9 (`docs/plano/plano-2026-12-23.md`, etapa 3); prepara o REF2 e o CE1 ao CE5
