@@ -10,6 +10,8 @@ Abra este arquivo antes de mexer em código de sessão, leitura do controle, ove
 - Todo PR que toca código de sessão registra o custo medido na auto-revisão. O teste de fumaça de performance da CI
   (PF3) precisa passar. Ele mede o app **publicado**: as opções do `dotnet publish` em `ci.yml` e `build-package.yml` ficam
   iguais, sem `EnableCompressionInSingleFile` (custa cerca de 95 MB de memória; adendo do ADR 0043).
+- O app publicado são **dois arquivos**, `SunshineHelper.exe` e `PresentationFramework.dll`; quem copia leva os dois (adendo do
+  ADR 0024). Fluidez só se mede no app publicado e copiado assim.
 - Toda sexta o fluxo semanal grava a seção PERFORMANCE (microbenchmarks contra a base e contra a semana anterior, PF4/PF5);
   a candidata (rc) e a estável só saem com esse veredito "dentro" (`checar_publicacao.py` barra).
 

@@ -19,8 +19,9 @@ São três degraus, como um prato que vai do teste na cozinha até o cardápio:
 1. No GitHub, abra a página do projeto e clique em **Releases** (coluna da direita).
 2. Na versão desejada (as de teste têm o selo **Pre-release**), em **Assets**, clique no arquivo `.zip` para baixar.
 3. No PC, feche o SunshineHelper que estiver aberto (ícone na bandeja, clique direito, **Sair**).
-4. Descompacte o zip na sua pasta do app (por exemplo `C:\Programas\SunshineHelper`), substituindo os arquivos, e abra o
-   `SunshineHelper.exe`. Deu certo se o ícone volta à bandeja e os seus perfis continuam lá.
+4. Descompacte o zip **inteiro** na sua pasta do app (por exemplo `C:\Programas\SunshineHelper`), substituindo os arquivos, e
+   abra o `SunshineHelper.exe`. Deu certo se o ícone volta à bandeja e os seus perfis continuam lá.
+   Se nada abrir, confira se o `PresentationFramework.dll` está na mesma pasta: sem ele o app não abre e o Windows não avisa.
 
 ## Marcar o teste (a issue)
 
@@ -97,6 +98,8 @@ seu conjunto vai pedir os próprios testes.
 ## O que vem no zip
 
 - `SunshineHelper.exe`: o app (fica na bandeja do Windows). Não precisa instalar o .NET.
+- `PresentationFramework.dll`: parte do app, da Microsoft. Precisa ficar na mesma pasta do `SunshineHelper.exe`. Ela vai separada
+  para o RTSS reconhecer o app e não aplicar no overlay o limite de quadros do jogo.
 - `SunshineHelper.Trigger.exe`: o auxiliar que o Sunshine chama no começo e no fim da transmissão.
 - `SunshineHelper.Elevated.exe`: usado só se você permitir fechar jogos de administrador (veja mais abaixo); o Sunshine nunca o executa.
 - `SunshineHelper.LaunchWait.exe`: o porteiro, que faz a transmissão acabar quando você fecha o Playnite (opcional; veja "Fechar o Playnite encerra a transmissão" abaixo).

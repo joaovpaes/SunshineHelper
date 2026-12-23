@@ -27,4 +27,13 @@
     <ProjectReference Include="..\SunshineHelper.Infrastructure\SunshineHelper.Infrastructure.csproj" />
   </ItemGroup>
 
+  <!-- FL1 (ADR 0024, addendum): RTSS leaves WPF programs alone and knows them by this module. Inside the single file it
+       does not show among the modules, so RTSS hooked the app and held the overlay to the game's frame limit. It ships
+       next to the .exe: whoever copies the published app (build-package.yml, ci.yml) must take both. -->
+  <Target Name="KeepWpfVisibleToRtss" AfterTargets="ComputeResolvedFilesToPublishList">
+    <ItemGroup>
+      <ResolvedFileToPublish Condition="'%(Filename)%(Extension)' == 'PresentationFramework.dll'" ExcludeFromSingleFile="true" />
+    </ItemGroup>
+  </Target>
+
 </Project>

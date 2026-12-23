@@ -328,6 +328,15 @@ jobs:
           Remove-Item $result -ErrorAction SilentlyContinue
           $run = Start-Process $exe.FullName -ArgumentList '--minimized', '--perf-smoke', '60' -PassThru
           $null = $run.Handle
+          # FL1 (ADR 0024, addendum): RTSS leaves WPF programs alone and knows them by this module. If it goes back into the
+          # single file, RTSS holds the overlay to the game's frame limit again.
+          $deadline = (Get-Date).AddSeconds(30)
+          do {
+            Start-Sleep -Milliseconds 500
+            $visible = @(Get-Process -Id $run.Id -Module -ErrorAction SilentlyContinue | Where-Object ModuleName -eq 'PresentationFramework.dll').Count -gt 0
+          } until ($visible -or $run.HasExited -or (Get-Date) -gt $deadline)
+          if (-not $visible) { $run.Kill(); throw 'PresentationFramework.dll is not among the modules of the published app: RTSS would limit the overlay (FL1).' }
+          Write-Host 'PresentationFramework.dll is visible to RTSS.'
           if (-not $run.WaitForExit(150000)) { $run.Kill(); throw 'The app did not finish the smoke test in 150 s.' }
           if (-not (Test-Path $result)) { throw "The app wrote no result (exit code $($run.ExitCode))." }
           $json = Get-Content $result -Raw
@@ -572,7 +581,8 @@ jobs:
           dotnet publish src/SunshineHelper.LaunchWait/SunshineHelper.LaunchWait.csproj --configuration Release --runtime win-x64 --output publish/launchwait "-p:Version=$version" -v q
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           New-Item -ItemType Directory -Path $stage -Force | Out-Null
-          Copy-Item 'publish/app/SunshineHelper.exe' $stage
+          # The DLL stays out of the single file so RTSS sees a WPF app (ADR 0024, addendum); the app needs it next to it.
+          Copy-Item 'publish/app/SunshineHelper.exe', 'publish/app/PresentationFramework.dll' $stage
           Copy-Item 'publish/launchwait/SunshineHelper.LaunchWait.exe' $stage
           Copy-Item 'publish/trigger/SunshineHelper.Trigger.exe' $stage
           Copy-Item 'publish/elevated/SunshineHelper.Elevated.exe' $stage
