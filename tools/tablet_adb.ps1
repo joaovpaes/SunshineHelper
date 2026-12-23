@@ -235,10 +235,17 @@ function Open-AppList {
         if (-not (Wait-MoonlightScreen '^(PcView|AppView)$')) { throw 'Moonlight did not open.' }
     }
     if ((Get-MoonlightScreen) -eq 'PcView') {
-        $pc = Find-UiNode "(?i)^$([regex]::Escape($env:COMPUTERNAME))\|.*grid_text"
-        if (-not $pc) { throw "the PC '$env:COMPUTERNAME' is not in Moonlight's list." }
-        Invoke-TapNode $pc
-        if (-not (Wait-MoonlightScreen '^AppView$')) { throw "Moonlight did not open the PC's app list." }
+        # While Moonlight still looks for the PC (just opened, the network waking up), a tap on it opens the menu of a PC
+        # that is off, over the list: close it and tap again.
+        $tile = "(?i)^$([regex]::Escape($env:COMPUTERNAME))\|.*grid_text"
+        foreach ($try in 1..3) {
+            $pc = Find-UiNode $tile
+            if (-not $pc) { throw "the PC '$env:COMPUTERNAME' is not in Moonlight's list." }
+            Invoke-TapNode $pc
+            if (Wait-MoonlightScreen '^AppView$') { break }
+            if (-not (Find-UiNode $tile 1500)) { Invoke-Shell 'input keyevent KEYCODE_BACK' | Out-Null; Start-Sleep -Milliseconds 800 }
+        }
+        if ((Get-MoonlightScreen) -ne 'AppView') { throw "Moonlight did not open the PC's app list." }
     }
     if (-not (Find-UiNode 'grid_(image|text)$' 10000)) { throw "Moonlight's app list is empty (is Sunshine running?)." }
 }

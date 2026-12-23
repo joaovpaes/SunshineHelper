@@ -56,6 +56,10 @@
 - 2026-12-22 · preview.8 no AP2, à mão: JR2, JR6 e JR1 (2 vezes), 2 retomadas, 0 ERROR; achou o mouse da retomada (#579)
 - Retomada (#567, #579) provada no AP2 em 2026-12-22: mouse, barra e fundo voltam; 3 de 3 fechamentos cobertos até o fim
 
+## Tirado do ESTADO depois do #583
+- PV14 (#551) provado no AP2, no AP3 e no tablet, com a barra oculta nas trocas do overlay
+- Sair do JR2 (administrador) por dentro do jogo: dado como solucionado pelo João em 2026-12-22; o roteiro do tablet não anota mais
+
 ## Linhas tiradas do ESTADO em 2026-12-23 (D-JOGO-ABRE-SOZINHO)
 - **Queda de luz no meio da transmissão:** o app devolveu o PC sozinho ao religar (tela, HDR, FPS, barra, mouse e som)
 - I41 (#527, #528): o mouse some e volta no fim, provado no AP2 e no AP3. A linha "Mouse" do overlay, no tablet

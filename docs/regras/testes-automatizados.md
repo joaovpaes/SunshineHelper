@@ -44,7 +44,7 @@ Abra este arquivo antes de planejar qualquer código novo que exija teste.
 ## Teste completo no tablet (decisão do João, 2026-12-13)
 - **Voltou a valer em 2026-12-22 (João):** ficou suspenso naquele dia, depois de abrir um jogo errado. Ele desistiu do roteiro à
   mão, com uma condição: **só abrir os jogos certos** (abaixo). Se ele pedir um roteiro à mão, vale o `tools/roteiro_tablet.py`.
-- `tools/tablet_e2e.ps1` é longo: a lista padrão, cerca de 1h10 previstos; a `cortina` com 10 voltas, cerca de 1h45. Roda **só
+- `tools/tablet_e2e.ps1` é longo: a lista padrão, cerca de 1h15 previstos; a `cortina` com 10 voltas, cerca de 1h45. Roda **só
   depois de uma preview publicada**, adaptado ao que a preview trouxe. Não faz parte de PR nem da CI.
 - **Só com autorização do João**: o Claude pede antes (cartão) e o roteiro ainda pergunta numa janela no PC (padrão
   "Não").
@@ -65,6 +65,12 @@ Abra este arquivo antes de planejar qualquer código novo que exija teste.
   - **Depois do A, e no fim de todo caso:** se o Playnite iniciou outro jogo, o teste inteiro para.
   - **Lista em fileira (D-E2E-VISTA-GRADE):** o B na lista troca a fileira do Playnite pela grade, onde "direita" não passa do
     fim da linha. O roteiro põe em fileira no começo de cada transmissão e devolve a vista que a pessoa usa.
+- **Resoluções e quadros (D-E2E-RESOLUCOES, pedido do João, 2026-12-22):** nos casos 06, 07 e 08 o roteiro escolhe cada valor da
+  aba Ajustar pelo lugar dele na lista: 1280x720, 1600x900, 1920x1080, 2560x1440, 3840x2160 e a do próprio tablet; 30, 60, 90 e
+  120 quadros. A do tablet (2000x1200) a tela do PC não aceita: o app tem de avisar, devolver a tela e manter o resto. Aviso em
+  qualquer outra troca reprova. O jogo fica pausado com o overlay aberto: ele só vê a resolução do perfil, ao voltar.
+- **Caso que espera silêncio** (nada abre, ninguém ouve) só entra com a contraprova no tablet: com o defeito provocado, ele tem de
+  reprovar. Em 2026-12-23 um caso assim passou na rodada e não pegava nada (D-E2E-ACORDAR-PLAYNITE).
 - **Pacote da execução (EV1, EV2, EV6):** `%TEMP%\sunshinehelper-tablet\e2e-<data>-<hora>`. Comece pelo `summary.md` (até
   3 KB): contagem, métricas e o que é falha nova, persistente ou consertada contra a execução anterior deste PC. As
   métricas (também em `results.json`, campo `metrics`) saem dos `app.log` dos casos: abertura do overlay (`open-ms`; 1ª

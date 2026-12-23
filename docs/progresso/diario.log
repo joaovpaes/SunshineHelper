@@ -356,3 +356,10 @@
 2026-12-22 | - | D-RETOMADA-SEM-FUNDO | feito | #579 | - | fix(session): Remember the Playnite stream when it is resumed (E23) | 65 | 0 | nao
 2026-12-22 | - | D-CORTINA-FECHAR-APOS-RETOMADA | feito | #579 | - | fix(session): Remember the Playnite stream when it is resumed (E23) | 65 | 0 | nao
 2026-12-22 | - | D-LAUNCHER-SEM-MOUSE | feito | #580 | - | fix(curtain): Show the pointer while a launcher waits for the person (E23) | 101 | 0 | nao
+2026-12-22 | - | E23 | feito | #583 | - | fix(e2e): Keep Playnite's list in one row while the tablet test looks for a game (E23) | 172 | 0 | nao
+2026-12-22 | - | D-E2E-VISTA-GRADE | feito | #583 | - | fix(e2e): Keep Playnite's list in one row while the tablet test looks for a game (E23) | 172 | 0 | nao
+2026-12-22 | - | D-E2E-JOGO-ERRADO | feito | #583 | - | fix(e2e): Keep Playnite's list in one row while the tablet test looks for a game (E23) | 172 | 0 | nao
+2026-12-22 | - | D-E2E-ATALHO-LINHA | feito | #583 | - | fix(e2e): Keep Playnite's list in one row while the tablet test looks for a game (E23) | 172 | 0 | nao
+2026-12-22 | - | D-BARRA-TROCA-NO-MEIO | feito | #583 | - | fix(e2e): Keep Playnite's list in one row while the tablet test looks for a game (E23) | 172 | 0 | nao
+2026-12-22 | - | D-MOUSE-ESCONDE-DE-NOVO | feito | #583 | - | fix(e2e): Keep Playnite's list in one row while the tablet test looks for a game (E23) | 172 | 0 | nao
+2026-12-23 | - | E23 | em andamento | #586 | - | reaberto no plano de 2026-12-23: falta a saida da cortina quando a pessoa fecha a loja (CE2) | 354 | 0 | nao

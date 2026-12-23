@@ -19,20 +19,16 @@ namespace SunshineHelper.Infrastructure.Tests.Channel;
 /// </summary>
 public sealed class NamedPipeChannelServerTests : IAsyncLifetime
 {
+    /// <summary>A channel of its own, never the app's: with two servers on one name, Windows hands a request to either, and
+    /// the app installed on this PC would end the person's stream because of a test (D-TESTE-CANAL-DO-APP).</summary>
+    private readonly string _channel = NewChannelName();
+
     private TriggerChannelHandler? _handler;
     private NamedPipeChannelServer? _server;
 
     public ValueTask InitializeAsync()
     {
-        var orchestrator = new SessionOrchestrator(
-            modules: [],
-            new FakeSessionSnapshotStore(),
-            new FakeBootIdentityProvider());
-        var settings = new FakeCurrentSettingsProvider(AppSettings.CreateDefault());
-        _handler = new TriggerChannelHandler(orchestrator, settings);
-
-        _server = new NamedPipeChannelServer(_handler);
-        _server.Start();
+        (_handler, _server) = Listen(_channel);
 
         // No sleep needed to let the accept loop get going: ConnectAsync with a timeout
         // retries while the pipe does not exist yet, so the race is already covered.
@@ -90,14 +86,55 @@ public sealed class NamedPipeChannelServerTests : IAsyncLifetime
         response!.Ok.ShouldBeTrue();
     }
 
-    private static async Task<NamedPipeClientStream> ConnectAsync()
+    [Fact]
+    public async Task Pedido_nao_chega_ao_servidor_de_outro_canal()
     {
-        var client = new NamedPipeClientStream(".", ChannelPipe.Name, PipeDirection.InOut, PipeOptions.Asynchronous);
+        // Stands in for the app installed on the PC, which goes on listening while the tests run.
+        (TriggerChannelHandler handler, NamedPipeChannelServer server) = Listen(NewChannelName());
+        int answered = 0;
+        handler.SessionEndAnswered += () => Interlocked.Increment(ref answered);
+        try
+        {
+            // Many times: with both on one channel, a single request could go to the right one by luck.
+            for (int i = 0; i < 20; i++)
+            {
+                var response = await SendAsync(new TriggerRequest { Op = TriggerOp.SessionEnd });
+                response!.Ok.ShouldBeTrue();
+            }
+
+            answered.ShouldBe(0);
+        }
+        finally
+        {
+            await server.DisposeAsync();
+            handler.Dispose();
+        }
+    }
+
+    private static string NewChannelName() => "SunshineHelper.Tests." + Guid.NewGuid().ToString("N");
+
+    private static (TriggerChannelHandler Handler, NamedPipeChannelServer Server) Listen(string channel)
+    {
+        var orchestrator = new SessionOrchestrator(
+            modules: [],
+            new FakeSessionSnapshotStore(),
+            new FakeBootIdentityProvider());
+        var settings = new FakeCurrentSettingsProvider(AppSettings.CreateDefault());
+        var handler = new TriggerChannelHandler(orchestrator, settings);
+
+        var server = new NamedPipeChannelServer(handler, channel);
+        server.Start();
+        return (handler, server);
+    }
+
+    private async Task<NamedPipeClientStream> ConnectAsync()
+    {
+        var client = new NamedPipeClientStream(".", _channel, PipeDirection.InOut, PipeOptions.Asynchronous);
         await client.ConnectAsync(5_000, TestContext.Current.CancellationToken);
         return client;
     }
 
-    private static async Task<ChannelResponse?> SendAsync(TriggerRequest request)
+    private async Task<ChannelResponse?> SendAsync(TriggerRequest request)
     {
         var cancellationToken = TestContext.Current.CancellationToken;
         using var client = await ConnectAsync();

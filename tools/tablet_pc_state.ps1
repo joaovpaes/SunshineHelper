@@ -5,6 +5,7 @@ Add-Type -AssemblyName System.Drawing
 if (-not ('ShPc' -as [type])) {
     Add-Type -TypeDefinition @'
 using System;
+using System.Collections.Generic;
 using System.Runtime.InteropServices;
 public static class ShPc {
     [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
@@ -17,11 +18,24 @@ public static class ShPc {
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern IntPtr FindWindowW(string cls, string title);
     [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr window);
 
-    public static string Resolution() {
+    static byte[] Mode(int index) {                                          // -1: the one in use
         var mode = new byte[220];
         BitConverter.GetBytes((short)220).CopyTo(mode, 68);                  // DEVMODEW.dmSize
-        if (!EnumDisplaySettingsW(null, -1, mode)) return "?";
-        return BitConverter.ToInt32(mode, 172) + "x" + BitConverter.ToInt32(mode, 176);
+        return EnumDisplaySettingsW(null, index, mode) ? mode : null;
+    }
+    static string Size(byte[] mode) { return BitConverter.ToInt32(mode, 172) + "x" + BitConverter.ToInt32(mode, 176); }
+    static int Hertz(byte[] mode) { return BitConverter.ToInt32(mode, 184); }
+    public static string Resolution() { var now = Mode(-1); return now == null ? "?" : Size(now); }
+    // The resolutions the main screen takes at the refresh rate in use, which the app never changes.
+    public static string[] Modes() {
+        var sizes = new List<string>();
+        var now = Mode(-1);
+        for (int i = 0; now != null; i++) {
+            var mode = Mode(i);
+            if (mode == null) break;
+            if (Hertz(mode) == Hertz(now) && !sizes.Contains(Size(mode))) sizes.Add(Size(mode));
+        }
+        return sizes.ToArray();
     }
     // HDR of the first active screen, as the app reads it.
     public static bool Hdr() {
@@ -59,6 +73,8 @@ function Get-RtssLimit {
 }
 
 function Get-PcState { [pscustomobject]@{ Resolution = [ShPc]::Resolution(); Hdr = [ShPc]::Hdr(); Fps = Get-RtssLimit } }
+
+function Get-ScreenModes { [ShPc]::Modes() }
 
 function Format-PcState($State) { "$($State.Resolution), HDR $($State.Hdr), FPS $($State.Fps)" }
 

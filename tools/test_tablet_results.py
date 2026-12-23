@@ -648,7 +648,7 @@ ConvertTo-Json $script:rows
 @unittest.skipUnless(SHELL, "sem PowerShell")
 class Roteiro(unittest.TestCase):
     def test_os_arquivos_do_teste_no_tablet_nao_tem_erro_de_sintaxe(self):
-        for nome in ("tablet_e2e.ps1", "tablet_adb.ps1", "tablet_results.ps1", "tablet_front.ps1"):
+        for nome in ("tablet_e2e.ps1", "tablet_adb.ps1", "tablet_pc_state.ps1", "tablet_results.ps1", "tablet_front.ps1"):
             self.assertEqual(rodar(f"$e = $null; [void][Management.Automation.Language.Parser]::ParseFile('{TOOLS / nome}', "
                                    "[ref]$null, [ref]$e); $e | ForEach-Object Message"), "", nome)
 
