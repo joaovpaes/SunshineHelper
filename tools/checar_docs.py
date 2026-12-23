@@ -13,6 +13,7 @@ No ESTADO.md:
   Só conta como ID o que começa como um ID do plano: AP4, JR1 e HDR10 passam direto. "I43c" vale se o I43 existe.
 - ADRs: todo número citado numa linha com "ADR" tem arquivo em docs/adr/.
 - Problemas: um problema citado está em aberto no problemas.log, a fonte do ABERTOS.md. Fechou, sai do ESTADO.
+- Próximo: é o primeiro item de "Agora". Numa sessão nova, o hook de abertura só mostra as primeiras linhas da seção.
 """
 import glob, os, re, sys
 
@@ -22,6 +23,12 @@ RAIZ = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), 
 MAX_ESTADO = 3584
 MAX_CLAUDE = 8192
 ID = re.compile(r"(?<![\w-])(?:[A-Z]+\d*[a-z]?(?:-[A-Z0-9]+)+|[A-Z]+\d+)[a-z]?(?![\w-])")
+
+
+def proximo_no_topo(estado):
+    """True se o primeiro item de "## Agora" é o próximo passo. Sem a seção, não há o que conferir."""
+    agora = re.search(r"^## Agora[ \t]*\n(.*?)(?=^## |\Z)", estado, re.M | re.S)
+    return agora is None or agora.group(1).lstrip().startswith("- **Próximo")
 
 
 def prefixo(id_):
@@ -55,6 +62,8 @@ def conferir_estado(estado, plano, problemas, ideias, adrs):
     tamanho = len(estado.encode("utf-8"))
     if tamanho > MAX_ESTADO:
         erros.append(f"{tamanho} bytes (limite {MAX_ESTADO}): leve o excedente para docs/historico/")
+    if not proximo_no_topo(estado):
+        erros.append('o primeiro item de "Agora" tem de ser "- **Próximo": a sessão nova só vê as primeiras linhas')
     do_plano = ids_das_tabelas(plano) | ids_do_log(ideias)
     com_problema = ids_do_log(problemas)
     prefixos = {prefixo(i) for i in do_plano | com_problema}

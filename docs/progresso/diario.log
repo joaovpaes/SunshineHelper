@@ -362,3 +362,4 @@
 2026-12-22 | - | D-E2E-ATALHO-LINHA | feito | #583 | - | fix(e2e): Keep Playnite's list in one row while the tablet test looks for a game (E23) | 172 | 0 | nao
 2026-12-22 | - | D-BARRA-TROCA-NO-MEIO | feito | #583 | - | fix(e2e): Keep Playnite's list in one row while the tablet test looks for a game (E23) | 172 | 0 | nao
 2026-12-22 | - | D-MOUSE-ESCONDE-DE-NOVO | feito | #583 | - | fix(e2e): Keep Playnite's list in one row while the tablet test looks for a game (E23) | 172 | 0 | nao
+2026-12-23 | - | E23 | em andamento | #586 | - | reaberto no plano de 2026-12-23: falta a saida da cortina quando a pessoa fecha a loja (CE2) | 354 | 0 | nao

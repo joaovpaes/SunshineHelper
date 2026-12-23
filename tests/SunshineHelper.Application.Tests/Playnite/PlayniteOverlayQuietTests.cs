@@ -234,6 +234,8 @@ public class PlayniteOverlayQuietTests
 
     private sealed class FakeActivation : IPlayniteActivation
     {
+        public PlaynitePlace Place(nint window) => PlaynitePlace.Behind;
+
         public List<string> Calls { get; } = [];
 
         public bool Activate(nint window)

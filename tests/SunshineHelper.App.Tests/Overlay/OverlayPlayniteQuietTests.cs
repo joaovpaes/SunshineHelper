@@ -66,6 +66,8 @@ public sealed class OverlayPlayniteQuietTests : OverlayHostTest
 
     private sealed class Activation(ConcurrentQueue<string> calls) : IPlayniteActivation
     {
+        public PlaynitePlace Place(nint window) => PlaynitePlace.Behind;
+
         public bool Activate(nint window)
         {
             calls.Enqueue("on:" + window);

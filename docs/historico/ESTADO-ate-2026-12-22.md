@@ -58,7 +58,11 @@
 
 ## Tirado do ESTADO depois do #583
 - PV14 (#551) provado no AP2, no AP3 e no tablet, com a barra oculta nas trocas do overlay
+- Sair do JR2 (administrador) por dentro do jogo: dado como solucionado pelo João em 2026-12-22; o roteiro do tablet não anota mais
+
+## Linhas tiradas do ESTADO em 2026-12-23 (D-JOGO-ABRE-SOZINHO)
+- **Queda de luz no meio da transmissão:** o app devolveu o PC sozinho ao religar (tela, HDR, FPS, barra, mouse e som)
 - I41 (#527, #528): o mouse some e volta no fim, provado no AP2 e no AP3. A linha "Mouse" do overlay, no tablet
+- I42 testado no Fire TV (`overlay.createProfile` desligado)
 - 2026-12-22 · `main` c265885 à mão no AP3 e no AP2: JR1 (2) e JR2 (3), 3 retomadas, 2 "Encerrar sessão" sem jogo, 0 ERROR;
   achou a barra que voltava na troca do overlay (#581)
-- Sair do JR2 (administrador) por dentro do jogo: dado como solucionado pelo João em 2026-12-22; o roteiro do tablet não anota mais

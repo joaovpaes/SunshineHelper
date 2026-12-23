@@ -96,7 +96,8 @@ public sealed class PlayniteAudioModule : IEnvironmentModule
 
     /// <summary>After a crash, at startup, when a session opens and when Playnite starts playing audio again
     /// (new-session event): undoes a mute this app left behind. Works with the switch off too, because the mute
-    /// is the app's own.</summary>
+    /// is the app's own. With a game open in the stream nothing was left behind: a window of Playnite made a sound behind
+    /// the game, and the mute goes on (D-JOGO-ABRE-SOZINHO).</summary>
     public Task RecoverAsync()
     {
         lock (_gate)
@@ -104,6 +105,12 @@ public sealed class PlayniteAudioModule : IEnvironmentModule
             if (!_note.Exists())
             {
                 return Task.CompletedTask; // Nothing of this app to undo: silent, it runs at every start.
+            }
+
+            if (_watch is not null && _game.GameIsOpen())
+            {
+                MuteAgain();
+                return Task.CompletedTask;
             }
         }
 
@@ -163,6 +170,21 @@ public sealed class PlayniteAudioModule : IEnvironmentModule
 
         // The number of sessions tells, from app.log, whether an output kept its mute (D-PLAYNITE-MUDO).
         _log.Write(DiagnosticLevel.Info, LogArea, DiagnosticEvents.AudioMuted, $"Playnite silenciado durante o jogo (sessões de áudio: {muted}).");
+    }
+
+    /// <summary>The new audio session may have come without the mute.</summary>
+    private void MuteAgain()
+    {
+        try
+        {
+            int muted = _mixer.SetMuted(true);
+            _log.Write(DiagnosticLevel.Info, LogArea, DiagnosticEvents.AudioMuted, $"Playnite continua silenciado durante o jogo (sessões de áudio: {muted}).");
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            // Border of an event handler, like OnGameSignal.
+            _log.Write(DiagnosticLevel.Warning, LogArea, DiagnosticEvents.AudioAdjustFailed, $"Não foi possível ajustar o áudio do Playnite: {ex.GetType().Name}.");
+        }
     }
 
     private bool TryUnmute()
