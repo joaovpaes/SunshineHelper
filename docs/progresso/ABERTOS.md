@@ -3,7 +3,7 @@
 Gerado do `problemas.log` por `python tools/gerar_indices.py`: não edite à mão. Aqui vai só o último registro de
 cada ID; a história inteira está no log.
 
-**Em aberto: 23**
+**Em aberto: 22**
 
 | ID | Aberto desde | Último registro | Registros | Resumo | Evidência |
 |---|---|---|---|---|---|
@@ -29,4 +29,3 @@ cada ID; a história inteira está no log.
 | D-FOTO-PRETA-RESOLUCAO | 2026-12-23 | 2026-12-23 | 1 | Trocar a resolucao pelo overlay com o jogo congelado deixa o fundo preto em vez da imagem do jogo: CoverBehind torna o veu opaco. Veio antes da foto do jogo e nao e preciso quando a foto ja cobre a t… | app.log 2026-12-23: 6 de 6 trocas de resolucao com o jogo congelado; OverlaySession.cs:1172 e Overl… |
 | D-LOJA-FECHADA-CORTINA | 2026-12-23 | 2026-12-23 | 1 | A pessoa fecha a loja (launcher) em vez de abrir o jogo: a cortina de inicio volta por ate 60 s, nao pergunta de novo e nao mostra nenhuma saida; so o atalho do overlay responde. O Playnite nao avisa… | app.log 2026-12-23 (Battle.net): pergunta 08:47:37, A 08:47:39, cortina de volta 08:47:54, overlay… |
 | D-OVERLAY-TOQUE-NA-PARADA | 2026-12-23 | 2026-12-23 | 1 | Quando o overlay para por mais de 400 ms, ele conta errado os toques do controle: um direcional apertado na hora da parada anda 2 vezes, e 2 toques dentro da mesma parada viram 1. No teste do tablet,… | e2e-20261223-152517, caso 06 (2 de 24 trocas erradas; 0 de 148 nas 6 rodadas anteriores), com parad… |
-| D-RTSS-FREIA-OVERLAY | 2026-12-23 | 2026-12-23 | 1 | No app instalado, o RTSS se prende ao nosso processo e aplica no overlay o limite de quadros do jogo: com 120 fica liso, com 60 ou 90 fica picado. O RTSS ignora programas WPF, mas os reconhece pelo P… | overlay#2006 de 2026-12-21 a 23: app instalado, 0 de 405 animacoes acima do limite; versoes de test… |

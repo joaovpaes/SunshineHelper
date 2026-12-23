@@ -2,8 +2,8 @@
 Última atualização: 2026-12-23 · estável `v0.1.0` · preview `v0.2.0-preview.8` (teste: #575)
 
 ## Agora
-- **Próximo: Refino** (REF1 e REF8, só testes), etapa 3 do plano. Antes, a linha de base: teste completo no tablet (cerca de 1h15, com
-  autorização do João)
+- **Próximo: REF1** (só testes), etapa 3 do plano. Antes, a linha de base do Refino: teste completo no tablet (cerca de 1h15, com
+  autorização do João), que também repete o caso 06. Ramo `test/ref1-overlay-session` já criado, só com o fechamento do #587
 - **Plano até a `rc.1`, aceito pelo João em 2026-12-23:** `docs/plano/plano-2026-12-23.md` (causa, prova, código e decisões de cada etapa)
 - **Ordem:** Refino (REF1 a REF10) → FL2 a FL4 (fluidez) → CE1 a CE5 (controle do estado) → E6 → `rc.1`
 - **Do CE1 ao CE5, a regra passa pelo João antes do código**, uma por vez (mudam ADR)
@@ -15,7 +15,7 @@
 - **Decisão do João (2026-12-22):** os comandos do Trigger vão só no atalho que abre o Playnite; noutro atalho é configuração errada, sem
   código para isso
 - #568: se a janela que um jogo fechado deixa na frente prender a cortina, conferir `curtain#6308` no `app.log`
-- App de uso do João: o do #587 (fb267d1), extensão 1.6.0; para voltar: `C:\Projetos\volta-main-92be585`
+- App de uso do João: `main` do #587, extensão 1.6.0; para voltar: `C:\Projetos\volta-main-92be585`
 - Bloqueios: nenhum. Problemas em aberto: `docs/progresso/ABERTOS.md` (gerado)
 - Toda sexta, antes das 17h: resumo da semana (`docs/regras/ciclo-e-cota.md`)
 
