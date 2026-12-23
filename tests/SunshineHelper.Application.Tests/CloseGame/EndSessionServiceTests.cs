@@ -1,6 +1,7 @@
 using Shouldly;
 using SunshineHelper.Application.Audio;
 using SunshineHelper.Application.CloseGame;
+using SunshineHelper.Application.Diagnostics;
 using SunshineHelper.Application.Launcher;
 using SunshineHelper.Application.Pause;
 using SunshineHelper.Application.Session;
@@ -28,6 +29,7 @@ public sealed class EndSessionServiceTests
     private readonly FakeSignal _signal = new();
     private readonly ListDiagnosticLog _log = new();
     private readonly EndSessionService _service;
+    private readonly List<TimeSpan> _waits = [];
     private Action? _onDelay;
 
     public EndSessionServiceTests()
@@ -48,6 +50,7 @@ public sealed class EndSessionServiceTests
             _time,
             (wait, _) =>
             {
+                _waits.Add(wait);
                 _time.AdvanceMilliseconds((int)wait.TotalMilliseconds);
                 _onDelay?.Invoke();
                 return Task.CompletedTask;
@@ -331,9 +334,111 @@ public sealed class EndSessionServiceTests
         (await first).Result.ShouldBe(EndSessionResult.Ended);
     }
 
+    // REF8: the limits, what one request leaves for the next, and the line each end writes.
+    [Fact]
+    public void The_limits_of_ending_the_session_are_these()
+    {
+        EndSessionService.GameTimeout.ShouldBe(TimeSpan.FromSeconds(15));
+        EndSessionService.GameLeavingTimeout.ShouldBe(TimeSpan.FromSeconds(45));
+        EndSessionService.RecordTimeout.ShouldBe(TimeSpan.FromSeconds(5));
+        EndSessionService.PlayniteTimeout.ShouldBe(TimeSpan.FromSeconds(15));
+    }
+
+    [Fact]
+    public async Task While_it_waits_it_looks_every_250_ms()
+    {
+        _playnite.Closes = false;
+
+        await EndAsync();
+
+        _waits.Count.ShouldBe(60);
+        _waits.ShouldAllBe(wait => wait == TimeSpan.FromMilliseconds(250));
+    }
+
+    [Fact]
+    public async Task A_request_that_stopped_lets_the_next_one_run()
+    {
+        _playnite.Closes = false;
+        await EndAsync();
+        _playnite.Closes = true;
+
+        (await EndAsync()).Result.ShouldBe(EndSessionResult.Ended);
+    }
+
+    [Fact]
+    public async Task A_Playnite_already_closed_is_not_asked()
+    {
+        _playnite.NotRunning();
+
+        (await EndAsync()).Result.ShouldBe(EndSessionResult.Ended);
+
+        _playnite.Asked.ShouldBe(0);
+        _playnite.Released.ShouldBe(1);
+        _log.Coded.ShouldBe([(DiagnosticEvents.EndSessionDone, DiagnosticLevel.Info, "Playnite closed in 0 ms; the gate was told")]);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task A_session_the_app_failed_to_undo_is_not_a_stream(bool meanwhile)
+    {
+        _env.ClosesPolitely.Add(OpenGame().Id);
+        if (meanwhile)
+        {
+            _signal.Open = true;
+            _onDelay = () =>
+            {
+                _signal.Open = false;
+                FailedToUndo();
+            };
+        }
+        else
+        {
+            FailedToUndo();
+        }
+
+        (await EndAsync()).Result.ShouldBe(EndSessionResult.NoSession);
+
+        _env.Calls.Contains("closeWindow:900:9000").ShouldBe(meanwhile, "without a stream the game is not asked either");
+        _playnite.Asked.ShouldBe(0);
+    }
+
+    [Theory]
+    [InlineData(true, DiagnosticLevel.Info, "Playnite recorded the end of the game")]
+    [InlineData(false, DiagnosticLevel.Warning, "Playnite did not record the end of the game in time; going on")]
+    public async Task The_log_says_whether_the_play_time_was_kept(bool recorded, DiagnosticLevel level, string line)
+    {
+        _env.ClosesPolitely.Add(OpenGame().Id);
+        _signal.Open = !recorded;
+
+        await EndAsync();
+
+        _log.Coded.ShouldContain((DiagnosticEvents.EndSessionGame, level, line));
+    }
+
+    [Fact]
+    public async Task The_log_says_where_it_stopped_and_the_program_when_there_is_one()
+    {
+        OpenGame();
+        await EndAsync();
+        _playnite.Gate = false;
+        await EndAsync();
+
+        _log.Coded.ShouldBe(
+        [
+            (DiagnosticEvents.EndSessionStopped, DiagnosticLevel.Warning, "stopped: GameStillOpen ('delta-shipping'); nothing was ended by force"),
+            (DiagnosticEvents.EndSessionStopped, DiagnosticLevel.Warning, "stopped: NoGate; nothing was ended by force"),
+        ]);
+    }
+
+    private void FailedToUndo() => _store.Content = SessionSnapshotSerializer.Serialize(
+        SessionSnapshot.Create("sessao-1", BootIdentity.Unknown, _streamStart, []).WithState(SessionState.RevertFailed));
+
     private sealed class FakePlaynite : IEndSessionPlaynite
     {
         private bool _running = true;
+
+        public void NotRunning() => _running = false;
 
         public bool Gate { get; set; } = true;
 

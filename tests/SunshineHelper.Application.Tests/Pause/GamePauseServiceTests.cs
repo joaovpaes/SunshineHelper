@@ -1,63 +1,14 @@
 using Shouldly;
 using SunshineHelper.Application.CloseGame;
 using SunshineHelper.Application.Diagnostics;
-using SunshineHelper.Application.Launcher;
 using SunshineHelper.Application.Pause;
 using SunshineHelper.Application.Session;
-using SunshineHelper.Application.Tests.Channel;
-using SunshineHelper.Application.Tests.CloseGame;
-using SunshineHelper.Application.Tests.Session;
-using SunshineHelper.Application.Tests.Settings;
-using SunshineHelper.Domain.Session;
-using SunshineHelper.Domain.Settings;
 using Xunit;
 
 namespace SunshineHelper.Application.Tests.Pause;
 
-public sealed class GamePauseServiceTests : IDisposable
+public sealed class GamePauseServiceTests : GamePauseServiceTest
 {
-    private static readonly DateTimeOffset _sessionStart = new(2026, 11, 29, 10, 0, 0, TimeSpan.Zero);
-
-    private readonly FakeGameEnvironment _env = new();
-    private readonly FakeProcessPauser _pauser = new();
-    private readonly FakeSessionSnapshotStore _session = new();
-    private readonly List<string> _order = [];
-    private readonly FakeSessionSnapshotStore _paused;
-    private readonly FakeTimeProvider _time = new(_sessionStart.AddMinutes(30));
-    private readonly ListDiagnosticLog _log = new();
-    private readonly FakeCurrentSettingsProvider _settings = new(Settings());
-    private readonly GamePauseService _service;
-
-    private readonly ProcessIdentity _playnite;
-    private readonly ProcessIdentity _game;
-
-    public GamePauseServiceTests()
-    {
-        _paused = new FakeSessionSnapshotStore(_order);
-        _pauser.Log = _order;
-        _session.Content = SessionSnapshotSerializer.Serialize(
-            SessionSnapshot.Create("sessao-1", BootIdentity.Unknown, _sessionStart, [], "tv-4k", "Sala").WithState(SessionState.Applied));
-        _service = new GamePauseService(_env, _pauser, _paused, _settings, new SessionStatusReader(_session), _time, _log, _env);
-
-        _playnite = _env.Start(100, "Playnite.FullscreenApp", _sessionStart.AddSeconds(2));
-        _game = _env.Start(200, "AlphaRecomp", _sessionStart.AddMinutes(1));
-        _env.Focus(_game);
-    }
-
-    private static AppSettings Settings() =>
-        AppSettings.CreateDefault() with
-        {
-            Launcher = new LauncherSettings { ProcessNames = ["Playnite.FullscreenApp"] },
-        };
-
-    private static CancellationToken Token => TestContext.Current.CancellationToken;
-
-    public void Dispose() => _service.Dispose();
-
-    private Task<PauseResult> PauseAsync() => _service.PauseAsync(_env.Foreground, Token);
-
-    private Task<ResumeResult> ResumeAsync() => _service.ResumeAsync("overlay closed", Token);
-
     [Fact]
     public async Task Sem_transmissao_nao_congela()
     {

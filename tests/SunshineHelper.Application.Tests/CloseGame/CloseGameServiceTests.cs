@@ -3,63 +3,16 @@ using SunshineHelper.Application.CloseGame;
 using SunshineHelper.Application.Diagnostics;
 using SunshineHelper.Application.Launcher;
 using SunshineHelper.Application.Session;
-using SunshineHelper.Application.Tests.Channel;
-using SunshineHelper.Application.Tests.Session;
-using SunshineHelper.Application.Tests.Settings;
 using SunshineHelper.Domain.Session;
-using SunshineHelper.Domain.Settings;
 using Xunit;
 
 namespace SunshineHelper.Application.Tests.CloseGame;
 
-public class CloseGameServiceTests
+public class CloseGameServiceTests : CloseGameServiceTest
 {
-    private static readonly DateTimeOffset _sessionStart = new(2026, 11, 27, 20, 0, 0, TimeSpan.Zero);
     private static readonly string[] _noNames = [];
     private static readonly string[] _gameProtected = ["Charlie.exe"];
     private static readonly string[] _helperProtected = ["PlayniteHelper"];
-
-    private readonly FakeGameEnvironment _env = new();
-    private readonly FakeSessionSnapshotStore _store = new();
-    private readonly FakeTimeProvider _time = new(_sessionStart.AddMinutes(30));
-    private readonly ListDiagnosticLog _log = new();
-    private readonly FakeCurrentSettingsProvider _settings = new(Settings());
-    private readonly CloseGameService _service;
-
-    private readonly ProcessIdentity _playnite;
-    private readonly ProcessIdentity _game;
-
-    public CloseGameServiceTests()
-    {
-        _store.Content = SessionSnapshotSerializer.Serialize(
-            SessionSnapshot.Create("sessao-1", BootIdentity.Unknown, _sessionStart, [], "tv-4k", "Sala").WithState(SessionState.Applied));
-        _service = new CloseGameService(_env, _env, _settings, new SessionStatusReader(_store), _time, _log, _env);
-
-        _playnite = _env.Start(100, "Playnite.FullscreenApp", _sessionStart.AddSeconds(2));
-        _game = _env.Start(200, "Charlie", _sessionStart.AddMinutes(1));
-        _env.Focus(_game);
-    }
-
-    private static AppSettings Settings(bool enabled = true, bool force = false, bool returnToLauncher = true, string[]? launcher = null, string[]? protectedNames = null) =>
-        AppSettings.CreateDefault() with
-        {
-            Launcher = new LauncherSettings { ProcessNames = launcher ?? ["Playnite.FullscreenApp"] },
-            Controller = new ControllerSettings
-            {
-                CloseGame = new CloseGameSettings
-                {
-                    Enabled = enabled,
-                    ForceWithoutConfirm = force,
-                    ReturnToLauncher = returnToLauncher,
-                    PoliteTimeoutMs = 5000,
-                    ProtectedNames = protectedNames ?? [],
-                },
-            },
-        };
-
-    private Task<CloseGameOutcome> HoldAsync() => _service.HandleComboAsync(TestContext.Current.CancellationToken);
-
-    private void Advance(TimeSpan by) => _time.Now += by;
 
     [Fact]
     public async Task Avisa_quando_vai_fechar_e_como_terminou()
@@ -952,8 +905,6 @@ public class CloseGameServiceTests
         _service.PendingConfirmation.ShouldBeNull();
         _log.Contains(DiagnosticLevel.Info, "the stream ended meanwhile").ShouldBeTrue();
     }
-
-    private Task<string?> WatchAsync() => _service.WatchLateExitAsync(TestContext.Current.CancellationToken);
 
     [Fact]
     public async Task Jogo_lento_que_fecha_depois_da_espera_conta_como_fechado_e_volta_ao_launcher()

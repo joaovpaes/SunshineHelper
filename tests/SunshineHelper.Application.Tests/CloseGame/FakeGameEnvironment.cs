@@ -40,6 +40,12 @@ internal sealed class FakeGameEnvironment : IGameWindowController, IProcessContr
     /// normal game (a polite close only works on <see cref="ClosesPolitely"/>).</summary>
     public int TaskExitCode { get; set; }
 
+    /// <summary>What the task answers when asked to freeze a game and bring the overlay to the front in one run.</summary>
+    public ElevatedCloseAttempt SuspendAndFocusAnswer { get; set; } = new(ElevatedCloseStatus.NotAllowed);
+
+    /// <summary>Runs while the scheduled task runs.</summary>
+    public Action? OnTask { get; set; }
+
     public bool BringToFrontWorks { get; set; } = true;
 
     /// <summary>When set, <see cref="WaitForExitAsync"/> waits for it before answering.</summary>
@@ -201,6 +207,7 @@ internal sealed class FakeGameEnvironment : IGameWindowController, IProcessContr
             _ => "close",
         };
         Calls.Add($"task:{verb}:{process.Id}");
+        OnTask?.Invoke();
         if (TaskStatus != ElevatedCloseStatus.Finished)
         {
             if (TaskStatus == ElevatedCloseStatus.Unknown)
@@ -222,7 +229,8 @@ internal sealed class FakeGameEnvironment : IGameWindowController, IProcessContr
     public Task<ElevatedCloseAttempt> SuspendAndFocusAsync(ProcessIdentity game, ProcessIdentity app, CancellationToken cancellationToken)
     {
         Calls.Add($"task:suspend-focus:{game.Id}:{app.Id}");
-        return Task.FromResult(new ElevatedCloseAttempt(ElevatedCloseStatus.NotAllowed));
+        OnTask?.Invoke();
+        return Task.FromResult(SuspendAndFocusAnswer);
     }
 
     async Task<bool> IElevatedGameCloser.WaitForExitAsync(ProcessIdentity process, TimeSpan timeout, CancellationToken cancellationToken)

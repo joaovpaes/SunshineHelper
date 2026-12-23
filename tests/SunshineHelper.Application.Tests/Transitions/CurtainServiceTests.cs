@@ -1,81 +1,17 @@
 using Shouldly;
-using SunshineHelper.Application.Audio;
 using SunshineHelper.Application.CloseGame;
 using SunshineHelper.Application.Launcher;
 using SunshineHelper.Application.Pause;
-using SunshineHelper.Application.Playnite;
-using SunshineHelper.Application.Tests.Channel;
-using SunshineHelper.Application.Tests.CloseGame;
-using SunshineHelper.Application.Tests.Session;
-using SunshineHelper.Application.Tests.Settings;
 using SunshineHelper.Application.Transitions;
 using SunshineHelper.Domain.Gamepad;
-using SunshineHelper.Domain.Session;
 using SunshineHelper.Domain.Settings;
 using SunshineHelper.Domain.Transitions;
 using Xunit;
 
 namespace SunshineHelper.Application.Tests.Transitions;
 
-public class CurtainServiceTests : ICurtainSurface, IPlayniteNoticeSource, IWindowCoverage, ICurtainWindows, ICurtainCovers, IGameWindowWatch
+public class CurtainServiceTests : CurtainServiceTest
 {
-    private static readonly DateTimeOffset _start = new(2026, 12, 12, 20, 0, 0, TimeSpan.Zero);
-
-    private readonly FakeGameEnvironment _env = new();
-    private readonly QuitFakes _fakes = new();
-    private readonly FakeTimeProvider _time = new(_start);
-    private readonly FakeCurrentSettingsProvider _settings = new(Settings());
-    private readonly List<string> _screen = [];
-    private readonly CurtainService _service;
-    private readonly ProcessIdentity _playnite;
-    private readonly ProcessIdentity _game;
-    private CurtainView? _view;
-    private string? _notice;
-    private bool _covers = true;
-    private bool _question;
-    private int _minimized;
-    private int _restored;
-    private Task<bool>? _focusing;
-    private CurtainCover _found = CurtainCover.Generated;
-    private readonly List<string> _asked = [];
-    private readonly List<string> _kept = [];
-    private readonly ListDiagnosticLog _log = new();
-    private readonly List<string> _watches = [];
-    private readonly List<string> _playniteWatches = [];
-    private Action? _windowGone;
-    private readonly FakeSignal _signal = new();
-    private readonly FakeStorePrograms _programs = new();
-    private bool _gate = true;
-    private readonly GameNameResolver _names;
-    private readonly SessionCursor _cursor = new(new SessionCursorTests.FakeCursor());
-
-    public CurtainServiceTests()
-    {
-        _names = new GameNameResolver(_fakes.Source, new QuitFakes.FakeLookup());
-        _service = new CurtainService(
-            this,
-            this,
-            this,
-            _env,
-            _env,
-            _fakes.Search,
-            new PauseTargetResolver(_names, _fakes.Search),
-            _settings,
-            this,
-            this,
-            _time,
-            _log,
-            this,
-            _signal,
-            new LauncherIdentifier(_programs),
-            () => _gate,
-            _cursor);
-        _cursor.Arm();
-        _cursor.Hide();
-        _playnite = _env.Start(100, "Playnite.FullscreenApp", _start);
-        _game = _env.Start(200, "Charlie", _start);
-    }
-
     [Fact]
     public void Connection_covers_until_Playnite_is_in_front_twice()
     {
@@ -1096,104 +1032,6 @@ public class CurtainServiceTests : ICurtainSurface, IPlayniteNoticeSource, IWind
         _watches.ShouldBe(["watch:Charlie:2000", "stop"]);
     }
 
-    /// <summary>A game started by Playnite whose window is in front: the curtain of its start left and the window is watched.</summary>
-    private void GameInFrontAfterStart()
-    {
-        StreamingWithoutCurtain();
-        _fakes.Search.InFolder.Add(new FoundProcess(_game, 1, Elevated: false));
-        Notice("starting");
-        _env.Focus(_game);
-        _service.Tick();
-        _service.Tick();
-        _screen[^1].ShouldBe("hide");
-    }
-
-    IDisposable IGameWindowWatch.Watch(ProcessIdentity process, nint window, Action gone)
-    {
-        // Playnite's window is watched in every stream with the curtain (I43c): kept apart from the game's.
-        List<string> watches = process.Name.StartsWith("Playnite", StringComparison.Ordinal) ? _playniteWatches : _watches;
-        watches.Add($"watch:{process.Name}:{window}");
-        _windowGone = gone;
-        return new Stop(() => watches.Add("stop"));
-    }
-
-    private sealed class Stop(Action action) : IDisposable
-    {
-        public void Dispose() => action();
-    }
-
-    private sealed class FakeSignal : IPlayniteGameSignal
-    {
-        public bool Open { get; set; }
-
-        public bool GameIsOpen() => Open;
-
-        public IDisposable Watch(Action changed) => throw new NotSupportedException();
-    }
-
-    private List<string> LauncherLines() =>
-        [.. _log.Entries.Where(entry => entry.Message.StartsWith("game from ", StringComparison.Ordinal)).Select(entry => entry.Message)];
-
-    CurtainCover ICurtainCovers.Pick(string game, string coverPath, int processId)
-    {
-        _asked.Add($"{game}|{coverPath}|{processId}");
-        return _found;
-    }
-
-    string? ICurtainCovers.CardImage(string fileName) => fileName == "gone.jpg" ? null : $@"C:\cards\{fileName}";
-
-    void ICurtainCovers.KeepIcon(string game, int processId) => _kept.Add($"{game}|{processId}");
-
-    void ICurtainSurface.ShowRetracted() => _screen.Add("retracted");
-
-    void ICurtainSurface.HideRetracted() => _screen.Add("no-retracted");
-
-    Task<bool> ICurtainWindows.FocusAsync(ProcessIdentity process)
-    {
-        bool answer = ((IGameWindowController)_env).BringToFront(process);
-        return _focusing ?? Task.FromResult(answer);
-    }
-
-    bool ICurtainWindows.Minimize(nint window)
-    {
-        _minimized++;
-        return true;
-    }
-
-    bool ICurtainWindows.Restore(nint window)
-    {
-        _restored++;
-        return true;
-    }
-
-    void ICurtainSurface.Show(CurtainView view) => Draw("show", view);
-
-    void ICurtainSurface.Update(CurtainView view) => Draw("update", view);
-
-    void ICurtainSurface.Hide() => _screen.Add("hide");
-
-    void ICurtainSurface.NoticeTimeout() => _screen.Add("timeout");
-
-    string? IPlayniteNoticeSource.Read() => _notice;
-
-    bool IWindowCoverage.CoversItsMonitor(nint window) => _covers;
-
-    bool IWindowCoverage.IsQuestion(nint window) => _question;
-
-    IDisposable IPlayniteNoticeSource.Watch(Action changed) => throw new NotSupportedException();
-
-    /// <param name="oldSwitch">The value of <c>transitions.curtain</c>, removed by PV13f, still in an old file.</param>
-    private static AppSettings Settings(bool? oldSwitch = null) => AppSettings.CreateDefault() with
-    {
-        Launcher = new LauncherSettings { ProcessNames = ["Playnite.FullscreenApp"] },
-        Features = oldSwitch is { } value
-            ? new FeatureSettings { Flags = new Dictionary<string, bool> { ["transitions.curtain"] = value } }
-            : new FeatureSettings(),
-    };
-
-    private string[] NoticeLines() =>
-        [.. _log.Entries.Where(entry => entry.Message.StartsWith("notice", StringComparison.Ordinal)).Select(entry => entry.Message)];
-
     [Fact]
     public void Every_Playnite_notice_leaves_a_line_saying_what_was_done_with_it()
     {
@@ -1384,79 +1222,5 @@ public class CurtainServiceTests : ICurtainSurface, IPlayniteNoticeSource, IWind
         _service.StreamEnded();
 
         _playniteWatches.ShouldBe(["watch:Playnite.FullscreenApp:1000", "stop"]);
-    }
-
-    private void WatchingPlaynite()
-    {
-        _settings.Current = Settings();
-        StreamingWithoutCurtain();
-    }
-
-    private void PlayniteCloses()
-    {
-        _env.Foreground = ForegroundWindow.Nothing;
-        _windowGone!();
-    }
-
-    private string[] Steps() => [.. _view!.Steps.Select(step => step.Text + ":" + step.State)];
-
-    private void Draw(string what, CurtainView view)
-    {
-        _screen.Add(what);
-        _view = view;
-    }
-
-    private void Connect(ProfileCurtainSettings? curtain = null) => _service.StreamStarting(
-        "Tablet",
-        new ClientProfile { Id = "sofa", Name = "Sofá", Display = new() { Resolution = new() { Mode = ProfileValueMode.FollowClient }, Hdr = new() { Mode = ProfileValueMode.FollowClient }, FpsLimit = new() { Mode = ProfileValueMode.FollowClient } }, Curtain = curtain ?? new() },
-        new DesiredEnvironment { Resolution = new Resolution(1920, 1080), Hdr = true, FpsLimit = 60 });
-
-    /// <summary>A stream whose connection curtain already left.</summary>
-    private void StreamingWithoutCurtain()
-    {
-        Connect();
-        _env.Focus(_playnite);
-        _service.Tick();
-        _service.Tick();
-        _screen.Clear();
-    }
-
-    /// <summary>A game start with Steam in front long enough for the curtain to ask.</summary>
-    private sealed class FakeStorePrograms : ILauncherPrograms
-    {
-        public int Owned { get; set; }
-
-        public int Asked { get; private set; }
-
-        public bool Owns(CurtainLauncher launcher, int processId)
-        {
-            Asked++;
-            return launcher == CurtainLauncher.Rockstar && processId == Owned;
-        }
-
-        public string? PathOf(CurtainLauncher launcher) => null;
-
-        public ProcessIdentity? Start(string path, string arguments) => null;
-
-        public bool IsGameRunning(CurtainLauncher launcher) => false;
-    }
-
-    private void AskAboutSteam()
-    {
-        StreamingWithoutCurtain();
-        Notice("starting");
-        _env.Focus(_env.Start(300, "steam", _start));
-        for (int i = 0; i <= 8; i++)
-        {
-            _service.Tick();
-            _time.Now += TimeSpan.FromSeconds(1);
-        }
-    }
-
-    private void Notice(string kind, DateTimeOffset? at = null, string cover = "")
-    {
-        _notice = "{ \"schemaVersion\": 1, \"event\": \"" + kind + "\", \"name\": \"Delta\", \"source\": \"Steam\", \"installDirectory\": \"C:\\\\Games\\\\Delta\", \"coverPath\": \"" + cover + "\", \"at\": \""
-            + (at ?? _time.Now).ToString("O") + "\" }";
-        _service.NoticeChanged();
     }
 }

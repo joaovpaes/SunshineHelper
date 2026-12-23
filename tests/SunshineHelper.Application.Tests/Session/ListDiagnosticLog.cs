@@ -10,6 +10,9 @@ internal sealed class ListDiagnosticLog : IDiagnosticLog
     /// <summary>The event code of each line that carried one (M19), in order.</summary>
     public List<DiagnosticEvent> Events { get; } = [];
 
+    /// <summary>The lines that carried an event code, with it: what a reader of <c>app.log</c> looks for.</summary>
+    public List<(DiagnosticEvent Event, DiagnosticLevel Level, string Message)> Coded { get; } = [];
+
     private readonly object _gate = new();
     private readonly List<(DiagnosticLevel Level, string Text, TaskCompletionSource Signal)> _waiters = [];
 
@@ -20,6 +23,7 @@ internal sealed class ListDiagnosticLog : IDiagnosticLog
             lock (_gate)
             {
                 Events.Add(logEvent);
+                Coded.Add((logEvent, level, message));
             }
         }
 
@@ -58,6 +62,9 @@ internal sealed class ListDiagnosticLog : IDiagnosticLog
             return signal.Task;
         }
     }
+
+    /// <summary>The messages of the lines with this code, in order.</summary>
+    public string[] Lines(DiagnosticEvent code) => [.. Coded.Where(line => line.Event == code).Select(line => line.Message)];
 
     public bool Contains(DiagnosticLevel level, string text) =>
         Entries.Any(entry => entry.Level == level && entry.Message.Contains(text, StringComparison.Ordinal));

@@ -1,0 +1,212 @@
+using Shouldly;
+using SunshineHelper.Application.CloseGame;
+using SunshineHelper.Application.Diagnostics;
+using SunshineHelper.Application.Pause;
+using SunshineHelper.Application.Transitions;
+using SunshineHelper.Domain.Settings;
+using SunshineHelper.Domain.Transitions;
+using Xunit;
+
+namespace SunshineHelper.Application.Tests.Transitions;
+
+/// <summary>REF8: which window counts as the game, which one is watched, and what happens when it goes.</summary>
+public sealed class CurtainGameWindowTests : CurtainServiceTest
+{
+    [Fact]
+    public void A_game_that_stays_in_a_window_is_watched_too()
+    {
+        StartInAWindow();
+        _service.Tick();
+        _time.Now += CurtainService.WindowedGameGrace;
+
+        TickTwice();
+
+        _screen[^1].ShouldBe("hide");
+        _watches.ShouldBe(["watch:Charlie:2000"]);
+    }
+
+    [Fact]
+    public void Another_window_in_between_starts_the_wait_again()
+    {
+        StartInAWindow();
+        _service.Tick();
+        _time.Now += TimeSpan.FromSeconds(3);
+        _env.Focus(_env.Start(400, "Discord", _start));
+        _service.Tick();
+        _env.Focus(_game);
+        _service.Tick();
+        _time.Now += TimeSpan.FromSeconds(3);
+
+        TickTwice();
+
+        _service.IsActive.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void A_game_without_a_window_handle_is_not_watched()
+    {
+        StreamingWithoutCurtain();
+        _fakes.Search.InFolder.Add(new FoundProcess(_game, 1, Elevated: false));
+        Notice("starting");
+        _env.Foreground = new ForegroundWindow(ForegroundStatus.Found, _game, 0);
+
+        TickTwice();
+
+        _screen[^1].ShouldBe("hide");
+        _watches.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void A_game_seen_for_a_moment_while_connecting_is_not_watched()
+    {
+        _fakes.Record(@"C:\Games\Delta");
+        _fakes.Search.InFolder.Add(new FoundProcess(_game, 1, Elevated: false));
+        Connect();
+        _service.StreamApplied(true);
+        _env.Focus(_game);
+        _service.Tick();
+
+        _env.Focus(_playnite);
+        TickTwice();
+
+        _screen[^1].ShouldBe("hide");
+        _watches.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void Playnite_is_never_the_game()
+    {
+        StreamingWithoutCurtain();
+        _fakes.Search.InFolder.Add(new FoundProcess(_playnite, 1, Elevated: false));
+        Notice("starting");
+
+        TickTwice();
+
+        _service.IsActive.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void The_game_still_in_front_after_the_close_request_stays_covered()
+    {
+        GameInFrontAfterStart();
+        _service.StreamApplied(true);
+        _service.CloseStarted("Delta");
+
+        TickTwice();
+
+        _service.IsActive.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void A_window_that_goes_after_the_close_request_is_not_news()
+    {
+        GameInFrontAfterStart();
+        _env.Focus(_playnite);
+        _service.CloseStarted("Delta");
+
+        _windowGone!();
+
+        _view!.Kind.ShouldBe(CurtainKind.Close);
+        _log.Lines(DiagnosticEvents.CurtainGameGone).ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void A_window_that_goes_is_no_longer_watched_and_the_log_says_what_was_in_front()
+    {
+        GameInFrontAfterStart();
+        _env.Focus(_playnite);
+
+        _windowGone!();
+
+        _watches.ShouldBe(["watch:Charlie:2000", "stop"]);
+        _asked.ShouldBe(["Delta||0", "Delta||0"], "each new curtain chooses its card");
+        _log.Coded.ShouldContain((DiagnosticEvents.CurtainGameGone, DiagnosticLevel.Info, "game window gone; in front: Playnite.FullscreenApp"));
+    }
+
+    [Fact]
+    public void A_game_comes_back_only_with_a_window()
+    {
+        GameInFrontAfterStart();
+        _env.Focus(_playnite);
+        _windowGone!();
+
+        _env.Foreground = new ForegroundWindow(ForegroundStatus.Found, _env.Start(201, "Charlie", _start), 0);
+        TickTwice();
+
+        _service.IsActive.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void A_new_start_forgets_the_game_whose_window_went()
+    {
+        GameInFrontAfterStart();
+        _env.Focus(_playnite);
+        _windowGone!();
+        Notice("starting", name: "Echo");
+        Notice("stopped", name: "Echo");
+        _view!.Kind.ShouldBe(CurtainKind.GameEnded);
+
+        _env.Focus(_env.Start(201, "Charlie", _start));
+        _service.Tick();
+
+        _service.IsActive.ShouldBeTrue("it is not the game of this curtain");
+    }
+
+    [Fact]
+    public void A_game_that_came_back_once_is_not_expected_again()
+    {
+        GameInFrontAfterStart();
+        _env.Focus(_playnite);
+        _windowGone!();
+        GameIsBack();
+        _service.IsActive.ShouldBeFalse();
+        _env.Focus(_env.Start(400, "Discord", _start));
+        Notice("stopped");
+        _service.IsActive.ShouldBeTrue();
+
+        GameIsBack();
+
+        _service.IsActive.ShouldBeTrue("Playnite already said this game stopped");
+    }
+
+    [Fact]
+    public void A_Playnite_in_a_window_does_not_have_to_fill_the_screen()
+    {
+        _settings.Current = Settings() with { Launcher = new LauncherSettings { ProcessNames = ["Playnite.DesktopApp"] } };
+        _covers = false;
+        Connect();
+        _env.Focus(_env.Start(102, "Playnite.DesktopApp", _start));
+
+        TickTwice();
+
+        _screen[^1].ShouldBe("hide");
+    }
+
+    [Fact]
+    public void Without_a_launcher_in_the_settings_the_curtain_waits_for_the_full_screen_Playnite()
+    {
+        _settings.Current = Settings() with { Launcher = new LauncherSettings { ProcessNames = [] } };
+        Connect();
+        _env.Focus(_playnite);
+
+        TickTwice();
+
+        _screen[^1].ShouldBe("hide");
+    }
+
+    private void StartInAWindow()
+    {
+        StreamingWithoutCurtain();
+        _covers = false;
+        _fakes.Search.InFolder.Add(new FoundProcess(_game, 1, Elevated: false));
+        Notice("starting");
+        _env.Focus(_game);
+    }
+
+    /// <summary>The same program in front again, as a new process.</summary>
+    private void GameIsBack()
+    {
+        _env.Focus(_env.Start(201, "Charlie", _start));
+        _service.Tick();
+    }
+}
