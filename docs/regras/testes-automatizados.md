@@ -69,12 +69,8 @@ Abra este arquivo antes de planejar qualquer código novo que exija teste.
   aba Ajustar pelo lugar dele na lista: 1280x720, 1600x900, 1920x1080, 2560x1440, 3840x2160 e a do próprio tablet; 30, 60, 90 e
   120 quadros. A do tablet (2000x1200) a tela do PC não aceita: o app tem de avisar, devolver a tela e manter o resto. Aviso em
   qualquer outra troca reprova. O jogo fica pausado com o overlay aberto: ele só vê a resolução do perfil, ao voltar.
-- **Playnite atrás do jogo (caso 19 e fim do 03, D-JOGO-ABRE-SOZINHO):** o roteiro acorda o Playnite com os dois avisos que o
-  Windows dá quando a janela de progresso dele fecha (programa ativo e janela ativa) e aperta direita, esquerda e B; nunca o A. O
-  app tem de calá-lo: nenhum passo no log do Playnite, jogo na frente e música muda. A contraprova vem no mesmo caso: seguro
-  acordado contra o app, o Playnite tem de ouvir os mesmos botões. Sem ela, o caso passou em 2026-12-23 com um aviso que não
-  acordava ninguém. Esperar a janela de verdade não provaria nada: ela vem uma vez por transmissão e deixou o Playnite acordado em
-  4 de 202 vezes.
+- **Caso que espera silêncio** (nada abre, ninguém ouve) só entra com a contraprova no tablet: com o defeito provocado, ele tem de
+  reprovar. Em 2026-12-23 um caso assim passou na rodada e não pegava nada (D-E2E-ACORDAR-PLAYNITE).
 - **Pacote da execução (EV1, EV2, EV6):** `%TEMP%\sunshinehelper-tablet\e2e-<data>-<hora>`. Comece pelo `summary.md` (até
   3 KB): contagem, métricas e o que é falha nova, persistente ou consertada contra a execução anterior deste PC. As
   métricas (também em `results.json`, campo `metrics`) saem dos `app.log` dos casos: abertura do overlay (`open-ms`; 1ª

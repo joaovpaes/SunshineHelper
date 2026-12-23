@@ -3,11 +3,13 @@
 toque abre o menu de um PC desligado, por cima da lista, em vez dos apps: uma rodada acabou aí em 2026-12-23."""
 import json, unittest
 
-from test_tablet_playnite import codigo
-from test_tablet_results import SHELL, rodar
+from test_tablet_results import SHELL, TOOLS, rodar
 
 # O Moonlight falso: abre os apps a partir do toque de número "found" (0: nunca); até lá, abre o menu ou nada ("menu").
 FALSO = r"""
+$tree = [Management.Automation.Language.Parser]::ParseFile("TOOLS/tablet_adb.ps1", [ref]$null, [ref]$null)
+$tree.FindAll({ param($n) $n -is [Management.Automation.Language.FunctionDefinitionAst] -and $n.Name -eq 'Open-AppList' }, $true) |
+    ForEach-Object { . ([scriptblock]::Create($_.Extent.Text)) }
 $fake = 'APP' | ConvertFrom-Json
 $script:screen = $fake.screen; $script:over = $false; $script:taps = 0; $script:backs = 0; $said = 'opened'
 function Get-MoonlightScreen { $script:screen }
@@ -33,7 +35,7 @@ ConvertTo-Json @{ said = $said; taps = $script:taps; backs = $script:backs; scre
 
 def abrir(**muda):
     fake = {"screen": "", "found": 1, "menu": True, **muda}
-    return json.loads(rodar(codigo(FALSO, ["Open-AppList"], APP=json.dumps(fake))))
+    return json.loads(rodar(FALSO.replace("TOOLS", str(TOOLS)).replace("APP", json.dumps(fake))))
 
 
 @unittest.skipUnless(SHELL, "sem PowerShell")

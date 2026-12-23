@@ -3,7 +3,7 @@
 Gerado do `problemas.log` por `python tools/gerar_indices.py`: não edite à mão. Aqui vai só o último registro de
 cada ID; a história inteira está no log.
 
-**Em aberto: 24**
+**Em aberto: 25**
 
 | ID | Aberto desde | Último registro | Registros | Resumo | Evidência |
 |---|---|---|---|---|---|
@@ -24,6 +24,7 @@ cada ID; a história inteira está no log.
 | D-E2E-RESOLUCOES | 2026-12-22 | 2026-12-22 | 1 | Pedido do Joao (2026-12-22), so no roteiro do tablet: nos casos 06, 07 e 08, trocar para 1280x720, 1600x900, 1920x1080, 2560x1440 e 3840x2160, manter a 2000x1200 (recusada) para provar o aviso, e usa… | app.log 2026-12-22 19:40 a 23:09 (display: requested; change start); WindowsScreenResolutions.List;… |
 | D-OVERLAY-TRANCO-PLAYNITE | 2026-12-22 | 2026-12-23 | 4 | Causa provavel, ainda nao provada: o Playnite trabalhando atras do overlay. Recarga de capas ou fim de jogo por perto: 15 de 27 aberturas com quadro acima de 250 ms; sem isso, 0 de 53. Pista nova (te… | e2e-20261223-132125, caso 01: overlay 13:24:28.859 no app.log (5 de 35 quadros acima de 100 ms); im… |
 | D-CORTINA-SEM-CAPA-RETOMADA | 2026-12-23 | 2026-12-23 | 1 | Depois de pausar e retomar a transmissao, sair do jogo pelo menu dele mostra a cortina sem a imagem do jogo: StreamStarting esquece qual jogo esta aberto e ChooseCover nao tem o que procurar (CE2) | app.log 2026-12-23: retomada 08:18:37, 'shown (GameEnded)' 08:19:03 sem linha 'capa:'; CurtainServi… |
+| D-E2E-ACORDAR-PLAYNITE | 2026-12-23 | 2026-12-23 | 1 | O teste do tablet segue sem guarda para o D-JOGO-ABRE-SOZINHO (corrigido no PR 585 e provado no uso). O caso acordava o Playnite atras do jogo com mensagens do Windows e conferia se ele ouvia o contr… | contraprova-20261223-140148 e e2e-20261223-143941 (19-JR2 e 03-JR2; playnite.log sem linhas de 14:4… |
 | D-E2E-PC-PROCURANDO | 2026-12-23 | 2026-12-23 | 1 | Defeito do roteiro do tablet: com o Moonlight recem-aberto e ainda procurando o PC, o toque no PC abre um menu por cima da lista em vez dos apps, e a rodada para no caso 00. Corrigido no PR 584: fech… | contraprova-20261223-135834, caso 00 (1 vez em 21 rodadas com resultado guardado); test_tablet_moon… |
 | D-ENCERRAR-NAO-TERMINA | 2026-12-23 | 2026-12-23 | 1 | Encerrar sessao fecha o Playnite e libera o porteiro, mas nao confere se a transmissao acabou: com uma loja aberta pelo Playnite, o Sunshine (wait-all) segue transmitindo a cortina de saida ate a pes… | app.log 2026-12-23: 'end session: Ended' 08:48:51, ClientDisconnected so 08:49:28 (37 s); sunshine.… |
 | D-FECHAR-SEM-JANELA | 2026-12-23 | 2026-12-23 | 1 | Jogo que ja fechou a janela mas ficou com o processo preso: Fechar o jogo, no overlay, responde que nao ha janela para pedir, nao fecha nada e nunca oferece forcar. Visto com um jogo comum preso por… | app.log 2026-12-23: pedido 08:37:22, a cortina desiste 08:38:07, 'has no window to ask' 08:38:21, o… |
