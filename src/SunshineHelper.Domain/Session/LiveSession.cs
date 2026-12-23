@@ -17,6 +17,9 @@ public sealed record LiveSession
     /// <summary>The last game the app heard of. Its facts do not all last the same time: see
     /// <see cref="LiveSessionRule"/>.</summary>
     public LiveGameFacts Game { get; init; } = new();
+
+    /// <summary>"End session" of the overlay (ADR 0068); null when it is not running.</summary>
+    public LiveEnding? Ending { get; init; }
 }
 
 /// <param name="Device">The device the stream goes to.</param>
@@ -24,7 +27,7 @@ public sealed record LiveSession
 /// <param name="Applied">The profile is already on the screen.</param>
 public sealed record LiveStreamFacts(string Device, string Profile, bool Applied = false);
 
-/// <summary>What Playnite told about a game.</summary>
+/// <summary>What Playnite told about a game, and what the app saw of it on the screen.</summary>
 public sealed record LiveGameFacts
 {
     public string? Name { get; init; }
@@ -43,7 +46,26 @@ public sealed record LiveGameFacts
 
     /// <summary>When Playnite last said a game stopped.</summary>
     public DateTimeOffset? StoppedAt { get; init; }
+
+    /// <summary>The window it had in front; null when nobody watches one, which does not mean it went.</summary>
+    public LiveGameWindow? Window { get; init; }
+
+    /// <summary>The last time it was asked to close.</summary>
+    public LiveCloseRequest? CloseRequest { get; init; }
 }
 
 /// <summary>The picture Playnite sent, with the name of its game: another game never shows it.</summary>
 public sealed record LiveGameCover(string Game, string Path);
+
+/// <summary>A window of the game that was in front.</summary>
+/// <param name="Process">The program it belongs to, and since when that runs.</param>
+/// <param name="Handle">The number Windows gave it.</param>
+/// <param name="GoneAt">When it went; null while it is watched.</param>
+public sealed record LiveGameWindow(ProcessIdentity Process, nint Handle, DateTimeOffset? GoneAt = null);
+
+/// <summary>A request to close, with the program that got it: another one never inherits it.</summary>
+public sealed record LiveCloseRequest(ProcessIdentity Process, DateTimeOffset At);
+
+/// <param name="Stage">How far it is.</param>
+/// <param name="WithGame">There was a game to close first.</param>
+public sealed record LiveEnding(EndSessionStage Stage, bool WithGame);

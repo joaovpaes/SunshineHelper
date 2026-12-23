@@ -1,7 +1,9 @@
 using SunshineHelper.Application.Channel;
 using SunshineHelper.Application.CloseGame;
+using SunshineHelper.Application.Diagnostics;
 using SunshineHelper.Application.Pause;
 using SunshineHelper.Application.Playnite;
+using SunshineHelper.Application.Session;
 
 namespace SunshineHelper.Application.Tests.CloseGame;
 
@@ -18,8 +20,15 @@ internal sealed class QuitFakes
         Source.Text = "{ \"schemaVersion\": 1, \"name\": \"Delta\", \"processId\": " + processId + ", \"installDirectory\": \""
             + folder.Replace("\\", "\\\\", StringComparison.Ordinal) + "\", \"startedAt\": \"2026-12-09T20:01:00Z\" }";
 
-    public QuitGameCloser NewCloser(FakeGameEnvironment env, ICurrentSettingsProvider settings) =>
-        new(new PauseTargetResolver(new GameNameResolver(Source, new FakeLookup()), Search), env, env, env, settings);
+    public QuitGameCloser NewCloser(FakeGameEnvironment env, ICurrentSettingsProvider settings, LiveSessionOwner? live = null, TimeProvider? time = null) =>
+        new(
+            new PauseTargetResolver(new GameNameResolver(Source, new FakeLookup()), Search),
+            env,
+            env,
+            env,
+            settings,
+            live ?? new LiveSessionOwner(NullDiagnosticLog.Instance),
+            time);
 
     internal sealed class FakeSource : IPlayniteGameSource
     {
