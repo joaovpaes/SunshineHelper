@@ -3,7 +3,7 @@
 Gerado do `problemas.log` por `python tools/gerar_indices.py`: não edite à mão. Aqui vai só o último registro de
 cada ID; a história inteira está no log.
 
-**Em aberto: 23**
+**Em aberto: 24**
 
 | ID | Aberto desde | Último registro | Registros | Resumo | Evidência |
 |---|---|---|---|---|---|
@@ -22,8 +22,9 @@ cada ID; a história inteira está no log.
 | D-OVERLAY-JOGO-SEM-FOCO | 2026-12-20 | 2026-12-20 | 1 | Isolado para depois do marco 0.2 (Joao, 2026-12-20): Mario Kart World (recompilacao) segue com entrada ~75 a 78 quadros/s mesmo com a foto do jogo (saida ~145) e muitas vezes nem vem para o foco; Joa… | app.log 2026-12-20 22:41:07 a 22:41:16 (mkw, over the picture of the game) |
 | D-PLAYNITE-PRESO-EM-EXECUCAO | 2026-12-21 | 2026-12-23 | 2 | De novo no celular (2026-12-23), outro jogo: o processo ficou vivo 2 min 48 s depois de a janela fechar, e o Playnite segue o processo; aberto de novo, ele se prendeu ao processo antigo. Trata-se jun… | app.log 2026-12-23 08:37:22 a 08:40:10 |
 | D-E2E-RESOLUCOES | 2026-12-22 | 2026-12-22 | 1 | Pedido do Joao (2026-12-22), so no roteiro do tablet: nos casos 06, 07 e 08, trocar para 1280x720, 1600x900, 1920x1080, 2560x1440 e 3840x2160, manter a 2000x1200 (recusada) para provar o aviso, e usa… | app.log 2026-12-22 19:40 a 23:09 (display: requested; change start); WindowsScreenResolutions.List;… |
-| D-OVERLAY-TRANCO-PLAYNITE | 2026-12-22 | 2026-12-23 | 3 | Causa provavel achada, ainda nao provada: o Playnite trabalhando atras do overlay. Com recarga de capas (vem depois de troca de tela) ou fim de jogo nos 20 s antes da abertura ou durante ela, 15 de 2… | overlay#2011 de 2026-12-21 a 23 contra 'Reloading collection item view properties' e 'stopped after… |
+| D-OVERLAY-TRANCO-PLAYNITE | 2026-12-22 | 2026-12-23 | 4 | Causa provavel, ainda nao provada: o Playnite trabalhando atras do overlay. Recarga de capas ou fim de jogo por perto: 15 de 27 aberturas com quadro acima de 250 ms; sem isso, 0 de 53. Pista nova (te… | e2e-20261223-132125, caso 01: overlay 13:24:28.859 no app.log (5 de 35 quadros acima de 100 ms); im… |
 | D-CORTINA-SEM-CAPA-RETOMADA | 2026-12-23 | 2026-12-23 | 1 | Depois de pausar e retomar a transmissao, sair do jogo pelo menu dele mostra a cortina sem a imagem do jogo: StreamStarting esquece qual jogo esta aberto e ChooseCover nao tem o que procurar (CE2) | app.log 2026-12-23: retomada 08:18:37, 'shown (GameEnded)' 08:19:03 sem linha 'capa:'; CurtainServi… |
+| D-E2E-PC-PROCURANDO | 2026-12-23 | 2026-12-23 | 1 | Defeito do roteiro do tablet: com o Moonlight recem-aberto e ainda procurando o PC, o toque no PC abre um menu por cima da lista em vez dos apps, e a rodada para no caso 00. Corrigido no PR 584: fech… | contraprova-20261223-135834, caso 00 (1 vez em 21 rodadas com resultado guardado); test_tablet_moon… |
 | D-ENCERRAR-NAO-TERMINA | 2026-12-23 | 2026-12-23 | 1 | Encerrar sessao fecha o Playnite e libera o porteiro, mas nao confere se a transmissao acabou: com uma loja aberta pelo Playnite, o Sunshine (wait-all) segue transmitindo a cortina de saida ate a pes… | app.log 2026-12-23: 'end session: Ended' 08:48:51, ClientDisconnected so 08:49:28 (37 s); sunshine.… |
 | D-FECHAR-SEM-JANELA | 2026-12-23 | 2026-12-23 | 1 | Jogo que ja fechou a janela mas ficou com o processo preso: Fechar o jogo, no overlay, responde que nao ha janela para pedir, nao fecha nada e nunca oferece forcar. Visto com um jogo comum preso por… | app.log 2026-12-23: pedido 08:37:22, a cortina desiste 08:38:07, 'has no window to ask' 08:38:21, o… |
 | D-FOTO-PRETA-RESOLUCAO | 2026-12-23 | 2026-12-23 | 1 | Trocar a resolucao pelo overlay com o jogo congelado deixa o fundo preto em vez da imagem do jogo: CoverBehind torna o veu opaco. Veio antes da foto do jogo e nao e preciso quando a foto ja cobre a t… | app.log 2026-12-23: 6 de 6 trocas de resolucao com o jogo congelado; OverlaySession.cs:1172 e Overl… |
