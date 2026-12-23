@@ -45,7 +45,14 @@ internal sealed class QuitFakes
 
         public FoundProcess? Find(int processId) => ById.GetValueOrDefault(processId);
 
-        public IReadOnlyList<FoundProcess> WindowedInFolder(string folder) => InFolder;
+        /// <summary>The folders asked about, in order.</summary>
+        public List<string> Folders { get; } = [];
+
+        public IReadOnlyList<FoundProcess> WindowedInFolder(string folder)
+        {
+            Folders.Add(folder);
+            return InFolder;
+        }
 
         public IReadOnlyList<FoundProcess> WindowedDescendantsOf(int processId) => [];
 
