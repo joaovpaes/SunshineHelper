@@ -62,12 +62,17 @@ public sealed class NamedPipeChannelServer : IAsyncDisposable
     private const int RetryDelayMs = 1_000;
 
     private readonly TriggerChannelHandler _handler;
+    private readonly string _pipeName;
     private readonly CancellationTokenSource _stopping = new();
     private Task? _acceptLoop;
 
-    public NamedPipeChannelServer(TriggerChannelHandler handler)
+    /// <param name="handler">Answers the requests.</param>
+    /// <param name="pipeName">Only a test gives another name: on this one it would share the requests with the app
+    /// installed on the PC (D-TESTE-CANAL-DO-APP).</param>
+    public NamedPipeChannelServer(TriggerChannelHandler handler, string pipeName = ChannelPipe.Name)
     {
         _handler = handler;
+        _pipeName = pipeName;
     }
 
     /// <summary>Starts accepting connections in the background. Call once; disposing
@@ -242,8 +247,8 @@ public sealed class NamedPipeChannelServer : IAsyncDisposable
         }
     }
 
-    private static NamedPipeServerStream CreateServerStream() => NamedPipeServerStreamAcl.Create(
-        ChannelPipe.Name,
+    private NamedPipeServerStream CreateServerStream() => NamedPipeServerStreamAcl.Create(
+        _pipeName,
         PipeDirection.InOut,
         NamedPipeServerStream.MaxAllowedServerInstances,
         PipeTransmissionMode.Byte,
