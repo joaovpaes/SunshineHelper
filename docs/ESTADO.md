@@ -2,8 +2,8 @@
 Última atualização: 2026-12-23 · estável `v0.1.0` · preview `v0.2.0-preview.8` (teste: #575)
 
 ## Agora
-- **Próximo: REF1** (só testes), etapa 3 do plano. Antes, a linha de base do Refino: teste completo no tablet (cerca de 1h15, com
-  autorização do João), que também repete o caso 06. Ramo `test/ref1-overlay-session` já criado, só com o fechamento do #587
+- **Próximo: REF8** (só testes: cortina, fechar jogo, pausa e encerrar sessão), etapa 3 do plano. O REF1 fechou o overlay (264 testes)
+- **Linha de base do Refino:** teste completo no tablet, antes do primeiro PR que mude o código do app; também repete o caso 06
 - **Plano até a `rc.1`, aceito pelo João em 2026-12-23:** `docs/plano/plano-2026-12-23.md` (causa, prova, código e decisões de cada etapa)
 - **Ordem:** Refino (REF1 a REF10) → FL2 a FL4 (fluidez) → CE1 a CE5 (controle do estado) → E6 → `rc.1`
 - **Do CE1 ao CE5, a regra passa pelo João antes do código**, uma por vez (mudam ADR)
@@ -27,6 +27,7 @@
 - 2026-12-22 · `main` 6c6d5db no AP4: cortina 40 de 40 voltas e teste completo (JR1 a JR6)
 
 ## Aguardando o João (máx. 5 linhas: ID · o quê · tipo · bloqueia?)
+- Linha de base do Refino · autorizar o teste completo no tablet (cerca de 1h15) · DECISÃO · antes do REF9
 - RV1, RV2, RV3, RV5, NB1 e NB4 · recomendações da revisão 40, validação e nome · DECISÃO · NB1 e NB4 antes da `v0.2.0`
 - SS0, ADR 0050 e limpeza pós-0.1 · assinatura, proposta a revisar e restos · DECISÃO · não bloqueia
 - D-MUSICA-TELA e ISSUE-4432 · licença para escrever ao Playnite · DECISÃO · não bloqueia

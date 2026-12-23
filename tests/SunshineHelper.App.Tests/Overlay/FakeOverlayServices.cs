@@ -110,16 +110,22 @@ internal sealed class FakeOverlayServices : IOverlayServices, IDisposable
         return taken;
     }
 
+    /// <summary>When set, ending the session fails with it.</summary>
+    public Exception? EndError { get; set; }
+
     public Task<EndSessionOutcome> EndSessionAsync(CancellationToken cancellationToken)
     {
         _journal.Add("app:end-session");
-        return Task.FromResult(EndResult);
+        return EndError is { } error ? Task.FromException<EndSessionOutcome>(error) : Task.FromResult(EndResult);
     }
+
+    /// <summary>False: the request to start RTSS is refused.</summary>
+    public bool OpenRtssAccepted { get; set; } = true;
 
     public Task<bool> OpenRtssAsync()
     {
         _journal.Add("app:open-rtss");
-        return Task.FromResult(true);
+        return Task.FromResult(OpenRtssAccepted);
     }
 
     public JournalElevatedTask AdminTask { get; }
@@ -150,7 +156,8 @@ internal sealed class FakeOverlayServices : IOverlayServices, IDisposable
 
     public PlayniteOverlayQuiet? PlayniteQuiet { get; set; }
 
-    public CloseGameService? CloseGame { get; }
+    /// <summary>Null in a test: the app could not make the service.</summary>
+    public CloseGameService? CloseGame { get; set; }
 
     /// <summary>What Playnite says about the game and the programs it can find (E19c-2).</summary>
     public QuitFakes Playnite { get; } = new();
@@ -171,33 +178,59 @@ internal sealed class FakeOverlayServices : IOverlayServices, IDisposable
 
     public void Log(DiagnosticLevel level, string source, string message) => Lines.Write(level, source, message);
 
+    /// <summary>What marking a problem answers; it runs off the test's thread.</summary>
+    public Func<ProblemMark> MarkAnswer { get; set; } = () => new ProblemMark(true, "problema-test", "-", 0, false);
+
     public ProblemMark MarkProblem(ProblemOrigin origin)
     {
         _journal.Add("app:mark-problem:" + origin);
-        return new ProblemMark(true, "problema-test", "-", 0, false);
+        return MarkAnswer();
     }
 
     public int StreamEndCount { get; set; }
 
-    public Task<ChannelResponse> RestoreNowAsync(CancellationToken cancellationToken)
+    /// <summary>What "Restore now" answers; it may throw.</summary>
+    public Func<ChannelResponse> RestoreAnswer { get; set; } = () => new ChannelResponse { Ok = true };
+
+    /// <summary>When set, a restore and a change answer only after this is completed (a slow screen).</summary>
+    public TaskCompletionSource? Hold { get; set; }
+
+    public async Task<ChannelResponse> RestoreNowAsync(CancellationToken cancellationToken)
     {
         _journal.Add("app:restore");
-        return Task.FromResult(new ChannelResponse { Ok = true });
+        if (Hold is { } hold)
+        {
+            await hold.Task;
+        }
+
+        return RestoreAnswer();
     }
 
+    /// <summary>What happens while the session changes; it may throw.</summary>
     public Action? OnChange { get; set; }
 
     /// <summary>What the session answers to a change.</summary>
     public SessionChangeStatus ChangeStatus { get; set; } = SessionChangeStatus.Changed;
 
+    /// <summary>Why the session refused the change.</summary>
+    public string? ChangeMessage { get; set; }
+
+    /// <summary>What did not go right in a change that went ahead, in words for the person.</summary>
+    public List<UserNotice> ChangeNotices { get; } = [];
+
     /// <summary>When set, the settings file cannot be written.</summary>
     public Exception? SaveError { get; set; }
 
-    public Task<SessionChangeResult> ChangeEnvironmentAsync(string sessionId, ActiveEnvironment active, CancellationToken cancellationToken)
+    public async Task<SessionChangeResult> ChangeEnvironmentAsync(string sessionId, ActiveEnvironment active, CancellationToken cancellationToken)
     {
         _journal.Add("app:change:" + active.ProfileId);
+        if (Hold is { } hold)
+        {
+            await hold.Task;
+        }
+
         OnChange?.Invoke();
-        return Task.FromResult(new SessionChangeResult { Status = ChangeStatus, Elapsed = TimeSpan.Zero });
+        return new SessionChangeResult { Status = ChangeStatus, ErrorMessage = ChangeMessage, Elapsed = TimeSpan.Zero, Notices = [.. ChangeNotices] };
     }
 
     public Task UpdateSettingsAsync(Func<AppSettings, AppSettings> change, CancellationToken cancellationToken)

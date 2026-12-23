@@ -19,6 +19,9 @@ internal sealed class FakeOverlayDesktop(List<string> journal, FakeGameEnvironme
     /// <summary>Windows Windows refuses to bring to the front.</summary>
     public HashSet<nint> Refused { get; } = [];
 
+    /// <summary>How Windows gave the focus, when it gives it.</summary>
+    public FocusOutcome Answer { get; set; } = FocusOutcome.Direct;
+
     /// <summary>What happens while Windows answers a request for the focus (a slow answer moves the clock).</summary>
     public Action? OnFocus { get; set; }
 
@@ -41,7 +44,7 @@ internal sealed class FakeOverlayDesktop(List<string> journal, FakeGameEnvironme
         }
 
         Foreground = window;
-        return FocusOutcome.Direct;
+        return Answer;
     }
 
     /// <summary>Set by a test to hold the answer of <see cref="FocusAsync"/> until it ends.</summary>
@@ -64,10 +67,13 @@ internal sealed class FakeOverlayDesktop(List<string> journal, FakeGameEnvironme
         OnUnlock?.Invoke();
     }
 
+    /// <summary>Windows that are minimized.</summary>
+    public HashSet<nint> Minimized { get; } = [];
+
     public bool Restore(nint window)
     {
         journal.Add("restore:" + Name(window));
-        return false;
+        return Minimized.Remove(window);
     }
 
     /// <summary>What the screen is in; a test changes it as the change of the session would.</summary>
@@ -77,7 +83,10 @@ internal sealed class FakeOverlayDesktop(List<string> journal, FakeGameEnvironme
 
     public IReadOnlyList<Resolution> ScreenResolutions() => [new Resolution(1920, 1080), new Resolution(3840, 2160)];
 
-    public string ProgramName(int processId) => env.Running.Find(process => process.Id == processId)?.Name ?? "-";
+    /// <summary>When set, the name of a program cannot be read.</summary>
+    public Exception? NameError { get; set; }
+
+    public string ProgramName(int processId) => NameError is { } error ? throw error : env.Running.Find(process => process.Id == processId)?.Name ?? "-";
 
     /// <summary>The key itself, so a test reads which text the host asked for.</summary>
     /// <summary>Templates a test wants filled; any other key reads as itself.</summary>
@@ -85,8 +94,16 @@ internal sealed class FakeOverlayDesktop(List<string> journal, FakeGameEnvironme
 
     public string Text(string key) => Texts.GetValueOrDefault(key, key);
 
+    /// <summary>When set, the window cannot be made.</summary>
+    public Exception? SurfaceError { get; set; }
+
     public IOverlaySurface CreateSurface(Func<string?, string> displayName, ScreenPicture? cover)
     {
+        if (SurfaceError is { } error)
+        {
+            throw error;
+        }
+
         Cover = cover;
         Surface = new FakeOverlaySurface(journal) { CoverWorks = SurfaceCovers };
         return Surface;
@@ -111,7 +128,10 @@ internal sealed class FakeOverlayDesktop(List<string> journal, FakeGameEnvironme
         return PictureWorks ? new ScreenPicture(new object(), Screen.Width, Screen.Height) : null;
     }
 
-    public Task<CreatedPackage> CreatePackageAsync() => throw new NotSupportedException();
+    /// <summary>What making a package answers; without it, it fails.</summary>
+    public Func<Task<CreatedPackage>> Package { get; set; } = () => throw new NotSupportedException();
+
+    public Task<CreatedPackage> CreatePackageAsync() => Package();
 
     private static string Name(nint window) =>
         window == OverlayHandle ? "overlay" : window.ToString(CultureInfo.InvariantCulture);

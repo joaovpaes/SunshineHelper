@@ -13,16 +13,19 @@ internal sealed class JournalPauser(List<string> journal) : IProcessPauser
     /// <summary>What Windows answers to a request to freeze.</summary>
     public ProcessPauseResult FreezeResult { get; set; } = ProcessPauseResult.Done;
 
+    /// <summary>When set, freezing and letting run fail with it (something nobody expects).</summary>
+    public Exception? Error { get; set; }
+
     public ProcessPauseResult Freeze(ProcessIdentity process)
     {
         journal.Add("freeze:" + process.Id.ToString(CultureInfo.InvariantCulture));
-        return FreezeResult;
+        return Error is { } error ? throw error : FreezeResult;
     }
 
     public ProcessPauseResult Unfreeze(ProcessIdentity process)
     {
         journal.Add("unfreeze:" + process.Id.ToString(CultureInfo.InvariantCulture));
-        return ProcessPauseResult.Done;
+        return Error is { } error ? throw error : ProcessPauseResult.Done;
     }
 }
 
@@ -32,9 +35,17 @@ internal sealed class JournalElevatedTask(List<string> journal) : IElevatedGameC
     /// <summary>When set, the task answers only after this is completed (a slow task).</summary>
     public TaskCompletionSource? Hold { get; set; }
 
+    /// <summary>When set, asking for the front fails with it.</summary>
+    public Exception? FocusError { get; set; }
+
     public async Task<ElevatedCloseAttempt> RunAsync(ElevatedCloseOperation operation, ProcessIdentity process, CancellationToken cancellationToken)
     {
         journal.Add("task:" + operation + ":" + process.Id.ToString(CultureInfo.InvariantCulture));
+        if (FocusError is { } error && operation == ElevatedCloseOperation.Focus)
+        {
+            throw error;
+        }
+
         if (Hold is { } hold && operation == ElevatedCloseOperation.Suspend)
         {
             await hold.Task;
@@ -66,15 +77,21 @@ internal sealed class FakeGamepad : IGamepadReader
 {
     public GamepadButtons Held { get; set; }
 
-    public GamepadSample Read(int index) => index == 0 ? new GamepadSample(true, Held) : new GamepadSample(false, GamepadButtons.None);
+    /// <summary>False: the controller went away.</summary>
+    public bool Connected { get; set; } = true;
+
+    public GamepadSample Read(int index) => index == 0 && Connected ? new GamepadSample(true, Held) : new GamepadSample(false, GamepadButtons.None);
 }
 
 internal sealed class JournalKeyboard(List<string> journal) : IKeyboardSender
 {
+    /// <summary>How many key events Windows takes; null = all of them.</summary>
+    public int? Accepted { get; set; }
+
     public int Send(IReadOnlyList<int> virtualKeys)
     {
         journal.Add("keys");
-        return virtualKeys.Count * 2;
+        return Accepted ?? virtualKeys.Count * 2;
     }
 }
 
@@ -94,7 +111,11 @@ internal sealed class HoldableStore : SunshineHelper.Application.Session.ISessio
 
     public TaskCompletionSource? Hold { get; set; }
 
-    public Task<string?> ReadAsync(CancellationToken cancellationToken) => _inner.ReadAsync(cancellationToken);
+    /// <summary>When set, reading the file fails with it.</summary>
+    public Exception? ReadError { get; set; }
+
+    public Task<string?> ReadAsync(CancellationToken cancellationToken) =>
+        ReadError is { } error ? Task.FromException<string?>(error) : _inner.ReadAsync(cancellationToken);
 
     public async Task WriteAtomicAsync(string content, CancellationToken cancellationToken)
     {
