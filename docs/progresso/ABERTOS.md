@@ -3,7 +3,7 @@
 Gerado do `problemas.log` por `python tools/gerar_indices.py`: não edite à mão. Aqui vai só o último registro de
 cada ID; a história inteira está no log.
 
-**Em aberto: 20**
+**Em aberto: 16**
 
 | ID | Aberto desde | Último registro | Registros | Resumo | Evidência |
 |---|---|---|---|---|---|
@@ -20,10 +20,6 @@ cada ID; a história inteira está no log.
 | D-OVERLAY-FECHAR-JOGO-2O-A | 2026-12-20 | 2026-12-20 | 1 | AP4, JR1, sobre o Playnite com o jogo congelado: Fechar o jogo pelo overlay abriu a pergunta, mas o 2o A (confirmar) nao foi aceito; o overlay ficou na pergunta ate a sessao acabar (80 s). Antes: qua… | app.log 2026-12-20 21:11:28 a 21:12:51 (overlay#2002); e2e-20261220-210643 001-fail.png |
 | D-OVERLAY-FECHAR-TRAVA | 2026-12-20 | 2026-12-20 | 2 | PV2, PR 1: o pedido de foco ao fechar saiu da linha que desenha a animacao de saida (FocusAsync). Em 292 saidas medidas, 3 pararam mais de 100 ms (128, 152 e 183); na de 183, ~173 foram esse pedido.… | app.log overlay#2006 e overlay#2007, 2026-12-16 a 2026-12-20 |
 | D-OVERLAY-JOGO-SEM-FOCO | 2026-12-20 | 2026-12-20 | 1 | Isolado para depois do marco 0.2 (Joao, 2026-12-20): Mario Kart World (recompilacao) segue com entrada ~75 a 78 quadros/s mesmo com a foto do jogo (saida ~145) e muitas vezes nem vem para o foco; Joa… | app.log 2026-12-20 22:41:07 a 22:41:16 (mkw, over the picture of the game) |
-| D-E2E-ATALHO-LINHA | 2026-12-21 | 2026-12-22 | 2 | causa: a linha da telemetria do RTSS saiu da aba Atalhos (I41b), mas o roteiro ainda contava com ela. Corrigido, com teste que compara com a ordem de fabrica do app. Falta provar no tablet (10b) | test_tablet_results.LinhasDosAtalhos |
-| D-MOUSE-ESCONDE-DE-NOVO | 2026-12-21 | 2026-12-22 | 2 | corrigido: numa troca no meio da sessao, o mouse que a pessoa mostrou (ou que foi emprestado) fica como esta. Falta ver no tablet (caso 10e) | HideCursorModuleTests: 3 testes novos |
 | D-PLAYNITE-PRESO-EM-EXECUCAO | 2026-12-21 | 2026-12-21 | 1 | Xbox, Bloodborne: o Playnite ficou mostrando o jogo em execucao, sem motivo claro (relato do Joao). Provavel: o jogo reiniciou como processo novo e o Playnite seguiu o antigo. O app nao mexe no Playn… | relato do Joao 2026-12-21; app.log 00:06:41 notice Stopped ignorado com o jogo a frente |
-| D-BARRA-TROCA-NO-MEIO | 2026-12-22 | 2026-12-22 | 2 | corrigido no #581; falta ver no tablet (caso 06) | HideTaskbarModuleTests: 4 testes novos |
-| D-E2E-JOGO-ERRADO | 2026-12-22 | 2026-12-22 | 2 | a 1a correcao (#577) ainda deixava dois furos: linha antiga do log nas primeiras posicoes da lista e linha atrasada. Agora: caso 00 acha todos os jogos sem abrir, a selecao e provada pela hora do log… | test_tablet_results.JogoCerto: 243 situacoes, 0 erradas (sem a prova, 10 de 162); no historico do P… |
-| D-E2E-VISTA-GRADE | 2026-12-22 | 2026-12-22 | 1 | Defeito do roteiro: ao encerrar uma sessao sem jogo aberto, o B na lista troca a fileira do Playnite pela grade (HorizontalLayout), e 'direita N vezes' nao passa do fim da linha; o JR2 (30a posicao)… | e2e-20261222-194012 (18-JR2-01); experiencia de 2026-12-22 19:56: B muda 69% da tela e o Playnite g… |
+| D-E2E-RESOLUCOES | 2026-12-22 | 2026-12-22 | 1 | Pedido do Joao (2026-12-22), so no roteiro do tablet: nos casos 06, 07 e 08, trocar para 1280x720, 1600x900, 1920x1080, 2560x1440 e 3840x2160, manter a 2000x1200 (recusada) para provar o aviso, e usa… | app.log 2026-12-22 19:40 a 23:09 (display: requested; change start); WindowsScreenResolutions.List;… |
 | D-OVERLAY-TRANCO-PLAYNITE | 2026-12-22 | 2026-12-22 | 2 | Correcao do registro anterior (contava so a tela Inicio): overlay aberto sobre o Playnite para por ate 1045 ms em varias telas (Ajustar 1045, Perfis 1015, Inicio 544, Janelas 419), fora de troca de t… | app.log 2026-12-22, overlay#2011: 17:55:33, 18:31:52, 18:36:00, 18:40:42, 18:40:55, 18:41:03 (a mao… |
