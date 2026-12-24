@@ -87,6 +87,10 @@ public sealed partial class OverlaySession
     /// combo does not open it again.</summary>
     public bool IsOpen => _window is not null || _closing || _opening;
 
+    /// <summary>Called wherever <see cref="IsOpen"/> changes, for the parts of the app that look at the screen
+    /// (ADR 0069).</summary>
+    private void NoteScreen() => _host.Live.ScreenChanged(LiveScreens.Overlay, IsOpen);
+
     /// <summary>A diagnostic package was made from here; the app window shows what was hidden.</summary>
     public event Action<CreatedPackage>? PackageCreated;
 
@@ -176,6 +180,7 @@ public sealed partial class OverlaySession
             }
 
             _opening = true;
+            NoteScreen();
             _openCancelled = new TaskCompletionSource();
             FreezeThenShowAsync(openStarted, pauseTarget, frontBefore).Observe(_fireLog, "overlay", "freeze then show");
             return;
@@ -197,6 +202,7 @@ public sealed partial class OverlaySession
         // D-OVERLAY-ABRIR-ADMIN: which program is in front right after the game was frozen.
         int frontAtShow = early is not null ? _desktop.GetForegroundProcessId() : frontBefore;
         _window = _desktop.CreateSurface(_host.GameNames.Display, CoverFor(early));
+        NoteScreen();
         _windowWarm = true;
         _steps?.Mark("create");
         _hidden = oneRun is not null;
@@ -410,6 +416,7 @@ public sealed partial class OverlaySession
         {
             _input.Stop();
             _closing = false;
+            NoteScreen();
         }
 
         // After the focus went back: Playnite in front takes the controller again (D-OVERLAY-PLAYNITE-ENTRADA).

@@ -11,9 +11,19 @@ namespace SunshineHelper.Application.Transitions;
 internal sealed class LauncherGameReport(string source, bool watched)
 {
     private readonly List<CurtainLauncher> _inFront = [];
+    private CurtainLauncher? _last;
 
-    /// <summary>One more visit of a launcher window in front.</summary>
-    public void Seen(CurtainLauncher launcher) => _inFront.Add(launcher);
+    /// <summary>What the curtain saw in front at one reading; null when it was no launcher. One that stays, even while the
+    /// curtain leaves and comes back, is one visit.</summary>
+    public void Read(CurtainLauncher? launcher)
+    {
+        if (launcher is { } visit && visit != _last)
+        {
+            _inFront.Add(visit);
+        }
+
+        _last = launcher;
+    }
 
     public string Line()
     {

@@ -39,12 +39,15 @@ internal sealed class FakeOverlayServices : IOverlayServices, IDisposable
         WindowActions = new WindowActionService(WindowList, env, env, Settings, Status, task, Lines);
         var self = new ProcessIdentity(777, "SunshineHelper", time.Now);
         OverlayFront = new OverlayFrontService(task, () => self, Lines);
-        CloseGame = new CloseGameService(env, env, Settings, Status, new LiveSessionOwner(NullDiagnosticLog.Instance), time, Lines, task);
+        CloseGame = new CloseGameService(env, env, Settings, Status, Live, time, Lines, task);
         GameTargets = new PauseTargetResolver(new GameNameResolver(Playnite.Source, new QuitFakes.FakeLookup()), Playnite.Search);
         Keyboard = new JournalKeyboard(journal);
     }
 
     public FakeGameEnvironment Env { get; }
+
+    /// <summary>With no log: the lines of a test are the ones of the overlay.</summary>
+    public LiveSessionOwner Live { get; } = new(NullDiagnosticLog.Instance);
 
     public bool PlayniteMuted { get; set; }
 
@@ -112,9 +115,13 @@ internal sealed class FakeOverlayServices : IOverlayServices, IDisposable
     /// <summary>When set, ending the session fails with it.</summary>
     public Exception? EndError { get; set; }
 
+    /// <summary>What happens while the session ends.</summary>
+    public Action? OnEnd { get; set; }
+
     public Task<EndSessionOutcome> EndSessionAsync(CancellationToken cancellationToken)
     {
         _journal.Add("app:end-session");
+        OnEnd?.Invoke();
         return EndError is { } error ? Task.FromException<EndSessionOutcome>(error) : Task.FromResult(EndResult);
     }
 

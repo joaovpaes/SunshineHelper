@@ -12,7 +12,7 @@ public class LiveSessionRuleTests
     /// <summary>A stream with its profile applied and a game Playnite started in it.</summary>
     private static LiveSession Playing() => Starting(LiveSessionRule.ProfileApplied(Connected()));
 
-    private static LiveSession Connected() => LiveSessionRule.StreamStarting(LiveSession.Empty, "Tablet", "Sofá");
+    private static LiveSession Connected(bool curtain = true) => LiveSessionRule.StreamStarting(LiveSession.Empty, "Tablet", "Sofá", curtain);
 
     private static LiveSession Starting(LiveSession session, string name = "Delta", string source = "Steam", string folder = @"C:\Games\Delta", string cover = "delta.png") =>
         LiveSessionRule.GameStarting(session, name, source, folder, cover);
@@ -25,16 +25,20 @@ public class LiveSessionRuleTests
         LiveSession.Empty.Game.FollowedByPlaynite.ShouldBeNull("nobody asked is not the same as no");
     }
 
-    [Fact]
-    public void A_stream_starts_with_its_device_and_a_profile_not_applied_yet()
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void A_stream_starts_with_its_device_and_a_profile_not_applied_yet(bool curtain)
     {
-        Connected().Stream.ShouldBe(new LiveStreamFacts("Tablet", "Sofá", Applied: false));
+        Connected(curtain).Stream.ShouldBe(new LiveStreamFacts("Tablet", "Sofá", curtain, Applied: false));
     }
 
-    [Fact]
-    public void The_profile_is_applied_to_the_stream_in_progress()
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void The_profile_is_applied_to_the_stream_in_progress(bool curtain)
     {
-        LiveSessionRule.ProfileApplied(Connected()).Stream.ShouldBe(new LiveStreamFacts("Tablet", "Sofá", Applied: true));
+        LiveSessionRule.ProfileApplied(Connected(curtain)).Stream.ShouldBe(new LiveStreamFacts("Tablet", "Sofá", curtain, Applied: true));
     }
 
     [Fact]
@@ -46,9 +50,9 @@ public class LiveSessionRuleTests
     [Fact]
     public void Each_stream_waits_for_its_own_profile()
     {
-        LiveSession again = LiveSessionRule.StreamStarting(Playing(), "Phone", "Travel");
+        LiveSession again = LiveSessionRule.StreamStarting(Playing(), "Phone", "Travel", curtain: false);
 
-        again.Stream.ShouldBe(new LiveStreamFacts("Phone", "Travel", Applied: false));
+        again.Stream.ShouldBe(new LiveStreamFacts("Phone", "Travel", Curtain: false, Applied: false));
     }
 
     [Fact]
@@ -113,7 +117,7 @@ public class LiveSessionRuleTests
 
         Starting(stopped, "Echo").Game.StoppedAt.ShouldBe(_now);
         LiveSessionRule.StreamEnded(stopped).Game.StoppedAt.ShouldBe(_now);
-        LiveSessionRule.StreamStarting(stopped, "Tablet", "Sofá").Game.StoppedAt.ShouldBe(_now);
+        LiveSessionRule.StreamStarting(stopped, "Tablet", "Sofá", curtain: true).Game.StoppedAt.ShouldBe(_now);
     }
 
     [Fact]
@@ -129,7 +133,7 @@ public class LiveSessionRuleTests
     [Fact]
     public void A_stream_that_comes_back_knows_the_folder_and_the_picture_but_not_the_name()
     {
-        LiveSession back = LiveSessionRule.StreamStarting(LiveSessionRule.StreamEnded(Playing()), "Tablet", "Sofá");
+        LiveSession back = LiveSessionRule.StreamStarting(LiveSessionRule.StreamEnded(Playing()), "Tablet", "Sofá", curtain: true);
 
         back.Game.ShouldBe(new LiveGameFacts { Folder = @"C:\Games\Delta", Cover = new LiveGameCover("Delta", "delta.png") });
     }
@@ -141,7 +145,7 @@ public class LiveSessionRuleTests
     {
         LiveSession known = LiveSessionRule.PlayniteAnswered(LiveSession.Empty, before);
 
-        LiveSessionRule.StreamStarting(known, "Tablet", "Sofá").Game.FollowedByPlaynite.ShouldBeNull();
+        LiveSessionRule.StreamStarting(known, "Tablet", "Sofá", curtain: true).Game.FollowedByPlaynite.ShouldBeNull();
     }
 
     [Theory]

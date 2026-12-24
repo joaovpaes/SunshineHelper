@@ -40,8 +40,9 @@ public sealed partial class OverlaySession
         _busy = false;
         await CloseAsync();
 
+        // A curtain covers it from start to end (I43b): the alert does not say it too.
         var alert = _host.CloseGameAlert;
-        alert?.EndSessionStarted(_host.CurtainCoversEndSession);
+        alert?.EndSessionStarted(covered: _host.Live.Current.Stream is { Curtain: true });
         try
         {
             EndSessionOutcome outcome = await _host.EndSessionAsync(CancellationToken.None);

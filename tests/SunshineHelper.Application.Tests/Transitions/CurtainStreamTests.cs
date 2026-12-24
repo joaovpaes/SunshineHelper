@@ -178,7 +178,7 @@ public sealed class CurtainStreamTests : CurtainServiceTest
         Notice("starting");
 
         _screen.ShouldBeEmpty();
-        _service.CoversEndSession.ShouldBeFalse();
+        CoversEndSession.ShouldBeFalse();
         _log.Lines(DiagnosticEvents.CurtainNotice).ShouldBe(["notice: Starting (no stream)"]);
     }
 

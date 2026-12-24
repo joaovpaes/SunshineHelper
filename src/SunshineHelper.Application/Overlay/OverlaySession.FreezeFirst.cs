@@ -185,6 +185,7 @@ public sealed partial class OverlaySession
             if (cancelled.IsCompleted)
             {
                 _opening = false;
+                NoteScreen();
                 await _freeze.ResumeOnCloseAsync();
                 _host.Log(DiagnosticLevel.Info, "overlay", "closed before it was shown");
                 return;
@@ -200,6 +201,7 @@ public sealed partial class OverlaySession
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {
             _opening = false;
+            NoteScreen();
             _host.Log(DiagnosticLevel.Warning, "overlay", "could not open after the pause: " + ex.Message);
             if (_window is null)
             {

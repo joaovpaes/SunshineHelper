@@ -1,5 +1,7 @@
 using System.Windows.Threading;
 using SunshineHelper.Application.CloseGame;
+using SunshineHelper.Application.Session;
+using SunshineHelper.Domain.Session;
 
 namespace SunshineHelper.App.Services;
 
@@ -13,13 +15,15 @@ namespace SunshineHelper.App.Services;
 internal sealed class CloseGameAlertHost
 {
     private readonly CloseGameAlertModel _model;
+    private readonly LiveSessionOwner _live;
     private readonly Dispatcher _dispatcher;
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(50) };
     private CloseGameAlertWindow? _window;
 
-    public CloseGameAlertHost(CloseGameAlertModel model, Dispatcher dispatcher)
+    public CloseGameAlertHost(CloseGameAlertModel model, LiveSessionOwner live, Dispatcher dispatcher)
     {
         _model = model;
+        _live = live;
         _dispatcher = dispatcher;
         _timer.Tick += (_, _) => Refresh();
         _model.Changed += () => _dispatcher.InvokeAsync(Refresh);
@@ -36,6 +40,7 @@ internal sealed class CloseGameAlertHost
     private void Refresh()
     {
         var view = _model.Snapshot();
+        _live.ScreenChanged(LiveScreens.CloseGameAlert, shown: view.Kind != CloseGameAlertKind.Hidden);
         if (view.Kind == CloseGameAlertKind.Hidden)
         {
             _window?.Conceal();

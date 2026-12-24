@@ -35,6 +35,7 @@ public abstract class CurtainServiceTest : ICurtainSurface, IPlayniteNoticeSourc
     private protected bool _question;
     private protected int _minimized;
     private protected int _restored;
+    private protected readonly List<nint> _restoredWindows = [];
     private protected Task<bool>? _focusing;
     private protected CurtainCover _found = CurtainCover.Generated;
     private protected readonly List<string> _asked = [];
@@ -81,6 +82,9 @@ public abstract class CurtainServiceTest : ICurtainSurface, IPlayniteNoticeSourc
         _playnite = _env.Start(100, "Playnite.FullscreenApp", _start);
         _game = _env.Start(200, "Charlie", _start);
     }
+
+    /// <summary>What the overlay asks before it ends the session: whether the curtain covers it (I43b, ADR 0068).</summary>
+    private protected bool CoversEndSession => _live.Current.Stream is { Curtain: true };
 
     /// <summary>A game started by Playnite whose window is in front: the curtain of its start left and the window is watched.</summary>
     private protected void GameInFrontAfterStart()
@@ -158,6 +162,7 @@ public abstract class CurtainServiceTest : ICurtainSurface, IPlayniteNoticeSourc
     bool ICurtainWindows.Restore(nint window)
     {
         _restored++;
+        _restoredWindows.Add(window);
         return _restoreWorks;
     }
 

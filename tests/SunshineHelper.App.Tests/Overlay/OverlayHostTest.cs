@@ -116,11 +116,13 @@ public abstract class OverlayHostTest : IDisposable
     internal void Show(ProcessIdentity process, nint handle, bool elevated = false) =>
         Services.WindowList.Windows.Add(new DesktopWindow(handle, "Título", process, elevated, false));
 
-    /// <summary>One frame of the overlay.</summary>
+    /// <summary>One frame of the overlay. After each one the app knows what the overlay itself says: whether it is open
+    /// (REF9d, ADR 0069).</summary>
     internal void Step()
     {
         Clock.Advance(TimeSpan.FromMilliseconds(16));
         Frame.Fire();
+        Services.Live.Current.Screens.HasFlag(LiveScreens.Overlay).ShouldBe(Host.IsOpen);
     }
 
     /// <summary>A button down for one frame, then up.</summary>

@@ -1,3 +1,5 @@
+using SunshineHelper.Domain.Transitions;
+
 namespace SunshineHelper.Domain.Session;
 
 /// <summary>
@@ -18,14 +20,22 @@ public sealed record LiveSession
     /// <see cref="LiveSessionRule"/>.</summary>
     public LiveGameFacts Game { get; init; } = new();
 
+    /// <summary>The last store the app saw in front; null when it saw none, which does not mean none is open.</summary>
+    public LiveStoreFacts? Store { get; init; }
+
     /// <summary>"End session" of the overlay (ADR 0068); null when it is not running.</summary>
     public LiveEnding? Ending { get; init; }
+
+    /// <summary>What the app itself shows now. Whoever shows something says when it goes: some of it outlives the
+    /// stream.</summary>
+    public LiveScreens Screens { get; init; }
 }
 
 /// <param name="Device">The device the stream goes to.</param>
 /// <param name="Profile">The name of the profile it connected with.</param>
+/// <param name="Curtain">That profile has the curtain, which then also covers the end of the session (ADR 0068).</param>
 /// <param name="Applied">The profile is already on the screen.</param>
-public sealed record LiveStreamFacts(string Device, string Profile, bool Applied = false);
+public sealed record LiveStreamFacts(string Device, string Profile, bool Curtain, bool Applied = false);
 
 /// <summary>What Playnite told about a game, and what the app saw of it on the screen.</summary>
 public sealed record LiveGameFacts
@@ -66,6 +76,40 @@ public sealed record LiveGameWindow(ProcessIdentity Process, nint Handle, DateTi
 /// <summary>A request to close, with the program that got it: another one never inherits it.</summary>
 public sealed record LiveCloseRequest(ProcessIdentity Process, DateTimeOffset At);
 
+/// <summary>The program of a store (Steam, EA…) that came to the front.</summary>
+/// <param name="Launcher">Which store.</param>
+/// <param name="Window">The number Windows gave its window.</param>
+/// <param name="Place">Where the curtain left it; null when nobody knows any more.</param>
+public sealed record LiveStoreFacts(CurtainLauncher Launcher, nint Window, LiveStorePlace? Place);
+
+public enum LiveStorePlace
+{
+    /// <summary>In front, left there for the person.</summary>
+    InFront,
+
+    /// <summary>The curtain asked it out of sight. One that refuses is asked again while it is in front.</summary>
+    Hidden,
+}
+
 /// <param name="Stage">How far it is.</param>
 /// <param name="WithGame">There was a game to close first.</param>
 public sealed record LiveEnding(EndSessionStage Stage, bool WithGame);
+
+/// <summary>What the app puts over Playnite and the game. Several can be up at once.</summary>
+[Flags]
+public enum LiveScreens
+{
+    None = 0,
+
+    /// <summary>The curtain, also while it is pulled back for the person to deal with a store.</summary>
+    Curtain = 1,
+
+    /// <summary>The overlay, from the moment it is asked for until the game has the controller back.</summary>
+    Overlay = 2,
+
+    /// <summary>The card about closing the game or ending the session.</summary>
+    CloseGameAlert = 4,
+
+    /// <summary>The card or the icon that waits for the controller.</summary>
+    ControllerWait = 8,
+}

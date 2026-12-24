@@ -21,6 +21,9 @@ public interface IOverlayServices
 {
     CurrentSettingsHolder Settings { get; }
 
+    /// <summary>What the app knows of the stream in progress (ADR 0069). The overlay notes there that it is open.</summary>
+    LiveSessionOwner Live { get; }
+
     GameNameResolver GameNames { get; }
 
     SessionStatusReader Status { get; }
@@ -79,10 +82,6 @@ public interface IOverlayServices
     /// <summary>The alert of the close-game combo, which also says how "Close the game" from the
     /// overlay went (E19c-2); null when the host shows none.</summary>
     CloseGameAlertModel? CloseGameAlert => null;
-
-    /// <summary>Whether the curtain covers "End session" from start to end (I43b), so the alert does not say it too.
-    /// Read on the UI thread.</summary>
-    bool CurtainCoversEndSession => false;
 
     IGamepadReader GamepadReader { get; }
 

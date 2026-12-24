@@ -1,3 +1,5 @@
+using SunshineHelper.Domain.Transitions;
+
 namespace SunshineHelper.Domain.Session;
 
 /// <summary>
@@ -9,14 +11,19 @@ public static class LiveSessionRule
 {
     /// <summary>A stream starts, for the first time or after a pause. The folder and the picture of the last game stay, so
     /// the game that waited is recognized; its name goes (D-CORTINA-SEM-CAPA-RETOMADA, which CE2 fixes here).</summary>
-    public static LiveSession StreamStarting(LiveSession session, string device, string profile)
+    /// <param name="session">What is known.</param>
+    /// <param name="device">The device the stream goes to.</param>
+    /// <param name="profile">The name of its profile.</param>
+    /// <param name="curtain">Whether that profile has the curtain.</param>
+    public static LiveSession StreamStarting(LiveSession session, string device, string profile, bool curtain)
     {
         ArgumentNullException.ThrowIfNull(session);
 
         return session with
         {
-            Stream = new LiveStreamFacts(device, profile),
+            Stream = new LiveStreamFacts(device, profile, curtain),
             Game = session.Game with { Name = null, Source = null, FollowedByPlaynite = null, Window = null },
+            Store = null,
             Ending = null,
         };
     }
@@ -29,12 +36,12 @@ public static class LiveSessionRule
     }
 
     /// <summary>The game may go on without the stream: whether Playnite follows it is asked again at the next one, and nobody
-    /// watches its window meanwhile.</summary>
+    /// watches its window or the stores meanwhile.</summary>
     public static LiveSession StreamEnded(LiveSession session)
     {
         ArgumentNullException.ThrowIfNull(session);
 
-        return session with { Stream = null, Game = session.Game with { FollowedByPlaynite = null, Window = null } };
+        return session with { Stream = null, Game = session.Game with { FollowedByPlaynite = null, Window = null }, Store = null };
     }
 
     /// <summary>Playnite's file, read when a stream starts, says whether a game is open.</summary>
@@ -173,6 +180,41 @@ public static class LiveSessionRule
         ArgumentNullException.ThrowIfNull(session);
 
         return session with { Ending = null };
+    }
+
+    /// <summary>A store is in front, and the curtain leaves it there: the person has something to do in it.</summary>
+    public static LiveSession StoreInFront(LiveSession session, CurtainLauncher launcher, nint window)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+
+        return session with { Store = new LiveStoreFacts(launcher, window, LiveStorePlace.InFront) };
+    }
+
+    /// <summary>A store is in front, and the curtain asks it out of sight.</summary>
+    public static LiveSession StoreHidden(LiveSession session, CurtainLauncher launcher, nint window)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+
+        return session with { Store = new LiveStoreFacts(launcher, window, LiveStorePlace.Hidden) };
+    }
+
+    /// <summary>No store is in front. One that was can have been closed, minimized or covered: nobody knows. A hidden one stays
+    /// hidden.</summary>
+    public static LiveSession StoreLeftFront(LiveSession session)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+
+        return session.Store is { Place: LiveStorePlace.InFront } store ? session with { Store = store with { Place = null } } : session;
+    }
+
+    /// <summary>The app shows or takes away something of its own. Only the curtain looks at the stores: when it goes, nobody
+    /// knows whether one is still in front.</summary>
+    public static LiveSession ScreenChanged(LiveSession session, LiveScreens screen, bool shown)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+
+        LiveSession next = session with { Screens = shown ? session.Screens | screen : session.Screens & ~screen };
+        return !shown && screen.HasFlag(LiveScreens.Curtain) ? StoreLeftFront(next) : next;
     }
 
     private static string? Known(string text) => string.IsNullOrEmpty(text) ? null : text;

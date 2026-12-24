@@ -134,14 +134,13 @@ public partial class App : System.Windows.Application
         _host.OverlayRequested += () => Dispatcher.InvokeAsync(overlay.Open);
         _host.StreamApplied += _ => Dispatcher.InvokeAsync(() => _host?.Fire(overlay.WarmUpAsync(), "overlay", "warm up the window"));
         WireCrashTest(CrashTestModes.Parse(e.Args), _host);
-        _closeAlert = new CloseGameAlertHost(_host.CloseGameAlert, Dispatcher);
+        _closeAlert = new CloseGameAlertHost(_host.CloseGameAlert, _host.Live, Dispatcher);
         if (uiTestGame is null)
         {
             _curtain = new CurtainHost(_host, Dispatcher, () => _tray?.ShowWarning("Curtain.Timeout.Title", "Curtain.Timeout.Text"));
         }
 
-        var curtain = _curtain;
-        _controllerWait = new ControllerWaitHost(_host, Dispatcher, () => curtain?.IsUp == true);
+        _controllerWait = new ControllerWaitHost(_host, Dispatcher);
 
         KeepStartupEntryCurrent();
 
