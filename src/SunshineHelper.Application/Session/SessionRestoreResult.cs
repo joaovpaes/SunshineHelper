@@ -28,6 +28,9 @@ public sealed record SessionRestoreResult
     /// only the modules whose state survives a reboot were touched.</summary>
     public bool RebootDetected { get; init; }
 
+    /// <summary>True when the snapshot could not be read: nothing was tried yet, so asking again later is safe.</summary>
+    public bool NotRead { get; init; }
+
     /// <summary>The technical detail, for the log and the diagnostic report.</summary>
     public IReadOnlyList<string> Problems { get; init; } = [];
 

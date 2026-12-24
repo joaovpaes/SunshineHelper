@@ -139,7 +139,10 @@ public sealed class TriggerChannelHandler : IDisposable
         var response = request.Op switch
         {
             TriggerOp.SessionStart => await RaceAsync(request, StartAsync, serverLifetime).ConfigureAwait(false),
-            TriggerOp.SessionEnd => await RaceAsync(request, EndAsync, serverLifetime).ConfigureAwait(false),
+            TriggerOp.SessionEnd => await RaceAsync(
+                request,
+                async (end, cancellationToken) => ToResponse(await EndAsync(end, cancellationToken).ConfigureAwait(false)),
+                serverLifetime).ConfigureAwait(false),
             _ => new ChannelResponse { Ok = false, Error = $"Operação desconhecida: '{request.Op}'." },
         };
 
@@ -177,6 +180,8 @@ public sealed class TriggerChannelHandler : IDisposable
     /// that a session is dead and getting through the gate, a new session-start may already
     /// have restored it and applied a new one, which must not be reverted by mistake.
     /// </summary>
+    /// <returns>With no <see cref="ChannelResponse.State"/> when the snapshot could not be read at that instant:
+    /// nothing was decided and nothing was touched, so the caller may ask again.</returns>
     public async Task<ChannelResponse> EndSessionIfCurrentAsync(
         string sessionId,
         string reason,
@@ -185,13 +190,7 @@ public sealed class TriggerChannelHandler : IDisposable
         var request = new TriggerRequest { Op = TriggerOp.SessionEnd, Reason = reason };
         var response = await RaceAsync(
             request,
-            async (endRequest, cancellationToken) =>
-            {
-                string? current = await _orchestrator.ReadSessionIdAsync(cancellationToken).ConfigureAwait(false);
-                return string.Equals(current, sessionId, StringComparison.Ordinal)
-                    ? await EndAsync(endRequest, cancellationToken).ConfigureAwait(false)
-                    : new ChannelResponse { Ok = true, State = ChannelState.NothingToDo };
-            },
+            (endRequest, cancellationToken) => EndIfCurrentAsync(sessionId, endRequest, cancellationToken),
             serverLifetime).ConfigureAwait(false);
 
         _log.Write(
@@ -203,6 +202,24 @@ public sealed class TriggerChannelHandler : IDisposable
                 $"in-process end answered: reason '{reason}', ok {response.Ok}, state '{response.State}'{(response.Error is { } error ? ", error: " + error : string.Empty)}"));
 
         return response;
+    }
+
+    private async Task<ChannelResponse> EndIfCurrentAsync(string sessionId, TriggerRequest request, CancellationToken cancellationToken)
+    {
+        string? current = await _orchestrator.ReadSessionIdAsync(cancellationToken).ConfigureAwait(false);
+        if (current is null && _orchestrator.HasSessionOnDisk)
+        {
+            // Another program had the file open: that says nothing about whose session it is.
+            return new ChannelResponse { Ok = false, Error = "Não foi possível ler o snapshot da sessão; nada foi restaurado." };
+        }
+
+        if (!string.Equals(current, sessionId, StringComparison.Ordinal))
+        {
+            return new ChannelResponse { Ok = true, State = ChannelState.NothingToDo };
+        }
+
+        SessionRestoreResult result = await EndAsync(request, cancellationToken).ConfigureAwait(false);
+        return result.NotRead ? ToResponse(result) with { State = null } : ToResponse(result);
     }
 
     /// <summary>
@@ -408,7 +425,7 @@ public sealed class TriggerChannelHandler : IDisposable
         return paused.StartedAt;
     }
 
-    private async Task<ChannelResponse> EndAsync(TriggerRequest request, CancellationToken cancellationToken)
+    private async Task<SessionRestoreResult> EndAsync(TriggerRequest request, CancellationToken cancellationToken)
     {
         // A plain disconnect leaves the launcher open: the client may still /resume, and
         // Sunshine ends the stream on its own if the app it launched is gone.
@@ -445,26 +462,28 @@ public sealed class TriggerChannelHandler : IDisposable
             await _silentLaunchers.ScheduleCloseAsync(cancellationToken).ConfigureAwait(false);
         }
 
-        return result.Status switch
-        {
-            RestoreStatus.NothingToDo => new ChannelResponse { Ok = true, State = ChannelState.NothingToDo },
-            RestoreStatus.Restored => new ChannelResponse { Ok = true, State = ChannelState.Reverted },
-            // Best effort already happened and the snapshot was cleared — what is left is
-            // informational, not a reason to report failure to the auxiliary.
-            RestoreStatus.Incomplete => new ChannelResponse
-            {
-                Ok = true,
-                State = ChannelState.Reverted,
-                Error = JoinProblems(result.Problems),
-            },
-            _ => new ChannelResponse
-            {
-                Ok = false,
-                State = ChannelState.Failed,
-                Error = JoinProblems(result.Problems),
-            },
-        };
+        return result;
     }
+
+    private static ChannelResponse ToResponse(SessionRestoreResult result) => result.Status switch
+    {
+        RestoreStatus.NothingToDo => new ChannelResponse { Ok = true, State = ChannelState.NothingToDo },
+        RestoreStatus.Restored => new ChannelResponse { Ok = true, State = ChannelState.Reverted },
+        // Best effort already happened and the snapshot was cleared — what is left is
+        // informational, not a reason to report failure to the auxiliary.
+        RestoreStatus.Incomplete => new ChannelResponse
+        {
+            Ok = true,
+            State = ChannelState.Reverted,
+            Error = JoinProblems(result.Problems),
+        },
+        _ => new ChannelResponse
+        {
+            Ok = false,
+            State = ChannelState.Failed,
+            Error = JoinProblems(result.Problems),
+        },
+    };
 
     /// <summary>The game to ask to close, only for the real end of the stream ("Quit"): never for a
     /// plain disconnect (it may still be resumed) nor when Sunshine itself went away.</summary>

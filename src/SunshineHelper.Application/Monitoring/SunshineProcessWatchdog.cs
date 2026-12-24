@@ -25,7 +25,9 @@ namespace SunshineHelper.Application.Monitoring;
 /// so it waits its turn behind any start or end already running and is skipped if a new
 /// session replaced this one in the meantime. One attempt per session: a restore that
 /// fails leaves the snapshot as <see cref="SessionState.RevertFailed"/>, which the Dashboard
-/// already reports, and retrying every few seconds would only repeat the failure.
+/// already reports, and retrying every few seconds would only repeat the failure. A snapshot
+/// that could not be read at that instant is not an attempt: nothing was touched, and the next
+/// check asks again (D-SUNSHINE-CAIU-SEM-VOLTA).
 /// </para>
 /// <para>Driven by a single loop (<see cref="RunAsync"/>); not thread-safe across
 /// concurrent calls to <see cref="CheckAsync"/>.</para>
@@ -140,9 +142,15 @@ public sealed class SunshineProcessWatchdog
 
         _handled = true;
         _log.Write(DiagnosticLevel.Warning, "watchdog", DiagnosticEvents.WatchdogSunshineGone, "the Sunshine process of this session is gone; restoring the environment");
-        await _handler
+        ChannelResponse answer = await _handler
             .EndSessionIfCurrentAsync(snapshot.SessionId, SessionEndReason.SunshineExited, cancellationToken)
             .ConfigureAwait(false);
+        if (answer.State is null)
+        {
+            // Nothing was decided: the snapshot could not be read. The next check asks again.
+            _handled = false;
+        }
+
         return true;
     }
 

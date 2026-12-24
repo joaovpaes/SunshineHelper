@@ -861,6 +861,7 @@ public sealed class SessionOrchestrator
         return new()
         {
             Status = RestoreStatus.Failed,
+            NotRead = true,
             Problems = [error],
             Notices = [new UserNotice(UserNotice.RecordUnreadable)],
         };
