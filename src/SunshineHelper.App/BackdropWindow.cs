@@ -92,8 +92,8 @@ internal sealed class BackdropWindow : Window
         }
         else if (message == WmDisplayChange && _open)
         {
-            // The profile changes the resolution during the session: cover the new size.
-            Dispatcher.BeginInvoke(Fit);
+            // The profile changes the resolution during the session: cover the new size. The crash guard hears of an error.
+            _ = Dispatcher.BeginInvoke(Fit);
         }
 
         return 0;

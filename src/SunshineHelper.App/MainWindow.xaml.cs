@@ -38,7 +38,7 @@ public partial class MainWindow : Window
         Height = Math.Min(Height, SystemParameters.WorkArea.Height);
         FootVersionText.Text = "v" + _environment.AppVersion;
 
-        _statusTimer.Tick += async (_, _) => await RefreshPanelAsync();
+        _statusTimer.Tick += (_, _) => _host.Fire(RefreshPanelAsync(), "ui", "RefreshPanel");
         _statusTimer.Tick += (_, _) => RefreshDevicesIfVisible();
         _statusTimer.Tick += (_, _) => RefreshLogViewIfVisible();
         _statusTimer.Start();
@@ -46,7 +46,7 @@ public partial class MainWindow : Window
         BuildControllerPanels();
         _profileRecordTimer.Tick += (_, _) => OnProfileRecordTick();
         BuildProfileCombos();
-        _host.Settings.Changed += settings => Dispatcher.InvokeAsync(() => OnSettingsPublished(settings));
+        _host.Settings.Changed += settings => _host.Fire(Dispatcher.InvokeAsync(() => OnSettingsPublished(settings)).Task, "ui", "OnSettingsPublished");
 
         // Not set in XAML: SelectionChanged would fire before PageTitle exists.
         NavList.SelectedIndex = 0;

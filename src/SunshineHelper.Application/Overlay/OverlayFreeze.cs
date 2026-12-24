@@ -37,7 +37,8 @@ public sealed class OverlayFreeze
         _clock = clock;
         _overlayGone = overlayGone;
         _holdTimer = clock.CreateTicker(_holdInterval);
-        _holdTimer.Tick += () => _ = CheckHeldAsync();
+        var log = new OverlayHostLog(host);
+        _holdTimer.Tick += () => CheckHeldAsync().Observe(log, "pause", "check the game kept paused");
     }
 
     /// <summary>The overlay asked for the game to be paused in this opening (and has not let it

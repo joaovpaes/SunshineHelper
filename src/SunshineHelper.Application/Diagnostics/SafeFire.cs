@@ -16,6 +16,9 @@ public static class SafeFire
     /// <summary>A task nobody waited for failed.</summary>
     public const int FailedCode = 9010;
 
+    // The top of the stack says where it broke. A timer may fail many times, and a whole one would fill the log.
+    private const int MaxStackLength = 1000;
+
     /// <summary>Watches <paramref name="task"/> and logs its failure; returns at once.</summary>
     /// <param name="task">The work already started.</param>
     /// <param name="log">Where a failure is written.</param>
@@ -48,7 +51,7 @@ public static class SafeFire
                 log.Write(
                     DiagnosticLevel.Error,
                     area,
-                    $"[{FailedCode}] {what} failed in the background: {ex.GetType().Name}: {ex.Message}");
+                    $"[{FailedCode}] {what} failed in the background: {ex.GetType().Name}: {ex.Message}{Where(ex)}");
             }
             catch (Exception)
             {
@@ -56,4 +59,8 @@ public static class SafeFire
             }
         }
     }
+
+    private static string Where(Exception ex) => ex.StackTrace is not { } stack
+        ? string.Empty
+        : Environment.NewLine + (stack.Length > MaxStackLength ? stack[..MaxStackLength] + "..." : stack);
 }

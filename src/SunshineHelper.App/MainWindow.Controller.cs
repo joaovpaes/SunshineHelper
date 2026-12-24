@@ -225,16 +225,16 @@ public partial class MainWindow
         panel.RecordButton.Click += (_, _) => OnRecordClicked(panel);
 
         var reset = ComboButton("Controller.Reset", "Button.Secondary", "Space.Left.3");
-        reset.Click += async (_, _) => await OnResetComboAsync(panel);
+        reset.Click += (_, _) => _host.Fire(OnResetComboAsync(panel), "ui", "OnResetCombo");
 
         var less = ComboButton("Controller.Hold.Less", "Button.Secondary", "Space.Left.3");
         less.SetResourceReference(MinWidthProperty, "Size.Control");
         less.SetResourceReference(System.Windows.Automation.AutomationProperties.NameProperty, "Controller.Hold.Less.Name");
-        less.Click += async (_, _) => await OnChangeHoldAsync(panel, -HoldStepMs);
+        less.Click += (_, _) => _host.Fire(OnChangeHoldAsync(panel, -HoldStepMs), "ui", "OnChangeHold");
         var more = ComboButton("Controller.Hold.More", "Button.Secondary", "Space.Left.2");
         more.SetResourceReference(MinWidthProperty, "Size.Control");
         more.SetResourceReference(System.Windows.Automation.AutomationProperties.NameProperty, "Controller.Hold.More.Name");
-        more.Click += async (_, _) => await OnChangeHoldAsync(panel, HoldStepMs);
+        more.Click += (_, _) => _host.Fire(OnChangeHoldAsync(panel, HoldStepMs), "ui", "OnChangeHold");
 
         panel.HoldText.VerticalAlignment = System.Windows.VerticalAlignment.Center;
         panel.HoldText.SetResourceReference(StyleProperty, "Text.Body");

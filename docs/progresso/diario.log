@@ -388,3 +388,4 @@
 2026-12-24 | - | D-OVERLAY-PRESO-NO-ERRO | feito | #603 | - | fix(overlay): Free the buttons after a stopped action and retry an unread session restore (REF3) | 204 | 0 | nao
 2026-12-24 | - | D-SUNSHINE-CAIU-SEM-VOLTA | feito | #603 | - | fix(overlay): Free the buttons after a stopped action and retry an unread session restore (REF3) | 204 | 0 | nao
 2026-12-24 | - | D-OVERLAY-PRESO-NO-ERRO | feito | #604 | - | fix(overlay): Free the menu when an action of an earlier opening ended first (REF3) | 22 | 0 | nao
+2026-12-24 | - | REF4 | em andamento | #605 | - | PR 1 de 3: tarefa solta que falha vai para o log pelo SafeFire e o compilador barra caso novo; faltam a espera do foco (PR 2) e os 2 lacos que param no 1o erro (PR 3) | - | - | -

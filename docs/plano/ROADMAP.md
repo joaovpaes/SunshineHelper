@@ -80,7 +80,7 @@ As linhas estão na ordem de execução.
 | REF2f | Aba Janelas, "Voltar ao Playnite" e gravar combo: `OverlayWindowsTab` e `OverlayControlTab` | — | 0.2 | Refino | feito | REF2b | — | — |
 | REF2g | Fechar o jogo, encerrar a sessão, atalhos, pacote e marcar problema: `OverlayLeaving` e `OverlayProblemTab` | — | 0.2 | Refino | feito | REF2f | — | — |
 | REF3 | `catch (Exception)` da OverlaySession e do SessionOrchestrator: nenhum sem registro ou justificativa | — | 0.2 | Refino | feito | — | — | — |
-| REF4 | `_ = ...Async()` pelo SafeFire e `Thread.Sleep` fora da thread da tela (contar de novo antes) | — | 0.2 | Refino | a fazer | — | — | — |
+| REF4 | `_ = ...Async()` pelo SafeFire e `Thread.Sleep` fora da thread da tela (contar de novo antes) | — | 0.2 | Refino | em andamento | — | — | — |
 | REF5 | Avaliar OverlayWindow.xaml.cs e AppHost.cs: separar só com risco baixo; decisão registrada (M15 e M16 não mudam) | — | 0.2 | Refino | a fazer | — | — | — |
 | REF10 | Organização do projeto (pedido do João, 2026-12-23): destino de cada arquivo acima de 500 linhas, nomes de pasta e `docs/MAPA-DO-CODIGO.md` em dia | — | 0.2 | Refino | a fazer | REF2, REF9 | — | — |
 | REF7 | `/code-review` local uma vez sobre o refino; achados tratados ou descartados com motivo | — | 0.2 | Refino | a fazer | — | — | — |

@@ -47,7 +47,7 @@ public partial class MainWindow
     private void OnSeeCurtain(object sender, RoutedEventArgs e)
     {
         var window = CreateCurtainPreview();
-        Action<string, ClientProfile, DesiredEnvironment> close = (_, _, _) => Dispatcher.InvokeAsync(window.Dismiss);
+        Action<string, ClientProfile, DesiredEnvironment> close = (_, _, _) => _host.Fire(Dispatcher.InvokeAsync(window.Dismiss).Task, "ui", "close the curtain preview");
 
         // A stream connecting now must not find the preview over the screen.
         _host.StreamStarting += close;

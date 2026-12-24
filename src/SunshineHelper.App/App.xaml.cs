@@ -63,6 +63,7 @@ public partial class App : System.Windows.Application
         AppDomain.CurrentDomain.UnhandledException += OnFatalException;
     }
 
+    [SuppressMessage("Usage", "VSTHRD100:Avoid async void methods", Justification = "WPF sets the signature; nothing gets past the catch.")]
     protected override async void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
@@ -119,11 +120,11 @@ public partial class App : System.Windows.Application
         ApplyLanguage(_host.Settings.Current.Language);
         ApplyTheme(_host.Settings.Current.Theme);
         _tray = new TrayIcon(ShowMainWindow, CreatePackageFromTray, MarkProblemFromTray, () => _host?.MarkProblemEnabled == true, ExitApp);
-        _host.MissingTrigger.Disappeared += () => Dispatcher.InvokeAsync(
-            () => _tray?.ShowWarning("Trigger.Missing.Title", "Trigger.Missing.Text"));
-        _host.VirtualGamepad.ProblemFound += () => Dispatcher.InvokeAsync(
-            () => _tray?.ShowWarning("Gamepad.Problem.Title", "Gamepad.Problem.Text"));
-        _host.PlayniteRescued += result => Dispatcher.InvokeAsync(() => ShowPlayniteRescue(result));
+        _host.MissingTrigger.Disappeared += () => Post(
+            "tray", "warn that the trigger is missing", () => _tray?.ShowWarning("Trigger.Missing.Title", "Trigger.Missing.Text"));
+        _host.VirtualGamepad.ProblemFound += () => Post(
+            "tray", "warn about the virtual controller", () => _tray?.ShowWarning("Gamepad.Problem.Title", "Gamepad.Problem.Text"));
+        _host.PlayniteRescued += result => Post("tray", "answer Playnite's rescue", () => ShowPlayniteRescue(result));
         _host.StartTriggerWatch();
         StartTrayStateTimer();
 
@@ -131,10 +132,10 @@ public partial class App : System.Windows.Application
         var overlay = new OverlayHost(_host);
         _overlay = overlay;
         overlay.PackageCreated += package => _window?.ShowPackage(package);
-        _host.OverlayRequested += () => Dispatcher.InvokeAsync(overlay.Open);
-        _host.StreamApplied += _ => Dispatcher.InvokeAsync(() => _host?.Fire(overlay.WarmUpAsync(), "overlay", "warm up the window"));
+        _host.OverlayRequested += () => Post("overlay", "open", overlay.Open);
+        _host.StreamApplied += _ => Post("overlay", "start the warm-up", () => _host?.Fire(overlay.WarmUpAsync(), "overlay", "warm up the window"));
         WireCrashTest(CrashTestModes.Parse(e.Args), _host);
-        _closeAlert = new CloseGameAlertHost(_host.CloseGameAlert, _host.Live, Dispatcher);
+        _closeAlert = new CloseGameAlertHost(_host.CloseGameAlert, _host.Live, _log, Dispatcher);
         if (uiTestGame is null)
         {
             _curtain = new CurtainHost(_host, Dispatcher, () => _tray?.ShowWarning("Curtain.Timeout.Title", "Curtain.Timeout.Text"));
@@ -277,6 +278,9 @@ public partial class App : System.Windows.Application
         }
     }
 
+    /// <summary>Does it on the UI thread, for an event raised on another one; a failure goes to the log.</summary>
+    private void Post(string area, string what, Action action) => Dispatcher.InvokeAsync(action).Task.Observe(_log, area, what);
+
     private void ShowMainWindow()
     {
         if (_window is null)
@@ -396,8 +400,9 @@ public partial class App : System.Windows.Application
         }
 
         host.Log(DiagnosticLevel.Warning, CrashGuard.Area, "crash test on: " + mode);
+        // Not through Post: this error has to reach the crash guard.
         host.OverlayRequested += mode == CrashTestMode.Ui
-            ? () => Dispatcher.BeginInvoke(() => throw new InvalidOperationException("crash test (ui)"))
+            ? () => _ = Dispatcher.BeginInvoke(() => throw new InvalidOperationException("crash test (ui)"))
             : () => new Thread(() =>
             {
                 // Time for the overlay to open and freeze the game first.
@@ -428,7 +433,7 @@ public partial class App : System.Windows.Application
     /// independent of the main window; the icon only changes when the state does.</summary>
     private void StartTrayStateTimer()
     {
-        _trayStateTimer.Tick += async (_, _) => await RefreshTrayStateAsync();
+        _trayStateTimer.Tick += (_, _) => RefreshTrayStateAsync().Observe(_log, "ui", "RefreshTrayState");
         _trayStateTimer.Start();
     }
 

@@ -366,8 +366,8 @@ public partial class CurtainWindow : Window
         }
         else if (message == WmDisplayChange && _open)
         {
-            // The profile changes the resolution under the curtain: cover the new size.
-            Dispatcher.BeginInvoke(Fit);
+            // The profile changes the resolution under the curtain: cover the new size. The crash guard hears of an error.
+            _ = Dispatcher.BeginInvoke(Fit);
         }
 
         return 0;
