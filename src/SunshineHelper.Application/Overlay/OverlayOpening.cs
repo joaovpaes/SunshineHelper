@@ -201,12 +201,18 @@ internal sealed class OverlayOpening
         FollowAsync(window, front, _desktop.ProgramName(frontBefore), early, openMs).Observe(_log, "overlay", "follow the opening");
     }
 
-    /// <summary>What follows the window on screen: the looks that confirm the focus, the line of this opening and the note of a
-    /// pause that failed. It starts when Windows answered about the front, which may be a moment after the request; the
-    /// window is already drawn and hears the controller by then (REF4).</summary>
+    /// <summary>What follows the window on screen. The note of a pause that failed comes at once. The looks that confirm the
+    /// focus and the line of this opening come when Windows answered about the front, which may be a moment after the
+    /// request; the window is already drawn and hears the controller by then (REF4).</summary>
     private async Task FollowAsync(
         IOverlaySurface window, Task<(string Focus, ForegroundWindow? ElevatedFront)>? front, string before, EarlyFreeze? early, int openMs)
     {
+        // Not after the answer: by then an action may have said something, and this note would cover it (REF7).
+        if (early is not null)
+        {
+            AfterFreezeFirstAsync(early).Observe(_log, "overlay", "after freeze first");
+        }
+
         (string focus, ForegroundWindow? elevatedFront) = front is null ? ("off", null) : await front;
         if (front is not null)
         {
@@ -214,11 +220,6 @@ internal sealed class OverlayOpening
         }
 
         LogOpenReportAsync(window, focus, before, early?.Report ?? Task.FromResult("kept-from-before"), openMs, early?.Freeze).Observe(_log, "overlay", "log open report");
-        if (early is not null)
-        {
-            AfterFreezeFirstAsync(early).Observe(_log, "overlay", "after freeze first");
-        }
-
         if (elevatedFront is not null)
         {
             await _focus.ThroughTaskAsync(elevatedFront, "when it opened");
