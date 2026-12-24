@@ -12,7 +12,7 @@ public sealed class LeavingGameWaitTests : StuckGameTest
     private Task<LeavingGameResult> Ask(bool elevated = false, double shownLimit = 45)
     {
         _live.CloseRequested(_game, _time.Now);
-        return _leaving.RunAsync(_game, elevated, _time.Now, TimeSpan.FromSeconds(shownLimit), TestContext.Current.CancellationToken);
+        return _leaving.RunAsync(_game, elevated, _time.Now, TimeSpan.FromSeconds(shownLimit), askAfter: null, TestContext.Current.CancellationToken);
     }
 
     [Fact]
@@ -238,7 +238,7 @@ public sealed class LeavingGameWaitTests : StuckGameTest
     {
         WindowGoes();
         using var stop = new CancellationTokenSource();
-        _leaving.RunAsync(_game, elevated: false, _time.Now, LeavingGameRule.RequestHolds, stop.Token).IsCompleted.ShouldBeFalse();
+        _leaving.RunAsync(_game, elevated: false, _time.Now, LeavingGameRule.RequestHolds, askAfter: null, stop.Token).IsCompleted.ShouldBeFalse();
         _waits.Advance(30);
         stop.Cancel();
 
@@ -269,7 +269,7 @@ public sealed class LeavingGameWaitTests : StuckGameTest
     {
         WindowGoes();
         using var stop = new CancellationTokenSource();
-        _leaving.RunAsync(_game, elevated: false, _time.Now, LeavingGameRule.RequestHolds, stop.Token).IsCompleted.ShouldBeFalse();
+        _leaving.RunAsync(_game, elevated: false, _time.Now, LeavingGameRule.RequestHolds, askAfter: null, stop.Token).IsCompleted.ShouldBeFalse();
         _waits.Advance(30);
         stop.Cancel();
         _waits.Advance(3600);
@@ -334,7 +334,7 @@ public sealed class LeavingGameWaitTests : StuckGameTest
         _env.Waits = null;
         using var stop = new CancellationTokenSource();
         Task<LeavingGameResult> wait = Task.Run(
-            () => _leaving.RunAsync(_game, elevated: false, _time.Now, LeavingGameRule.RequestHolds, stop.Token), TestContext.Current.CancellationToken);
+            () => _leaving.RunAsync(_game, elevated: false, _time.Now, LeavingGameRule.RequestHolds, askAfter: null, stop.Token), TestContext.Current.CancellationToken);
 
         while (_env.Calls.Count == 0)
         {

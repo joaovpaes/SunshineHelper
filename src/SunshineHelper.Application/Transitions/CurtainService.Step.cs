@@ -1,4 +1,6 @@
+using SunshineHelper.Application.CloseGame;
 using SunshineHelper.Application.Diagnostics;
+using SunshineHelper.Domain.Gamepad;
 using SunshineHelper.Domain.Session;
 using SunshineHelper.Domain.Transitions;
 
@@ -51,13 +53,21 @@ public sealed partial class CurtainService
         // Before any drawing: View() carries the question.
         if (actions.HasFlag(CurtainActions.ShowAttention))
         {
-            // The one in front or, with none there, the last one hidden (QuietAsk).
-            _question.Ask(_live.Current.Store);
-            _log.Write(
-                DiagnosticLevel.Info,
-                Area,
-                DiagnosticEvents.CurtainLauncher,
-                "asking about " + _question.Store?.Launcher + (_state.QuietAsk ? " (hidden, no game yet)" : string.Empty));
+            if (_state.AboutGame)
+            {
+                _question.Ask(store: null, _time.GetUtcNow() + GameAnswerGrace);
+                _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.CurtainGameAsked, "the game is still open: asking whether to end it");
+            }
+            else
+            {
+                // The one in front or, with none there, the last one hidden (QuietAsk).
+                _question.Ask(_live.Current.Store, _time.GetUtcNow());
+                _log.Write(
+                    DiagnosticLevel.Info,
+                    Area,
+                    DiagnosticEvents.CurtainLauncher,
+                    "asking about " + _question.Store?.Launcher + (_state.QuietAsk ? " (hidden, no game yet)" : string.Empty));
+            }
         }
         else if (actions.HasFlag(CurtainActions.HideAttention) || _state.Phase != CurtainPhase.Attention)
         {
@@ -107,7 +117,27 @@ public sealed partial class CurtainService
                 actions.HasFlag(CurtainActions.NoticeTimeout) ? "left after the limit" : "left: " + why);
             _surface.Hide();
         }
+
+        // After the curtain is gone, like the store.
+        if (actions.HasFlag(CurtainActions.ShowGame) && _live.Current.Game.CloseRequest is { } request)
+        {
+            _actions.ShowGame(request.Process);
+        }
     }
 
-    private CurtainView View() => _picture.View(_state.Kind, _question.Store?.Launcher);
+    /// <summary>B is the way that changes nothing, so it wins when both come together.</summary>
+    private void AnswerAboutGame(GamepadButtons pressed)
+    {
+        bool see = pressed.HasFlag(GamepadButtons.B);
+        if ((!see && !pressed.HasFlag(GamepadButtons.A)) || _live.Current.Game.CloseRequest is not { Asking: true } request)
+        {
+            return;
+        }
+
+        _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.CurtainGameAsked, see ? "the person sees the game (B)" : "the person ends the game (A)");
+        GameAnswered?.Invoke(request.Process, see ? GameAnswer.See : GameAnswer.End);
+        Do(CurtainRule.AnswerAboutGame(_state, end: !see), "the person sees the game");
+    }
+
+    private CurtainView View() => _picture.View(_state.Kind, _question.Store?.Launcher, _state.AboutGame);
 }

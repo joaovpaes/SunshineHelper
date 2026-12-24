@@ -129,6 +129,19 @@ public class CloseGameAlertModelTests
         _model.Snapshot().GameName.ShouldBe("Game");
     }
 
+    // CE1b: the curtain covers the game and asks; two messages about the same thing would confuse.
+    [Fact]
+    public void The_card_stays_away_while_the_curtain_speaks_and_comes_back_with_how_it_went()
+    {
+        HoldUntilDone();
+        _model.Completed(new CloseGameOutcome(CloseGameResult.AwaitingConfirmation, "Game", OnCurtain: true));
+        _model.Snapshot().Kind.ShouldBe(CloseGameAlertKind.Hidden);
+
+        _model.ClosedLate("Game", CloseGameResult.Forced);
+
+        _model.Snapshot().Result.ShouldBe(CloseGameResult.Forced);
+    }
+
     [Fact]
     public void Fechado_tardio_nao_atropela_uma_segurada_nova()
     {

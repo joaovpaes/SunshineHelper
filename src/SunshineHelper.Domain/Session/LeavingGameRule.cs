@@ -14,7 +14,11 @@ public enum LeavingGameStep
     /// stuck.</summary>
     End,
 
-    /// <summary>It still has a window, so it may be asking something: only the person can end it.</summary>
+    /// <summary>It still has a window, so it may be asking something: the person says whether to end it. Goes on until they
+    /// answer, the window goes or the request runs out.</summary>
+    Ask,
+
+    /// <summary>It still has a window and the request ran out: the app leaves it alone.</summary>
     StillOpen,
 }
 
@@ -31,6 +35,9 @@ public static class LeavingGameRule
     /// <summary>How long a request counts while the game keeps its window: later the person may be playing again.</summary>
     public static readonly TimeSpan RequestHolds = TimeSpan.FromSeconds(45);
 
+    /// <summary>How long after the request a game that keeps its window is asked about.</summary>
+    public static readonly TimeSpan AskAfter = TimeSpan.FromSeconds(15);
+
     /// <summary>Longer than this between two readings and the PC slept, or was too busy for the game to leave either.</summary>
     public static readonly TimeSpan LongestGap = TimeSpan.FromSeconds(10);
 
@@ -45,8 +52,9 @@ public static class LeavingGameRule
     /// <param name="hasWindow">The game has a window the person can see, minimized or not.</param>
     /// <param name="frozen">The overlay froze it: it cannot leave, so its time does not count.</param>
     /// <param name="shownLimit">How long after the request a game with a window is given up on.</param>
+    /// <param name="askAfter">How long after the request the person is asked about it; null when nobody can answer.</param>
     public static (LeavingGame Next, LeavingGameStep Step) Read(
-        LeavingGame game, DateTimeOffset now, bool hasWindow, bool frozen, TimeSpan shownLimit)
+        LeavingGame game, DateTimeOffset now, bool hasWindow, bool frozen, TimeSpan shownLimit, TimeSpan? askAfter = null)
     {
         ArgumentNullException.ThrowIfNull(game);
 
@@ -57,6 +65,7 @@ public static class LeavingGameRule
         LeavingGameStep step = frozen ? LeavingGameStep.Wait
             : now - gone >= WithoutWindow ? LeavingGameStep.End
             : hasWindow && now - asked >= shownLimit ? LeavingGameStep.StillOpen
+            : hasWindow && now - asked >= askAfter ? LeavingGameStep.Ask
             : LeavingGameStep.Wait;
         return (new LeavingGame(asked, gone, now), step);
     }

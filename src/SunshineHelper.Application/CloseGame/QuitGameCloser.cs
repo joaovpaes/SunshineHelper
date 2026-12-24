@@ -202,7 +202,7 @@ public sealed class QuitGameCloser
         _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.QuitAsked, "quit: asked '" + process.Name + "' to close; waiting up to " + timeoutText + " ms");
         if (leaving is not null)
         {
-            LeavingGameResult left = await leaving.RunAsync(process, elevated, askedAt, shownLimit, cancellationToken).ConfigureAwait(false);
+            LeavingGameResult left = await leaving.RunAsync(process, elevated, askedAt, shownLimit, askAfter: null, cancellationToken).ConfigureAwait(false);
             return left is LeavingGameResult.Left or LeavingGameResult.Ended ? Closed(process) : StillOpen(process);
         }
 

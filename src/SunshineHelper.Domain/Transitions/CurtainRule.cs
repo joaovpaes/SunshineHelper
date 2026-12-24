@@ -70,7 +70,8 @@ public enum CurtainPhase
     /// <summary>On screen, waiting for the target.</summary>
     Covering,
 
-    /// <summary>On screen with the "launcher needs attention" notice (A shows the launcher, B keeps waiting).</summary>
+    /// <summary>On screen with a question: "launcher needs attention" (A shows the launcher, B keeps waiting) or, with
+    /// <see cref="CurtainState.AboutGame"/>, the game that did not close (A ends it, B shows it).</summary>
     Attention,
 
     /// <summary>Pulled back so the person can deal with the launcher; comes back by itself.</summary>
@@ -106,6 +107,9 @@ public enum CurtainActions
 
     /// <summary>Bring back the store window the curtain had minimized.</summary>
     RestoreLauncher = 512,
+
+    /// <summary>The person sees the game that did not close.</summary>
+    ShowGame = 1024,
 }
 
 /// <summary>The limits of the curtain. <see cref="Default"/> holds the values of ADR 0034.</summary>
@@ -178,6 +182,7 @@ public sealed record CurtainTimings(
 /// <param name="GameLeftAt">When the game of a close request left; null while it is there.</param>
 /// <param name="PlayniteAskedAt">The last time Playnite was asked to the front because that game left.</param>
 /// <param name="GameEndsBy">When the app ends the game of a close request, which has no window any more; null otherwise.</param>
+/// <param name="AboutGame">The question on screen is about the game of the close request, not about a store (CE1).</param>
 public sealed record CurtainState(
     CurtainPhase Phase,
     CurtainKind Kind,
@@ -191,7 +196,8 @@ public sealed record CurtainState(
     bool StreamOver = false,
     DateTimeOffset? GameLeftAt = null,
     DateTimeOffset? PlayniteAskedAt = null,
-    DateTimeOffset? GameEndsBy = null)
+    DateTimeOffset? GameEndsBy = null,
+    bool AboutGame = false)
 {
     public static CurtainState Hidden { get; } = new(CurtainPhase.Hidden, CurtainKind.Connect, DateTimeOffset.MinValue, 0, null, null, false);
 }
@@ -203,7 +209,7 @@ public readonly record struct CurtainStep(CurtainState State, CurtainActions Act
 /// target in front and the focus confirmed, gives up at the limit with a notice, minimizes known launchers and asks the person when
 /// one keeps coming back. Pure: the instant and what is in front come as parameters; the service does the actions.
 /// </summary>
-public static class CurtainRule
+public static partial class CurtainRule
 {
     public static CurtainTarget TargetOf(CurtainKind kind) => kind switch
     {
@@ -359,7 +365,7 @@ public static class CurtainRule
 
         if (state.Phase == CurtainPhase.Attention)
         {
-            return state.QuietAsk || front == CurtainFront.KnownLauncher
+            return state.QuietAsk || state.AboutGame || front == CurtainFront.KnownLauncher
                 ? new(state, CurtainActions.None)
                 : new(
                     state with { Phase = CurtainPhase.Covering, LauncherSince = null, LauncherLastSeen = null, LauncherHidden = false },
@@ -412,6 +418,11 @@ public static class CurtainRule
         if (state.StreamOver)
         {
             return End(state);
+        }
+
+        if (state.AboutGame)
+        {
+            return SeeGame;
         }
 
         CurtainActions attention = state.Phase == CurtainPhase.Attention ? CurtainActions.HideAttention : CurtainActions.None;

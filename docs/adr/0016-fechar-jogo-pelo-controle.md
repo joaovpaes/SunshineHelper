@@ -322,6 +322,15 @@ e não ofereceu forçar. O Playnite segue o processo: aberto de novo, o jogo se 
 9. **P3 e P13:** no "Sair do Jogo", tudo roda depois de responder ao Trigger. Nenhuma leitura periódica com o jogo aberto, só
    enquanto ele sai.
 10. **Interruptor** desligado na primeira preview. O log leva o motivo e as janelas do processo, sem títulos (P11).
+11. **A pergunta (CE1b)** usa o aviso da tela 38, no rodapé da cortina: **A** "Encerrar agora", **B** "Ver o jogo". O jogo também lê o
+    controle atrás da cortina; por isso B, que numa tela de jogo costuma ser "voltar", é o lado que não perde nada, e ganha se os dois
+    vierem juntos. No primeiro segundo nenhum botão responde, para um toque dado no jogo não o encerrar.
+12. **Quem pergunta e quem encerra:** a espera diz que há pergunta (ADR 0069), a cortina mostra e devolve a resposta, e quem fecha o
+    jogo encerra **o mesmo processo**, com as conferências da segunda segurada. A pergunta some se a janela sumir, se o jogo sair, se a
+    cortina sair (o jogo mostrou uma caixa de pergunta) ou aos 45 s, sem o aviso de demora. "Ver o jogo" também esquece a segunda
+    segurada: a próxima volta a pedir com educação.
+13. **Um aviso só:** com a cortina na tela, o cartão "não fechou" não aparece. Espera do pedido (`politeTimeoutMs`) acima de 15 s: a
+    pergunta vem no fim dela. Com "encerrar sem confirmar" não há pergunta.
 
 **Por que 45 s e 15 s (`app.log` de 2026-12-10 a 12-24).** Das 371 saídas normais medidas, a mais lenta levou 35,3 s depois de a
 janela sumir. Fora o Khazan, que esconde a janela na hora, nenhum pedido levou mais de 12,9 s; 15 s já é o limite de "Encerrar sessão".
@@ -331,7 +340,8 @@ na frente 45 s depois; num deles a pessoa continuou jogando.
 
 **Risco aceito.** Um jogo que ainda grave algo mais de 45 s depois de fechar a janela perde essa gravação.
 
-**PRs:** CE1a (a conta e o encerramento sem janela, nos três caminhos) e CE1b (a pergunta na cortina).
+**PRs:** CE1a (a conta e o encerramento sem janela, nos três caminhos), CE1b (a pergunta na cortina, no combo e no overlay) e CE1c (a
+pergunta em "Encerrar sessão" e no jogo que travou ao sair pelo próprio menu).
 
 ## Alternativas consideradas
 

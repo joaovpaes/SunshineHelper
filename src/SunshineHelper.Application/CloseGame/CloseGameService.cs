@@ -276,7 +276,7 @@ public sealed partial class CloseGameService
         _live.CloseRequested(target.Process, askedAt);
         _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.CloseAsked, asked + "; waiting up to " + timeoutText + " ms");
 
-        Follow(target, askedAt);
+        Follow(target, askedAt, closeGame);
         bool exited = await WaitForExitAsync(target, timeout, cancellationToken).ConfigureAwait(false);
         if (exited)
         {
@@ -306,7 +306,7 @@ public sealed partial class CloseGameService
             Area,
             DiagnosticEvents.CloseNeedsSecondHold,
             "'" + target.Process.Name + "' did not close; hold the combo again within " + windowText + " s to end it");
-        return new CloseGameOutcome(CloseGameResult.AwaitingConfirmation, target.Process.Name);
+        return new CloseGameOutcome(CloseGameResult.AwaitingConfirmation, target.Process.Name, OnCurtain: _leaving is { CanAsk: true });
     }
 
     private Task<bool> WaitForExitAsync(Target target, TimeSpan timeout, CancellationToken cancellationToken) =>

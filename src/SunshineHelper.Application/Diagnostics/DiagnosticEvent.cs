@@ -278,6 +278,9 @@ public static class DiagnosticEvents
     /// <summary>Another window kept the front after the game was closed, so Playnite was asked for again (D-CORTINA-JANELA-NA-FRENTE).</summary>
     public static DiagnosticEvent CurtainPlayniteAsked { get; } = new(6308, "curtain-playnite-asked");
 
+    /// <summary>The curtain asked about a game that was asked to close and still has its window, or got the answer (CE1).</summary>
+    public static DiagnosticEvent CurtainGameAsked { get; } = new(6309, "curtain-game-asked");
+
     /// <summary>The taskbar's "automatically hide" turned on for the session or back off (E25a).</summary>
     public static DiagnosticEvent TaskbarChanged { get; } = new(6501, "taskbar-changed");
 
@@ -471,6 +474,7 @@ public static class DiagnosticEvents
         CurtainNotice,
         CurtainGameGone,
         CurtainPlayniteAsked,
+        CurtainGameAsked,
         TaskbarChanged,
         TaskbarNotRestored,
         BackdropChanged,

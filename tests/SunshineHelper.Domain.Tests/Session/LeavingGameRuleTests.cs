@@ -12,13 +12,14 @@ public sealed class LeavingGameRuleTests
     /// <summary>Reads every 2 s from the request on, until something other than waiting comes out.</summary>
     /// <returns>What came out, and how many seconds after the request.</returns>
     private static (LeavingGameStep Step, double After) Run(
-        Func<double, bool> hasWindow, Func<double, bool>? frozen = null, LeavingGame? before = null, double shownLimit = 45, double every = 2)
+        Func<double, bool> hasWindow, Func<double, bool>? frozen = null, LeavingGame? before = null, double shownLimit = 45, double every = 2, double? askAfter = null)
     {
         LeavingGame game = LeavingGameRule.Start(_asked, before);
         for (double at = 0; at < 600; at += every)
         {
             (game, LeavingGameStep step) = LeavingGameRule.Read(
-                game, _asked.AddSeconds(at), hasWindow(at), frozen?.Invoke(at) ?? false, TimeSpan.FromSeconds(shownLimit));
+                game, _asked.AddSeconds(at), hasWindow(at), frozen?.Invoke(at) ?? false, TimeSpan.FromSeconds(shownLimit),
+                askAfter is { } after ? TimeSpan.FromSeconds(after) : null);
             if (step != LeavingGameStep.Wait)
             {
                 return (step, at);
@@ -71,6 +72,32 @@ public sealed class LeavingGameRuleTests
     [Fact]
     public void Ending_the_session_gives_up_sooner_on_a_game_with_a_window() =>
         Run(_ => true, shownLimit: 15).ShouldBe((LeavingGameStep.StillOpen, 16));
+
+    // CE1b: it may be asking whether to save, so only the person can say what to do.
+    [Fact]
+    public void A_game_that_still_has_a_window_15_seconds_later_is_asked_about() =>
+        Run(_ => true, askAfter: 15).ShouldBe((LeavingGameStep.Ask, 16));
+
+    [Fact]
+    public void A_game_without_a_window_is_never_asked_about() =>
+        Run(_ => false, askAfter: 15).ShouldBe((LeavingGameStep.End, 46));
+
+    [Fact]
+    public void A_window_that_comes_back_after_that_is_asked_about_at_once() =>
+        Run(at => at is < 4 or >= 30, askAfter: 15).ShouldBe((LeavingGameStep.Ask, 30));
+
+    [Fact]
+    public void A_frozen_game_is_not_asked_about_until_it_runs_again() =>
+        Run(_ => true, frozen: at => at is >= 10 and < 100, askAfter: 15).ShouldBe((LeavingGameStep.Ask, 106));
+
+    [Fact]
+    public void The_question_ends_with_the_request()
+    {
+        var game = new LeavingGame(_asked, null, _asked.AddSeconds(44));
+
+        LeavingGameRule.Read(game, _asked.AddSeconds(45), hasWindow: true, frozen: false, LeavingGameRule.RequestHolds, LeavingGameRule.AskAfter)
+            .Step.ShouldBe(LeavingGameStep.StillOpen);
+    }
 
     [Fact]
     public void A_frozen_game_cannot_leave_so_its_time_does_not_count() =>

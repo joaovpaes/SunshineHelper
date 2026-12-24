@@ -109,6 +109,19 @@ internal sealed class CloseConfirmation
         }
     }
 
+    /// <summary>The person said on the screen what to do with <paramref name="process"/>: no second hold waits for it.</summary>
+    public void Answered(ProcessIdentity process)
+    {
+        lock (_gate)
+        {
+            if (_pending?.Process == process)
+            {
+                _pending = null;
+                _pendingUntil = default;
+            }
+        }
+    }
+
     public void StartCooldown()
     {
         lock (_gate)

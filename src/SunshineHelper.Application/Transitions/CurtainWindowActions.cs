@@ -8,7 +8,7 @@ namespace SunshineHelper.Application.Transitions;
 
 /// <summary>
 /// What the curtain does outside its own window (ROADMAP REF10): brings Playnite to the front, minimizes a known store, brings
-/// it back when the person asks, and lends the mouse pointer. It never closes anything.
+/// it back when the person asks, shows the game that did not close, and lends the mouse pointer. It never closes anything.
 /// </summary>
 internal sealed class CurtainWindowActions
 {
@@ -77,6 +77,15 @@ internal sealed class CurtainWindowActions
         if (newVisit)
         {
             LogStore((done ? "minimized " : "could not minimize ") + _live.Current.Store?.Launcher);
+        }
+    }
+
+    /// <summary>The game the person did not end, which may be minimized or behind Playnite (CE1).</summary>
+    public void ShowGame(ProcessIdentity game)
+    {
+        if (_foreground.Last?.Process != game)
+        {
+            _windows.FocusAsync(game).Observe(_log, CurtainService.Area, "bring the game to the front");
         }
     }
 

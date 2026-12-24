@@ -198,7 +198,7 @@ public partial class CurtainWindow : Window
         Lead.Text = lead;
 
         RenderCover(view, game);
-        RenderAttention(view);
+        RenderAttention(view, game);
 
         _spinner = null;
         Steps.Children.Clear();
@@ -213,24 +213,35 @@ public partial class CurtainWindow : Window
         }
     }
 
-    private void RenderAttention(CurtainView view)
+    /// <summary>The question at the bottom: about the game that did not close, or about a store.</summary>
+    private void RenderAttention(CurtainView view, string game)
     {
-        Attention.Visibility = view.Attention is null ? Visibility.Collapsed : Visibility.Visible;
-        if (view.Attention is not { } launcher)
+        Attention.Visibility = view.GameStillOpen || view.Attention is not null ? Visibility.Visible : Visibility.Collapsed;
+        if (view.GameStillOpen)
         {
-            return;
+            Ask(Format("Curtain.StillOpen.Title", game), Text("Curtain.StillOpen.Lead"), a: Text("Curtain.StillOpen.End"), b: Text("Curtain.StillOpen.See"));
         }
+        else if (view.Attention is { } launcher)
+        {
+            string name = Text("Curtain.Launcher." + launcher);
+            string lead = Text(
+                view.Kind != CurtainKind.Launch ? "Curtain.Attention.Lead"
+                : LauncherCatalog.Of(launcher).WaitsForPlay ? "Curtain.Attention.Lead.Play"
+                : "Curtain.Attention.Lead.Launch");
+            Ask(Format("Curtain.Attention.Title", name), lead, a: Format("Curtain.Attention.Show", name), b: Text("Curtain.Attention.Wait"));
+        }
+    }
 
-        // The name comes with its article ("a Steam"), so it opens the title with a capital.
-        string name = Text("Curtain.Launcher." + launcher);
-        string title = Format("Curtain.Attention.Title", name);
+    /// <param name="title">May begin with an article ("a Steam"), so it gets a capital.</param>
+    /// <param name="lead">What the person needs to know to choose.</param>
+    /// <param name="a">What A does.</param>
+    /// <param name="b">What B does.</param>
+    private void Ask(string title, string lead, string a, string b)
+    {
         AttentionTitle.Text = string.Concat(title[..1].ToUpper(CultureInfo.CurrentUICulture), title.AsSpan(1));
-        AttentionLead.Text = Text(
-            view.Kind != CurtainKind.Launch ? "Curtain.Attention.Lead"
-            : LauncherCatalog.Of(launcher).WaitsForPlay ? "Curtain.Attention.Lead.Play"
-            : "Curtain.Attention.Lead.Launch");
-        ShowText.Text = Format("Curtain.Attention.Show", name);
-        WaitText.Text = Text("Curtain.Attention.Wait");
+        AttentionLead.Text = lead;
+        ShowText.Text = a;
+        WaitText.Text = b;
         ControllerGlyphs.Show(ShowKey, [GamepadButtons.A], _ => Text("Button.A"), compact: true);
         ControllerGlyphs.Show(WaitKey, [GamepadButtons.B], _ => Text("Button.B"), compact: true);
     }
