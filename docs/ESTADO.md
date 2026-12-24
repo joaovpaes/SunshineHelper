@@ -5,7 +5,7 @@
 - **Próximo: REF4** (tarefas soltas pelo `SafeFire`, `Thread.Sleep` fora da linha da tela). Contar de novo antes
 - **REF3 feito:** erro pego pela sessão deixa o motivo no log (`orchestrator#1011` a `#1015`). 2 defeitos corrigidos: ação que para no meio
   devolve os botões (`overlay#2012`); Sunshine caiu com o arquivo da sessão em uso: o app tenta de novo
-- **REF2 feito:** a `OverlaySession` virou 13 peças. Comparador: `docs/plano/briefings/comparador-overlay-ref2.zip` (fora do git)
+- **REF2 feito:** a `OverlaySession` virou 13 peças. Comparador (com o REF3): `docs/plano/briefings/comparador-ref3.zip` (fora do git)
 - **Linha de base do Refino:** feita (abaixo). Cópia em `docs/plano/briefings/linha-de-base-refino-2026-12-23`, fora do git
 - **Plano até a `rc.1`, aceito pelo João em 2026-12-23:** `docs/plano/plano-2026-12-23.md` (causa, prova, código e decisões de cada etapa)
 - **Ordem:** Refino (REF1 a REF10) → FL2 a FL4 (fluidez) → CE1 a CE5 (controle do estado) → E6 → `rc.1`
