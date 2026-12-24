@@ -3,7 +3,9 @@ using System.Text;
 using System.Text.Json;
 using Shouldly;
 using SunshineHelper.Application.Channel;
+using SunshineHelper.Application.Diagnostics;
 using SunshineHelper.Application.Session;
+using SunshineHelper.Application.Tests.Session;
 using SunshineHelper.Domain.Settings;
 using SunshineHelper.Infrastructure.Channel;
 using SunshineHelper.Protocol;
@@ -22,13 +24,14 @@ public sealed class NamedPipeChannelServerTests : IAsyncLifetime
     /// <summary>A channel of its own, never the app's: with two servers on one name, Windows hands a request to either, and
     /// the app installed on this PC would end the person's stream because of a test (D-TESTE-CANAL-DO-APP).</summary>
     private readonly string _channel = NewChannelName();
+    private readonly ListDiagnosticLog _log = new();
 
     private TriggerChannelHandler? _handler;
     private NamedPipeChannelServer? _server;
 
     public ValueTask InitializeAsync()
     {
-        (_handler, _server) = Listen(_channel);
+        (_handler, _server) = Listen(_channel, _log);
 
         // No sleep needed to let the accept loop get going: ConnectAsync with a timeout
         // retries while the pipe does not exist yet, so the race is already covered.
@@ -87,10 +90,43 @@ public sealed class NamedPipeChannelServerTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Pedido_que_falha_vai_para_o_log_e_o_servidor_segue_atendendo()
+    {
+        bool broken = true;
+        _handler!.SessionEndAnswered += () =>
+        {
+            if (broken)
+            {
+                throw new InvalidOperationException("quebrou");
+            }
+        };
+
+        (await SendAsync(new TriggerRequest { Op = TriggerOp.SessionEnd })).ShouldBeNull();
+
+        await _log.WaitForAsync(DiagnosticLevel.Error, "[9010] answer a request failed in the background: InvalidOperationException: quebrou")
+            .WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
+        broken = false;
+        (await SendAsync(new TriggerRequest { Op = TriggerOp.SessionEnd }))!.Ok.ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task Fechar_o_app_com_alguem_conectado_nao_e_falha()
+    {
+        using var silent = await ConnectAsync();
+
+        await _server!.DisposeAsync();
+        _server = null;
+
+        int read = await silent.ReadAsync(new byte[1], TestContext.Current.CancellationToken);
+        read.ShouldBe(0, "a conexão deveria ter sido solta");
+        _log.Entries.ShouldBeEmpty();
+    }
+
+    [Fact]
     public async Task Pedido_nao_chega_ao_servidor_de_outro_canal()
     {
         // Stands in for the app installed on the PC, which goes on listening while the tests run.
-        (TriggerChannelHandler handler, NamedPipeChannelServer server) = Listen(NewChannelName());
+        (TriggerChannelHandler handler, NamedPipeChannelServer server) = Listen(NewChannelName(), NullDiagnosticLog.Instance);
         int answered = 0;
         handler.SessionEndAnswered += () => Interlocked.Increment(ref answered);
         try
@@ -113,7 +149,7 @@ public sealed class NamedPipeChannelServerTests : IAsyncLifetime
 
     private static string NewChannelName() => "SunshineHelper.Tests." + Guid.NewGuid().ToString("N");
 
-    private static (TriggerChannelHandler Handler, NamedPipeChannelServer Server) Listen(string channel)
+    private static (TriggerChannelHandler Handler, NamedPipeChannelServer Server) Listen(string channel, IDiagnosticLog log)
     {
         var orchestrator = new SessionOrchestrator(
             modules: [],
@@ -122,7 +158,7 @@ public sealed class NamedPipeChannelServerTests : IAsyncLifetime
         var settings = new FakeCurrentSettingsProvider(AppSettings.CreateDefault());
         var handler = new TriggerChannelHandler(orchestrator, settings);
 
-        var server = new NamedPipeChannelServer(handler, channel);
+        var server = new NamedPipeChannelServer(handler, log, channel);
         server.Start();
         return (handler, server);
     }
@@ -137,14 +173,15 @@ public sealed class NamedPipeChannelServerTests : IAsyncLifetime
     private async Task<ChannelResponse?> SendAsync(TriggerRequest request)
     {
         var cancellationToken = TestContext.Current.CancellationToken;
-        using var client = await ConnectAsync();
+        byte[] line = Encoding.UTF8.GetBytes(JsonSerializer.Serialize(request, ProtocolJsonContext.Default.TriggerRequest) + "\n");
 
-        string json = JsonSerializer.Serialize(request, ProtocolJsonContext.Default.TriggerRequest);
-        await client.WriteAsync(Encoding.UTF8.GetBytes(json + "\n"), cancellationToken);
+        // Ready before connecting: from then on the server waits only 5 s for the line, and a busy PC may take that long.
+        using var client = await ConnectAsync();
+        await client.WriteAsync(line, cancellationToken);
         await client.FlushAsync(cancellationToken);
 
         using var reader = new StreamReader(client, Encoding.UTF8, leaveOpen: true);
-        string? line = await reader.ReadLineAsync(cancellationToken);
-        return line is null ? null : JsonSerializer.Deserialize(line, ProtocolJsonContext.Default.ChannelResponse);
+        string? reply = await reader.ReadLineAsync(cancellationToken);
+        return reply is null ? null : JsonSerializer.Deserialize(reply, ProtocolJsonContext.Default.ChannelResponse);
     }
 }

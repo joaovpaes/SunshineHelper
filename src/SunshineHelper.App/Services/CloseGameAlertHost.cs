@@ -1,5 +1,6 @@
 using System.Windows.Threading;
 using SunshineHelper.Application.CloseGame;
+using SunshineHelper.Application.Diagnostics;
 using SunshineHelper.Application.Session;
 using SunshineHelper.Domain.Session;
 
@@ -20,13 +21,13 @@ internal sealed class CloseGameAlertHost
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(50) };
     private CloseGameAlertWindow? _window;
 
-    public CloseGameAlertHost(CloseGameAlertModel model, LiveSessionOwner live, Dispatcher dispatcher)
+    public CloseGameAlertHost(CloseGameAlertModel model, LiveSessionOwner live, IDiagnosticLog log, Dispatcher dispatcher)
     {
         _model = model;
         _live = live;
         _dispatcher = dispatcher;
         _timer.Tick += (_, _) => Refresh();
-        _model.Changed += () => _dispatcher.InvokeAsync(Refresh);
+        _model.Changed += () => _dispatcher.InvokeAsync(Refresh).Task.Observe(log, "closeGame", "show the alert");
     }
 
     /// <summary>Closes the window and stops the timer (the app is exiting).</summary>

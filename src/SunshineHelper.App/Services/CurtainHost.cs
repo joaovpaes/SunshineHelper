@@ -33,7 +33,7 @@ internal sealed class CurtainHost : ICurtainSurface, IDisposable
         _host = host;
         _dispatcher = dispatcher;
         _noticeTimeout = noticeTimeout;
-        _service = host.CreateCurtain(this, action => _dispatcher.InvokeAsync(() => Run(_ => action())), out var notices);
+        _service = host.CreateCurtain(this, action => Post(_ => action()), out var notices);
         _timer.Tick += (_, _) => Run(service => service.Tick());
         _raiseTimer.Tick += (_, _) => _window?.Raise();
         _padTimer.Tick += (_, _) => Run(service => service.Buttons(_pad!.Read(_clock.Elapsed)));
@@ -93,7 +93,8 @@ internal sealed class CurtainHost : ICurtainSurface, IDisposable
         _window = null;
     }
 
-    private void Post(Action<CurtainService> call) => _dispatcher.InvokeAsync(() => Run(call));
+    private void Post(Action<CurtainService> call) =>
+        _host.Fire(_dispatcher.InvokeAsync(() => Run(call)).Task, "curtain", "follow an event");
 
     private void Run(Action<CurtainService> call)
     {

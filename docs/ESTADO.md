@@ -2,9 +2,9 @@
 Última atualização: 2026-12-24 · estável `v0.1.0` · preview `v0.2.0-preview.8` (teste: #575)
 
 ## Agora
-- **Próximo: REF4** (tarefas soltas pelo `SafeFire`, `Thread.Sleep` fora da linha da tela). Contar de novo antes
-- **REF3 feito:** erro pego pela sessão deixa o motivo no log (`orchestrator#1011` a `#1015`). 2 defeitos corrigidos: ação que para no meio
-  devolve os botões (`overlay#2012`); Sunshine caiu com o arquivo da sessão em uso: o app tenta de novo
+- **Próximo: REF4, PR 2 de 3:** a espera do foco sai da linha da tela. Depois o PR 3: 2 laços que param no 1º erro
+- **REF4, PR 1 feito:** tarefa que ninguém espera e falha vai na hora para o log (`[9010]`), sem fechar o app; o compilador barra caso novo
+- **REF3 feito:** erro pego pela sessão deixa o motivo no log (`orchestrator#1011` a `#1015`)
 - **REF2 feito:** a `OverlaySession` virou 13 peças. Comparador (com o REF3): `docs/plano/briefings/comparador-ref3.zip` (fora do git)
 - **Linha de base do Refino:** feita (abaixo). Cópia em `docs/plano/briefings/linha-de-base-refino-2026-12-23`, fora do git
 - **Plano até a `rc.1`, aceito pelo João em 2026-12-23:** `docs/plano/plano-2026-12-23.md` (causa, prova, código e decisões de cada etapa)

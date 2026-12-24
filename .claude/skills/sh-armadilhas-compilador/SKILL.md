@@ -47,7 +47,7 @@ As ações `github/codeql-action/*` andam juntas num grupo: `init`, `autobuild` 
   subir a versão e tirar a trava.
 - Falhou 2 vezes: parar (`docs/regras/diagnostico-e-falhas.md`).
 
-## Supressões de aviso (registro do item N; conferido em 2026-12-07)
+## Supressões de aviso (registro do item N; conferido em 2026-12-24)
 
 `Nullable`, `TreatWarningsAsErrors` e `AnalysisLevel latest-recommended` estão ligados em `Directory.Build.props`. As
 únicas supressões do repositório são estas; nova supressão entra aqui no mesmo PR, com o motivo.
@@ -55,6 +55,7 @@ As ações `github/codeql-action/*` andam juntas num grupo: `init`, `autobuild` 
 | Onde | Aviso | Por quê |
 |---|---|---|
 | `App/App.xaml.cs` (atributo na classe) | CA1001 | O campo descartável é liberado em `OnExit`, que o analisador não enxerga |
+| `App/App.xaml.cs` (`OnStartup`) | VSTHRD100 | O WPF fixa a assinatura `async void`; o `try/catch` cobre o método inteiro |
 | `Application/Overlay/IOverlayClock.cs` | CA1716 | `Start` e `Stop` são o vocabulário de todo temporizador; nenhuma outra linguagem .NET usa a interface |
 | `Elevated/ElevatedClose/WindowsElevatedProcessSystem.cs` (2 `#pragma`) | CS0649 | Structs nativos: campos só existem para o layout ou são preenchidos pela chamada nativa |
 | `Infrastructure/CloseGame/ProcessTree.cs` (`#pragma`) | CS0649 | Igual: struct preenchido pela chamada nativa, só alguns campos são lidos |
@@ -62,7 +63,8 @@ As ações `github/codeql-action/*` andam juntas num grupo: `init`, `autobuild` 
 
 ## Analisadores VS Threading (M13c)
 - `Microsoft.VisualStudio.Threading.Analyzers` entra por `GlobalPackageReference` (só compilação). As regras `VSTHRD*` estão em `WarningsNotAsErrors` do `Directory.Build.props` **com a lista de IDs**: o prefixo `VSTHRD` sozinho não vale. Regra nova que quebrar a compilação: acrescentar o ID ali.
-- Linha de base (2026-12-07, sem `async void` de tela): VSTHRD001 5, 002 3, 003 15, 100 1 (`OnStartup`, exigido pela assinatura), 101 7 (lambdas dos timers), 103 4, 110 5, 200 3. Código novo não aumenta a conta.
+- **VSTHRD100, 101 e 110 são erro desde o REF4** (tarefa que ninguém espera): a saída é o `SafeFire`, nunca devolver o ID à lista. `_ = FooAsync()` engana o compilador; quem barra é o `LooseTaskTests`. No `Dispatcher`: `InvokeAsync(...).Task.Observe(...)`.
+- Linha de base (2026-12-24, só `src`): VSTHRD001 15, 002 6, 003 15, 103 3, 200 2. Código novo não aumenta a conta.
 - O CI passa `--exclude-diagnostics VSTHRD...` ao `dotnet format` (sem isso ele reprova os avisos da linha de base); ao limpar uma regra, tire o ID dali também.
 - Handler de tela: `private void OnX(...) => _host.Fire(OnXAsync(...), "ui", "OnX");` e a lógica em `OnXAsync`.
 - Campo `static readonly` pede o prefixo `_` (IDE1006); o `verificar_rapido.ps1` não pega, só a CI.

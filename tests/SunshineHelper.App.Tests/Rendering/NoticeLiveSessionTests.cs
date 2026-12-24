@@ -7,6 +7,7 @@ using SunshineHelper.Application.CloseGame;
 using SunshineHelper.Application.Controller;
 using SunshineHelper.Application.Diagnostics;
 using SunshineHelper.Application.Session;
+using SunshineHelper.Application.Tests.Session;
 using SunshineHelper.Application.Tests.Settings;
 using SunshineHelper.Domain.Session;
 using Xunit;
@@ -90,7 +91,7 @@ public sealed class NoticeLiveSessionTests
 
         var known = ShowOneByOne(() =>
         {
-            var host = new CloseGameAlertHost(model, _live, Dispatcher.CurrentDispatcher);
+            var host = new CloseGameAlertHost(model, _live, NullDiagnosticLog.Instance, Dispatcher.CurrentDispatcher);
             return (host.Close,
             [
                 // A hold that just began shows nothing yet.
@@ -114,6 +115,25 @@ public sealed class NoticeLiveSessionTests
             LiveScreens.CloseGameAlert,
             LiveScreens.None,
         ]);
+    }
+
+    /// <summary>An error in the queue of the window's thread used to appear only when the memory was cleaned, if ever (REF4).</summary>
+    [Fact]
+    public void An_alert_that_fails_is_told_in_the_log_at_once()
+    {
+        var log = new ListDiagnosticLog();
+        var model = new CloseGameAlertModel(new FakeTimeProvider(DateTimeOffset.UnixEpoch));
+
+        Sta.Run(() =>
+        {
+            var host = new CloseGameAlertHost(model, new LiveSessionOwner(new BrokenLog()), log, Dispatcher.CurrentDispatcher);
+            model.EndSessionStarted();
+            RunQueueUntil(() => log.Entries.Count > 0);
+            host.Close();
+            return true;
+        });
+
+        log.Contains(DiagnosticLevel.Error, "[9010] show the alert failed in the background: InvalidOperationException: broken").ShouldBeTrue();
     }
 
     /// <summary>What the owner knows after each step.</summary>
@@ -153,5 +173,10 @@ public sealed class NoticeLiveSessionTests
             Dispatcher.CurrentDispatcher);
         Dispatcher.PushFrame(frame);
         look.Stop();
+    }
+
+    private sealed class BrokenLog : IDiagnosticLog
+    {
+        public void Write(DiagnosticLevel level, string area, string message) => throw new InvalidOperationException("broken");
     }
 }

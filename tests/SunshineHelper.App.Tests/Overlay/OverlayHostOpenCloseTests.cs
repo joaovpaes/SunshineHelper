@@ -1,5 +1,6 @@
 using Shouldly;
 using SunshineHelper.Application.Controller;
+using SunshineHelper.Application.Diagnostics;
 using SunshineHelper.Domain.Gamepad;
 using Xunit;
 
@@ -127,6 +128,18 @@ public sealed class OverlayHostOpenCloseTests : OverlayHostTest
         Journal.ShouldBe(["surface:close", "unfreeze:200", "focus-async:asked", "focus:2000"]);
         Logged("gave the focus back to the game").ShouldBeTrue();
         Host.IsOpen.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void Fechar_que_para_no_meio_fica_no_log()
+    {
+        OpenReady();
+        Desktop.OnFocus = () => throw new InvalidOperationException("broken");
+
+        Press(GamepadButtons.B);
+
+        Host.IsOpen.ShouldBeFalse();
+        Services.Lines.Contains(DiagnosticLevel.Error, "[9010] close failed in the background: InvalidOperationException: broken").ShouldBeTrue();
     }
 
     [Fact]

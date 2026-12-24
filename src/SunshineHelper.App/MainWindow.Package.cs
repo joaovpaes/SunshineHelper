@@ -29,7 +29,7 @@ public partial class MainWindow
         }
 
         PackageWindowBox.SelectedIndex = 0;
-        _ = CreatePackageAsync(null, "tray");
+        _host.Fire(CreatePackageAsync(null, "tray"), "ui", "CreatePackageFromTray");
     }
 
     /// <summary>Puts a package on the Log screen, with what was hidden in it.</summary>

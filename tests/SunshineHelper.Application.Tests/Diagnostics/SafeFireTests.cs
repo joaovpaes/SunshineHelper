@@ -25,6 +25,22 @@ public class SafeFireTests
     }
 
     [Fact]
+    public async Task Falha_diz_onde_aconteceu()
+    {
+        await SafeFire.ObserveAsync(FailDeepAsync(1), _log, "overlay", "salvar controle");
+
+        _log.Entries.ShouldHaveSingleItem().Message.ShouldContain(nameof(FailDeepAsync));
+    }
+
+    [Fact]
+    public async Task Pilha_comprida_e_cortada_para_nao_encher_o_log()
+    {
+        await SafeFire.ObserveAsync(FailDeepAsync(200), _log, "overlay", "salvar controle");
+
+        _log.Entries.ShouldHaveSingleItem().Message.Length.ShouldBeLessThan(1_200);
+    }
+
+    [Fact]
     public async Task Tarefa_que_termina_bem_nao_escreve_nada()
     {
         await SafeFire.ObserveAsync(Task.CompletedTask, _log, "overlay", "salvar controle");
@@ -62,6 +78,16 @@ public class SafeFireTests
         await signal.Task.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
 
         log.Last.ShouldContain("depois");
+    }
+
+    private static async Task FailDeepAsync(int calls)
+    {
+        if (calls == 0)
+        {
+            throw new InvalidOperationException("quebrou");
+        }
+
+        await FailDeepAsync(calls - 1);
     }
 
     private sealed class ThrowingLog : IDiagnosticLog

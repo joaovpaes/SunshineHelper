@@ -4,6 +4,7 @@ using System.Security.Principal;
 using System.Text;
 using System.Text.Json;
 using SunshineHelper.Application.Channel;
+using SunshineHelper.Application.Diagnostics;
 using SunshineHelper.Protocol;
 
 namespace SunshineHelper.Infrastructure.Channel;
@@ -62,16 +63,19 @@ public sealed class NamedPipeChannelServer : IAsyncDisposable
     private const int RetryDelayMs = 1_000;
 
     private readonly TriggerChannelHandler _handler;
+    private readonly IDiagnosticLog _log;
     private readonly string _pipeName;
     private readonly CancellationTokenSource _stopping = new();
     private Task? _acceptLoop;
 
     /// <param name="handler">Answers the requests.</param>
+    /// <param name="log">Hears of a request that could not be answered.</param>
     /// <param name="pipeName">Only a test gives another name: on this one it would share the requests with the app
     /// installed on the PC (D-TESTE-CANAL-DO-APP).</param>
-    public NamedPipeChannelServer(TriggerChannelHandler handler, string pipeName = ChannelPipe.Name)
+    public NamedPipeChannelServer(TriggerChannelHandler handler, IDiagnosticLog log, string pipeName = ChannelPipe.Name)
     {
         _handler = handler;
+        _log = log;
         _pipeName = pipeName;
     }
 
@@ -122,11 +126,14 @@ public sealed class NamedPipeChannelServer : IAsyncDisposable
 
             // Deliberately not awaited: this connection finishes on its own while the
             // loop goes back to listening (see the remarks above). ServeAsync owns the
-            // stream from here, disposes it, and never throws.
-            _ = ServeAsync(pipe, serverLifetime);
+            // stream from here and disposes it.
+            ServeAsync(pipe, serverLifetime).Observe(_log, "channel", "answer a request");
         }
     }
 
+    /// <summary>One connection, from the request to the reply. After a failure there is nothing left to reply with, and the
+    /// auxiliary exits 0 either way; whatever the handler already started is the orchestrator's business, not this
+    /// connection's.</summary>
     private async Task ServeAsync(NamedPipeServerStream pipe, CancellationToken serverLifetime)
     {
         try
@@ -143,13 +150,6 @@ public sealed class NamedPipeChannelServer : IAsyncDisposable
 
                 await WriteResponseAsync(pipe, response, serverLifetime).ConfigureAwait(false);
             }
-        }
-        catch (Exception)
-        {
-            // This task is deliberately unobserved, so it must not throw. There is
-            // nothing left to reply with by this point, and the auxiliary exits 0 either
-            // way; whatever the handler already started is the orchestrator's business,
-            // not this connection's.
         }
         finally
         {

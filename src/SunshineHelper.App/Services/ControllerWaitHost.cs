@@ -21,8 +21,8 @@ internal sealed class ControllerWaitHost
     public ControllerWaitHost(AppHost host, Dispatcher dispatcher)
         : this(host.CreateControllerWaitNotice(), host.Live)
     {
-        host.StreamStarting += (_, _, _) => dispatcher.InvokeAsync(StreamStarted);
-        host.StreamEnded += () => dispatcher.InvokeAsync(StreamEnded);
+        host.StreamStarting += (_, _, _) => host.Fire(dispatcher.InvokeAsync(StreamStarted).Task, "controller", "start waiting for the controller");
+        host.StreamEnded += () => host.Fire(dispatcher.InvokeAsync(StreamEnded).Task, "controller", "stop waiting for the controller");
     }
 
     /// <summary>Without the app's events: the tests say when a stream starts and ends.</summary>

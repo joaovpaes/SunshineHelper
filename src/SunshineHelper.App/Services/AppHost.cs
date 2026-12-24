@@ -631,7 +631,7 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
             TimeProvider.System,
             diagnosticLog);
         var handler = new TriggerChannelHandler(orchestrator, settings, diagnosticLog, devices, quitCloser, offline ? null : silentLaunchers, offline ? null : playniteDesktop, new GatedAppCheck(new TriggerFiles(), settings));
-        var pipeServer = new NamedPipeChannelServer(handler);
+        var pipeServer = new NamedPipeChannelServer(handler, diagnosticLog);
 
         // T1: the session report, written off the channel's thread so the end of a session never waits for it.
         // PF2: the cost of the session (CPU and memory of this process), sampled only while a stream is on.
@@ -642,7 +642,8 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
         // E25c: only reads Windows' rule and writes it in the log (P8: detecting never changes).
         handler.SessionStartApplied += new GameDoNotDisturbReport(new WindowsGameDoNotDisturbSource(), diagnosticLog).Write;
         handler.SessionEndAnswered += costSampler.Stop;
-        handler.SessionEndAnswered += () => _ = Task.Run(() => SessionReportFile.TryWrite(FileDiagnosticLog.DefaultPath));
+        handler.SessionEndAnswered += () => Task.Run(() => SessionReportFile.TryWrite(FileDiagnosticLog.DefaultPath))
+            .Observe(diagnosticLog, "diagnostics", "write the session report");
         var host = new AppHost(settings, status, problems, handler, pipeServer, settingsService, store, diagnosticLog, devices, pause, gameWindows, gameNames, gameTargets, live, playniteGame)
         {
             SettingsFile = paths.Settings,
@@ -677,8 +678,11 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
         {
             // F-10: the log tells whether the event arrived (the recovery then logs what it did).
             diagnosticLog.Write(DiagnosticLevel.Info, "audio", DiagnosticEvents.AudioNewSession, "Nova sessão de áudio do Playnite.");
-            _ = playniteAudio.RecoverAsync();
+            RecoverAudioAsync().Observe(diagnosticLog, "audio", "recover the sound of Playnite");
         });
+
+        // Its own task, so an error does not go back to Windows, which is the one calling, and get lost.
+        async Task RecoverAudioAsync() => await playniteAudio.RecoverAsync().ConfigureAwait(false);
         int watchedDevices = await audioWatcher.StartAsync().ConfigureAwait(false);
         diagnosticLog.Write(
             DiagnosticLevel.Info,

@@ -22,4 +22,8 @@
     <ProjectReference Include="..\..\src\SunshineHelper.Infrastructure\SunshineHelper.Infrastructure.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Compile Include="..\SunshineHelper.Application.Tests\Session\ListDiagnosticLog.cs" Link="Shared\ListDiagnosticLog.cs" />
+  </ItemGroup>
+
 </Project>

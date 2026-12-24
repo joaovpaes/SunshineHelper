@@ -142,7 +142,7 @@ public sealed class OverlaySession
     public Task WarmUpAsync() => IsOpen ? Task.CompletedTask : _warmUp.RunAsync();
 
     /// <summary>Closes the overlay; see <see cref="CloseAsync"/>.</summary>
-    public void Close() => _ = CloseAsync();
+    public void Close() => CloseAsync().Observe(_fireLog, "overlay", "close");
 
     /// <summary>Closes the overlay, lets a paused game run again and, when the overlay took the
     /// focus, gives it back, in that order (docs/adr/0019-pausar-o-jogo-e-combos-menos-intrusivos.md,

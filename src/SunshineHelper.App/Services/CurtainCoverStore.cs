@@ -72,7 +72,8 @@ internal sealed class CurtainCoverStore : ICurtainCovers
         return name;
     }, worthTrying: true);
 
-    public void KeepIcon(string game, int processId) => _ = Task.Run(() => Icon(game, processId));
+    public void KeepIcon(string game, int processId) =>
+        Task.Run(() => Icon(game, processId)).Observe(_log, "curtain", "keep the icon of the game");
 
     private CurtainCover Find(string game, string coverPath, int processId) =>
         Cover(coverPath) is { } cover ? new(CurtainCoverSource.Playnite, cover)
