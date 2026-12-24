@@ -316,7 +316,7 @@ e não ofereceu forçar. O Playnite segue o processo: aberto de novo, o jogo se 
 4. **O mesmo jogo aberto de novo não cancela a conta:** ela é do processo antigo.
 5. **Desconexão simples não é pedido** e não começa conta; a de um pedido anterior continua.
 6. **Continuam iguais:** a segunda escolha em até 15 s (seção 2 e adendo 10) e "encerrar sem confirmar", que é escolha de quem ligou.
-   Perfil sem cortina: o cartão do canto faz a vez da pergunta.
+   Perfil sem cortina: o cartão do canto faz a vez da pergunta para quem mandou fechar; quem saiu pelo menu do jogo, ver o item 15.
 7. **Substitui** o "só pedir, nunca encerrar" do adendo 9 (item 5) só para o jogo que já não tem janela.
 8. **Jogo de administrador sem janela fica de fora:** ver a nota no ADR 0017, seção 3.
 9. **P3 e P13:** no "Sair do Jogo", tudo roda depois de responder ao Trigger. Nenhuma leitura periódica com o jogo aberto, só
