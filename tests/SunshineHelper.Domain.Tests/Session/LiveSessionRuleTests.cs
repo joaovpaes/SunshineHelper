@@ -129,7 +129,29 @@ public class LiveSessionRuleTests
             .ShouldBe(before with { Stream = null, Game = before.Game with { FollowedByPlaynite = null } });
     }
 
-    // D-CORTINA-SEM-CAPA-RETOMADA: the name goes even with the game still open. CE2 changes it here.
+    // D-CORTINA-SEM-CAPA-RETOMADA: only Playnite's file knows whether that game is still the one open.
+    [Theory]
+    [InlineData("Delta", "Steam", @"C:\Games\Delta", "delta.png")]
+    [InlineData("Echo", "EA", @"C:\Games\Echo", "echo.png")]
+    public void The_game_Playnites_file_names_is_the_one_of_the_stream_that_comes_back(string name, string source, string folder, string cover)
+    {
+        LiveSession back = LiveSessionRule.PlayniteAnswered(
+            LiveSessionRule.StreamStarting(LiveSessionRule.StreamEnded(Playing()), "Tablet", "Sofá", curtain: true), gameOpen: true);
+
+        LiveSessionRule.GameStillOpen(back, name, source, folder, cover).ShouldBe(back with
+        {
+            Game = new LiveGameFacts { Name = name, Source = source, Folder = folder, Cover = new LiveGameCover(name, cover), FollowedByPlaynite = true },
+        });
+    }
+
+    [Fact]
+    public void What_Playnites_file_does_not_say_about_the_open_game_is_unknown()
+    {
+        LiveGameFacts game = LiveSessionRule.GameStillOpen(Playing(), "Echo", string.Empty, string.Empty, string.Empty).Game;
+
+        (game.Name, game.Source, game.Folder, game.Cover).ShouldBe(("Echo", null, null, null));
+    }
+
     [Fact]
     public void A_stream_that_comes_back_knows_the_folder_and_the_picture_but_not_the_name()
     {

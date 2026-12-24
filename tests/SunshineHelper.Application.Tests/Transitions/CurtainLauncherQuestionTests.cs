@@ -299,20 +299,71 @@ public sealed class CurtainLauncherQuestionTests : CurtainServiceTest
         _log.Lines(DiagnosticEvents.CursorChanged).ShouldBeEmpty();
     }
 
-    /// <summary>A game start with Steam in front at one reading: the curtain asks it out of sight.</summary>
-    /// <summary>A on the question about a store that was hidden; Windows has not brought it yet.</summary>
-    private void AskToSeeAHiddenStoreThatComesLate()
+    // D-CORTINA-RESPONDE-NO-OVERLAY: the overlay is over the curtain and reads the same controller.
+    [Theory]
+    [InlineData(GamepadButtons.A)]
+    [InlineData(GamepadButtons.B)]
+    public void With_the_overlay_open_the_question_does_not_hear_the_controller(GamepadButtons button)
+    {
+        AskAboutAHiddenStore();
+        _live.ScreenChanged(LiveScreens.Overlay, shown: true);
+
+        _service.NeedsController.ShouldBeFalse();
+        _service.Buttons(GamepadButtons.None);
+        _service.Buttons(button);
+
+        _view!.Attention.ShouldBe(CurtainLauncher.Steam);
+        _log.Lines(DiagnosticEvents.CurtainLauncher)[^1].ShouldBe("asking about Steam (hidden, no game yet)");
+    }
+
+    // The app stops reading the controller for the curtain at whatever comes first, a reading or a tick.
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void The_button_that_closes_the_overlay_does_not_answer_the_question_behind_it(bool tick)
+    {
+        AskAboutAHiddenStore();
+        _service.Buttons(GamepadButtons.None);
+        _live.ScreenChanged(LiveScreens.Overlay, shown: true);
+        if (tick)
+        {
+            _service.Tick();
+        }
+        else
+        {
+            _service.Buttons(GamepadButtons.B);
+        }
+
+        _live.ScreenChanged(LiveScreens.Overlay, shown: false);
+        _service.Buttons(GamepadButtons.B);
+        _service.NeedsController.ShouldBeTrue("it was already held");
+
+        _service.Buttons(GamepadButtons.None);
+        _service.Buttons(GamepadButtons.B);
+        _service.NeedsController.ShouldBeFalse();
+    }
+
+    /// <summary>The question about a store that was minimized and stayed away.</summary>
+    private void AskAboutAHiddenStore()
     {
         HideSteam();
         _env.Focus(_playnite);
         _time.Now += CurtainTimings.Default.LauncherQuiet;
         _service.Tick();
+        _service.NeedsController.ShouldBeTrue();
+    }
+
+    /// <summary>A on the question about a store that was hidden; Windows has not brought it yet.</summary>
+    private void AskToSeeAHiddenStoreThatComesLate()
+    {
+        AskAboutAHiddenStore();
         _restoring = new TaskCompletionSource<bool>();
         _service.Buttons(GamepadButtons.None);
         _service.Buttons(GamepadButtons.A);
         _restoredWindows.ShouldBe([3000]);
     }
 
+    /// <summary>A game start with Steam in front at one reading: the curtain asks it out of sight.</summary>
     private void HideSteam()
     {
         StreamingWithoutCurtain();

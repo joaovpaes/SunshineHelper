@@ -87,7 +87,7 @@ As linhas estão na ordem de execução.
 | FL2 | A imagem do jogo continua na troca de resolução pelo overlay (D-FOTO-PRETA-RESOLUCAO) | — | 0.2 | Fluidez | feito | — | 0015 | — |
 | FL3 | Overlay sem trancos com o Playnite ocupado por trás (D-OVERLAY-TRANCO-PLAYNITE): provar a causa, depois corrigir | — | 0.2 | Fluidez | feito | FL1 | 0030 | — |
 | FL4 | Saída do overlay ao fechar o jogo (D-OVERLAY-FECHAR-TRAVA): medir depois do FL1 e corrigir se precisar | — | 0.2 | Fluidez | feito | FL1 | 0015 | — |
-| CE1 | **Forçar o jogo que não fecha em 45 s** (D-FECHAR-SEM-JANELA, D-PLAYNITE-PRESO-EM-EXECUCAO). Decisão do João (2026-12-23); a regra passa por ele antes do código | — | 0.2 | Controle | a fazer | REF9 | 0016, 0017, 0068 | — |
+| CE1 | **Forçar o jogo que não fecha em 45 s** (D-FECHAR-SEM-JANELA, D-PLAYNITE-PRESO-EM-EXECUCAO). Decisão do João (2026-12-23); a regra passa por ele antes do código | — | 0.2 | Controle | feito | REF9 | 0016, 0017, 0068 | — |
 | CE2 | **Toda cortina com saída escrita**; loja fechada pela pessoa volta ao Playnite; capa depois da retomada (D-LOJA-FECHADA-CORTINA, D-CORTINA-SEM-CAPA-RETOMADA). Fecha o E23; regra aprovada antes do código | — | 0.2 | Controle | a fazer | REF9 | 0034 | — |
 | CE3 | **"Encerrar sessão" confere se a transmissão acabou** e trata o que a segura (D-ENCERRAR-NAO-TERMINA); regra aprovada antes do código | — | 0.2 | Controle | a fazer | REF9 | 0068, 0062 | — |
 | CE4 | **Encerrar programas abertos antes da transmissão**, com confirmação. Decisão do João (2026-12-23); a regra passa por ele antes do código | — | 0.2 | Controle | a fazer | REF9 | 0016, 0021 | — |

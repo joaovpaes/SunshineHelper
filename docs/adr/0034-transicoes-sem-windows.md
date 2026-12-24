@@ -302,6 +302,47 @@ A parte do Playnite por sessão foi feita no E12 (adendos do ADR 0035). Launcher
   janela segue até os 45 s. Jogo que cai sozinho, sem pedido de fechar, não muda (pode estar reiniciando). Se o Windows
   recusar sempre, a cortina sai aos 15 s com o aviso de hoje.
 
+### Adendo CE2 (2026-12-24, aceito pelo autor: opção A): toda cortina com saída escrita
+- **Problema (D-LOJA-FECHADA-CORTINA; `app.log` de 2026-12-23):** a pessoa apertou A para ver a loja, saiu dela sem abrir o jogo, e a
+  cortina voltou sem nenhuma saída na tela. O limite era de mais 60 s; só o atalho do overlay respondia.
+- **Medido (`app.log` de 2026-12-12 a 12-24), só as cortinas que saíram com o destino à frente:**
+
+  | Cortina | Quantas | 95% até | Mais lenta | Passaram de 15 s |
+  |---|---|---|---|---|
+  | Conectar | 561 | 13,0 s | 25,9 s | 16 |
+  | Iniciar jogo | 401 | 15,1 s | 33,9 s | 23 |
+  | Fechar jogo | 271 | 8,2 s | 33,3 s | 5 |
+  | Jogo que saiu sozinho | 70 | 32,0 s | 37,0 s | 16 |
+
+- **Decisão:**
+  1. **Aos 15 s**, o aviso da tela 38 mostra a saída no rodapé, no botão **B**. Esperar não pede botão nenhum.
+
+     | Cortina | B | O que acontece |
+     |---|---|---|
+     | Iniciar jogo | Voltar ao Playnite | conta como início cancelado; nada é fechado |
+     | Fechar jogo, jogo que saiu | Voltar ao Playnite | o jogo segue saindo por trás; a conta do CE1 continua |
+     | Conectar | Ver a tela | a cortina sai; o perfil continua sendo aplicado |
+
+  2. **Loja pedindo atenção:** a mesma barra, com **A** "Mostrar" a loja. **B passa a ser "Voltar ao Playnite"**; "Continuar esperando" deixa
+     de ser um botão. A loja escondida é perguntada aos 15 s, não mais aos 20 s, para a barra não mudar duas vezes.
+  3. **Loja que sai da frente depois do A:** a cortina volta já com a saída na tela. Sem jogo em 30 s, volta sozinha ao Playnite (só 1 dos
+     401 inícios passou disso).
+  4. **A pergunta do CE1** (jogo que não fecha) toma o lugar desta barra.
+  5. **Overlay aberto:** a cortina não ouve o controle (D-CORTINA-RESPONDE-NO-OVERLAY). Botão já apertado quando a barra aparece, ou no
+     primeiro segundo dela, não responde, como no CE1.
+  6. **Retomada (D-CORTINA-SEM-CAPA-RETOMADA):** com um jogo aberto no Playnite, o nome, a loja, a pasta e a capa dele vêm do registro da extensão.
+- **Mudou do plano:** "loja fechada" não volta na hora. Loja que a pessoa fechou e loja que se escondeu porque o jogo vai abrir são iguais vistas
+  de fora: em 2026-12-23 08:25 a Steam sumiu e o jogo apareceu 0,5 s depois de a cortina voltar.
+- **Ficam de fora:** "Encerrando a sessão" e "Playnite saiu" (CE3) e "Voltando ao Playnite" (0,7 s no máximo; limite de 15 s).
+- **O Playnite segue achando que o jogo está abrindo.** O kit oficial de extensões não cancela o monitoramento; a função existe
+  (`GamesEditor.CancelGameMonitoring`, Playnite 10.67), mas é interna. Não é usada: não é meio oficial (P5) e, se o jogo abrisse depois, o
+  Playnite não o acompanharia. Ao escolher o mesmo jogo, o Playnite pergunta se cancela; com Sim, ele fica livre.
+- **Interruptor** desligado na primeira preview para os itens 1 a 4; 5 e 6 são consertos, sem interruptor.
+- **Descartado (opção B):** três botões na loja, com "Continuar esperando" no B e a saída no Y. A saída mudaria de lugar entre as cortinas.
+- **Riscos aceitos:** quem apertar B por hábito volta ao Playnite, sem fechar nada. Jogo que abre depois de "Voltar ao Playnite" aparece por cima
+  dele, sem cortina, e a janela dele não é vigiada. "Ver a tela" pode mostrar o Windows: a pessoa escolheu.
+- **PRs:** CE2a (itens 5 e 6), CE2b (itens 1, 2 e 4) e CE2c (item 3).
+
 ### Nota do spike S1 (2026-12-09)
 Cortina × JR1 a JR4 feito pelo teste automatizado no AP4 (`docs/plano/s1-resultado.md`): nenhum dos 4 usa tela cheia
 exclusiva (só sem borda); a cortina sem ativação e sem clique nunca tomou o foco (755 amostras) e o jogo chegou à frente;

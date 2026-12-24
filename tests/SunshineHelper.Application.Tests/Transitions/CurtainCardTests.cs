@@ -1,5 +1,6 @@
 using Shouldly;
 using SunshineHelper.Application.Pause;
+using SunshineHelper.Application.Playnite;
 using SunshineHelper.Application.Transitions;
 using SunshineHelper.Domain.Settings;
 using SunshineHelper.Domain.Transitions;
@@ -49,6 +50,60 @@ public sealed class CurtainCardTests : CurtainServiceTest
         Notice("starting");
 
         _asked.Count.ShouldBe(2);
+    }
+
+    // D-CORTINA-SEM-CAPA-RETOMADA: the app may even have been closed since that game started.
+    [Fact]
+    public void After_resuming_the_curtain_of_the_game_that_ends_shows_its_picture()
+    {
+        _found = _fromPlaynite;
+        ResumeWithTheGameInFront(new("Delta", 200, @"C:\Games\Delta", _start, "Steam", "cover.png"));
+
+        _env.Focus(_playnite);
+        _service.GameWindowGone();
+
+        _view!.Kind.ShouldBe(CurtainKind.GameEnded);
+        _view.Game.ShouldBe("Delta");
+        _view.Source.ShouldBe("Steam");
+        _view.Cover.ShouldBe(_fromPlaynite);
+        _asked.ShouldBe(["Delta|cover.png|0"]);
+    }
+
+    [Fact]
+    public void After_resuming_a_record_that_cannot_be_read_leaves_the_game_without_a_name()
+    {
+        ResumeWithTheGameInFront(game: null);
+
+        _env.Focus(_playnite);
+        _service.GameWindowGone();
+
+        _view!.Kind.ShouldBe(CurtainKind.GameEnded);
+        _view.Game.ShouldBeNull();
+        _view.Cover.ShouldBe(CurtainCover.Generated);
+    }
+
+    [Fact]
+    public void The_curtain_of_the_connection_stays_about_the_device_with_a_game_open()
+    {
+        _found = _fromPlaynite;
+        ResumeWithTheGameInFront(new("Delta", 200, @"C:\Games\Delta", _start, "Steam", "cover.png"));
+
+        _view!.Kind.ShouldBe(CurtainKind.Connect);
+        _view.Cover.ShouldBeNull();
+        _asked.ShouldBeEmpty();
+    }
+
+    private void ResumeWithTheGameInFront(PlayniteGameRecord? game)
+    {
+        _signal.Open = true;
+        _signal.Game = game;
+        _fakes.Record(@"C:\Games\Delta");
+        _fakes.Search.InFolder.Add(new FoundProcess(_game, 1, Elevated: false));
+        Connect();
+        _service.StreamApplied(true);
+        _env.Focus(_game);
+        TickTwice();
+        _service.IsActive.ShouldBeFalse();
     }
 
     [Fact]

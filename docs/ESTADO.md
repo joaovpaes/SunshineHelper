@@ -2,7 +2,9 @@
 Última atualização: 2026-12-24 · estável `v0.1.0` · preview `v0.2.0-preview.8` (teste: #575)
 
 ## Agora
-- **Próximo: CE2** (toda cortina com saída escrita): `docs/plano/plano-2026-12-23.md`; levar a regra ao João antes do código
+- **Próximo: CE2b** (a saída na cortina aos 15 s), depois CE2c: regra aprovada, adendo CE2 do ADR 0034. O João autorizou mesclar os PRs do
+  CE2 com CI verde
+- **CE2a feita:** capa do jogo depois da retomada; com o overlay aberto, a cortina não ouve o controle
 - **CE1 feito, desligado** (`closeGame.endStuck`; ADR 0016, adendo 14): sem janela há 45 s, encerra; com janela aos 15 s, a cortina pergunta. Falta no aparelho
 - **FL2 a FL4 feitas:** imagem do jogo na troca de resolução, relógio do overlay (`StreamTimer`) e quadros próprios (`ScreenPacedMove`)
 - **REF2 e REF5 feitos:** overlay e `AppHost` por assunto. Provas: `comparador-ref4.zip`, `separador-ref5.zip` e `provas-ref10.zip`, em `docs/plano/briefings/`
@@ -11,13 +13,11 @@
 - **Linha de base do Refino:** abaixo. Cópia em `docs/plano/briefings/linha-de-base-refino-2026-12-23`, fora do git
 - **Plano até a `rc.1`, aceito pelo João em 2026-12-23:** `docs/plano/plano-2026-12-23.md` (causa, prova, código e decisões de cada etapa)
 - **Ordem:** CE2 a CE5 (controle do estado) → E6 → `rc.1`
-- **Do CE2 ao CE5, a regra passa pelo João antes do código**, uma por vez (mudam ADR)
+- **Do CE3 ao CE5, a regra passa pelo João antes do código**, uma por vez (mudam ADR)
 - **O app publicado são dois arquivos** (`SunshineHelper.exe` e `PresentationFramework.dll`): sem a DLL ao lado, ele não abre (FL1)
 - **Com o João transmitindo:** não compilar, não dar push nem usar o tablet
 - Marco 0.2 · Transições: Fase 0 e Fase 1 mescladas, menos o E23 (falta o CE2) e o E6
 - O teste longo do João no celular (2026-12-23) vale pelo do Xbox. Provou o #580, o #581 e o #585; achou 6 defeitos, todos no plano
-- **Decisão do João (2026-12-22):** os comandos do Trigger vão só no atalho que abre o Playnite; noutro atalho é configuração errada, sem
-  código para isso
 - App de uso do João: `main` do #587, extensão 1.6.0; para voltar: `C:\Projetos\volta-main-92be585`
 - Bloqueios: nenhum. Problemas em aberto: `docs/progresso/ABERTOS.md` (gerado)
 - Toda sexta, antes das 17h: resumo da semana (`docs/regras/ciclo-e-cota.md`)

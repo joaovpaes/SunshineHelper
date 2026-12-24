@@ -121,8 +121,11 @@ public abstract class CurtainServiceTest : ICurtainSurface, IPlayniteNoticeSourc
 
         public bool GameIsOpen() => Open;
 
-        /// <summary>The curtain never asks which game: only whether one is open.</summary>
-        public PlayniteGameRecord? GameThatMayBeOpen() => throw new NotSupportedException();
+        /// <summary>What the file says; null when it cannot be read.</summary>
+        public PlayniteGameRecord? Game { get; set; }
+
+        /// <summary>A file left behind by a Playnite that is gone is never asked about: <see cref="Open"/> comes first.</summary>
+        public PlayniteGameRecord? GameThatMayBeOpen() => Open ? Game : throw new InvalidOperationException("no game is open");
 
         public IDisposable Watch(Action changed) => throw new NotSupportedException();
     }
