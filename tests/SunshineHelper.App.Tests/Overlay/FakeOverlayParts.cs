@@ -25,9 +25,13 @@ internal sealed class JournalPauser(List<string> journal) : IProcessPauser
         return Error is { } error ? throw error : FreezeResult;
     }
 
+    /// <summary>What happens when the game is asked to run again, before it does.</summary>
+    public Action? OnUnfreeze { get; set; }
+
     public ProcessPauseResult Unfreeze(ProcessIdentity process)
     {
         journal.Add("unfreeze:" + process.Id.ToString(CultureInfo.InvariantCulture));
+        OnUnfreeze?.Invoke();
         return Error is { } error ? throw error : UnfreezeResult;
     }
 }

@@ -18,7 +18,6 @@ namespace SunshineHelper.Application.Overlay;
 public sealed partial class OverlaySession
 {
     private static readonly TimeSpan _shortcutDelay = TimeSpan.FromMilliseconds(250);
-    private static readonly TimeSpan _windowsInterval = TimeSpan.FromSeconds(2);
 
     /// <summary>A frame this late is logged: the controller presses of 250 ms or more arrive together.</summary>
     private static readonly TimeSpan _slowFrame = TimeSpan.FromMilliseconds(250);
@@ -40,14 +39,13 @@ public sealed partial class OverlaySession
     private readonly OverlayProfileSaving _profiles;
     private readonly OverlayFeatureRows _features;
     private readonly OverlayStatusWatch _watch;
+    private readonly OverlayWindowsTab _windows;
+    private readonly OverlayControlTab _control;
     private readonly OverlayFrameTally _frames = new();
 
     private bool _closing;
-    private OverlayScreen _lastScreen;
-    private TimeSpan _nextWindowsRefresh;
     private TimeSpan? _lastTick;
     private TimeSpan _nextSlowFrameLog;
-    private bool _refreshingWindows;
     private bool _makingPackage;
 
     /// <summary>The app passes itself, <c>WindowsOverlayDesktop</c> and
@@ -70,6 +68,8 @@ public sealed partial class OverlaySession
         _profiles = new OverlayProfileSaving(host, _screen, _changes);
         _features = new OverlayFeatureRows(host, clock, _screen);
         _watch = new OverlayStatusWatch(host, desktop, clock, _fireLog, _screen, _freeze, _changes, _features, Close);
+        _windows = new OverlayWindowsTab(host, desktop, clock, _fireLog, _screen, _input, _freeze, _focus, CloseAsync);
+        _control = new OverlayControlTab(host, _fireLog, _screen, _input);
         _timer.Tick += OnTick;
     }
 
@@ -107,7 +107,7 @@ public sealed partial class OverlaySession
 
         _screen.Model.ConfigureShortcuts(new ShortcutsModel(_host.Settings.Current.Shortcuts.Effective()));
         _screen.Model.ConfigureControl(new ControlModel(_host.Settings.Current, null));
-        _screen.Model.ConfigureWindows(new WindowsModel(ListWindows(), new WindowRules(_host.Settings.Current, null)));
+        _screen.Model.ConfigureWindows(new WindowsModel(_windows.List(), new WindowRules(_host.Settings.Current, null)));
         _screen.Model.ConfigurePackage();
         if (MarkProblemOn)
         {
@@ -124,8 +124,7 @@ public sealed partial class OverlaySession
             _screen.Model.ConfigureMouse();
         }
 
-        _lastScreen = OverlayScreen.Home;
-        _nextWindowsRefresh = TimeSpan.Zero;
+        _windows.Begin();
 
         _opening.Start(openStarted);
     }
@@ -169,7 +168,7 @@ public sealed partial class OverlaySession
 
         // A recording in progress ends without saving, and the watcher's combos work again.
         _screen.Model.Control?.AbortRecording();
-        ShowControlNotice();
+        _control.ShowNotice();
         _input.ReleaseSuspension();
 
         IOverlaySurface window = _screen.Window;
@@ -242,7 +241,7 @@ public sealed partial class OverlaySession
             if (!_screen.Busy)
             {
                 var request = _screen.Model.FeedControl(_input.Sample(held));
-                changed = AfterControl(request);
+                changed = _control.AfterReading(request);
             }
         }
         else
@@ -267,7 +266,7 @@ public sealed partial class OverlaySession
                         _changes.ApplyAsync().Observe(_fireLog, "overlay", "apply change");
                         break;
                     case OverlayRequest.SaveControl:
-                        SaveControlAsync().Observe(_fireLog, "overlay", "save control");
+                        _control.SaveAsync().Observe(_fireLog, "overlay", "save control");
                         break;
                     case OverlayRequest.SaveProfile:
                         _profiles.SaveAsync().Observe(_fireLog, "overlay", "save to profile");
@@ -293,12 +292,12 @@ public sealed partial class OverlaySession
                     case OverlayRequest.BringWindowToFront:
                         if (_screen.Model.PendingWindow is { } chosen)
                         {
-                            BringWindowToFrontAsync(chosen).Observe(_fireLog, "overlay", "bring window to front");
+                            _windows.BringToFrontAsync(chosen).Observe(_fireLog, "overlay", "bring window to front");
                         }
 
                         return;
                     case OverlayRequest.BackToPlaynite:
-                        BackToPlayniteAsync().Observe(_fireLog, "overlay", "back to Playnite");
+                        _windows.BackToPlayniteAsync().Observe(_fireLog, "overlay", "back to Playnite");
                         return;
                     case OverlayRequest.CloseGame:
                         CloseGameAsync().Observe(_fireLog, "overlay", "close the game");
@@ -308,7 +307,7 @@ public sealed partial class OverlaySession
                         return;
                     case OverlayRequest.CloseWindow:
                     case OverlayRequest.EndWindow:
-                        RunWindowActionAsync(request).Observe(_fireLog, "overlay", "run window action");
+                        _windows.RunActionAsync(request).Observe(_fireLog, "overlay", "run window action");
                         break;
                     case OverlayRequest.SendShortcut:
                         if (_screen.Model.PendingShortcut is { } shortcut)
@@ -322,24 +321,13 @@ public sealed partial class OverlaySession
                 }
 
                 _input.SyncSuspension(_screen.Model.ControlSuspendsCombos);
-                ShowControlNotice();
+                _control.ShowNotice();
                 _profiles.ShowSaveRefusal();
                 changed = true;
             }
         }
 
-        if (_screen.Model.Screen != _lastScreen)
-        {
-            _lastScreen = _screen.Model.Screen;
-            if (_screen.Model.Screen == OverlayScreen.Windows)
-            {
-                RefreshWindowsAsync().Observe(_fireLog, "overlay", "refresh windows");
-            }
-        }
-        else if (_screen.Model.Screen == OverlayScreen.Windows && now >= _nextWindowsRefresh && !_refreshingWindows && !_screen.Busy)
-        {
-            RefreshWindowsAsync().Observe(_fireLog, "overlay", "refresh windows");
-        }
+        _windows.Tick(now);
 
         _watch.Tick(now);
 
@@ -365,247 +353,6 @@ public sealed partial class OverlaySession
         }
 
         _lastTick = now;
-    }
-
-    /// <summary>After a reading fed to a recording: keeps the watcher's combos suspended (or not)
-    /// as the recording needs, starts a save when one is asked for and shows how it ended. True
-    /// when what is on screen must be drawn again.</summary>
-    private bool AfterControl(OverlayRequest request)
-    {
-        _input.SyncSuspension(_screen.Model.ControlSuspendsCombos);
-        if (request == OverlayRequest.SaveControl)
-        {
-            SaveControlAsync().Observe(_fireLog, "overlay", "save control");
-        }
-
-        ShowControlNotice();
-
-        return _input.RecordingChanged(_screen.Model.Control);
-    }
-
-    private void ShowControlNotice()
-    {
-        var notice = _screen.Model.Control?.TakeNotice() ?? ControlNotice.None;
-        if (notice == ControlNotice.None)
-        {
-            return;
-        }
-
-        _screen.Say(notice is ControlNotice.Cancelled or ControlNotice.Aborted ? OverlayNoteKind.Info : OverlayNoteKind.Warn, "Overlay.Control.Notice." + notice);
-        _host.Log(DiagnosticLevel.Info, "overlay", "combo recording ended without saving: " + notice);
-    }
-
-    private async Task SaveControlAsync()
-    {
-        var edit = _screen.Model.Control?.PendingEdit;
-        string log = _screen.Model.Control?.PendingEditLog ?? "settings";
-        if (edit is null)
-        {
-            _screen.Model.ControlSaveFinished(succeeded: false);
-            return;
-        }
-
-        _screen.Busy = true;
-        _screen.Say(OverlayNoteKind.Info, "Overlay.Control.Saving");
-        _screen.Render();
-
-        string? error = null;
-        string cause = FailureCause.Unknown;
-        try
-        {
-            await _host.UpdateSettingsAsync(edit, CancellationToken.None);
-        }
-        catch (Exception ex) when (ex is InvalidOperationException or System.IO.IOException or UnauthorizedAccessException)
-        {
-            error = ex.Message;
-            cause = FailureCause.Key(ex);
-        }
-
-        _screen.Busy = false;
-        _screen.Model.ControlSaveFinished(succeeded: error is null);
-        if (error is null)
-        {
-            _screen.Say(OverlayNoteKind.Ok, "Overlay.Control.Saved");
-            _host.Log(DiagnosticLevel.Info, "overlay", "controller settings saved: " + log);
-        }
-        else
-        {
-            _screen.Say(OverlayNoteKind.Warn, "Overlay.Control.SaveFailed", _screen.Text(cause));
-            _host.Log(DiagnosticLevel.Warning, "overlay", "controller settings not saved (" + log + "): " + error);
-        }
-
-        _screen.Model.Control?.Update(_host.Settings.Current, _screen.Model.Control.ProfileId);
-        if (_screen.Window is not null)
-        {
-            _screen.Render();
-        }
-    }
-
-    /// <summary>The windows on the desktop now; empty (with a line in the log) when Windows
-    /// refuses to list them.</summary>
-    private IReadOnlyList<DesktopWindow> ListWindows()
-    {
-        try
-        {
-            return _host.WindowActions.List();
-        }
-        catch (Exception ex) when (ex is not OperationCanceledException)
-        {
-            _host.Log(DiagnosticLevel.Warning, "windows", "could not list the windows: " + ex.Message);
-            return [];
-        }
-    }
-
-    /// <summary>Reads the list and the rules again (on opening the screen, every 2 s while it is
-    /// on, and after each action); the selection stays on the same window.</summary>
-    private async Task RefreshWindowsAsync()
-    {
-        if (_refreshingWindows)
-        {
-            return;
-        }
-
-        _refreshingWindows = true;
-        try
-        {
-            WindowRules rules = await _host.WindowActions.ReadRulesAsync(CancellationToken.None);
-            var list = ListWindows();
-            if (_screen.Window is null || _screen.Model.Windows is not { } windows)
-            {
-                return;
-            }
-
-            windows.Update(list, rules);
-            _screen.Render();
-        }
-        catch (Exception ex) when (ex is not OperationCanceledException)
-        {
-            _host.Log(DiagnosticLevel.Warning, "windows", "could not refresh the list: " + ex.Message);
-        }
-        finally
-        {
-            _refreshingWindows = false;
-            _nextWindowsRefresh = _clock.Elapsed + _windowsInterval;
-        }
-    }
-
-    /// <summary>
-    /// A on the Windows screen (docs/adr/0021-tela-janelas-do-overlay.md, addendum of
-    /// 2026-11-29). The chosen window is asked for the focus while the overlay is still open:
-    /// the overlay is usually the window in front, and Windows lets the program in front give
-    /// the focus away, while a program in the background is often refused. If Windows refuses,
-    /// the overlay stays open and says so. A frozen game runs again first only when it is the
-    /// window chosen; for any other window it stays frozen until it is back in front.
-    /// </summary>
-    private async Task BringWindowToFrontAsync(DesktopWindow chosen)
-    {
-        string name = chosen.Process?.Name ?? "an unknown program";
-        _screen.Busy = true;
-
-        bool toPausedGame = _host.Pause.IsPausedGame(chosen.Process);
-        if (toPausedGame)
-        {
-            // A frozen game cannot take the focus. The A that chose it is still down: the game
-            // stays frozen until it is up, or it reads it as a press of its own.
-            await _input.WaitForReleaseAsync();
-            await _freeze.ReleaseAsync("the game is brought to the front");
-        }
-
-        if (_screen.Window is null)
-        {
-            // Closed meanwhile (the stream ended).
-            return;
-        }
-
-        bool restored = _desktop.Restore(chosen.Handle);
-        var outcome = _desktop.Focus(chosen.Handle);
-        string restoredText = restored ? ", restored from minimized" : string.Empty;
-        if (outcome == FocusOutcome.Refused)
-        {
-            _host.Log(DiagnosticLevel.Warning, "windows", "Windows did not bring '" + name + "' to the front" + restoredText + "; the overlay stays open");
-            _screen.Busy = false;
-            _screen.Model.Windows?.ActionFinished();
-            _screen.Say(OverlayNoteKind.Warn, "Overlay.Windows.FocusRefused");
-            _screen.Render();
-            return;
-        }
-
-        _host.Log(DiagnosticLevel.Info, "windows", "brought '" + name + "' to the front (" + OverlayFocus.Describe(outcome) + restoredText + ")");
-
-        if (!toPausedGame && _host.Pause.IsPaused)
-        {
-            _freeze.Hold(name);
-        }
-
-        _focus.ForgetPrevious();
-        _screen.Busy = false;
-        await CloseAsync();
-    }
-
-    /// <summary>X or Y on the Windows screen, after the confirmation. A paused game runs again
-    /// first: a frozen program does not answer a request to close.</summary>
-    private async Task RunWindowActionAsync(OverlayRequest request)
-    {
-        var windows = _screen.Model.Windows;
-        if (windows?.Target is not { } target)
-        {
-            windows?.ActionFinished();
-            return;
-        }
-
-        bool close = request == OverlayRequest.CloseWindow;
-        _screen.Busy = true;
-        _screen.Say(OverlayNoteKind.Info, close ? "Overlay.Windows.Closing" : "Overlay.Windows.Ending");
-        _screen.Render();
-
-        // Only the frozen game itself runs again first: a frozen program does not answer a
-        // request to close. Closing or ending another window keeps the game paused.
-        if (_host.Pause.IsPausedGame(target.Process))
-        {
-            await _freeze.ReleaseAsync("the game is closed from the overlay");
-        }
-
-        WindowActionOutcome? outcome = null;
-        string? error = null;
-        try
-        {
-            outcome = close
-                ? await _host.WindowActions.CloseAsync(target, CancellationToken.None)
-                : await _host.WindowActions.EndAsync(target, CancellationToken.None);
-        }
-        catch (Exception ex) when (ex is not OperationCanceledException)
-        {
-            error = ex.Message;
-            _host.Log(DiagnosticLevel.Warning, "windows", (close ? "close" : "end") + " failed: " + ex.Message);
-        }
-
-        _screen.Busy = false;
-        windows.ActionFinished();
-        if (outcome is { } done)
-        {
-            string program = done.ProcessName ?? "?";
-            string note = done.Status == WindowActionStatus.Blocked
-                ? _screen.Text("Overlay.Windows.Block." + done.Block)
-                : _screen.Fill("Overlay.Windows.Result." + done.Status, program);
-            _screen.SayText(
-                done.Status switch
-                {
-                    WindowActionStatus.Requested or WindowActionStatus.Ended => OverlayNoteKind.Ok,
-                    WindowActionStatus.Gone => OverlayNoteKind.Info,
-                    _ => OverlayNoteKind.Warn,
-                },
-                note);
-        }
-        else
-        {
-            _screen.Say(OverlayNoteKind.Warn, "Overlay.Windows.Error");
-        }
-
-        if (_screen.Window is not null)
-        {
-            _screen.Render();
-            await RefreshWindowsAsync();
-        }
     }
 
     /// <summary>Closes the overlay so the focus goes back to the game, waits a moment for Windows
