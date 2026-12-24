@@ -839,7 +839,7 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
     {
         var watchdog = new SunshineProcessWatchdog(new SunshineProcessProbe(), _handler, _store, TimeProvider.System, _diagnosticLog);
         var token = _stopping.Token;
-        _watchdogTask = Task.Run(() => watchdog.RunAsync(SunshineProcessWatchdog.DefaultInterval, token), CancellationToken.None);
+        _watchdogTask = SafeFire.RunLoopAsync(() => watchdog.RunAsync(SunshineProcessWatchdog.DefaultInterval, token), _diagnosticLog, "watchdog", "watch the Sunshine process");
     }
 
     /// <summary>The delayed close of the launchers the app opened (E24), also for a close left over from a run that
@@ -847,7 +847,7 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
     private void StartSilentLaunchers(SilentLaunchersModule module)
     {
         var token = _stopping.Token;
-        _silentLaunchersTask = Task.Run(() => module.RunAsync(token), CancellationToken.None);
+        _silentLaunchersTask = SafeFire.RunLoopAsync(() => module.RunAsync(token), _diagnosticLog, "launcher", "close the launchers the app opened");
     }
 
     /// <summary>Started by the app once the tray is there to show the warning, not by
@@ -855,8 +855,8 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
     public void StartTriggerWatch()
     {
         var token = _stopping.Token;
-        _triggerWatchTask = Task.Run(() => MissingTrigger.RunAsync(MissingTriggerWatch.DefaultInterval, token), CancellationToken.None);
-        _gamepadCheckTask = Task.Run(() => VirtualGamepad.RunAsync(VirtualGamepadCheck.DefaultInterval, token), CancellationToken.None);
+        _triggerWatchTask = SafeFire.RunLoopAsync(() => MissingTrigger.RunAsync(MissingTriggerWatch.DefaultInterval, token), _diagnosticLog, "trigger", "look for the Trigger");
+        _gamepadCheckTask = SafeFire.RunLoopAsync(() => VirtualGamepad.RunAsync(VirtualGamepadCheck.DefaultInterval, token), _diagnosticLog, "gamepad", "check the virtual controller");
     }
 
     /// <summary>Stops every combo from firing until the returned handle is disposed (the overlay
@@ -954,7 +954,7 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
         watcher.SessionEnded += CloseGameAlert.Reset;
         watcher.SessionEnded += () => Pause.ResumeAsync("the stream ended", CancellationToken.None).Observe(_diagnosticLog, "pause", "resume after the stream ended");
 
-        _controllerTask = Task.Run(() => watcher.RunAsync(token), CancellationToken.None);
+        _controllerTask = SafeFire.RunLoopAsync(() => watcher.RunAsync(token), _diagnosticLog, "controller", "read the controllers");
     }
 
     private async Task RunCloseGameAsync(CloseGameService closeGame, CancellationToken cancellationToken)
@@ -996,7 +996,7 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
         var source = new SunshineLogFileSource(current.SunshineLogPath, current.Timing.LogPollIntervalMs);
         var monitor = new SunshineSessionMonitor(source, _handler, _store, Settings, _diagnosticLog);
         monitor.StreamEnded += CountStreamEnd;
-        _monitorTask = Task.Run(() => monitor.RunAsync(token), CancellationToken.None);
+        _monitorTask = SafeFire.RunLoopAsync(() => monitor.RunAsync(token), _diagnosticLog, "monitor", "read the Sunshine log");
     }
 
     private async Task StopLogMonitorAsync()
@@ -1008,15 +1008,7 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
         }
 
         await _monitorStopping.CancelAsync().ConfigureAwait(false);
-        try
-        {
-            await _monitorTask.ConfigureAwait(false);
-        }
-        catch (OperationCanceledException)
-        {
-            // Expected: the token above is what stopped it.
-        }
-
+        await _monitorTask.ConfigureAwait(false);
         _monitorStopping.Dispose();
         _monitorStopping = null;
         _monitorTask = null;

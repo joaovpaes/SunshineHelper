@@ -8,7 +8,7 @@ Abra este arquivo antes de planejar qualquer código novo que exija teste.
   controle, sensação de latência).
 - **Código novo que exija teste traz, no mesmo PR, um estudo curto de automação** (seção "Automação" do PR, 3 a 6 linhas):
   1. o que precisa ser provado;
-  2. como automatizar (tomada/falso, `FakeTimeProvider`, passo da CI no runner Windows, teste de arquitetura);
+  2. como automatizar (tomada/falso, `FakeTimeProvider`, `TimerClock` quando há espera ou relógio, passo da CI no runner Windows, teste de arquitetura);
   3. o que **não** dá para automatizar e por quê (vira roteiro em `docs/testes/<id>.md` para o AP4);
   4. o que foi automatizado agora e o que fica como dívida (com ID no ROADMAP).
 - Roteiro manual sem esse estudo não vale: o PR volta. Roteiro que o estudo mostrar ser automatizável vira teste, e o

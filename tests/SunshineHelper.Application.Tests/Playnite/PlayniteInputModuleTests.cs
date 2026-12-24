@@ -4,6 +4,7 @@ using SunshineHelper.Application.Diagnostics;
 using SunshineHelper.Application.Playnite;
 using SunshineHelper.Application.Session;
 using SunshineHelper.Application.Tests.Channel;
+using SunshineHelper.Application.Tests.Settings;
 using SunshineHelper.Domain.Session;
 using SunshineHelper.Domain.Settings;
 using Xunit;
@@ -17,9 +18,10 @@ public class PlayniteInputModuleTests
     private readonly FakeSignal _game = new();
     private readonly FakeActivation _activation = new();
     private readonly FakeFinder _finder = new();
-    private readonly TimerClock _time = new();
+    private readonly TimerClock _time = new(DateTimeOffset.UnixEpoch);
     private readonly ListLog _log = new();
     private string? _front = "Playnite.FullscreenApp";
+    private Exception? _frontError;
 
     [Fact]
     public async Task Jogo_fechado_com_o_Playnite_na_frente_avisa_duas_vezes()
@@ -224,80 +226,75 @@ public class PlayniteInputModuleTests
         _game.Set(true);
     }
 
+    // D-LACO-PARA-NO-ERRO: a timer and the file watcher run these on threads of their own, where an error ends the app.
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Um_erro_ao_olhar_o_Playnite_nao_derruba_o_app_nem_para_a_vigia(bool whenTelling)
+    {
+        await StartWithGameInFront();
+        var error = new InvalidOperationException("broken");
+        _activation.PlaceError = whenTelling ? null : error;
+        _activation.TellError = whenTelling ? error : null;
+        _time.Advance(TimeSpan.FromMinutes(1));
+        _activation.PlaceError = _activation.TellError = null;
+        _activation.Awake = true;
+
+        _time.Advance(TimeSpan.FromSeconds(2));
+
+        _activation.Awake.ShouldBeFalse();
+        _log.Messages.ShouldContain(message => message.Contains("[9010]", StringComparison.Ordinal) && message.Contains("broken", StringComparison.Ordinal));
+        _log.Messages.Count(message => message.Contains("broken", StringComparison.Ordinal)).ShouldBeLessThanOrEqualTo(31, "at the slow pace, not four lines a second");
+    }
+
+    [Fact]
+    public async Task Um_erro_ao_avisar_o_Playnite_nao_derruba_o_app()
+    {
+        _game.IsOpen = true;
+        await Start();
+        _frontError = new InvalidOperationException("broken");
+
+        _game.Set(false);
+        _time.Advance(TimeSpan.FromSeconds(3));
+        _activation.Windows.ShouldBeEmpty();
+        _frontError = null;
+        _time.Advance(TimeSpan.FromSeconds(3));
+
+        _activation.Windows.ShouldBe([Window]); // The second of the two notices.
+        _log.Messages.ShouldContain(message => message.Contains("broken", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task Um_erro_ao_ler_o_jogo_do_Playnite_nao_derruba_o_app()
+    {
+        await Start();
+        _front = "SomeGame";
+        _game.Error = new InvalidOperationException("broken");
+        _game.Set(true);
+        _game.Error = null;
+        _activation.Awake = true;
+
+        _game.Set(true); // The file is created and then written: two events.
+        _time.Advance(TimeSpan.FromSeconds(1));
+
+        _activation.Awake.ShouldBeFalse();
+        _log.Messages.ShouldContain(message => message.Contains("broken", StringComparison.Ordinal));
+    }
+
     private PlayniteInputModule NewModule()
     {
         _activation.InFront = () => _front == "Playnite.FullscreenApp";
         return new(
             _game,
             _finder,
-            () => _front is null
+            () => _frontError is not null ? throw _frontError
+                : _front is null
                 ? ForegroundWindow.Nothing
                 : new ForegroundWindow(ForegroundStatus.Found, new ProcessIdentity(7, _front, DateTimeOffset.UnixEpoch), Window),
             _activation,
             new FakeCurrentSettingsProvider(AppSettings.CreateDefault()),
             _time,
             _log);
-    }
-
-    /// <summary>A clock whose one-shot timers fire while it is advanced; one that fired can be armed again.</summary>
-    private sealed class TimerClock : TimeProvider
-    {
-        private readonly List<Timer> _timers = [];
-        private TimeSpan _now;
-
-        public override ITimer CreateTimer(TimerCallback callback, object? state, TimeSpan dueTime, TimeSpan period)
-        {
-            var timer = new Timer(this, () => callback(state));
-            timer.Change(dueTime, period);
-            return timer;
-        }
-
-        public void Advance(TimeSpan by)
-        {
-            TimeSpan until = _now + by;
-            while (_timers.Where(t => t.Due <= until).MinBy(t => t.Due) is { } next)
-            {
-                _now = next.Due;
-                _timers.Remove(next);
-                next.Fire();
-            }
-
-            _now = until;
-        }
-
-        private sealed class Timer(TimerClock owner, Action fire) : ITimer
-        {
-            private bool _disposed;
-
-            public TimeSpan Due { get; private set; }
-
-            public void Fire() => fire();
-
-            public bool Change(TimeSpan dueTime, TimeSpan period)
-            {
-                if (_disposed)
-                {
-                    return false;
-                }
-
-                Due = owner._now + dueTime;
-                owner._timers.Remove(this);
-                owner._timers.Add(this);
-                return true;
-            }
-
-            public void Dispose()
-            {
-                _disposed = true;
-                owner._timers.Remove(this);
-            }
-
-            public ValueTask DisposeAsync()
-            {
-                Dispose();
-                return ValueTask.CompletedTask;
-            }
-        }
     }
 
     private sealed class FakeActivation : IPlayniteActivation
@@ -315,8 +312,13 @@ public class PlayniteInputModuleTests
 
         public nint Closed { get; set; }
 
+        public Exception? PlaceError { get; set; }
+
+        public Exception? TellError { get; set; }
+
         public PlaynitePlace Place(nint window) =>
-            window == Closed ? PlaynitePlace.Gone
+            PlaceError is not null ? throw PlaceError
+            : window == Closed ? PlaynitePlace.Gone
             : InFront() ? PlaynitePlace.InFront
             : PlaynitePlace.Behind;
 
@@ -329,6 +331,11 @@ public class PlayniteInputModuleTests
 
         public bool Deactivate(nint window)
         {
+            if (TellError is not null)
+            {
+                throw TellError;
+            }
+
             Quieted.Add(window);
             Awake = false;
             return true;
@@ -363,7 +370,9 @@ public class PlayniteInputModuleTests
 
         public bool Watching => _changed is not null;
 
-        public bool GameIsOpen() => IsOpen;
+        public Exception? Error { get; set; }
+
+        public bool GameIsOpen() => Error is null ? IsOpen : throw Error;
 
         /// <summary>The controller never asks which game: only whether one is open.</summary>
         public PlayniteGameRecord? GameThatMayBeOpen() => throw new NotSupportedException();

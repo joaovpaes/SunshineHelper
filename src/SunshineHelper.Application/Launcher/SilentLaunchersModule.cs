@@ -27,6 +27,8 @@ public sealed class SilentLaunchersModule : IEnvironmentModule, IDisposable
 {
     public const string ModuleId = "silent-launchers";
 
+    private const string Area = "launcher";
+
     private const int CurrentPayloadVersion = 1;
 
     private static readonly TimeSpan _pollInterval = TimeSpan.FromSeconds(30);
@@ -173,25 +175,33 @@ public sealed class SilentLaunchersModule : IEnvironmentModule, IDisposable
     }
 
     /// <summary>Looks at what is waiting to be closed until the app stops. The first look is right away, so a close
-    /// that came due while the app was not running happens at the next start.</summary>
+    /// that came due while the app was not running happens at the next start. A look that fails goes to the log and the
+    /// next one comes all the same (D-LACO-PARA-NO-ERRO).</summary>
     public async Task RunAsync(CancellationToken cancellationToken)
     {
-        while (!cancellationToken.IsCancellationRequested)
+        try
         {
-            try
+            while (true)
             {
-                await CloseDueAsync(cancellationToken).ConfigureAwait(false);
+                await SafeFire.ObserveAsync(LookAsync(cancellationToken), _log, Area, "close the launchers that are due").ConfigureAwait(false);
                 await Task.Delay(_pollInterval, _timeProvider, cancellationToken).ConfigureAwait(false);
             }
-            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
-            {
-                return;
-            }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-            {
-                Log(DiagnosticLevel.Warning, DiagnosticEvents.SilentLauncherFileProblem, "silent launchers: the pending file could not be used - " + ex.Message);
-                await Task.Delay(_pollInterval, _timeProvider, cancellationToken).ConfigureAwait(false);
-            }
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            // The app is shutting down.
+        }
+    }
+
+    private async Task LookAsync(CancellationToken cancellationToken)
+    {
+        try
+        {
+            await CloseDueAsync(cancellationToken).ConfigureAwait(false);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            Log(DiagnosticLevel.Warning, DiagnosticEvents.SilentLauncherFileProblem, "silent launchers: the pending file could not be used - " + ex.Message);
         }
     }
 
@@ -330,7 +340,7 @@ public sealed class SilentLaunchersModule : IEnvironmentModule, IDisposable
             && DateTimeOffset.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out value);
     }
 
-    private void Log(DiagnosticLevel level, DiagnosticEvent code, string message) => _log.Write(level, "launcher", code, message);
+    private void Log(DiagnosticLevel level, DiagnosticEvent code, string message) => _log.Write(level, Area, code, message);
 
     private sealed record OwnedLauncher(CurtainLauncher Launcher, int ProcessId, DateTimeOffset StartedAt, DateTimeOffset? Due);
 }

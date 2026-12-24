@@ -1,5 +1,6 @@
 using Shouldly;
 using SunshineHelper.Application.Channel;
+using SunshineHelper.Application.Diagnostics;
 using SunshineHelper.Application.Monitoring;
 using SunshineHelper.Application.Tests.Channel;
 using SunshineHelper.Application.Tests.Session;
@@ -285,6 +286,38 @@ public class SunshineSessionMonitorTests
 
         test.Store.Exists().ShouldBeFalse("o perfil é do Playnite, que já foi encerrado");
         curtains.ShouldBe(0, "a cortina de conexão só aparece quando o app aplica um perfil");
+    }
+
+    // D-LACO-PARA-NO-ERRO: the reading used to end for good, and with it every disconnect and resume until the app started again.
+    [Fact]
+    public async Task RunAsync_um_evento_que_falha_nao_para_a_leitura_do_log()
+    {
+        var cancellationToken = TestContext.Current.CancellationToken;
+        var test = new OrchestratorTest();
+        var log = new ListDiagnosticLog();
+        var profile = TestProfiles.FollowClient() with { RevertOnDisconnect = true };
+        using var handler = NewHandler(test, profile, out var settingsProvider);
+        handler.SessionStartApplied += () => throw new InvalidOperationException("broken");
+        var source = new FakeSunshineLogSource(
+            [
+                "[2026-11-22 09:09:39.998]: Info: CLIENT DISCONNECTED",
+                "[2026-11-22 09:09:40.350]: Debug: Session ended",
+                "[2026-11-22 09:09:48.354]: Debug: DESTINATION :: /resume",
+                "[2026-11-22 09:09:49.649]: Info: CLIENT CONNECTED",
+                "[2026-11-22 09:11:39.998]: Info: CLIENT DISCONNECTED",
+                "[2026-11-22 09:11:40.350]: Debug: Session ended",
+            ]);
+        var monitor = new SunshineSessionMonitor(source, handler, test.Store, settingsProvider, log);
+        await test.Orchestrator.ApplyAsync(profile, TestProfiles.Request(), cancellationToken);
+
+        await monitor.RunAsync(cancellationToken);
+
+        test.Store.Exists().ShouldBeFalse("a segunda desconexão também tem que devolver o PC ao estado anterior");
+        log.Entries.ShouldContain(entry =>
+            entry.Level == DiagnosticLevel.Error
+            && entry.Area == "monitor"
+            && entry.Message.Contains(nameof(SunshineSessionEvent.Resumed), StringComparison.Ordinal)
+            && entry.Message.Contains("broken", StringComparison.Ordinal));
     }
 
     /// <summary>Hands the monitor each event in the order Sunshine logs them.</summary>

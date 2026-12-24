@@ -46,17 +46,50 @@ public static class SafeFire
         }
         catch (Exception ex)
         {
-            try
-            {
-                log.Write(
-                    DiagnosticLevel.Error,
-                    area,
-                    $"[{FailedCode}] {what} failed in the background: {ex.GetType().Name}: {ex.Message}{Where(ex)}");
-            }
-            catch (Exception)
-            {
-                // The log must never take the app down; a line that cannot be written is dropped.
-            }
+            Tell(ex, log, area, what);
+        }
+    }
+
+    /// <summary>The same for work that is not a task: what a timer or Windows runs on a thread of its own, where an error ends
+    /// the app.</summary>
+    public static void Run(Action work, IDiagnosticLog log, string area, string what)
+    {
+        ArgumentNullException.ThrowIfNull(work);
+        ArgumentNullException.ThrowIfNull(log);
+
+        try
+        {
+            work();
+        }
+        catch (Exception ex)
+        {
+            Tell(ex, log, area, what);
+        }
+    }
+
+    /// <summary>Starts a loop that lasts as long as the app, away from the caller's thread. The loop itself goes on after a bad
+    /// round. One that ended by an error all the same would be known only when the app closes and waits for it, and would cut
+    /// the closing short: the log tells it at once.</summary>
+    public static Task RunLoopAsync(Func<Task> loop, IDiagnosticLog log, string area, string what)
+    {
+        ArgumentNullException.ThrowIfNull(loop);
+        ArgumentNullException.ThrowIfNull(log);
+
+        return ObserveAsync(Task.Run(loop), log, area, what);
+    }
+
+    private static void Tell(Exception ex, IDiagnosticLog log, string area, string what)
+    {
+        try
+        {
+            log.Write(
+                DiagnosticLevel.Error,
+                area,
+                $"[{FailedCode}] {what} failed in the background: {ex.GetType().Name}: {ex.Message}{Where(ex)}");
+        }
+        catch (Exception)
+        {
+            // The log must never take the app down; a line that cannot be written is dropped.
         }
     }
 

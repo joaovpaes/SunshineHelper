@@ -20,7 +20,8 @@ public sealed class SilentLaunchersModuleTests : IDisposable
 {
     private static readonly DateTimeOffset _start = new(2026, 12, 12, 20, 0, 0, TimeSpan.Zero);
 
-    private readonly FakeTimeProvider _time = new(_start);
+    private readonly TimerClock _time = new(_start);
+    private readonly ListDiagnosticLog _log = new();
     private readonly FakeProcessController _processes = new();
     private readonly FakeSessionSnapshotStore _file = new();
     private readonly FakeFlags _flags = new();
@@ -42,7 +43,7 @@ public sealed class SilentLaunchersModuleTests : IDisposable
         new FakeCurrentSettingsProvider(_settings),
         _flags,
         () => _sessionActive,
-        NullDiagnosticLog.Instance,
+        _log,
         _time);
 
     public void Dispose() => _module?.Dispose();
@@ -207,6 +208,41 @@ public sealed class SilentLaunchersModuleTests : IDisposable
         await Module.CloseDueAsync(Token);
 
         _programs.Started.ShouldBeEmpty();
+    }
+
+    // D-LACO-PARA-NO-ERRO: the loop used to end for good, and what the app opened stayed open until the app started again.
+    [Fact]
+    public async Task Um_erro_inesperado_nao_para_o_fechamento_dos_launchers()
+    {
+        await ApplyAsync();
+        await RevertAsync();
+        _processes.FindError = new InvalidOperationException("broken");
+        using var stopping = CancellationTokenSource.CreateLinkedTokenSource(Token);
+        Task running = Module.RunAsync(stopping.Token);
+        _time.Advance(TimeSpan.FromMinutes(6));
+        _programs.Started.Count.ShouldBe(1);
+
+        _processes.FindError = null;
+        _time.Advance(TimeSpan.FromMinutes(1));
+
+        _programs.Started[^1].ShouldBe("steam.exe -shutdown");
+        _log.Contains(DiagnosticLevel.Error, "broken").ShouldBeTrue();
+        await stopping.CancelAsync();
+        await running;
+    }
+
+    [Fact]
+    public async Task Fechar_o_app_logo_depois_de_um_arquivo_preso_termina_sem_erro()
+    {
+        await ApplyAsync();
+        _file.ThrowOnRead = new IOException("busy");
+        using var stopping = CancellationTokenSource.CreateLinkedTokenSource(Token);
+        Task running = Module.RunAsync(stopping.Token);
+        _log.Contains(DiagnosticLevel.Warning, "busy").ShouldBeTrue();
+
+        await stopping.CancelAsync();
+
+        await running; // As the app does when it closes: an error here would skip the rest of the closing.
     }
 
     private sealed class FakePrograms(FakeProcessController processes, FakeTimeProvider time) : ILauncherPrograms
