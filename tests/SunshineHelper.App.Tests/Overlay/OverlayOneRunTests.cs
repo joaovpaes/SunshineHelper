@@ -29,7 +29,7 @@ public sealed class OverlayOneRunTests : OverlayHostTest
         // What the task does when it succeeds: the overlay is the window in front.
         Desktop.Foreground = FakeOverlayDesktop.OverlayHandle;
         hold.SetResult();
-        SpinWait.SpinUntil(() => Journal.Contains("surface:reveal"), TimeSpan.FromSeconds(2)).ShouldBeTrue();
+        Eventually(() => Journal.Contains("surface:reveal"));
         Clock.Advance(TimeSpan.FromMilliseconds(300));
 
         Journal.ShouldContain("task:SuspendAndFocus:200:777");
@@ -88,7 +88,7 @@ public sealed class OverlayOneRunTests : OverlayHostTest
         Host.Close();
         hold.SetResult();
 
-        SpinWait.SpinUntil(() => Journal.Contains("task:Resume:200"), TimeSpan.FromSeconds(2)).ShouldBeTrue();
+        Eventually(() => Journal.Contains("task:Resume:200"));
         Journal.ShouldNotContain("surface:reveal");
         Journal.ShouldContain("surface:close");
     }

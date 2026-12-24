@@ -17,7 +17,8 @@ public sealed class ReducedMotionTests
     [Fact]
     public void A_file_that_animates_reads_ClientAreaAnimation()
     {
-        var animating = Sources("*.cs").Where(path => File.ReadAllText(path).Contains("BeginAnimation(", StringComparison.Ordinal)).ToList();
+        var animating = Sources("*.cs").Where(path => File.ReadAllText(path).Contains("BeginAnimation(", StringComparison.Ordinal)
+            || File.ReadAllText(path).Contains("new ScreenPacedMove(", StringComparison.Ordinal)).ToList();
 
         animating.ShouldNotBeEmpty();
         animating.Where(path => !File.ReadAllText(path).Contains("SystemParameters.ClientAreaAnimation", StringComparison.Ordinal))

@@ -186,4 +186,9 @@ internal sealed class FakeOverlaySurface(List<string> journal) : IOverlaySurface
     }
 
     public void Close() => journal.Add("surface:close");
+
+    /// <summary>The way out, kept going until the test ends it; null when it is over at once.</summary>
+    public TaskCompletionSource? WayOut { get; set; }
+
+    public Task WaitUntilGoneAsync() => WayOut?.Task ?? Task.CompletedTask;
 }

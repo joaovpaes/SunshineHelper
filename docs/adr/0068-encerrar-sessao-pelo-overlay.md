@@ -23,7 +23,8 @@ Playnite fecha. Evidência no PC do autor:
 1. **Linha "Encerrar sessão" na aba Início**, a última, depois de "Fechar o jogo", atrás do interruptor
    `overlay.endSession`, **desligado** na primeira preview. Pergunta antes: **A** encerra, **B** cancela.
 2. **A sequência**, depois do A:
-   1. o overlay espera soltar o A, descongela o jogo e o Playnite (programa congelado não responde) e fecha;
+   1. o overlay espera soltar o A, descongela o jogo e o Playnite (programa congelado não responde) e fecha (desde o FL4,
+      fecha primeiro e descongela depois: ADR 0016, adendo 13);
    2. o app pede para o jogo fechar, como clicar no X dele, e espera até 15 s;
    3. espera o Playnite registrar o fim do jogo (até 5 s), para não perder o tempo de jogo;
    4. pede ao Playnite que saia pelo `--shutdown` e espera até 15 s;

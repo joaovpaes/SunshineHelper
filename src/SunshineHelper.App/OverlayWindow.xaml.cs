@@ -2,6 +2,8 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Interop;
 using System.Windows.Media.Animation;
+using System.Windows.Threading;
+using SunshineHelper.Application.Diagnostics;
 using SunshineHelper.Application.Overlay;
 using SunshineHelper.Infrastructure.Display;
 using SunshineHelper.Infrastructure.Overlay;
@@ -151,6 +153,10 @@ public partial class OverlayWindow : Window, IOverlaySurface
 
     void IOverlaySurface.Close() => Dismiss();
 
+    private readonly TaskCompletionSource _gone = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+    Task IOverlaySurface.WaitUntilGoneAsync() => _gone.Task;
+
     /// <summary>A frozen game stays at the old size after the resolution changes: the window takes the
     /// new screen and the scrim stops letting through (D-OVERLAY-RESOLUCAO-CONGELADO). With the picture of the game the
     /// window is already opaque, so the veil stays as it is (FL2): the picture fills the new screen as far as its own
@@ -190,6 +196,9 @@ public partial class OverlayWindow : Window, IOverlaySurface
 
     /// <summary>Told the frame count of each slide (D-OVERLAY-FLUIDEZ-60FPS); null measures nothing.</summary>
     internal Action<string>? CadenceLog { get; set; }
+
+    /// <summary>Where a move that broke is told.</summary>
+    internal IDiagnosticLog Errors { get; init; } = NullDiagnosticLog.Instance;
 
     /// <summary>False when Windows is set to reduce animations.</summary>
     internal bool Animates { get; set; } = SystemParameters.ClientAreaAnimation;
@@ -254,9 +263,15 @@ public partial class OverlayWindow : Window, IOverlaySurface
         return slide;
     }
 
-    /// <summary>The way in (Motion.Overlay); nothing to do when Windows is set to reduce animations.</summary>
-    private void SlideIn(System.Windows.Media.TranslateTransform? slide) =>
-        slide?.BeginAnimation(System.Windows.Media.TranslateTransform.XProperty, Motion(slide.X, 0, "slide in"));
+    /// <summary>The way in; nothing to do when Windows is set to reduce animations.</summary>
+    private void SlideIn(System.Windows.Media.TranslateTransform? slide)
+    {
+        if (slide is not null)
+        {
+            double from = slide.X;
+            OnThisWindow(() => MoveAsync("slide in", share => slide.X = from * (1 - share)), "slide in");
+        }
+    }
 
     /// <summary>
     /// The way out: the panel slides back to the left while the window fades, then it closes. It does not
@@ -278,73 +293,85 @@ public partial class OverlayWindow : Window, IOverlaySurface
 
         _leaving = true;
         IsHitTestVisible = false;
+        OnThisWindow(LeaveAsync, "slide out");
+    }
+
+    /// <summary>Starts a move whose steps always come back to the thread of this window, with the priority of what is drawn,
+    /// whatever called it.</summary>
+    private void OnThisWindow(Func<Task> move, string what)
+    {
+        var before = SynchronizationContext.Current;
+        SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext(Dispatcher, DispatcherPriority.Render));
+        try
+        {
+            move().Observe(Errors, "overlay", what);
+        }
+        finally
+        {
+            SynchronizationContext.SetSynchronizationContext(before);
+        }
+    }
+
+    private async Task LeaveAsync()
+    {
         if (PanelBorder.RenderTransform is not System.Windows.Media.TranslateTransform slide)
         {
             slide = new System.Windows.Media.TranslateTransform();
             PanelBorder.RenderTransform = slide;
         }
 
-        var fade = Motion(1, 0);
-        fade.Completed += (_, _) => Close();
-        slide.BeginAnimation(System.Windows.Media.TranslateTransform.XProperty, Motion(slide.X, -PanelBorder.Width, "slide out"));
-        Root.BeginAnimation(OpacityProperty, fade);
-    }
-
-    /// <summary>A move of the panel: Motion.Overlay and Motion.Curve, at the refresh rate of the screen.</summary>
-    private DoubleAnimationUsingKeyFrames Motion(double from, double to, string? measure = null)
-    {
-        var animation = new DoubleAnimationUsingKeyFrames
+        double from = slide.X;
+        double to = -PanelBorder.Width;
+        try
         {
-            KeyFrames =
+            await MoveAsync("slide out", share =>
             {
-                new SplineDoubleKeyFrame(from, KeyTime.FromPercent(0)),
-                new SplineDoubleKeyFrame(to, KeyTime.FromPercent(1), (KeySpline)FindResource("Motion.Curve")),
-            },
-            Duration = (Duration)FindResource("Motion.Overlay"),
-        };
-        int asked = Math.Max(60, WindowsScreenResolutions.RefreshRate());
-        Timeline.SetDesiredFrameRate(animation, asked);
-        if (measure is not null)
-        {
-            Measure(animation, measure, asked);
+                slide.X = from + ((to - from) * share);
+                Root.Opacity = 1 - share;
+            });
         }
-
-        return animation;
+        finally
+        {
+            // Whatever happens to the move, the window never stays over the game.
+            Close();
+        }
     }
 
-    /// <summary>Counts the frames WPF draws while <paramref name="animation"/> runs and tells the log
-    /// (D-OVERLAY-FLUIDEZ-60FPS). Listening costs only for the length of the slide.</summary>
-    private void Measure(Timeline animation, string what, int asked)
-    {
-        if (CadenceLog is not { } log)
-        {
-            return;
-        }
+    private ScreenPacedMove? _move;
 
+    protected override void OnClosed(EventArgs e)
+    {
+        _move?.Stop();
+        base.OnClosed(e);
+        _gone.TrySetResult();
+    }
+
+    /// <summary>A move of the panel: Motion.Overlay and Motion.Curve, at the pace of the screen. It takes the place of the one
+    /// still running, and tells the log how many frames it had (D-OVERLAY-FLUIDEZ-60FPS).</summary>
+    private async Task MoveAsync(string what, Action<double> draw)
+    {
+        _move?.Stop();
+        var curve = (KeySpline)FindResource("Motion.Curve");
         var cadence = new FrameCadence();
-        // D-OVERLAY-PAUSA-QUADROS: frames come on this thread, so work right after the slide was asked delays the first one.
-        long slideAsked = System.Diagnostics.Stopwatch.GetTimestamp();
-        int firstFrameMs = -1;
-        void OnRendering(object? sender, EventArgs e)
-        {
-            if (e is System.Windows.Media.RenderingEventArgs rendering)
+        long asked = System.Diagnostics.Stopwatch.GetTimestamp();
+        TimeSpan? first = null;
+        _move = new ScreenPacedMove(
+            ((Duration)FindResource("Motion.Overlay")).TimeSpan,
+            share =>
             {
-                if (firstFrameMs < 0)
-                {
-                    firstFrameMs = (int)System.Diagnostics.Stopwatch.GetElapsedTime(slideAsked).TotalMilliseconds;
-                }
+                draw(curve.GetSplineProgress(share));
+                var now = System.Diagnostics.Stopwatch.GetElapsedTime(asked);
+                first ??= now;
+                cadence.Tick(now);
+            },
+            ScreenRefresh.NextAsync,
+            TimeProvider.System);
 
-                cadence.Tick(rendering.RenderingTime);
-            }
-        }
-
-        System.Windows.Media.CompositionTarget.Rendering += OnRendering;
-        animation.Completed += (_, _) =>
+        if (await _move.RunAsync() && CadenceLog is { } log)
         {
-            System.Windows.Media.CompositionTarget.Rendering -= OnRendering;
-            log(cadence.Describe(what, asked)
-                + string.Create(CultureInfo.InvariantCulture, $"; first frame {firstFrameMs} ms after asked")
+            log(cadence.Describe(what, Math.Max(60, WindowsScreenResolutions.RefreshRate()))
+                + string.Create(CultureInfo.InvariantCulture, $"; first frame {(int)first.GetValueOrDefault().TotalMilliseconds} ms after asked")
                 + (Covers ? "; over the picture of the game" : BlendedByWindows ? "; mixed by Windows" : "; mixed by WPF"));
-        };
+        }
     }
 }

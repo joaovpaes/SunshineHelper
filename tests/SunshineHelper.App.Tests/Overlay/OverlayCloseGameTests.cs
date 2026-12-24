@@ -42,7 +42,7 @@ public sealed class OverlayCloseGameTests : OverlayHostTest
     }
 
     [Fact]
-    public void Confirming_lets_the_game_run_closes_the_overlay_and_asks_the_game_to_close()
+    public void Confirming_closes_the_overlay_lets_the_game_run_and_asks_the_game_to_close()
     {
         Start();
         PlayniteKnowsTheGame();
@@ -55,9 +55,9 @@ public sealed class OverlayCloseGameTests : OverlayHostTest
         Press(GamepadButtons.A);
 
         Host.IsOpen.ShouldBeFalse();
-        int unfreeze = Journal.IndexOf("unfreeze:200");
-        unfreeze.ShouldBeGreaterThanOrEqualTo(0);
-        Journal.IndexOf("surface:close").ShouldBeGreaterThan(unfreeze);
+        int close = Journal.IndexOf("surface:close");
+        close.ShouldBeGreaterThanOrEqualTo(0);
+        Journal.IndexOf("unfreeze:200").ShouldBeGreaterThan(close);
         Env.Calls.ShouldContain("closeWindow:200:2000");
         CloseGameAlertView alert = Services.CloseGameAlert!.Snapshot();
         alert.Kind.ShouldBe(CloseGameAlertKind.Result);

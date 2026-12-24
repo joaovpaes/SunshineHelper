@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using SunshineHelper.Application.Diagnostics;
 using SunshineHelper.Application.Overlay;
 using SunshineHelper.Domain.Settings;
 using SunshineHelper.Infrastructure.DesktopWindows;
@@ -13,9 +14,11 @@ internal sealed class WindowsOverlayDesktop : IOverlayDesktop
 {
     private readonly Action<string>? _cadenceLog;
     private readonly Action<string>? _focusLog;
+    private readonly IDiagnosticLog _errors;
 
-    public WindowsOverlayDesktop(Action<string>? cadenceLog = null, Action<string>? focusLog = null)
+    public WindowsOverlayDesktop(Action<string>? cadenceLog = null, Action<string>? focusLog = null, IDiagnosticLog? errors = null)
     {
+        _errors = errors ?? NullDiagnosticLog.Instance;
         _cadenceLog = cadenceLog;
         _focusLog = focusLog;
     }
@@ -78,6 +81,7 @@ internal sealed class WindowsOverlayDesktop : IOverlayDesktop
         {
             DisplayName = displayName,
             CadenceLog = _cadenceLog,
+            Errors = _errors,
             GamePicture = cover?.Image as System.Windows.Media.ImageSource,
             BlendedByWindows = true,
         };

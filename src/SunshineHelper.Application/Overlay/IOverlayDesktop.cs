@@ -85,5 +85,9 @@ public interface IOverlaySurface
     /// <see cref="OpenHidden"/> before the game froze. False when this window cannot become opaque (mixed by WPF).</summary>
     bool CoverWith(ScreenPicture picture);
 
+    /// <summary>Starts the way out; the window closes at the end of it.</summary>
     void Close();
+
+    /// <summary>Ends when the window is off the screen, after <see cref="Close"/>.</summary>
+    Task WaitUntilGoneAsync();
 }

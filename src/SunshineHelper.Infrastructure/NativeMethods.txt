@@ -94,6 +94,9 @@ SetLayeredWindowAttributes
 // Overlay/GlassWindow.cs (the overlay: Windows mixes it with the game, D-OVERLAY-PAUSA-QUADROS)
 DwmExtendFrameIntoClientArea
 
+// Display/ScreenRefresh.cs (the pace of the overlay's slide, D-OVERLAY-FECHAR-TRAVA)
+DwmFlush
+
 // Diagnostics/WindowsScreenCapture.cs (the picture of the main monitor kept by "Mark problem", T3)
 GetDC
 ReleaseDC

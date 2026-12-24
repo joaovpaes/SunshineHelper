@@ -7,8 +7,7 @@ namespace SunshineHelper.Application.Overlay;
 
 /// <summary>
 /// What closes the overlay and only then does its work (ROADMAP REF2g): "Close the game", "End session" and the
-/// shortcuts. It moved out of <see cref="OverlaySession"/> without changing what it does; the order of the calls and
-/// the log lines are the same. It begins on the overlay's thread, and what comes after the close runs with no overlay
+/// shortcuts. It begins on the overlay's thread, and what comes after the close runs with no overlay
 /// on screen.
 /// </summary>
 internal sealed class OverlayLeaving
@@ -20,43 +19,44 @@ internal sealed class OverlayLeaving
     private readonly OverlayHostLog _log;
     private readonly OverlayPresenter _screen;
     private readonly OverlayInputGate _input;
-    private readonly OverlayFreeze _freeze;
     private readonly OverlayFocus _focus;
     private readonly Func<Task> _close;
+    private readonly Func<string, Task> _closeBeforeTheGame;
 
     /// <param name="host">The app's services.</param>
     /// <param name="clock">The wait between the close and the keys of a shortcut.</param>
     /// <param name="log">Where an error nobody waits for goes.</param>
     /// <param name="screen">What the overlay shows.</param>
     /// <param name="input">The controller: the A that confirmed has to be up before the game runs.</param>
-    /// <param name="freeze">The pause of the game: a frozen program does not answer a request to close.</param>
     /// <param name="focus">Told that nobody gets the focus back when the game is on its way out.</param>
     /// <param name="close">Closes the overlay; ends when it is closed.</param>
+    /// <param name="closeBeforeTheGame">The same, with the game paused until the window is gone; it runs again before this ends,
+    /// because a frozen program does not answer a request to close. Takes the reason, for the log.</param>
     public OverlayLeaving(
         IOverlayServices host,
         IOverlayClock clock,
         OverlayHostLog log,
         OverlayPresenter screen,
         OverlayInputGate input,
-        OverlayFreeze freeze,
         OverlayFocus focus,
-        Func<Task> close)
+        Func<Task> close,
+        Func<string, Task> closeBeforeTheGame)
     {
         _host = host;
         _clock = clock;
         _log = log;
         _screen = screen;
         _input = input;
-        _freeze = freeze;
         _focus = focus;
         _close = close;
+        _closeBeforeTheGame = closeBeforeTheGame;
     }
 
     /// <summary>
     /// "Close the game" on the home screen (E19c-2, addendum 10 of
     /// docs/adr/0016-fechar-jogo-pelo-controle.md). After
-    /// the question, A lets the frozen game run (a frozen program does not answer a request to close),
-    /// closes the overlay and asks the game Playnite points at to close, as clicking its X does. How it
+    /// the question, A closes the overlay, lets the frozen game run (a frozen program does not answer a request
+    /// to close) and asks the game Playnite points at to close, as clicking its X does. How it
     /// went is said by the alert of the close-game combo (screen 33), because the overlay is gone. Choosing
     /// it again while the game is still there ends that same process.
     /// </summary>
@@ -76,7 +76,6 @@ internal sealed class OverlayLeaving
 
         // The A that confirmed is still down, and the game reads the controller too.
         await _input.WaitForReleaseAsync();
-        await _freeze.ReleaseAsync("the game is closed from the overlay");
 
         if (_screen.Window is null)
         {
@@ -87,7 +86,7 @@ internal sealed class OverlayLeaving
 
         _focus.ForgetPrevious();
         _screen.Busy = false;
-        await _close();
+        await _closeBeforeTheGame("the game is closed from the overlay");
 
         var alert = _host.CloseGameAlert;
         alert?.RoundStartedFromOverlay(null);
@@ -117,7 +116,7 @@ internal sealed class OverlayLeaving
 
     /// <summary>
     /// "End session" on the home screen (I43a, docs/adr/0068-encerrar-sessao-pelo-overlay.md). After the question, A
-    /// lets the frozen game and Playnite run, closes the overlay and starts <see cref="EndSessionService"/>; when it
+    /// closes the overlay, lets the frozen game and Playnite run and starts <see cref="EndSessionService"/>; when it
     /// stops halfway, the alert of the close-game combo says why.
     /// </summary>
     public async Task EndSessionAsync()
@@ -126,7 +125,6 @@ internal sealed class OverlayLeaving
 
         // The A that confirmed is still down, and the game reads the controller too.
         await _input.WaitForReleaseAsync();
-        await _freeze.ReleaseAsync("the session is ended from the overlay");
 
         if (_screen.Window is null)
         {
@@ -137,7 +135,7 @@ internal sealed class OverlayLeaving
 
         _focus.ForgetPrevious();
         _screen.Busy = false;
-        await _close();
+        await _closeBeforeTheGame("the session is ended from the overlay");
 
         // A curtain covers it from start to end (I43b): the alert does not say it too.
         var alert = _host.CloseGameAlert;
