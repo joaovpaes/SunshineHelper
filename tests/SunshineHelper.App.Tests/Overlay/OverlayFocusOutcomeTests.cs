@@ -147,4 +147,56 @@ public sealed class OverlayFocusOutcomeTests : OverlayHostTest
         Press(GamepadButtons.B);
         Host.IsOpen.ShouldBeFalse();
     }
+
+    [Fact]
+    public void Over_an_administrator_window_the_report_says_the_task_was_asked_and_the_log_follows_who_is_in_front()
+    {
+        OpenOverAnAdministratorWindow(inFront: OtherWindow);
+
+        Clock.Advance(TimeSpan.FromMilliseconds(5950));
+        Desktop.ForegroundProcessId = Other.Id;
+        Clock.Advance(TimeSpan.FromSeconds(1));
+
+        Logged("open report: focus=refused-asked-task").ShouldBeTrue();
+        Logged("front trace after the focus was refused: 0 ms 'Charlie'; 6000 ms 'chrome'").ShouldBeTrue();
+    }
+
+    [Fact]
+    public void An_overlay_that_Windows_already_put_in_front_of_an_administrator_window_does_not_ask_the_task()
+    {
+        Desktop.Answer = FocusOutcome.AlreadyInFront;
+
+        OpenOverAnAdministratorWindow(inFront: FakeOverlayDesktop.OverlayHandle);
+
+        Journal.ShouldBe(["read:game-front", "surface:open:focus", "focus:overlay"]);
+        Logged("took the focus (it was already in front)").ShouldBeTrue();
+    }
+
+    [Fact]
+    public void Without_taking_the_focus_an_administrator_game_is_only_frozen()
+    {
+        Start(takeFocus: false);
+        Env.FocusElevated(Game);
+
+        Host.Open();
+        Clock.Advance(TimeSpan.FromSeconds(1));
+
+        Journal.ShouldContain("task:Suspend:200");
+        Journal.ShouldContain("surface:open:nofocus");
+        Journal.ShouldNotContain(line => line.Contains("Focus", StringComparison.Ordinal));
+    }
+
+    /// <summary>The overlay opens over an administrator window, with the game kept frozen behind it.</summary>
+    /// <param name="inFront">The window in front once the overlay's own window is on screen.</param>
+    private void OpenOverAnAdministratorWindow(nint inFront)
+    {
+        OpenReady();
+        Show(Other, OtherWindow);
+        GoTo(OverlayScreen.Windows);
+        Press(GamepadButtons.A);
+        Env.FocusElevated(Other);
+        Desktop.Foreground = inFront;
+        Journal.Clear();
+        Host.Open();
+    }
 }

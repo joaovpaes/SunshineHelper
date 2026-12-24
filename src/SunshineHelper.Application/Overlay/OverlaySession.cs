@@ -18,12 +18,9 @@ namespace SunshineHelper.Application.Overlay;
 /// </summary>
 public sealed partial class OverlaySession
 {
-    private static readonly TimeSpan _frontTraceLength = TimeSpan.FromSeconds(6);
-    private static readonly TimeSpan _frontTraceStep = TimeSpan.FromMilliseconds(100);
     private static readonly TimeSpan _statusInterval = TimeSpan.FromSeconds(1);
     private static readonly TimeSpan _shortcutDelay = TimeSpan.FromMilliseconds(250);
     private static readonly TimeSpan _windowsInterval = TimeSpan.FromSeconds(2);
-    private static readonly TimeSpan _playniteQuietInterval = TimeSpan.FromMilliseconds(250);
 
     /// <summary>A frame this late is logged: the controller presses of 250 ms or more arrive together.</summary>
     private static readonly TimeSpan _slowFrame = TimeSpan.FromMilliseconds(250);
@@ -36,14 +33,13 @@ public sealed partial class OverlaySession
     private readonly IOverlayClock _clock;
     private readonly IOverlayTicker _timer;
     private readonly OverlayPresenter _screen;
+    private readonly OverlayFocus _focus;
     private readonly OverlayFreeze _freeze;
     private readonly OverlayInputGate _input;
     private readonly OverlayFrameTally _frames = new();
 
     // True while resolution, HDR or FPS are being changed or put back: the frame tally counts those waits apart (PV3).
     private bool _changingDisplay;
-    private nint _previousForeground;
-    private bool _takeFocus;
     private bool _closing;
     private int _streamEndsAtRestore;
     private bool _checkingStatus;
@@ -52,7 +48,6 @@ public sealed partial class OverlaySession
     private string? _sessionId;
     private OverlayScreen _lastScreen;
     private TimeSpan _nextWindowsRefresh;
-    private TimeSpan _nextPlayniteQuiet;
     private TimeSpan? _lastTick;
     private TimeSpan _nextSlowFrameLog;
     private bool _refreshingWindows;
@@ -70,6 +65,7 @@ public sealed partial class OverlaySession
         _desktop = desktop;
         _clock = clock;
         _screen = new OverlayPresenter(host, desktop);
+        _focus = new OverlayFocus(host, desktop, clock, _screen, _fireLog);
         _timer = clock.CreateTicker(TimeSpan.FromMilliseconds(16));
         _input = new OverlayInputGate(host, clock, readInputOnOwnThread);
         _freeze = new OverlayFreeze(host, desktop, clock, () => _screen.Window is null && !_closing);
@@ -102,8 +98,7 @@ public sealed partial class OverlaySession
 
         TimeSpan openStarted = _clock.Elapsed;
         _steps = new StepTimes(() => _clock.Elapsed);
-        var settings = _host.Settings.Current.Controller.Overlay;
-        _takeFocus = settings.TakeFocus;
+        _focus.Begin(_host.Settings.Current.Controller.Overlay.TakeFocus);
         _screen.Begin();
         _configured = false;
         _sessionId = null;
@@ -137,7 +132,6 @@ public sealed partial class OverlaySession
 
         _lastScreen = OverlayScreen.Home;
         _nextWindowsRefresh = TimeSpan.Zero;
-        _nextPlayniteQuiet = TimeSpan.Zero;
 
         // Read before the overlay is on screen: after that, the overlay is the window in front.
         // A game kept paused while another window is in front (A on the Windows screen) is
@@ -146,21 +140,21 @@ public sealed partial class OverlaySession
         // D-OVERLAY-ADMIN-SEM-PAUSA: the game in front is read also without the pause, when the overlay
         // takes the focus: over a program that runs as administrator the app's own request only fails
         // (~400 ms), so the task must be asked at once. Everything that pauses is still guarded by _freeze.Requested.
-        ForegroundWindow pauseTarget = _freeze.Requested || _takeFocus ? _host.GetGameForeground() : ForegroundWindow.Nothing;
+        ForegroundWindow pauseTarget = _freeze.Requested || _focus.Wanted ? _host.GetGameForeground() : ForegroundWindow.Nothing;
 
         int frontBefore = _desktop.GetForegroundProcessId();
-        _previousForeground = _takeFocus ? _desktop.GetForeground() : 0;
+        _focus.RememberFront();
         _steps.Mark("prepare");
 
         if (_freeze.Requested)
         {
-            if (AppForOneRun(pauseTarget) is { } app)
+            if (_focus.AppForOneRun(pauseTarget) is { } app)
             {
                 OpenWithOneRun(openStarted, pauseTarget, frontBefore, app);
                 return;
             }
 
-            if (UnlocksBeforeFreeze(pauseTarget))
+            if (_focus.UnlocksBeforeFreeze(pauseTarget))
             {
                 _desktop.UnlockFocus();
                 _steps.Mark("unlock");
@@ -200,59 +194,21 @@ public sealed partial class OverlaySession
         }
         else
         {
-            window.Open(_takeFocus);
+            window.Open(_focus.Wanted);
         }
 
         _steps?.Mark("show");
         ForegroundWindow? elevatedFront = null;
         string focus = "off";
-        if (_takeFocus && oneRun is null)
+        if (_focus.Wanted && oneRun is null)
         {
-            // Over a program that runs as administrator every request of the app fails, after ~400 ms
-            // of tries (D-OVERLAY-ABRIR-ADMIN): ask the task at once instead. The game was read
-            // before the window opened (pauseTarget); it is still the one in front.
-            bool overAdministrator = OverlayFrontService.NeedsTask(_host.OverlayFront.Classify(pauseTarget));
-            var outcome = overAdministrator && _desktop.GetForeground() != window.Handle
-                ? FocusOutcome.Refused
-                : _desktop.Focus(window.Handle);
-            focus = FocusToken(outcome);
-            if (outcome == FocusOutcome.Refused)
-            {
-                ForegroundWindow front = _host.OverlayFront.Classify(_host.GetGameForeground());
-                if (OverlayFrontService.NeedsTask(front))
-                {
-                    // Windows blocks every request of the app over a program that runs as
-                    // administrator; the administrator task may do it (ADR 0017, section 7).
-                    elevatedFront = front;
-                    focus = "refused-asked-task";
-                    _host.Log(DiagnosticLevel.Info, "overlay", "opened without the focus: the program in front runs as administrator; asking the administrator task for the front");
-                }
-                else
-                {
-                    // Not an error: the overlay works either way, and the game may also get the buttons.
-                    _host.Log(DiagnosticLevel.Info, "overlay", "opened without the focus: Windows kept the game in front, so the controller buttons may also reach the game");
-                }
-
-                // D-OVERLAY-ABRIR-ADMIN: who held the front while the focus was refused, and who takes it next.
-                _host.Log(DiagnosticLevel.Info, "focus", "focus refused: in front before the window: '" + _desktop.ProgramName(frontAtShow) + "'; after the refusal: '" + _desktop.ProgramName(_desktop.GetForegroundProcessId()) + "'");
-                TraceFrontAsync("after the focus was refused").Observe(_fireLog, "overlay", "trace front");
-            }
-            else
-            {
-                _host.Log(DiagnosticLevel.Info, "overlay", "took the focus (" + FocusText(outcome) + "); a game that reads the controller in the background may still get the buttons");
-            }
-
+            (focus, elevatedFront) = _focus.TakeAtShow(window, pauseTarget, frontAtShow);
             _steps?.Mark("focus");
         }
 
         _input.Start();
         _host.Log(DiagnosticLevel.Info, "overlay", "opened");
-        if (_host.PlayniteQuiet is { } quiet)
-        {
-            quiet.Begin();
-            QuietPlaynite("overlay opened");
-        }
-
+        _focus.QuietPlayniteAtOpening();
         _screen.Render();
         _lastTick = null;
         _frames.Restart();
@@ -270,9 +226,9 @@ public sealed partial class OverlaySession
             return;
         }
 
-        if (_takeFocus)
+        if (_focus.Wanted)
         {
-            ConfirmFocusAsync(window).Observe(_fireLog, "overlay", "confirm focus");
+            _focus.ConfirmAsync(window).Observe(_fireLog, "overlay", "confirm focus");
         }
 
         if (early is not null)
@@ -281,7 +237,7 @@ public sealed partial class OverlaySession
             AfterFreezeFirstAsync(early).Observe(_fireLog, "overlay", "after freeze first");
             if (elevatedFront is not null)
             {
-                TakeFrontThroughTaskAsync(elevatedFront, "when it opened").Observe(_fireLog, "overlay", "take front through task");
+                _focus.ThroughTaskAsync(elevatedFront, "when it opened").Observe(_fireLog, "overlay", "take front through task");
             }
 
             return;
@@ -291,7 +247,7 @@ public sealed partial class OverlaySession
 
         if (elevatedFront is not null)
         {
-            TakeFrontThroughTaskAsync(elevatedFront, "when it opened").Observe(_fireLog, "overlay", "take front through task");
+            _focus.ThroughTaskAsync(elevatedFront, "when it opened").Observe(_fireLog, "overlay", "take front through task");
         }
     }
 
@@ -317,25 +273,6 @@ public sealed partial class OverlaySession
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {
             _host.Log(DiagnosticLevel.Warning, "overlay", "could not write the open report: " + ex.Message);
-        }
-    }
-
-    /// <summary>Asks the administrator task to bring the overlay over <paramref name="front"/>. Does
-    /// nothing when the overlay closed meanwhile; the service logs how it went.</summary>
-    private async Task TakeFrontThroughTaskAsync(ForegroundWindow front, string moment)
-    {
-        if (_screen.Window is null)
-        {
-            return;
-        }
-
-        try
-        {
-            _ = await _host.OverlayFront.BringForwardAsync(front, moment, CancellationToken.None);
-        }
-        catch (Exception ex) when (ex is not OperationCanceledException)
-        {
-            _host.Log(DiagnosticLevel.Warning, "overlay", "could not ask the administrator task for the front: " + ex.Message);
         }
     }
 
@@ -374,9 +311,7 @@ public sealed partial class OverlaySession
         _screen.Detach();
         window.Close();
 
-        nint previous = _previousForeground;
-        bool takeFocus = _takeFocus;
-        _previousForeground = 0;
+        nint previous = _focus.TakePrevious();
 
         _closing = true;
         try
@@ -388,7 +323,7 @@ public sealed partial class OverlaySession
 
             await _freeze.ResumeOnCloseAsync();
 
-            if (takeFocus && previous != 0)
+            if (previous != 0)
             {
                 // Not on this thread: it is drawing the way out, and Windows may take long to answer.
                 var outcome = await _desktop.FocusAsync(previous);
@@ -397,7 +332,7 @@ public sealed partial class OverlaySession
                     "overlay",
                     outcome == FocusOutcome.Refused
                         ? "closed; Windows did not give the focus back to the window that had it"
-                        : "gave the focus back to the game (" + FocusText(outcome) + ")");
+                        : "gave the focus back to the game (" + OverlayFocus.Describe(outcome) + ")");
             }
         }
         finally
@@ -408,46 +343,9 @@ public sealed partial class OverlaySession
         }
 
         // After the focus went back: Playnite in front takes the controller again (D-OVERLAY-PLAYNITE-ENTRADA).
-        _host.PlayniteQuiet?.Release();
+        _focus.ReleasePlaynite();
         _host.Log(DiagnosticLevel.Info, "overlay", "closed");
-        TraceFrontAsync("after the overlay closed").Observe(_fireLog, "overlay", "trace front");
-    }
-
-    /// <summary>
-    /// Logs every program that passes in front for 6 s, sampled each 100 ms: evidence for
-    /// D-MUSICA-TELA (Playnite starts its music again when its window is activated). The name is
-    /// only read again when the process in front changes (P13).
-    /// </summary>
-    private async Task TraceFrontAsync(string moment)
-    {
-        try
-        {
-            var trace = new FrontTrace();
-            int process = 0;
-            string name = "-";
-            for (var at = TimeSpan.Zero; at <= _frontTraceLength; at += _frontTraceStep)
-            {
-                if (at > TimeSpan.Zero)
-                {
-                    await _clock.Delay(_frontTraceStep);
-                }
-
-                int front = _desktop.GetForegroundProcessId();
-                if (at == TimeSpan.Zero || front != process)
-                {
-                    process = front;
-                    name = _desktop.ProgramName(front);
-                }
-
-                trace.Add(at, name);
-            }
-
-            _host.Log(DiagnosticLevel.Info, "focus", "front trace " + moment + ": " + trace.Describe());
-        }
-        catch (Exception ex) when (ex is not OutOfMemoryException)
-        {
-            _host.Log(DiagnosticLevel.Warning, "focus", "could not trace the program in front: " + ex.Message);
-        }
+        _focus.TraceAsync("after the overlay closed").Observe(_fireLog, "overlay", "trace front");
     }
 
     /// <summary>The 10-minute limit of the pause, checked once a second while the overlay is open.</summary>
@@ -469,13 +367,7 @@ public sealed partial class OverlaySession
         var now = _clock.Elapsed;
         NoteSlowFrame(now);
         _frames.Tick(now, _screen.Model.Screen, _changingDisplay);
-        if (now >= _nextPlayniteQuiet)
-        {
-            // Playnite takes itself for active again after its own windows (a progress window, a
-            // change of the screen): repeated while the overlay is open (D-OVERLAY-PLAYNITE-ENTRADA).
-            _nextPlayniteQuiet = now + _playniteQuietInterval;
-            _host.PlayniteQuiet?.Keep();
-        }
+        _focus.KeepPlayniteQuiet(now);
 
         var held = _input.Read(now);
         if (_hidden)
@@ -877,14 +769,14 @@ public sealed partial class OverlaySession
             return;
         }
 
-        _host.Log(DiagnosticLevel.Info, "windows", "brought '" + name + "' to the front (" + FocusText(outcome) + restoredText + ")");
+        _host.Log(DiagnosticLevel.Info, "windows", "brought '" + name + "' to the front (" + OverlayFocus.Describe(outcome) + restoredText + ")");
 
         if (!toPausedGame && _host.Pause.IsPaused)
         {
             _freeze.Hold(name);
         }
 
-        _previousForeground = 0;
+        _focus.ForgetPrevious();
         _screen.Busy = false;
         await CloseAsync();
     }
@@ -1028,89 +920,6 @@ public sealed partial class OverlaySession
         }
     }
 
-    /// <summary>
-    /// After a change of HDR or resolution from the overlay. Windows tells every program that the
-    /// screen changed, and a launcher may come to the front then (seen with Playnite after an HDR
-    /// change, 2026-11-30): 1 s after, if the overlay took the focus when it opened and is no
-    /// longer in front, it asks for the front again (through the administrator task when the
-    /// program in front runs as administrator), so closing it still gives the front back to the
-    /// game. Also logs which program is in front before, 1 s and 3 s after. Program names only,
-    /// never window titles.
-    /// </summary>
-    private async Task FollowFrontAfterChangeAsync(int frontBefore)
-    {
-        try
-        {
-            string before = _desktop.ProgramName(frontBefore);
-            await _clock.Delay(TimeSpan.FromSeconds(1));
-            string oneSecond = _desktop.ProgramName(_desktop.GetForegroundProcessId());
-            await TakeFrontBackAsync("after the change");
-            QuietPlaynite("1 s after the change");
-            await _clock.Delay(TimeSpan.FromSeconds(2));
-            string threeSeconds = _desktop.ProgramName(_desktop.GetForegroundProcessId());
-            QuietPlaynite("3 s after the change");
-            _host.Log(
-                DiagnosticLevel.Info,
-                "focus",
-                "in front before the change: '" + before + "'; 1 s after: '" + oneSecond + "'; 3 s after: '" + threeSeconds + "'");
-        }
-        catch (Exception ex) when (ex is not OutOfMemoryException)
-        {
-            _host.Log(DiagnosticLevel.Warning, "focus", "could not read the program in front: " + ex.Message);
-        }
-    }
-
-    /// <summary>Tells Playnite, off the UI thread, that it is not the active program
-    /// (D-OVERLAY-PLAYNITE-ENTRADA): a change of the screen gives it the controller back behind the
-    /// overlay. Does nothing once the overlay closed (the service knows).</summary>
-    private void QuietPlaynite(string moment)
-    {
-        if (_host.PlayniteQuiet is not { } quiet)
-        {
-            return;
-        }
-
-        Task.Run(() => quiet.Quiet(moment)).Observe(_fireLog, "overlay", "quiet Playnite");
-    }
-
-    /// <summary>Asks for the front again for the open overlay when another program took it.
-    /// Says how it went: <c>ok</c> (nothing to do), <c>retaken</c>, <c>refused</c>, <c>off</c>.</summary>
-    private async Task<string> TakeFrontBackAsync(string when)
-    {
-        if (_screen.Window is not { } window || !_takeFocus)
-        {
-            return "off";
-        }
-
-        if (_desktop.GetForeground() == window.Handle)
-        {
-            return "ok";
-        }
-
-        // Over an administrator game the app's own request always fails, after ~0.3 s of tries on the
-        // drawing thread, in the middle of the slide in (D-OVERLAY-TRAVADA-ABERTURA): as at the opening,
-        // go straight to the task.
-        ForegroundWindow front = _host.OverlayFront.Classify(_host.GetGameForeground());
-        bool overAdministrator = OverlayFrontService.NeedsTask(front);
-        var outcome = overAdministrator ? FocusOutcome.Refused : _desktop.Focus(window.Handle);
-        if (outcome != FocusOutcome.Refused)
-        {
-            _host.Log(DiagnosticLevel.Info, "overlay", "took the front back " + when + " (" + FocusText(outcome) + ")");
-            return "retaken";
-        }
-
-        if (overAdministrator)
-        {
-            await TakeFrontThroughTaskAsync(front, when);
-        }
-        else
-        {
-            _host.Log(DiagnosticLevel.Info, "overlay", "Windows did not give the front back to the overlay " + when);
-        }
-
-        return "refused";
-    }
-
     private async Task ApplyChangeAsync()
     {
         var change = _screen.Model.PendingChange;
@@ -1155,9 +964,9 @@ public sealed partial class OverlaySession
             _host.Log(DiagnosticLevel.Info, "overlay", "the resolution changed with the game frozen: covering what is behind the overlay");
         }
 
-        QuietPlaynite("after the change");
-        FollowFrontAfterChangeAsync(frontBefore).Observe(_fireLog, "overlay", "follow front after change");
-        TraceFrontAsync("after the change").Observe(_fireLog, "overlay", "trace front");
+        _focus.QuietPlaynite("after the change");
+        _focus.FollowChangeAsync(frontBefore).Observe(_fireLog, "overlay", "follow front after change");
+        _focus.TraceAsync("after the change").Observe(_fireLog, "overlay", "trace front");
 
         string profileText = change.ProfileId ?? "-";
         if (result is { Status: SessionChangeStatus.Changed } done)
@@ -1188,26 +997,6 @@ public sealed partial class OverlaySession
             _screen.Render();
         }
     }
-
-    private static string FocusToken(FocusOutcome outcome) => outcome switch
-    {
-        FocusOutcome.AlreadyInFront => "already-in-front",
-        FocusOutcome.Direct => "direct",
-        FocusOutcome.AfterInput => "after-input",
-        FocusOutcome.AttachedInput => "attached-input",
-        FocusOutcome.Delayed => "delayed",
-        _ => "refused",
-    };
-
-    private static string FocusText(FocusOutcome outcome) => outcome switch
-    {
-        FocusOutcome.AlreadyInFront => "it was already in front",
-        FocusOutcome.Direct => "first request",
-        FocusOutcome.AfterInput => "after an unassigned key press",
-        FocusOutcome.AttachedInput => "after joining the input of the window in front",
-        FocusOutcome.Delayed => "a moment after the request",
-        _ => "refused",
-    };
 
     /// <summary>Closes the overlay so the focus goes back to the game, waits a moment for Windows
     /// to finish moving it, and only then sends the keys (they go to whatever is in front).</summary>

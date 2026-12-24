@@ -49,7 +49,7 @@ public sealed partial class OverlaySession
             return;
         }
 
-        _previousForeground = 0;
+        _focus.ForgetPrevious();
         _screen.Busy = false;
         await CloseAsync();
 

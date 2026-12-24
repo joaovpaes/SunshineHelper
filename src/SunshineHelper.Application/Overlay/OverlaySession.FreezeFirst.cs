@@ -1,5 +1,4 @@
 using SunshineHelper.Application.CloseGame;
-using SunshineHelper.Application.Controller;
 using SunshineHelper.Application.Diagnostics;
 using SunshineHelper.Application.Pause;
 using SunshineHelper.Domain.Session;
@@ -17,8 +16,6 @@ public sealed partial class OverlaySession
 {
     private static readonly TimeSpan _freezeLimit = TimeSpan.FromMilliseconds(300);
     private static readonly TimeSpan _freezeLimitThroughTask = TimeSpan.FromMilliseconds(1500);
-
-    private static readonly TimeSpan[] _focusChecks = [TimeSpan.FromMilliseconds(100), TimeSpan.FromMilliseconds(300)];
 
     private string? _timeoutNote;
 
@@ -78,20 +75,6 @@ public sealed partial class OverlaySession
 
     /// <summary>The pause that also brings the overlay forward, asked before the window exists.</summary>
     private sealed record OneRun(Task<PauseOutcome?> Pause, Task<string> Report, TimeSpan Started);
-
-    /// <summary>True when the key that lets the app take the front goes out before the game is frozen
-    /// (D-OVERLAY-PRIMEIRA-ABERTURA). Over an administrator game the task asks for the front instead.</summary>
-    private bool UnlocksBeforeFreeze(ForegroundWindow pauseTarget) =>
-        _takeFocus
-        && !OverlayFrontService.NeedsTask(_host.OverlayFront.Classify(pauseTarget));
-
-    /// <summary>This app's process when the freeze and the front go in one run of the administrator task: the
-    /// overlay takes the focus and the game in front runs as administrator. Null otherwise.</summary>
-    private ProcessIdentity? AppForOneRun(ForegroundWindow pauseTarget) =>
-        _takeFocus
-        && OverlayFrontService.NeedsTask(_host.OverlayFront.Classify(pauseTarget))
-            ? _host.OverlayFront.Self()
-            : null;
 
     /// <summary>The run starts first and the window opens right behind it, unseen: the task waits for that window
     /// after it froze the game (section 8 of docs/adr/0017-fechar-jogo-de-administrador.md).</summary>
@@ -154,10 +137,10 @@ public sealed partial class OverlaySession
 
         if (outcome?.FrontTaken != true)
         {
-            await TakeFrontThroughTaskAsync(_host.OverlayFront.Classify(pauseTarget), "when it opened");
+            await _focus.ThroughTaskAsync(_host.OverlayFront.Classify(pauseTarget), "when it opened");
         }
 
-        await ConfirmFocusAsync(window);
+        await _focus.ConfirmAsync(window);
     }
 
     private void NoteFailedPause(string token, PauseOutcome? outcome)
@@ -260,36 +243,6 @@ public sealed partial class OverlaySession
             }
 
             _screen.Render();
-        }
-    }
-
-    /// <summary>Q3a (docs/adr/0030): Windows may let another program (Playnite in full screen reads
-    /// the controller too) take the front a moment after the overlay opened. Looks at 100 and 300 ms
-    /// and asks for the front back when it is gone; one log line says how each look went.</summary>
-    private async Task ConfirmFocusAsync(IOverlaySurface window)
-    {
-        try
-        {
-            var results = new List<string>(2);
-            TimeSpan done = TimeSpan.Zero;
-            foreach (TimeSpan at in _focusChecks)
-            {
-                await _clock.Delay(at - done);
-                done = at;
-                if (!ReferenceEquals(_screen.Window, window))
-                {
-                    return;
-                }
-
-                string ms = ((int)at.TotalMilliseconds).ToString(System.Globalization.CultureInfo.InvariantCulture);
-                results.Add(ms + " ms=" + await TakeFrontBackAsync("at " + ms + " ms"));
-            }
-
-            _host.Log(DiagnosticLevel.Info, "focus", "focus-confirm: " + string.Join("; ", results));
-        }
-        catch (Exception ex) when (ex is not OutOfMemoryException)
-        {
-            _host.Log(DiagnosticLevel.Warning, "focus", "could not confirm the focus: " + ex.Message);
         }
     }
 }
