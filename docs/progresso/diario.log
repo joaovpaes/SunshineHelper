@@ -392,3 +392,4 @@
 2026-12-24 | - | REF4 | em andamento | #606 | - | PR 2 de 3: a espera pela resposta do Windows ao pedido de foco sai da linha da tela (abertura, pegar a frente de volta, aba Janelas, cortina); falta o PR 3 (2 lacos que param no 1o erro) | - | - | -
 2026-12-24 | - | REF4 | feito | #607 | - | fix(app): Keep the loops of the app going after an error (REF4) | 196 | 0 | nao
 2026-12-24 | - | D-LACO-PARA-NO-ERRO | feito | #607 | - | fix(app): Keep the loops of the app going after an error (REF4) | 196 | 0 | nao
+2026-12-24 | - | REF5 | feito | #609 | - | refactor(app): Split AppHost by subject (REF5) | 1181 | 0 | nao
