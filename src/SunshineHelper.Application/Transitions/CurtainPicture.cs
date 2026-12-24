@@ -73,8 +73,8 @@ internal sealed class CurtainPicture
 
     /// <param name="kind">Which curtain is up.</param>
     /// <param name="askingAbout">The store it asks about; null when it asks about none.</param>
-    /// <param name="askingAboutGame">It asks about the game that did not close.</param>
-    public CurtainView View(CurtainKind kind, CurtainLauncher? askingAbout, bool askingAboutGame)
+    /// <param name="askingAboutGame">What it asks about the game that does not leave; null when it asks nothing.</param>
+    public CurtainView View(CurtainKind kind, CurtainLauncher? askingAbout, GameQuestion? askingAboutGame)
     {
         // The session comes and goes with the device's card; everything between them is about a game.
         bool device = kind == CurtainKind.Connect || CurtainRule.EndsSession(kind);

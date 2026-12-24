@@ -1,4 +1,5 @@
 using SunshineHelper.Domain.Gamepad;
+using SunshineHelper.Domain.Session;
 
 namespace SunshineHelper.Application.CloseGame;
 
@@ -82,7 +83,7 @@ public sealed class CloseGameAlertModel
 
     /// <summary>The same for "End session": longer than all its own limits together. The window of the game may go just before the
     /// limit of a game that keeps it, and only then its own time begins (CE1).</summary>
-    public static readonly TimeSpan EndingFor = EndSessionService.GameTimeout + EndSessionService.GameLeavingTimeout + EndSessionService.RecordTimeout + EndSessionService.PlayniteTimeout + TimeSpan.FromSeconds(10);
+    public static readonly TimeSpan EndingFor = LeavingGameRule.RequestHolds + EndSessionService.GameLeavingTimeout + EndSessionService.RecordTimeout + EndSessionService.PlayniteTimeout + TimeSpan.FromSeconds(10);
 
     /// <summary>How long the reason "End session" stopped stays: two sentences to read from the couch.</summary>
     public static readonly TimeSpan EndSessionStoppedFor = TimeSpan.FromSeconds(8);
@@ -170,7 +171,7 @@ public sealed class CloseGameAlertModel
                 return;
             }
 
-            _phase = outcome.Result is EndSessionResult.Ended or EndSessionResult.NoSession ? Phase.Hidden : Phase.EndSessionStopped;
+            _phase = outcome.Result is EndSessionResult.Ended or EndSessionResult.NoSession or EndSessionResult.GameKept ? Phase.Hidden : Phase.EndSessionStopped;
             _since = _time.GetTimestamp();
             _gameName = outcome.ProcessName;
             _endSession = outcome.Result;

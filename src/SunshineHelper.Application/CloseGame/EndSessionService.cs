@@ -34,6 +34,9 @@ public enum EndSessionResult
     /// <summary>The game did not close; the stream goes on.</summary>
     GameStillOpen,
 
+    /// <summary>The game did not close and the person chose to see it (CE1); the stream goes on.</summary>
+    GameKept,
+
     /// <summary>The game runs as administrator and could not be asked; the stream goes on.</summary>
     GameNeedsAdministrator,
 
@@ -57,7 +60,7 @@ public sealed record EndSessionOutcome(EndSessionResult Result, string? ProcessN
 
 /// <summary>
 /// "End session" on the overlay's home screen (I43a, docs/adr/0068-encerrar-sessao-pelo-overlay.md): asks the game to
-/// close, then Playnite, and the launch-wait gate ends the stream. Never ends Playnite by force, nor a game that still has a window (<see cref="LeavingGameWait"/>), and undoes nothing by
+/// close, then Playnite, and the launch-wait gate ends the stream. Never ends Playnite by force, nor a game that still has a window without asking (<see cref="LeavingGameWait"/>), and undoes nothing by
 /// itself: the normal end of the stream does it.
 /// </summary>
 public sealed class EndSessionService(
@@ -148,7 +151,12 @@ public sealed class EndSessionService(
             if (closed != QuitCloseResult.Closed)
             {
                 return Stop(
-                    closed == QuitCloseResult.AdministratorRefused ? EndSessionResult.GameNeedsAdministrator : EndSessionResult.GameStillOpen,
+                    closed switch
+                    {
+                        QuitCloseResult.AdministratorRefused => EndSessionResult.GameNeedsAdministrator,
+                        QuitCloseResult.Kept => EndSessionResult.GameKept,
+                        _ => EndSessionResult.GameStillOpen,
+                    },
                     game.Process.Name);
             }
 

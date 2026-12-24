@@ -4,6 +4,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using Shouldly;
 using SunshineHelper.Application.Transitions;
+using SunshineHelper.Domain.Session;
 using SunshineHelper.Domain.Settings;
 using SunshineHelper.Domain.Transitions;
 using SunshineHelper.Infrastructure.Transitions;
@@ -28,7 +29,7 @@ public sealed class CurtainRenderingTests
     public static TheoryData<string, string> Matrix()
     {
         var data = new TheoryData<string, string>();
-        foreach (string scene in new[] { "Connect", "Launch", "Close", "Attention", "StillOpen", "Cover", "Icon", "DeviceIcon", "DeviceImage", "Preview", "EndSession" })
+        foreach (string scene in new[] { "Connect", "Launch", "Close", "Attention", "StillOpen", "Stuck", "EndSessionStillOpen", "Cover", "Icon", "DeviceIcon", "DeviceImage", "Preview", "EndSession" })
         {
             data.Add(scene, "Dark");
             data.Add(scene, "Light");
@@ -217,8 +218,20 @@ public sealed class CurtainRenderingTests
         "Attention" => View("Launch") with { Attention = CurtainLauncher.Steam },
         "StillOpen" => View("Close") with
         {
-            GameStillOpen = true,
+            AboutGame = GameQuestion.StillOpen,
             Steps = [new(CloseRequested, Done), new(GameClosed, Running), new(PlayniteInFront, Pending)],
+        },
+        "Stuck" => View("Close") with
+        {
+            Kind = CurtainKind.GameEnded,
+            AboutGame = GameQuestion.Stuck,
+            Steps = [new(GameClosed, Running), new(PlayniteInFront, Pending)],
+        },
+        "EndSessionStillOpen" => View("EndSession") with
+        {
+            Game = "Ashen Keep",
+            AboutGame = GameQuestion.StillOpen,
+            Steps = [new(GameClosed, Running), new(ClosingPlaynite, Pending), new(EndingStream, Pending)],
         },
         "Launch" => new(CurtainKind.Launch, "Tablet", null, "Ashen Keep", "Steam",
         [

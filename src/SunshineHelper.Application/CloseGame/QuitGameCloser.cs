@@ -20,6 +20,9 @@ public enum QuitCloseResult
 
     /// <summary>The game runs as administrator and could not even be asked.</summary>
     AdministratorRefused,
+
+    /// <summary>The game is still open because the person chose it (CE1).</summary>
+    Kept,
 }
 
 /// <summary>Why <see cref="QuitGameCloser.Examine"/> chose a game or none.</summary>
@@ -58,12 +61,16 @@ public sealed record QuitChoice(GameCandidate? Game, QuitChoiceReason Reason, st
 /// <para><b>How.</b> <see cref="StartClosing"/> asks it like clicking its X and waits up to
 /// <see cref="CloseGameSettings.PoliteTimeoutMs"/>, off the channel's thread, so the end of the stream
 /// never waits for the game. It never ends a game that still has a window, even with
-/// <see cref="CloseGameSettings.ForceWithoutConfirm"/> on: nobody is in front of the screen to confirm.
+/// <see cref="CloseGameSettings.ForceWithoutConfirm"/> on: nobody is in front of the screen to confirm. "End session" on the
+/// overlay does have somebody there, and the curtain asks them (CE1).
 /// One stuck without a window is ended by <see cref="LeavingGameWait"/> (CE1).</para>
 /// </remarks>
 public sealed class QuitGameCloser
 {
     private const string Area = "closeGame";
+
+    /// <summary>How long the app looks for an ended game that runs as administrator to be gone, like the combo does.</summary>
+    private static readonly TimeSpan _elevatedEndCheck = TimeSpan.FromSeconds(3);
 
     private readonly PauseTargetResolver _resolver;
     private readonly IGameWindowController _windows;
@@ -188,7 +195,7 @@ public sealed class QuitGameCloser
             elevated = request == WindowCloseResult.Denied;
         }
 
-        if (elevated && !await AskThroughTaskAsync(process, cancellationToken).ConfigureAwait(false))
+        if (elevated && !await ThroughTaskAsync(ElevatedCloseOperation.Close, process, cancellationToken).ConfigureAwait(false))
         {
             StillOpen(process);
             return QuitCloseResult.AdministratorRefused;
@@ -197,13 +204,22 @@ public sealed class QuitGameCloser
         DateTimeOffset askedAt = _time.GetUtcNow();
         _live.CloseRequested(process, askedAt);
         LeavingGameWait? leaving = _leaving is { On: true } ? _leaving : null;
+
+        // "End session" has the person in front of the curtain; "Quit" in Moonlight has nobody (CE1).
+        TimeSpan? askAfter = leavingTimeout is null ? null : LeavingGameRule.AskAfter;
         TimeSpan shownLimit = leaving is null || leavingTimeout is not null ? timeout : LeavingGameRule.RequestHolds;
         string timeoutText = ((int)shownLimit.TotalMilliseconds).ToString(CultureInfo.InvariantCulture);
         _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.QuitAsked, "quit: asked '" + process.Name + "' to close; waiting up to " + timeoutText + " ms");
         if (leaving is not null)
         {
-            LeavingGameResult left = await leaving.RunAsync(process, elevated, askedAt, shownLimit, askAfter: null, cancellationToken).ConfigureAwait(false);
-            return left is LeavingGameResult.Left or LeavingGameResult.Ended ? Closed(process) : StillOpen(process);
+            LeavingGameResult left = await leaving.RunAsync(process, elevated, askedAt, shownLimit, askAfter, cancellationToken).ConfigureAwait(false);
+            return left switch
+            {
+                LeavingGameResult.Left or LeavingGameResult.Ended => Closed(process),
+                LeavingGameResult.EndChosen when await EndChosenAsync(process, elevated, cancellationToken).ConfigureAwait(false) => Closed(process),
+                LeavingGameResult.Kept => QuitCloseResult.Kept,
+                _ => StillOpen(process),
+            };
         }
 
         Task<bool> ExitedAsync(TimeSpan wait) => elevated
@@ -226,17 +242,31 @@ public sealed class QuitGameCloser
         return Closed(process);
     }
 
+    /// <summary>The person chose on the curtain to end the game that keeps its window: the game goes with what it started or, when
+    /// it runs as administrator, through the scheduled task. False when it is still there.</summary>
+    private async Task<bool> EndChosenAsync(ProcessIdentity process, bool elevated, CancellationToken cancellationToken)
+    {
+        _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.QuitAsked, "quit: the person chose to end '" + process.Name + "'");
+        if (!elevated)
+        {
+            return await GameEnding.EndAsync(_windows, _processes, process, _settings.Current, _log, alone: false, cancellationToken).ConfigureAwait(false);
+        }
+
+        return await ThroughTaskAsync(ElevatedCloseOperation.Kill, process, cancellationToken).ConfigureAwait(false)
+            && await _elevated.WaitForExitAsync(process, _elevatedEndCheck, cancellationToken).ConfigureAwait(false);
+    }
+
     private QuitCloseResult Closed(ProcessIdentity process)
     {
         _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.QuitClosed, "quit: '" + process.Name + "' closed");
         return QuitCloseResult.Closed;
     }
 
-    /// <summary>A game that runs as administrator is asked through the scheduled task (ADR 0017);
-    /// false when the task did not ask it (the reason goes to the log). Never opens a UAC prompt.</summary>
-    private async Task<bool> AskThroughTaskAsync(ProcessIdentity process, CancellationToken cancellationToken)
+    /// <summary>A game that runs as administrator is asked, or ended, through the scheduled task (ADR 0017);
+    /// false when the task did not do it (the reason goes to the log). Never opens a UAC prompt.</summary>
+    private async Task<bool> ThroughTaskAsync(ElevatedCloseOperation operation, ProcessIdentity process, CancellationToken cancellationToken)
     {
-        ElevatedCloseAttempt attempt = await _elevated.RunAsync(ElevatedCloseOperation.Close, process, cancellationToken).ConfigureAwait(false);
+        ElevatedCloseAttempt attempt = await _elevated.RunAsync(operation, process, cancellationToken).ConfigureAwait(false);
         if (attempt.Status == ElevatedCloseStatus.Unknown
             || (attempt.Status == ElevatedCloseStatus.Finished
                 && attempt.ExitCode is (int)ElevatedCloseReason.Done or (int)ElevatedCloseReason.NotFound))
@@ -248,7 +278,7 @@ public sealed class QuitGameCloser
         string why = attempt.Status == ElevatedCloseStatus.Finished
             ? ElevatedCloseReasons.Describe(attempt.ExitCode ?? (int)ElevatedCloseReason.UnexpectedError, attempt.Detail)
             : "closing administrator games is not allowed or the scheduled task could not start" + attempt.LogSuffix;
-        _log.Write(DiagnosticLevel.Warning, Area, DiagnosticEvents.QuitAdminRefused, "quit: '" + process.Name + "' runs as administrator and was not asked to close: " + why);
+        _log.Write(DiagnosticLevel.Warning, Area, DiagnosticEvents.QuitAdminRefused, "quit: '" + process.Name + "' runs as administrator and was not " + (operation == ElevatedCloseOperation.Close ? "asked to close" : "ended") + ": " + why);
         return false;
     }
 
@@ -258,7 +288,7 @@ public sealed class QuitGameCloser
             DiagnosticLevel.Warning,
             Area,
             DiagnosticEvents.QuitStillOpen,
-            "quit: game still open after quit: '" + process.Name + "' was only asked to close, never ended (nobody is there to confirm)");
+            "quit: game still open after quit: '" + process.Name + "' was only asked to close, never ended");
         return QuitCloseResult.StillOpen;
     }
 }

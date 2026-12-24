@@ -758,7 +758,7 @@
     <sys:String x:Key="Overlay.Mouse.Shown">Mouse visible until the stream ends. Press A again to hide it.</sys:String>
     <sys:String x:Key="Overlay.Mouse.Failed">Windows did not take the change. The mouse stayed as it was.</sys:String>
     <sys:String x:Key="Feature.EndStuckGame.Name">End a game that does not close</sys:String>
-    <sys:String x:Key="Feature.EndStuckGame.Hint">You asked a game to close, its window went away and the program stayed stuck? The app ends it 45 s after the window went away. This covers the close-game combo, the overlay, "End session" and "Quit" in Moonlight. If the window stays open, nothing is ended on its own: after 15 s, the curtain asks whether you want to end the game or see it. A game that runs as administrator and got stuck without a window is not ended. If the game was still saving after that time, what was left is lost.</sys:String>
+    <sys:String x:Key="Feature.EndStuckGame.Hint">You asked a game to close, its window went away and the program stayed stuck? The app ends it 45 s after the window went away. This covers the close-game combo, the overlay, "End session" and "Quit" in Moonlight. If the window stays open, nothing is ended on its own: after 15 s, the curtain asks whether you want to end the game or see it. It also asks when you leave by the menu of the game and it gets stuck. A game that runs as administrator and got stuck without a window is not ended. If the game was still saving after that time, what was left is lost.</sys:String>
     <sys:String x:Key="Feature.HideCursor.Name">Hide the mouse during the stream</sys:String>
     <sys:String x:Key="Feature.HideCursor.Hint">The mouse pointer disappears while the stream lasts, on the PC and on the device, and comes back as it was at the end. If the app closes with an error, it comes back when the app opens again or when you restart the PC. To show the mouse during the stream, use the "Mouse" row on the overlay's Settings and features tab.</sys:String>
     <sys:String x:Key="Overlay.Item.EndSession">End session</sys:String>
@@ -766,7 +766,7 @@
     <sys:String x:Key="Overlay.Item.EndSession.Unavailable">Only when the stream opens Playnite through Sunshine Helper. Leave from Moonlight.</sys:String>
     <sys:String x:Key="Overlay.Item.EndSession.Restored">The PC was already restored. Leave from Moonlight.</sys:String>
     <sys:String x:Key="Overlay.EndSession.Confirm.Title">End the session?</sys:String>
-    <sys:String x:Key="Overlay.EndSession.Confirm.Text">The game and Playnite are asked to close, and the stream ends. Save your game first. If it does not close, nothing is forced and the stream goes on.</sys:String>
+    <sys:String x:Key="Overlay.EndSession.Confirm.Text">The game and Playnite are asked to close, and the stream ends. Save your game first. If it stays open, the stream goes on too, and you decide what to do.</sys:String>
     <sys:String x:Key="Overlay.EndSession.Confirm.Ok">End session</sys:String>
     <sys:String x:Key="EndAlert.Working">Ending the session…</sys:String>
     <sys:String x:Key="EndAlert.Working.Hint">Closing the game and Playnite</sys:String>
@@ -818,8 +818,11 @@
     <sys:String x:Key="Curtain.Attention.Wait">Keep waiting</sys:String>
     <sys:String x:Key="Curtain.StillOpen.Title">{0} is still open</sys:String>
     <sys:String x:Key="Curtain.StillOpen.Lead">It may be saving or waiting for your answer. If you end it now, anything not saved is lost.</sys:String>
-    <sys:String x:Key="Curtain.StillOpen.End">End it now</sys:String>
-    <sys:String x:Key="Curtain.StillOpen.See">See the game</sys:String>
+    <sys:String x:Key="Curtain.StillOpen.Leave">See the game</sys:String>
+    <sys:String x:Key="Curtain.Stuck.Title">{0} did not finish closing</sys:String>
+    <sys:String x:Key="Curtain.Stuck.Lead">Its window went away 45 seconds ago and the game is still stuck. If it is still saving, ending it now loses the rest.</sys:String>
+    <sys:String x:Key="Curtain.Stuck.Leave">Leave it open</sys:String>
+    <sys:String x:Key="Curtain.Question.End">End it now</sys:String>
     <sys:String x:Key="Curtain.Retracted">Curtain pulled back ·</sys:String>
     <sys:String x:Key="Curtain.Retracted.Back">comes back when you are done</sys:String>
     <sys:String x:Key="Curtain.Preview.Close">Click or press Esc to close</sys:String>

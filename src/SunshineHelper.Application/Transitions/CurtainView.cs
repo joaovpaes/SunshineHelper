@@ -1,3 +1,4 @@
+using SunshineHelper.Domain.Session;
 using SunshineHelper.Domain.Transitions;
 
 namespace SunshineHelper.Application.Transitions;
@@ -50,7 +51,7 @@ public sealed record CurtainCard(string IconId, int ColorId, string? ImagePath);
 /// <param name="Cover">The picture of the game's card; null draws the generated one.</param>
 /// <param name="Card">The device's card (connection and end of the session); null draws the default one.</param>
 /// <param name="Attention">The store that keeps coming to the front: the curtain asks about it (A or B).</param>
-/// <param name="GameStillOpen">The game was asked to close and still has its window: the curtain asks what to do (A or B).</param>
+/// <param name="AboutGame">The game does not leave: the curtain asks what to do (A or B).</param>
 public sealed record CurtainView(
     CurtainKind Kind,
     string Device,
@@ -61,4 +62,4 @@ public sealed record CurtainView(
     CurtainLauncher? Attention = null,
     CurtainCover? Cover = null,
     CurtainCard? Card = null,
-    bool GameStillOpen = false);
+    GameQuestion? AboutGame = null);

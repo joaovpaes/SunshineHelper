@@ -25,7 +25,7 @@ public sealed class AskAboutGameTests : StuckGameTest
         _live.ScreenChanged(LiveScreens.Curtain, shown: true);
     }
 
-    private bool Asking => _live.Current.Game.CloseRequest is { Asking: true };
+    private bool Asking => _live.Current.Game.CloseRequest is { Question.About: GameQuestion.StillOpen };
 
     private Task<CloseGameOutcome> HoldAsync() => _service.HandleComboAsync(TestContext.Current.CancellationToken);
 
@@ -81,7 +81,7 @@ public sealed class AskAboutGameTests : StuckGameTest
         await AskOnceAsync();
         _service.PendingConfirmation.ShouldBe(_game);
 
-        _leaving.Answer(_game, GameAnswer.See);
+        _leaving.Answer(_game, GameAnswer.Leave);
 
         await SettledAsync();
         _service.PendingConfirmation.ShouldBeNull("the game may be asking whether to save");

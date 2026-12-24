@@ -73,12 +73,27 @@ public sealed record LiveGameCover(string Game, string Path);
 /// <param name="GoneAt">When it went; null while it is watched.</param>
 public sealed record LiveGameWindow(ProcessIdentity Process, nint Handle, DateTimeOffset? GoneAt = null);
 
-/// <summary>A request to close, with the program that got it: another one never inherits it.</summary>
+/// <summary>A request to close, with the program that got it: another one never inherits it. A person who leaves by the game's
+/// own menu asked it too, and its window going is all that is seen of that (CE1).</summary>
 /// <param name="Process">The program.</param>
 /// <param name="At">When it was asked.</param>
 /// <param name="GoneAt">Since when it has no window, while the app counts the time to end it (CE1); null otherwise.</param>
-/// <param name="Asking">It still has its window, and the app waits for the person to say whether to end it (CE1).</param>
-public sealed record LiveCloseRequest(ProcessIdentity Process, DateTimeOffset At, DateTimeOffset? GoneAt = null, bool Asking = false);
+/// <param name="Question">What the app waits for the person to answer about it (CE1); null when it asks nothing.</param>
+public sealed record LiveCloseRequest(ProcessIdentity Process, DateTimeOffset At, DateTimeOffset? GoneAt = null, LiveGameQuestion? Question = null);
+
+/// <summary>The person is asked whether to end the game.</summary>
+/// <param name="About">Why.</param>
+/// <param name="Until">When the app stops waiting for the answer, and leaves the game as it is.</param>
+public sealed record LiveGameQuestion(GameQuestion About, DateTimeOffset Until);
+
+public enum GameQuestion
+{
+    /// <summary>It was asked to close and still has its window: it may be saving, or asking something.</summary>
+    StillOpen,
+
+    /// <summary>The person left by its own menu, its window went and the program is stuck.</summary>
+    Stuck,
+}
 
 /// <summary>The program of a store (Steam, EA…) that came to the front.</summary>
 /// <param name="Launcher">Which store.</param>

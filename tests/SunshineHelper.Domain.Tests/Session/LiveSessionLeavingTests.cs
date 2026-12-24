@@ -11,6 +11,8 @@ public class LiveSessionLeavingTests
     private static readonly DateTimeOffset _now = new(2026, 12, 23, 20, 0, 0, TimeSpan.Zero);
     private static readonly ProcessIdentity _charlie = new(200, "Charlie", _now.AddMinutes(-5));
 
+    private static readonly LiveGameQuestion _question = new(GameQuestion.StillOpen, _now.AddSeconds(45));
+
     private static LiveSession Starting(LiveSession known) => LiveSessionRule.GameStarting(known, "Delta", "Steam", @"C:\Games\Delta", "delta.png");
 
     private static LiveSession Playing() => Starting(LiveSessionRule.StreamStarting(LiveSession.Empty, "Tablet", "Sofá", curtain: true));
@@ -154,17 +156,17 @@ public class LiveSessionLeavingTests
     {
         LiveSession asked = Asked();
 
-        LiveSession asking = LiveSessionRule.GameAskedAbout(asked, _charlie, asking: true);
+        LiveSession asking = LiveSessionRule.GameAskedAbout(asked, _charlie, _question);
 
-        asking.ShouldBe(asked with { Game = asked.Game with { CloseRequest = new LiveCloseRequest(_charlie, _now, Asking: true) } });
-        LiveSessionRule.GameAskedAbout(asking, _charlie, asking: false).ShouldBe(asked);
-        LiveSessionRule.GameAskedAbout(asked, _charlie with { Id = 201 }, asking: true).ShouldBe(asked);
-        LiveSessionRule.GameAskedAbout(Playing(), _charlie, asking: true).ShouldBe(Playing());
+        asking.ShouldBe(asked with { Game = asked.Game with { CloseRequest = new LiveCloseRequest(_charlie, _now, Question: _question) } });
+        LiveSessionRule.GameAskedAbout(asking, _charlie, question: null).ShouldBe(asked);
+        LiveSessionRule.GameAskedAbout(asked, _charlie with { Id = 201 }, _question).ShouldBe(asked);
+        LiveSessionRule.GameAskedAbout(Playing(), _charlie, _question).ShouldBe(Playing());
     }
 
     [Fact]
     public void A_new_request_asks_nothing_yet() =>
-        LiveSessionRule.CloseRequested(LiveSessionRule.GameAskedAbout(Asked(), _charlie, asking: true), _charlie, _now).ShouldBe(Asked());
+        LiveSessionRule.CloseRequested(LiveSessionRule.GameAskedAbout(Asked(), _charlie, _question), _charlie, _now).ShouldBe(Asked());
 
     // "Quit" in Moonlight asks the game on its own thread: the end of the stream can be heard before or after.
     [Fact]

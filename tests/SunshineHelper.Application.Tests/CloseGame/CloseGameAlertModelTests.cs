@@ -56,6 +56,17 @@ public class CloseGameAlertModelTests
         _model.Snapshot().Kind.ShouldBe(CloseGameAlertKind.Hidden);
     }
 
+    // The person chose it on the curtain (CE1c): nothing to tell.
+    [Fact]
+    public void Ending_the_session_and_choosing_to_see_the_game_says_nothing()
+    {
+        _model.EndSessionStarted();
+
+        _model.EndSessionCompleted(new EndSessionOutcome(EndSessionResult.GameKept, "Game"));
+
+        _model.Snapshot().Kind.ShouldBe(CloseGameAlertKind.Hidden);
+    }
+
     [Fact]
     public void Combo_segurado_enquanto_a_sessao_encerra_fica_com_o_aviso()
     {

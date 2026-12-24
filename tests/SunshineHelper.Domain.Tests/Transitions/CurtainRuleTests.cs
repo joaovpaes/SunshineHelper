@@ -223,9 +223,8 @@ public sealed class CurtainRuleTests : CurtainRuleTest
     [Theory]
     [InlineData(CurtainKind.Connect)]
     [InlineData(CurtainKind.Launch)]
-    [InlineData(CurtainKind.GameEnded)]
     [InlineData(CurtainKind.EndSession)]
-    public void A_stuck_game_only_holds_the_curtain_of_a_close_request(CurtainKind kind) =>
+    public void A_stuck_game_only_holds_the_curtains_of_a_game_that_is_leaving(CurtainKind kind) =>
         CurtainRule.GameEnds(Open(kind), _t0.AddSeconds(60)).ShouldBe(Open(kind));
 
     [Fact]

@@ -758,7 +758,7 @@
     <sys:String x:Key="Overlay.Mouse.Shown">Mouse visível até o fim da transmissão. Aperte A de novo para esconder.</sys:String>
     <sys:String x:Key="Overlay.Mouse.Failed">O Windows não aceitou a troca. O mouse ficou como estava.</sys:String>
     <sys:String x:Key="Feature.EndStuckGame.Name">Encerrar o jogo que não fecha</sys:String>
-    <sys:String x:Key="Feature.EndStuckGame.Hint">Você mandou fechar, a janela do jogo sumiu e o programa dele continuou preso? O app o encerra 45 s depois de a janela sumir. Vale para o combo de fechar o jogo, para o overlay, para "Encerrar sessão" e para "Sair do Jogo" no Moonlight. Se a janela continuar aberta, nada é encerrado sozinho: depois de 15 s, a cortina pergunta se você quer encerrar o jogo ou vê-lo. Jogo que roda como administrador e travou sem janela não é encerrado. Se o jogo ainda estava salvando depois desse tempo, o que faltava se perde.</sys:String>
+    <sys:String x:Key="Feature.EndStuckGame.Hint">Você mandou fechar, a janela do jogo sumiu e o programa dele continuou preso? O app o encerra 45 s depois de a janela sumir. Vale para o combo de fechar o jogo, para o overlay, para "Encerrar sessão" e para "Sair do Jogo" no Moonlight. Se a janela continuar aberta, nada é encerrado sozinho: depois de 15 s, a cortina pergunta se você quer encerrar o jogo ou vê-lo. Ela também pergunta quando você sai pelo menu do jogo e ele trava. Jogo que roda como administrador e travou sem janela não é encerrado. Se o jogo ainda estava salvando depois desse tempo, o que faltava se perde.</sys:String>
     <sys:String x:Key="Feature.HideCursor.Name">Esconder o mouse na transmissão</sys:String>
     <sys:String x:Key="Feature.HideCursor.Hint">O ponteiro do mouse some enquanto a transmissão dura, no PC e no aparelho, e volta como era no fim. Se o app fechar com erro, ele volta quando o app abrir de novo ou quando você reiniciar o PC. Para mostrar o mouse no meio da transmissão, use a linha "Mouse", na aba Ajustes e recursos do overlay.</sys:String>
     <sys:String x:Key="Overlay.Item.EndSession">Encerrar sessão</sys:String>
@@ -766,7 +766,7 @@
     <sys:String x:Key="Overlay.Item.EndSession.Unavailable">Só quando a transmissão abre o Playnite pelo Sunshine Helper. Saia pelo Moonlight.</sys:String>
     <sys:String x:Key="Overlay.Item.EndSession.Restored">O PC já foi restaurado. Saia pelo Moonlight.</sys:String>
     <sys:String x:Key="Overlay.EndSession.Confirm.Title">Encerrar a sessão?</sys:String>
-    <sys:String x:Key="Overlay.EndSession.Confirm.Text">O jogo e o Playnite recebem o pedido para fechar, e a transmissão termina. Salve o jogo antes. Se ele não fechar, nada é forçado e a transmissão continua.</sys:String>
+    <sys:String x:Key="Overlay.EndSession.Confirm.Text">O jogo e o Playnite recebem o pedido para fechar, e a transmissão termina. Salve o jogo antes. Se ele continuar aberto, a transmissão também continua, e você decide o que fazer.</sys:String>
     <sys:String x:Key="Overlay.EndSession.Confirm.Ok">Encerrar</sys:String>
     <sys:String x:Key="EndAlert.Working">Encerrando a sessão…</sys:String>
     <sys:String x:Key="EndAlert.Working.Hint">Fechando o jogo e o Playnite</sys:String>
@@ -818,8 +818,11 @@
     <sys:String x:Key="Curtain.Attention.Wait">Continuar esperando</sys:String>
     <sys:String x:Key="Curtain.StillOpen.Title">{0} continua aberto</sys:String>
     <sys:String x:Key="Curtain.StillOpen.Lead">Ele pode estar salvando ou esperando uma resposta sua. Se encerrar agora, o que não foi salvo se perde.</sys:String>
-    <sys:String x:Key="Curtain.StillOpen.End">Encerrar agora</sys:String>
-    <sys:String x:Key="Curtain.StillOpen.See">Ver o jogo</sys:String>
+    <sys:String x:Key="Curtain.StillOpen.Leave">Ver o jogo</sys:String>
+    <sys:String x:Key="Curtain.Stuck.Title">{0} não terminou de fechar</sys:String>
+    <sys:String x:Key="Curtain.Stuck.Lead">A janela sumiu há 45 segundos e o jogo continua preso. Se ele ainda estiver salvando, encerrar agora perde o que falta.</sys:String>
+    <sys:String x:Key="Curtain.Stuck.Leave">Deixar aberto</sys:String>
+    <sys:String x:Key="Curtain.Question.End">Encerrar agora</sys:String>
     <sys:String x:Key="Curtain.Retracted">Cortina recolhida ·</sys:String>
     <sys:String x:Key="Curtain.Retracted.Back">volta quando terminar</sys:String>
     <sys:String x:Key="Curtain.Preview.Close">Clique ou Esc para fechar</sys:String>

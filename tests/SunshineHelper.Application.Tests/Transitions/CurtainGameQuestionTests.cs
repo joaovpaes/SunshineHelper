@@ -1,18 +1,21 @@
 using Shouldly;
 using SunshineHelper.Application.CloseGame;
+using SunshineHelper.Application.Pause;
 using SunshineHelper.Application.Session;
 using SunshineHelper.Application.Tests.CloseGame;
 using SunshineHelper.Application.Tests.Session;
+using SunshineHelper.Application.Transitions;
 using SunshineHelper.Domain.Features;
 using SunshineHelper.Domain.Gamepad;
 using SunshineHelper.Domain.Session;
 using SunshineHelper.Domain.Settings;
+using SunshineHelper.Domain.Transitions;
 using Xunit;
 
 namespace SunshineHelper.Application.Tests.Transitions;
 
-/// <summary>The curtain asks about the game that was asked to close and still has its window (CE1b): what it shows, which buttons
-/// answer, and the whole way with whoever closes the game.</summary>
+/// <summary>The curtain asks about a game that does not leave (CE1b and CE1c): what it shows, which buttons answer, and the whole
+/// way with whoever closes the game.</summary>
 public sealed class CurtainGameQuestionTests : CurtainServiceTest
 {
     private readonly List<string> _answers = [];
@@ -20,8 +23,10 @@ public sealed class CurtainGameQuestionTests : CurtainServiceTest
     public CurtainGameQuestionTests() => _service.GameAnswered += (process, answer) =>
     {
         _answers.Add(process.Name + ":" + answer);
-        _live.GameAskedAbout(process, asking: false);
+        _live.GameAskedAbout(process, question: null);
     };
+
+    private LiveGameQuestion StillOpenUntil(double seconds) => new(GameQuestion.StillOpen, _time.Now.AddSeconds(seconds));
 
     private void Asking()
     {
@@ -32,7 +37,7 @@ public sealed class CurtainGameQuestionTests : CurtainServiceTest
         _time.Now += TimeSpan.FromSeconds(5);
         _service.CloseSettled(false, stillClosing: true);
         _time.Now += TimeSpan.FromSeconds(11);
-        _live.GameAskedAbout(_game, asking: true);
+        _live.GameAskedAbout(_game, StillOpenUntil(29));
         _service.Tick();
     }
 
@@ -50,7 +55,7 @@ public sealed class CurtainGameQuestionTests : CurtainServiceTest
         Asking();
 
         _screen.ShouldBe(["show", "update"]);
-        _view!.GameStillOpen.ShouldBeTrue();
+        _view!.AboutGame.ShouldBe(GameQuestion.StillOpen);
         _view.Attention.ShouldBeNull();
         _service.NeedsController.ShouldBeTrue();
         _service.Tick();
@@ -65,7 +70,7 @@ public sealed class CurtainGameQuestionTests : CurtainServiceTest
         Press(GamepadButtons.A);
 
         _answers.ShouldBe(["Charlie:End"]);
-        _view!.GameStillOpen.ShouldBeFalse();
+        _view!.AboutGame.ShouldBeNull();
         _screen[^1].ShouldBe("update");
         _service.IsActive.ShouldBeTrue();
         _service.NeedsController.ShouldBeFalse();
@@ -79,7 +84,7 @@ public sealed class CurtainGameQuestionTests : CurtainServiceTest
 
         Press(GamepadButtons.B);
 
-        _answers.ShouldBe(["Charlie:See"]);
+        _answers.ShouldBe(["Charlie:Leave"]);
         _screen[^1].ShouldBe("hide");
         _env.Calls.ShouldNotContain(call => call.StartsWith("front:", StringComparison.Ordinal));
     }
@@ -104,7 +109,7 @@ public sealed class CurtainGameQuestionTests : CurtainServiceTest
 
         Press(GamepadButtons.A | GamepadButtons.B);
 
-        _answers.ShouldBe(["Charlie:See"]);
+        _answers.ShouldBe(["Charlie:Leave"]);
     }
 
     // The game still reads the controller behind the curtain: a press meant for it must not end it.
@@ -134,20 +139,20 @@ public sealed class CurtainGameQuestionTests : CurtainServiceTest
         Press(button);
 
         _answers.ShouldBeEmpty();
-        _view!.GameStillOpen.ShouldBeTrue();
+        _view!.AboutGame.ShouldBe(GameQuestion.StillOpen);
     }
 
     [Fact]
     public void A_press_after_the_game_lost_its_window_answers_nothing()
     {
         Asking();
-        _live.GameAskedAbout(_game, asking: false);
+        _live.GameAskedAbout(_game, question: null);
 
         Press(GamepadButtons.A);
 
         _answers.ShouldBeEmpty();
         _service.Tick();
-        _view!.GameStillOpen.ShouldBeFalse();
+        _view!.AboutGame.ShouldBeNull();
         _service.IsActive.ShouldBeTrue();
     }
 
@@ -171,7 +176,7 @@ public sealed class CurtainGameQuestionTests : CurtainServiceTest
         _env.Focus(_game);
         _service.CloseStarted("Delta");
         _live.CloseRequested(_game, _time.Now);
-        _live.GameAskedAbout(_game, asking: true);
+        _live.GameAskedAbout(_game, StillOpenUntil(29));
         _question = true;
 
         _service.Tick();
@@ -185,6 +190,128 @@ public sealed class CurtainGameQuestionTests : CurtainServiceTest
     public async Task From_the_combo_to_Playnite_or_back_to_the_game(GamepadButtons answer, bool gameRuns)
     {
         StreamingWithoutCurtain();
+        (CloseGameService closer, _, SteppedWaits waits) = WhoClosesGames();
+        _env.Focus(_game);
+
+        Task<CloseGameOutcome> round = closer.HandleComboAsync(TestContext.Current.CancellationToken);
+        waits.Advance(5);
+        (await round.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken)).OnCurtain.ShouldBeTrue();
+        waits.Advance(11);
+        _service.Tick();
+        _view!.AboutGame.ShouldBe(GameQuestion.StillOpen);
+        Press(answer);
+        await SettledAsync(closer);
+
+        _env.Running.Contains(_game).ShouldBe(gameRuns);
+        _service.IsActive.ShouldBe(!gameRuns);
+        _env.Focus(_playnite);
+        TickTwice();
+        _screen[^1].ShouldBe("hide");
+    }
+
+    // The person left by the game's own menu; Playnite shows its "game running" screen, which is not the target.
+    [Theory]
+    [InlineData(GamepadButtons.A, false)]
+    [InlineData(GamepadButtons.B, true)]
+    public async Task From_the_menu_of_a_stuck_game_to_Playnite(GamepadButtons answer, bool gameRuns)
+    {
+        GameInFrontAfterStart();
+        (CloseGameService closer, _, SteppedWaits waits) = WhoClosesGames();
+        Task following = Task.CompletedTask;
+        _service.GameLeftAlone += process => following = closer.FollowLeftAsync(process, TestContext.Current.CancellationToken);
+        LeavesByItsMenu();
+        await following;
+        waits.Advance(44);
+        _service.Tick();
+        _view!.AboutGame.ShouldBeNull();
+        _service.IsActive.ShouldBeTrue();
+        waits.Advance(2);
+        _service.Tick();
+        _view.AboutGame.ShouldBe(GameQuestion.Stuck);
+        _view.Kind.ShouldBe(CurtainKind.GameEnded);
+        _env.Calls.Clear();
+
+        Press(answer);
+        await SettledAsync(closer);
+
+        _env.Running.Contains(_game).ShouldBe(gameRuns);
+        _env.Calls.ShouldContain("front:Playnite.FullscreenApp");
+        _service.IsActive.ShouldBe(!gameRuns);
+        if (!gameRuns)
+        {
+            Notice("stopped");
+            _time.Now += CurtainService.RunningScreenFade;
+        }
+
+        _covers = true;
+        TickTwice();
+        _screen[^1].ShouldBe("hide");
+        _screen.ShouldNotContain("timeout");
+    }
+
+    [Theory]
+    [InlineData(GamepadButtons.A, EndSessionResult.Ended)]
+    [InlineData(GamepadButtons.B, EndSessionResult.GameKept)]
+    public async Task From_ending_the_session_to_its_end_or_back_to_the_game(GamepadButtons answer, EndSessionResult expected)
+    {
+        StreamingWithoutCurtain();
+        (_, EndSessionService ending, SteppedWaits waits) = WhoClosesGames();
+        ending.StageChanged += _service.EndSessionStage;
+        ending.Finished += _service.EndSessionFinished;
+        _env.Focus(_game);
+
+        Task<EndSessionOutcome> end = ending.EndAsync(TestContext.Current.CancellationToken);
+        waits.Advance(16);
+        _service.Tick();
+        _view!.Kind.ShouldBe(CurtainKind.EndSession);
+        _view.AboutGame.ShouldBe(GameQuestion.StillOpen);
+        Press(answer);
+
+        (await end.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken)).Result.ShouldBe(expected);
+        _env.Running.Contains(_game).ShouldBe(expected == EndSessionResult.GameKept);
+        _service.IsActive.ShouldBe(expected == EndSessionResult.Ended);
+    }
+
+    [Fact]
+    public void A_game_that_left_by_its_menu_is_told_once()
+    {
+        GameInFrontAfterStart();
+        List<string> left = [];
+        _service.GameLeftAlone += process => left.Add(process.Name);
+
+        LeavesByItsMenu();
+
+        left.ShouldBe(["Charlie"]);
+        _view!.Kind.ShouldBe(CurtainKind.GameEnded);
+    }
+
+    // A game that hides one window and keeps another one in front did not leave.
+    [Fact]
+    public void A_window_that_goes_with_the_game_still_in_front_is_not_told()
+    {
+        GameInFrontAfterStart();
+        List<string> left = [];
+        _service.GameLeftAlone += process => left.Add(process.Name);
+
+        _windowGone!();
+
+        left.ShouldBeEmpty();
+    }
+
+    private void LeavesByItsMenu()
+    {
+        _env.WithoutWindow.Add(_game.Id);
+        _fakes.Search.InFolder.Clear();
+        _env.Focus(_playnite);
+        _covers = false;
+        _windowGone!();
+    }
+
+    private static Task SettledAsync(CloseGameService closer) => closer.Settling.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
+
+    /// <summary>The real ones, on the clock of the test, connected to the curtain as the app does.</summary>
+    private (CloseGameService Closer, EndSessionService Ending, SteppedWaits Waits) WhoClosesGames()
+    {
         var waits = new SteppedWaits(_env, _time);
         _env.Waits = waits;
         _settings.Current = _settings.Current with
@@ -203,21 +330,14 @@ public sealed class CurtainGameQuestionTests : CurtainServiceTest
         closer.Closed += result => _service.CloseSettled(
             result is CloseGameResult.Closed or CloseGameResult.Forced, stillClosing: result == CloseGameResult.AwaitingConfirmation);
         _service.GameAnswered += leaving.Answer;
-        _env.Focus(_game);
+        _fakes.Record(@"C:\Games\Delta");
+        if (_fakes.Search.InFolder.Count == 0)
+        {
+            _fakes.Search.InFolder.Add(new FoundProcess(_game, 1, Elevated: false));
+        }
 
-        Task<CloseGameOutcome> round = closer.HandleComboAsync(TestContext.Current.CancellationToken);
-        waits.Advance(5);
-        (await round.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken)).OnCurtain.ShouldBeTrue();
-        waits.Advance(11);
-        _service.Tick();
-        _view!.GameStillOpen.ShouldBeTrue();
-        Press(answer);
-        await closer.Settling.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
-
-        _env.Running.Contains(_game).ShouldBe(gameRuns);
-        _service.IsActive.ShouldBe(!gameRuns);
-        _env.Focus(_playnite);
-        TickTwice();
-        _screen[^1].ShouldBe("hide");
+        var ending = new EndSessionService(
+            _fakes.NewCloser(_env, _settings, _live, _time, leaving), new FakePlaynite(), new FakeSignal(), new SessionStatusReader(store), _time, (_, _) => Task.CompletedTask, _log);
+        return (closer, ending, waits);
     }
 }

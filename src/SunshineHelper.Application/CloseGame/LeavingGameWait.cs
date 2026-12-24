@@ -25,21 +25,21 @@ public enum LeavingGameResult
     /// <summary>It still has a window and the person chose to end it: whoever waited does it.</summary>
     EndChosen,
 
-    /// <summary>It still has a window and the person chose to see it.</summary>
+    /// <summary>The person chose to leave it as it is.</summary>
     Kept,
 
     /// <summary>It is stuck, but could not be ended or is not ours to end; the reason is in the log.</summary>
     NotEnded,
 }
 
-/// <summary>What the person says about a game that was asked to close and still has its window.</summary>
+/// <summary>What the person says about a game that does not leave.</summary>
 public enum GameAnswer
 {
     /// <summary>End it now.</summary>
     End,
 
-    /// <summary>Leave it open and show it.</summary>
-    See,
+    /// <summary>Leave it as it is.</summary>
+    Leave,
 }
 
 /// <summary>
@@ -76,13 +76,17 @@ public sealed class LeavingGameWait(
     /// <summary>The curtain is on screen, and it is where the person is asked.</summary>
     public bool CanAsk => On && live.Current.Screens.HasFlag(LiveScreens.Curtain);
 
-    /// <summary>The person answered the question that <see cref="LiveCloseRequest.Asking"/> tells. One about a game nobody asks
+    /// <summary>The game runs as administrator, as far as the search by folder tells: stuck without a window, it cannot be ended.</summary>
+    public bool RunsAsAdministrator(ProcessIdentity process) =>
+        live.Current.Game.Folder is { } folder && search.WindowedInFolder(folder).Any(found => found.Process == process && found.Elevated);
+
+    /// <summary>The person answered <see cref="LiveCloseRequest.Question"/>. One about a game nobody asks
     /// about any more changes nothing.</summary>
     public void Answer(ProcessIdentity process, GameAnswer answer)
     {
         if (_question is { } question && question.Process == process)
         {
-            live.GameAskedAbout(process, asking: false);
+            live.GameAskedAbout(process, question: null);
             question.Answer.TrySetResult(answer);
         }
     }
@@ -90,12 +94,30 @@ public sealed class LeavingGameWait(
     /// <param name="process">The game, already asked to close (or without a window to ask).</param>
     /// <param name="elevated">It runs as administrator.</param>
     /// <param name="askedAt">When it was asked.</param>
-    /// <param name="shownLimit">How long after that a game with a window is given up on.</param>
+    /// <param name="shownLimit">How long after that a game with a window is given up on, when the person cannot be asked.</param>
     /// <param name="askAfter">How long after that the person is asked about a game with a window, while
     /// <see cref="CanAsk"/>; null when nobody asks.</param>
     /// <param name="cancellationToken">Stops the wait and leaves the game as it is.</param>
-    public async Task<LeavingGameResult> RunAsync(
-        ProcessIdentity process, bool elevated, DateTimeOffset askedAt, TimeSpan shownLimit, TimeSpan? askAfter, CancellationToken cancellationToken)
+    public Task<LeavingGameResult> RunAsync(
+        ProcessIdentity process, bool elevated, DateTimeOffset askedAt, TimeSpan shownLimit, TimeSpan? askAfter, CancellationToken cancellationToken) =>
+        FollowAsync(process, elevated, askedAt, shownLimit, askAfter, requested: true, cancellationToken);
+
+    /// <summary>Follows a game whose window went without the app asking: the person left by its own menu. Stuck, it is only ended when
+    /// the person says so; a window that comes back ends the wait at once, because the game goes on.</summary>
+    /// <param name="process">The game, which does not run as administrator.</param>
+    /// <param name="goneAt">When its window went.</param>
+    /// <param name="cancellationToken">Stops the wait and leaves the game as it is.</param>
+    public Task<LeavingGameResult> RunUnaskedAsync(ProcessIdentity process, DateTimeOffset goneAt, CancellationToken cancellationToken) =>
+        FollowAsync(process, elevated: false, goneAt, shownLimit: TimeSpan.Zero, askAfter: null, requested: false, cancellationToken);
+
+    private async Task<LeavingGameResult> FollowAsync(
+        ProcessIdentity process,
+        bool elevated,
+        DateTimeOffset askedAt,
+        TimeSpan shownLimit,
+        TimeSpan? askAfter,
+        bool requested,
+        CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(process);
 
@@ -109,12 +131,15 @@ public sealed class LeavingGameWait(
             while (result is null)
             {
                 bool isFrozen = frozen() == process;
+                bool canAsk = CanAsk;
+                TimeSpan holds = canAsk && askAfter is not null ? LeavingGameRule.RequestHolds : shownLimit;
                 LeavingGameStep step;
-                (game, step) = LeavingGameRule.Read(game, time.GetUtcNow(), windows.HasShownWindow(process), isFrozen, shownLimit, askAfter);
-                if (step == LeavingGameStep.End && AnotherPartShows(process, folder, askedAt))
+                (game, step) = LeavingGameRule.Read(game, time.GetUtcNow(), windows.HasShownWindow(process), isFrozen, holds, askAfter, requested);
+                bool stuck = step == LeavingGameStep.End || (step == LeavingGameStep.Ask && game.GoneAt is not null && question is null);
+                if (stuck && AnotherPartShows(process, folder, askedAt))
                 {
                     // What shows is not this program: nothing to ask about it.
-                    (game, step) = LeavingGameRule.Read(game, time.GetUtcNow(), hasWindow: true, isFrozen, shownLimit);
+                    (game, step) = LeavingGameRule.Read(game, time.GetUtcNow(), hasWindow: true, isFrozen, holds);
                 }
 
                 _last = new LastReading(process, game);
@@ -123,7 +148,7 @@ public sealed class LeavingGameWait(
                     live.GameLeaving(process, game.GoneAt);
                 }
 
-                question = Ask(process, question, step == LeavingGameStep.Ask && CanAsk);
+                question = Ask(process, question, step == LeavingGameStep.Ask && canAsk ? About(game) : null);
                 TimeSpan limit = step is LeavingGameStep.Wait or LeavingGameStep.Ask ? Reading : TimeSpan.Zero;
                 if (await ExitedAsync(process, elevated, limit, question, cancellationToken).ConfigureAwait(false))
                 {
@@ -131,7 +156,11 @@ public sealed class LeavingGameWait(
                 }
                 else if (question is { Answer.Task: { IsCompleted: true } answer })
                 {
-                    result = await answer.ConfigureAwait(false) == GameAnswer.End ? LeavingGameResult.EndChosen : LeavingGameResult.Kept;
+                    bool end = await answer.ConfigureAwait(false) == GameAnswer.End;
+                    result = !end ? LeavingGameResult.Kept
+                        : question.About.About == GameQuestion.StillOpen ? LeavingGameResult.EndChosen
+                        : windows.HasShownWindow(process) || AnotherPartShows(process, folder, askedAt) ? LeavingGameResult.StillOpen
+                        : await EndAsync(process, elevated, "the person left it by its own menu and chose to end it", cancellationToken).ConfigureAwait(false);
                 }
                 else if (step == LeavingGameStep.StillOpen || !On)
                 {
@@ -139,7 +168,7 @@ public sealed class LeavingGameWait(
                 }
                 else if (step == LeavingGameStep.End)
                 {
-                    result = await EndAsync(process, elevated, cancellationToken).ConfigureAwait(false);
+                    result = await EndAsync(process, elevated, "it was asked to close", cancellationToken).ConfigureAwait(false);
                 }
             }
         }
@@ -152,24 +181,28 @@ public sealed class LeavingGameWait(
         return result.Value;
     }
 
-    /// <summary>The question on screen after a reading that found something to ask, or did not. One already answered stays until the
-    /// answer is read.</summary>
-    private Question? Ask(ProcessIdentity process, Question? before, bool wanted)
+    private static LiveGameQuestion About(LeavingGame game) => game.GoneAt is { } gone
+        ? new LiveGameQuestion(GameQuestion.Stuck, gone + LeavingGameRule.WithoutWindow + LeavingGameRule.AnswerWithin)
+        : new LiveGameQuestion(GameQuestion.StillOpen, game.AskedAt + LeavingGameRule.RequestHolds);
+
+    /// <summary>The question on screen after a reading that found something to ask, or did not (null). One already answered stays
+    /// until the answer is read.</summary>
+    private Question? Ask(ProcessIdentity process, Question? before, LiveGameQuestion? about)
     {
-        if (wanted ? before is not null : before is null or { Answer.Task.IsCompleted: true })
+        if (about is not null ? before is not null : before is null or { Answer.Task.IsCompleted: true })
         {
             return before;
         }
 
-        if (!wanted)
+        if (about is null)
         {
             Withdraw(before);
             return null;
         }
 
-        var question = new Question(process, new TaskCompletionSource<GameAnswer>(TaskCreationOptions.RunContinuationsAsynchronously));
+        var question = new Question(process, about, new TaskCompletionSource<GameAnswer>(TaskCreationOptions.RunContinuationsAsynchronously));
         _question = question;
-        live.GameAskedAbout(process, asking: true);
+        live.GameAskedAbout(process, about);
         return question;
     }
 
@@ -178,7 +211,7 @@ public sealed class LeavingGameWait(
     {
         if (question is not null && Interlocked.CompareExchange(ref _question, null, question) == question)
         {
-            live.GameAskedAbout(question.Process, asking: false);
+            live.GameAskedAbout(question.Process, question: null);
         }
     }
 
@@ -238,7 +271,11 @@ public sealed class LeavingGameWait(
         return started.NotInspectable > 0 || shown.Any(other => other != process && other.StartedAt <= askedAt);
     }
 
-    private async Task<LeavingGameResult> EndAsync(ProcessIdentity process, bool elevated, CancellationToken cancellationToken)
+    /// <param name="process">The game.</param>
+    /// <param name="elevated">It runs as administrator.</param>
+    /// <param name="because">Why it is ended, for the log.</param>
+    /// <param name="cancellationToken">Gives up on ending it.</param>
+    private async Task<LeavingGameResult> EndAsync(ProcessIdentity process, bool elevated, string because, CancellationToken cancellationToken)
     {
         AppSettings current = settings.Current;
         string? why = elevated ? "it runs as administrator, and the scheduled task only ends a program with a window"
@@ -253,7 +290,7 @@ public sealed class LeavingGameWait(
             if (await GameEnding.EndAsync(windows, processes, process, current, log, alone, cancellationToken).ConfigureAwait(false))
             {
                 string seconds = LeavingGameRule.WithoutWindow.TotalSeconds.ToString(CultureInfo.InvariantCulture);
-                log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.CloseStuckEnded, "ended '" + process.Name + "': it was asked to close and stayed " + seconds + " s without a window (" + layout + ")");
+                log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.CloseStuckEnded, "ended '" + process.Name + "': " + because + "; it stayed " + seconds + " s without a window (" + layout + ")");
                 return LeavingGameResult.Ended;
             }
 
@@ -266,5 +303,5 @@ public sealed class LeavingGameWait(
 
     private sealed record LastReading(ProcessIdentity Process, LeavingGame Game);
 
-    private sealed record Question(ProcessIdentity Process, TaskCompletionSource<GameAnswer> Answer);
+    private sealed record Question(ProcessIdentity Process, LiveGameQuestion About, TaskCompletionSource<GameAnswer> Answer);
 }

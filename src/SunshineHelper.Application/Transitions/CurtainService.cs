@@ -111,9 +111,13 @@ public sealed partial class CurtainService
 
     private bool Streaming => _live.Current.Stream is not null;
 
-    /// <summary>What the person chose about the game that did not close (CE1). The curtain only asks: whoever closes games does
+    /// <summary>What the person chose about the game that does not leave (CE1). The curtain only asks: whoever closes games does
     /// it.</summary>
     public event Action<ProcessIdentity, GameAnswer>? GameAnswered;
+
+    /// <summary>The window of the game went without a request to close: the person left by its own menu, and the program may
+    /// still be on its way out (CE1).</summary>
+    public event Action<ProcessIdentity>? GameLeftAlone;
 
     /// <summary>What is held on the controllers while the curtain asks something.</summary>
     public void Buttons(GamepadButtons held)
@@ -124,7 +128,7 @@ public sealed partial class CurtainService
         }
 
         GamepadButtons pressed = _question.Pressed(held, _time.GetUtcNow());
-        if (_state.AboutGame)
+        if (_state.AboutGame is not null)
         {
             AnswerAboutGame(pressed);
         }
@@ -357,7 +361,7 @@ public sealed partial class CurtainService
         _state = CurtainRule.GameEnds(_state, request?.GoneAt + LeavingGameRule.WithoutWindow);
         if (front != CurtainFront.Question)
         {
-            Do(CurtainRule.AskAboutGame(_state, request is { Asking: true }, _time.GetUtcNow()), "the game is still open");
+            Do(CurtainRule.AskAboutGame(_state, request?.Question, _time.GetUtcNow(), _timings), "the game does not leave");
         }
 
         CurtainStep step = CurtainRule.Tick(_state, front, _time.GetUtcNow(), _timings);
@@ -461,6 +465,7 @@ public sealed partial class CurtainService
         _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.CurtainGameGone, "game window gone; in front: " + _foreground.Name);
         _picture.ChooseCover(_state, processId: 0);
         Open(CurtainKind.GameEnded);
+        GameLeftAlone?.Invoke(game.Process);
     }
 
     private void LogLauncherReport()

@@ -111,6 +111,7 @@ public sealed class CurtainEndSessionTests : CurtainServiceTest
 
     [Theory]
     [InlineData(EndSessionResult.GameStillOpen)]
+    [InlineData(EndSessionResult.GameKept)]
     [InlineData(EndSessionResult.PlayniteStillOpen)]
     [InlineData(EndSessionResult.NoSession)]
     public void Ending_that_stopped_takes_the_curtain_away_at_once(EndSessionResult result)

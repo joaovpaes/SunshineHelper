@@ -5,6 +5,7 @@ using SunshineHelper.Application.Launcher;
 using SunshineHelper.Application.Monitoring;
 using SunshineHelper.Application.Playnite;
 using SunshineHelper.Domain.Monitoring;
+using SunshineHelper.Domain.Session;
 using SunshineHelper.Domain.Settings;
 using SunshineHelper.Infrastructure.Audio;
 using SunshineHelper.Infrastructure.CloseGame;
@@ -158,6 +159,16 @@ internal sealed partial class AppHost
         watcher.SessionEnded += () => Pause.ResumeAsync("the stream ended", CancellationToken.None).Observe(_diagnosticLog, "pause", "resume after the stream ended");
 
         _controllerTask = SafeFire.RunLoopAsync(() => watcher.RunAsync(token), _diagnosticLog, "controller", "read the controllers");
+    }
+
+    /// <summary>The person left the game by its own menu (CE1). Off the UI thread: it reads files and the process list.</summary>
+    internal void FollowLeftGame(ProcessIdentity process)
+    {
+        if (CloseGame is { } closeGame)
+        {
+            Task.Run(() => closeGame.FollowLeftAsync(process, _stopping.Token), CancellationToken.None)
+                .Observe(_diagnosticLog, "closeGame", "follow the game the person left");
+        }
     }
 
     private async Task RunCloseGameAsync(CloseGameService closeGame, CancellationToken cancellationToken)

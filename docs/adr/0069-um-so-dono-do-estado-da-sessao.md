@@ -89,13 +89,16 @@ Um "parou" do Playnite com o jogo ainda na frente não conta, como hoje (D-CORTI
 ### 4. O que pode vir depois
 
 Uma tabela só, na `LiveSessionRule`, dirá o que a pessoa pode fazer em cada momento; overlay, cortina e combo leem dela. **O código entra
-com o CE1**, o primeiro a usar. O Refino não muda nada do que está em "Hoje":
+com o CE1**, o primeiro a usar. O Refino não muda nada do que está em "Hoje".
+
+**Nota (2026-12-24, CE1c):** o CE1 só precisou de uma linha, "Jogo saindo", e ela já mora no registro: `LiveCloseRequest.Question` diz o que se
+pergunta e até quando, e só a cortina lê. A tabela em código fica para o primeiro item em que duas partes leiam a mesma linha.
 
 | Momento | Hoje | Quem muda |
 |---|---|---|
 | Conectando, ou jogo abrindo | Esperar até 60 s. Se uma loja pedir atenção: A mostra a loja, B espera | CE2 |
 | Jogo aberto | Pelo overlay: voltar ao Playnite, fechar o jogo, encerrar a sessão. Pelo combo: fechar o jogo | — |
-| Jogo saindo | Esperar. Forçar, só repetindo o pedido em até 15 s (ou direto, com "encerrar sem confirmar" ligado) | CE1: regra no ADR 0016, adendo 14 |
+| Jogo saindo | Esperar. Forçar, só repetindo o pedido em até 15 s (ou direto, com "encerrar sem confirmar" ligado) | CE1, feito, atrás do interruptor: a cortina pergunta (ADR 0016, adendo 14) |
 | Playnite, sem jogo | Pelo overlay: encerrar a sessão | — |
 | Encerrando a sessão | Esperar | CE3 |
 | Modo desktop | Não existe | CE5 (traz o próprio fato) |

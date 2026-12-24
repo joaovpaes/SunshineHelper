@@ -102,8 +102,13 @@ Muda o item 3 da Decisão ("nada é encerrado à força") e o fim do item 1 do I
    para o jogo que já estava sem janela quando a pessoa escolheu "Encerrar sessão".
 2. **Com janela aos 15 s:** a cortina oferece "Ver o jogo" (a sessão continua, como antes) ou "Encerrar agora" (encerra o jogo e
    segue). Nunca encerra sozinho.
-3. **O limite da cortina** acompanha a conta nova. O texto da pergunta deixa de dizer que nada é forçado.
+3. **O limite da cortina** acompanha a conta nova: depois da pergunta, o resto do caminho tem os 90 s inteiros de novo. O texto da
+   pergunta do overlay deixa de dizer que nada é forçado; o novo vale com o interruptor ligado ou desligado.
 4. **O Playnite** continua só recebendo o pedido; nunca é encerrado à força.
+5. **Resposta (CE1c):** "Ver o jogo" mostra o jogo, sem cartão, porque foi a pessoa que escolheu. Sem resposta em 45 s, a cortina sai e o
+   cartão "o jogo ainda está aberto" aparece, como antes. Perfil sem cortina: para aos 15 s com esse cartão, como antes.
+6. **Jogo de administrador com janela:** "Encerrar agora" usa a operação `kill` da tarefa agendada, que já existe (ADR 0017); nada novo
+   roda elevado.
 
 ## Alternativas consideradas
 
