@@ -80,8 +80,9 @@ public sealed class CloseGameAlertModel
     /// round has its own timeouts; this only keeps a lost answer from leaving it on screen).</summary>
     public static readonly TimeSpan WorkingFor = TimeSpan.FromSeconds(30);
 
-    /// <summary>The same for "End session": longer than all its own limits together.</summary>
-    public static readonly TimeSpan EndingFor = EndSessionService.GameLeavingTimeout + EndSessionService.RecordTimeout + EndSessionService.PlayniteTimeout + TimeSpan.FromSeconds(10);
+    /// <summary>The same for "End session": longer than all its own limits together. The window of the game may go just before the
+    /// limit of a game that keeps it, and only then its own time begins (CE1).</summary>
+    public static readonly TimeSpan EndingFor = EndSessionService.GameTimeout + EndSessionService.GameLeavingTimeout + EndSessionService.RecordTimeout + EndSessionService.PlayniteTimeout + TimeSpan.FromSeconds(10);
 
     /// <summary>How long the reason "End session" stopped stays: two sentences to read from the couch.</summary>
     public static readonly TimeSpan EndSessionStoppedFor = TimeSpan.FromSeconds(8);
@@ -243,9 +244,9 @@ public sealed class CloseGameAlertModel
     }
 
     /// <summary>The game that "did not close" exited on its own afterwards
-    /// (<see cref="CloseGameService.WatchLateExitAsync"/>): the alert says it closed, unless a new
-    /// hold or round is on screen.</summary>
-    public void ClosedLate(string? gameName)
+    /// (<see cref="CloseGameService.WatchLateExitAsync"/>), or was ended for being stuck
+    /// (<see cref="CloseGameService.StuckSettled"/>): the alert says so, unless a new hold or round is on screen.</summary>
+    public void ClosedLate(string? gameName, CloseGameResult result = CloseGameResult.Closed)
     {
         lock (_gate)
         {
@@ -255,7 +256,7 @@ public sealed class CloseGameAlertModel
             }
 
             _phase = Phase.Result;
-            _result = CloseGameResult.Closed;
+            _result = result;
             _since = _time.GetTimestamp();
             _gameName = gameName ?? _gameName;
         }

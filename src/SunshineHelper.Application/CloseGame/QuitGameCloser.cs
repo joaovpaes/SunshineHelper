@@ -57,8 +57,9 @@ public sealed record QuitChoice(GameCandidate? Game, QuitChoiceReason Reason, st
 /// stream" (the pause skips that one; closing is worse).</para>
 /// <para><b>How.</b> <see cref="StartClosing"/> asks it like clicking its X and waits up to
 /// <see cref="CloseGameSettings.PoliteTimeoutMs"/>, off the channel's thread, so the end of the stream
-/// never waits for the game. It never ends the game, even with
-/// <see cref="CloseGameSettings.ForceWithoutConfirm"/> on: nobody is in front of the screen to confirm.</para>
+/// never waits for the game. It never ends a game that still has a window, even with
+/// <see cref="CloseGameSettings.ForceWithoutConfirm"/> on: nobody is in front of the screen to confirm.
+/// One stuck without a window is ended by <see cref="LeavingGameWait"/> (CE1).</para>
 /// </remarks>
 public sealed class QuitGameCloser
 {
@@ -72,6 +73,7 @@ public sealed class QuitGameCloser
     private readonly LiveSessionOwner _live;
     private readonly TimeProvider _time;
     private readonly IDiagnosticLog _log;
+    private readonly LeavingGameWait? _leaving;
 
     public QuitGameCloser(
         PauseTargetResolver resolver,
@@ -81,7 +83,8 @@ public sealed class QuitGameCloser
         ICurrentSettingsProvider settings,
         LiveSessionOwner live,
         TimeProvider? timeProvider = null,
-        IDiagnosticLog? log = null)
+        IDiagnosticLog? log = null,
+        LeavingGameWait? leaving = null)
     {
         ArgumentNullException.ThrowIfNull(resolver);
         ArgumentNullException.ThrowIfNull(windows);
@@ -98,6 +101,7 @@ public sealed class QuitGameCloser
         _live = live;
         _time = timeProvider ?? TimeProvider.System;
         _log = log ?? NullDiagnosticLog.Instance;
+        _leaving = leaving;
     }
 
     /// <summary>The last close started by <see cref="StartClosing"/> (completed when none); for tests
@@ -139,7 +143,7 @@ public sealed class QuitGameCloser
             return new QuitChoice(null, QuitChoiceReason.StaysOpen, game.Process.Name);
         }
 
-        if (!game.Elevated && game.Window == 0)
+        if (!game.Elevated && game.Window == 0 && _leaving is not { On: true })
         {
             _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.QuitSkipped, "quit: '" + game.Process.Name + "' has no window to ask; nothing was closed");
             return new QuitChoice(null, QuitChoiceReason.NoWindow, game.Process.Name);
@@ -159,11 +163,11 @@ public sealed class QuitGameCloser
         Running.Observe(_log, Area, "asking the game to close after quit");
     }
 
-    /// <summary>Asks <paramref name="game"/> to close and waits for it; never ends it.</summary>
+    /// <summary>Asks <paramref name="game"/> to close and waits for it.</summary>
     public Task<QuitCloseResult> CloseAsync(GameCandidate game, CancellationToken cancellationToken) =>
         CloseAsync(game, TimeSpan.FromMilliseconds(_settings.Current.Controller.CloseGame.PoliteTimeoutMs), cancellationToken);
 
-    /// <summary>Asks <paramref name="game"/> to close and waits up to <paramref name="timeout"/>; never ends it. A game whose
+    /// <summary>Asks <paramref name="game"/> to close and waits up to <paramref name="timeout"/>. A game whose
     /// window is gone by then is on its way out and asks nothing: it gets up to <paramref name="leavingTimeout"/> in all
     /// (D-ENCERRAR-JOGO-DEMORADO: Khazan takes ~30 s).</summary>
     public async Task<QuitCloseResult> CloseAsync(GameCandidate game, TimeSpan timeout, CancellationToken cancellationToken, TimeSpan? leavingTimeout = null)
@@ -172,7 +176,7 @@ public sealed class QuitGameCloser
 
         ProcessIdentity process = game.Process;
         bool elevated = game.Elevated;
-        if (!elevated)
+        if (!elevated && game.Window != 0)
         {
             WindowCloseResult request = _windows.RequestCloseWindow(process, game.Window);
             if (request == WindowCloseResult.Gone)
@@ -190,9 +194,18 @@ public sealed class QuitGameCloser
             return QuitCloseResult.AdministratorRefused;
         }
 
-        _live.CloseRequested(process, _time.GetUtcNow());
-        string timeoutText = ((int)timeout.TotalMilliseconds).ToString(CultureInfo.InvariantCulture);
+        DateTimeOffset askedAt = _time.GetUtcNow();
+        _live.CloseRequested(process, askedAt);
+        LeavingGameWait? leaving = _leaving is { On: true } ? _leaving : null;
+        TimeSpan shownLimit = leaving is null || leavingTimeout is not null ? timeout : LeavingGameRule.RequestHolds;
+        string timeoutText = ((int)shownLimit.TotalMilliseconds).ToString(CultureInfo.InvariantCulture);
         _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.QuitAsked, "quit: asked '" + process.Name + "' to close; waiting up to " + timeoutText + " ms");
+        if (leaving is not null)
+        {
+            LeavingGameResult left = await leaving.RunAsync(process, elevated, askedAt, shownLimit, cancellationToken).ConfigureAwait(false);
+            return left is LeavingGameResult.Left or LeavingGameResult.Ended ? Closed(process) : StillOpen(process);
+        }
+
         Task<bool> ExitedAsync(TimeSpan wait) => elevated
             ? _elevated.WaitForExitAsync(process, wait, cancellationToken)
             : _processes.WaitForExitAsync(process, wait, cancellationToken);
@@ -210,6 +223,11 @@ public sealed class QuitGameCloser
             return StillOpen(process);
         }
 
+        return Closed(process);
+    }
+
+    private QuitCloseResult Closed(ProcessIdentity process)
+    {
         _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.QuitClosed, "quit: '" + process.Name + "' closed");
         return QuitCloseResult.Closed;
     }

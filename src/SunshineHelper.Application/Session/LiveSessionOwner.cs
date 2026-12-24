@@ -73,6 +73,10 @@ public sealed class LiveSessionOwner
     public void CloseRequested(ProcessIdentity process, DateTimeOffset at) =>
         Change("close requested", known => LiveSessionRule.CloseRequested(known, process, at));
 
+    /// <inheritdoc cref="LiveSessionRule.GameLeaving"/>
+    public void GameLeaving(ProcessIdentity process, DateTimeOffset? goneAt) =>
+        Change("game leaving", known => LiveSessionRule.GameLeaving(known, process, goneAt));
+
     /// <inheritdoc cref="LiveSessionRule.PlayniteLeft"/>
     public void PlayniteLeft() => Change("Playnite left", LiveSessionRule.PlayniteLeft);
 
@@ -121,7 +125,7 @@ public sealed class LiveSessionOwner
         string folder = known.Game.Folder is null ? "unknown" : "known";
         string playnite = known.Game.FollowedByPlaynite switch { true => "yes", false => "no", null => "unknown" };
         string window = known.Game.Window switch { null => "unknown", { GoneAt: null } => "watched", _ => "gone" };
-        string close = known.Game.CloseRequest is null ? "no" : "requested";
+        string close = known.Game.CloseRequest switch { null => "no", { GoneAt: null } => "requested", _ => "without-window" };
         string ending = known.Ending?.Stage.ToString() ?? "no";
         string store = known.Store?.Place switch { LiveStorePlace.InFront => "in-front", LiveStorePlace.Hidden => "hidden", _ => "unknown" };
         return $"stream={stream}; game={game}; folder={folder}; in-playnite={playnite}; window={window}; close={close}; ending={ending}; store={store}; screen={known.Screens}";

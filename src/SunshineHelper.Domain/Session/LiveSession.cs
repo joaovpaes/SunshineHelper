@@ -74,7 +74,10 @@ public sealed record LiveGameCover(string Game, string Path);
 public sealed record LiveGameWindow(ProcessIdentity Process, nint Handle, DateTimeOffset? GoneAt = null);
 
 /// <summary>A request to close, with the program that got it: another one never inherits it.</summary>
-public sealed record LiveCloseRequest(ProcessIdentity Process, DateTimeOffset At);
+/// <param name="Process">The program.</param>
+/// <param name="At">When it was asked.</param>
+/// <param name="GoneAt">Since when it has no window, while the app counts the time to end it (CE1); null otherwise.</param>
+public sealed record LiveCloseRequest(ProcessIdentity Process, DateTimeOffset At, DateTimeOffset? GoneAt = null);
 
 /// <summary>The program of a store (Steam, EA…) that came to the front.</summary>
 /// <param name="Launcher">Which store.</param>

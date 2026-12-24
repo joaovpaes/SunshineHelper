@@ -100,8 +100,17 @@ internal sealed partial class AppHost
             Live,
             TimeProvider.System,
             _diagnosticLog,
-            new WindowsElevatedGameCloser());
+            new WindowsElevatedGameCloser(),
+            LeavingGame);
         CloseGame = closeGame;
+        closeGame.StuckSettled += (process, result) =>
+        {
+            CloseGameAlert.ClosedLate(GameNames.Display(process), result);
+            if (result == CloseGameResult.Forced)
+            {
+                PlayniteQuiet?.LauncherReturned();
+            }
+        };
         var token = _stopping.Token;
 
         // The watcher's loop must keep reading the controller while a game is being closed

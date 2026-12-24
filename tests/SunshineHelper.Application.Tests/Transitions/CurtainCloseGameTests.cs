@@ -147,6 +147,28 @@ public sealed class CurtainCloseGameTests : CurtainServiceTest
         _screen[^1].ShouldBe("hide");
     }
 
+    // CE1: the app ends the game 45 s after its window went, which can be later than the limit of the request.
+    [Fact]
+    public void A_stuck_game_stays_covered_until_the_app_ends_it()
+    {
+        StreamingWithoutCurtain();
+        _env.Focus(_game);
+        _service.CloseStarted("Delta");
+        _live.CloseRequested(_game, _time.Now);
+        _time.Now += TimeSpan.FromSeconds(5);
+        _service.CloseSettled(false, stillClosing: true);
+        _live.GameLeaving(_game, _time.Now);
+
+        _time.Now += TimeSpan.FromSeconds(45);
+        _service.Tick();
+        _screen.ShouldBe(["show"]);
+
+        // Its window is back: the usual limit, already over, counts again.
+        _live.GameLeaving(_game, goneAt: null);
+        _service.Tick();
+        _screen[^1].ShouldBe("hide");
+    }
+
     [Fact]
     public void A_window_the_closed_game_left_in_front_gives_way_to_Playnite_and_the_curtain_leaves_without_a_notice()
     {

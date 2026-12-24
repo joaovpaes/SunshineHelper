@@ -24,6 +24,7 @@ internal static class LiveSessionEvents
         ["game window gone"] = known => LiveSessionRule.GameWindowGone(known, _now.AddMinutes(9)),
         ["game closing"] = known => LiveSessionRule.GameClosing(known, "Echo"),
         ["close requested"] = known => LiveSessionRule.CloseRequested(known, _charlie, _now),
+        ["game leaving"] = known => LiveSessionRule.GameLeaving(known, _charlie, _now.AddSeconds(4)),
         ["Playnite left"] = LiveSessionRule.PlayniteLeft,
         ["ending reached"] = known => LiveSessionRule.EndingReached(known, EndSessionStage.ClosingPlaynite),
         ["ending finished"] = LiveSessionRule.EndingFinished,

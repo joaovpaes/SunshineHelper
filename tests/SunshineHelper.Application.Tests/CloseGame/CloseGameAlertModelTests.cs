@@ -113,6 +113,22 @@ public class CloseGameAlertModelTests
         _model.Snapshot().Result.ShouldBe(CloseGameResult.Closed);
     }
 
+    // CE1: the game was stuck without a window, and the app ended it (or could not).
+    [Theory]
+    [InlineData(CloseGameResult.Forced)]
+    [InlineData(CloseGameResult.ForceFailed)]
+    public void Jogo_preso_resolvido_depois_da_rodada_diz_como_foi(CloseGameResult result)
+    {
+        HoldUntilDone();
+        _model.Completed(new CloseGameOutcome(CloseGameResult.AwaitingConfirmation, "Game"));
+        Wait(40000);
+
+        _model.ClosedLate("Game", result);
+
+        _model.Snapshot().Result.ShouldBe(result);
+        _model.Snapshot().GameName.ShouldBe("Game");
+    }
+
     [Fact]
     public void Fechado_tardio_nao_atropela_uma_segurada_nova()
     {

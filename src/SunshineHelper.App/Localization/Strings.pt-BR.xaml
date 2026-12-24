@@ -757,6 +757,8 @@
     <sys:String x:Key="Overlay.Mouse.Hidden">Mouse escondido.</sys:String>
     <sys:String x:Key="Overlay.Mouse.Shown">Mouse visível até o fim da transmissão. Aperte A de novo para esconder.</sys:String>
     <sys:String x:Key="Overlay.Mouse.Failed">O Windows não aceitou a troca. O mouse ficou como estava.</sys:String>
+    <sys:String x:Key="Feature.EndStuckGame.Name">Encerrar o jogo que travou ao fechar</sys:String>
+    <sys:String x:Key="Feature.EndStuckGame.Hint">Você mandou fechar, a janela do jogo sumiu e o programa dele continuou preso? O app o encerra 45 s depois de a janela sumir. Vale para o combo de fechar o jogo, para o overlay, para "Encerrar sessão" e para "Sair do Jogo" no Moonlight. Jogo que ainda tem janela ou que roda como administrador não é encerrado por este recurso. Se o jogo ainda estava salvando depois desse tempo, o que faltava se perde.</sys:String>
     <sys:String x:Key="Feature.HideCursor.Name">Esconder o mouse na transmissão</sys:String>
     <sys:String x:Key="Feature.HideCursor.Hint">O ponteiro do mouse some enquanto a transmissão dura, no PC e no aparelho, e volta como era no fim. Se o app fechar com erro, ele volta quando o app abrir de novo ou quando você reiniciar o PC. Para mostrar o mouse no meio da transmissão, use a linha "Mouse", na aba Ajustes e recursos do overlay.</sys:String>
     <sys:String x:Key="Overlay.Item.EndSession">Encerrar sessão</sys:String>

@@ -88,6 +88,15 @@ public sealed partial class CloseGameService
 
         if (!game.Elevated && game.Window == 0)
         {
+            if (_leaving is { On: true })
+            {
+                // Nothing to ask it: it is either on its way out or stuck, and the wait tells which.
+                var windowless = new Target(game.Process, Elevated: false);
+                return await AnnounceAsync(
+                    windowless,
+                    () => WaitAfterRequestAsync(windowless, settings, "overlay: '" + game.Process.Name + "' has no window to ask", cancellationToken)).ConfigureAwait(false);
+            }
+
             _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.CloseIgnored, "overlay: '" + game.Process.Name + "' has no window to ask; nothing was closed");
             return new CloseGameOutcome(CloseGameResult.NoTarget, game.Process.Name);
         }

@@ -309,7 +309,8 @@ e não ofereceu forçar. O Playnite segue o processo: aberto de novo, o jogo se 
 1. **"Ter janela"** é ter uma janela que a pessoa pode ver, minimizada ou não (`HasShownWindow`). Estar na frente não serve: às
    08:38:18 o jogo preso era o programa da frente e não tinha janela principal visível.
 2. **A conta é da janela que sumiu**, não do pedido: quem respondesse "salvar?" aos 40 s teria o jogo encerrado 5 s depois. A janela
-   voltou: a conta zera. Ninguém a viu sumir: começa na primeira leitura que não a encontra.
+   voltou: a conta zera. Só vale o que o app acompanhou depois do pedido: se ela
+   já tinha sumido antes, pode ter voltado sem ninguém ver, e a conta começa na primeira leitura que não a encontra.
 3. **Conferir de novo na hora:** mesmo processo (PID e hora de início), as proteções de sempre e nenhuma janela visível nele **nem**
    em outro programa do mesmo jogo. Um filho com janela (relatório de erro, navegador) não é encerrado junto.
 4. **O mesmo jogo aberto de novo não cancela a conta:** ela é do processo antigo.

@@ -150,6 +150,20 @@ public static class LiveSessionRule
         return session with { Game = session.Game with { CloseRequest = new LiveCloseRequest(process, at) } };
     }
 
+    /// <summary>The game that was asked to close was looked at (CE1). Only the request it got learns it: another game may have
+    /// started meanwhile.</summary>
+    /// <param name="session">What is known.</param>
+    /// <param name="process">The game.</param>
+    /// <param name="goneAt">Since when it has no window; null while it has one, or when nobody counts any more.</param>
+    public static LiveSession GameLeaving(LiveSession session, ProcessIdentity process, DateTimeOffset? goneAt)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+
+        return session.Game.CloseRequest is { } request && request.Process == process
+            ? session with { Game = session.Game with { CloseRequest = request with { GoneAt = goneAt } } }
+            : session;
+    }
+
     /// <summary>Playnite's own window went with no game open: the person is leaving, and no game is expected back.</summary>
     public static LiveSession PlayniteLeft(LiveSession session)
     {
