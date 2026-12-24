@@ -42,6 +42,69 @@ public sealed class CurtainLauncherQuestionTests : CurtainServiceTest
             [minimized, "asking about Steam (hidden, no game yet)", "pulled back to show the launcher (A)", restored]);
     }
 
+    // A game bought on Steam that also opens the program of its publisher: two stores at the same time.
+    [Fact]
+    public void A_brings_back_the_store_the_question_is_about_even_with_another_one_in_front()
+    {
+        HideSteam();
+        _env.Focus(_playnite);
+        _time.Now += CurtainTimings.Default.LauncherQuiet;
+        _service.Tick();
+        _env.Focus(_env.Start(310, "EADesktop", _start));
+        _service.Tick();
+
+        _service.Buttons(GamepadButtons.None);
+        _service.Buttons(GamepadButtons.A);
+
+        _restoredWindows.ShouldBe([3000]);
+        _log.Lines(DiagnosticEvents.CurtainLauncher).ShouldBe(
+            ["minimized Steam", "asking about Steam (hidden, no game yet)", "pulled back to show the launcher (A)", "restored Steam"]);
+    }
+
+    [Fact]
+    public void The_question_is_about_the_last_store_that_was_hidden()
+    {
+        HideSteam();
+        _env.Focus(_env.Start(310, "EADesktop", _start));
+        _service.Tick();
+        _env.Focus(_playnite);
+        _time.Now += CurtainTimings.Default.LauncherQuiet;
+        _service.Tick();
+        _view!.Attention.ShouldBe(CurtainLauncher.Ea);
+
+        _service.Buttons(GamepadButtons.None);
+        _service.Buttons(GamepadButtons.A);
+
+        _restoredWindows.ShouldBe([3100]);
+    }
+
+    [Fact]
+    public void A_store_still_in_front_when_the_next_curtain_comes_is_the_same_visit()
+    {
+        HideSteam();
+        _service.CloseStarted("Delta");
+        _service.CloseSettled(gone: false);
+        _service.IsActive.ShouldBeFalse();
+
+        _service.CloseStarted("Delta");
+        _service.Tick();
+        Notice("stopped");
+
+        LauncherLines().ShouldBe(["game from 'Steam'; launcher window in front: Steam x1"]);
+    }
+
+    [Fact]
+    public void Each_game_counts_the_store_that_was_already_in_front()
+    {
+        HideSteam();
+
+        Notice("starting", name: "Echo");
+        _service.Tick();
+        Notice("stopped", name: "Echo");
+
+        LauncherLines().ShouldBe(["game from 'Steam'; launcher window in front: Steam x1", "game from 'Steam'; launcher window in front: Steam x1"]);
+    }
+
     [Fact]
     public void Without_a_question_the_buttons_do_nothing()
     {
@@ -183,6 +246,16 @@ public sealed class CurtainLauncherQuestionTests : CurtainServiceTest
 
         _cursor.State.ShouldBe(false);
         _log.Lines(DiagnosticEvents.CursorChanged).ShouldBeEmpty();
+    }
+
+    /// <summary>A game start with Steam in front at one reading: the curtain asks it out of sight.</summary>
+    private void HideSteam()
+    {
+        StreamingWithoutCurtain();
+        Notice("starting");
+        _env.Focus(_env.Start(300, "steam", _start));
+        _service.Tick();
+        _minimized.ShouldBe(1);
     }
 
     /// <summary>A question of another program takes away the curtain of a start.</summary>

@@ -35,6 +35,7 @@ public abstract class CurtainServiceTest : ICurtainSurface, IPlayniteNoticeSourc
     private protected bool _question;
     private protected int _minimized;
     private protected int _restored;
+    private protected readonly List<nint> _restoredWindows = [];
     private protected Task<bool>? _focusing;
     private protected CurtainCover _found = CurtainCover.Generated;
     private protected readonly List<string> _asked = [];
@@ -158,6 +159,7 @@ public abstract class CurtainServiceTest : ICurtainSurface, IPlayniteNoticeSourc
     bool ICurtainWindows.Restore(nint window)
     {
         _restored++;
+        _restoredWindows.Add(window);
         return _restoreWorks;
     }
 

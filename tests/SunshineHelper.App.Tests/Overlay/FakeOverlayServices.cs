@@ -112,9 +112,15 @@ internal sealed class FakeOverlayServices : IOverlayServices, IDisposable
     /// <summary>When set, ending the session fails with it.</summary>
     public Exception? EndError { get; set; }
 
+    /// <summary>What happens while the session ends.</summary>
+    public Action? OnEnd { get; set; }
+
+    public bool CurtainCoversEndSession { get; set; }
+
     public Task<EndSessionOutcome> EndSessionAsync(CancellationToken cancellationToken)
     {
         _journal.Add("app:end-session");
+        OnEnd?.Invoke();
         return EndError is { } error ? Task.FromException<EndSessionOutcome>(error) : Task.FromResult(EndResult);
     }
 
