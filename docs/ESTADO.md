@@ -3,8 +3,8 @@
 
 ## Agora
 - **Próximo: REF9d** (ADR 0069, sem mudar comportamento): a loja e a tela do app (cortina, overlay, aviso) no dono do estado; saem os
-  atalhos entre as janelas. Antes, ler a passagem de bastão do PR da REF9c. Para provar igual: o antes e o agora lado a lado, em
-  `docs/plano/briefings/comparador-leitura-ref9c.zip`, fora do git
+  atalhos entre as janelas. Ramo `refactor/ref9d-store-and-app-screen`, só com este registro. Antes, ler a passagem de bastão do #593
+  (REF9c). Para provar igual: o antes e o agora lado a lado, em `docs/plano/briefings/comparador-leitura-ref9c.zip`, fora do git
 - **Linha de base do Refino:** feita (abaixo). Cópia em `docs/plano/briefings/linha-de-base-refino-2026-12-23`, fora do git
 - **Plano até a `rc.1`, aceito pelo João em 2026-12-23:** `docs/plano/plano-2026-12-23.md` (causa, prova, código e decisões de cada etapa)
 - **Ordem:** Refino (REF1 a REF10) → FL2 a FL4 (fluidez) → CE1 a CE5 (controle do estado) → E6 → `rc.1`
