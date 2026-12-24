@@ -5,137 +5,16 @@ using SunshineHelper.Domain.Settings;
 
 namespace SunshineHelper.Application.Overlay;
 
-/// <summary>The quick actions of the overlay, in the order they are drawn: the ones of the home screen first,
-/// then the ones of the Problem tab (I30, addendum of docs/adr/0015-overlay-pelo-controle.md). The other screens are tabs (<see cref="OverlayScreen"/>), reached with LB and RB.</summary>
-public enum OverlayItem
-{
-    /// <summary>RTSS is closed and the profile caps the frame rate (E27b): the warning, first in the list and
-    /// only drawn while there is something to say.</summary>
-    OpenRtss,
-
-    /// <summary>Bring Playnite to the front, the game kept frozen (E19c-1); behind a release switch.</summary>
-    BackToPlaynite,
-
-    /// <summary>Close the game from the overlay, after a question (E19c-2); behind a release switch.</summary>
-    CloseGame,
-
-    /// <summary>Close the game and Playnite so that the stream ends, after a question (I43a); only drawn with its release
-    /// switch on, and greyed out when the stream did not start through the launch-wait gate.</summary>
-    EndSession,
-
-    /// <summary>Put the screen back to how it was before the stream, now, with the stream going on.</summary>
-    Restore,
-
-    /// <summary>Make a diagnostic package, without leaving the stream (ADR 0038).</summary>
-    Package,
-
-    /// <summary>Keep the evidence of a problem (T3, ADR 0037); only drawn with its release switch on.</summary>
-    MarkProblem,
-}
-
-/// <summary>What the overlay's window must do after a press.</summary>
-public enum OverlayRequest
-{
-    None,
-
-    /// <summary>Close the overlay.</summary>
-    Close,
-
-    /// <summary>Restore the environment now (the user confirmed).</summary>
-    RestoreNow,
-
-    /// <summary>Put <see cref="OverlayModel.PendingChange"/> in place now, from the Profiles or
-    /// Adjust screen. The model ignores every press until <see cref="OverlayModel.ChangeFinished"/>.</summary>
-    ApplyChange,
-
-    /// <summary>Close the overlay, give the focus back to the game and send
-    /// <see cref="OverlayModel.PendingShortcut"/> (docs/adr/0015-overlay-pelo-controle.md, PR H).</summary>
-    SendShortcut,
-
-    /// <summary>Write <see cref="ControlModel.PendingEdit"/> to the settings now, from the Controle
-    /// screen. The model ignores every press until <see cref="OverlayModel.ControlSaveFinished"/>.</summary>
-    SaveControl,
-
-    /// <summary>Close the overlay and put <see cref="OverlayModel.PendingWindow"/> in front
-    /// (docs/adr/0021-tela-janelas-do-overlay.md).</summary>
-    BringWindowToFront,
-
-    /// <summary>Write what the Adjust screen changed into the profile in use (confirmed on screen,
-    /// docs/adr/0023-salvar-no-perfil-pelo-overlay.md).</summary>
-    SaveProfile,
-
-    /// <summary>Make the profile of <see cref="OverlayModel.NewProfile"/> (confirmed on screen, I42).</summary>
-    CreateProfile,
-
-    /// <summary>Ask <see cref="OverlayModel.PendingWindow"/> to close (confirmed on screen).</summary>
-    CloseWindow,
-
-    /// <summary>End the program of <see cref="OverlayModel.PendingWindow"/> (confirmed on screen).</summary>
-    EndWindow,
-
-    /// <summary>Make a diagnostic package in the background: the overlay keeps answering.</summary>
-    CreatePackage,
-
-    /// <summary>Keep the evidence of a problem in the background: the overlay keeps answering.</summary>
-    MarkProblem,
-
-    /// <summary>Close the overlay and put Playnite in front; the game stays frozen (E19c-1).</summary>
-    BackToPlaynite,
-
-    /// <summary>The question "Close the game?" was answered with A: let the game run, close the overlay and ask the game to close (E19c-2).</summary>
-    CloseGame,
-
-    /// <summary>The question "End the session?" was answered with A (I43a).</summary>
-    EndSession,
-
-    /// <summary>A on the "RTSS is closed" row: start RTSS (E27b).</summary>
-    OpenRtss,
-
-    /// <summary>A on the RTSS telemetry row of the "Settings and features" tab: show the statistics if hidden, hide them
-    /// if shown (I32, moved there by I41b).</summary>
-    ToggleRtssOsd,
-
-    /// <summary>A on the Mouse row of the "Settings and features" tab: show the pointer if hidden, hide it if shown
-    /// (I41b).</summary>
-    ToggleMouse,
-}
-
-/// <summary>What the home screen says about RTSS (E27b).</summary>
-public enum RtssWarning
-{
-    /// <summary>Nothing to say: RTSS is open, or the profile does not cap the frame rate.</summary>
-    None,
-
-    /// <summary>RTSS is closed and the overlay can start it.</summary>
-    CanOpen,
-
-    /// <summary>RTSS is closed and there is no way to start it without administrator.</summary>
-    CannotOpen,
-}
-
-/// <summary>The screens of the overlay that work with the controller.</summary>
-public enum OverlayScreen
-{
-    Home,
-    Profiles,
-    Adjust,
-    Shortcuts,
-    Control,
-    Windows,
-
-    /// <summary>The Problem tab: restore the PC, make a diagnostic package and keep the evidence of a problem.</summary>
-    Problem,
-}
-
 /// <summary>
 /// The home screen of the overlay as a state machine (docs/adr/0015-overlay-pelo-controle.md,
 /// PR F): which row is selected, and the confirmation of "Restore now". Profiles and Adjust
 /// (docs/adr/0018-trocar-perfil-no-meio-da-sessao.md) are screens of their own, available once
 /// <see cref="Configure"/> gives them their data. Shortcuts (PR H) is a screen of its own too and
 /// does not depend on the session, and neither does Windows (docs/adr/0021-tela-janelas-do-overlay.md).
-/// Pure, so every press is tested without a window.
+/// Pure, so every press is tested without a window. This part has the state and the presses; <c>OverlayModel.Setup.cs</c> has what
+/// the window tells it, and <c>OverlayModel.Answers.cs</c> what the window answers (ROADMAP REF10).
 /// </summary>
-public sealed class OverlayModel
+public sealed partial class OverlayModel
 {
     private static readonly OverlayItem[] _home =
     [
@@ -278,185 +157,6 @@ public sealed class OverlayModel
     /// <summary>What the home screen says about RTSS (E27b).</summary>
     public RtssWarning Rtss { get; private set; }
 
-    /// <summary>Puts up or takes down the RTSS row. It never takes the focus by itself.</summary>
-    public void ShowRtss(RtssWarning warning)
-    {
-        Rtss = warning;
-        if (Selected is not { } current || !IsAvailable(current))
-        {
-            Selected = FirstAvailable();
-        }
-    }
-
-    /// <summary>Whether the window draws the row: the RTSS one only while there is a warning.</summary>
-    public bool IsVisible(OverlayItem item) => item switch
-    {
-        OverlayItem.OpenRtss => Rtss != RtssWarning.None && !Restored,
-        OverlayItem.MarkProblem => _canMarkProblem,
-        OverlayItem.EndSession => _hasEndSession,
-        _ => true,
-    };
-
-    /// <summary>Whether a quick action works in this version. Restore only works while there is
-    /// something to restore.</summary>
-    public bool IsAvailable(OverlayItem item) => item switch
-    {
-        OverlayItem.OpenRtss => Rtss == RtssWarning.CanOpen && !Restored,
-        OverlayItem.Package => _canPackage,
-        OverlayItem.Restore => !Restored,
-        OverlayItem.BackToPlaynite => _canBackToPlaynite,
-        OverlayItem.CloseGame => _canCloseGame,
-        OverlayItem.EndSession => _hasEndSession && CanEndSession == true && !Restored,
-        OverlayItem.MarkProblem => _canMarkProblem,
-        _ => false,
-    };
-
-    /// <summary>Whether a tab works now. Profiles, Adjust and Control need the session still on.</summary>
-    public bool IsAvailable(OverlayScreen tab) => tab switch
-    {
-        OverlayScreen.Home => true,
-        OverlayScreen.Shortcuts => Shortcuts is not null,
-        OverlayScreen.Control => !Restored && Control is not null,
-        OverlayScreen.Windows => Windows is not null,
-        OverlayScreen.Problem => true,
-        OverlayScreen.Profiles => !Restored && Profiles is not null,
-        OverlayScreen.Adjust => !Restored && Adjust is not null,
-        _ => false,
-    };
-
-    /// <summary>Gives the Profiles and Adjust screens their data, which makes them available.
-    /// Called when the overlay opens, with the session on disk.</summary>
-    public void Configure(ProfilesModel? profiles, AdjustModel? adjust)
-    {
-        Profiles = profiles;
-        Adjust = adjust;
-        ConfigureFeatures();
-        Selected = FirstAvailable();
-    }
-
-    /// <summary>Lets a device without a profile get one, from the Profiles tab and from X on the "Settings and
-    /// features" tab (I42). Called after <see cref="Configure"/> on every opening.</summary>
-    public void ConfigureNewProfile(string? defaultProfileId)
-    {
-        Profiles?.OfferNewProfile();
-        Adjust?.OfferNewProfile(defaultProfileId);
-    }
-
-    /// <summary>Called by the window once the device has a profile, or once it turned out not to be possible: both
-    /// screens show the profiles now in the settings.</summary>
-    /// <param name="inUse">What the session uses now; null when it kept the profile it had.</param>
-    public void ProfileCreated(IReadOnlyList<ClientProfile> profiles, ActiveEnvironment? inUse)
-    {
-        ProfileSaved(profiles);
-        Profiles?.MarkDeviceProfile();
-        if (inUse is not null)
-        {
-            Profiles?.MarkApplied(inUse);
-            Adjust?.MarkApplied(inUse);
-        }
-    }
-
-    /// <summary>Gives the Shortcuts screen its list, which makes it available. Unlike Profiles
-    /// and Adjust it does not depend on the session, so it works after a restore too.</summary>
-    public void ConfigureShortcuts(ShortcutsModel? shortcuts)
-    {
-        Shortcuts = shortcuts;
-        Selected = FirstAvailable();
-    }
-
-    /// <summary>Gives the Windows screen its list, which makes it available. Like Shortcuts it
-    /// works without a session (finishing a program then needs a stream, see the rules).</summary>
-    public void ConfigureWindows(WindowsModel? windows)
-    {
-        Windows = windows;
-        Selected = FirstAvailable();
-    }
-
-    /// <summary>Gives the Controle screen its data, which makes it available.</summary>
-    public void ConfigureControl(ControlModel? control)
-    {
-        Control = control;
-        Selected = FirstAvailable();
-    }
-
-    /// <summary>Makes the diagnostic package entry available. It does not depend on the
-    /// session.</summary>
-    public void ConfigurePackage()
-    {
-        _canPackage = true;
-        Selected = FirstAvailable();
-    }
-
-    /// <summary>Makes the "Mark problem" entry available. Called only with the switch on; it does
-    /// not depend on the session.</summary>
-    public void ConfigureMarkProblem()
-    {
-        _canMarkProblem = true;
-        Selected = FirstAvailable();
-    }
-
-    /// <summary>Makes "Back to Playnite" available. Called on every opening; it does not
-    /// depend on the session.</summary>
-    public void ConfigureBackToPlaynite()
-    {
-        _canBackToPlaynite = true;
-        Selected = FirstAvailable();
-    }
-
-    /// <summary>Makes "Close the game" available. Called on every opening; it does not
-    /// depend on the session (the round itself says when there is no stream or no game).</summary>
-    public void ConfigureCloseGame()
-    {
-        _canCloseGame = true;
-        Selected = FirstAvailable();
-    }
-
-    /// <summary>Draws "End session" on the home screen. Called on every opening; it answers once
-    /// <see cref="ShowEndSession"/> says it can work.</summary>
-    public void ConfigureEndSession()
-    {
-        _hasEndSession = true;
-        Selected = FirstAvailable();
-    }
-
-    /// <summary>Whether the stream can be ended from here. It never moves the focus.</summary>
-    public void ShowEndSession(bool possible)
-    {
-        CanEndSession = possible;
-        Selected ??= FirstAvailable();
-    }
-
-    /// <summary>Draws the RTSS telemetry row in the Resources part of the "Settings and features" tab (I32, I41b).
-    /// Called on every opening.</summary>
-    public void ConfigureRtssOsd()
-    {
-        _hasRtssOsd = true;
-        ConfigureFeatures();
-    }
-
-    /// <summary>Draws the Mouse row in the Resources part of the "Settings and features" tab (I41b). Called only with
-    /// the switch <c>transitions.hideCursor</c> on.</summary>
-    public void ConfigureMouse()
-    {
-        _hasMouse = true;
-        ConfigureFeatures();
-    }
-
-    /// <summary>Whether RTSS shows its statistics now; null greys the row out, and so does a restore (nothing
-    /// would undo the change any more).</summary>
-    public void ShowRtssOsd(bool? visible)
-    {
-        RtssOsd = visible;
-        Adjust?.SetAvailable(AdjustField.RtssOsd, visible is not null && !Restored);
-    }
-
-    /// <summary>Whether the mouse pointer is hidden now; null greys the row out, and so does a restore.</summary>
-    public void ShowCursor(bool? hidden)
-    {
-        CursorHidden = hidden;
-        Adjust?.SetAvailable(AdjustField.Mouse, hidden is not null && !Restored);
-    }
-
     /// <summary>Takes the controller's raw buttons while <see cref="ControlSuspendsCombos"/>.</summary>
     public OverlayRequest FeedControl(GamepadSample sample)
     {
@@ -466,40 +166,6 @@ public sealed class OverlayModel
         }
 
         return control.Feed(sample) == ControlRequest.Save ? OverlayRequest.SaveControl : OverlayRequest.None;
-    }
-
-    /// <summary>Called by the window when the save it was asked for finished.</summary>
-    public void ControlSaveFinished(bool succeeded) => Control?.EditFinished(succeeded);
-
-    /// <summary>Called by the window once the profile was saved: the Profiles and Adjust screens
-    /// show the profiles now in the settings.</summary>
-    public void ProfileSaved(IReadOnlyList<ClientProfile> profiles)
-    {
-        Profiles?.UpdateProfiles(profiles);
-        Adjust?.MarkSaved(profiles);
-    }
-
-    /// <summary>Called by the window when the change it was asked for finished. When it went
-    /// through, both screens show the new values; when it did not, what was picked stays pending.</summary>
-    public void ChangeFinished(bool succeeded)
-    {
-        IsBusy = false;
-        if (succeeded && PendingChange is { } applied)
-        {
-            Profiles?.MarkApplied(applied);
-            Adjust?.MarkApplied(applied);
-        }
-
-        PendingChange = null;
-    }
-
-    /// <summary>Called by the window when what it was asked for stopped halfway: nothing is waited for any more, and what
-    /// was picked stays pending.</summary>
-    public void RequestStopped()
-    {
-        ChangeFinished(succeeded: false);
-        ControlSaveFinished(succeeded: false);
-        Windows?.ActionFinished();
     }
 
     /// <summary>Applies one press and says what the window has to do about it.</summary>
@@ -669,22 +335,6 @@ public sealed class OverlayModel
         }
     }
 
-    /// <summary>Called by the window once the restore finished.</summary>
-    public void MarkRestored()
-    {
-        Restored = true;
-        Confirming = false;
-        NewProfile = null;
-        Adjust?.SetAvailable(AdjustField.RtssOsd, false);
-        Adjust?.SetAvailable(AdjustField.Mouse, false);
-        if (Screen is not (OverlayScreen.Shortcuts or OverlayScreen.Windows or OverlayScreen.Problem))
-        {
-            Screen = OverlayScreen.Home;
-        }
-
-        Selected = FirstAvailable();
-    }
-
     /// <summary>True while a question (restore, end a program, save to the profile) is on screen:
     /// the tabs wait until it is answered.</summary>
     private bool HasQuestionOpen =>
@@ -719,27 +369,6 @@ public sealed class OverlayModel
                 Selected = FirstAvailable();
                 return;
             }
-        }
-    }
-
-    /// <summary>Gives the Adjust screen the Resources rows the switches asked for, lit as last read.</summary>
-    private void ConfigureFeatures()
-    {
-        if (Adjust is not { } adjust)
-        {
-            return;
-        }
-
-        if (_hasRtssOsd)
-        {
-            adjust.AddFeature(AdjustField.RtssOsd);
-            adjust.SetAvailable(AdjustField.RtssOsd, RtssOsd is not null && !Restored);
-        }
-
-        if (_hasMouse)
-        {
-            adjust.AddFeature(AdjustField.Mouse);
-            adjust.SetAvailable(AdjustField.Mouse, CursorHidden is not null && !Restored);
         }
     }
 
