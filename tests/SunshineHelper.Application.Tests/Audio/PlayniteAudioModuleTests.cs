@@ -2,6 +2,7 @@ using Shouldly;
 using SunshineHelper.Application.Audio;
 using SunshineHelper.Application.Diagnostics;
 using SunshineHelper.Application.Features;
+using SunshineHelper.Application.Playnite;
 using SunshineHelper.Application.Session;
 using SunshineHelper.Domain.Features;
 using SunshineHelper.Domain.Session;
@@ -305,7 +306,7 @@ public class PlayniteAudioModuleTests
         public void Delete() => Exists = false;
     }
 
-    private sealed class FakeGameSignal : IPlayniteGameSignal
+    private sealed class FakeGameSignal : IPlayniteGameReader
     {
         private Action? _changed;
 
@@ -314,6 +315,9 @@ public class PlayniteAudioModuleTests
         public bool Watching => _changed is not null;
 
         public bool GameIsOpen() => IsOpen;
+
+        /// <summary>The mute never asks which game: only whether one is open.</summary>
+        public PlayniteGameRecord? GameThatMayBeOpen() => throw new NotSupportedException();
 
         public IDisposable Watch(Action changed)
         {

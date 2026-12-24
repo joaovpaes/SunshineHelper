@@ -62,6 +62,7 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
     private ProblemMarker? _problemMarker;
     private readonly IDiagnosticLog _diagnosticLog;
     private readonly LiveSessionOwner _live;
+    private readonly IPlayniteGameReader _playniteGame;
     private readonly SemaphoreSlim _updateGate = new(1, 1);
     private readonly IGameWindowController _gameWindows;
     private CancellationTokenSource? _monitorStopping;
@@ -88,7 +89,8 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
         IGameWindowController gameWindows,
         GameNameResolver gameNames,
         PauseTargetResolver gameTargets,
-        LiveSessionOwner live)
+        LiveSessionOwner live,
+        IPlayniteGameReader playniteGame)
     {
         Settings = settings;
         Status = status;
@@ -100,6 +102,7 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
         _store = store;
         _diagnosticLog = diagnosticLog;
         _live = live;
+        _playniteGame = playniteGame;
         Devices = devices;
         Pause = pause;
         _gameWindows = gameWindows;
@@ -293,7 +296,7 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
             TimeProvider.System,
             _diagnosticLog,
             new WindowsGameWindowWatch(post),
-            new FilePlayniteGameSignal(log: _diagnosticLog),
+            _playniteGame,
             new LauncherIdentifier(new WindowsLauncherPrograms()),
             _live,
             new WindowsEndSessionPlaynite().GateRunning,
@@ -334,7 +337,7 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
     {
         _problemMarker ??= new ProblemMarker(
             new FileProblemStore(FileProblemStore.DefaultFolder, FileDiagnosticLog.DefaultPath, WindowsScreenCapture.CapturePrimaryAsPng),
-            new FilePlayniteGameSource(),
+            _playniteGame,
             TimeProvider.System,
             _diagnosticLog);
         return _problemMarker.Mark(origin);
@@ -531,9 +534,12 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
 
         var store = new FileSessionSnapshotStore(paths.Snapshot);
         var muteNote = new FilePlayniteMuteNote();
+
+        // One reader of Playnite's game file for the whole app (ADR 0069): everyone gets the same answers.
+        var playniteGame = new FilePlayniteGameReader(diagnosticLog);
         var playniteAudio = new PlayniteAudioModule(
             new WindowsPlayniteMixer(),
-            new FilePlayniteGameSignal(log: diagnosticLog),
+            playniteGame,
             muteNote,
             new FeatureFlags(settings),
             diagnosticLog);
@@ -549,7 +555,7 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
             TimeProvider.System);
         // D-PLAYNITE-CONTROLE-SAIDA: a Playnite left in front without being activated ignores the controller.
         var playniteInput = new PlayniteInputModule(
-            new FilePlayniteGameSignal(log: diagnosticLog),
+            playniteGame,
             new WindowsPlayniteWindowFinder(),
             new WindowsGameWindowController().GetForeground,
             new WindowsPlayniteActivation(),
@@ -595,7 +601,7 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
         // A game left paused by a crash or a forced exit runs again before anything else.
         var gameWindows = new WindowsGameWindowController();
         var status = new SessionStatusReader(store);
-        var gameNames = new GameNameResolver(new FilePlayniteGameSource(), new WindowsGameProcessLookup(), diagnosticLog);
+        var gameNames = new GameNameResolver(playniteGame, new WindowsGameProcessLookup(), diagnosticLog);
         var gameTargets = new PauseTargetResolver(gameNames, new WindowsGameProcessSearch());
         var pause = new GamePauseService(
             gameWindows,
@@ -639,7 +645,7 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
         handler.SessionStartApplied += new GameDoNotDisturbReport(new WindowsGameDoNotDisturbSource(), diagnosticLog).Write;
         handler.SessionEndAnswered += costSampler.Stop;
         handler.SessionEndAnswered += () => _ = Task.Run(() => SessionReportFile.TryWrite(FileDiagnosticLog.DefaultPath));
-        var host = new AppHost(settings, status, problems, handler, pipeServer, settingsService, store, diagnosticLog, devices, pause, gameWindows, gameNames, gameTargets, live)
+        var host = new AppHost(settings, status, problems, handler, pipeServer, settingsService, store, diagnosticLog, devices, pause, gameWindows, gameNames, gameTargets, live, playniteGame)
         {
             SettingsFile = paths.Settings,
             SettingsNotices = settingsNotices,
@@ -650,14 +656,13 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
                 : new EndSessionService(
                     quitCloser,
                     new WindowsEndSessionPlaynite(),
-                    new FilePlayniteGameSignal(log: diagnosticLog),
+                    playniteGame,
                     status,
                     TimeProvider.System,
                     Task.Delay,
                     diagnosticLog),
             NowPlaying = new NowPlayingReader(
-                new FilePlayniteGameSource(),
-                new FilePlayniteGameSignal(log: diagnosticLog),
+                playniteGame,
                 new CurtainCoverStore(CoverFolder(paths.Settings), diagnosticLog),
                 gameNames.ConfirmedProcessId),
         };

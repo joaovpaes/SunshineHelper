@@ -371,3 +371,4 @@
 2026-12-23 | - | REF1 | feito | #588 | - | test(overlay): Characterize the overlay session before the refactor (REF1) | 24 | 0 | nao
 2026-12-23 | - | REF8 | feito | #589 | - | test(session): Characterize the curtain, close, pause and end session before the refactor (REF8) | 12 | 0 | nao
 2026-12-23 | - | REF9a | feito | #591 | - | refactor(session): Give the live session one owner, starting with the curtain (REF9a) | 382 | 0 | nao
+2026-12-23 | - | REF9b | feito | #592 | - | refactor(session): Keep the game's window, close request and ending in the session owner (REF9b) | 341 | 0 | nao

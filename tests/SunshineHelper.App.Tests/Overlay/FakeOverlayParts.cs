@@ -95,9 +95,13 @@ internal sealed class JournalKeyboard(List<string> journal) : IKeyboardSender
     }
 }
 
-internal sealed class NoPlaynite : IPlayniteGameSource, IGameProcessLookup
+internal sealed class NoPlaynite : IPlayniteGameReader, IGameProcessLookup
 {
-    public string? Read() => null;
+    public bool GameIsOpen() => false;
+
+    public PlayniteGameRecord? GameThatMayBeOpen() => null;
+
+    public IDisposable Watch(Action changed) => throw new NotSupportedException();
 
     public string? NameOfProcess(int processId, DateTimeOffset startedNoLaterThan) => null;
 

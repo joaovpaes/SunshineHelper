@@ -65,11 +65,16 @@ public abstract class GamePauseServiceTargetTest : IDisposable
         GC.SuppressFinalize(this);
     }
 
-    private protected sealed class Source : IPlayniteGameSource
+    private protected sealed class Source : IPlayniteGameReader
     {
         public string? Text { get; set; }
 
-        public string? Read() => Text;
+        public PlayniteGameRecord? GameThatMayBeOpen() => PlayniteGameRecord.TryParse(Text);
+
+        /// <summary>The pause never asks whether a game is open: the one left behind counts too.</summary>
+        public bool GameIsOpen() => throw new NotSupportedException();
+
+        public IDisposable Watch(Action changed) => throw new NotSupportedException();
     }
 
     private protected sealed class Lookup : IGameProcessLookup

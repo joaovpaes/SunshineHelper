@@ -1,5 +1,4 @@
 using Shouldly;
-using SunshineHelper.Application.Audio;
 using SunshineHelper.Application.Overlay;
 using SunshineHelper.Application.Playnite;
 using SunshineHelper.Application.Transitions;
@@ -45,7 +44,16 @@ public sealed class OverlayNowPlayingTests : OverlayHostTest
     [InlineData(true, null)]
     public async Task No_game_when_the_file_is_left_over_or_unreadable(bool open, string? json)
     {
-        var reader = new NowPlayingReader(new Source(json), new Signal(open), new Covers(), () => null);
+        var reader = new NowPlayingReader(new Playnite(open, json), new Covers(), () => null);
+
+        (await reader.ReadAsync()).ShouldBeNull();
+    }
+
+    [Fact]
+    public async Task No_game_when_the_running_programs_cannot_be_looked_at()
+    {
+        var playnite = new Playnite(true, """{"schemaVersion":2,"name":"Ashen Keep"}""") { Failure = new InvalidOperationException("the program closed meanwhile") };
+        var reader = new NowPlayingReader(playnite, new Covers(), () => null);
 
         (await reader.ReadAsync()).ShouldBeNull();
     }
@@ -54,7 +62,7 @@ public sealed class OverlayNowPlayingTests : OverlayHostTest
     public async Task The_picture_is_asked_again_until_there_is_one()
     {
         var covers = new Covers();
-        var reader = new NowPlayingReader(new Source("""{"schemaVersion":2,"name":"Ashen Keep","source":"Steam"}"""), new Signal(true), covers, () => 42);
+        var reader = new NowPlayingReader(new Playnite(true, """{"schemaVersion":2,"name":"Ashen Keep","source":"Steam"}"""), covers, () => 42);
 
         (await reader.ReadAsync()).ShouldBe(_game);
         covers.Picture = "capa.jpg";
@@ -65,14 +73,13 @@ public sealed class OverlayNowPlayingTests : OverlayHostTest
         covers.ProcessId.ShouldBe(42);
     }
 
-    private sealed class Source(string? json) : IPlayniteGameSource
+    private sealed class Playnite(bool open, string? json) : IPlayniteGameReader
     {
-        public string? Read() => json;
-    }
+        public Exception? Failure { get; init; }
 
-    private sealed class Signal(bool open) : IPlayniteGameSignal
-    {
-        public bool GameIsOpen() => open;
+        public bool GameIsOpen() => Failure is null ? open : throw Failure;
+
+        public PlayniteGameRecord? GameThatMayBeOpen() => PlayniteGameRecord.TryParse(json);
 
         public IDisposable Watch(Action changed) => throw new NotSupportedException();
     }

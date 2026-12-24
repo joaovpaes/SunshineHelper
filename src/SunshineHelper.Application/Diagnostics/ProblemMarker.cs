@@ -37,7 +37,7 @@ public interface IProblemStore
 /// just went wrong is there when the person tests on the phone and looks at it later. Local only:
 /// nothing is sent anywhere, and the log is redacted again before it is kept (P11).
 /// </summary>
-public sealed class ProblemMarker(IProblemStore store, IPlayniteGameSource game, TimeProvider time, IDiagnosticLog log)
+public sealed class ProblemMarker(IProblemStore store, IPlayniteGameReader playniteGame, TimeProvider time, IDiagnosticLog log)
 {
     public static readonly TimeSpan LogWindow = TimeSpan.FromMinutes(2);
 
@@ -47,7 +47,7 @@ public sealed class ProblemMarker(IProblemStore store, IPlayniteGameSource game,
     {
         DateTime now = time.GetLocalNow().DateTime;
         string folder = string.Create(CultureInfo.InvariantCulture, $"problema-{now:yyyyMMdd-HHmmss}");
-        string gameName = PlayniteGameRecord.TryParse(game.Read())?.Name ?? "-";
+        string gameName = playniteGame.GameThatMayBeOpen()?.Name ?? "-";
 
         List<string> kept = [];
         foreach (string line in store.ReadAppLogLines() ?? [])
