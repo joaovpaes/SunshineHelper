@@ -3,7 +3,7 @@
 Gerado do `problemas.log` por `python tools/gerar_indices.py`: não edite à mão. Aqui vai só o último registro de
 cada ID; a história inteira está no log.
 
-**Em aberto: 26**
+**Em aberto: 24**
 
 | ID | Aberto desde | Último registro | Registros | Resumo | Evidência |
 |---|---|---|---|---|---|
@@ -31,5 +31,3 @@ cada ID; a história inteira está no log.
 | D-LOJA-FECHADA-CORTINA | 2026-12-23 | 2026-12-23 | 1 | A pessoa fecha a loja (launcher) em vez de abrir o jogo: a cortina de inicio volta por ate 60 s, nao pergunta de novo e nao mostra nenhuma saida; so o atalho do overlay responde. O Playnite nao avisa… | app.log 2026-12-23 (Battle.net): pergunta 08:47:37, A 08:47:39, cortina de volta 08:47:54, overlay… |
 | D-OVERLAY-TOQUE-NA-PARADA | 2026-12-23 | 2026-12-23 | 1 | Quando o overlay para por mais de 400 ms, ele conta errado os toques do controle: um direcional apertado na hora da parada anda 2 vezes, e 2 toques dentro da mesma parada viram 1. No teste do tablet,… | e2e-20261223-152517, caso 06 (2 de 24 trocas erradas; 0 de 148 nas 6 rodadas anteriores), com parad… |
 | D-TESTE-RESULTADO-PERDIDO | 2026-12-23 | 2026-12-23 | 1 | Rodando os testes do App, um resultado pode sumir sem passar nem falhar, e o total sai verde (495 de 496): pode esconder uma falha, no PC e na CI. O app nao e afetado. Causa reproduzida no PC: o test… | prova local de 2026-12-23: 5 de 6 rodadas perdem uma mensagem com esse teste, 0 de 3 sem ele; opcao… |
-| D-OVERLAY-PRESO-NO-ERRO | 2026-12-24 | 2026-12-24 | 1 | Um erro de tipo inesperado ao salvar no perfil, criar perfil, gravar um combo ou mudar a telemetria, o mouse ou o RTSS deixa o overlay ocupado para sempre: nem o B fecha, e o jogo segue pausado. Nao… | Achado no REF3 lendo o codigo e provado numa copia: com um erro desse tipo ao salvar, 3 toques no B… |
-| D-SUNSHINE-CAIU-SEM-VOLTA | 2026-12-24 | 2026-12-24 | 1 | Se o Sunshine fechar sozinho e o arquivo da sessao nao puder ser lido naquele instante, o app responde 'nada a fazer' e nao tenta de novo naquela sessao: o PC so volta ao estado anterior na proxima t… | Achado no REF3 e provado numa copia: com a segunda leitura falhando, a resposta e nothing-to-do e o… |
