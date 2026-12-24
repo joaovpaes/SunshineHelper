@@ -15,7 +15,7 @@ internal sealed class ControllerWaitHost
 {
     private readonly ControllerWaitNotice _notice;
     private readonly LiveSessionOwner _live;
-    private readonly DispatcherTimer _timer = new() { Interval = ControllerWaitNotice.CheckInterval };
+    private readonly DispatcherTimer _timer = StreamTimer.Every(ControllerWaitNotice.CheckInterval);
     private CloseGameAlertWindow? _window;
 
     public ControllerWaitHost(AppHost host, Dispatcher dispatcher)

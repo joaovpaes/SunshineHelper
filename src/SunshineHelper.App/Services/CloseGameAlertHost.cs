@@ -18,7 +18,7 @@ internal sealed class CloseGameAlertHost
     private readonly CloseGameAlertModel _model;
     private readonly LiveSessionOwner _live;
     private readonly Dispatcher _dispatcher;
-    private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(50) };
+    private readonly DispatcherTimer _timer = StreamTimer.Every(TimeSpan.FromMilliseconds(50));
     private CloseGameAlertWindow? _window;
 
     public CloseGameAlertHost(CloseGameAlertModel model, LiveSessionOwner live, IDiagnosticLog log, Dispatcher dispatcher)

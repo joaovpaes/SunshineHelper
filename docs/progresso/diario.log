@@ -398,3 +398,4 @@
 2026-12-24 | - | D-OVERLAY-AVISO-PAUSA-TARDE | feito | #615 | - | fix(overlay): Show the pause warning together with the window (REF7) | 32 | 0 | nao
 2026-12-24 | - | FL2 | feito | #616 | - | fix(overlay): Keep the picture of the game when the resolution changes (FL2) | 116 | 0 | nao
 2026-12-24 | - | D-FOTO-PRETA-RESOLUCAO | feito | #616 | - | fix(overlay): Keep the picture of the game when the resolution changes (FL2) | 116 | 0 | nao
+2026-12-24 | - | D-OVERLAY-TOQUE-NA-PARADA | feito | #617 | - | fix(overlay): Count every press made while the overlay is stopped (FL3) | 159 | 0 | nao

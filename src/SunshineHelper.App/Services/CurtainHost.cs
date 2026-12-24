@@ -17,9 +17,9 @@ internal sealed class CurtainHost : ICurtainSurface, IDisposable
 {
     private readonly Dispatcher _dispatcher;
     private readonly Action _noticeTimeout;
-    private readonly DispatcherTimer _timer = new() { Interval = CurtainService.ReadInterval };
-    private readonly DispatcherTimer _padTimer = new() { Interval = TimeSpan.FromMilliseconds(30) };
-    private readonly DispatcherTimer _raiseTimer = new() { Interval = TimeSpan.FromMilliseconds(100) };
+    private readonly DispatcherTimer _timer = StreamTimer.Every(CurtainService.ReadInterval);
+    private readonly DispatcherTimer _padTimer = StreamTimer.Every(TimeSpan.FromMilliseconds(30));
+    private readonly DispatcherTimer _raiseTimer = StreamTimer.Every(TimeSpan.FromMilliseconds(100));
     private readonly Stopwatch _clock = Stopwatch.StartNew();
     private readonly AppHost _host;
     private readonly CurtainService _service;

@@ -148,6 +148,7 @@ O que está selecionado e o que cada botão faz, sem Windows e sem janela.
   estado, notas e dicas), `App/OverlayWindow.Parts.cs` (peças comuns: cartão de linha, botão do controle, medalha, espaços) e uma por aba ou aviso: `.Home.cs`,
   `.Adjust.cs`, `.Profiles.cs`, `.NewProfile.cs`, `.Save.cs`, `.Shortcuts.cs`, `.Control.cs`, `.Windows.cs`, `.Confirm.cs`, `.NowPlaying.cs`, `.Rtss.cs`
 - `App/Services/OverlayHost.cs`: casca fina, cria a sessão com `App/Services/WindowsOverlayDesktop.cs` e `App/Services/DispatcherOverlayClock.cs`
+- `App/Services/StreamTimer.cs`: o relógio de tudo que aparece durante a transmissão (overlay, cortina, avisos); com a prioridade da entrada, não para sobre o Playnite
 - `I/Overlay/GlassWindow.cs`: janela misturada pelo Windows (D-OVERLAY-PAUSA-QUADROS)
 
 **Testes:** `App.T/Rendering/Overlay*Tests.cs`, `App.T/Architecture/ReducedMotionTests.cs`
