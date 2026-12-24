@@ -115,6 +115,21 @@ public static class DiagnosticEvents
     /// <summary>What the app knows about the stream and its game changed (ADR 0069): never a name, a store or a path.</summary>
     public static DiagnosticEvent LiveSessionChanged { get; } = new(1010, "live-session-changed");
 
+    /// <summary>The snapshot on disk could not be read, or this version does not understand it (REF3).</summary>
+    public static DiagnosticEvent SnapshotNotRead { get; } = new(1011, "snapshot-not-read");
+
+    /// <summary>The snapshot could not be written; the lines around it say whether the session went on (REF3).</summary>
+    public static DiagnosticEvent SnapshotNotWritten { get; } = new(1012, "snapshot-not-written");
+
+    /// <summary>The snapshot stayed on disk after everything was put back (REF3).</summary>
+    public static DiagnosticEvent SnapshotNotDeleted { get; } = new(1013, "snapshot-not-deleted");
+
+    /// <summary>The profile did not go in, and why, even when the Trigger had already stopped waiting (REF3).</summary>
+    public static DiagnosticEvent SessionStartFailed { get; } = new(1014, "session-start-failed");
+
+    /// <summary>Windows did not say which start of the PC this is, so a restart would go unnoticed (REF3).</summary>
+    public static DiagnosticEvent BootNotIdentified { get; } = new(1015, "boot-not-identified");
+
     public static DiagnosticEvent ControllerReadFailed { get; } = new(2101, "controller-read-failed");
 
     public static DiagnosticEvent ControllerProfileReadFailed { get; } = new(2102, "controller-profile-read-failed");
@@ -387,6 +402,11 @@ public static class DiagnosticEvents
         SessionSummary,
         StreamedApp,
         LiveSessionChanged,
+        SnapshotNotRead,
+        SnapshotNotWritten,
+        SnapshotNotDeleted,
+        SessionStartFailed,
+        BootNotIdentified,
         ControllerReadFailed,
         ControllerProfileReadFailed,
         ControllerDisconnected,

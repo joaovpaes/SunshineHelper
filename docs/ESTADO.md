@@ -2,10 +2,9 @@
 Última atualização: 2026-12-24 · estável `v0.1.0` · preview `v0.2.0-preview.8` (teste: #575)
 
 ## Agora
-- **Próximo: REF3** (`catch (Exception)` da `OverlaySession` e do `SessionOrchestrator`: nenhum sem registro ou justificativa). Os da
-  `OverlaySession` foram, sem mudar, para as peças do REF2
-- **REF2 feito** (REF2a a REF2g, desde o #595): a `OverlaySession` virou 13 peças por assunto, sem mudar comportamento. O comparador de antes
-  e agora está em `docs/plano/briefings/comparador-overlay-ref2.zip` (fora do git) e serve para o REF3
+- **Próximo: os 2 defeitos achados no REF3**, num PR só: D-OVERLAY-PRESO-NO-ERRO e D-SUNSHINE-CAIU-SEM-VOLTA. Depois, REF4
+- **REF3 feito:** erro pego pela sessão deixa o motivo no log (`orchestrator#1011` a `#1015`); um teste barra erro mudo nela e no overlay
+- **REF2 feito:** a `OverlaySession` virou 13 peças. Comparador: `docs/plano/briefings/comparador-overlay-ref2.zip` (fora do git)
 - **Linha de base do Refino:** feita (abaixo). Cópia em `docs/plano/briefings/linha-de-base-refino-2026-12-23`, fora do git
 - **Plano até a `rc.1`, aceito pelo João em 2026-12-23:** `docs/plano/plano-2026-12-23.md` (causa, prova, código e decisões de cada etapa)
 - **Ordem:** Refino (REF1 a REF10) → FL2 a FL4 (fluidez) → CE1 a CE5 (controle do estado) → E6 → `rc.1`

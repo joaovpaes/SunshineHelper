@@ -31,6 +31,7 @@ public sealed class NowPlayingReader(IPlayniteGameReader playniteGame, ICurtainC
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
         {
+            // Only the card goes without the game, and the next look, seconds later, reads it again: a line each time would fill the log.
             return null;
         }
 

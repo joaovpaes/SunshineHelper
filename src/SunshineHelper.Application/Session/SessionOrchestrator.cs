@@ -79,6 +79,7 @@ public sealed class SessionOrchestrator
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or SnapshotFormatException)
         {
+            Log(DiagnosticLevel.Warning, DiagnosticEvents.SnapshotNotRead, "snapshot not read, so the session on disk is unknown: " + ex.Message);
             return null;
         }
     }
@@ -101,6 +102,7 @@ public sealed class SessionOrchestrator
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or SnapshotFormatException)
         {
+            Log(DiagnosticLevel.Warning, DiagnosticEvents.SnapshotNotRead, "snapshot not read, so the start of the stream is unknown: " + ex.Message);
             return null;
         }
     }
@@ -779,6 +781,8 @@ public sealed class SessionOrchestrator
         }
         catch (Exception ex)
         {
+            // Written here because most callers go on without this answer.
+            Log(DiagnosticLevel.Warning, DiagnosticEvents.SnapshotNotWritten, $"snapshot not written, state {snapshot.State}: {ex.Message}");
             return ex.Message;
         }
     }
@@ -792,6 +796,7 @@ public sealed class SessionOrchestrator
         }
         catch (Exception ex)
         {
+            Log(DiagnosticLevel.Warning, DiagnosticEvents.SnapshotNotDeleted, "snapshot not deleted: " + ex.Message);
             return ex.Message;
         }
     }
@@ -802,9 +807,10 @@ public sealed class SessionOrchestrator
         {
             return _bootIdentityProvider.GetCurrent();
         }
-        catch (Exception)
+        catch (Exception ex)
         {
             // Unknown counts as "same boot", which restores everything.
+            Log(DiagnosticLevel.Warning, DiagnosticEvents.BootNotIdentified, "boot not identified, so it counts as the same one: " + ex.Message);
             return null;
         }
     }
@@ -818,6 +824,8 @@ public sealed class SessionOrchestrator
 
     private void Log(DiagnosticLevel level, string message) => _log.Write(level, "orchestrator", message);
 
+    private void Log(DiagnosticLevel level, DiagnosticEvent logEvent, string message) => _log.Write(level, "orchestrator", logEvent, message);
+
     private static string Describe(Resolution? value) => value is null
         ? "unchanged"
         : string.Create(CultureInfo.InvariantCulture, $"{value.Width}x{value.Height}");
@@ -830,7 +838,11 @@ public sealed class SessionOrchestrator
         long startedAt,
         string error,
         bool environmentRestored,
-        IReadOnlyList<string>? problems = null) => new()
+        IReadOnlyList<string>? problems = null)
+    {
+        // Written here because the Trigger may have stopped waiting for this answer (P3).
+        Log(DiagnosticLevel.Error, DiagnosticEvents.SessionStartFailed, $"apply failed, environment restored: {environmentRestored} - {error}");
+        return new()
         {
             Status = SessionApplyStatus.Failed,
             ErrorMessage = error,
@@ -840,13 +852,19 @@ public sealed class SessionOrchestrator
             // The stream still opens: the overlay says the profile did not go in (PV10).
             Notices = [new UserNotice(environmentRestored ? UserNotice.StartFailed : UserNotice.StartFailedNotRestored)],
         };
+    }
 
-    private static SessionRestoreResult RestoreFailed(string error) => new()
+    private SessionRestoreResult RestoreFailed(string error)
     {
-        Status = RestoreStatus.Failed,
-        Problems = [error],
-        Notices = [new UserNotice(UserNotice.RecordUnreadable)],
-    };
+        // Written here because at startup this answer only reaches the panel and the report.
+        Log(DiagnosticLevel.Error, DiagnosticEvents.SnapshotNotRead, "restore failed: " + error);
+        return new()
+        {
+            Status = RestoreStatus.Failed,
+            Problems = [error],
+            Notices = [new UserNotice(UserNotice.RecordUnreadable)],
+        };
+    }
 
     private static ModuleApplyState ToApplyState(ApplyStatus status) => status switch
     {
