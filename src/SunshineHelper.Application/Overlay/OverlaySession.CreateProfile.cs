@@ -12,21 +12,20 @@ namespace SunshineHelper.Application.Overlay;
 /// </summary>
 public sealed partial class OverlaySession
 {
-    private void OfferNewProfile(AppSettings settings) => _model.ConfigureNewProfile(settings.DefaultProfileId);
+    private void OfferNewProfile(AppSettings settings) => _screen.Model.ConfigureNewProfile(settings.DefaultProfileId);
 
     private async Task CreateProfileAsync()
     {
-        if (_model.Adjust is not { } adjust)
+        if (_screen.Model.Adjust is not { } adjust)
         {
             return;
         }
 
         var active = adjust.Active;
         var edit = new ProfileCreateEdit(adjust.Client, active);
-        _busy = true;
-        _note = Text("Overlay.NewProfile.Creating");
-        _noteKind = OverlayNoteKind.Info;
-        Render();
+        _screen.Busy = true;
+        _screen.Say(OverlayNoteKind.Info, "Overlay.NewProfile.Creating");
+        _screen.Render();
 
         string? error = null;
         string cause = FailureCause.Unknown;
@@ -42,8 +41,7 @@ public sealed partial class OverlaySession
 
         if (error is not null)
         {
-            _note = Fill("Overlay.NewProfile.Failed", Text(cause));
-            _noteKind = OverlayNoteKind.Warn;
+            _screen.Say(OverlayNoteKind.Warn, "Overlay.NewProfile.Failed", _screen.Text(cause));
             LogNotCreated(error);
         }
         else if (edit.Outcome == ProfileCreateOutcome.Created && edit.Plan is { } plan)
@@ -53,16 +51,15 @@ public sealed partial class OverlaySession
         else
         {
             bool exists = edit.Outcome == ProfileCreateOutcome.AlreadyExists;
-            _model.ProfileCreated(_host.Settings.Current.Profiles, inUse: null);
-            _note = Text(exists ? "Overlay.NewProfile.Exists" : "Overlay.NewProfile.BaseGone");
-            _noteKind = exists ? OverlayNoteKind.Info : OverlayNoteKind.Warn;
+            _screen.Model.ProfileCreated(_host.Settings.Current.Profiles, inUse: null);
+            _screen.Say(exists ? OverlayNoteKind.Info : OverlayNoteKind.Warn, exists ? "Overlay.NewProfile.Exists" : "Overlay.NewProfile.BaseGone");
             LogNotCreated(exists ? "the device already has one" : "the profile in use is gone from the settings");
         }
 
-        _busy = false;
-        if (_window is not null)
+        _screen.Busy = false;
+        if (_screen.Window is not null)
         {
-            Render();
+            _screen.Render();
         }
     }
 
@@ -89,9 +86,8 @@ public sealed partial class OverlaySession
             _changingDisplay = false;
         }
 
-        _model.ProfileCreated(_host.Settings.Current.Profiles, refused is null ? inUse : null);
-        _note = Fill(refused is null ? "Overlay.NewProfile.Created" : "Overlay.NewProfile.CreatedForNext", profile.Name);
-        _noteKind = OverlayNoteKind.Ok;
+        _screen.Model.ProfileCreated(_host.Settings.Current.Profiles, refused is null ? inUse : null);
+        _screen.Say(OverlayNoteKind.Ok, refused is null ? "Overlay.NewProfile.Created" : "Overlay.NewProfile.CreatedForNext", profile.Name);
         if (refused is not null)
         {
             _host.Log(DiagnosticLevel.Warning, "overlay", DiagnosticEvents.ProfileCreated, "the session keeps the profile it had: " + refused);

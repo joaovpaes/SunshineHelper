@@ -11,7 +11,6 @@ public sealed partial class OverlaySession
     /// <summary>Telling a left-over file apart looks at the running programs: never more often than this (P13).</summary>
     private static readonly TimeSpan _gameInterval = TimeSpan.FromSeconds(2);
 
-    private OverlayNowPlaying? _nowPlaying;
     private OverlayGame? _game;
     private TimeSpan _nextGameRead;
 
@@ -24,9 +23,9 @@ public sealed partial class OverlaySession
         }
 
         OverlayGame? game = _game;
-        TimeSpan? streaming = status.Kind == SessionStatusKind.Active && !_model.Restored && status.Since is { } since
+        TimeSpan? streaming = status.Kind == SessionStatusKind.Active && !_screen.Model.Restored && status.Since is { } since
             ? _clock.UtcNow - since
             : null;
-        _nowPlaying = game is null && streaming is null ? null : new OverlayNowPlaying(game, streaming);
+        _screen.NowPlaying = game is null && streaming is null ? null : new OverlayNowPlaying(game, streaming);
     }
 }

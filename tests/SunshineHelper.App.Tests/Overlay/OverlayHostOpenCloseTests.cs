@@ -204,4 +204,21 @@ public sealed class OverlayHostOpenCloseTests : OverlayHostTest
         Journal.ShouldBe(["app:restore", "surface:close", "unfreeze:200", "focus:2000"]);
         Host.IsOpen.ShouldBeFalse();
     }
+
+    [Fact]
+    public void A_tick_already_on_its_way_when_it_closes_does_nothing()
+    {
+        OpenReady();
+        Host.Close();
+        Clock.Advance(TimeSpan.FromSeconds(10));
+        Journal.Clear();
+        int lines = Services.Lines.Entries.Count;
+
+        Services.Gamepad.Held = GamepadButtons.A;
+        Frame.FireLate();
+
+        Journal.ShouldBeEmpty();
+        Services.Lines.Entries.Count.ShouldBe(lines);
+        Host.IsOpen.ShouldBeFalse();
+    }
 }

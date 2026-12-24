@@ -2,9 +2,8 @@
 Última atualização: 2026-12-23 · estável `v0.1.0` · preview `v0.2.0-preview.8` (teste: #575)
 
 ## Agora
-- **Próximo: REF2a** (dividir a `OverlaySession` em classes, 7 fatias, sem mudar comportamento). Desenho pronto, esperando o "pode
-  seguir" do João: `docs/plano/briefings/PR_REF2.md`, fora do git (destino de cada valor, regras de quem move, provas). Com o aceite:
-  Sonnet · médio, e as linhas REF2a a REF2g entram no ROADMAP junto do primeiro PR
+- **Próximo: REF2b** (dividir a `OverlaySession` em classes, 7 fatias, sem mudar comportamento; REF2a feita). Desenho aceito pelo João em
+  2026-12-23: `docs/plano/briefings/PR_REF2.md`, e a prova de cada fatia em `comparador-overlay-ref2.zip`, na mesma pasta (fora do git)
 - **Linha de base do Refino:** feita (abaixo). Cópia em `docs/plano/briefings/linha-de-base-refino-2026-12-23`, fora do git
 - **Plano até a `rc.1`, aceito pelo João em 2026-12-23:** `docs/plano/plano-2026-12-23.md` (causa, prova, código e decisões de cada etapa)
 - **Ordem:** Refino (REF1 a REF10) → FL2 a FL4 (fluidez) → CE1 a CE5 (controle do estado) → E6 → `rc.1`

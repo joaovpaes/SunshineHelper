@@ -16,7 +16,7 @@ public sealed partial class OverlaySession
     {
         if (status.Kind != SessionStatusKind.Active)
         {
-            _model.ShowRtssOsd(null);
+            _screen.Model.ShowRtssOsd(null);
             _nextOsdRead = TimeSpan.Zero;
             return;
         }
@@ -25,35 +25,34 @@ public sealed partial class OverlaySession
         if (_clock.Elapsed >= _nextOsdRead)
         {
             _nextOsdRead = _clock.Elapsed + _rtssInterval;
-            _model.ShowRtssOsd(await _host.ReadRtssOsdAsync());
+            _screen.Model.ShowRtssOsd(await _host.ReadRtssOsdAsync());
         }
     }
 
     private async Task ToggleRtssOsdAsync()
     {
-        if (_model.RtssOsd is not { } before)
+        if (_screen.Model.RtssOsd is not { } before)
         {
             return;
         }
 
-        _busy = true;
-        Render();
+        _screen.Busy = true;
+        _screen.Render();
 
         bool? after = await _host.SetRtssOsdAsync(!before);
         bool changed = after == !before;
-        _busy = false;
-        _model.ShowRtssOsd(after);
+        _screen.Busy = false;
+        _screen.Model.ShowRtssOsd(after);
         _nextOsdRead = _clock.Elapsed + _rtssInterval;
-        _note = Text(!changed ? "Overlay.RtssOsd.Failed" : after == true ? "Overlay.RtssOsd.TurnedOn" : "Overlay.RtssOsd.TurnedOff");
-        _noteKind = changed ? OverlayNoteKind.Ok : OverlayNoteKind.Warn;
+        _screen.Say(changed ? OverlayNoteKind.Ok : OverlayNoteKind.Warn, !changed ? "Overlay.RtssOsd.Failed" : after == true ? "Overlay.RtssOsd.TurnedOn" : "Overlay.RtssOsd.TurnedOff");
         _host.Log(
             changed ? DiagnosticLevel.Info : DiagnosticLevel.Warning,
             "overlay",
             changed ? DiagnosticEvents.RtssOsdChanged : DiagnosticEvents.RtssOsdRefused,
             changed ? "rtss-osd: statistics " + (after == true ? "on" : "off") + " from the overlay" : "rtss-osd: RTSS did not take the change from the overlay");
-        if (_window is not null)
+        if (_screen.Window is not null)
         {
-            Render();
+            _screen.Render();
         }
     }
 }

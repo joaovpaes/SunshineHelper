@@ -8,8 +8,7 @@ public sealed partial class OverlaySession
 {
     private async Task CreatePackageAsync()
     {
-        _note = Text("Overlay.Package.Working");
-        _noteKind = OverlayNoteKind.Info;
+        _screen.Say(OverlayNoteKind.Info, "Overlay.Package.Working");
         if (_makingPackage)
         {
             return;
@@ -22,24 +21,22 @@ public sealed partial class OverlaySession
             var package = await _desktop.CreatePackageAsync();
             _host.Log(DiagnosticLevel.Info, "diagnostics", string.Create(System.Globalization.CultureInfo.InvariantCulture, $"package made from the overlay; {package.Hidden.Total} items hidden"));
             PackageCreated?.Invoke(package);
-            _note = Text("Overlay.Package.Saved");
-            _noteKind = OverlayNoteKind.Ok;
+            _screen.Say(OverlayNoteKind.Ok, "Overlay.Package.Saved");
         }
         catch (Exception ex)
         {
             // Nobody awaits this task: an exception here would be lost.
             _host.Log(DiagnosticLevel.Warning, "diagnostics", "package from the overlay failed: " + ex.GetType().Name + ": " + ex.Message);
-            _note = Fill("Overlay.Package.Failed", Text(FailureCause.Key(ex)));
-            _noteKind = OverlayNoteKind.Warn;
+            _screen.Say(OverlayNoteKind.Warn, "Overlay.Package.Failed", _screen.Text(FailureCause.Key(ex)));
         }
         finally
         {
             _makingPackage = false;
         }
 
-        if (_window is not null)
+        if (_screen.Window is not null)
         {
-            Render();
+            _screen.Render();
         }
     }
 }

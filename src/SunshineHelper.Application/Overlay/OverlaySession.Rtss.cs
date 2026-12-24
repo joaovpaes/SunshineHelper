@@ -22,7 +22,7 @@ public sealed partial class OverlaySession
     {
         if (!CapsFrameRate(status))
         {
-            _model.ShowRtss(RtssWarning.None);
+            _screen.Model.ShowRtss(RtssWarning.None);
             _nextRtssRead = TimeSpan.Zero;
             return;
         }
@@ -30,7 +30,7 @@ public sealed partial class OverlaySession
         if (_clock.Elapsed >= _nextRtssRead)
         {
             _nextRtssRead = _clock.Elapsed + _rtssInterval;
-            _model.ShowRtss(await _host.ReadRtssAsync());
+            _screen.Model.ShowRtss(await _host.ReadRtssAsync());
         }
     }
 
@@ -53,10 +53,9 @@ public sealed partial class OverlaySession
 
     private async Task OpenRtssAsync()
     {
-        _busy = true;
-        _note = Text("Overlay.Rtss.Opening");
-        _noteKind = OverlayNoteKind.Info;
-        Render();
+        _screen.Busy = true;
+        _screen.Say(OverlayNoteKind.Info, "Overlay.Rtss.Opening");
+        _screen.Render();
 
         bool asked = await _host.OpenRtssAsync();
         if (asked)
@@ -66,17 +65,16 @@ public sealed partial class OverlaySession
 
         RtssWarning after = await _host.ReadRtssAsync();
         bool open = asked && after == RtssWarning.None;
-        _busy = false;
-        _model.ShowRtss(after);
-        _note = Text(open ? "Overlay.Rtss.Opened" : "Overlay.Rtss.Failed");
-        _noteKind = open ? OverlayNoteKind.Ok : OverlayNoteKind.Warn;
+        _screen.Busy = false;
+        _screen.Model.ShowRtss(after);
+        _screen.Say(open ? OverlayNoteKind.Ok : OverlayNoteKind.Warn, open ? "Overlay.Rtss.Opened" : "Overlay.Rtss.Failed");
         _host.Log(
             open ? DiagnosticLevel.Info : DiagnosticLevel.Warning,
             "overlay",
             open ? "RTSS opened from the overlay" : "RTSS did not open from the overlay; the request was " + (asked ? "accepted" : "refused"));
-        if (_window is not null)
+        if (_screen.Window is not null)
         {
-            Render();
+            _screen.Render();
         }
     }
 }

@@ -30,28 +30,27 @@ public sealed partial class OverlaySession
         var targets = _host.GameTargets;
         if (closeGame is null || targets is null)
         {
-            _note = Text("Overlay.CloseGame.Unavailable");
-            _noteKind = OverlayNoteKind.Warn;
+            _screen.Say(OverlayNoteKind.Warn, "Overlay.CloseGame.Unavailable");
             _host.Log(DiagnosticLevel.Warning, "overlay", "close the game: the close-game service is not available; nothing was closed");
-            Render();
+            _screen.Render();
             return;
         }
 
-        _busy = true;
+        _screen.Busy = true;
 
         // The A that confirmed is still down, and the game reads the controller too.
         await _input.WaitForReleaseAsync();
         await _freeze.ReleaseAsync("the game is closed from the overlay");
 
-        if (_window is null)
+        if (_screen.Window is null)
         {
             // Closed meanwhile (the stream ended).
-            _busy = false;
+            _screen.Busy = false;
             return;
         }
 
         _previousForeground = 0;
-        _busy = false;
+        _screen.Busy = false;
         await CloseAsync();
 
         var alert = _host.CloseGameAlert;

@@ -31,7 +31,7 @@ public sealed partial class OverlaySession
         try
         {
             window.OpenOffScreen();
-            window.Render(new OverlayModel(), new OverlayView(Text("Overlay.Status.Streaming"), false, null, OverlayNoteKind.None, false, true, true, null, null));
+            window.Render(new OverlayModel(), new OverlayView(_screen.Text("Overlay.Status.Streaming"), false, null, OverlayNoteKind.None, false, true, true, null, null));
             int ms = (int)(_clock.Elapsed - started).TotalMilliseconds;
             _host.Log(
                 DiagnosticLevel.Info,
