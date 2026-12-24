@@ -51,7 +51,8 @@ não conhece o overlay; o menu, as abas e o que ele mostra ficam em `A/Overlay/`
 
 ### Snapshot: mudar o PC e devolver
 
-- `A/Session/SessionOrchestrator.cs`: guarda, aplica, troca e devolve
+- `A/Session/SessionOrchestrator.cs`: guarda e aplica; `A/Session/SessionOrchestrator.Change.cs`: troca no meio da sessão;
+  `A/Session/SessionOrchestrator.Restore.cs`: devolve
 - `A/Session/IEnvironmentModule.cs`: o que cada peça do ambiente (tela, HDR, FPS…) implementa
 - `D/Session/SessionSnapshot.cs`: o registro no disco (`streamStartedAt`: a retomada mantém o início, F-8); `I/Session/FileSessionSnapshotStore.cs` grava
 - `D/Session/RecoveryDecider.cs`: o que devolver quando o app ou o PC caiu no meio
@@ -67,7 +68,8 @@ não conhece o overlay; o menu, as abas e o que ele mostra ficam em `A/Overlay/`
 ### Trigger e canal
 
 - `Tr/Program.cs`: o programa que o Sunshine chama; `P/TriggerRequest.cs` e `P/ProtocolJsonContext.cs`: a mensagem
-- `I/Channel/NamedPipeChannelServer.cs`: o app escutando; `A/Channel/TriggerChannelHandler.cs`: o que fazer com "começou" e "acabou"
+- `I/Channel/NamedPipeChannelServer.cs`: o app escutando; `A/Channel/TriggerChannelHandler.cs`: recebe o pedido e responde no prazo. O que fazer com "começou" está
+  em `A/Channel/TriggerChannelHandler.Start.cs`, e com "acabou" em `A/Channel/TriggerChannelHandler.End.cs`
 
 **Testes:** `A.T/Channel/`, `I.T/Channel/`, `scripts/ci-smoke-published.ps1` (o programa publicado)
 **Antes de mexer:** ADRs 0001, 0003; `sh-padroes-codigo`; `docs/regras/desempenho-e-dados.md`
@@ -127,7 +129,9 @@ Uma peça por assunto (REF2); trabalho novo entra na peça do assunto, não na `
 
 O que está selecionado e o que cada botão faz, sem Windows e sem janela.
 
-- `A/Overlay/OverlayModel.cs`: a tela inicial e a troca de abas
+- `A/Overlay/OverlayModel.cs`: o que está selecionado e o que cada botão faz na tela inicial e na troca de abas; `A/Overlay/OverlayModel.Setup.cs`: o que a janela conta
+  a ele; `A/Overlay/OverlayModel.Answers.cs`: a resposta da janela a cada pedido
+- As listas de nomes: `A/Overlay/OverlayItem.cs` (linhas), `A/Overlay/OverlayRequest.cs` (pedidos), `A/Overlay/OverlayScreen.cs` (abas) e `A/Overlay/RtssWarning.cs`
 - Uma aba por arquivo: `A/Overlay/ProfilesModel.cs`, `A/Overlay/AdjustModel.cs` ("Ajustes e recursos", I41b: Tela e Recursos), `A/Overlay/WindowsModel.cs`,
   `A/Overlay/ShortcutsModel.cs`, `A/Overlay/ControlModel.cs`
 - `A/Overlay/ProfileSaveEdit.cs` e `A/Overlay/ProfileCreateEdit.cs`: o que muda no perfil ao salvar ou criar
@@ -215,7 +219,8 @@ O que está selecionado e o que cada botão faz, sem Windows e sem janela.
 
 ### Pausa
 
-- `A/Pause/GamePauseService.cs`: congela e retoma; `A/Pause/PausedGame.cs`: o registro no disco (`paused.json`, com `launcher` opcional)
+- `A/Pause/GamePauseService.cs`: congela; `A/Pause/GamePauseService.Resume.cs`: retoma; `A/Pause/GamePauseService.Target.cs`: qual jogo; `A/Pause/PauseResult.cs`: as respostas
+- `A/Pause/PausedGame.cs`: o registro no disco (`paused.json`, com `launcher` opcional); `A/Pause/GamePauseService.Record.cs` grava, lê e apaga
 - `A/Pause/PauseTargetResolver.cs`: o alvo pelo Playnite; `A/Pause/IGameProcessSearch.cs` (`ByName`: a loja, Q3b) e `I/Pause/WindowsGameProcessSearch.cs`
 - `A/Pause/IProcessPauser.cs` e `I/Pause/WindowsProcessPauser.cs`; `I/Pause/MainWindows.cs`: a janela principal de todos os programas numa varredura
 
@@ -338,7 +343,8 @@ continua sendo lido pelo jogo
 - `App/App.xaml.cs`; `App/Services/AppHost.cs` cria as peças e as liga, com uma parte por assunto (REF5): `App/Services/AppHost.Running.cs` (o que fica ligado: laços,
   controle, vigias, devolver o PC e fechar), `App/Services/AppHost.Overlay.cs` (o que o overlay pede), `App/Services/AppHost.Curtain.cs` (cortina e cartões) e
   `App/Services/AppHost.Files.cs` (versão, caminhos, gravar ajustes, texto do relatório)
-- Janela principal: `App/MainWindow.xaml`, `App/MainWindow.xaml.cs` e uma parte por tela ou aba, `App/MainWindow.*.cs`
+- Janela principal: `App/MainWindow.xaml`, `App/MainWindow.xaml.cs` (menu, gravar ajustes e o cartão de fechar o jogo) e uma parte por tela ou aba, `App/MainWindow.*.cs`
+  (`.Panel.cs` é o Painel; `.General.cs`, a tela Geral)
 - `App/CloseGameAlertWindow.xaml`, `App/Services/TrayIcon.cs`, `I/Startup/WindowsStartupRegistration.cs`
 - Tema e textos: `App/Themes/`, `App/Localization/`, `D/Settings/ThemeResolver.cs`, `D/Localization/LanguageResolver.cs`
 

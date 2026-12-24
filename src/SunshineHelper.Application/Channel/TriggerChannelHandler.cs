@@ -5,7 +5,6 @@ using SunshineHelper.Application.Diagnostics;
 using SunshineHelper.Application.Launcher;
 using SunshineHelper.Application.Playnite;
 using SunshineHelper.Application.Session;
-using SunshineHelper.Domain.Devices;
 using SunshineHelper.Domain.Session;
 using SunshineHelper.Domain.Settings;
 using SunshineHelper.Protocol;
@@ -38,8 +37,12 @@ namespace SunshineHelper.Application.Channel;
 /// auxiliary has moved on. The semaphore still serializes it correctly: the next op simply
 /// waits its turn, same as the auxiliary would if it stayed around to ask again.
 /// </para>
+/// <para>
+/// This part receives the request and answers in time. What "the stream began" does is in <c>TriggerChannelHandler.Start.cs</c>, and
+/// "the stream ended" in <c>TriggerChannelHandler.End.cs</c>.
+/// </para>
 /// </remarks>
-public sealed class TriggerChannelHandler : IDisposable
+public sealed partial class TriggerChannelHandler : IDisposable
 {
     private readonly SessionOrchestrator _orchestrator;
     private readonly ICurrentSettingsProvider _settingsProvider;
@@ -174,55 +177,6 @@ public sealed class TriggerChannelHandler : IDisposable
     }
 
     /// <summary>
-    /// Ends the session only if the snapshot on disk still belongs to
-    /// <paramref name="sessionId"/> when this call gets its turn. In-process only, for the
-    /// Sunshine watchdog (docs/adr/0013-sunshine-encerrado-restaura.md): between deciding
-    /// that a session is dead and getting through the gate, a new session-start may already
-    /// have restored it and applied a new one, which must not be reverted by mistake.
-    /// </summary>
-    /// <returns>With no <see cref="ChannelResponse.State"/> when the snapshot could not be read at that instant:
-    /// nothing was decided and nothing was touched, so the caller may ask again.</returns>
-    public async Task<ChannelResponse> EndSessionIfCurrentAsync(
-        string sessionId,
-        string reason,
-        CancellationToken serverLifetime)
-    {
-        var request = new TriggerRequest { Op = TriggerOp.SessionEnd, Reason = reason };
-        var response = await RaceAsync(
-            request,
-            (endRequest, cancellationToken) => EndIfCurrentAsync(sessionId, endRequest, cancellationToken),
-            serverLifetime).ConfigureAwait(false);
-
-        _log.Write(
-            response.Ok ? DiagnosticLevel.Info : DiagnosticLevel.Error,
-            "channel",
-            DiagnosticEvents.InProcessEndAnswered,
-            string.Create(
-                CultureInfo.InvariantCulture,
-                $"in-process end answered: reason '{reason}', ok {response.Ok}, state '{response.State}'{(response.Error is { } error ? ", error: " + error : string.Empty)}"));
-
-        return response;
-    }
-
-    private async Task<ChannelResponse> EndIfCurrentAsync(string sessionId, TriggerRequest request, CancellationToken cancellationToken)
-    {
-        string? current = await _orchestrator.ReadSessionIdAsync(cancellationToken).ConfigureAwait(false);
-        if (current is null && _orchestrator.HasSessionOnDisk)
-        {
-            // Another program had the file open: that says nothing about whose session it is.
-            return new ChannelResponse { Ok = false, Error = "Não foi possível ler o snapshot da sessão; nada foi restaurado." };
-        }
-
-        if (!string.Equals(current, sessionId, StringComparison.Ordinal))
-        {
-            return new ChannelResponse { Ok = true, State = ChannelState.NothingToDo };
-        }
-
-        SessionRestoreResult result = await EndAsync(request, cancellationToken).ConfigureAwait(false);
-        return result.NotRead ? ToResponse(result) with { State = null } : ToResponse(result);
-    }
-
-    /// <summary>
     /// Puts <paramref name="active"/> in place in the session in progress, from the
     /// overlay's Profiles and Adjust screens (docs/adr/0018-trocar-perfil-no-meio-da-sessao.md).
     /// In-process only: nothing on the pipe asks for this. It waits its turn with any
@@ -308,163 +262,6 @@ public sealed class TriggerChannelHandler : IDisposable
         }
     }
 
-    private async Task<ChannelResponse> StartAsync(TriggerRequest request, CancellationToken cancellationToken)
-    {
-        // Sunshine only runs the Prep Command for a new launch, so a snapshot still on disk
-        // at that point belongs to a session that is over without its Undo ever running —
-        // Sunshine restarted or crashed. It is put back first, with the same restore the
-        // app runs at startup; the new session only starts if that worked, because the
-        // snapshot is only deleted after a complete revert, and capturing over a modified
-        // environment would lose the user's own values (docs/adr/0011). A /resume does not
-        // prove the old session is dead, so it keeps the plain refusal.
-        StreamOrigin? paused = TakePausedStream(request);
-        DateTimeOffset? streamStartedAt = ResumedStreamStart(paused, request);
-        _ = TakeStartNotices();
-        List<string> notes = [];
-        if (!string.Equals(request.Reason, SessionStartReason.Resume, StringComparison.Ordinal)
-            && _orchestrator.HasSessionOnDisk)
-        {
-            _log.Write(DiagnosticLevel.Warning, "channel", DiagnosticEvents.LeftoverSessionRestored, "session-start found a previous session on disk; restoring it first");
-            var leftover = await _orchestrator.RestoreAsync(cancellationToken).ConfigureAwait(false);
-            if (leftover.Status == RestoreStatus.Failed)
-            {
-                return new ChannelResponse
-                {
-                    Ok = false,
-                    State = ChannelState.Failed,
-                    Error = "Uma sessão anterior que não foi encerrada não pôde ser restaurada, então a nova não começou. "
-                        + JoinProblems(leftover.Problems),
-                };
-            }
-
-            notes.Add("Uma sessão anterior que não foi encerrada foi restaurada antes desta.");
-            notes.AddRange(leftover.Problems);
-        }
-
-        var clientRequest = ToClientRequest(request.Client, paused);
-        var settings = _settingsProvider.Current;
-        var profile = ClientProfileSelector.Select(settings, clientRequest);
-
-        // For the Devices screen only. The registry swallows its own I/O errors, so this can
-        // never keep the stream from starting; with no profile it still notes the device,
-        // which is how the user finds the name to give a new profile.
-        if (_devices is not null)
-        {
-            var display = new DeviceDisplay(clientRequest.Width, clientRequest.Height, clientRequest.Hdr);
-            await _devices.RecordConnectionAsync(clientRequest.Name, profile?.Name, display, cancellationToken).ConfigureAwait(false);
-        }
-
-        if (profile is null)
-        {
-            return new ChannelResponse
-            {
-                Ok = false,
-                State = ChannelState.Failed,
-                Error = JoinProblems([.. notes, "Nenhum perfil corresponde a este cliente, e não há perfil padrão configurado."]),
-            };
-        }
-
-        // A /resume with the session still on disk changes nothing and is refused below: no curtain for it.
-        bool announce = !_orchestrator.HasSessionOnDisk;
-        if (announce)
-        {
-            SessionApplying?.Invoke(clientRequest.Name ?? profile.Name, profile, DesiredEnvironmentResolver.Resolve(profile, clientRequest));
-        }
-
-        var result = await _orchestrator.ApplyAsync(profile, clientRequest, streamStartedAt, cancellationToken).ConfigureAwait(false);
-        if (result.Status != SessionApplyStatus.Refused)
-        {
-            Volatile.Write(ref _startNotices, result.Notices);
-        }
-
-        if (announce)
-        {
-            SessionApplyFinished?.Invoke(result.Status == SessionApplyStatus.Applied);
-        }
-
-        return result.Status switch
-        {
-            SessionApplyStatus.Applied => new ChannelResponse
-            {
-                Ok = true,
-                State = ChannelState.Applied,
-                ElapsedMs = (int)result.Elapsed.TotalMilliseconds,
-                Profile = profile.Name,
-                // A module that could not be applied is a warning, not a failure: the
-                // stream goes on with the rest of the profile (docs/adr/0011).
-                Error = JoinProblems([.. notes, .. result.Problems]),
-            },
-            _ => new ChannelResponse
-            {
-                Ok = false,
-                State = ChannelState.Failed,
-                Error = JoinProblems([.. notes, result.ErrorMessage ?? "Falha desconhecida ao aplicar a sessão."]),
-            },
-        };
-    }
-
-    /// <summary>The stream a <c>/resume</c> goes on with; null for any other start, which forgets it.</summary>
-    private StreamOrigin? TakePausedStream(TriggerRequest request)
-    {
-        StreamOrigin? disconnected = _disconnected;
-        _disconnected = null;
-        return string.Equals(request.Reason, SessionStartReason.Resume, StringComparison.Ordinal) ? disconnected : null;
-    }
-
-    /// <summary>The start kept for a <c>/resume</c> of the client that just disconnected;
-    /// null for anything else, so in doubt the stream starts now and protects more.</summary>
-    private DateTimeOffset? ResumedStreamStart(StreamOrigin? paused, TriggerRequest request)
-    {
-        if (paused is not { ClientName: { Length: > 0 } name }
-            || !string.Equals(name, request.Client?.Name, StringComparison.Ordinal))
-        {
-            return null;
-        }
-
-        _log.Write(DiagnosticLevel.Info, "channel", DiagnosticEvents.ResumeSameClient, "resume of the same client: keeping when the stream began");
-        return paused.StartedAt;
-    }
-
-    private async Task<SessionRestoreResult> EndAsync(TriggerRequest request, CancellationToken cancellationToken)
-    {
-        // A plain disconnect leaves the launcher open: the client may still /resume, and
-        // Sunshine ends the stream on its own if the app it launched is gone.
-        bool disconnect = string.Equals(request.Reason, SessionEndReason.Disconnect, StringComparison.Ordinal);
-        _ = TakeStartNotices();
-        HashSet<string> modulesToLeave = disconnect
-            ? new HashSet<string>(StringComparer.Ordinal) { LauncherModule.ModuleId, SilentLaunchersModule.ModuleId }
-            : new HashSet<string>(StringComparer.Ordinal);
-
-        // Only a plain disconnect can be resumed.
-        StreamOrigin? origin = disconnect
-            ? await _orchestrator.ReadStreamOriginAsync(cancellationToken).ConfigureAwait(false)
-            : null;
-
-        // "Quit" in Moonlight: the game is chosen before the launcher module closes Playnite, and
-        // asked to close only after everything is back (addendum 9 of ADR 0016).
-        GameCandidate? quitGame = await ChooseQuitGameAsync(request.Reason, cancellationToken).ConfigureAwait(false);
-        var result = await _orchestrator.RestoreAsync(modulesToLeave, cancellationToken).ConfigureAwait(false);
-        _disconnected = result.Status is RestoreStatus.Restored or RestoreStatus.Incomplete ? origin : null;
-        if (quitGame is not null && _quitCloser is not null)
-        {
-            _quitCloser.StartClosing(quitGame, cancellationToken);
-        }
-
-        // "Quit" after a disconnect has nothing left to revert, but the stream only ends for good here
-        // (E24; addendum 10 of ADR 0062 for desktop Playnite).
-        if (!disconnect)
-        {
-            _playniteDesktop?.ReopenIfMarked();
-        }
-
-        if (!disconnect && _silentLaunchers is not null)
-        {
-            await _silentLaunchers.ScheduleCloseAsync(cancellationToken).ConfigureAwait(false);
-        }
-
-        return result;
-    }
-
     private static ChannelResponse ToResponse(SessionRestoreResult result) => result.Status switch
     {
         RestoreStatus.NothingToDo => new ChannelResponse { Ok = true, State = ChannelState.NothingToDo },
@@ -484,58 +281,6 @@ public sealed class TriggerChannelHandler : IDisposable
             Error = JoinProblems(result.Problems),
         },
     };
-
-    /// <summary>The game to ask to close, only for the real end of the stream ("Quit"): never for a
-    /// plain disconnect (it may still be resumed) nor when Sunshine itself went away.</summary>
-    private async Task<GameCandidate?> ChooseQuitGameAsync(string? reason, CancellationToken cancellationToken)
-    {
-        if (_quitCloser is null
-            || string.Equals(reason, SessionEndReason.Disconnect, StringComparison.Ordinal)
-            || string.Equals(reason, SessionEndReason.SunshineExited, StringComparison.Ordinal))
-        {
-            return null;
-        }
-
-        StreamOrigin? stream = await _orchestrator.ReadStreamOriginAsync(cancellationToken).ConfigureAwait(false);
-        if (stream is not null)
-        {
-            return _quitCloser.Choose(stream.StartedAt);
-        }
-
-        // "Back" on the tablet already ended the session as a plain disconnect, so "Quit" arrives
-        // with no session on disk: the stream that disconnect kept for a /resume is the one to use (F-11).
-        if (_disconnected is { } kept)
-        {
-            _log.Write(DiagnosticLevel.Info, "closeGame", DiagnosticEvents.QuitAfterDisconnect, "quit: session already ended by a disconnect; using the stream it kept");
-            return _quitCloser.Choose(kept.StartedAt);
-        }
-
-        _log.Write(DiagnosticLevel.Info, "closeGame", DiagnosticEvents.QuitNoSession, "quit: no session on disk and no disconnected stream; nothing to close");
-        return null;
-    }
-
-    private ClientRequest ToClientRequest(ClientInfo? client, StreamOrigin? paused)
-    {
-        // A /resume comes from Sunshine's log, which does not name the app; it is the one that was paused, on any device
-        // (D-RETOMADA-SEM-FUNDO).
-        bool gated = client?.App is { Length: > 0 } ? _gatedApp?.OpensThroughGate(client.App) ?? false : paused?.GatedApp ?? false;
-
-        // Whether the app was named at all, never its name: it is the person's own label.
-        _log.Write(
-            DiagnosticLevel.Info,
-            "channel",
-            DiagnosticEvents.StreamedApp,
-            $"streamed app: named {client?.App is { Length: > 0 }}, opens through the gate {gated}, resumed {paused is not null}");
-        return new ClientRequest
-        {
-            Name = client?.Name,
-            Width = client?.Width,
-            Height = client?.Height,
-            Fps = client?.Fps,
-            Hdr = client?.Hdr,
-            GatedApp = gated,
-        };
-    }
 
     private static string? JoinProblems(IReadOnlyList<string> problems) =>
         problems.Count == 0 ? null : string.Join(" ", problems);

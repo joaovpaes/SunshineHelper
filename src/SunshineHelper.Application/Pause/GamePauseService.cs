@@ -7,75 +7,6 @@ using SunshineHelper.Domain.Settings;
 
 namespace SunshineHelper.Application.Pause;
 
-/// <summary>What one request to pause the game did.</summary>
-public enum PauseResult
-{
-    /// <summary>The game is in the user's pause exceptions (<c>controller.overlay.pauseExceptions</c>).</summary>
-    Excepted,
-
-    /// <summary>No stream is on.</summary>
-    NoSession,
-
-    /// <summary>A game frozen earlier could not be unfrozen; nothing new is frozen until it is.</summary>
-    PreviousStillPaused,
-
-    /// <summary>No window was in front when the overlay opened.</summary>
-    NoTarget,
-
-    /// <summary>The program in front could not be identified.</summary>
-    NotInspectable,
-
-    /// <summary>The program in front is protected (Windows, Sunshine, this app, the launcher,
-    /// the user's list, or it was open before the stream).</summary>
-    Protected,
-
-    /// <summary>The launcher is in front and started more than one program with a window.</summary>
-    AmbiguousTarget,
-
-    /// <summary>The game runs as administrator and the permission on the General screen is not
-    /// there (or is from a version that cannot pause yet).</summary>
-    Elevated,
-
-    /// <summary><c>paused.json</c> could not be written, so nothing was frozen.</summary>
-    NotSaved,
-
-    /// <summary>The game is frozen.</summary>
-    Paused,
-
-    /// <summary>The game was gone by the time the app tried.</summary>
-    Gone,
-
-    /// <summary>Windows refused or freezing failed; nothing changed.</summary>
-    Failed,
-}
-
-/// <summary>A <see cref="PauseResult"/> and, when the program in front is protected, why.</summary>
-/// <param name="Result">What the request did.</param>
-/// <param name="Detail">Why, when the program was protected.</param>
-/// <param name="Source">Where the target was found (<see cref="PauseTargetSources"/>); null without a
-/// <see cref="PauseTargetResolver"/> (tests), which keeps the line of each opening as it always was.</param>
-public sealed record PauseOutcome(PauseResult Result, string? Detail = null, string? Source = null)
-{
-    /// <summary>The same run of the administrator task that froze the game also brought the overlay to the front.</summary>
-    public bool FrontTaken { get; init; }
-}
-
-/// <summary>What one request to unfreeze did.</summary>
-public enum ResumeResult
-{
-    /// <summary>Nothing was frozen.</summary>
-    NothingPaused,
-
-    /// <summary>The game runs again.</summary>
-    Resumed,
-
-    /// <summary>The game was gone; the record was dropped.</summary>
-    Gone,
-
-    /// <summary>Unfreezing failed; the record stays, so the next attempt tries again.</summary>
-    Failed,
-}
-
 /// <summary>
 /// Freezes the game while the overlay is open, so a game that reads the controller in the
 /// background stops reacting, and makes sure it always runs again
@@ -92,8 +23,10 @@ public enum ResumeResult
 /// crash, session over) without harm when nothing is frozen. At most one game is frozen at a
 /// time, and <see cref="ResumeIfExpiredAsync"/> unfreezes it after <see cref="MaxPause"/>.</para>
 /// <para>One operation at a time: a resume asked while a pause is still running waits for it.</para>
+/// <para>This part freezes, on its own or through the administrator task. Which game (<c>.Target.cs</c>), letting it run again
+/// (<c>.Resume.cs</c>) and the record on disk (<c>.Record.cs</c>) have a part each (ROADMAP REF10).</para>
 /// </remarks>
-public sealed class GamePauseService : IDisposable
+public sealed partial class GamePauseService : IDisposable
 {
     /// <summary>Longest a game stays frozen with the overlay open before it runs again on its own.</summary>
     public static readonly TimeSpan MaxPause = TimeSpan.FromMinutes(10);
@@ -157,22 +90,6 @@ public sealed class GamePauseService : IDisposable
     /// and name: a process id is only reused after the process is gone).</summary>
     public bool IsPausedGame(ProcessIdentity? process) =>
         process is not null && _paused is { } paused && IsSame(paused, process.Id, process.Name);
-
-    /// <summary>
-    /// Unfreezes the game when its window is in front again (docs/adr/0021-tela-janelas-do-overlay.md,
-    /// addendum): after A on the Windows screen brought another window to the front, the game
-    /// stays frozen until the person goes back to it, by any means.
-    /// </summary>
-    /// <param name="foregroundProcessId">The process of the window in front now (0 when none).</param>
-    public async Task<ResumeResult> ResumeIfInFrontAsync(int foregroundProcessId, CancellationToken cancellationToken)
-    {
-        if (foregroundProcessId <= 0 || _paused is not { } paused || paused.Id != foregroundProcessId)
-        {
-            return ResumeResult.NothingPaused;
-        }
-
-        return await ResumeAsync("the game is in front again", cancellationToken).ConfigureAwait(false);
-    }
 
     /// <summary>Freezes the game behind the overlay. <paramref name="foreground"/> is the window
     /// that was in front just before the overlay opened (after that, the overlay is in front).</summary>
@@ -258,152 +175,7 @@ public sealed class GamePauseService : IDisposable
         }
     }
 
-    /// <summary>Unfreezes the game named in <c>paused.json</c>, if any. Safe to call at any time.</summary>
-    /// <param name="why">Goes to the log ("overlay closed", "the app is closing"...).</param>
-    public async Task<ResumeResult> ResumeAsync(string why, CancellationToken cancellationToken)
-    {
-        await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
-        try
-        {
-            return await ResumeCoreAsync(why, cancellationToken).ConfigureAwait(false);
-        }
-        finally
-        {
-            _gate.Release();
-        }
-    }
-
-    /// <summary>Unfreezes the game when it has been frozen for <see cref="MaxPause"/> or longer.</summary>
-    public async Task<ResumeResult> ResumeIfExpiredAsync(CancellationToken cancellationToken)
-    {
-        await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
-        try
-        {
-            PausedGame? paused = await ReadAsync(cancellationToken).ConfigureAwait(false);
-            if (paused is null || _time.GetUtcNow() - paused.PausedAt < MaxPause)
-            {
-                return ResumeResult.NothingPaused;
-            }
-
-            return await ResumeCoreAsync("it was paused for 10 minutes", cancellationToken).ConfigureAwait(false);
-        }
-        finally
-        {
-            _gate.Release();
-        }
-    }
-
-    /// <summary>
-    /// "Back to Playnite" in the overlay (E19c, addendum of docs/adr/0021-tela-janelas-do-overlay.md):
-    /// lets the launcher frozen with the game (Q3b) run again, so it can come to the front, and keeps
-    /// the game frozen. The record loses the launcher only after it runs again; a launcher that does
-    /// not unfreeze stays in it, so the next resume tries again (unfreezing a running process changes
-    /// nothing).
-    /// </summary>
-    public async Task<ResumeResult> ResumeLauncherAsync(string why, CancellationToken cancellationToken)
-    {
-        await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
-        try
-        {
-            PausedGame? paused = await ReadAsync(cancellationToken).ConfigureAwait(false);
-            if (paused?.Launcher is not { } launcher)
-            {
-                return ResumeResult.NothingPaused;
-            }
-
-            ProcessPauseResult result = _pauser.Unfreeze(launcher.ToIdentity());
-            if (result is not (ProcessPauseResult.Done or ProcessPauseResult.Gone))
-            {
-                _log.Write(DiagnosticLevel.Warning, Area, DiagnosticEvents.ResumeFailed, "could not resume the launcher '" + launcher.Name + "' (" + why + "); the game stays paused");
-                return ResumeResult.Failed;
-            }
-
-            await TryWriteAsync(paused with { Launcher = null }, cancellationToken).ConfigureAwait(false);
-            _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.Resumed, "resumed the launcher '" + launcher.Name + "' (" + why + "); the game stays paused");
-            return result == ProcessPauseResult.Done ? ResumeResult.Resumed : ResumeResult.Gone;
-        }
-        finally
-        {
-            _gate.Release();
-        }
-    }
-
     public void Dispose() => _gate.Dispose();
-
-    /// <summary>What Playnite says first, the window in front otherwise.
-    /// Every outcome says where the target came from.</summary>
-    private (GameCandidate? Game, PauseOutcome Refused, string Source) FindTarget(
-        ForegroundWindow foreground, DateTimeOffset sessionStartedAt, AppSettings settings, PauseTargetResolver targets)
-    {
-        // A game found while the overlay combo was held is only checked here (PV2).
-        PauseTargetResult? fromPlaynite = targets.Resolve(settings, usePrepared: true);
-        if (fromPlaynite is null)
-        {
-            (GameCandidate? front, PauseOutcome frontOutcome) = FindGame(foreground, sessionStartedAt, settings);
-            return (front, frontOutcome with { Source = PauseTargetSources.Front }, PauseTargetSources.Front);
-        }
-
-        PauseOutcome outcome = (fromPlaynite.Refused ?? new PauseOutcome(PauseResult.Paused)) with { Source = fromPlaynite.Source };
-        if (fromPlaynite.Game is null)
-        {
-            _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.PauseSkipped, "not paused: the game Playnite points at was refused (" + outcome.Result + (outcome.Detail is null ? string.Empty : ", " + outcome.Detail) + "; target: " + fromPlaynite.Source + ")");
-        }
-        else
-        {
-            _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.PauseTarget, "target: " + fromPlaynite.Source + " ('" + fromPlaynite.Game.Process.Name + "')"
-                + (fromPlaynite.Prepared ? "; found while the combo was held" : string.Empty));
-        }
-
-        return (fromPlaynite.Game, outcome, fromPlaynite.Source);
-    }
-
-    private (GameCandidate? Game, PauseOutcome Refused) FindGame(ForegroundWindow foreground, DateTimeOffset sessionStartedAt, AppSettings settings)
-    {
-        if (foreground.Status == ForegroundStatus.NotInspectable)
-        {
-            _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.PauseSkipped, "not paused: the program in front could not be identified");
-            return (null, new PauseOutcome(PauseResult.NotInspectable));
-        }
-
-        if (foreground.Status is not (ForegroundStatus.Found or ForegroundStatus.Elevated) || foreground.Process is not { } process)
-        {
-            _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.PauseSkipped, "not paused: no window was in front");
-            return (null, new PauseOutcome(PauseResult.NoTarget));
-        }
-
-        CloseGameProtectionReason reason = CloseGameProtection.Check(process, sessionStartedAt, settings);
-        if (reason == CloseGameProtectionReason.None)
-        {
-            return (new GameCandidate(process, foreground.Window, foreground.Status == ForegroundStatus.Elevated), new PauseOutcome(PauseResult.Paused));
-        }
-
-        if (reason != CloseGameProtectionReason.Launcher)
-        {
-            _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.PauseSkipped, "not paused: '" + process.Name + "' is protected (" + Describe(reason) + ")");
-            return (null, new PauseOutcome(PauseResult.Protected, Describe(reason)));
-        }
-
-        LauncherGames found = GameTargetFinder.FindLauncherGames(_windows, process, sessionStartedAt, settings);
-        if (found.Games.Count == 1)
-        {
-            return (found.Games[0], new PauseOutcome(PauseResult.Paused));
-        }
-
-        if (found.Games.Count > 1)
-        {
-            _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.PauseSkipped, "not paused: the launcher started more than one program with a window; the app does not guess");
-            return (null, new PauseOutcome(PauseResult.AmbiguousTarget));
-        }
-
-        if (found.NotInspectable > 0)
-        {
-            _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.PauseSkipped, "not paused: the game the launcher started could not be identified");
-            return (null, new PauseOutcome(PauseResult.NotInspectable));
-        }
-
-        _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.PauseSkipped, "not paused: '" + process.Name + "' is the launcher and started no game with a window");
-        return (null, new PauseOutcome(PauseResult.Protected, "the launcher started no game with a window"));
-    }
 
     private async Task<PauseResult> FreezeAsync(GameCandidate game, CancellationToken cancellationToken)
     {
@@ -530,61 +302,6 @@ public sealed class GamePauseService : IDisposable
         _log.Write(DiagnosticLevel.Warning, Area, DiagnosticEvents.LauncherNotPaused, "launcher not paused: '" + launcher.Process.Name + "' " + (result == ProcessPauseResult.Gone ? "is gone" : "refused or failed") + "; the game stays paused alone");
     }
 
-    private async Task<bool> TryWriteAsync(PausedGame record, CancellationToken cancellationToken)
-    {
-        try
-        {
-            await _store.WriteAtomicAsync(PausedGameSerializer.Serialize(record), cancellationToken).ConfigureAwait(false);
-            return true;
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            _log.Write(DiagnosticLevel.Warning, Area, DiagnosticEvents.PausedFileProblem, "paused.json could not be written (" + ex.Message + ")");
-            return false;
-        }
-    }
-
-    private async Task<ResumeResult> ResumeCoreAsync(string why, CancellationToken cancellationToken)
-    {
-        PausedGame? paused = await ReadAsync(cancellationToken).ConfigureAwait(false);
-        if (paused is null)
-        {
-            return ResumeResult.NothingPaused;
-        }
-
-        ProcessPauseResult result = paused.Elevated
-            ? (await RunTaskAsync(ElevatedCloseOperation.Resume, paused.ToIdentity(), cancellationToken).ConfigureAwait(false)).Result
-            : _pauser.Unfreeze(paused.ToIdentity());
-
-        // The launcher frozen with the game (Q3b) always runs again too; both are tried even when
-        // the first one fails, and the record stays until neither is left frozen.
-        ProcessPauseResult launcherResult = paused.Launcher is { } launcher
-            ? _pauser.Unfreeze(launcher.ToIdentity())
-            : ProcessPauseResult.Done;
-        bool launcherBack = launcherResult is ProcessPauseResult.Done or ProcessPauseResult.Gone;
-        if (paused.Launcher is { } resumedLauncher && launcherBack)
-        {
-            _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.Resumed, "resumed the launcher '" + resumedLauncher.Name + "' (" + why + ")");
-        }
-
-        switch (result)
-        {
-            case ProcessPauseResult.Done when launcherBack:
-                _paused = null;
-                await ForgetAsync(cancellationToken).ConfigureAwait(false);
-                _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.Resumed, "resumed '" + paused.Name + "' (" + why + ")");
-                return ResumeResult.Resumed;
-            case ProcessPauseResult.Gone when launcherBack:
-                _paused = null;
-                await ForgetAsync(cancellationToken).ConfigureAwait(false);
-                _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.Resumed, "'" + paused.Name + "' is gone; nothing to resume (" + why + ")");
-                return ResumeResult.Gone;
-            default:
-                _log.Write(DiagnosticLevel.Warning, Area, DiagnosticEvents.ResumeFailed, "could not resume '" + paused.Name + "'" + (launcherBack ? string.Empty : " or its launcher") + " (" + why + "); the app tries again when the overlay opens and when the app starts");
-                return ResumeResult.Failed;
-        }
-    }
-
     /// <summary>
     /// Freezes or unfreezes a game that runs as administrator through the scheduled task the user
     /// allowed on the General screen (docs/adr/0017-fechar-jogo-de-administrador.md); the auxiliary
@@ -674,47 +391,6 @@ public sealed class GamePauseService : IDisposable
             default:
                 _log.Write(DiagnosticLevel.Warning, Area, DiagnosticEvents.PauseAdminGame, "the scheduled task did not act on '" + process.Name + "': " + ElevatedCloseReasons.Describe(code, attempt.Detail));
                 return (ProcessPauseResult.Failed, true);
-        }
-    }
-
-    /// <summary>The record on disk; a broken one is deleted (there is nothing safe to unfreeze).</summary>
-    private async Task<PausedGame?> ReadAsync(CancellationToken cancellationToken)
-    {
-        string? json;
-        try
-        {
-            json = await _store.ReadAsync(cancellationToken).ConfigureAwait(false);
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            _log.Write(DiagnosticLevel.Warning, Area, DiagnosticEvents.PausedFileProblem, "paused.json could not be read (" + ex.Message + ")");
-            return null;
-        }
-
-        if (json is null)
-        {
-            return null;
-        }
-
-        PausedGame? paused = PausedGameSerializer.TryDeserialize(json);
-        if (paused is null)
-        {
-            _log.Write(DiagnosticLevel.Warning, Area, DiagnosticEvents.PausedFileProblem, "paused.json was not valid and was deleted");
-            await ForgetAsync(cancellationToken).ConfigureAwait(false);
-        }
-
-        return paused;
-    }
-
-    private async Task ForgetAsync(CancellationToken cancellationToken)
-    {
-        try
-        {
-            await _store.DeleteAsync(cancellationToken).ConfigureAwait(false);
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            _log.Write(DiagnosticLevel.Warning, Area, DiagnosticEvents.PausedFileProblem, "paused.json could not be deleted (" + ex.Message + ")");
         }
     }
 

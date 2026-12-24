@@ -14,7 +14,7 @@ public sealed partial class SilentCatchTests
     [Fact]
     public void No_catch_of_the_overlay_or_of_the_orchestrator_is_silent()
     {
-        string[] files = [.. Directory.GetFiles(Path.Combine(_source, "Overlay"), "*.cs"), Path.Combine(_source, "Session", "SessionOrchestrator.cs")];
+        string[] files = [.. Directory.GetFiles(Path.Combine(_source, "Overlay"), "*.cs"), .. Directory.GetFiles(Path.Combine(_source, "Session"), "SessionOrchestrator*.cs")];
 
         var silent =
             from file in files
