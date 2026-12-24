@@ -171,8 +171,13 @@ O que está selecionado e o que cada botão faz, sem Windows e sem janela.
 ### Cortina (E23)
 
 - `D/Transitions/CurtainRule.cs`: a máquina de estados, pura (E23a)
-- `A/Transitions/CurtainService.cs`: o que chega (transmissão, aviso do Playnite, relógio) e o que a regra manda fazer (E23c); `App/Services/CurtainHost.cs` liga
-- `A/Transitions/CurtainView.cs` e `A/Transitions/CurtainConnectSteps.cs`: o que ela mostra; `D/Transitions/CurtainCardStyle.cs`: cartão gerado
+- `A/Transitions/CurtainService.cs`: guarda o estado e recebe o que chega (transmissão, aviso do Playnite, relógio; E23c);
+  `A/Transitions/CurtainService.Step.cs` executa o que a regra pediu; `App/Services/CurtainHost.cs` liga
+- Uma peça por assunto (REF10), cada uma dona dos valores dela: `A/Transitions/CurtainNotices.cs` (o que o Playnite avisou), `A/Transitions/CurtainForeground.cs` (quem
+  está na frente), `A/Transitions/CurtainWatches.cs` (as janelas que ela espera sumir), `A/Transitions/CurtainPicture.cs` (o que ela desenha),
+  `A/Transitions/CurtainQuestion.cs` (a pergunta sobre a loja) e `A/Transitions/CurtainWindowActions.cs` (o que ela faz com janelas de outros e com o mouse).
+  `A/Transitions/CurtainFacts.cs`: as perguntas que todas fazem ao estado da sessão
+- `A/Transitions/CurtainView.cs` e `A/Transitions/CurtainConnectSteps.cs`: o que vai para a tela; `D/Transitions/CurtainCardStyle.cs`: cartão gerado
 - Janela (E23b): `App/CurtainWindow.xaml(.cs)`, `I/Transitions/ClickThroughWindow.cs` (sem foco, clique atravessa, fade)
 - Capas e cache (E23e): `D/Transitions/CurtainCoverRule.cs`, `A/Transitions/ICurtainCovers.cs`, `App/Services/CurtainCoverStore.cs` (no App porque lê imagem pelo WPF;
   também acha a imagem do cartão do perfil em `cartoes\`, E18r, e copia a escolhida no editor, E18t2)
@@ -188,6 +193,7 @@ O que está selecionado e o que cada botão faz, sem Windows e sem janela.
 **Antes de mexer:** ADRs 0034, 0060, 0069; `sh-padroes-codigo`, `sunrise-ds`; `docs/regras/escopo-e-aparelhos.md`
 **Armadilhas:**
 - A sessão e o jogo contado pelo Playnite são lidos do `LiveSessionOwner`, nunca de campo próprio (REF9a)
+- Trabalho novo entra na peça do assunto; no `CurtainService`, só o que chega e o estado. A ordem dentro do `Do` importa
 - Nunca fecha janela, só minimiza lojas; não toma o foco (S1); sai só com o destino à frente em 2 leituras
 - No `CurtainService.Tick`, a saída "the switch was turned off" é sobra do interruptor removido: nada mais chega nela
 
