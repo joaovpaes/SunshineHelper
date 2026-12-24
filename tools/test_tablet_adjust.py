@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
 """D-E2E-RESOLUCOES: no teste do tablet, os casos 06, 07 e 08 escolhem cada resolução, HDR e limite de quadros pelo valor. As
-funções de verdade do tablet_e2e.ps1 mexem numa aba Ajustar falsa, que anda como a do app (AdjustModel.cs)."""
+funções de verdade do teste mexem numa aba Ajustar falsa, que anda como a do app (AdjustModel.cs)."""
 import json, re, unittest
 
-from test_tablet_results import SHELL, TOOLS, rodar
+from tablet_ps import SHELL, TOOLS, rodar
 
 CINCO = ["1280x720", "1600x900", "1920x1080", "2560x1440", "3840x2160"]
 TABLET = "2000x1200"   # a tela do PC não aceita
@@ -16,13 +16,9 @@ ANTES = ["2560x1440", False, 171]   # o PC antes da transmissão
 # como a sessão começa (start), quando o app avisa (warns: refused, never ou always) e em que resolução o overlay fecha sozinho
 # (closes).
 ABA = r"""
-foreach ($file in 'tablet_pc_state.ps1', 'tablet_e2e.ps1') {
-    $tree = [Management.Automation.Language.Parser]::ParseFile("TOOLS/$file", [ref]$null, [ref]$null)
-    $wanted = 'Format-PcState', 'Format-Size', 'Get-Wanted', 'Get-Asked', 'Get-OverlayValues', 'Get-TestValues', 'Test-Change', 'Test-Applied',
-        'Test-AdjustOneByOne', 'Test-AdjustTogether', 'Test-SaveToProfile', 'Invoke-QuitByMenu', 'Test-QuitFromInside'
-    $tree.FindAll({ param($n) $n -is [Management.Automation.Language.FunctionDefinitionAst] -and $wanted -contains $n.Name }, $true) |
-        ForEach-Object { . ([scriptblock]::Create($_.Extent.Text)) }
-}
+Get-ToolFunction 'Format-PcState', 'Format-Size', 'Get-Wanted', 'Get-Asked', 'Get-OverlayValues', 'Get-TestValues', 'Test-Change', 'Test-Applied',
+    'Test-AdjustOneByOne', 'Test-AdjustTogether', 'Test-SaveToProfile', 'Invoke-QuitByMenu', 'Test-QuitFromInside' |
+    ForEach-Object { . ([scriptblock]::Create($_)) }
 $app = 'APP' | ConvertFrom-Json
 $settings = $app.settings; $baseline = [pscustomobject]@{ Resolution = $app.before[0]; Hdr = $app.before[1]; Fps = $app.before[2] }
 $script:now = [string[]]$app.start; $script:pick = $script:now.Clone(); $script:row = 0; $script:asking = $false; $script:saved = "$($script:now)"; $script:open = $false
@@ -92,7 +88,7 @@ def aba(acao, **muda):
            "offered": TELA, "takes": TELA, "start": PERFIL, "before": ANTES, "warns": "refused",
            "client": {"width": 2000, "height": 1200, "fps": 120}, "settings": {"profiles": []}, **muda}
     codigo = ABA
-    for de, para in (("TOOLS", str(TOOLS)), ("APP", json.dumps(app)), ("ACTION", acao)):
+    for de, para in (("APP", json.dumps(app)), ("ACTION", acao)):
         codigo = codigo.replace(de, para)
     return json.loads(rodar(codigo))
 

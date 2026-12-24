@@ -3,7 +3,7 @@
 - ID ou PR: PR D do ADR 0016
 - Versão: —
 - Situação: automatizado
-- Destino: E48d: TA3: `CloseGameServiceTests` (fecha e volta ao launcher; launcher na frente fecha o jogo que ele abriu e não adivinha entre dois; pausa depois de fechar; launcher sozinho protegido; segunda segurada encerra)
+- Destino: E48d: TA3: `CloseGameServiceTests`, `CloseGameTargetTests` e `CloseGameSecondHoldTests` (fecha e volta ao launcher; launcher na frente fecha o jogo que ele abriu e não adivinha entre dois; pausa depois de fechar; launcher sozinho protegido; segunda segurada encerra)
 
 **Antes:** `gamepad` em `x360`; em **Geral**, o launcher na lista de programas (ex.: `Playnite.FullscreenApp`) e **Fechar o jogo que está na frente...** marcado (vale na hora). Combo padrão Select + Y por 5 s. Linhas do `app.log` começam com `closeGame`. Use um jogo que **não** rode como administrador.
 

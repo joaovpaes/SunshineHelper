@@ -324,4 +324,150 @@ public sealed class CurtainGameWindowTests : CurtainServiceTest
         _env.Focus(_env.Start(201, program, _start));
         _service.Tick();
     }
+
+    [Fact]
+    public void The_game_window_is_watched_once_the_curtain_of_its_start_leaves()
+    {
+        GameInFrontAfterStart();
+
+        _watches.ShouldBe(["watch:Charlie:2000"]);
+    }
+
+    [Fact]
+    public void A_game_window_that_goes_with_Playnite_in_front_covers_until_Playnite_says_it_stopped()
+    {
+        GameInFrontAfterStart();
+        _env.Focus(_playnite);
+
+        _windowGone!();
+
+        _view!.Kind.ShouldBe(CurtainKind.GameEnded);
+        _screen[^1].ShouldBe("show");
+        _service.Tick();
+        _service.Tick();
+        _service.IsActive.ShouldBeTrue("Playnite still shows the game as running");
+
+        Notice("stopped");
+        _service.Tick();
+        _service.Tick();
+        _service.IsActive.ShouldBeTrue("its running screen is still fading out");
+
+        _time.Now += CurtainService.RunningScreenFade;
+        _service.Tick();
+        _service.Tick();
+
+        _screen[^1].ShouldBe("hide");
+        _log.Entries.ShouldContain(entry => entry.Message.StartsWith("game window gone", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void A_stopped_notice_with_the_watched_game_still_in_front_covers_nothing_and_keeps_watching()
+    {
+        GameInFrontAfterStart();
+        int drawn = _screen.Count;
+
+        Notice("stopped");
+        _service.Tick();
+
+        _screen.Count.ShouldBe(drawn);
+        _service.IsActive.ShouldBeFalse();
+        _watches.ShouldBe(["watch:Charlie:2000"]);
+
+        // The game really ends later: the watched window goes with Playnite in front, and the curtain covers.
+        _time.Now += CurtainService.RunningScreenFade;
+        _env.Focus(_playnite);
+        _windowGone!();
+
+        _view!.Kind.ShouldBe(CurtainKind.GameEnded);
+        _service.Tick();
+        _service.Tick();
+        _screen[^1].ShouldBe("hide");
+    }
+
+    [Fact]
+    public void A_game_that_restarts_itself_takes_the_curtain_away_when_it_comes_back()
+    {
+        // D-CORTINA-JOGO-REINICIA: a game restarts to apply its settings (Bloodborne): its window goes, Playnite shows
+        // for a moment, and the same game comes back as a new process. The curtain leaves and watches the new window.
+        GameInFrontAfterStart();
+        _env.Focus(_playnite);
+        _windowGone!();
+        _view!.Kind.ShouldBe(CurtainKind.GameEnded);
+
+        _env.Focus(_env.Start(201, "Charlie", _start));
+        _service.Tick();
+        _service.Tick();
+
+        _screen[^1].ShouldBe("hide");
+        _service.IsActive.ShouldBeFalse();
+        _watches[^1].ShouldStartWith("watch:Charlie:");
+        _log.Entries.ShouldContain(entry => entry.Message.Contains("the game came back", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Another_program_in_front_after_the_game_went_keeps_the_curtain()
+    {
+        GameInFrontAfterStart();
+        _env.Focus(_playnite);
+        _windowGone!();
+
+        _env.Focus(_env.Start(301, "Delta", _start));
+        _service.Tick();
+        _service.Tick();
+
+        _service.IsActive.ShouldBeTrue();
+        _view!.Kind.ShouldBe(CurtainKind.GameEnded);
+    }
+
+    [Fact]
+    public void The_notice_that_comes_after_the_window_does_not_draw_the_curtain_again()
+    {
+        GameInFrontAfterStart();
+        _env.Focus(_playnite);
+        _windowGone!();
+        int drawn = _screen.Count;
+
+        Notice("stopped");
+
+        _screen.Count.ShouldBe(drawn);
+    }
+
+    [Fact]
+    public void A_window_that_goes_while_the_game_is_still_in_front_is_not_the_end()
+    {
+        GameInFrontAfterStart();
+
+        _windowGone!();
+
+        _screen[^1].ShouldBe("hide");
+        _service.IsActive.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void The_name_Playnite_gave_the_game_is_kept_for_the_program_that_shows_up_in_front()
+    {
+        GameInFrontAfterStart();
+
+        _names.Resolve("Charlie").ShouldBe("Delta");
+    }
+
+    [Fact]
+    public void Asking_to_close_the_game_stops_watching_its_window()
+    {
+        GameInFrontAfterStart();
+
+        _service.CloseStarted("Delta");
+
+        _watches.ShouldBe(["watch:Charlie:2000", "stop"]);
+    }
+
+    [Fact]
+    public void The_end_of_the_stream_stops_watching_the_window()
+    {
+        GameInFrontAfterStart();
+
+        _service.StreamEnded();
+
+        _watches.ShouldBe(["watch:Charlie:2000", "stop"]);
+    }
 }
