@@ -45,21 +45,9 @@ public sealed partial class CloseGameService
     private async Task<CloseGameOutcome> RunOverlayAsync(PauseTargetResolver resolver, CancellationToken cancellationToken)
     {
         AppSettings settings = _settings.Current;
-        Target? pending;
-        lock (_gate)
-        {
-            _roundResets = _resets;
-            pending = _pending;
-            if (pending is not null && _time.GetUtcNow() >= _pendingUntil)
-            {
-                _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.CloseConfirmationExpired, "the confirmation to end '" + pending.Process.Name + "' expired; starting over");
-                pending = null;
-            }
-
-            _pending = null;
-        }
-
-        if (pending is not null)
+        CloseConfirmation.Taken taken = _confirmation.Take(heedCooldown: false);
+        LogExpired(taken);
+        if (taken.Confirmed is { } pending)
         {
             return await AnnounceAsync(pending, () => ForceAsync(pending, settings, cancellationToken)).ConfigureAwait(false);
         }

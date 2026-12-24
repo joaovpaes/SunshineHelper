@@ -59,17 +59,9 @@ public sealed partial class CloseGameService
     private readonly TimeProvider _time;
     private readonly IDiagnosticLog _log;
     private readonly IElevatedGameCloser _elevated;
-    private readonly Lock _gate = new();
+    private readonly CloseConfirmation _confirmation;
 
     private int _busy;
-
-    /// <summary>How many times <see cref="Reset"/> ran, and its value when the current round
-    /// began: a round that outlives the session must not leave a confirmation behind.</summary>
-    private int _resets;
-    private int _roundResets;
-    private Target? _pending;
-    private DateTimeOffset _pendingUntil;
-    private DateTimeOffset _cooldownUntil;
 
     public CloseGameService(
         IGameWindowController windows,
@@ -95,6 +87,7 @@ public sealed partial class CloseGameService
         _time = timeProvider ?? TimeProvider.System;
         _log = log ?? NullDiagnosticLog.Instance;
         _elevated = elevated ?? NoElevatedGameCloser.Instance;
+        _confirmation = new CloseConfirmation(_time);
     }
 
     /// <summary>A game is about to be asked to close, or ended (the process name): the curtain goes up (E23).</summary>
@@ -122,35 +115,7 @@ public sealed partial class CloseGameService
 
     /// <summary>The game waiting for a second hold, if any (for the overlay to show
     /// "hold again to end it" later).</summary>
-    public ProcessIdentity? PendingConfirmation
-    {
-        get
-        {
-            lock (_gate)
-            {
-                return _pending is not null && _time.GetUtcNow() < _pendingUntil ? _pending.Process : null;
-            }
-        }
-    }
-
-    /// <summary>Runs one round for a hold of the close-game combo.</summary>
-    public async Task<CloseGameOutcome> HandleComboAsync(CancellationToken cancellationToken)
-    {
-        if (Interlocked.CompareExchange(ref _busy, 1, 0) != 0)
-        {
-            _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.CloseIgnored, "combo ignored: still waiting for the previous game to close");
-            return new CloseGameOutcome(CloseGameResult.Busy);
-        }
-
-        try
-        {
-            return await RunAsync(cancellationToken).ConfigureAwait(false);
-        }
-        finally
-        {
-            Volatile.Write(ref _busy, 0);
-        }
-    }
+    public ProcessIdentity? PendingConfirmation => _confirmation.Process;
 
     /// <summary>
     /// Handles the "close window" shortcut of the overlay (Alt+F4) when the window in front
@@ -211,11 +176,7 @@ public sealed partial class CloseGameService
                 return true;
             }
 
-            lock (_gate)
-            {
-                _roundResets = _resets;
-            }
-
+            _confirmation.BeginRound();
             await CloseElevatedAsync(new Target(process, Elevated: true), settings, cancellationToken).ConfigureAwait(false);
             return true;
         }
@@ -235,38 +196,14 @@ public sealed partial class CloseGameService
     /// second hold or the end of the stream took over, or nothing was waiting.</returns>
     public async Task<string?> WatchLateExitAsync(CancellationToken cancellationToken)
     {
-        Target? target;
-        TimeSpan left;
-        int resets;
-        lock (_gate)
-        {
-            target = _pending;
-            left = _pendingUntil - _time.GetUtcNow();
-            resets = _resets;
-        }
-
-        if (target is null || left <= TimeSpan.Zero)
+        if (_confirmation.Look() is not { } waiting
+            || !await WaitForExitAsync(waiting.Target, waiting.Left, cancellationToken).ConfigureAwait(false)
+            || !_confirmation.Forget(waiting))
         {
             return null;
         }
 
-        if (!await WaitForExitAsync(target, left, cancellationToken).ConfigureAwait(false))
-        {
-            return null;
-        }
-
-        lock (_gate)
-        {
-            // A second hold already took the game (and says how it went), or the stream ended.
-            if (!ReferenceEquals(_pending, target) || _resets != resets)
-            {
-                return null;
-            }
-
-            _pending = null;
-            _pendingUntil = default;
-        }
-
+        Target target = waiting.Target;
         StartCooldown();
         _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.CloseLate, "'" + target.Process.Name + "' closed on its own after the wait; no second hold needed");
         ReturnToLauncher(_settings.Current);
@@ -275,101 +212,7 @@ public sealed partial class CloseGameService
     }
 
     /// <summary>Forgets a pending confirmation and the pause (the session ended).</summary>
-    public void Reset()
-    {
-        lock (_gate)
-        {
-            _pending = null;
-            _pendingUntil = default;
-            _cooldownUntil = default;
-            _resets++;
-        }
-    }
-
-    private async Task<CloseGameOutcome> RunAsync(CancellationToken cancellationToken)
-    {
-        AppSettings settings = _settings.Current;
-        CloseGameSettings closeGame = settings.Controller.CloseGame;
-        if (!closeGame.Enabled)
-        {
-            return new CloseGameOutcome(CloseGameResult.Disabled);
-        }
-
-        DateTimeOffset now = _time.GetUtcNow();
-        Target? pending;
-        lock (_gate)
-        {
-            _roundResets = _resets;
-            if (now < _cooldownUntil)
-            {
-                _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.CloseIgnored, "combo ignored: pause after the last round");
-                return new CloseGameOutcome(CloseGameResult.CoolingDown);
-            }
-
-            pending = _pending;
-            if (pending is not null && now >= _pendingUntil)
-            {
-                _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.CloseConfirmationExpired, "the confirmation to end '" + pending.Process.Name + "' expired; starting over");
-                pending = null;
-            }
-
-            _pending = null;
-        }
-
-        if (pending is not null)
-        {
-            return await AnnounceAsync(pending, () => ForceAsync(pending, settings, cancellationToken)).ConfigureAwait(false);
-        }
-
-        SessionStatus status = await _session.ReadAsync(cancellationToken).ConfigureAwait(false);
-        if (status.Kind != SessionStatusKind.Active || status.Since is not { } sessionStartedAt)
-        {
-            _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.CloseIgnored, "combo ignored: no stream is on");
-            return new CloseGameOutcome(CloseGameResult.NoSession);
-        }
-
-        ForegroundWindow foreground = _windows.GetForeground();
-        if (foreground.Status == ForegroundStatus.NotInspectable)
-        {
-            _log.Write(
-                DiagnosticLevel.Warning,
-                Area,
-                DiagnosticEvents.CloseNotInspectable,
-                "the program in the foreground could not be identified; nothing was closed");
-            return new CloseGameOutcome(CloseGameResult.NotInspectable);
-        }
-
-        if (foreground.Status is not (ForegroundStatus.Found or ForegroundStatus.Elevated) || foreground.Process is not { } process)
-        {
-            _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.CloseIgnored, "combo ignored: no window in the foreground");
-            return new CloseGameOutcome(CloseGameResult.NoTarget);
-        }
-
-        var target = new Target(process, foreground.Status == ForegroundStatus.Elevated);
-        nint window = foreground.Window;
-        CloseGameProtectionReason reason = CloseGameProtection.Check(process, sessionStartedAt, settings);
-        if (reason == CloseGameProtectionReason.Launcher)
-        {
-            // Some launchers (Playnite in fullscreen) keep the foreground while the game
-            // they started is on screen. The launcher itself stays untouchable; the target
-            // becomes the one game it started during the stream, or nothing.
-            (Target? game, nint gameWindow, CloseGameOutcome? refused) = FindLauncherGame(process, sessionStartedAt, settings);
-            if (game is null)
-            {
-                return refused!;
-            }
-
-            target = game;
-            window = gameWindow;
-        }
-        else if (reason != CloseGameProtectionReason.None)
-        {
-            _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.CloseProtected, "'" + process.Name + "' is protected (" + Describe(reason) + "); nothing was closed");
-            return new CloseGameOutcome(CloseGameResult.Protected, process.Name, reason);
-        }
-
-        return await AnnounceAsync(target, () => CloseTargetAsync(target, window, settings, cancellationToken)).ConfigureAwait(false);
-    }
+    public void Reset() => _confirmation.Reset();
 
     /// <summary>Asks the chosen game to close, through the task when it runs as administrator,
     /// then waits for it (the steps after the target is known, shared with the overlay).</summary>
@@ -434,16 +277,10 @@ public sealed partial class CloseGameService
             return await ForceAsync(target, settings, cancellationToken).ConfigureAwait(false);
         }
 
-        lock (_gate)
+        if (!_confirmation.WaitForSecondHold(target))
         {
-            if (_resets != _roundResets)
-            {
-                _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.CloseNeedsSecondHold, "'" + target.Process.Name + "' did not close, and the stream ended meanwhile; nothing waits for a second hold");
-                return new CloseGameOutcome(CloseGameResult.NoSession, target.Process.Name);
-            }
-
-            _pending = target;
-            _pendingUntil = _time.GetUtcNow() + ConfirmWindow;
+            _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.CloseNeedsSecondHold, "'" + target.Process.Name + "' did not close, and the stream ended meanwhile; nothing waits for a second hold");
+            return new CloseGameOutcome(CloseGameResult.NoSession, target.Process.Name);
         }
 
         string windowText = ConfirmWindow.TotalSeconds.ToString(CultureInfo.InvariantCulture);
@@ -506,59 +343,6 @@ public sealed partial class CloseGameService
             DiagnosticEvents.CloseTask,
             "the scheduled task did not " + verb + " '" + name + "': " + ElevatedCloseReasons.Describe(code, attempt.Detail));
         return TaskAnswer.Refused;
-    }
-
-    /// <summary>The game the launcher in the foreground started: a descendant of it with a
-    /// visible window, started during the stream and not protected. Exactly one, or nothing:
-    /// with none or several the app does not guess.</summary>
-    private (Target? Game, nint Window, CloseGameOutcome? Refused) FindLauncherGame(
-        ProcessIdentity launcher, DateTimeOffset sessionStartedAt, AppSettings settings)
-    {
-        LauncherGames found = GameTargetFinder.FindLauncherGames(_windows, launcher, sessionStartedAt, settings);
-        var games = new List<(Target Game, nint Window)>();
-        foreach (var candidate in found.Games)
-        {
-            games.Add((new Target(candidate.Process, candidate.Elevated), candidate.Window));
-        }
-
-        if (games.Count == 1)
-        {
-            _log.Write(
-                DiagnosticLevel.Info,
-                Area,
-                DiagnosticEvents.CloseLauncherTarget,
-                "'" + launcher.Name + "' (the launcher) is in front; closing the game it started, '" + games[0].Game.Process.Name + "'");
-            return (games[0].Game, games[0].Window, null);
-        }
-
-        if (games.Count > 1)
-        {
-            string count = games.Count.ToString(CultureInfo.InvariantCulture);
-            string names = string.Join(", ", games.Select(game => game.Game.Process.Name));
-            _log.Write(
-                DiagnosticLevel.Info,
-                Area,
-                DiagnosticEvents.CloseLauncherTarget,
-                "'" + launcher.Name + "' (the launcher) is in front and started " + count + " programs with a window during the stream (" + names + "); the app does not guess, nothing was closed");
-            return (null, 0, new CloseGameOutcome(CloseGameResult.AmbiguousTarget, launcher.Name, CloseGameProtectionReason.Launcher));
-        }
-
-        if (found.NotInspectable > 0)
-        {
-            _log.Write(
-                DiagnosticLevel.Warning,
-                Area,
-                DiagnosticEvents.CloseLauncherTarget,
-                "'" + launcher.Name + "' (the launcher) is in front and the game it started could not be identified; nothing was closed");
-            return (null, 0, new CloseGameOutcome(CloseGameResult.NotInspectable, launcher.Name, CloseGameProtectionReason.Launcher));
-        }
-
-        _log.Write(
-            DiagnosticLevel.Info,
-            Area,
-            DiagnosticEvents.CloseLauncherTarget,
-            "'" + launcher.Name + "' is protected (it is the launcher) and started no game with a window during the stream; nothing was closed");
-        return (null, 0, new CloseGameOutcome(CloseGameResult.Protected, launcher.Name, CloseGameProtectionReason.Launcher));
     }
 
     private async Task<CloseGameOutcome> ForceAsync(Target target, AppSettings settings, CancellationToken cancellationToken)
@@ -639,64 +423,13 @@ public sealed partial class CloseGameService
         return new CloseGameOutcome(result, target.Name);
     }
 
-    private void StartCooldown()
+    private void StartCooldown() => _confirmation.StartCooldown();
+
+    private void LogExpired(CloseConfirmation.Taken taken)
     {
-        lock (_gate)
+        if (taken.Expired is { } late)
         {
-            _cooldownUntil = _time.GetUtcNow() + Cooldown;
-        }
-    }
-
-    private void ReturnToLauncher(AppSettings settings)
-    {
-        if (!settings.Controller.CloseGame.ReturnToLauncher || settings.Launcher.ProcessNames.Count == 0)
-        {
-            return;
-        }
-
-        IReadOnlyList<ProcessIdentity> launchers = _processes.FindByNames(settings.Launcher.ProcessNames);
-        if (launchers.Count == 0)
-        {
-            return;
-        }
-
-        bool front = _windows.BringToFront(launchers[0]);
-        _log.Write(
-            DiagnosticLevel.Info,
-            Area,
-            DiagnosticEvents.CloseLauncherToFront,
-            front
-                ? "brought '" + launchers[0].Name + "' to the front"
-                : "could not bring '" + launchers[0].Name + "' to the front (it may already be in front)");
-
-        // After a resolution change in the middle of the stream, the launcher can come back the
-        // size of a maximized window, shifted by its border; the taskbar then stays over it.
-        switch (_windows.FitToMonitor(launchers[0]))
-        {
-            case LauncherFit.Fitted:
-                _log.Write(
-                    DiagnosticLevel.Info,
-                    Area,
-                    DiagnosticEvents.CloseLauncherToFront,
-                    "fitted '" + launchers[0].Name + "' to its monitor (it was full-screen sized but shifted, which leaves the taskbar over it)");
-                break;
-            case LauncherFit.Failed:
-                _log.Write(
-                    DiagnosticLevel.Warning,
-                    Area,
-                    DiagnosticEvents.CloseLauncherToFront,
-                    "'" + launchers[0].Name + "' does not cover its monitor and could not be fitted to it; the taskbar may stay over it");
-                break;
-            default:
-                break;
-        }
-
-        // Diagnostic: with the resolution changed during the stream, the taskbar has been seen
-        // staying over the launcher; this is what Windows sees right after it came back.
-        string? layout = _windows.DescribeWindowLayout(launchers[0]);
-        if (layout is not null)
-        {
-            _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.CloseLauncherToFront, "launcher layout: " + layout);
+            _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.CloseConfirmationExpired, "the confirmation to end '" + late.Process.Name + "' expired; starting over");
         }
     }
 
@@ -711,7 +444,7 @@ public sealed partial class CloseGameService
 
     /// <summary>The process a round acts on. <see cref="Elevated"/>: Windows does not let the app
     /// act on it, so it goes through the scheduled task.</summary>
-    private sealed record Target(ProcessIdentity Process, bool Elevated);
+    internal sealed record Target(ProcessIdentity Process, bool Elevated);
 
     /// <summary>What a round does after the scheduled task answered.</summary>
     private enum TaskAnswer
