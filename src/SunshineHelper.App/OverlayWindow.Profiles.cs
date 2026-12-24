@@ -1,6 +1,5 @@
 using System.Globalization;
 using System.Windows.Controls;
-using SunshineHelper.Application.Controller;
 using SunshineHelper.Application.Overlay;
 
 namespace SunshineHelper.App;

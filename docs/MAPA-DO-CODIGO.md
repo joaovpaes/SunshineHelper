@@ -1,39 +1,422 @@
 # Mapa do código
 
-Camada 2 da memória: ache a área e abra **só** os arquivos dela. Gerado do código em 2026-12-04 (PR A3). Peça nova,
-arquivo movido ou primeiro bom exemplo de uma receita: atualize este arquivo no mesmo PR.
+Camada 2 da memória: ache a área e abra **só** os arquivos dela. São os arquivos de entrada, não a lista completa.
 
-Camadas: `Domain` ← `Application` ← `Infrastructure` / `App`; `Trigger` e `Elevated` (NativeAOT) e `Protocol` compartilhado.
-Caminhos abreviados: `D/` = `src/SunshineHelper.Domain/` · `A/` = `src/SunshineHelper.Application/` ·
-`I/` = `src/SunshineHelper.Infrastructure/` · `App/` = `src/SunshineHelper.App/` ·
-`Tr/` = `src/SunshineHelper.Trigger/` · `LW/` = `src/SunshineHelper.LaunchWait/` · `El/` = `src/SunshineHelper.Elevated/` · `P/` = `src/SunshineHelper.Protocol/`. Nos testes, `D.T/`, `A.T/`, `I.T/` e
-`El.T/` são os projetos em `tests/` de cada camada. ADRs: `docs/adr/`. Regras: `.claude/rules/` (por pasta) e `docs/regras/` (por tema). Skills: `.claude/skills/`.
+**Para ler pouco:** liste as áreas com `grep -n "^### " docs/MAPA-DO-CODIGO.md` e leia só a seção da sua. Toda seção tem a mesma ordem: arquivos, **Testes**,
+**Antes de mexer** (ADR, skill e regra) e **Armadilhas**.
 
-## Áreas
+**Para manter:** peça nova, arquivo movido ou primeiro bom exemplo de uma receita entra aqui no mesmo PR. O `tools/checar_docs.py` (na CI) acusa caminho que
+não existe e pasta de `src/` sem nenhuma entrada.
 
-| Área | Arquivos de entrada | Testes | ADRs | Skill | Regras do tema | Armadilhas |
-|---|---|---|---|---|---|---|
-| Estado da sessão na memória (REF9) | `D/Session/LiveSession.cs` (o registro, só fatos: transmissão, jogo contado pelo Playnite, janela dele, pedido de fechar, etapa do "Encerrar sessão", loja vista pela cortina e o que o app mostra na tela), `D/Session/LiveSessionRule.cs` (um método por acontecimento; o único lugar que diz quanto dura cada fato), `A/Session/LiveSessionOwner.cs` (o dono: o único que troca o registro; linha `session#1010` a cada mudança); `D/Session/ProcessIdentity.cs` e `D/Session/EndSessionStage.cs` (tipos que todas as camadas usam) | `D.T/Session/LiveSessionRuleTests.cs`, `D.T/Session/LiveSessionLeavingTests.cs`, `D.T/Session/LiveSessionScreenTests.cs`, `A.T/Session/LiveSessionOwnerTests.cs`, `A.T/Transitions/CurtainLiveSessionTests.cs`, `A.T/CloseGame/CloseGameRequestTests.cs`, `tests/SunshineHelper.App.Tests/` (`Overlay/OverlayLiveSessionTests.cs`, `Rendering/NoticeLiveSessionTests.cs`, `Architecture/OneLiveSessionTests.cs`) | 0069 | `sh-padroes-codigo` | `docs/regras/desempenho-e-dados.md` | `null` é "não sei", nunca "não"; o dono não chama ninguém de volta (fechar o jogo espera a cortina, parado); quem age confere o processo de novo; nada disso vai para o disco. O app cria um dono só, no `AppHost`. Quem usa: a cortina (anota e lê), quem fecha o jogo (só anota o pedido) e quem aparece na tela: cortina, overlay, aviso de fechar e aviso do controle anotam quando entram e quando saem. Uma janela nunca pergunta a outra o que está na tela: lê do dono (o teste de arquitetura acusa) |
-| Sessão e snapshot | `A/Session/SessionOrchestrator.cs`, `A/Session/SessionSummary.cs` (linha de resumo no fim da sessão, M19c), `A/Session/IEnvironmentModule.cs`, `D/Session/SessionSnapshot.cs` (`streamStartedAt`: a retomada mantém o início, F-8), `D/Session/RecoveryDecider.cs`, `I/Session/FileSessionSnapshotStore.cs` | `A.T/Session/` (o motivo de cada falha no log, REF3: `SessionOrchestratorFailureLogTests.cs`), `D.T/Session/`, `tests/SunshineHelper.App.Tests/Architecture/SilentCatchTests.cs` | 0002, 0010, 0011, 0013, 0018, 0023, 0045 | `sh-padroes-codigo` | `docs/regras/desempenho-e-dados.md` | Toda mudança no PC passa por Capture/Apply/Revert (P2); HDR antes da resolução (0010); falha de um módulo vira aviso (0011); erro pego no orquestrador ou no overlay deixa o motivo no log (`orchestrator#1011` a `#1015`) ou um comentário que o dispensa: o teste de arquitetura acusa (REF3) |
-| Trigger e pipe | `Tr/Program.cs`, `P/TriggerRequest.cs`, `P/ProtocolJsonContext.cs`, `I/Channel/NamedPipeChannelServer.cs`, `A/Channel/TriggerChannelHandler.cs` | `A.T/Channel/`, `I.T/Channel/` | 0001, 0003 | `sh-padroes-codigo` | `docs/regras/desempenho-e-dados.md` | Sai sempre 0 e respeita o orçamento (P3); NativeAOT sem reflexão |
-| Monitor do log do Sunshine | `A/Monitoring/SunshineSessionMonitor.cs`, `A/Monitoring/SunshineProcessWatchdog.cs`, `D/Monitoring/SunshineLogLineParser.cs`, `I/Monitoring/SunshineLogFileSource.cs`; Trigger sumido (ADR 0061): `A/Monitoring/MissingTriggerWatch.cs`, `D/Monitoring/TriggerCommandPaths.cs`, `I/Monitoring/TriggerFiles.cs` | `A.T/Monitoring/`, `D.T/Monitoring/`, `I.T/Monitoring/`, `tests/fixtures/sunshine/` | 0004, 0013, 0014, 0061 | `sh-padroes-codigo` | `docs/regras/dependencias-e-plataforma.md` | O formato do log muda entre versões do Sunshine; trecho de log novo em fixture sem dado sensível (P11) |
-| Overlay | encerrar a sessão (I43a, ADR 0068): `A/CloseGame/EndSessionService.cs`, `A/Overlay/OverlayLeaving.cs`, `I/Launcher/WindowsEndSessionPlaynite.cs`, cortina de saída (I43b): `CurtainKind.EndSession` em `D/Transitions/CurtainRule.cs` e `A/Transitions/CurtainService.cs`, aviso ao porteiro: `I/Launcher/LaunchWaitRelease.cs`; criar o perfil do aparelho (I42): `D/Session/DeviceProfileRule.cs`, `A/Controller/ProfileCreateEdit.cs`, `A/Overlay/OverlayProfileSaving.cs` (também "Salvar no perfil"), `App/OverlayWindow.NewProfile.cs`; janela misturada pelo Windows (D-OVERLAY-PAUSA-QUADROS): `I/Overlay/GlassWindow.cs`; foto do jogo congelado sob o véu (PV2): `I/Overlay/GdiScreenCopy.cs`, `A/Overlay/ScreenPicture.cs`; jogo achado enquanto o combo é segurado (PV2): `A/Pause/PauseTargetResolver.cs` (`Prepare`), ligado no `AppHost` (`ComboHoldStarted`); tempo de cada etapa da abertura (`overlay#2007`): `A/Overlay/StepTimes.cs`; janela preparada no começo da transmissão (`overlay#2008`): `A/Overlay/OverlayWarmUp.cs`; aviso "RTSS fechado" (E27b): `A/Overlay/OverlayFeatureRows.cs`, `App/OverlayWindow.Rtss.cs`, `Infrastructure/Fps/RtssStartTask.cs`; aba "Ajustes e recursos" (I41b: Tela e Recursos; a telemetria do RTSS saiu de Atalhos): `A/Controller/AdjustModel.cs`; telemetria do RTSS (I32): `A/Overlay/OverlayFeatureRows.cs`, `A/Overlay/RtssOsdModule.cs` (snapshot `rtss-osd`), `I/Fps/RtssOsd.cs`; cartão do jogo (E27a): `A/Overlay/OverlayNowPlaying.cs` (leitor), `A/Overlay/OverlayStatusWatch.cs`, `App/OverlayWindow.NowPlaying.cs`; o que a tela mostra (janela, menu, nota, linha de estado; REF2a): `A/Overlay/OverlayPresenter.cs`; quem está na frente (pedir, conferir e devolver o foco, calar o Playnite; REF2b): `A/Overlay/OverlayFocus.cs`; a abertura, da janela na frente até o overlay na tela (REF2c; Q2b: congela antes de mostrar): `A/Overlay/OverlayOpening.cs`; trocar ajustes e "Restaurar agora" (REF2d): `A/Overlay/OverlaySessionChanges.cs`; a olhada de 1 segundo na sessão (REF2e): `A/Overlay/OverlayStatusWatch.cs`; a aba Janelas e o Voltar ao Playnite (E19c-1; REF2f): `A/Overlay/OverlayWindowsTab.cs`; gravar e salvar um combo na aba Controle (REF2f): `A/Overlay/OverlayControlTab.cs`; o que fecha o overlay antes de agir: fechar o jogo (E19c-2), encerrar a sessão e atalhos (REF2g): `A/Overlay/OverlayLeaving.cs`; pacote e marcar problema (REF2g): `A/Overlay/OverlayProblemTab.cs`; toda ação que segura os botões começa por `A/Overlay/OverlayActionWatch.cs`, que os devolve se ela parar no meio (`overlay#2012`); `A/Overlay/OverlaySession.cs` (abre, fecha e reparte os botões entre essas peças; **exemplo de referência de serviço de aplicação com tomadas**, Q1c), `A/Overlay/OverlayFreeze.cs`, `A/Overlay/OverlayInputGate.cs`, aquecimento da 1ª pausa de jogo de administrador: `WindowsElevatedGameCloser.WarmUp`, chamado no `AppHost` quando a transmissão começa (montar a janela antes foi testado no AP4 e não adiantou); `App/Services/OverlayHost.cs` (casca fina: cria a sessão com `WindowsOverlayDesktop` e `DispatcherOverlayClock`), `A/Overlay/IOverlayServices.cs`, `A/Overlay/IOverlayDesktop.cs`, `A/Overlay/IOverlayClock.cs` (as tomadas), `A/Controller/OverlayModel.cs`, `A/Controller/GamepadNavigator.cs`, `A/Controller/OverlayFrontService.cs`, `A/Controller/OverlayOpenReport.cs`, `I/Overlay/WindowsForegroundFocus.cs`; a janela (REF5): `App/OverlayWindow.xaml.cs` (cobre o jogo, entra, sai e mede os quadros) e uma parte por assunto: `.Panel.cs` (monta a tela: cabeçalho, abas, linha de estado, notas e dicas), `.Parts.cs` (peças comuns: cartão de linha, botão do controle, medalha, espaços), `.Home.cs`, `.Adjust.cs`, `.Profiles.cs`, `.Shortcuts.cs`, `.Control.cs`, `.Windows.cs`, `.Confirm.cs`, `.Save.cs` e as citadas acima | `A.T/Controller/`, `tests/SunshineHelper.App.Tests/Overlay/` (caracterização do `OverlaySession`, PC2a e REF1: um arquivo por assunto, base `OverlayHostTest`), `tests/SunshineHelper.App.Tests/Architecture/LayerTests.cs` (camadas, Q1) , `HeldButtonsTests.cs` (ação que segura os botões) e `SleepingThreadTests.cs` (nada dorme na linha da tela, REF4) | 0015, 0018, 0019, 0021, 0023, 0029, 0030 | `sh-padroes-codigo`, `sunrise-ds` | `docs/regras/escopo-e-aparelhos.md` | trabalho novo entra na peça do assunto (REF2), não na `OverlaySession`, e na parte do assunto da janela (REF5), não no `OverlayWindow.xaml.cs`, onde fica a animação (o `ReducedMotionTests` confere); as peças vivem com o app, não com cada abertura: valor de uma abertura volta ao início no `Begin`; nenhuma camada de `async` a mais no caminho de um `await`: cada uma é mais uma volta na fila da janela, e os testes não veem (REF2a): só fala com o Windows pelas tomadas `IOverlayServices`, `IOverlayDesktop` e `IOverlayClock` (agora na Application; `ShortcutNames` pede o texto à tomada); a gravação de combo usa o relógio do PC, não a tomada `IOverlayClock`; a resposta do Windows a um pedido de foco vem depois, com o overlay já vivo (REF4): ao usá-la, confira que a janela ainda é a mesma, e nada pode trabalhar contra a janela que a pessoa escolheu (`OverlayFocus.GivingFront`); foco se diagnostica pelo `app.log` |
-| Cortina de transição (E23) | `D/Transitions/CurtainRule.cs` (máquina de estados pura, E23a), `D/Transitions/CurtainCardStyle.cs` (cartão gerado), `D/Transitions/CurtainCoverRule.cs` + `A/Transitions/ICurtainCovers.cs` + `App/Services/CurtainCoverStore.cs` (capas e cache, E23e; no App porque lê imagem pelo WPF; também acha a imagem do cartão do perfil em `cartoes\`, E18r, e copia a escolhida no editor, E18t2), `App/MainWindow.ProfileCardTab.cs` (aba Cartão da cortina do editor de perfil), `A/Transitions/CurtainPreview.cs` + `App/MainWindow.ProfilePreview.cs` ("Ver a cortina", E18t-2b; as linhas da conexão são de `A/Transitions/CurtainConnectSteps.cs`), `A/Transitions/CurtainView.cs`, `App/CurtainWindow.xaml(.cs)` (janela, E23b), `I/Transitions/ClickThroughWindow.cs` (sem foco, clique atravessa, fade); ligação (E23c): `A/Transitions/CurtainService.cs`, `App/Services/CurtainHost.cs`, `D/Transitions/KnownLaunchers.cs`, `A/Transitions/LauncherGameReport.cs` (linha `launcher#6407` por jogo, E24c), `I/Transitions/WindowsWindowCoverage.cs`, `I/Playnite/FilePlayniteNoticeSource.cs`; janela do jogo some (sair pelo menu do jogo): `A/Transitions/IGameWindowWatch.cs` + `I/Transitions/WindowsGameWindowWatch.cs` (gancho de eventos, só leitura); launchers (E23d): `I/Transitions/WindowsCurtainWindows.cs`, `App/CurtainRetractedWindow.xaml(.cs)`; ambiente de sessão (E25a): `A/Transitions/HideTaskbarModule.cs` + `A/Transitions/ITaskbar.cs`, `I/Transitions/WindowsTaskbar.cs` (importação à mão: o CsWin32 não gera `SHAppBarMessage` para AnyCPU); mouse escondido (I41, ADR 0066): `A/Transitions/HideCursorModule.cs` + `A/Transitions/ISystemCursor.cs`, `I/Transitions/WindowsSystemCursor.cs`; estado do mouse na sessão, dividido com a linha "Mouse" do overlay (I41b): `A/Transitions/SessionCursor.cs`, `A/Overlay/OverlayFeatureRows.cs`; fundo preto (E25b): `A/Transitions/SessionBackdropModule.cs` + `A/Transitions/ISessionBackdrop.cs`, `App/Services/SessionBackdropHost.cs`, `App/BackdropWindow.cs`, `I/Transitions/DesktopLevelWindow.cs` (logo acima da área de trabalho); regra "Não perturbe ao jogar", só leitura (E25c): `D/Transitions/GameDoNotDisturbRule.cs`, `A/Transitions/GameDoNotDisturbReport.cs` + `IGameDoNotDisturbSource.cs`, `I/Transitions/WindowsGameDoNotDisturbSource.cs` | `D.T/Transitions/`, `A.T/Transitions/Curtain*Tests.cs` (caracterização do `CurtainService`, REF8: um arquivo por assunto, base `CurtainServiceTest`), `App.Tests/Rendering/CurtainRenderingTests.cs` | 0034, 0060, 0069 | `sh-padroes-codigo`, `sunrise-ds` | `docs/regras/escopo-e-aparelhos.md` | A sessão e o jogo contado pelo Playnite são lidos do `LiveSessionOwner`, nunca de campo próprio (REF9a); nunca fecha janela, só minimiza launchers; a cortina não toma o foco (S1); sai só com o destino à frente em 2 leituras; no `CurtainService.Tick`, a saída "the switch was turned off" é sobra do interruptor removido: nada mais chega nela |
-| Fluxos e métricas de UX (UX3, ADR 0048) | `App/Services/UiTestRunner.cs` (`--ui-test`: combo, telas, tempo de abertura), `A/Diagnostics/OverlayOpenBudget.cs`, `docs/design/tarefas.yml` + `App.Tests/Overlay/OverlayTaskTests.cs`, `App.Tests/Architecture/ReducedMotionTests.cs`, `tests/SunshineHelper.UiTests` (FlaUI) | — | — | — | — | — |
-| Pausa | `A/Pause/GamePauseService.cs`, `A/Pause/IProcessPauser.cs`, `A/Pause/PauseTargetResolver.cs` (alvo pelo Playnite), `A/Pause/IGameProcessSearch.cs` (`ByName`: o launcher, Q3b), `A/Pause/PausedGame.cs` (`paused.json`, com `launcher` opcional), `I/Pause/WindowsProcessPauser.cs`, `I/Pause/WindowsGameProcessSearch.cs`, `I/Pause/MainWindows.cs` (janela principal de todos os programas numa varredura) | `A.T/Pause/` (bases `GamePauseServiceTest`, janela da frente, e `GamePauseServiceTargetTest`, jogo pelo Playnite), `I.T/Pause/` | 0016, 0019, 0029, 0030 | `sh-padroes-codigo`, `sh-revisao-elevado` (jogo de administrador) | `docs/regras/escopo-e-aparelhos.md` | `paused.json` é gravado antes de congelar (jogo e, depois, o launcher; retomar desfaz os dois); nunca congelar Windows, Sunshine ou o app; o XInput continua sendo lido pelo jogo |
-| Áudio do Playnite (Q4) | `A/Audio/PlayniteAudioModule.cs` (módulo `playnite-audio`, atrás de `audio.mutePlayniteDuringGame`), `A/Audio/IPlayniteAudio.cs` (tomadas: mixer, nota); se há jogo aberto, quem diz é o leitor único do `playnite-game.json` (área Playnite); `I/Audio/WindowsPlayniteMixer.cs` (Core Audio, `CoreAudioInterop.cs`), `FilePlayniteMuteNote.cs`, `PlayniteAudioSessionWatcher.cs` (sessão nova → recuperação; F-10: todas as saídas ativas, lista de sessões pedida antes de registrar, thread MTA); ligados no `AppHost` (Q4b) | `A.T/Audio/`, `I.T/Audio/` | 0063 | `sh-padroes-codigo` | `docs/regras/escopo-e-aparelhos.md` | Só as sessões do Playnite; mudo da própria pessoa nunca é tocado; nota `playnite-audio-muted.json` antes de silenciar (P2) |
-| Fechar jogo e janelas | `A/CloseGame/CloseGameService.cs` (+ `CloseGameService.Overlay.cs`, E19c-2: a rodada pedida pelo overlay), `A/CloseGame/CloseGameProtection.cs`, `A/CloseGame/GameTargetFinder.cs`, `A/CloseGame/QuitGameCloser.cs` ("Sair do Jogo" pede para o jogo fechar, M35; chamado pelo `TriggerChannelHandler`), `A/DesktopWindows/WindowActionService.cs`, `A/DesktopWindows/WindowRowLook.cs` (E19f: ícone e "Congelado" de cada linha), `I/CloseGame/WindowsGameWindowController.cs`, `I/DesktopWindows/WindowsDesktopWindowList.cs`, `App/Services/CloseGameAlertHost.cs` | `A.T/CloseGame/` (base `CloseGameServiceTest`), `A.T/DesktopWindows/`, `I.T/CloseGame/` | 0016, 0021 | `sh-padroes-codigo` | `docs/regras/escopo-e-aparelhos.md` | Não atingir outro programa: proteções e confirmação sempre |
-| Tarefa elevada (`ElevatedClose`) | `El/ElevatedClose/ElevatedCloseMode.cs`, `El/ElevatedClose/ElevatedCloseRules.cs`, `El/ElevatedClose/ElevatedCloseSetupMode.cs`, `P/ElevatedCloseContract.cs`, `A/CloseGame/ElevatedCloseTaskTarget.cs`, `I/CloseGame/ElevatedCloseTaskReader.cs`, `I/CloseGame/WindowsElevatedGameCloser.cs`, `I/CloseGame/WindowsElevatedCloseSetup.cs` | `El.T/ElevatedClose/`, `I.T/CloseGame/` | 0012, 0017 | `sh-revisao-elevado` | `docs/regras/dependencias-e-plataforma.md` | Operações fixas, estreitas e desconfiadas; no máximo um UAC por ação (P4) |
-| Controle e combos | `A/Controller/ControllerWatcher.cs`, `A/Controller/ControllerWaitNotice.cs` (I33: aviso "Aguardando conexão com o Controle…" e ícone de controle desconectado, log `controller#2108`; desenho em `App/CloseGameAlertWindow.ControllerWait.cs`, ligado por `App/Services/ControllerWaitHost.cs`), `A/Controller/GamepadPoller.cs`, `A/Controller/BackgroundGamepadSampler.cs` (leitura em thread própria, Q5b), `A/Controller/ComboRecorder.cs`, `D/Gamepad/ComboDetector.cs`, `D/Gamepad/HeldButtons.cs` (regra única de botões soltos, Q5a), `D/Settings/ComboEdits.cs`, `D/Settings/ProfileComboDraft.cs` (combos do editor de perfil antes de Salvar, E18), `A/Shortcuts/ShortcutsEditor.cs`, `I/Controller/XInputGamepadReader.cs`; controle virtual do Sunshine (CT1, ADR 0042: ViGEmBus, `gamepad_driver = vigembus`, `gamepad = x360`; só detecta): `D/Gamepad/VirtualGamepadRule.cs`, `A/Monitoring/VirtualGamepadCheck.cs` (a cada 30 s; aviso na bandeja e no Painel; linha no `relatorio-sessao.md` e no pacote) | `A.T/Controller/`, `A.T/Shortcuts/`, `D.T/Gamepad/`, `I.T/Controller/` | 0015, 0019, 0020, 0031, 0042 | `sh-padroes-codigo` | `docs/regras/escopo-e-aparelhos.md` | Só XInput; alguns testes esperam tempo real (M29); nomes Xbox dos botões nos textos |
-| Playnite (extensão, leitores e launcher) | `playnite-extension/SunshineHelper.PlayniteBridge/` (plugin C#, .NET Framework 4.6.2: `PlayniteBridgePlugin.cs` é a casca; a lógica fica em `Core/`; E12c: `Core/SessionKeeper.cs` e `Core/ReflectedSessionSettings.cs`), `A/Playnite/PlayniteSessionModule.cs` (módulo `playnite-session`), D-PLAYNITE-CONTROLE-SAIDA e D-JOGO-ABRE-SOZINHO: `A/Playnite/PlayniteInputModule.cs` (módulo `playnite-input`: Playnite atrás do jogo não ouve o controle; na frente, ouve) e `I/Playnite/WindowsPlayniteActivation.cs`, D-OVERLAY-PLAYNITE-ENTRADA: `A/Playnite/PlayniteOverlayQuiet.cs` (chamado pelo `OverlaySession`) e `I/Playnite/WindowsPlayniteWindowFinder.cs`, `I/Playnite/FilePlayniteSessionRequest.cs`, E12d: `A/Playnite/PlayniteRescueService.cs` e `I/Playnite/FilePlayniteRescueRequest.cs` (menu "Restaurar o PC" do Playnite; ligado no `AppHost.StartPlayniteRescue`), `I/Playnite/FilePlayniteFiles.cs` (instala renomeando a pasta antiga antes), `A/Playnite/PlayniteExtensionService.cs`, `A/Playnite/GameNameResolver.cs`, REF9c: `A/Playnite/IPlayniteGameReader.cs` + `I/Playnite/FilePlayniteGameReader.cs` (a única leitura do `playnite-game.json` no app, com duas respostas: há jogo aberto? e que jogo pode ter ficado aberto? O arquivo deixado por um Playnite que já fechou não conta na primeira e é pista na segunda: `D/Launcher/PlayniteGameFileRule.cs`, F-9), `A/Launcher/LauncherModule.cs`; porteiro (ADR 0062): `LW/Program.cs`, `D/Launcher/LaunchWaitRule.cs`, `D/Launcher/PlayniteRestartRule.cs` (F-7: reabre o Playnite já aberto), `D/Launcher/PlayniteReopenRule.cs` + `A/Playnite/PlayniteDesktopModule.cs` + `I/Launcher/WindowsPlayniteDesktop.cs` (módulo `playnite-desktop`: reabre o modo janela no fim), `I/Launcher/WindowsPlayniteRestartProbe.cs`, `I/Launcher/WindowsPlayniteSafeStart.cs` (apaga o `safestart.flag` que sobrou, adendo 9), `A/Launcher/LaunchWaitService.cs`, `I/Launcher/WindowsLaunchWaitTarget.cs`; launchers silenciosos (E24): `D/Launcher/LauncherCatalog.cs`, `D/Launcher/SilentLaunchRule.cs`, `D/Launcher/LauncherCloseRule.cs` (escolha em `launcher.silentOpen`), E24b: `A/Launcher/SilentLaunchersModule.cs` + `A/Launcher/ILauncherPrograms.cs`, `I/Launcher/WindowsLauncherPrograms.cs`, `A/Launcher/LauncherIdentifier.cs` (de qual loja é o programa à frente; nome comum só conta pela pasta, E24d), tela: `D/Launcher/StoreList.cs` (as linhas) + `App/MainWindow.Stores.cs` (só desenha) (nunca encerra processo; lista em `state\launchers-to-close.json`) | `D.T/Launcher/`, `A.T/Playnite/`, `A.T/Launcher/`, `D.T/Settings/PlayniteSettingsTests.cs`, `I.T/Launcher/`, `I.T/Playnite/`, `tests/SunshineHelper.App.Tests/Architecture/OnePlayniteGameReaderTests.cs`, `tests/SunshineHelper.PlayniteBridge.Tests/` (compila o `Core/` como fonte) | 0008, 0022, 0025, 0035, 0062, 0069 | `sh-padroes-codigo` | `docs/regras/escopo-e-aparelhos.md` | A DLL da extensão fica travada com o Playnite aberto; o Playnite recusa plugin com SDK mais novo que o dele (ficar no `PlayniteSDK` 6.20); banco do Playnite trancado com ele aberto; PID nem sempre válido; o app cria um leitor só do `playnite-game.json`, no `AppHost`, e o porteiro lê por conta própria, porque é outro programa |
-| RTSS | `I/Fps/RtssFpsLimitModule.cs`, `I/Fps/RtssProfileAccess.cs`, `I/Fps/RtssInstallLocator.cs`, `I/Fps/RtssHooks.cs`; FL1: alvo `KeepWpfVisibleToRtss` no `SunshineHelper.App.csproj` (o RTSS não limita o overlay) | `I.T/Fps/`; passo de consumo do `ci.yml` | 0012, 0024 | `sh-padroes-codigo` | `docs/regras/dependencias-e-plataforma.md` | Permissão de escrita só no perfil global; formato do perfil pode mudar |
-| Tela e HDR | `I/Display/PrimaryDisplayModule.cs` (Win32 em `WindowsDisplayModeAccess.cs`, falso nos testes por `IDisplayModeAccess`), `I/Display/HdrModule.cs`, `I/Display/WindowsScreenResolutions.cs`, `D/Session/DesiredEnvironmentResolver.cs`, `D/Session/DisplayModeRecovery.cs` | `I.T/Display/`, `D.T/Session/`, `tools/manual-tests/hdr-module/` | 0010, 0045, 0050 | `sh-padroes-codigo` | `docs/regras/escopo-e-aparelhos.md` | A resolução é temporária; o Windows mantém o HDR; comportamento só se prova no PC |
-| Settings e migração | `D/Settings/AppSettings.cs`, `D/Settings/SettingsSchema.cs`, `D/Settings/SettingsMigrator.cs` (+ `AddSchemaVersionMigration`, `AddPauseExceptionsMigration`, `AddProfileCurtainMigration`), `D/Settings/ProfileCurtainSettings.cs` (cartão da cortina do perfil), `D/Settings/SettingsJsonMerge.cs` (preserva campos desconhecidos ao salvar), `D/Settings/SettingsValidator.cs`, `A/Settings/SettingsService.cs`, `D/Settings/FeatureSettings.cs` + `D/Features/FeatureCatalog.cs` + `A/Features/FeatureFlags.cs` (interruptores, PC3; `App/MainWindow.Features.cs` é o grupo da tela Geral), `I/Settings/FileSettingsFileStore.cs`, `A/Devices/DeviceRegistry.cs` | `D.T/Settings/`, `A.T/Settings/`, `D.T/Devices/`, `A.T/Devices/` | 0014, 0044 | `sh-padroes-codigo` | `docs/regras/desempenho-e-dados.md` | Campo novo exige subir `schemaVersion`, migração e teste de ida e volta (M17, Q6) |
-| Log e diagnóstico | `A/Diagnostics/IDiagnosticLog.cs`, `A/Diagnostics/SafeFire.cs` (tarefa, relógio e laço que ninguém espera, REF4), `A/Diagnostics/DiagnosticReport.cs`, `A/Diagnostics/SessionSummaryReading.cs` (sessões no resumo do pacote, E43), `I/Diagnostics/FileDiagnosticLog.cs`, `I/Diagnostics/DiagnosticFiles.cs`, `D/Diagnostics/LogRedactor.cs`, `D/Diagnostics/HiddenCounts.cs`, `App/MainWindow.Log.cs`, `App/MainWindow.Package.cs`, `App/Services/OverlayHost.Package.cs`, `App/Services/DiagnosticPackageCreator.cs`; pacote v2 (ADR 0038): `A/Diagnostics/DiagnosticPackage.cs`, `A/Diagnostics/DiagnosticSources.cs`, `A/Diagnostics/DiagnosticPackageCollector.cs`, `I/Diagnostics/DiagnosticPackageSources.cs`, `A/Diagnostics/DiagnosticState.cs`, `I/Diagnostics/PlayniteSource.cs`, `I/Diagnostics/StateSource.cs`, `A/Diagnostics/LastSessionWindow.cs`, `A/Diagnostics/SessionReport.cs` (T1; seção Custo, PF2), `A/Diagnostics/CostSampler.cs` (PF2), `I/Diagnostics/SessionReportFile.cs`, `A/Diagnostics/WindowsEvents.cs`, `I/Diagnostics/WindowsEventLogReader.cs`, `App/Services/DiagnoseCommand.cs`, `A/Diagnostics/SystemFacts.cs`, `I/Diagnostics/WindowsSystemFactsReader.cs`, `I/Diagnostics/InstalledVersions.cs`; tratador global (M25): marcar problema (T3a): `A/Diagnostics/ProblemMarker.cs`, `I/Diagnostics/FileProblemStore.cs`, `I/Diagnostics/PngEncoder.cs`, `I/Diagnostics/WindowsScreenCapture.cs`; T3b liga bandeja e overlay: `A/Overlay/OverlayProblemTab.cs`, `App/Services/TrayIcon.cs`, `AppHost.MarkProblem`; `A/Diagnostics/CrashGuard.cs`, `A/Diagnostics/CrashTestMode.cs`, ligação em `App/App.xaml.cs` | `A.T/Diagnostics/`, `I.T/Diagnostics/`, `D.T/Diagnostics/`, `App.Tests/Architecture/LooseTaskTests.cs`; medição de performance (PF0): `tools/medir_desempenho.py` (tempos do `app.log`, teste ao lado), `tools/medir_processo.ps1` (CPU, memória, GPU, contadores do .NET); teste de fumaça na CI (PF3): `A/Diagnostics/PerfSmoke.cs` (`--perf-smoke`, orçamento ocioso), ligado em `App/App.xaml.cs`, passo no job `windows` do `ci.yml` | 0038, 0043, 0044 | `sh-padroes-codigo`, `sh-diagnostico` (ler o pacote) | `docs/regras/desempenho-e-dados.md` | Ocultar rikey, uniqueid, IPs, MACs e usuário (P11); o log grava em fila assíncrona; chamar `Flush`/`Dispose` antes de o processo acabar (PE1) |
-| App: telas e tema | `App/App.xaml.cs`, `App/Services/AppHost.cs` (cria as peças e as liga) e uma parte por assunto (REF5): `.Running.cs` (o que fica ligado: laços, controle, vigias, devolver o PC e fechar), `.Overlay.cs` (o que o overlay pede), `.Curtain.cs` (cortina e cartões) e `.Files.cs` (versão, caminhos, gravar ajustes, texto do relatório), `App/Themes/`, `App/MainWindow*`, `App/OverlayWindow*`, `App/CloseGameAlertWindow.xaml`, `App/Localization/`, `App/Services/TrayIcon.cs`, `I/Startup/WindowsStartupRegistration.cs` | `D.T/Ui/` (tema, contraste e textos), `D.T/Localization/`, `I.T/Startup/`, `tools/ui/` (L1: tokens e galeria, no job `rapido`) | 0005, 0006, 0007, 0009, 0033 | `sunrise-ds` | `docs/regras/desempenho-e-dados.md` | o dono da sessão e o leitor do Playnite só nascem no `AppHost.cs` (testes de arquitetura conferem), e o que fica ligado entra no `AppHost.Running.cs`; nada de valor visual literal (P12); textos em pt-BR e en; nomes ambíguos entre WPF e WinForms |
-| Microbenchmarks (PF4) | `benchmarks/SunshineHelper.Benchmarks/HotPathBenchmarks.cs`, `benchmarks/baseline.json` (linha de base, a gravar do artefato da primeira rodada semanal), `tools/comparar_benchmarks.py`, passo "Microbenchmarks" de `.github/workflows/semanal.yml` | `tools/test_comparar_benchmarks.py` | 0043 | `sh-padroes-codigo` | `docs/regras/desempenho-e-dados.md` | Fora da `SunshineHelper.sln` de propósito (só o fluxo semanal roda); só código do Domain; só avisa (corredor compartilhado oscila) |
+Camadas: `Domain` ← `Application` ← `Infrastructure` / `App`; `Trigger`, `LaunchWait` e `Elevated` são programas à parte; `Protocol` é compartilhado.
 
-Erros de compilador e de CI, em qualquer área: skill `sh-armadilhas-compilador`.
+| Atalho | Pasta | O que mora nela |
+|---|---|---|
+| `D/` = `src/SunshineHelper.Domain/` | regras | decisões puras, sem Windows, sem arquivo, sem relógio |
+| `A/` = `src/SunshineHelper.Application/` | serviços | juntam as regras e pedem as coisas do Windows por interfaces |
+| `I/` = `src/SunshineHelper.Infrastructure/` | Windows | arquivos, processos, janelas, som, tela, RTSS, Playnite |
+| `App/` = `src/SunshineHelper.App/` | telas | janelas e estilos; em `App/Services/`, quem cria as peças e as liga |
+| `Tr/` = `src/SunshineHelper.Trigger/` | programa | o que o Sunshine chama no começo e no fim da transmissão |
+| `LW/` = `src/SunshineHelper.LaunchWait/` | programa | o porteiro, que abre o Playnite |
+| `El/` = `src/SunshineHelper.Elevated/` | programa | o único código que roda como administrador |
+| `P/` = `src/SunshineHelper.Protocol/` | mensagens | o que esses programas e o app dizem um ao outro |
+
+Nos testes, um projeto por camada: `D.T/` = `tests/SunshineHelper.Domain.Tests/` · `A.T/` = `tests/SunshineHelper.Application.Tests/` ·
+`I.T/` = `tests/SunshineHelper.Infrastructure.Tests/` · `El.T/` = `tests/SunshineHelper.Elevated.Tests/` · `App.T/` = `tests/SunshineHelper.App.Tests/`.
+Outros lugares: ADRs em `docs/adr/`; regras em `.claude/rules/` (por pasta) e `docs/regras/` (por tema); skills em `.claude/skills/`.
+
+Dentro de uma camada, a pasta é o assunto, e o mesmo assunto tem o mesmo nome em todas (`A/Pause/`, `I/Pause/`, `A.T/Pause/`). `A/Controller/` lê o controle e
+não conhece o overlay; o menu, as abas e o que ele mostra ficam em `A/Overlay/`.
+
+## Sessão
+
+### Estado da sessão na memória
+
+- `D/Session/LiveSession.cs`: o registro, só com fatos: transmissão, jogo contado pelo Playnite, janela dele, pedido de fechar, etapa do "Encerrar sessão", loja
+  vista pela cortina e o que o app mostra na tela
+- `D/Session/LiveSessionRule.cs`: um método por acontecimento; o único lugar que diz quanto dura cada fato
+- `A/Session/LiveSessionOwner.cs`: o dono, o único que troca o registro; linha `session#1010` a cada mudança
+- `D/Session/ProcessIdentity.cs` e `D/Session/EndSessionStage.cs`: tipos que todas as camadas usam
+
+**Testes:** `D.T/Session/LiveSession*Tests.cs`, `A.T/Session/LiveSessionOwnerTests.cs`, `A.T/Transitions/CurtainLiveSessionTests.cs`,
+`A.T/CloseGame/CloseGameRequestTests.cs`, `App.T/Overlay/OverlayLiveSessionTests.cs`, `App.T/Rendering/NoticeLiveSessionTests.cs`,
+`App.T/Architecture/OneLiveSessionTests.cs`
+**Antes de mexer:** ADR 0069; `sh-padroes-codigo`; `docs/regras/desempenho-e-dados.md`
+**Armadilhas:**
+- `null` é "não sei", nunca "não"; nada disso vai para o disco
+- O dono não chama ninguém de volta (fechar o jogo espera a cortina, parado). Quem age confere o processo de novo
+- O app cria um dono só, no `AppHost`. A cortina anota e lê; quem fecha o jogo só anota o pedido; cortina, overlay, aviso de fechar e aviso do controle anotam
+  quando entram e saem da tela
+- Uma janela nunca pergunta a outra o que está na tela: lê do dono (o teste de arquitetura acusa)
+
+### Snapshot: mudar o PC e devolver
+
+- `A/Session/SessionOrchestrator.cs`: guarda, aplica, troca e devolve
+- `A/Session/IEnvironmentModule.cs`: o que cada peça do ambiente (tela, HDR, FPS…) implementa
+- `D/Session/SessionSnapshot.cs`: o registro no disco (`streamStartedAt`: a retomada mantém o início, F-8); `I/Session/FileSessionSnapshotStore.cs` grava
+- `D/Session/RecoveryDecider.cs`: o que devolver quando o app ou o PC caiu no meio
+- `A/Session/SessionSummary.cs`: a linha de resumo no fim da sessão (M19c)
+
+**Testes:** `A.T/Session/` (o motivo de cada falha no log, REF3: `A.T/Session/SessionOrchestratorFailureLogTests.cs`), `D.T/Session/`,
+`App.T/Architecture/SilentCatchTests.cs`
+**Antes de mexer:** ADRs 0002, 0010, 0011, 0013, 0018, 0023, 0045; `sh-padroes-codigo`; `docs/regras/desempenho-e-dados.md`
+**Armadilhas:**
+- Toda mudança no PC passa por Capture/Apply/Revert (P2); HDR antes da resolução (0010); falha de um módulo vira aviso (0011)
+- Erro pego no orquestrador ou no overlay deixa o motivo no log (`orchestrator#1011` a `#1015`) ou um comentário que o dispensa: o teste de arquitetura acusa (REF3)
+
+### Trigger e canal
+
+- `Tr/Program.cs`: o programa que o Sunshine chama; `P/TriggerRequest.cs` e `P/ProtocolJsonContext.cs`: a mensagem
+- `I/Channel/NamedPipeChannelServer.cs`: o app escutando; `A/Channel/TriggerChannelHandler.cs`: o que fazer com "começou" e "acabou"
+
+**Testes:** `A.T/Channel/`, `I.T/Channel/`, `scripts/ci-smoke-published.ps1` (o programa publicado)
+**Antes de mexer:** ADRs 0001, 0003; `sh-padroes-codigo`; `docs/regras/desempenho-e-dados.md`
+**Armadilhas:** sai sempre 0 e respeita o orçamento (P3); NativeAOT sem reflexão
+
+### Monitor do log do Sunshine
+
+- `A/Monitoring/SunshineSessionMonitor.cs`, `A/Monitoring/SunshineProcessWatchdog.cs`, `D/Monitoring/SunshineLogLineParser.cs`,
+  `I/Monitoring/SunshineLogFileSource.cs`
+- Trigger sumido (ADR 0061): `A/Monitoring/MissingTriggerWatch.cs`, `D/Monitoring/TriggerCommandPaths.cs`, `I/Monitoring/TriggerFiles.cs`
+
+**Testes:** `A.T/Monitoring/`, `D.T/Monitoring/`, `I.T/Monitoring/`, `tests/fixtures/sunshine/`
+**Antes de mexer:** ADRs 0004, 0013, 0014, 0061; `sh-padroes-codigo`; `docs/regras/dependencias-e-plataforma.md`
+**Armadilhas:** o formato do log muda entre versões do Sunshine; trecho novo em fixture sem dado sensível (P11)
+
+## Overlay
+
+### Overlay: abrir, agir e fechar
+
+Uma peça por assunto (REF2); trabalho novo entra na peça do assunto, não na `OverlaySession`.
+
+- `A/Overlay/OverlaySession.cs`: abre, fecha e reparte os botões entre as peças. **Exemplo de referência de serviço de aplicação com tomadas** (Q1c)
+- `A/Overlay/IOverlayServices.cs`, `A/Overlay/IOverlayDesktop.cs`, `A/Overlay/IOverlayClock.cs`: as tomadas, o único caminho para o Windows
+- `A/Overlay/OverlayOpening.cs`: a abertura, da janela na frente até o overlay na tela (Q2b: congela antes de mostrar)
+- `A/Overlay/OverlayWarmUp.cs`: janela preparada no começo da transmissão (`overlay#2008`); `A/Overlay/StepTimes.cs`: tempo de cada etapa (`overlay#2007`)
+- `A/Overlay/OverlayFocus.cs`: quem está na frente: pede, confere e devolve o foco, cala o Playnite; `A/Overlay/OverlayFrontService.cs` pede a frente pela tarefa
+  de administrador; `A/Overlay/OverlayOpenReport.cs` é a linha da abertura no log; `I/Overlay/WindowsForegroundFocus.cs` fala com o Windows
+- `A/Overlay/OverlayFreeze.cs`: a pausa do jogo enquanto o overlay está aberto. Foto do jogo congelado sob o véu (PV2): `A/Overlay/ScreenPicture.cs`,
+  `I/Overlay/GdiScreenCopy.cs`. Jogo achado enquanto o combo é segurado (PV2): `A/Pause/PauseTargetResolver.cs` (`Prepare`), ligado no `AppHost`
+- `A/Overlay/OverlayInputGate.cs`: o que os botões fazem; `A/Overlay/OverlayActionWatch.cs`: toda ação que segura os botões começa por ele, que os devolve se ela
+  parar no meio (`overlay#2012`)
+- `A/Overlay/OverlayPresenter.cs`: o que a tela mostra: janela, menu, nota e linha de estado
+- `A/Overlay/OverlayStatusWatch.cs`: a olhada de 1 segundo na sessão; `A/Overlay/OverlayNowPlaying.cs`: o cartão do jogo (E27a)
+- `A/Overlay/OverlaySessionChanges.cs`: trocar ajustes e "Restaurar agora"; `A/Overlay/OverlayProfileSaving.cs`: "Salvar no perfil" e "Criar perfil" (I42; regra em
+  `D/Session/DeviceProfileRule.cs`)
+- `A/Overlay/OverlayFeatureRows.cs`: telemetria do RTSS (I32), aviso "RTSS fechado" (E27b, `I/Fps/RtssStartTask.cs`) e linha do mouse;
+  `A/Overlay/RtssOsdModule.cs` (snapshot `rtss-osd`) com `I/Fps/RtssOsd.cs`
+- `A/Overlay/OverlayWindowsTab.cs`: a aba Janelas e o Voltar ao Playnite (E19c-1); `A/Overlay/OverlayControlTab.cs`: gravar e salvar um combo;
+  `A/Overlay/OverlayProblemTab.cs`: pacote e marcar problema
+- `A/Overlay/OverlayLeaving.cs`: o que fecha o overlay antes de agir: fechar o jogo (E19c-2), encerrar a sessão e atalhos
+- Encerrar a sessão (I43a): `A/CloseGame/EndSessionService.cs`, `I/Launcher/WindowsEndSessionPlaynite.cs`, aviso ao porteiro em `I/Launcher/LaunchWaitRelease.cs`;
+  a cortina de saída (I43b) é o `CurtainKind.EndSession`
+
+**Testes:** `App.T/Overlay/` (um arquivo por assunto, base `OverlayHostTest`), `App.T/Architecture/LayerTests.cs` (camadas, Q1),
+`App.T/Architecture/HeldButtonsTests.cs` (ação que segura os botões), `App.T/Architecture/SleepingThreadTests.cs` (nada dorme na linha da tela, REF4)
+**Antes de mexer:** ADRs 0015, 0018, 0019, 0021, 0023, 0029, 0030, 0068; `sh-padroes-codigo`; `docs/regras/escopo-e-aparelhos.md`
+**Armadilhas:**
+- As peças vivem com o app, não com cada abertura: valor de uma abertura volta ao início no `Begin`
+- Nenhuma camada de `async` a mais no caminho de um `await`: cada uma é mais uma volta na fila da janela, e os testes não veem (REF2a)
+- A resposta do Windows a um pedido de foco vem depois, com o overlay já vivo (REF4): ao usá-la, confira que a janela ainda é a mesma. Nada pode trabalhar contra
+  a janela que a pessoa escolheu (`OverlayFocus.GivingFront`). Foco se diagnostica pelo `app.log`
+- A gravação de combo usa o relógio do PC, não a tomada `IOverlayClock`; `ShortcutNames` pede o texto à tomada
+- Aquecimento da 1ª pausa de jogo de administrador: `WindowsElevatedGameCloser.WarmUp`, chamado no `AppHost` quando a transmissão começa (montar a janela antes foi
+  testado no AP4 e não adiantou)
+
+### Overlay: menu e abas
+
+O que está selecionado e o que cada botão faz, sem Windows e sem janela.
+
+- `A/Overlay/OverlayModel.cs`: a tela inicial e a troca de abas
+- Uma aba por arquivo: `A/Overlay/ProfilesModel.cs`, `A/Overlay/AdjustModel.cs` ("Ajustes e recursos", I41b: Tela e Recursos), `A/Overlay/WindowsModel.cs`,
+  `A/Overlay/ShortcutsModel.cs`, `A/Overlay/ControlModel.cs`
+- `A/Overlay/ProfileSaveEdit.cs` e `A/Overlay/ProfileCreateEdit.cs`: o que muda no perfil ao salvar ou criar
+- `A/Controller/GamepadNavigator.cs`: transforma os botões em cima, baixo, aba e confirmar
+
+**Testes:** `A.T/Overlay/`
+**Antes de mexer:** ADRs 0015, 0018, 0020, 0021, 0023; `sh-padroes-codigo`; `docs/regras/escopo-e-aparelhos.md`
+**Armadilhas:** o roteiro do tablet lê os valores de FPS de dentro do `AdjustModel` (`tools/test_tablet_adjust.py`)
+
+### Overlay: a janela
+
+- `App/OverlayWindow.xaml.cs`: cobre o jogo, entra, sai e mede os quadros. Uma parte por assunto (REF5): `App/OverlayWindow.Panel.cs` (cabeçalho, abas, linha de
+  estado, notas e dicas), `App/OverlayWindow.Parts.cs` (peças comuns: cartão de linha, botão do controle, medalha, espaços) e uma por aba ou aviso: `.Home.cs`,
+  `.Adjust.cs`, `.Profiles.cs`, `.NewProfile.cs`, `.Save.cs`, `.Shortcuts.cs`, `.Control.cs`, `.Windows.cs`, `.Confirm.cs`, `.NowPlaying.cs`, `.Rtss.cs`
+- `App/Services/OverlayHost.cs`: casca fina, cria a sessão com `App/Services/WindowsOverlayDesktop.cs` e `App/Services/DispatcherOverlayClock.cs`
+- `I/Overlay/GlassWindow.cs`: janela misturada pelo Windows (D-OVERLAY-PAUSA-QUADROS)
+
+**Testes:** `App.T/Rendering/Overlay*Tests.cs`, `App.T/Architecture/ReducedMotionTests.cs`
+**Antes de mexer:** ADRs 0015, 0048; `sunrise-ds`; `docs/regras/desempenho-e-dados.md`
+**Armadilhas:** trabalho novo entra na parte do assunto; a animação fica no `OverlayWindow.xaml.cs` (o `ReducedMotionTests` confere)
+
+### Controle e combos
+
+- `A/Controller/ControllerWatcher.cs`: vê os combos durante a transmissão; `D/Gamepad/ComboDetector.cs` e `D/Gamepad/HeldButtons.cs` (regra única de botões
+  soltos, Q5a) são as regras
+- `A/Controller/GamepadPoller.cs`, `A/Controller/BackgroundGamepadSampler.cs` (leitura em thread própria, Q5b), `I/Controller/XInputGamepadReader.cs`
+- Gravar um combo: `A/Controller/ComboRecorder.cs`, `A/Controller/ComboRecording.cs`, `D/Settings/ComboEdits.cs`, `D/Settings/ProfileComboDraft.cs` (combos do
+  editor de perfil antes de Salvar, E18)
+- Aviso "Aguardando conexão com o Controle…" (I33, `controller#2108`): `A/Controller/ControllerWaitNotice.cs`, desenho em
+  `App/CloseGameAlertWindow.ControllerWait.cs`, ligado por `App/Services/ControllerWaitHost.cs`
+- Atalhos de teclado: `A/Shortcuts/ShortcutsEditor.cs`, `D/Keyboard/KeyCatalog.cs`, `I/Overlay/WindowsKeyboardSender.cs`
+- Controle virtual do Sunshine (CT1, ADR 0042: ViGEmBus, `gamepad_driver = vigembus`, `gamepad = x360`; só detecta): `D/Gamepad/VirtualGamepadRule.cs`,
+  `A/Monitoring/VirtualGamepadCheck.cs` (a cada 30 s; aviso na bandeja e no Painel; linha no `relatorio-sessao.md` e no pacote)
+
+**Testes:** `A.T/Controller/`, `A.T/Shortcuts/`, `D.T/Gamepad/`, `I.T/Controller/`
+**Antes de mexer:** ADRs 0015, 0019, 0020, 0031, 0042; `sh-padroes-codigo`; `docs/regras/escopo-e-aparelhos.md`
+**Armadilhas:** só XInput; alguns testes esperam tempo real (M29); nomes Xbox dos botões nos textos
+
+## Transições
+
+### Cortina (E23)
+
+- `D/Transitions/CurtainRule.cs`: a máquina de estados, pura (E23a)
+- `A/Transitions/CurtainService.cs`: o que chega (transmissão, aviso do Playnite, relógio) e o que a regra manda fazer (E23c); `App/Services/CurtainHost.cs` liga
+- `A/Transitions/CurtainView.cs` e `A/Transitions/CurtainConnectSteps.cs`: o que ela mostra; `D/Transitions/CurtainCardStyle.cs`: cartão gerado
+- Janela (E23b): `App/CurtainWindow.xaml(.cs)`, `I/Transitions/ClickThroughWindow.cs` (sem foco, clique atravessa, fade)
+- Capas e cache (E23e): `D/Transitions/CurtainCoverRule.cs`, `A/Transitions/ICurtainCovers.cs`, `App/Services/CurtainCoverStore.cs` (no App porque lê imagem pelo WPF;
+  também acha a imagem do cartão do perfil em `cartoes\`, E18r, e copia a escolhida no editor, E18t2)
+- Editor de perfil: `App/MainWindow.ProfileCardTab.cs` (aba Cartão da cortina); "Ver a cortina" (E18t-2b): `A/Transitions/CurtainPreview.cs`,
+  `App/MainWindow.ProfilePreview.cs`
+- Lojas (E23d): `D/Transitions/KnownLaunchers.cs`, `I/Transitions/WindowsCurtainWindows.cs`, `App/CurtainRetractedWindow.xaml(.cs)`,
+  `A/Transitions/LauncherGameReport.cs` (linha `launcher#6407` por jogo, E24c)
+- Janelas vigiadas: `A/Transitions/IGameWindowWatch.cs` e `I/Transitions/WindowsGameWindowWatch.cs` (a janela some ao sair pelo menu do jogo; gancho de eventos, só
+  leitura), `I/Transitions/WindowsWindowCoverage.cs`, `I/Playnite/FilePlayniteNoticeSource.cs`
+
+**Testes:** `D.T/Transitions/`, `A.T/Transitions/Curtain*Tests.cs` (REF8: um arquivo por assunto, base `CurtainServiceTest`),
+`App.T/Rendering/CurtainRenderingTests.cs`
+**Antes de mexer:** ADRs 0034, 0060, 0069; `sh-padroes-codigo`, `sunrise-ds`; `docs/regras/escopo-e-aparelhos.md`
+**Armadilhas:**
+- A sessão e o jogo contado pelo Playnite são lidos do `LiveSessionOwner`, nunca de campo próprio (REF9a)
+- Nunca fecha janela, só minimiza lojas; não toma o foco (S1); sai só com o destino à frente em 2 leituras
+- No `CurtainService.Tick`, a saída "the switch was turned off" é sobra do interruptor removido: nada mais chega nela
+
+### Ambiente durante a transmissão
+
+- Barra de tarefas (E25a): `A/Transitions/HideTaskbarModule.cs`, `A/Transitions/ITaskbar.cs`, `I/Transitions/WindowsTaskbar.cs`
+- Mouse escondido (I41, ADR 0066): `A/Transitions/HideCursorModule.cs`, `A/Transitions/ISystemCursor.cs`, `I/Transitions/WindowsSystemCursor.cs`; o estado na sessão,
+  dividido com a linha "Mouse" do overlay (I41b), é o `A/Transitions/SessionCursor.cs`
+- Fundo preto (E25b): `A/Transitions/SessionBackdropModule.cs`, `A/Transitions/ISessionBackdrop.cs`, `App/Services/SessionBackdropHost.cs`, `App/BackdropWindow.cs`,
+  `I/Transitions/DesktopLevelWindow.cs` (logo acima da área de trabalho)
+- Regra "Não perturbe ao jogar", só leitura (E25c): `D/Transitions/GameDoNotDisturbRule.cs`, `A/Transitions/GameDoNotDisturbReport.cs`,
+  `A/Transitions/IGameDoNotDisturbSource.cs`, `I/Transitions/WindowsGameDoNotDisturbSource.cs`
+
+**Testes:** `D.T/Transitions/`, `A.T/Transitions/`
+**Antes de mexer:** ADRs 0034, 0066; `sh-padroes-codigo`; `docs/regras/escopo-e-aparelhos.md`
+**Armadilhas:** o `WindowsTaskbar` importa `SHAppBarMessage` à mão, porque o CsWin32 não o gera para AnyCPU
+
+## Jogo
+
+### Pausa
+
+- `A/Pause/GamePauseService.cs`: congela e retoma; `A/Pause/PausedGame.cs`: o registro no disco (`paused.json`, com `launcher` opcional)
+- `A/Pause/PauseTargetResolver.cs`: o alvo pelo Playnite; `A/Pause/IGameProcessSearch.cs` (`ByName`: a loja, Q3b) e `I/Pause/WindowsGameProcessSearch.cs`
+- `A/Pause/IProcessPauser.cs` e `I/Pause/WindowsProcessPauser.cs`; `I/Pause/MainWindows.cs`: a janela principal de todos os programas numa varredura
+
+**Testes:** `A.T/Pause/` (bases `GamePauseServiceTest`, janela da frente, e `GamePauseServiceTargetTest`, jogo pelo Playnite), `I.T/Pause/`,
+`scripts/ci-smoke-restore.ps1` (o app cai com o jogo congelado)
+**Antes de mexer:** ADRs 0016, 0019, 0029, 0030; `sh-padroes-codigo` e, em jogo de administrador, `sh-revisao-elevado`; `docs/regras/escopo-e-aparelhos.md`
+**Armadilhas:** `paused.json` é gravado antes de congelar (jogo e, depois, a loja; retomar desfaz os dois); nunca congelar Windows, Sunshine ou o app; o XInput
+continua sendo lido pelo jogo
+
+### Áudio do Playnite (Q4)
+
+- `A/Audio/PlayniteAudioModule.cs`: módulo `playnite-audio`, atrás de `audio.mutePlayniteDuringGame`; `A/Audio/IPlayniteAudio.cs`: as tomadas (mixer, nota)
+- `I/Audio/WindowsPlayniteMixer.cs` (Core Audio, `CoreAudioInterop.cs`), `I/Audio/FilePlayniteMuteNote.cs`, `I/Audio/PlayniteAudioSessionWatcher.cs` (sessão nova →
+  recuperação; F-10: todas as saídas ativas, lista de sessões pedida antes de registrar, thread MTA)
+- Se há jogo aberto, quem diz é o leitor único do `playnite-game.json` (área Playnite); ligados no `AppHost` (Q4b)
+
+**Testes:** `A.T/Audio/`, `I.T/Audio/`
+**Antes de mexer:** ADR 0063; `sh-padroes-codigo`; `docs/regras/escopo-e-aparelhos.md`
+**Armadilhas:** só as sessões do Playnite; mudo da própria pessoa nunca é tocado; nota `playnite-audio-muted.json` antes de silenciar (P2)
+
+### Fechar jogo e janelas
+
+- `A/CloseGame/CloseGameService.cs`: a rodada do combo; `A/CloseGame/CloseGameService.Overlay.cs`: a pedida pelo overlay (E19c-2)
+- `A/CloseGame/GameTargetFinder.cs`: qual jogo; `A/CloseGame/CloseGameProtection.cs`: o que nunca se fecha
+- `A/CloseGame/QuitGameCloser.cs`: "Sair do Jogo" pede para o jogo fechar (M35); chamado pelo `TriggerChannelHandler`
+- `I/CloseGame/WindowsGameWindowController.cs`: pedir, conferir e forçar; `App/Services/CloseGameAlertHost.cs`: o aviso na tela
+- Aba Janelas: `A/DesktopWindows/WindowActionService.cs`, `A/DesktopWindows/WindowRowLook.cs` (E19f: ícone e "Congelado" de cada linha),
+  `I/DesktopWindows/WindowsDesktopWindowList.cs`
+
+**Testes:** `A.T/CloseGame/` (base `CloseGameServiceTest`), `A.T/DesktopWindows/`, `I.T/CloseGame/`
+**Antes de mexer:** ADRs 0016, 0021; `sh-padroes-codigo`; `docs/regras/escopo-e-aparelhos.md`
+**Armadilhas:** não atingir outro programa: proteções e confirmação sempre
+
+### Tarefa de administrador
+
+- `El/ElevatedClose/ElevatedCloseMode.cs`, `El/ElevatedClose/ElevatedCloseRules.cs`, `El/ElevatedClose/WindowsElevatedProcessSystem.cs`: o que roda como administrador;
+  `El/ElevatedClose/ElevatedCloseSetupMode.cs`: instalar e remover; `El/Program.cs`: a entrada
+- `P/ElevatedCloseContract.cs`: o combinado entre os dois lados
+- Do lado do app: `A/CloseGame/ElevatedCloseTaskTarget.cs`, `I/CloseGame/ElevatedCloseTaskReader.cs`, `I/CloseGame/WindowsElevatedGameCloser.cs`,
+  `I/CloseGame/WindowsElevatedCloseSetup.cs`
+
+**Testes:** `El.T/ElevatedClose/`, `I.T/CloseGame/`, `scripts/ci-smoke-elevated-task.ps1` (a tarefa instalada de verdade)
+**Antes de mexer:** ADRs 0012, 0017, 0061; `sh-revisao-elevado`; `docs/regras/dependencias-e-plataforma.md`
+**Armadilhas:** operações fixas, estreitas e desconfiadas; no máximo um UAC por ação (P4)
+
+## Playnite e lojas
+
+### Playnite: extensão e leitores
+
+- `playnite-extension/SunshineHelper.PlayniteBridge/`: plugin C#, .NET Framework 4.6.2; `PlayniteBridgePlugin.cs` é a casca e a lógica fica em
+  `playnite-extension/SunshineHelper.PlayniteBridge/Core/` (E12c: `SessionKeeper.cs` e `ReflectedSessionSettings.cs`)
+- Que jogo está aberto (REF9c): `A/Playnite/IPlayniteGameReader.cs` e `I/Playnite/FilePlayniteGameReader.cs`, a única leitura do `playnite-game.json` no app, com duas
+  respostas: há jogo aberto? e que jogo pode ter ficado aberto? O arquivo deixado por um Playnite que já fechou não conta na primeira e é pista na segunda:
+  `D/Launcher/PlayniteGameFileRule.cs` (F-9). Nome do jogo: `A/Playnite/GameNameResolver.cs`
+- Ajustes do Playnite na sessão: `A/Playnite/PlayniteSessionModule.cs` (módulo `playnite-session`), `I/Playnite/FilePlayniteSessionRequest.cs`
+- Playnite atrás do jogo não ouve o controle; na frente, ouve (D-PLAYNITE-CONTROLE-SAIDA, D-JOGO-ABRE-SOZINHO): `A/Playnite/PlayniteInputModule.cs` (módulo
+  `playnite-input`), `I/Playnite/WindowsPlayniteActivation.cs`. Com o overlay (D-OVERLAY-PLAYNITE-ENTRADA): `A/Playnite/PlayniteOverlayQuiet.cs`,
+  `I/Playnite/WindowsPlayniteWindowFinder.cs`
+- Menu "Restaurar o PC" do Playnite (E12d): `A/Playnite/PlayniteRescueService.cs`, `I/Playnite/FilePlayniteRescueRequest.cs`, ligados no `AppHost.StartPlayniteRescue`
+- Instalar a extensão: `A/Playnite/PlayniteExtensionService.cs`, `I/Playnite/FilePlayniteFiles.cs` (renomeia a pasta antiga antes)
+
+**Testes:** `A.T/Playnite/`, `I.T/Playnite/`, `D.T/Settings/PlayniteSettingsTests.cs`, `App.T/Architecture/OnePlayniteGameReaderTests.cs`,
+`tests/SunshineHelper.PlayniteBridge.Tests/` (compila o `Core/` como fonte)
+**Antes de mexer:** ADRs 0008, 0022, 0025, 0035, 0069; `sh-padroes-codigo`; `docs/regras/escopo-e-aparelhos.md`
+**Armadilhas:**
+- A DLL da extensão e o banco do Playnite ficam trancados com ele aberto; PID nem sempre válido
+- O Playnite recusa plugin com SDK mais novo que o dele: ficar no `PlayniteSDK` 6.20
+- O app cria um leitor só do `playnite-game.json`, no `AppHost`; o porteiro lê por conta própria, porque é outro programa
+
+### Porteiro (abre o Playnite)
+
+- `LW/Program.cs`, `A/Launcher/LaunchWaitService.cs`, `D/Launcher/LaunchWaitRule.cs`, `I/Launcher/WindowsLaunchWaitTarget.cs`; `A/Launcher/LauncherModule.cs`: o Playnite
+  como peça do snapshot
+- Reabrir o Playnite já aberto (F-7): `D/Launcher/PlayniteRestartRule.cs`, `I/Launcher/WindowsPlayniteRestartProbe.cs`
+- Reabrir o modo janela no fim (módulo `playnite-desktop`): `D/Launcher/PlayniteReopenRule.cs`, `A/Playnite/PlayniteDesktopModule.cs`,
+  `I/Launcher/WindowsPlayniteDesktop.cs`
+- `I/Launcher/WindowsPlayniteSafeStart.cs`: apaga o `safestart.flag` que sobrou (adendo 9)
+
+**Testes:** `D.T/Launcher/`, `A.T/Launcher/`, `I.T/Launcher/`, `scripts/ci-smoke-launchwait.ps1` (o programa publicado)
+**Antes de mexer:** ADR 0062; `sh-padroes-codigo`; `docs/regras/escopo-e-aparelhos.md`
+
+### Lojas em silêncio (E24)
+
+- `D/Launcher/LauncherCatalog.cs`, `D/Launcher/SilentLaunchRule.cs`, `D/Launcher/LauncherCloseRule.cs` (escolha em `launcher.silentOpen`)
+- E24b: `A/Launcher/SilentLaunchersModule.cs`, `A/Launcher/ILauncherPrograms.cs`, `I/Launcher/WindowsLauncherPrograms.cs`
+- `A/Launcher/LauncherIdentifier.cs`: de qual loja é o programa à frente (nome comum só conta pela pasta, E24d)
+- Tela: `D/Launcher/StoreList.cs` (as linhas) e `App/MainWindow.Stores.cs` (só desenha)
+
+**Testes:** `D.T/Launcher/`, `A.T/Launcher/`, `I.T/Launcher/`
+**Antes de mexer:** ADR 0062; `sh-padroes-codigo`; `docs/regras/escopo-e-aparelhos.md`
+**Armadilhas:** nunca encerra processo; lista em `state\launchers-to-close.json`
+
+## Tela e quadros
+
+### RTSS
+
+- `I/Fps/RtssFpsLimitModule.cs`, `I/Fps/RtssProfileAccess.cs`, `I/Fps/RtssInstallLocator.cs`, `I/Fps/RtssHooks.cs`
+- FL1: alvo `KeepWpfVisibleToRtss` no `App/SunshineHelper.App.csproj` (o RTSS não limita o overlay)
+
+**Testes:** `I.T/Fps/`; passo de consumo do `.github/workflows/ci.yml`
+**Antes de mexer:** ADRs 0012, 0024; `sh-padroes-codigo`; `docs/regras/dependencias-e-plataforma.md`
+**Armadilhas:** permissão de escrita só no perfil global; o formato do perfil pode mudar
+
+### Tela e HDR
+
+- `I/Display/PrimaryDisplayModule.cs` (Win32 em `I/Display/WindowsDisplayModeAccess.cs`, falso nos testes por `I/Display/IDisplayModeAccess.cs`),
+  `I/Display/HdrModule.cs`, `I/Display/WindowsScreenResolutions.cs`
+- `D/Session/DesiredEnvironmentResolver.cs`, `D/Session/DisplayModeRecovery.cs`
+
+**Testes:** `I.T/Display/`, `D.T/Session/`, `tools/manual-tests/hdr-module/`
+**Antes de mexer:** ADRs 0010, 0045, 0050; `sh-padroes-codigo`; `docs/regras/escopo-e-aparelhos.md`
+**Armadilhas:** a resolução é temporária; o Windows mantém o HDR; comportamento só se prova no PC
+
+## O app
+
+### Telas, tema e idioma
+
+- `App/App.xaml.cs`; `App/Services/AppHost.cs` cria as peças e as liga, com uma parte por assunto (REF5): `App/Services/AppHost.Running.cs` (o que fica ligado: laços,
+  controle, vigias, devolver o PC e fechar), `App/Services/AppHost.Overlay.cs` (o que o overlay pede), `App/Services/AppHost.Curtain.cs` (cortina e cartões) e
+  `App/Services/AppHost.Files.cs` (versão, caminhos, gravar ajustes, texto do relatório)
+- Janela principal: `App/MainWindow.xaml`, `App/MainWindow.xaml.cs` e uma parte por tela ou aba, `App/MainWindow.*.cs`
+- `App/CloseGameAlertWindow.xaml`, `App/Services/TrayIcon.cs`, `I/Startup/WindowsStartupRegistration.cs`
+- Tema e textos: `App/Themes/`, `App/Localization/`, `D/Settings/ThemeResolver.cs`, `D/Localization/LanguageResolver.cs`
+
+**Testes:** `D.T/Ui/` (tema, contraste e textos), `D.T/Localization/`, `I.T/Startup/`, `App.T/Rendering/`, `tools/ui/` (L1: tokens e galeria, no job `rapido`)
+**Antes de mexer:** ADRs 0005, 0006, 0007, 0009, 0033; `sunrise-ds`; `docs/regras/desempenho-e-dados.md`
+**Armadilhas:**
+- O dono da sessão e o leitor do Playnite só nascem no `AppHost.cs` (testes de arquitetura conferem); o que fica ligado entra no `AppHost.Running.cs`
+- Nada de valor visual literal (P12); textos em pt-BR e en; nomes ambíguos entre WPF e WinForms
+
+### Settings e migração
+
+- `D/Settings/AppSettings.cs`, `D/Settings/SettingsSchema.cs`, `D/Settings/SettingsMigrator.cs` (uma migração por arquivo: `D/Settings/Add*Migration.cs`),
+  `D/Settings/SettingsValidator.cs`
+- `D/Settings/SettingsJsonMerge.cs`: preserva campos desconhecidos ao salvar; `D/Settings/ProfileCurtainSettings.cs`: cartão da cortina do perfil
+- `A/Settings/SettingsService.cs`, `I/Settings/FileSettingsFileStore.cs`; aparelhos conhecidos: `A/Devices/DeviceRegistry.cs`, `D/Devices/KnownDevices.cs`
+- Interruptores (PC3): `D/Settings/FeatureSettings.cs`, `D/Features/FeatureCatalog.cs`, `A/Features/FeatureFlags.cs`, `App/MainWindow.Features.cs` (grupo da tela Geral)
+
+**Testes:** `D.T/Settings/`, `A.T/Settings/`, `D.T/Devices/`, `A.T/Devices/`
+**Antes de mexer:** ADRs 0014, 0044; `sh-padroes-codigo`; `docs/regras/desempenho-e-dados.md`
+**Armadilhas:** campo novo exige subir `schemaVersion`, migração e teste de ida e volta (M17, Q6)
+
+## Log, diagnóstico e medidas
+
+### Log e erros
+
+- `A/Diagnostics/IDiagnosticLog.cs`, `I/Diagnostics/FileDiagnosticLog.cs`, `A/Diagnostics/DiagnosticEvent.cs` (o catálogo dos códigos de linha)
+- `D/Diagnostics/LogRedactor.cs` e `D/Diagnostics/HiddenCounts.cs`: o que se oculta; `App/MainWindow.Log.cs`: a tela
+- `A/Diagnostics/SafeFire.cs`: tarefa, relógio e laço que ninguém espera (REF4)
+- Tratador global (M25): `A/Diagnostics/CrashGuard.cs`, `A/Diagnostics/CrashTestMode.cs`, ligados em `App/App.xaml.cs`
+
+**Testes:** `A.T/Diagnostics/`, `I.T/Diagnostics/`, `D.T/Diagnostics/`, `App.T/Architecture/LooseTaskTests.cs`
+**Antes de mexer:** ADR 0044; `sh-padroes-codigo`; `docs/regras/desempenho-e-dados.md`
+**Armadilhas:** ocultar rikey, uniqueid, IPs, MACs e usuário (P11); o log grava em fila assíncrona: chamar `Flush`/`Dispose` antes de o processo acabar (PE1)
+
+### Pacote de diagnóstico e problema marcado
+
+- Pacote v2: `A/Diagnostics/DiagnosticPackage.cs`, `A/Diagnostics/DiagnosticPackageCollector.cs`, `A/Diagnostics/DiagnosticSources.cs`,
+  `I/Diagnostics/DiagnosticPackageSources.cs`, `I/Diagnostics/DiagnosticFiles.cs`; quem pede: `App/Services/DiagnosticPackageCreator.cs`, `App/MainWindow.Package.cs`,
+  `App/Services/DiagnoseCommand.cs`, `A/Overlay/OverlayProblemTab.cs`
+- O que entra nele: `A/Diagnostics/DiagnosticState.cs`, `I/Diagnostics/StateSource.cs`, `I/Diagnostics/PlayniteSource.cs`, `A/Diagnostics/LastSessionWindow.cs`,
+  `A/Diagnostics/WindowsEvents.cs`, `I/Diagnostics/WindowsEventLogReader.cs`, `A/Diagnostics/SystemFacts.cs`, `I/Diagnostics/WindowsSystemFactsReader.cs`,
+  `I/Diagnostics/InstalledVersions.cs`, `A/Diagnostics/SessionSummaryReading.cs` (sessões no resumo, E43)
+- Relatórios: `A/Diagnostics/DiagnosticReport.cs`; o de sessão (T1): `A/Diagnostics/SessionReport.cs`, `A/Diagnostics/CostSampler.cs` (seção Custo, PF2),
+  `I/Diagnostics/SessionReportFile.cs`
+- Marcar problema (T3a, T3b): `A/Diagnostics/ProblemMarker.cs`, `I/Diagnostics/FileProblemStore.cs`, `I/Diagnostics/WindowsScreenCapture.cs`,
+  `I/Diagnostics/PngEncoder.cs`; ligado à bandeja e ao overlay pelo `AppHost.MarkProblem`
+
+**Testes:** `A.T/Diagnostics/`, `I.T/Diagnostics/`
+**Antes de mexer:** ADRs 0038, 0044; `sh-padroes-codigo`, `sh-diagnostico` (ler o pacote); `docs/regras/diagnostico-e-falhas.md`
+
+### Desempenho e fluxos de uso
+
+- Fluxos e métricas de UX (UX3, ADR 0048): `App/Services/UiTestRunner.cs` (`--ui-test`: combo, telas, tempo de abertura), `A/Diagnostics/OverlayOpenBudget.cs`,
+  `docs/design/tarefas.yml` com `App.T/Overlay/OverlayTaskTests.cs`, `tests/SunshineHelper.UiTests/` (FlaUI)
+- Teste de fumaça na CI (PF3): `A/Diagnostics/PerfSmoke.cs` (`--perf-smoke`, orçamento ocioso), ligado em `App/App.xaml.cs`, no job `windows` do `ci.yml`
+- Medir no PC (PF0): `tools/medir_desempenho.py` (tempos do `app.log`), `tools/medir_processo.ps1` (CPU, memória, GPU, contadores do .NET)
+- Microbenchmarks (PF4): `benchmarks/SunshineHelper.Benchmarks/HotPathBenchmarks.cs`, `tools/comparar_benchmarks.py`, passo "Microbenchmarks" do
+  `.github/workflows/semanal.yml`; a linha de base é o `baseline.json` de `benchmarks/`, a gravar do artefato da primeira rodada semanal
+
+**Testes:** `tools/test_medir_desempenho.py`, `tools/test_comparar_benchmarks.py`
+**Antes de mexer:** ADRs 0043, 0048; `sh-padroes-codigo`; `docs/regras/desempenho-e-dados.md`
+**Armadilhas:** os microbenchmarks ficam fora da `SunshineHelper.sln` de propósito: só o fluxo semanal roda, só código do Domain, e só avisa (corredor compartilhado
+oscila)
+
+## Ferramentas
+
+### Teste completo no tablet
+
+- `tools/testar_tablet.cmd` abre o `tools/tablet_e2e.ps1` (os casos, na ordem); `tools/tablet_adb.ps1` dirige o tablet (controle virtual, Moonlight)
+- Olhos no PC: `tools/tablet_pc_state.ps1` (só leitura), `tools/tablet_watch.ps1` (a tela enquanto os botões são apertados), `tools/tablet_front.ps1` (quem aparece na
+  tela durante a cortina), `tools/tablet_status.ps1` (a caixa de andamento)
+- `tools/tablet_results.ps1`: casos, conferências e `results.json`; `tools/roteiro_tablet.py`: roteiro manual em tela cheia no tablet
+
+**Testes:** `tools/test_tablet_*.py` (rodam as funções com um tablet de mentira)
+**Antes de mexer:** `.claude/rules/testes.md`, `docs/regras/testes-automatizados.md`
+**Armadilhas:** os testes acham cada função pelo nome do arquivo; só roda com autorização do João
+
+### Processo e CI
+
+- `tools/checar_docs.py` (ESTADO, CLAUDE, regras e este mapa), `tools/fechar_pr.py` (status, diário, problemas e ideias), `tools/gerar_indices.py`,
+  `tools/verificar_rapido.ps1` (antes do push)
+- `.github/workflows/ci.yml` e os passos em `scripts/`: `scripts/ci-test.sh` (roda os testes e nomeia o que travou), `scripts/ci-smoke-*.ps1` (programas publicados),
+  `scripts/check-coverage.ps1`
+
+**Testes:** `tools/test_*.py`, um por ferramenta
+**Antes de mexer:** ADR 0036; `docs/regras/git-e-releases.md`. Erro de compilador ou de CI, em qualquer área: skill `sh-armadilhas-compilador`
 
 ## Exemplo de referência por receita
 

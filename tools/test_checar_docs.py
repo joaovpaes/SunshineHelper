@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Testes da conferência do ESTADO.md, do CLAUDE.md e das regras por pasta (ROADMAP DOC6 e DOC5)."""
+"""Testes da conferência do ESTADO.md, do CLAUDE.md, das regras por pasta e do mapa do código (ROADMAP DOC6, DOC5 e REF10)."""
 import unittest
 
 import checar_docs as cd
@@ -90,6 +90,36 @@ class Claude(unittest.TestCase):
     def test_no_limite_passa_e_um_byte_a_mais_falha(self):
         self.assertEqual(cd.conferir_claude("a" * cd.MAX_CLAUDE), [])
         self.assertEqual(len(cd.conferir_claude("a" * (cd.MAX_CLAUDE + 1))), 1)
+
+
+class Mapa(unittest.TestCase):
+    ATALHOS = "`A/` = `src/App.Application/` · `A.T/` = `tests/App.Tests/`\n"
+    ARQUIVOS = {"src/App.Application/Pause/Pausa.cs", "src/App.Application/Pause/Pausa.Parte.cs", "src/App.Application/Tela.xaml",
+                "src/App.Application/Tela.xaml.cs", "tests/App.Tests/Pause/PausaTests.cs", "docs/regras/a.md", "tools/x.py"}
+
+    def conferir(self, texto):
+        return cd.conferir_mapa(self.ATALHOS + texto, self.ARQUIVOS)
+
+    def test_caminho_que_existe_passa(self):
+        for texto in ("`A/Pause/Pausa.cs`", "`src/App.Application/Pause/Pausa.cs`", "`A/Pause/`", "`A/Pause/Pausa*.cs`", "`.Parte.cs` e `Pausa.cs`",
+                      "`A.T/Pause/PausaTests.cs`", "`docs/regras/a.md`, `tools/x.py`"):
+            with self.subTest(texto):
+                self.assertEqual(self.conferir("`A/Tela.xaml(.cs)` `A/Pause/` " + texto), [])
+
+    def test_caminho_que_nao_existe_falha(self):
+        for errado in ("A/Pause/Outra.cs", "A/pause/Pausa.cs", "A/Nada/", "A/Pause/Sem*.cs", "A/Pause/Pausa", "A/Pause/Pausa.cs(.cs)", ".Sumiu.cs", "Sumiu.cs",
+                       "docs/regras/b.md", "tools/y.py"):
+            with self.subTest(errado):
+                self.assertEqual(self.conferir(f"`A/Tela.xaml` `A/Pause/` `{errado}`"), [f"`{errado}` não existe"])
+
+    def test_o_que_nao_e_caminho_nao_conta(self):
+        self.assertEqual(self.conferir("`A/Tela.xaml` `A/Pause/` `paused.json`, `overlay#2007`, `Capture/Apply`, `AppHost.MarkProblem`, `cartoes\\`, `Begin`"), [])
+
+    def test_pasta_de_codigo_sem_entrada_falha(self):
+        self.assertEqual(self.conferir("`A/Tela.xaml`"), ["a pasta src/App.Application/Pause/ tem código e nenhuma entrada"])
+
+    def test_a_legenda_nao_conta_como_entrada(self):
+        self.assertEqual(len(self.conferir("")), 2)
 
 
 class RegrasPorPasta(unittest.TestCase):

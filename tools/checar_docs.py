@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Confere o docs/ESTADO.md, o CLAUDE.md e as .claude/rules/ (ROADMAP DOC6 e DOC5, zero tokens). Não grava nada; sai 1 se algo está errado.
+"""Confere o docs/ESTADO.md, o CLAUDE.md, as .claude/rules/ e o docs/MAPA-DO-CODIGO.md (ROADMAP DOC6, DOC5 e REF10, zero tokens).
+Não grava nada; sai 1 se algo está errado.
 
 Uso, na raiz do repositório: `python tools/checar_docs.py`
 
 - CLAUDE.md: até 8 KB (regra nova vai para .claude/rules/ ou docs/regras/).
 - Regras por pasta: cada .claude/rules/*.md tem `paths`, e todo padrão acha algum arquivo (senão nunca carrega).
+- Mapa do código: todo caminho citado existe, e toda pasta de src/ com código tem ao menos uma entrada.
 
 No ESTADO.md:
 - Tamanho: até 3,5 KB (o excedente vai para docs/historico/).
@@ -15,7 +17,7 @@ No ESTADO.md:
 - Problemas: um problema citado está em aberto no problemas.log, a fonte do ABERTOS.md. Fechou, sai do ESTADO.
 - Próximo: é o primeiro item de "Agora". Numa sessão nova, o hook de abertura só mostra as primeiras linhas da seção.
 """
-import glob, os, re, sys
+import fnmatch, glob, os, re, subprocess, sys
 
 import gerar_abertos
 
@@ -96,6 +98,48 @@ def conferir_regra(texto, existe):
     return [f"nenhum arquivo em {p}" for p in re.findall(r'"([^"]+)"', cabecalho.group(1)) if not existe(p)]
 
 
+ATALHO = re.compile(r"`([\w.]+/)` = `([^`]+/)`")
+CODIGO = re.compile(r"[\w.*-]*\.(cs|csproj|xaml|py|ps1|cmd|sh)$")
+
+
+def achados_no_mapa(citado, arquivos):
+    """Os arquivos que um caminho do mapa aponta: arquivo, `pasta/`, `padrão*`, `Nome.cs` solto ou `.Parte.cs`."""
+    if citado.endswith("/"):
+        return {a for a in arquivos if a.startswith(citado)}
+    if "*" in citado:
+        return set(fnmatch.filter(arquivos, citado)) if "/" in citado else set()
+    if "/" in citado:
+        return {citado} & arquivos
+    nomes = {a: a.rsplit("/", 1)[-1] for a in arquivos}
+    return {a for a, nome in nomes.items() if nome == citado or (citado.startswith(".") and nome.endswith(citado))}
+
+
+def conferir_mapa(texto, arquivos):
+    """Erros do mapa do código. `arquivos` são todos os do repositório; os atalhos (`A/`) vêm da legenda do próprio mapa."""
+    atalhos = dict(ATALHO.findall(texto))
+    raizes = {a.split("/", 1)[0] for a in arquivos if "/" in a}
+    erros, com_entrada = [], set()
+    for citado in dict.fromkeys(re.findall(r"`([^`\s]+)`", ATALHO.sub("", texto))):
+        inicio, barra, resto = citado.partition("/")
+        caminho = atalhos.get(inicio + barra, inicio + barra) + resto
+        base = caminho.removesuffix("(.cs)")
+        if not (barra and (inicio + barra in atalhos or inicio in raizes)) and not CODIGO.search(base):
+            continue  # nome de classe, arquivo que o app grava, código de log
+        partes = [achados_no_mapa(c, arquivos) for c in ((base,) if base == caminho else (base, base + ".cs"))]
+        if not all(partes):
+            erros.append(f"`{citado}` não existe")
+        com_entrada.update(a.rsplit("/", 1)[0] for a in set().union(*partes) if "/" in a)
+    pastas = {a.rsplit("/", 1)[0] for a in arquivos if a.startswith("src/") and a.endswith(".cs")}
+    return erros + [f"a pasta {p}/ tem código e nenhuma entrada" for p in sorted(pastas - com_entrada)]
+
+
+def arquivos_do_git():
+    """Os arquivos do repositório, com os novos ainda não gravados e sem os apagados."""
+    comando = ["git", "-C", RAIZ, "ls-files", "-z", "--cached", "--others", "--exclude-standard"]
+    saida = subprocess.run(comando, capture_output=True, check=True).stdout.decode("utf-8")
+    return {a for a in saida.split("\0") if a and os.path.exists(os.path.join(RAIZ, a))}
+
+
 def existe_arquivo(padrao):
     achados = glob.iglob(os.path.join(RAIZ, *padrao.split("/")), recursive=True)
     return any(os.path.isfile(a) for a in achados)
@@ -114,6 +158,7 @@ def main():
         "docs/ESTADO.md": conferir_estado(ler("docs", "ESTADO.md"), plano, gerar_abertos.ler_log(),
                                           ler("docs", "progresso", "ideias.log"), adrs),
         "CLAUDE.md": conferir_claude(ler("CLAUDE.md")),
+        "docs/MAPA-DO-CODIGO.md": conferir_mapa(ler("docs", "MAPA-DO-CODIGO.md"), arquivos_do_git()),
     }
     for regra in sorted(glob.glob(os.path.join(RAIZ, ".claude", "rules", "*.md"))):
         erros[f".claude/rules/{os.path.basename(regra)}"] = conferir_regra(ler(regra), existe_arquivo)

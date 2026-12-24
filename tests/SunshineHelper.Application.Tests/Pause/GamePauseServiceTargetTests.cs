@@ -1,6 +1,6 @@
 using Shouldly;
-using SunshineHelper.Application.Controller;
 using SunshineHelper.Application.Diagnostics;
+using SunshineHelper.Application.Overlay;
 using SunshineHelper.Application.Pause;
 using SunshineHelper.Domain.Settings;
 using Xunit;
