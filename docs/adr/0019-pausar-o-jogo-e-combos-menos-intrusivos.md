@@ -152,3 +152,18 @@ recusada: sairia um pouco de som e o controle poderia chegar ao jogo. A janela d
 nova. Só vale quando a resolução da tela muda de fato (lida antes e depois da troca; uma recusa do driver não cobre) e o
 jogo está congelado; HDR e FPS não cobrem. Sem interruptor: é correção
 de defeito e só muda o desenho do overlay.
+
+## Adendo (2026-12-24, aceito pelo autor no plano de 2026-12-23): a imagem do jogo continua na troca (D-FOTO-PRETA-RESOLUCAO, FL2)
+
+- **Problema:** o adendo de 2026-12-16 é de antes da foto do jogo (ADR 0015, adendo 2 de D-OVERLAY-PAUSA-QUADROS). Com a foto, a janela do
+  overlay já é opaca e nada do que está atrás aparece; o fundo preto só escondia a própria foto. No uso do João em 2026-12-23, 6 de 6
+  trocas com o jogo congelado ficaram pretas.
+- **Decisão:** com a foto na janela, a troca ajusta a janela à tela nova e **mantém o véu e a foto**. Sem a foto (recusada pelo Windows, ou
+  janela misturada pelo WPF), o fundo continua preto, como no adendo de 2026-12-16.
+- **Proporção:** numa tela de outro formato a foto aparece inteira, sem esticar, com faixas escuras onde sobrar. Cortar para encher a tela
+  pareceria o zoom de D-OVERLAY-FOTO-ZOOM.
+- **"Restaurar agora" segue a mesma regra:** o jogo continua congelado e a tela volta à resolução de antes. Até aqui a janela do overlay
+  nem se ajustava. Vale o mesmo critério: só quando a resolução da tela mudou de fato.
+- **Log:** `the resolution changed with the game frozen: the picture of the game stays`, ou `covering what is behind the overlay` sem a foto.
+- **Código:** `OverlaySessionChanges.CoverNewScreen`, `OverlayWindow.xaml.cs` (`CoverBehind`); testes em `OverlayFrozenScreenTests` e
+  `OverlayEntranceTests`; no tablet, a conferência `Test-PictureStays` (caso 08).

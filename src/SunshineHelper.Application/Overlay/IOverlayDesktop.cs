@@ -75,8 +75,10 @@ public interface IOverlaySurface
     void Render(OverlayModel model, OverlayView view);
 
     /// <summary>Fits the window to the screen as it is now and hides everything behind it until it
-    /// closes (D-OVERLAY-RESOLUCAO-CONGELADO).</summary>
-    void CoverBehind();
+    /// closes (D-OVERLAY-RESOLUCAO-CONGELADO). A window that shows the picture of the frozen game keeps showing it (FL2);
+    /// any other turns black.</summary>
+    /// <returns>True when the picture of the game stays on screen.</returns>
+    bool CoverBehind();
 
     /// <summary>PV2 (D-OVERLAY-PAUSA-QUADROS): puts the picture of the frozen game under the
     /// veil of a window already on screen and makes the window opaque, for the window opened with

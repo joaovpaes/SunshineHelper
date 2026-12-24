@@ -167,7 +167,7 @@ function Invoke-GameBlock([string]$Jr) {
         Test-NoConsole $looks "while the overlay opened and closed over $Jr"
         Check "$Jr still in front after the overlay" (Wait-Until { (Get-ForegroundName) -eq $script:game } 10) (Get-ForegroundName)
     }
-    Test-Case "08-$Jr" "${Jr}: resolução, HDR e FPS" { Test-AdjustOneByOne; Test-AdjustTogether }
+    Test-Case "08-$Jr" "${Jr}: resolução, HDR e FPS" { $start = Get-LogMark; Test-AdjustOneByOne; Test-AdjustTogether; Test-PictureStays $start }
     Test-Case "10-$Jr" "${Jr}: perfis e pacote pelo overlay" { Test-ProfilesTab; Test-Package }
     Test-Case "03-$Jr" "${Jr}: Voltar congela o jogo; retomar solta" {
         Suspend-Stream

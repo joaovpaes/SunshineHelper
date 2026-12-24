@@ -152,11 +152,20 @@ public partial class OverlayWindow : Window, IOverlaySurface
     void IOverlaySurface.Close() => Dismiss();
 
     /// <summary>A frozen game stays at the old size after the resolution changes: the window takes the
-    /// new screen and the scrim stops letting through (D-OVERLAY-RESOLUCAO-CONGELADO).</summary>
-    void IOverlaySurface.CoverBehind()
+    /// new screen and the scrim stops letting through (D-OVERLAY-RESOLUCAO-CONGELADO). With the picture of the game the
+    /// window is already opaque, so the veil stays as it is (FL2): the picture fills the new screen as far as its own
+    /// proportions go, not cut (it would look like a zoom) nor stretched.</summary>
+    bool IOverlaySurface.CoverBehind()
     {
         FitToScreen();
+        if (Covers)
+        {
+            Picture.Stretch = System.Windows.Media.Stretch.Uniform;
+            return true;
+        }
+
         Scrim.Opacity = 1;
+        return false;
     }
 
     /// <summary>PV2: the window opened unseen before the game froze takes the picture now. Only a window mixed by

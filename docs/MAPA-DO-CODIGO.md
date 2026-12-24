@@ -103,7 +103,7 @@ Uma peça por assunto (REF2); trabalho novo entra na peça do assunto, não na `
   parar no meio (`overlay#2012`)
 - `A/Overlay/OverlayPresenter.cs`: o que a tela mostra: janela, menu, nota e linha de estado
 - `A/Overlay/OverlayStatusWatch.cs`: a olhada de 1 segundo na sessão; `A/Overlay/OverlayNowPlaying.cs`: o cartão do jogo (E27a)
-- `A/Overlay/OverlaySessionChanges.cs`: trocar ajustes e "Restaurar agora"; `A/Overlay/OverlayProfileSaving.cs`: "Salvar no perfil" e "Criar perfil" (I42; regra em
+- `A/Overlay/OverlaySessionChanges.cs`: trocar ajustes e "Restaurar agora", e a imagem do jogo congelado na tela nova (FL2); `A/Overlay/OverlayProfileSaving.cs`: "Salvar no perfil" e "Criar perfil" (I42; regra em
   `D/Session/DeviceProfileRule.cs`)
 - `A/Overlay/OverlayFeatureRows.cs`: telemetria do RTSS (I32), aviso "RTSS fechado" (E27b, `I/Fps/RtssStartTask.cs`) e linha do mouse;
   `A/Overlay/RtssOsdModule.cs` (snapshot `rtss-osd`) com `I/Fps/RtssOsd.cs`

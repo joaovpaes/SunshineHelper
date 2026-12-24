@@ -270,6 +270,14 @@ function Test-AdjustTogether {
     Press y; Press a; Start-Sleep 3; Close-Tab
 }
 
+# FL2 (D-FOTO-PRETA-RESOLUCAO): over a frozen game, a new resolution keeps the picture of the game behind the overlay
+# instead of a black screen. Only with a game: without one nothing is frozen and the app says neither.
+function Test-PictureStays([int]$Start) {
+    $log = Get-LogSince $Start
+    Check 'the picture of the game stays on a new resolution' ($log -match 'with the game frozen: the picture of the game stays' -and
+        $log -notmatch 'with the game frozen: covering what is behind') 'known: D-FOTO-PRETA-RESOLUCAO'
+}
+
 # ---- Overlay functions -------------------------------------------------------------------------------------------------
 
 function Test-Package {
