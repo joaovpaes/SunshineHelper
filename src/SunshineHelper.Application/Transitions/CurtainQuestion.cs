@@ -3,27 +3,32 @@ using SunshineHelper.Domain.Session;
 
 namespace SunshineHelper.Application.Transitions;
 
-/// <summary>The question about a store the curtain has on screen, and the buttons that answer it (ROADMAP REF10).</summary>
+/// <summary>The question the curtain has on screen, about a store or about the game that did not close, and the buttons that
+/// answer it (ROADMAP REF10, CE1).</summary>
 internal sealed class CurtainQuestion
 {
     private GamepadButtons? _heldBefore;
+    private DateTimeOffset _answersFrom;
 
     /// <summary>The store of the question on screen: another one can come to the front before the person answers.</summary>
     public LiveStoreFacts? Store { get; private set; }
 
-    public void Ask(LiveStoreFacts? store)
+    /// <param name="store">The store it is about; null when it is about the game.</param>
+    /// <param name="answersFrom">A press before this does not answer.</param>
+    public void Ask(LiveStoreFacts? store, DateTimeOffset answersFrom)
     {
         Store = store;
         _heldBefore = null;
+        _answersFrom = answersFrom;
     }
 
     public void Over() => Store = null;
 
     /// <summary>The buttons pressed since the last reading. One already held when the question appeared does not answer
     /// it.</summary>
-    public GamepadButtons Pressed(GamepadButtons held)
+    public GamepadButtons Pressed(GamepadButtons held, DateTimeOffset now)
     {
-        GamepadButtons pressed = _heldBefore is { } before ? held & ~before : GamepadButtons.None;
+        GamepadButtons pressed = _heldBefore is { } before && now >= _answersFrom ? held & ~before : GamepadButtons.None;
         _heldBefore = held;
         return pressed;
     }

@@ -15,7 +15,7 @@ namespace SunshineHelper.App.Tests.Rendering;
 
 /// <summary>
 /// E23b (ADR 0048, L2): the real curtain window draws the connection, start and close scenes of the prototype (screens 35, 37
-/// and 40, and the question about a store, 38) off screen, in both themes, and matches <c>tests/ui/referencias/curtain-&lt;scene&gt;-&lt;theme&gt;-100.png</c>.
+/// and 40, and the questions, 38) off screen, in both themes, and matches <c>tests/ui/referencias/curtain-&lt;scene&gt;-&lt;theme&gt;-100.png</c>.
 /// </summary>
 [Collection(Sta.Collection)]
 public sealed class CurtainRenderingTests
@@ -28,7 +28,7 @@ public sealed class CurtainRenderingTests
     public static TheoryData<string, string> Matrix()
     {
         var data = new TheoryData<string, string>();
-        foreach (string scene in new[] { "Connect", "Launch", "Close", "Attention", "Cover", "Icon", "DeviceIcon", "DeviceImage", "Preview", "EndSession" })
+        foreach (string scene in new[] { "Connect", "Launch", "Close", "Attention", "StillOpen", "Cover", "Icon", "DeviceIcon", "DeviceImage", "Preview", "EndSession" })
         {
             data.Add(scene, "Dark");
             data.Add(scene, "Light");
@@ -215,6 +215,11 @@ public sealed class CurtainRenderingTests
             new(EndingStream, Pending),
         ], Card: new("phone", 3, null)),
         "Attention" => View("Launch") with { Attention = CurtainLauncher.Steam },
+        "StillOpen" => View("Close") with
+        {
+            GameStillOpen = true,
+            Steps = [new(CloseRequested, Done), new(GameClosed, Running), new(PlayniteInFront, Pending)],
+        },
         "Launch" => new(CurtainKind.Launch, "Tablet", null, "Ashen Keep", "Steam",
         [
             new(PlayniteBehind, Done),

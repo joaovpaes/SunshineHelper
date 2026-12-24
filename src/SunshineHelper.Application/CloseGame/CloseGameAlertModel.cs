@@ -227,7 +227,7 @@ public sealed class CloseGameAlertModel
                 return;
             }
 
-            if (!IsWorthShowing(outcome.Result, _fromOverlay))
+            if (outcome.OnCurtain || !IsWorthShowing(outcome.Result, _fromOverlay))
             {
                 _phase = Phase.Hidden;
             }

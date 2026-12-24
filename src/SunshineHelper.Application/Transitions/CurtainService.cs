@@ -36,6 +36,10 @@ public sealed partial class CurtainService
     /// <summary>After Playnite says a game stopped, its "game running" screen is still fading out for a moment.</summary>
     public static readonly TimeSpan RunningScreenFade = TimeSpan.FromSeconds(1.5);
 
+    /// <summary>How long the question about the game is on screen before a button answers it: one pressed for the game, still
+    /// unseen behind the curtain, must not end it.</summary>
+    public static readonly TimeSpan GameAnswerGrace = TimeSpan.FromSeconds(1);
+
     /// <summary>The area of the curtain's lines in the log.</summary>
     internal const string Area = "curtain";
 
@@ -107,7 +111,11 @@ public sealed partial class CurtainService
 
     private bool Streaming => _live.Current.Stream is not null;
 
-    /// <summary>What is held on the controllers while the curtain asks about a store.</summary>
+    /// <summary>What the person chose about the game that did not close (CE1). The curtain only asks: whoever closes games does
+    /// it.</summary>
+    public event Action<ProcessIdentity, GameAnswer>? GameAnswered;
+
+    /// <summary>What is held on the controllers while the curtain asks something.</summary>
     public void Buttons(GamepadButtons held)
     {
         if (!NeedsController)
@@ -115,8 +123,12 @@ public sealed partial class CurtainService
             return;
         }
 
-        GamepadButtons pressed = _question.Pressed(held);
-        if (pressed.HasFlag(GamepadButtons.A))
+        GamepadButtons pressed = _question.Pressed(held, _time.GetUtcNow());
+        if (_state.AboutGame)
+        {
+            AnswerAboutGame(pressed);
+        }
+        else if (pressed.HasFlag(GamepadButtons.A))
         {
             Do(CurtainRule.PressA(_state, _time.GetUtcNow()), "the person asked to see the launcher");
         }
@@ -341,7 +353,13 @@ public sealed partial class CurtainService
             : _state.Kind == CurtainKind.Close && _live.Current.Game.FollowedByPlaynite == true ? "Playnite is in front but never said the game stopped"
             : "the target is in front";
         CurtainKind kind = _state.Kind;
-        _state = CurtainRule.GameEnds(_state, _live.Current.Game.CloseRequest?.GoneAt + LeavingGameRule.WithoutWindow);
+        LiveCloseRequest? request = _live.Current.Game.CloseRequest;
+        _state = CurtainRule.GameEnds(_state, request?.GoneAt + LeavingGameRule.WithoutWindow);
+        if (front != CurtainFront.Question)
+        {
+            Do(CurtainRule.AskAboutGame(_state, request is { Asking: true }, _time.GetUtcNow()), "the game is still open");
+        }
+
         CurtainStep step = CurtainRule.Tick(_state, front, _time.GetUtcNow(), _timings);
         NoteStore(store, seen.Window, hide: step.Actions.HasFlag(CurtainActions.MinimizeFront));
         Do(step, why, questionInFront: front == CurtainFront.Question);

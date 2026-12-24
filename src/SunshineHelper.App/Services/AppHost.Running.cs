@@ -106,7 +106,7 @@ internal sealed partial class AppHost
         closeGame.StuckSettled += (process, result) =>
         {
             CloseGameAlert.ClosedLate(GameNames.Display(process), result);
-            if (result == CloseGameResult.Forced)
+            if (result is CloseGameResult.Closed or CloseGameResult.Forced)
             {
                 PlayniteQuiet?.LauncherReturned();
             }

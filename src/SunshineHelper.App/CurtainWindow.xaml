@@ -70,7 +70,8 @@
                    FontSize="{StaticResource FontSize.Body}" Foreground="{DynamicResource Brush.TextDim}"
                    Text="{DynamicResource Curtain.Preview.Close}" />
 
-        <!-- Screen 38: a store keeps coming to the front; A shows it, B keeps waiting (read from the controller). -->
+        <!-- Screen 38: a store keeps coming to the front; A shows it, B keeps waiting (read from the controller). Also the game
+             that did not close (CE1): A ends it, B shows it. -->
         <Border x:Name="Attention" Visibility="Collapsed" VerticalAlignment="Bottom" Margin="{StaticResource Pad.CurtainAttention}"
                 Background="{DynamicResource Brush.Surface}" BorderBrush="{DynamicResource Brush.Warn}"
                 BorderThickness="{StaticResource Line.Callout}" CornerRadius="{StaticResource Radius.Medium}"

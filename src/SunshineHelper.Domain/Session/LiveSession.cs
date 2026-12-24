@@ -77,7 +77,8 @@ public sealed record LiveGameWindow(ProcessIdentity Process, nint Handle, DateTi
 /// <param name="Process">The program.</param>
 /// <param name="At">When it was asked.</param>
 /// <param name="GoneAt">Since when it has no window, while the app counts the time to end it (CE1); null otherwise.</param>
-public sealed record LiveCloseRequest(ProcessIdentity Process, DateTimeOffset At, DateTimeOffset? GoneAt = null);
+/// <param name="Asking">It still has its window, and the app waits for the person to say whether to end it (CE1).</param>
+public sealed record LiveCloseRequest(ProcessIdentity Process, DateTimeOffset At, DateTimeOffset? GoneAt = null, bool Asking = false);
 
 /// <summary>The program of a store (Steam, EA…) that came to the front.</summary>
 /// <param name="Launcher">Which store.</param>

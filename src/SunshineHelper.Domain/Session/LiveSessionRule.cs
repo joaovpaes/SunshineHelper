@@ -164,6 +164,17 @@ public static class LiveSessionRule
             : session;
     }
 
+    /// <summary>The game that was asked to close still has its window, and the person is asked what to do (CE1); or there is
+    /// nothing to ask any more. Like <see cref="GameLeaving"/>, only the request it got learns it.</summary>
+    public static LiveSession GameAskedAbout(LiveSession session, ProcessIdentity process, bool asking)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+
+        return session.Game.CloseRequest is { } request && request.Process == process
+            ? session with { Game = session.Game with { CloseRequest = request with { Asking = asking } } }
+            : session;
+    }
+
     /// <summary>Playnite's own window went with no game open: the person is leaving, and no game is expected back.</summary>
     public static LiveSession PlayniteLeft(LiveSession session)
     {

@@ -47,7 +47,12 @@ public enum CloseGameResult
 }
 
 /// <summary>The result of one hold, with the program it was about when there was one.</summary>
+/// <param name="Result">What it did.</param>
+/// <param name="ProcessName">The program.</param>
+/// <param name="Protection">Why it was refused.</param>
+/// <param name="OnCurtain">The curtain covers the game and says what comes next (CE1): the card has nothing to add.</param>
 public sealed record CloseGameOutcome(
     CloseGameResult Result,
     string? ProcessName = null,
-    CloseGameProtectionReason Protection = CloseGameProtectionReason.None);
+    CloseGameProtectionReason Protection = CloseGameProtectionReason.None,
+    bool OnCurtain = false);
