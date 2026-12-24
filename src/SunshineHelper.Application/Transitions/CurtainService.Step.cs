@@ -1,0 +1,113 @@
+using SunshineHelper.Application.Diagnostics;
+using SunshineHelper.Domain.Session;
+using SunshineHelper.Domain.Transitions;
+
+namespace SunshineHelper.Application.Transitions;
+
+/// <summary>Carrying out what <see cref="CurtainRule"/> asked for: the new state, the windows, the question and the
+/// drawing.</summary>
+public sealed partial class CurtainService
+{
+    private void Open(CurtainKind kind)
+    {
+        if (On)
+        {
+            Do(CurtainRule.Open(_state, kind, _time.GetUtcNow(), _timings), "a new transition");
+        }
+    }
+
+    /// <summary>The new state and everything the rule asked for with it. The order matters.</summary>
+    private void Do(CurtainStep step, string why, bool questionInFront = false)
+    {
+        CurtainState before = _state;
+        LiveStoreFacts? askedAbout = _question.Store;
+        _state = step.State;
+        _live.ScreenChanged(LiveScreens.Curtain, IsActive);
+        CurtainActions actions = step.Actions;
+        _actions.LendCursor(before.Phase, _state.Phase, questionInFront);
+
+        if (actions.HasFlag(CurtainActions.NoticeTimeout))
+        {
+            _log.Write(DiagnosticLevel.Warning, Area, DiagnosticEvents.CurtainTimedOut, "gave up waiting (" + before.Kind + "); in front: " + _foreground.Name);
+            _surface.NoticeTimeout();
+        }
+
+        if (actions.HasFlag(CurtainActions.FocusPlaynite))
+        {
+            bool asked = _actions.FocusPlaynite();
+
+            // One line per transition: the first request, when the game left, was not enough.
+            if (asked && before.PlayniteAskedAt is { } last && last == before.GameLeftAt)
+            {
+                _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.CurtainPlayniteAsked, "asked Playnite to the front again; in front: " + _foreground.Name);
+            }
+        }
+
+        if (actions.HasFlag(CurtainActions.MinimizeFront))
+        {
+            _actions.MinimizeFront(_state.Kind, newVisit: before.LauncherSince != _state.LauncherSince);
+        }
+
+        // Before any drawing: View() carries the question.
+        if (actions.HasFlag(CurtainActions.ShowAttention))
+        {
+            // The one in front or, with none there, the last one hidden (QuietAsk).
+            _question.Ask(_live.Current.Store);
+            _log.Write(
+                DiagnosticLevel.Info,
+                Area,
+                DiagnosticEvents.CurtainLauncher,
+                "asking about " + _question.Store?.Launcher + (_state.QuietAsk ? " (hidden, no game yet)" : string.Empty));
+        }
+        else if (actions.HasFlag(CurtainActions.HideAttention) || _state.Phase != CurtainPhase.Attention)
+        {
+            _question.Over();
+        }
+
+        if (actions.HasFlag(CurtainActions.Show))
+        {
+            _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.CurtainShown, "shown (" + _state.Kind + ")");
+            _surface.Show(View());
+        }
+        else if (actions.HasFlag(CurtainActions.UpdateContent))
+        {
+            _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.CurtainShown, "now " + _state.Kind);
+            _surface.Update(View());
+        }
+        else if (actions.HasFlag(CurtainActions.ShowAttention)
+            || (actions.HasFlag(CurtainActions.HideAttention) && !actions.HasFlag(CurtainActions.Hide) && !actions.HasFlag(CurtainActions.Retract)))
+        {
+            _surface.Update(View());
+        }
+
+        if (before.Phase == CurtainPhase.Retracted && _state.Phase != CurtainPhase.Retracted)
+        {
+            _surface.HideRetracted();
+        }
+
+        if (actions.HasFlag(CurtainActions.Retract))
+        {
+            _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.CurtainLauncher, "pulled back to show the launcher (A)");
+            _surface.Hide();
+            _surface.ShowRetracted();
+        }
+
+        // After the curtain is gone, so the store can take the focus.
+        if (actions.HasFlag(CurtainActions.RestoreLauncher) && askedAbout is { } hidden)
+        {
+            _actions.RestoreStoreAsync(hidden, stillWanted: () => _state.Phase == CurtainPhase.Retracted).Observe(_log, Area, "bring the launcher to the front");
+        }
+
+        if (actions.HasFlag(CurtainActions.Hide))
+        {
+            _log.Write(
+                DiagnosticLevel.Info,
+                Area,
+                DiagnosticEvents.CurtainLeft,
+                actions.HasFlag(CurtainActions.NoticeTimeout) ? "left after the limit" : "left: " + why);
+            _surface.Hide();
+        }
+    }
+
+    private CurtainView View() => _picture.View(_state.Kind, _question.Store?.Launcher);
+}
