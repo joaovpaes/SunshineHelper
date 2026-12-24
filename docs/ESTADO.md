@@ -2,13 +2,13 @@
 Última atualização: 2026-12-24 · estável `v0.1.0` · preview `v0.2.0-preview.8` (teste: #575)
 
 ## Agora
-- **Próximo: REF7** (uma revisão local do Refino com `/code-review`), depois FL2. O REF10 fechou o Refino: destino de cada arquivo no plano, etapa 3
+- **Próximo: FL2** (a imagem do jogo na troca de resolução; causa e correção no plano, etapa 4). Refino fechado com o REF7: 1 achado, corrigido
 - **REF2 e REF5 feitos:** overlay e `AppHost` por assunto. Provas: `comparador-ref4.zip`, `separador-ref5.zip` e `provas-ref10.zip`, em `docs/plano/briefings/`
 - **REF3 e REF4 feitos:** erro pego deixa o motivo no log (`orchestrator#1011` a `#1015`; `[9010]` em tarefa, relógio e laço) e o app segue; a espera
   do foco saiu da linha da tela
 - **Linha de base do Refino:** abaixo. Cópia em `docs/plano/briefings/linha-de-base-refino-2026-12-23`, fora do git
 - **Plano até a `rc.1`, aceito pelo João em 2026-12-23:** `docs/plano/plano-2026-12-23.md` (causa, prova, código e decisões de cada etapa)
-- **Ordem:** Refino (REF1 a REF10) → FL2 a FL4 (fluidez) → CE1 a CE5 (controle do estado) → E6 → `rc.1`
+- **Ordem:** Refino (feito) → FL2 a FL4 (fluidez) → CE1 a CE5 (controle do estado) → E6 → `rc.1`
 - **Do CE1 ao CE5, a regra passa pelo João antes do código**, uma por vez (mudam ADR)
 - **O app publicado são dois arquivos** (`SunshineHelper.exe` e `PresentationFramework.dll`): sem a DLL ao lado, ele não abre (FL1)
 - **Achado no teste do FL1:** quando o overlay para, os toques contam errado (D-OVERLAY-TOQUE-NA-PARADA); sugerido junto da FL3

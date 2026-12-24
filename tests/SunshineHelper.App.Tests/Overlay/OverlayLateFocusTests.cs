@@ -1,5 +1,6 @@
 using Shouldly;
 using SunshineHelper.Application.Overlay;
+using SunshineHelper.Application.Pause;
 using SunshineHelper.Domain.Gamepad;
 using Xunit;
 
@@ -39,6 +40,35 @@ public sealed class OverlayLateFocusTests : OverlayHostTest
         Clock.Advance(TimeSpan.FromMilliseconds(300));
 
         Logged("open report: focus=delayed; before='Charlie'; 100ms=overlay; 300ms=overlay; got-front=yes; pause=Paused").ShouldBeTrue();
+    }
+
+    [Fact]
+    public void The_note_of_a_failed_pause_does_not_wait_for_the_answer()
+    {
+        Start();
+        Services.Pauser.FreezeResult = ProcessPauseResult.Failed;
+
+        TaskCompletionSource late = OpenStartedWithALateSwitch();
+
+        Surface.View!.Note.ShouldBe("Overlay.Note.NotPausedFailed");
+        late.SetResult();
+        Surface.View.Note.ShouldBe("Overlay.Note.NotPausedFailed");
+    }
+
+    [Fact]
+    public void An_answer_that_comes_late_does_not_cover_what_an_action_said_meanwhile()
+    {
+        Start();
+        Services.Pauser.FreezeResult = ProcessPauseResult.Failed;
+        TaskCompletionSource late = OpenStartedWithALateSwitch();
+        Step();
+        Choose(OverlayItem.Restore);
+        Press(GamepadButtons.A);
+        Surface.View!.Note.ShouldBe("Overlay.Restored");
+
+        late.SetResult();
+
+        Surface.View!.Note.ShouldBe("Overlay.Restored");
     }
 
     [Fact]
@@ -280,6 +310,11 @@ public sealed class OverlayLateFocusTests : OverlayHostTest
     private TaskCompletionSource OpenWithALateSwitch()
     {
         Start();
+        return OpenStartedWithALateSwitch();
+    }
+
+    private TaskCompletionSource OpenStartedWithALateSwitch()
+    {
         Desktop.Answer = FocusOutcome.Delayed;
         TaskCompletionSource late = Desktop.LateSwitch = new();
         Host.Open();
