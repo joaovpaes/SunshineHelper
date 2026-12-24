@@ -373,3 +373,5 @@
 2026-12-23 | - | REF9a | feito | #591 | - | refactor(session): Give the live session one owner, starting with the curtain (REF9a) | 382 | 0 | nao
 2026-12-23 | - | REF9b | feito | #592 | - | refactor(session): Keep the game's window, close request and ending in the session owner (REF9b) | 341 | 0 | nao
 2026-12-23 | - | REF9c | feito | #593 | - | refactor(playnite): Read Playnite's game file in one place, with its two answers (REF9c) | 262 | 0 | nao
+2026-12-23 | - | REF9d | feito | #594 | - | refactor(session): Keep the store and what the app shows in the session owner (REF9d) | 307 | 0 | nao
+2026-12-23 | - | REF9 | feito | #594 | - | refactor(session): Keep the store and what the app shows in the session owner (REF9d) | 307 | 0 | nao

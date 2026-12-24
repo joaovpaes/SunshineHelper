@@ -3,7 +3,7 @@
 
 ## Agora
 - **Próximo: REF2** (dividir a `OverlaySession` por função, sem mudar comportamento): desenho com Opus antes do código, depois um PR por
-  fatia, nenhum arquivo acima de ~500 linhas. Antes, ler a passagem de bastão do PR da REF9d, que fechou o REF9 (ADR 0069). A cada passo,
+  fatia, nenhum arquivo acima de ~500 linhas. Antes, ler a passagem de bastão do #594, que fechou o REF9 (ADR 0069). A cada passo,
   os testes do overlay já conferem o que o dono do estado sabe (`OverlayHostTest.Step`)
 - **Linha de base do Refino:** feita (abaixo). Cópia em `docs/plano/briefings/linha-de-base-refino-2026-12-23`, fora do git
 - **Plano até a `rc.1`, aceito pelo João em 2026-12-23:** `docs/plano/plano-2026-12-23.md` (causa, prova, código e decisões de cada etapa)
