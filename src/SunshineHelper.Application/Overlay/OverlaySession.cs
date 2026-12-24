@@ -38,16 +38,14 @@ public sealed partial class OverlaySession
     private readonly OverlayInputGate _input;
     private readonly OverlayWarmUp _warmUp;
     private readonly OverlayOpening _opening;
+    private readonly OverlaySessionChanges _changes;
+    private readonly OverlayProfileSaving _profiles;
     private readonly OverlayFrameTally _frames = new();
 
-    // True while resolution, HDR or FPS are being changed or put back: the frame tally counts those waits apart (PV3).
-    private bool _changingDisplay;
     private bool _closing;
-    private int _streamEndsAtRestore;
     private bool _checkingStatus;
     private TimeSpan _nextStatusCheck;
     private bool _configured;
-    private string? _sessionId;
     private OverlayScreen _lastScreen;
     private TimeSpan _nextWindowsRefresh;
     private TimeSpan? _lastTick;
@@ -71,6 +69,8 @@ public sealed partial class OverlaySession
         _freeze = new OverlayFreeze(host, desktop, clock, () => _screen.Window is null && !_closing);
         _warmUp = new OverlayWarmUp(host, desktop, clock, _screen);
         _opening = new OverlayOpening(host, desktop, clock, _fireLog, _screen, _focus, _freeze, _input, _warmUp, StartTicking, NoteScreen);
+        _changes = new OverlaySessionChanges(host, desktop, _fireLog, _screen, _focus);
+        _profiles = new OverlayProfileSaving(host, _screen, _changes);
         _timer.Tick += OnTick;
     }
 
@@ -103,7 +103,7 @@ public sealed partial class OverlaySession
         _focus.Begin(_host.Settings.Current.Controller.Overlay.TakeFocus);
         _screen.Begin();
         _configured = false;
-        _sessionId = null;
+        _changes.Begin();
         _game = null;
         _nextGameRead = TimeSpan.Zero;
         _nextRtssRead = TimeSpan.Zero;
@@ -237,7 +237,7 @@ public sealed partial class OverlaySession
 
         var now = _clock.Elapsed;
         NoteSlowFrame(now);
-        _frames.Tick(now, _screen.Model.Screen, _changingDisplay);
+        _frames.Tick(now, _screen.Model.Screen, _changes.ChangingDisplay);
         _focus.KeepPlayniteQuiet(now);
 
         var held = _input.Read(now);
@@ -276,19 +276,19 @@ public sealed partial class OverlaySession
                         Close();
                         return;
                     case OverlayRequest.RestoreNow:
-                        RestoreNowAsync().Observe(_fireLog, "overlay", "restore now");
+                        _changes.RestoreNowAsync().Observe(_fireLog, "overlay", "restore now");
                         break;
                     case OverlayRequest.ApplyChange:
-                        ApplyChangeAsync().Observe(_fireLog, "overlay", "apply change");
+                        _changes.ApplyAsync().Observe(_fireLog, "overlay", "apply change");
                         break;
                     case OverlayRequest.SaveControl:
                         SaveControlAsync().Observe(_fireLog, "overlay", "save control");
                         break;
                     case OverlayRequest.SaveProfile:
-                        SaveToProfileAsync().Observe(_fireLog, "overlay", "save to profile");
+                        _profiles.SaveAsync().Observe(_fireLog, "overlay", "save to profile");
                         break;
                     case OverlayRequest.CreateProfile:
-                        CreateProfileAsync().Observe(_fireLog, "overlay", "create profile");
+                        _profiles.CreateAsync().Observe(_fireLog, "overlay", "create profile");
                         break;
                     case OverlayRequest.ToggleRtssOsd:
                         ToggleRtssOsdAsync().Observe(_fireLog, "overlay", "toggle RTSS statistics");
@@ -338,7 +338,7 @@ public sealed partial class OverlaySession
 
                 _input.SyncSuspension(_screen.Model.ControlSuspendsCombos);
                 ShowControlNotice();
-                ShowSaveRefusal();
+                _profiles.ShowSaveRefusal();
                 changed = true;
             }
         }
@@ -409,7 +409,7 @@ public sealed partial class OverlaySession
             if (_screen.Model.Restored)
             {
                 // The session is gone on purpose; only the end of the stream closes the overlay now.
-                if (_host.StreamEndCount != _streamEndsAtRestore)
+                if (_changes.StreamEndedSinceRestore)
                 {
                     Close();
                     return;
@@ -470,11 +470,11 @@ public sealed partial class OverlaySession
 
         var client = status.Client ?? new ClientRequest { Name = status.ClientName };
         string? deviceProfile = ClientProfileSelector.Select(settings, client)?.Id;
-        _sessionId = status.SessionId;
+        _changes.SessionFound(status.SessionId);
         _screen.Model.Configure(
             new ProfilesModel(settings.Profiles, client, active.ProfileId, deviceProfile),
             new AdjustModel(active, settings.Profiles, client, _desktop.ScreenResolutions()));
-        OfferNewProfile(settings);
+        _screen.Model.ConfigureNewProfile(settings.DefaultProfileId);
     }
 
     /// <summary>After a reading fed to a recording: keeps the watcher's combos suspended (or not)
@@ -718,157 +718,6 @@ public sealed partial class OverlaySession
         }
     }
 
-    /// <summary>X on the Adjust screen did nothing: says why, in the note line.</summary>
-    private void ShowSaveRefusal()
-    {
-        var refusal = _screen.Model.Adjust?.TakeRefusal() ?? AdjustSaveBlock.None;
-        if (refusal == AdjustSaveBlock.None)
-        {
-            return;
-        }
-
-        _screen.Say(OverlayNoteKind.Info, "Overlay.Adjust.Block." + refusal);
-    }
-
-    /// <summary>
-    /// A on the "Save to profile?" question (docs/adr/0023-salvar-no-perfil-pelo-overlay.md). The
-    /// profile is read again from the settings at the moment of saving, so one edited from the app
-    /// in the meantime is not overwritten with old values; the session itself is not touched.
-    /// </summary>
-    private async Task SaveToProfileAsync()
-    {
-        if (_screen.Model.Adjust is not { } adjust || adjust.Active.ProfileId is not { } profileId)
-        {
-            return;
-        }
-
-        var edit = new ProfileSaveEdit(profileId, adjust.Client, adjust.Active.Environment);
-        _screen.Busy = true;
-        _screen.Say(OverlayNoteKind.Info, "Overlay.Adjust.Saving");
-        _screen.Render();
-
-        string? error = null;
-        string cause = FailureCause.Unknown;
-        try
-        {
-            await _host.UpdateSettingsAsync(edit.Apply, CancellationToken.None);
-        }
-        catch (Exception ex) when (ex is InvalidOperationException or System.IO.IOException or UnauthorizedAccessException)
-        {
-            error = ex.Message;
-            cause = FailureCause.Key(ex);
-        }
-
-        _screen.Busy = false;
-        string profileName = edit.Plan?.Profile.Name ?? profileId;
-        if (error is not null)
-        {
-            _screen.Say(OverlayNoteKind.Warn, "Overlay.Adjust.SaveFailed", _screen.Text(cause));
-            _host.Log(DiagnosticLevel.Warning, "overlay", "adjust: not saved to profile '" + profileName + "': " + error);
-        }
-        else if (edit.Outcome == ProfileSaveOutcome.Saved)
-        {
-            _screen.Model.ProfileSaved(_host.Settings.Current.Profiles);
-            _screen.Say(OverlayNoteKind.Ok, "Overlay.Adjust.Saved", profileName);
-            _host.Log(DiagnosticLevel.Info, "overlay", "adjust: saved to profile '" + profileName + "': " + edit.Describe());
-        }
-        else if (edit.Outcome == ProfileSaveOutcome.ProfileGone)
-        {
-            _screen.Say(OverlayNoteKind.Warn, "Overlay.Adjust.SaveGone");
-            _host.Log(DiagnosticLevel.Warning, "overlay", "adjust: not saved: the profile is gone from the settings");
-        }
-        else
-        {
-            // Somebody saved the same values meanwhile: nothing was written.
-            _screen.Model.ProfileSaved(_host.Settings.Current.Profiles);
-            _screen.Say(OverlayNoteKind.Info, "Overlay.Adjust.SaveNothing");
-            _host.Log(DiagnosticLevel.Info, "overlay", "adjust: nothing to save, the profile already asks for these values");
-        }
-
-        if (_screen.Window is not null)
-        {
-            _screen.Render();
-        }
-    }
-
-    private async Task ApplyChangeAsync()
-    {
-        var change = _screen.Model.PendingChange;
-        if (change is null || _sessionId is null)
-        {
-            _screen.Model.ChangeFinished(succeeded: false);
-            return;
-        }
-
-        _screen.Busy = true;
-        _screen.Say(OverlayNoteKind.Info, "Overlay.Applying");
-        _screen.Render();
-        int frontBefore = _desktop.GetForegroundProcessId();
-        bool gameFrozen = _host.Pause.IsPaused;
-        Resolution? screenBefore = _desktop.CurrentResolution();
-
-        SessionChangeResult? result = null;
-        string? error = null;
-        _changingDisplay = true;
-        try
-        {
-            result = await _host.ChangeEnvironmentAsync(_sessionId, change, CancellationToken.None);
-        }
-        catch (Exception ex) when (ex is not OperationCanceledException)
-        {
-            error = ex.Message;
-        }
-        finally
-        {
-            _changingDisplay = false;
-        }
-
-        _screen.Busy = false;
-        bool succeeded = result is { Status: SessionChangeStatus.Changed };
-        _screen.Model.ChangeFinished(succeeded);
-        // A frozen game cannot redraw at a new resolution: it stays at the old size and the rest of
-        // the screen would show what is under it (D-OVERLAY-RESOLUCAO-CONGELADO). Judged by the screen
-        // itself, so a resolution the driver refused covers nothing.
-        if (gameFrozen && _desktop.CurrentResolution() != screenBefore)
-        {
-            _screen.Window?.CoverBehind();
-            _host.Log(DiagnosticLevel.Info, "overlay", "the resolution changed with the game frozen: covering what is behind the overlay");
-        }
-
-        _focus.QuietPlaynite("after the change");
-        _focus.FollowChangeAsync(frontBefore).Observe(_fireLog, "overlay", "follow front after change");
-        _focus.TraceAsync("after the change").Observe(_fireLog, "overlay", "trace front");
-
-        string profileText = change.ProfileId ?? "-";
-        if (result is { Status: SessionChangeStatus.Changed } done)
-        {
-            // What the start could not do no longer describes the PC.
-            _screen.ClearStartNote();
-            if (done.Notices.Count == 0)
-            {
-                _screen.Say(OverlayNoteKind.Ok, "Overlay.Applied");
-                _host.Log(DiagnosticLevel.Info, "overlay", "change: done, profile '" + profileText + "'");
-            }
-            else
-            {
-                string problems = string.Join(" ", done.Problems);
-                _screen.Say(OverlayNoteKind.Warn, "Overlay.AppliedWithWarnings", UserNotice.Join(done.Notices, _screen.Text));
-                _host.Log(DiagnosticLevel.Warning, "overlay", "change: done with warnings, profile '" + profileText + "': " + problems);
-            }
-        }
-        else
-        {
-            string reason = error ?? result?.ErrorMessage ?? string.Empty;
-            _screen.Say(OverlayNoteKind.Warn, "Overlay.ChangeFailed");
-            _host.Log(DiagnosticLevel.Warning, "overlay", "change: " + reason);
-        }
-
-        if (_screen.Window is not null)
-        {
-            _screen.Render();
-        }
-    }
-
     /// <summary>Closes the overlay so the focus goes back to the game, waits a moment for Windows
     /// to finish moving it, and only then sends the keys (they go to whatever is in front).</summary>
     private async Task SendShortcutAsync(KeyShortcut shortcut)
@@ -921,53 +770,6 @@ public sealed partial class OverlaySession
         {
             _host.Log(DiagnosticLevel.Warning, "shortcut", "'" + name + "' failed: " + ex.Message);
             return true;
-        }
-    }
-
-    private async Task RestoreNowAsync()
-    {
-        _screen.Busy = true;
-        _screen.Say(OverlayNoteKind.Info, "Overlay.Restoring");
-        _screen.Render();
-
-        string? error = null;
-        _streamEndsAtRestore = _host.StreamEndCount;
-        _changingDisplay = true;
-        try
-        {
-            var response = await _host.RestoreNowAsync(CancellationToken.None);
-            if (!response.Ok)
-            {
-                error = response.Error ?? string.Empty;
-            }
-        }
-        catch (Exception ex) when (ex is not OperationCanceledException)
-        {
-            error = ex.Message;
-        }
-        finally
-        {
-            _changingDisplay = false;
-        }
-
-        _screen.Busy = false;
-        if (error is null)
-        {
-            _screen.Model.MarkRestored();
-            _screen.ClearStartNote();
-            _screen.ShowStatus(_screen.Text("Overlay.Status.Restored"), idle: true);
-            _screen.Say(OverlayNoteKind.Ok, "Overlay.Restored");
-            _host.Log(DiagnosticLevel.Info, "overlay", "restore now: done");
-        }
-        else
-        {
-            _screen.Say(OverlayNoteKind.Warn, "Overlay.RestoreFailed");
-            _host.Log(DiagnosticLevel.Warning, "overlay", "restore now: " + error);
-        }
-
-        if (_screen.Window is not null)
-        {
-            _screen.Render();
         }
     }
 

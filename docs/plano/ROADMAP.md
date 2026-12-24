@@ -74,7 +74,7 @@ As linhas estão na ordem de execução.
 | REF2 | Separar a OverlaySession por função, um PR por fatia; nenhum arquivo acima de ~500 linhas; desenho com Opus | — | 0.2 | Refino | a fazer | REF1, REF9 | — | — |
 | REF2a | O que a tela mostra (janela, menu, nota, linha de estado, ocupado): `OverlayPresenter` | — | 0.2 | Refino | feito | REF9 | — | — |
 | REF2b | Quem está na frente (pedir, conferir e devolver o foco; calar o Playnite): `OverlayFocus` | — | 0.2 | Refino | feito | REF2a | — | — |
-| REF2c | A abertura (congelar antes de mostrar, uma ida só ao auxiliar, preparar a janela): `OverlayOpening` e `OverlayWarmUp` | — | 0.2 | Refino | a fazer | REF2b | — | — |
+| REF2c | A abertura (congelar antes de mostrar, uma ida só ao auxiliar, preparar a janela): `OverlayOpening` e `OverlayWarmUp` | — | 0.2 | Refino | feito | REF2b | — | — |
 | REF2d | Trocar ajustes, restaurar, salvar e criar perfil: `OverlaySessionChanges` e `OverlayProfileSaving` | — | 0.2 | Refino | a fazer | REF2b | — | — |
 | REF2e | A olhada de 1 segundo e as linhas do RTSS e do mouse: `OverlayStatusWatch` e `OverlayFeatureRows` | — | 0.2 | Refino | a fazer | REF2d | — | — |
 | REF2f | Aba Janelas, "Voltar ao Playnite" e gravar combo: `OverlayWindowsTab` e `OverlayControlTab` | — | 0.2 | Refino | a fazer | REF2b | — | — |

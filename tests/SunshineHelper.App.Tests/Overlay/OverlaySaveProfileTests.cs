@@ -146,4 +146,38 @@ public sealed class OverlaySaveProfileTests : OverlayHostTest
 
         Surface.View!.Note.ShouldBe("Overlay.Adjust.Block." + AdjustSaveBlock.Pending);
     }
+
+    [Fact]
+    public void Saving_in_the_profile_is_told_on_screen_and_its_end_shows_without_a_button()
+    {
+        OpenQuestion();
+        OverlayView? during = null;
+        Services.OnSave = () => during = Surface.View;
+        TaskCompletionSource hold = Services.SaveHold = new TaskCompletionSource();
+
+        Press(GamepadButtons.A);
+
+        during!.Note.ShouldBe("Overlay.Adjust.Saving");
+        during.Busy.ShouldBeTrue();
+        Press(GamepadButtons.RightShoulder);
+        Surface.Model!.Screen.ShouldBe(OverlayScreen.Adjust);
+
+        hold.SetResult();
+
+        Surface.View!.Note.ShouldBe("Overlay.Adjust.Saved");
+        Surface.View.Busy.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void The_same_value_saved_meanwhile_is_no_longer_offered_and_the_log_says_why()
+    {
+        OpenQuestion();
+        ClientProfile saved = InUse with { Display = InUse.Display with { FpsLimit = new ProfileValue<int> { Mode = ProfileValueMode.Fixed, FixedValue = 30 } } };
+        Services.Settings.Publish(Services.Settings.Current with { Profiles = [saved, Services.Settings.Current.Profiles[1]] });
+
+        Press(GamepadButtons.A);
+
+        Surface.Model!.Adjust!.SaveBlock.ShouldBe(AdjustSaveBlock.NothingToSave);
+        Logged("adjust: nothing to save, the profile already asks for these values").ShouldBeTrue();
+    }
 }
