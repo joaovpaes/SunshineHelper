@@ -61,7 +61,6 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
     private PlayniteOverlayQuiet? _playniteQuiet;
     private ProblemMarker? _problemMarker;
     private readonly IDiagnosticLog _diagnosticLog;
-    private readonly LiveSessionOwner _live;
     private readonly IPlayniteGameReader _playniteGame;
     private readonly SemaphoreSlim _updateGate = new(1, 1);
     private readonly IGameWindowController _gameWindows;
@@ -101,7 +100,7 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
         _settingsService = settingsService;
         _store = store;
         _diagnosticLog = diagnosticLog;
-        _live = live;
+        Live = live;
         _playniteGame = playniteGame;
         Devices = devices;
         Pause = pause;
@@ -120,6 +119,10 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
 
     /// <summary>Finds the game Playnite points at, for "Close the game" in the overlay (E19c-2).</summary>
     public PauseTargetResolver GameTargets { get; }
+
+    /// <summary>What the app knows of the stream in progress and what it shows over it: the curtain, the overlay and the
+    /// notices tell it and ask it, never one another (docs/adr/0069-um-so-dono-do-estado-da-sessao.md).</summary>
+    public LiveSessionOwner Live { get; }
 
     /// <summary>The devices that have connected, for the Devices screen.</summary>
     public DeviceRegistry Devices { get; }
@@ -167,11 +170,6 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
 
     /// <summary>"End session" of the overlay (I43a, ADR 0068); null in the offline host.</summary>
     internal EndSessionService? EndSession { get; init; }
-
-    /// <summary>Set by <see cref="CurtainHost"/>: whether the curtain is there to cover the end of the session (I43b).</summary>
-    internal Func<bool>? CurtainReady { get; set; }
-
-    public bool CurtainCoversEndSession => CurtainReady?.Invoke() == true;
 
     public IReadOnlyList<UserNotice> TakeStartNotices() => _handler.TakeStartNotices();
 
@@ -298,7 +296,7 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
             new WindowsGameWindowWatch(post),
             _playniteGame,
             new LauncherIdentifier(new WindowsLauncherPrograms()),
-            _live,
+            Live,
             new WindowsEndSessionPlaynite().GateRunning,
             _sessionCursor);
     }
@@ -901,7 +899,7 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
             new WindowsProcessController(),
             Settings,
             Status,
-            _live,
+            Live,
             TimeProvider.System,
             _diagnosticLog,
             new WindowsElevatedGameCloser());

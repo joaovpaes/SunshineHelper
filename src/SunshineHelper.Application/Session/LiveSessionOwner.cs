@@ -1,5 +1,6 @@
 using SunshineHelper.Application.Diagnostics;
 using SunshineHelper.Domain.Session;
+using SunshineHelper.Domain.Transitions;
 
 namespace SunshineHelper.Application.Session;
 
@@ -29,8 +30,8 @@ public sealed class LiveSessionOwner
     public LiveSession Current => _current;
 
     /// <inheritdoc cref="LiveSessionRule.StreamStarting"/>
-    public void StreamStarting(string device, string profile) =>
-        Change("stream starting", known => LiveSessionRule.StreamStarting(known, device, profile));
+    public void StreamStarting(string device, string profile, bool curtain) =>
+        Change("stream starting", known => LiveSessionRule.StreamStarting(known, device, profile, curtain));
 
     /// <inheritdoc cref="LiveSessionRule.ProfileApplied"/>
     public void ProfileApplied() => Change("profile applied", LiveSessionRule.ProfileApplied);
@@ -81,6 +82,21 @@ public sealed class LiveSessionOwner
     /// <inheritdoc cref="LiveSessionRule.EndingFinished"/>
     public void EndingFinished() => Change("ending finished", LiveSessionRule.EndingFinished);
 
+    /// <inheritdoc cref="LiveSessionRule.StoreInFront"/>
+    public void StoreInFront(CurtainLauncher launcher, nint window) =>
+        Change("store in front", known => LiveSessionRule.StoreInFront(known, launcher, window));
+
+    /// <inheritdoc cref="LiveSessionRule.StoreHidden"/>
+    public void StoreHidden(CurtainLauncher launcher, nint window) =>
+        Change("store hidden", known => LiveSessionRule.StoreHidden(known, launcher, window));
+
+    /// <inheritdoc cref="LiveSessionRule.StoreLeftFront"/>
+    public void StoreLeftFront() => Change("store left the front", LiveSessionRule.StoreLeftFront);
+
+    /// <inheritdoc cref="LiveSessionRule.ScreenChanged"/>
+    public void ScreenChanged(LiveScreens screen, bool shown) =>
+        Change("screen changed", known => LiveSessionRule.ScreenChanged(known, screen, shown));
+
     /// <summary>The line is written inside the lock, so the log tells the changes in the order they happened.</summary>
     private void Change(string what, Func<LiveSession, LiveSession> rule)
     {
@@ -107,6 +123,7 @@ public sealed class LiveSessionOwner
         string window = known.Game.Window switch { null => "unknown", { GoneAt: null } => "watched", _ => "gone" };
         string close = known.Game.CloseRequest is null ? "no" : "requested";
         string ending = known.Ending?.Stage.ToString() ?? "no";
-        return $"stream={stream}; game={game}; folder={folder}; in-playnite={playnite}; window={window}; close={close}; ending={ending}";
+        string store = known.Store?.Place switch { LiveStorePlace.InFront => "in-front", LiveStorePlace.Hidden => "hidden", _ => "unknown" };
+        return $"stream={stream}; game={game}; folder={folder}; in-playnite={playnite}; window={window}; close={close}; ending={ending}; store={store}; screen={known.Screens}";
     }
 }

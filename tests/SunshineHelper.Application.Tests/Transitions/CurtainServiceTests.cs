@@ -1072,7 +1072,7 @@ public class CurtainServiceTests : CurtainServiceTest
         StreamingWithoutCurtain();
         _env.Focus(_game);
 
-        _service.CoversEndSession.ShouldBeTrue();
+        CoversEndSession.ShouldBeTrue();
         _service.EndSessionStage(EndSessionStage.ClosingGame);
         _view!.Kind.ShouldBe(CurtainKind.EndSession);
         _view.Card.ShouldNotBeNull();
@@ -1142,11 +1142,11 @@ public class CurtainServiceTests : CurtainServiceTest
     [Fact]
     public void With_the_curtain_off_or_no_stream_ending_is_not_covered()
     {
-        _service.CoversEndSession.ShouldBeFalse();
+        CoversEndSession.ShouldBeFalse();
         _service.EndSessionStage(EndSessionStage.ClosingPlaynite);
 
         Connect(new() { Show = false });
-        _service.CoversEndSession.ShouldBeFalse();
+        CoversEndSession.ShouldBeFalse();
         _service.EndSessionStage(EndSessionStage.ClosingPlaynite);
 
         _screen.ShouldBeEmpty();

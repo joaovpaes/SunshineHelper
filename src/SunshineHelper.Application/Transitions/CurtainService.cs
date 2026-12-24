@@ -63,8 +63,8 @@ public interface ICurtainWindows
 /// Connects <see cref="CurtainRule"/> to what happens (E23c, docs/adr/0034-transicoes-sem-windows.md): the start and the
 /// end of the stream, Playnite's notices, closing a game, and what is in front. It reads windows, brings Playnite to the
 /// front and minimizes a known store window in the way; nothing is closed or paused from here. What it hears of the stream and
-/// of the game is noted in <see cref="LiveSessionOwner"/> and read from there (ADR 0069). Not thread-safe: the app calls it on
-/// the UI thread.
+/// of the game, the stores it sees and whether it is up are noted in <see cref="LiveSessionOwner"/> and read from there
+/// (ADR 0069). Not thread-safe: the app calls it on the UI thread.
 /// </summary>
 public sealed class CurtainService
 {
@@ -106,14 +106,13 @@ public sealed class CurtainService
     private CurtainCover _cover = CurtainCover.Generated;
     private string? _coverGame;
     private DesiredEnvironment _desired = new();
-    private bool _show = true;
     private CurtainCard? _card;
     private (int Process, DateTimeOffset Since)? _windowed;
     private ForegroundWindow? _front;
-    private CurtainLauncher? _frontLauncher;
-    private CurtainLauncher? _asking;
+
+    /// <summary>The store of the question on screen: another one can come to the front before the person answers.</summary>
+    private LiveStoreFacts? _asking;
     private bool _questionInFront;
-    private (nint Window, CurtainLauncher? Launcher)? _minimized;
     private GamepadButtons? _heldBefore;
     private LauncherGameReport? _report;
     private (ProcessIdentity Process, nint Window)? _gameFront;
@@ -204,8 +203,9 @@ public sealed class CurtainService
         }
     }
 
-    /// <summary>The switch, and the choice of the profile the stream connected with.</summary>
-    private bool On => _show;
+    /// <summary>The choice of the profile the stream connected with. The curtain of an ending session outlives its
+    /// stream.</summary>
+    private bool On => _live.Current.Stream is not { Curtain: false };
 
     private bool Streaming => _live.Current.Stream is not null;
 
@@ -221,11 +221,10 @@ public sealed class CurtainService
     {
         StopWatchingGame();
         StopWatchingPlaynite();
-        _live.StreamStarting(device, profile.Name);
+        _live.StreamStarting(device, profile.Name, profile.Curtain.Show);
         _desired = desired;
-        _show = profile.Curtain.Show;
         _card = CardOf(profile.Curtain);
-        if (!_show)
+        if (!On)
         {
             _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.CurtainShown, "not shown: off for this profile");
             Do(CurtainRule.End(_state), "this profile has no curtain");
@@ -272,9 +271,6 @@ public sealed class CurtainService
         LogLauncherReport();
         Do(CurtainRule.StreamEnded(_state, _time.GetUtcNow(), _timings), "the stream ended");
     }
-
-    /// <summary>Whether ending the session now would be covered; otherwise the small card says it (I43b, ADR 0068).</summary>
-    public bool CoversEndSession => Streaming && On;
 
     /// <summary>Ending the session reached <paramref name="stage"/>: the first one brings the curtain, the others only
     /// change its lines. One that left meanwhile (a question in front) does not come back.</summary>
@@ -355,7 +351,6 @@ public sealed class CurtainService
             case PlayniteNoticeKind.Starting:
                 LogLauncherReport();
                 _report = new LauncherGameReport(notice.Source, watched: On);
-                _frontLauncher = null;
                 _windowed = null;
                 ChooseCover(processId: 0);
                 Open(CurtainKind.Launch);
@@ -467,15 +462,11 @@ public sealed class CurtainService
 
         _front = seen;
         _gameFront = null;
-        CurtainLauncher? previous = _frontLauncher;
-        _frontLauncher = seen.Process is { } process ? _launchers.Of(process) : null;
-        if (_frontLauncher is { } launcher && launcher != previous)
-        {
-            _report?.Seen(launcher);
-        }
+        CurtainLauncher? store = seen.Process is { } process ? _launchers.Of(process) : null;
+        _report?.Read(store);
 
         CurtainFront front = TargetInFront(CurtainRule.TargetOf(_state.Kind), seen) ? CurtainFront.Target
-            : _frontLauncher is { } store ? (LauncherCatalog.Of(store).WaitsForPlay ? CurtainFront.WaitingLauncher : CurtainFront.KnownLauncher)
+            : store is { } launcher ? (LauncherCatalog.Of(launcher).WaitsForPlay ? CurtainFront.WaitingLauncher : CurtainFront.KnownLauncher)
             : seen.Window != 0 && _coverage.IsQuestion(seen.Window) ? CurtainFront.Question
             : PlayniteInFront(seen) || seen.Process?.Id == Environment.ProcessId ? CurtainFront.NotInTheWay
             : CurtainFront.Other;
@@ -494,8 +485,10 @@ public sealed class CurtainService
             : "the target is in front";
         CurtainKind kind = _state.Kind;
         CurtainPhase phase = _state.Phase;
+        CurtainStep step = CurtainRule.Tick(_state, front, _time.GetUtcNow(), _timings);
+        NoteStore(store, seen.Window, hide: step.Actions.HasFlag(CurtainActions.MinimizeFront));
         _questionInFront = front == CurtainFront.Question;
-        Do(CurtainRule.Tick(_state, front, _time.GetUtcNow(), _timings), why);
+        Do(step, why);
         _questionInFront = false;
 
         if (phase != CurtainPhase.Hidden && _state.Phase == CurtainPhase.Hidden && front == CurtainFront.Target && PlayniteInFront(seen))
@@ -512,6 +505,24 @@ public sealed class CurtainService
             {
                 _targets.RememberName(onScreen.Process.Name, name);
             }
+        }
+    }
+
+    /// <summary>Where the store is after this reading. Noted before the step is done: the question it may bring is about
+    /// this store.</summary>
+    private void NoteStore(CurtainLauncher? store, nint window, bool hide)
+    {
+        if (store is not { } launcher)
+        {
+            _live.StoreLeftFront();
+        }
+        else if (hide)
+        {
+            _live.StoreHidden(launcher, window);
+        }
+        else
+        {
+            _live.StoreInFront(launcher, window);
         }
     }
 
@@ -641,7 +652,9 @@ public sealed class CurtainService
     private void Do(CurtainStep step, string why)
     {
         CurtainState before = _state;
+        LiveStoreFacts? askedAbout = _asking;
         _state = step.State;
+        _live.ScreenChanged(LiveScreens.Curtain, IsActive);
         CurtainActions actions = step.Actions;
         LendCursor(before);
 
@@ -670,13 +683,14 @@ public sealed class CurtainService
         // Before any drawing: View() carries the question.
         if (actions.HasFlag(CurtainActions.ShowAttention))
         {
-            _asking = _state.QuietAsk ? _minimized?.Launcher : _frontLauncher;
+            // The one in front or, with none there, the last one hidden (QuietAsk).
+            _asking = _live.Current.Store;
             _heldBefore = null;
             _log.Write(
                 DiagnosticLevel.Info,
                 Area,
                 DiagnosticEvents.CurtainLauncher,
-                "asking about " + _asking + (_state.QuietAsk ? " (hidden, no game yet)" : string.Empty));
+                "asking about " + _asking?.Launcher + (_state.QuietAsk ? " (hidden, no game yet)" : string.Empty));
         }
         else if (actions.HasFlag(CurtainActions.HideAttention) || _state.Phase != CurtainPhase.Attention)
         {
@@ -712,9 +726,14 @@ public sealed class CurtainService
         }
 
         // After the curtain is gone, so the store can take the focus.
-        if (actions.HasFlag(CurtainActions.RestoreLauncher) && _minimized is { } hidden)
+        if (actions.HasFlag(CurtainActions.RestoreLauncher) && askedAbout is { } hidden)
         {
             bool restored = _curtainWindows.Restore(hidden.Window);
+            if (restored)
+            {
+                _live.StoreInFront(hidden.Launcher, hidden.Window);
+            }
+
             _log.Write(
                 DiagnosticLevel.Info,
                 Area,
@@ -763,7 +782,6 @@ public sealed class CurtainService
         }
 
         bool done = _curtainWindows.Minimize(front.Window);
-        _minimized = (front.Window, _frontLauncher);
 
         // Windows hands the focus to whatever is next, not to Playnite (seen on the tablet, E23d).
         if (CurtainRule.TargetOf(_state.Kind) == CurtainTarget.Playnite && !CurtainRule.EndsSession(_state.Kind))
@@ -778,7 +796,7 @@ public sealed class CurtainService
                 DiagnosticLevel.Info,
                 Area,
                 DiagnosticEvents.CurtainLauncher,
-                (done ? "minimized " : "could not minimize ") + _frontLauncher);
+                (done ? "minimized " : "could not minimize ") + _live.Current.Store?.Launcher);
         }
     }
 
@@ -892,7 +910,7 @@ public sealed class CurtainService
             known.Game.Name,
             known.Game.Source,
             Steps(),
-            _asking,
+            _asking?.Launcher,
             device ? null : _cover,
             device ? _card : null);
     }

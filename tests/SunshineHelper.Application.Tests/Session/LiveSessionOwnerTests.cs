@@ -2,11 +2,12 @@ using Shouldly;
 using SunshineHelper.Application.Diagnostics;
 using SunshineHelper.Application.Session;
 using SunshineHelper.Domain.Session;
+using SunshineHelper.Domain.Transitions;
 using Xunit;
 
 namespace SunshineHelper.Application.Tests.Session;
 
-/// <summary>REF9a and REF9b (ADR 0069): the only one that changes what the app knows about the stream in progress.</summary>
+/// <summary>REF9 (ADR 0069): the only one that changes what the app knows about the stream in progress.</summary>
 public class LiveSessionOwnerTests
 {
     private static readonly DateTimeOffset _now = new(2026, 12, 23, 20, 0, 0, TimeSpan.Zero);
@@ -29,8 +30,8 @@ public class LiveSessionOwnerTests
     {
         LiveSession known = LiveSession.Empty;
 
-        _owner.StreamStarting("Tablet", "Sofá");
-        _owner.Current.ShouldBe(known = LiveSessionRule.StreamStarting(known, "Tablet", "Sofá"));
+        _owner.StreamStarting("Tablet", "Sofá", curtain: true);
+        _owner.Current.ShouldBe(known = LiveSessionRule.StreamStarting(known, "Tablet", "Sofá", curtain: true));
 
         _owner.PlayniteAnswered(gameOpen: true);
         _owner.Current.ShouldBe(known = LiveSessionRule.PlayniteAnswered(known, gameOpen: true));
@@ -75,6 +76,21 @@ public class LiveSessionOwnerTests
         _owner.EndingFinished();
         _owner.Current.ShouldBe(known = LiveSessionRule.EndingFinished(known));
 
+        _owner.StoreInFront(CurtainLauncher.Steam, 3000);
+        _owner.Current.ShouldBe(known = LiveSessionRule.StoreInFront(known, CurtainLauncher.Steam, 3000));
+
+        _owner.StoreLeftFront();
+        _owner.Current.ShouldBe(known = LiveSessionRule.StoreLeftFront(known));
+
+        _owner.StoreHidden(CurtainLauncher.Ea, 3100);
+        _owner.Current.ShouldBe(known = LiveSessionRule.StoreHidden(known, CurtainLauncher.Ea, 3100));
+
+        _owner.ScreenChanged(LiveScreens.Overlay, shown: true);
+        _owner.Current.ShouldBe(known = LiveSessionRule.ScreenChanged(known, LiveScreens.Overlay, shown: true));
+
+        _owner.ScreenChanged(LiveScreens.Overlay, shown: false);
+        _owner.Current.ShouldBe(known = LiveSessionRule.ScreenChanged(known, LiveScreens.Overlay, shown: false));
+
         _owner.StreamEnded();
         _owner.Current.ShouldBe(LiveSessionRule.StreamEnded(known));
     }
@@ -82,7 +98,7 @@ public class LiveSessionOwnerTests
     [Fact]
     public void The_log_tells_how_a_game_leaves_and_how_far_the_end_of_the_session_is()
     {
-        _owner.StreamStarting("Tablet", "Sofá");
+        _owner.StreamStarting("Tablet", "Sofá", curtain: true);
         _owner.GameStarting("Delta", "Steam", @"C:\Games\Delta", "delta.png");
         _log.Entries.Clear();
         _log.Coded.Clear();
@@ -101,19 +117,20 @@ public class LiveSessionOwnerTests
 
         const string Known = "stream=applying; game=named; folder=known; in-playnite=yes; ";
         const string Unnamed = "stream=applying; game=unknown; folder=known; in-playnite=yes; ";
+        const string Rest = "; store=unknown; screen=None";
         _log.Lines(DiagnosticEvents.LiveSessionChanged).ShouldBe(
         [
-            "game on screen: " + Known + "window=watched; close=no; ending=no",
-            "game no longer watched: " + Known + "window=unknown; close=no; ending=no",
-            "game on screen: " + Known + "window=watched; close=no; ending=no",
-            "game window gone: " + Known + "window=gone; close=no; ending=no",
-            "Playnite left: " + Known + "window=unknown; close=no; ending=no",
-            "game closing: " + Unnamed + "window=unknown; close=no; ending=no",
-            "close requested: " + Unnamed + "window=unknown; close=requested; ending=no",
-            "ending the session: " + Unnamed + "window=unknown; close=requested; ending=ClosingGame",
-            "ending the session: " + Unnamed + "window=unknown; close=requested; ending=ClosingPlaynite",
-            "ending the session: " + Unnamed + "window=unknown; close=requested; ending=EndingStream",
-            "ending finished: " + Unnamed + "window=unknown; close=requested; ending=no",
+            "game on screen: " + Known + "window=watched; close=no; ending=no" + Rest,
+            "game no longer watched: " + Known + "window=unknown; close=no; ending=no" + Rest,
+            "game on screen: " + Known + "window=watched; close=no; ending=no" + Rest,
+            "game window gone: " + Known + "window=gone; close=no; ending=no" + Rest,
+            "Playnite left: " + Known + "window=unknown; close=no; ending=no" + Rest,
+            "game closing: " + Unnamed + "window=unknown; close=no; ending=no" + Rest,
+            "close requested: " + Unnamed + "window=unknown; close=requested; ending=no" + Rest,
+            "ending the session: " + Unnamed + "window=unknown; close=requested; ending=ClosingGame" + Rest,
+            "ending the session: " + Unnamed + "window=unknown; close=requested; ending=ClosingPlaynite" + Rest,
+            "ending the session: " + Unnamed + "window=unknown; close=requested; ending=EndingStream" + Rest,
+            "ending finished: " + Unnamed + "window=unknown; close=requested; ending=no" + Rest,
         ]);
         _log.Entries.ShouldAllBe(entry => !entry.Message.Contains("Charlie", StringComparison.Ordinal)
             && !entry.Message.Contains("4321", StringComparison.Ordinal) && !entry.Message.Contains("98765", StringComparison.Ordinal));
@@ -122,7 +139,7 @@ public class LiveSessionOwnerTests
     [Fact]
     public void The_log_tells_what_was_known_after_each_event()
     {
-        _owner.StreamStarting("Tablet", "Sofá");
+        _owner.StreamStarting("Tablet", "Sofá", curtain: true);
         _owner.PlayniteAnswered(gameOpen: false);
         _owner.ProfileApplied();
         _owner.GameStarting("Delta", "Steam", @"C:\Games\Delta", "delta.png");
@@ -133,17 +150,41 @@ public class LiveSessionOwnerTests
 
         _log.Lines(DiagnosticEvents.LiveSessionChanged).ShouldBe(
         [
-            "stream starting: stream=applying; game=unknown; folder=unknown; in-playnite=unknown; window=unknown; close=no; ending=no",
-            "Playnite answered: stream=applying; game=unknown; folder=unknown; in-playnite=no; window=unknown; close=no; ending=no",
-            "profile applied: stream=applied; game=unknown; folder=unknown; in-playnite=no; window=unknown; close=no; ending=no",
-            "game starting: stream=applied; game=named; folder=known; in-playnite=yes; window=unknown; close=no; ending=no",
-            "start cancelled: stream=applied; game=named; folder=known; in-playnite=no; window=unknown; close=no; ending=no",
-            "game named: stream=applied; game=unknown; folder=known; in-playnite=no; window=unknown; close=no; ending=no",
-            "game stopped: stream=applied; game=unknown; folder=known; in-playnite=no; window=unknown; close=no; ending=no",
-            "stream ended: stream=off; game=unknown; folder=known; in-playnite=unknown; window=unknown; close=no; ending=no",
+            "stream starting: stream=applying; game=unknown; folder=unknown; in-playnite=unknown; window=unknown; close=no; ending=no; store=unknown; screen=None",
+            "Playnite answered: stream=applying; game=unknown; folder=unknown; in-playnite=no; window=unknown; close=no; ending=no; store=unknown; screen=None",
+            "profile applied: stream=applied; game=unknown; folder=unknown; in-playnite=no; window=unknown; close=no; ending=no; store=unknown; screen=None",
+            "game starting: stream=applied; game=named; folder=known; in-playnite=yes; window=unknown; close=no; ending=no; store=unknown; screen=None",
+            "start cancelled: stream=applied; game=named; folder=known; in-playnite=no; window=unknown; close=no; ending=no; store=unknown; screen=None",
+            "game named: stream=applied; game=unknown; folder=known; in-playnite=no; window=unknown; close=no; ending=no; store=unknown; screen=None",
+            "game stopped: stream=applied; game=unknown; folder=known; in-playnite=no; window=unknown; close=no; ending=no; store=unknown; screen=None",
+            "stream ended: stream=off; game=unknown; folder=known; in-playnite=unknown; window=unknown; close=no; ending=no; store=unknown; screen=None",
         ]);
         _log.Entries.ShouldAllBe(entry => entry.Area == "session" && entry.Level == DiagnosticLevel.Info);
         DiagnosticEvents.LiveSessionChanged.Id.ShouldBe(1010, "docs/adr/0069, rule 7");
+    }
+
+    [Fact]
+    public void The_log_tells_where_the_store_is_and_what_the_app_shows()
+    {
+        _owner.ScreenChanged(LiveScreens.Curtain, shown: true);
+        _owner.StoreHidden(CurtainLauncher.Steam, 98765);
+        _owner.StoreLeftFront();
+        _owner.StoreInFront(CurtainLauncher.Steam, 98765);
+        _owner.ScreenChanged(LiveScreens.Overlay, shown: true);
+        _owner.StoreLeftFront();
+        _owner.ScreenChanged(LiveScreens.Curtain, shown: false);
+
+        const string Known = "stream=off; game=unknown; folder=unknown; in-playnite=unknown; window=unknown; close=no; ending=no; ";
+        _log.Lines(DiagnosticEvents.LiveSessionChanged).ShouldBe(
+        [
+            "screen changed: " + Known + "store=unknown; screen=Curtain",
+            "store hidden: " + Known + "store=hidden; screen=Curtain",
+            "store in front: " + Known + "store=in-front; screen=Curtain",
+            "screen changed: " + Known + "store=in-front; screen=Curtain, Overlay",
+            "store left the front: " + Known + "store=unknown; screen=Curtain, Overlay",
+            "screen changed: " + Known + "store=unknown; screen=Overlay",
+        ]);
+        _log.Entries.ShouldAllBe(entry => !entry.Message.Contains("Steam", StringComparison.Ordinal) && !entry.Message.Contains("98765", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -153,7 +194,7 @@ public class LiveSessionOwnerTests
         _owner.StreamEnded();
         _log.Entries.ShouldBeEmpty("there was no stream");
 
-        _owner.StreamStarting("Tablet", "Sofá");
+        _owner.StreamStarting("Tablet", "Sofá", curtain: true);
         _owner.GameNamed("Delta");
         _log.Entries.Clear();
 
@@ -178,7 +219,7 @@ public class LiveSessionOwnerTests
                 _log.Entries.Clear();
             }
 
-            owner.StreamStarting("Tablet", "Sofá");
+            owner.StreamStarting("Tablet", "Sofá", curtain: true);
         });
         void Repeat(Action note)
         {
@@ -195,6 +236,6 @@ public class LiveSessionOwnerTests
         other.Join();
 
         last.Count.ShouldBe(Rounds);
-        last.ShouldAllBe(line => line.EndsWith(": stream=applied; game=unknown; folder=unknown; in-playnite=yes; window=unknown; close=no; ending=no", StringComparison.Ordinal));
+        last.ShouldAllBe(line => line.EndsWith(": stream=applied; game=unknown; folder=unknown; in-playnite=yes; window=unknown; close=no; ending=no; store=unknown; screen=None", StringComparison.Ordinal));
     }
 }

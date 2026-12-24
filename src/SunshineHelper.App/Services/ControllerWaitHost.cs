@@ -1,5 +1,7 @@
 using System.Windows.Threading;
 using SunshineHelper.Application.Controller;
+using SunshineHelper.Application.Session;
+using SunshineHelper.Domain.Session;
 
 namespace SunshineHelper.App.Services;
 
@@ -12,19 +14,31 @@ namespace SunshineHelper.App.Services;
 internal sealed class ControllerWaitHost
 {
     private readonly ControllerWaitNotice _notice;
-    private readonly Func<bool> _curtainUp;
+    private readonly LiveSessionOwner _live;
     private readonly DispatcherTimer _timer = new() { Interval = ControllerWaitNotice.CheckInterval };
     private CloseGameAlertWindow? _window;
 
-    /// <param name="curtainUp">True while the curtain covers the screen; the card waits for it to leave.</param>
-    public ControllerWaitHost(AppHost host, Dispatcher dispatcher, Func<bool> curtainUp)
+    public ControllerWaitHost(AppHost host, Dispatcher dispatcher)
+        : this(host.CreateControllerWaitNotice(), host.Live)
     {
-        _notice = host.CreateControllerWaitNotice();
-        _curtainUp = curtainUp;
-        _timer.Tick += (_, _) => Refresh(() => _notice.Step(_curtainUp()));
-        host.StreamStarting += (_, _, _) => dispatcher.InvokeAsync(() => Refresh(_notice.StreamStarted));
-        host.StreamEnded += () => dispatcher.InvokeAsync(() => Refresh(_notice.StreamEnded));
+        host.StreamStarting += (_, _, _) => dispatcher.InvokeAsync(StreamStarted);
+        host.StreamEnded += () => dispatcher.InvokeAsync(StreamEnded);
     }
+
+    /// <summary>Without the app's events: the tests say when a stream starts and ends.</summary>
+    internal ControllerWaitHost(ControllerWaitNotice notice, LiveSessionOwner live)
+    {
+        _notice = notice;
+        _live = live;
+        _timer.Tick += (_, _) => Step();
+    }
+
+    internal void StreamStarted() => Refresh(_notice.StreamStarted);
+
+    internal void StreamEnded() => Refresh(_notice.StreamEnded);
+
+    /// <summary>One look at the controllers. The card waits for the curtain to leave.</summary>
+    internal void Step() => Refresh(() => _notice.Step(curtainUp: _live.Current.Screens.HasFlag(LiveScreens.Curtain)));
 
     /// <summary>Closes the window and stops the timer (the app is exiting).</summary>
     public void Close()
@@ -58,6 +72,8 @@ internal sealed class ControllerWaitHost
                     _window?.Conceal();
                     break;
             }
+
+            _live.ScreenChanged(LiveScreens.ControllerWait, _notice.IsVisible);
         }
 
         if (_notice.IsWatching)

@@ -55,7 +55,6 @@ internal sealed class CurtainHost : ICurtainSurface, IDisposable
             // Waits for the curtain, for the same reason.
             endSession.StageChanged += stage => _dispatcher.Invoke(() => Run(service => service.EndSessionStage(stage)));
             endSession.Finished += result => Post(service => service.EndSessionFinished(result));
-            host.CurtainReady = () => _service.CoversEndSession;
         }
 
         _watch = notices.Watch(() => Post(service => service.NoticeChanged()));
@@ -81,9 +80,6 @@ internal sealed class CurtainHost : ICurtainSurface, IDisposable
     public void HideRetracted() => _retracted?.Hide();
 
     public void NoticeTimeout() => _noticeTimeout();
-
-    /// <summary>True while the curtain covers the screen (read on the UI thread).</summary>
-    public bool IsUp => _service.IsActive;
 
     /// <summary>The app is exiting.</summary>
     public void Dispose()

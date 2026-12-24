@@ -61,13 +61,20 @@ public sealed class OverlayEndSessionTests : OverlayHostTest
         Services.CloseGameAlert!.Snapshot().Kind.ShouldBe(CloseGameAlertKind.Hidden);
     }
 
+    /// <param name="curtain">Whether the profile has the curtain; null when the app runs without one (<c>--ui-test</c>).</param>
+    /// <param name="shown">What the alert says meanwhile.</param>
     [Theory]
     [InlineData(true, CloseGameAlertKind.Hidden)]
     [InlineData(false, CloseGameAlertKind.EndingSession)]
-    public void The_alert_says_the_session_is_ending_only_when_the_curtain_does_not(bool curtain, CloseGameAlertKind shown)
+    [InlineData(null, CloseGameAlertKind.EndingSession)]
+    public void The_alert_says_the_session_is_ending_only_when_the_curtain_does_not(bool? curtain, CloseGameAlertKind shown)
     {
         OpenHome();
-        Services.CurtainCoversEndSession = curtain;
+        if (curtain is { } on)
+        {
+            Services.Live.StreamStarting("Sala", "tv-4k", on);
+        }
+
         CloseGameAlertKind? meanwhile = null;
         Services.OnEnd = () => meanwhile = Services.CloseGameAlert!.Snapshot().Kind;
 

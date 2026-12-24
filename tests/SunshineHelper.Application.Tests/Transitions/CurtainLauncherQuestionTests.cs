@@ -146,6 +146,19 @@ public sealed class CurtainLauncherQuestionTests : CurtainServiceTest
     }
 
     [Fact]
+    public void The_question_drawn_again_is_still_about_its_store_with_another_one_in_front()
+    {
+        Connect();
+        KeepSteamInFront();
+        _env.Focus(_env.Start(310, "EADesktop", _start));
+        _service.Tick();
+
+        _service.StreamApplied(true);
+
+        _view!.Attention.ShouldBe(CurtainLauncher.Steam);
+    }
+
+    [Fact]
     public void A_game_that_shows_up_during_the_question_only_hides_the_curtain()
     {
         _fakes.Search.InFolder.Add(new FoundProcess(_game, 1, Elevated: false));

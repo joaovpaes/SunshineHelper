@@ -1,0 +1,157 @@
+using System.Diagnostics;
+using System.Windows.Threading;
+using Shouldly;
+using SunshineHelper.App.Services;
+using SunshineHelper.App.Tests.Overlay;
+using SunshineHelper.Application.CloseGame;
+using SunshineHelper.Application.Controller;
+using SunshineHelper.Application.Diagnostics;
+using SunshineHelper.Application.Session;
+using SunshineHelper.Application.Tests.Settings;
+using SunshineHelper.Domain.Session;
+using Xunit;
+
+namespace SunshineHelper.App.Tests.Rendering;
+
+/// <summary>REF9d (ADR 0069): the two notices tell the owner of the session's state when they are on screen, and the one of the
+/// controller asks it whether the curtain is up. The windows are the real ones.</summary>
+[Collection(Sta.Collection)]
+public sealed class NoticeLiveSessionTests
+{
+    private readonly LiveSessionOwner _live = new(NullDiagnosticLog.Instance);
+
+    [Fact]
+    public void The_controller_notice_waits_for_the_curtain_and_says_when_it_is_on_screen()
+    {
+        var gamepad = new FakeGamepad { Connected = false };
+
+        var known = ShowOneByOne(() =>
+        {
+            var host = new ControllerWaitHost(new ControllerWaitNotice(gamepad), _live);
+            return (host.Close,
+            [
+                () => _live.ScreenChanged(LiveScreens.Curtain, shown: true),
+                host.StreamStarted,
+                host.Step,
+                () => _live.ScreenChanged(LiveScreens.Curtain, shown: false),
+                host.Step,
+                () => gamepad.Connected = true,
+                host.Step,
+                () => gamepad.Connected = false,
+                host.StreamStarted,
+                host.Step,
+
+                // Another stream with the card still there: it starts again, and waits for the next look.
+                host.StreamStarted,
+                host.Step,
+                host.StreamEnded,
+            ]);
+        }, queued: false);
+
+        known.ShouldBe(
+        [
+            LiveScreens.Curtain,
+            LiveScreens.Curtain,
+            LiveScreens.Curtain,
+            LiveScreens.None,
+            LiveScreens.ControllerWait,
+            LiveScreens.ControllerWait,
+            LiveScreens.None,
+            LiveScreens.None,
+            LiveScreens.None,
+            LiveScreens.ControllerWait,
+            LiveScreens.None,
+            LiveScreens.ControllerWait,
+            LiveScreens.None,
+        ]);
+    }
+
+    [Fact]
+    public void The_controller_notice_looks_again_by_itself()
+    {
+        LiveScreens known = Sta.Run(() =>
+        {
+            Sta.UseTheme("Dark");
+            Sta.UseTexts(longer: false);
+            var host = new ControllerWaitHost(new ControllerWaitNotice(new FakeGamepad { Connected = false }), _live);
+            host.StreamStarted();
+            RunQueueUntil(() => _live.Current.Screens != LiveScreens.None);
+            host.Close();
+            return _live.Current.Screens;
+        });
+
+        known.ShouldBe(LiveScreens.ControllerWait);
+    }
+
+    [Fact]
+    public void The_alert_says_when_it_is_on_screen()
+    {
+        var model = new CloseGameAlertModel(new FakeTimeProvider(DateTimeOffset.UnixEpoch));
+
+        var known = ShowOneByOne(() =>
+        {
+            var host = new CloseGameAlertHost(model, _live, Dispatcher.CurrentDispatcher);
+            return (host.Close,
+            [
+                // A hold that just began shows nothing yet.
+                () => model.HoldStarted("Charlie", TimeSpan.FromSeconds(3)),
+                model.HoldCompleted,
+                model.Reset,
+
+                // The curtain says it is under way, and the card only why it stopped.
+                () => model.EndSessionStarted(covered: true),
+                () => model.EndSessionCompleted(new EndSessionOutcome(EndSessionResult.GameStillOpen, "Charlie")),
+                model.Reset,
+            ]);
+        }, queued: true);
+
+        known.ShouldBe(
+        [
+            LiveScreens.None,
+            LiveScreens.CloseGameAlert,
+            LiveScreens.None,
+            LiveScreens.None,
+            LiveScreens.CloseGameAlert,
+            LiveScreens.None,
+        ]);
+    }
+
+    /// <summary>What the owner knows after each step.</summary>
+    /// <param name="start">Makes the notice, and gives its end and the steps.</param>
+    /// <param name="queued">The notice hears of the steps through the queue of the window's thread. The one of the controller does
+    /// not: its queue only has its real timer, which on a slow computer would look between two steps.</param>
+    private List<LiveScreens> ShowOneByOne(Func<(Action Close, Action[] Steps)> start, bool queued) => Sta.Run(() =>
+    {
+        Sta.UseTheme("Dark");
+        Sta.UseTexts(longer: false);
+        var known = new List<LiveScreens>();
+        (Action close, Action[] steps) = start();
+        foreach (Action step in steps)
+        {
+            step();
+            if (queued)
+            {
+                RunQueueUntil(() => true);
+            }
+
+            known.Add(_live.Current.Screens);
+        }
+
+        close();
+        return known;
+    });
+
+    /// <summary>Runs what is queued for the thread of the window, timers included, until <paramref name="done"/>.</summary>
+    private static void RunQueueUntil(Func<bool> done)
+    {
+        long begin = Stopwatch.GetTimestamp();
+        var frame = new DispatcherFrame();
+        var look = new DispatcherTimer(
+            TimeSpan.FromMilliseconds(10),
+            DispatcherPriority.Background,
+            (_, _) => frame.Continue = !done() && Stopwatch.GetElapsedTime(begin) < TimeSpan.FromSeconds(30),
+            Dispatcher.CurrentDispatcher);
+        Dispatcher.PushFrame(frame);
+        look.Stop();
+    }
+}

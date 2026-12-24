@@ -83,6 +83,9 @@ public abstract class CurtainServiceTest : ICurtainSurface, IPlayniteNoticeSourc
         _game = _env.Start(200, "Charlie", _start);
     }
 
+    /// <summary>What the overlay asks before it ends the session: whether the curtain covers it (I43b, ADR 0068).</summary>
+    private protected bool CoversEndSession => _live.Current.Stream is { Curtain: true };
+
     /// <summary>A game started by Playnite whose window is in front: the curtain of its start left and the window is watched.</summary>
     private protected void GameInFrontAfterStart()
     {

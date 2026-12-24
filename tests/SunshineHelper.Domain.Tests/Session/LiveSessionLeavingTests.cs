@@ -11,30 +11,9 @@ public class LiveSessionLeavingTests
     private static readonly DateTimeOffset _now = new(2026, 12, 23, 20, 0, 0, TimeSpan.Zero);
     private static readonly ProcessIdentity _charlie = new(200, "Charlie", _now.AddMinutes(-5));
 
-    /// <summary>Everything that can happen, by name, for the facts that must outlive most of it.</summary>
-    private static readonly Dictionary<string, Func<LiveSession, LiveSession>> _events = new()
-    {
-        ["stream starting"] = known => LiveSessionRule.StreamStarting(known, "Tablet", "Sofá"),
-        ["profile applied"] = LiveSessionRule.ProfileApplied,
-        ["stream ended"] = LiveSessionRule.StreamEnded,
-        ["Playnite answered"] = known => LiveSessionRule.PlayniteAnswered(known, gameOpen: true),
-        ["game starting"] = Starting,
-        ["start cancelled"] = LiveSessionRule.StartCancelled,
-        ["game stopped"] = known => LiveSessionRule.GameStopped(known, _now),
-        ["game named"] = known => LiveSessionRule.GameNamed(known, "Echo"),
-        ["game on screen"] = known => LiveSessionRule.GameOnScreen(known, _charlie, 2000),
-        ["game unwatched"] = LiveSessionRule.GameUnwatched,
-        ["game window gone"] = known => LiveSessionRule.GameWindowGone(known, _now.AddMinutes(9)),
-        ["game closing"] = known => LiveSessionRule.GameClosing(known, "Echo"),
-        ["close requested"] = known => LiveSessionRule.CloseRequested(known, _charlie, _now),
-        ["Playnite left"] = LiveSessionRule.PlayniteLeft,
-        ["ending reached"] = known => LiveSessionRule.EndingReached(known, EndSessionStage.ClosingPlaynite),
-        ["ending finished"] = LiveSessionRule.EndingFinished,
-    };
-
     private static LiveSession Starting(LiveSession known) => LiveSessionRule.GameStarting(known, "Delta", "Steam", @"C:\Games\Delta", "delta.png");
 
-    private static LiveSession Playing() => Starting(LiveSessionRule.StreamStarting(LiveSession.Empty, "Tablet", "Sofá"));
+    private static LiveSession Playing() => Starting(LiveSessionRule.StreamStarting(LiveSession.Empty, "Tablet", "Sofá", curtain: true));
 
     private static LiveSession OnScreen() => LiveSessionRule.GameOnScreen(Playing(), _charlie, 2000);
 
@@ -102,8 +81,8 @@ public class LiveSessionLeavingTests
     [InlineData("ending reached")]
     public void Nobody_waits_for_the_window_after(string what)
     {
-        _events[what](OnScreen()).Game.Window.ShouldBeNull();
-        _events[what](Gone()).Game.Window.ShouldBeNull();
+        LiveSessionEvents.After(OnScreen(), what).Game.Window.ShouldBeNull();
+        LiveSessionEvents.After(Gone(), what).Game.Window.ShouldBeNull();
     }
 
     [Theory]
@@ -114,10 +93,12 @@ public class LiveSessionLeavingTests
     [InlineData("game named")]
     [InlineData("close requested")]
     [InlineData("ending finished")]
+    [InlineData("store in front")]
+    [InlineData("curtain gone")]
     public void The_window_stays_as_it_was_after(string what)
     {
-        _events[what](OnScreen()).Game.Window.ShouldBe(OnScreen().Game.Window);
-        _events[what](Gone()).Game.Window.ShouldBe(Gone().Game.Window);
+        LiveSessionEvents.After(OnScreen(), what).Game.Window.ShouldBe(OnScreen().Game.Window);
+        LiveSessionEvents.After(Gone(), what).Game.Window.ShouldBe(Gone().Game.Window);
     }
 
     [Theory]
@@ -157,9 +138,7 @@ public class LiveSessionLeavingTests
     [Fact]
     public void The_request_lasts_until_another_game_starts_or_the_game_is_back_on_screen()
     {
-        string[] ends = [.. _events.Where(one => one.Value(Asked()).Game.CloseRequest is null).Select(one => one.Key)];
-
-        ends.ShouldBe(["game starting", "game on screen"]);
+        LiveSessionEvents.Where(Asked(), known => known.Game.CloseRequest is null).ShouldBe(["game starting", "game on screen"]);
     }
 
     [Fact]
@@ -193,9 +172,7 @@ public class LiveSessionLeavingTests
     [Fact]
     public void Ending_the_session_lasts_until_it_finishes_or_another_stream_starts()
     {
-        string[] ends = [.. _events.Where(one => one.Value(Ending()).Ending is null).Select(one => one.Key)];
-
-        ends.ShouldBe(["stream starting", "ending finished"]);
+        LiveSessionEvents.Where(Ending(), known => known.Ending is null).ShouldBe(["stream starting", "ending finished"]);
         LiveSessionRule.EndingFinished(Ending()).ShouldBe(Playing());
     }
 
