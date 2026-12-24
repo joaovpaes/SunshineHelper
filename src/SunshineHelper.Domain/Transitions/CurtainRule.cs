@@ -1,3 +1,5 @@
+using SunshineHelper.Domain.Session;
+
 namespace SunshineHelper.Domain.Transitions;
 
 /// <summary>Why the curtain is up (E23, docs/adr/0034-transicoes-sem-windows.md). Each kind has its own text and limit.</summary>
@@ -182,7 +184,8 @@ public sealed record CurtainTimings(
 /// <param name="GameLeftAt">When the game of a close request left; null while it is there.</param>
 /// <param name="PlayniteAskedAt">The last time Playnite was asked to the front because that game left.</param>
 /// <param name="GameEndsBy">When the app ends the game of a close request, which has no window any more; null otherwise.</param>
-/// <param name="AboutGame">The question on screen is about the game of the close request, not about a store (CE1).</param>
+/// <param name="AboutGame">The question on screen, when it is about the game of the close request; null when it is about a store,
+/// or there is none (CE1).</param>
 public sealed record CurtainState(
     CurtainPhase Phase,
     CurtainKind Kind,
@@ -197,7 +200,7 @@ public sealed record CurtainState(
     DateTimeOffset? GameLeftAt = null,
     DateTimeOffset? PlayniteAskedAt = null,
     DateTimeOffset? GameEndsBy = null,
-    bool AboutGame = false)
+    GameQuestion? AboutGame = null)
 {
     public static CurtainState Hidden { get; } = new(CurtainPhase.Hidden, CurtainKind.Connect, DateTimeOffset.MinValue, 0, null, null, false);
 }
@@ -263,10 +266,10 @@ public static partial class CurtainRule
             ? state with { Deadline = state.Deadline - timings.Close + timings.CloseLinger }
             : state;
 
-    /// <summary>The game of a close request has no window any more and is ended at <paramref name="endsBy"/> if it does not leave
-    /// (CE1): the curtain stays for that. Null: it has a window again, and the limits are the usual ones.</summary>
+    /// <summary>The game of a close request has no window any more and is ended, or asked about, at <paramref name="endsBy"/> if it
+    /// does not leave (CE1): the curtain stays for that. Null: it has a window again, and the limits are the usual ones.</summary>
     public static CurtainState GameEnds(CurtainState state, DateTimeOffset? endsBy) =>
-        state.Phase != CurtainPhase.Hidden && state is { Kind: CurtainKind.Close, GameLeftAt: null } ? state with { GameEndsBy = endsBy } : state;
+        state.Phase != CurtainPhase.Hidden && state is { Kind: CurtainKind.Close or CurtainKind.GameEnded, GameLeftAt: null } ? state with { GameEndsBy = endsBy } : state;
 
     /// <summary>The game that was asked to close left. Only Playnite is missing now: it is asked to the front, and the wait for
     /// it has the limit of going back to Playnite instead of what is left of <see cref="Linger"/>
@@ -365,7 +368,7 @@ public static partial class CurtainRule
 
         if (state.Phase == CurtainPhase.Attention)
         {
-            return state.QuietAsk || state.AboutGame || front == CurtainFront.KnownLauncher
+            return state.QuietAsk || state.AboutGame is not null || front == CurtainFront.KnownLauncher
                 ? new(state, CurtainActions.None)
                 : new(
                     state with { Phase = CurtainPhase.Covering, LauncherSince = null, LauncherLastSeen = null, LauncherHidden = false },
@@ -420,9 +423,9 @@ public static partial class CurtainRule
             return End(state);
         }
 
-        if (state.AboutGame)
+        if (state.AboutGame is not null)
         {
-            return SeeGame;
+            return LeaveGame(state);
         }
 
         CurtainActions attention = state.Phase == CurtainPhase.Attention ? CurtainActions.HideAttention : CurtainActions.None;

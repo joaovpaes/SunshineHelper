@@ -1,34 +1,64 @@
+using SunshineHelper.Domain.Session;
+
 namespace SunshineHelper.Domain.Transitions;
 
-/// <summary>The question about the game that was asked to close and still has its window (CE1, addendum 14 of
-/// docs/adr/0016-fechar-jogo-pelo-controle.md). It takes the place of the one about a store, and its limit is the one of the
-/// curtain: 45 s after the request.</summary>
+/// <summary>The question about a game that does not leave (CE1, addendum 14 of docs/adr/0016-fechar-jogo-pelo-controle.md). It
+/// takes the place of the one about a store, and while it is up the limit of the curtain is the one of the answer.</summary>
 public static partial class CurtainRule
 {
-    /// <summary>The person sees the game: they chose it, or did not answer in time.</summary>
-    private static CurtainStep SeeGame => new(CurtainState.Hidden, CurtainActions.HideAttention | CurtainActions.Hide | CurtainActions.ShowGame);
-
-    /// <summary>Shows the question while there is something to ask, and takes it away when the game lost its window or left.</summary>
+    /// <summary>Shows the question while there is something to ask, and takes it away when there is not any more.</summary>
     /// <param name="state">The curtain.</param>
-    /// <param name="asking">Whoever closes the game waits for an answer.</param>
+    /// <param name="question">What whoever follows the game waits for; null when it is nothing.</param>
     /// <param name="now">The instant.</param>
-    public static CurtainStep AskAboutGame(CurtainState state, bool asking, DateTimeOffset now)
+    /// <param name="timings">The limits of the curtain.</param>
+    public static CurtainStep AskAboutGame(CurtainState state, LiveGameQuestion? question, DateTimeOffset now, CurtainTimings timings)
     {
-        if (asking && state is { Kind: CurtainKind.Close, Phase: CurtainPhase.Covering or CurtainPhase.Attention, AboutGame: false, GameLeftAt: null })
+        if (question is not null && Asks(state.Kind, question.About)
+            && state is { Phase: CurtainPhase.Covering or CurtainPhase.Attention, AboutGame: null, GameLeftAt: null })
         {
-            return new(state with { Phase = CurtainPhase.Attention, AboutGame = true }, CurtainActions.ShowAttention);
+            return new(state with { Phase = CurtainPhase.Attention, AboutGame = question.About, Deadline = question.Until }, CurtainActions.ShowAttention);
         }
 
-        // At the limit whoever closes the game stops asking too: the way out is still the one of a question nobody answered.
-        return !asking && state.AboutGame && now < state.Deadline
-            ? new(state with { Phase = CurtainPhase.Covering, AboutGame = false }, CurtainActions.HideAttention)
+        // At the limit whoever follows the game stops asking too: the way out is still the one of a question nobody answered.
+        return question is null && state.AboutGame is not null && now < state.Deadline
+            ? GoOn(state, now, timings)
             : new(state, CurtainActions.None);
     }
 
     /// <param name="state">The curtain with the question.</param>
-    /// <param name="end">End the game: the curtain stays until Playnite is back. Otherwise the person sees the game.</param>
-    public static CurtainStep AnswerAboutGame(CurtainState state, bool end) =>
-        !state.AboutGame ? new(state, CurtainActions.None)
-            : end ? new(state with { Phase = CurtainPhase.Covering, AboutGame = false }, CurtainActions.HideAttention)
-            : SeeGame;
+    /// <param name="end">End the game: the curtain stays for what comes next. Otherwise the game is left as it is.</param>
+    /// <param name="now">The instant.</param>
+    /// <param name="timings">The limits of the curtain.</param>
+    public static CurtainStep AnswerAboutGame(CurtainState state, bool end, DateTimeOffset now, CurtainTimings timings) =>
+        state.AboutGame is null ? new(state, CurtainActions.None)
+            : !end ? LeaveGame(state)
+            : state.Kind == CurtainKind.GameEnded ? GoOn(state with { PlayniteAskedAt = now }, now, timings)
+            : GoOn(state, now, timings);
+
+    /// <summary>A game that was asked to close, by itself or with the session; or one the person left by its own menu.</summary>
+    private static bool Asks(CurtainKind kind, GameQuestion about) => about == GameQuestion.Stuck
+        ? kind == CurtainKind.GameEnded
+        : kind is CurtainKind.Close or CurtainKind.EndSession;
+
+    /// <summary>The curtain without the question. The time to answer took the place of its limit: the end of the session has a
+    /// whole one again, and a game that is gone has the one of going back to Playnite.</summary>
+    private static CurtainStep GoOn(CurtainState state, DateTimeOffset now, CurtainTimings timings) => new(
+        state with
+        {
+            Phase = CurtainPhase.Covering,
+            AboutGame = null,
+            Deadline = state.Kind switch
+            {
+                CurtainKind.EndSession => now + timings.EndSession,
+                CurtainKind.GameEnded => now + timings.BackToPlaynite,
+                _ => state.Deadline,
+            },
+        },
+        CurtainActions.HideAttention);
+
+    /// <summary>The game stays as it is: the person chose it, or did not answer in time. They see it or, when it has no window,
+    /// Playnite.</summary>
+    private static CurtainStep LeaveGame(CurtainState state) => new(
+        CurtainState.Hidden,
+        CurtainActions.HideAttention | CurtainActions.Hide | (state.AboutGame == GameQuestion.Stuck ? CurtainActions.FocusPlaynite : CurtainActions.ShowGame));
 }

@@ -213,13 +213,21 @@ public partial class CurtainWindow : Window
         }
     }
 
-    /// <summary>The question at the bottom: about the game that did not close, or about a store.</summary>
+    /// <summary>The question at the bottom: about the game that does not leave, or about a store.</summary>
     private void RenderAttention(CurtainView view, string game)
     {
-        Attention.Visibility = view.GameStillOpen || view.Attention is not null ? Visibility.Visible : Visibility.Collapsed;
-        if (view.GameStillOpen)
+        Attention.Visibility = view.AboutGame is not null || view.Attention is not null ? Visibility.Visible : Visibility.Collapsed;
+        if (view.AboutGame is { } about)
         {
-            Ask(Format("Curtain.StillOpen.Title", game), Text("Curtain.StillOpen.Lead"), a: Text("Curtain.StillOpen.End"), b: Text("Curtain.StillOpen.See"));
+            string text = "Curtain." + about;
+            string title = Format(text + ".Title", game);
+
+            // "o jogo" starts the sentence when nobody knows the name; a name stays as it is written.
+            Ask(
+                view.Game is null ? char.ToUpper(title[0], CultureInfo.CurrentCulture) + title[1..] : title,
+                Text(text + ".Lead"),
+                a: Text("Curtain.Question.End"),
+                b: Text(text + ".Leave"));
         }
         else if (view.Attention is { } launcher)
         {

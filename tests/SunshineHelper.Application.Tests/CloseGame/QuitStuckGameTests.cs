@@ -121,13 +121,141 @@ public sealed class QuitStuckGameTests : StuckGameTest
         _playnite.Asked.ShouldBe(0);
     }
 
+    // "End session" on the overlay: the person is in front of the curtain (CE1c).
+    private void CurtainUp() => _live.ScreenChanged(LiveScreens.Curtain, shown: true);
+
+    private LiveGameQuestion? Question => _live.Current.Game.CloseRequest?.Question;
+
+    [Fact]
+    public async Task Ending_the_session_asks_about_a_game_that_keeps_its_window()
+    {
+        CurtainUp();
+        DateTimeOffset asked = _time.Now;
+        Task<EndSessionOutcome> end = EndAsync();
+
+        _waits.Advance(14);
+        Question.ShouldBeNull();
+        _waits.Advance(2);
+
+        Question.ShouldBe(new LiveGameQuestion(GameQuestion.StillOpen, asked.AddSeconds(45)));
+        end.IsCompleted.ShouldBeFalse();
+        GameRuns.ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task Ending_the_game_there_goes_on_with_the_session()
+    {
+        CurtainUp();
+        Task<EndSessionOutcome> end = EndAsync();
+        _waits.Advance(16);
+
+        _leaving.Answer(_game, GameAnswer.End);
+
+        (await Over(end)).Result.ShouldBe(EndSessionResult.Ended);
+        GameRuns.ShouldBeFalse();
+        Kills.ShouldBe(1);
+        _playnite.Asked.ShouldBe(1);
+    }
+
+    [Fact]
+    public async Task Seeing_the_game_keeps_the_session()
+    {
+        CurtainUp();
+        Task<EndSessionOutcome> end = EndAsync();
+        _waits.Advance(16);
+
+        _leaving.Answer(_game, GameAnswer.Leave);
+
+        (await Over(end)).ShouldBe(new EndSessionOutcome(EndSessionResult.GameKept, _game.Name));
+        GameRuns.ShouldBeTrue();
+        _playnite.Asked.ShouldBe(0);
+    }
+
+    [Fact]
+    public async Task Without_an_answer_the_session_goes_on_45_seconds_after_the_request()
+    {
+        CurtainUp();
+        Task<EndSessionOutcome> end = EndAsync();
+
+        _waits.Advance(44);
+        end.IsCompleted.ShouldBeFalse();
+        _waits.Advance(2);
+
+        (await Over(end)).Result.ShouldBe(EndSessionResult.GameStillOpen);
+        GameRuns.ShouldBeTrue();
+        _playnite.Asked.ShouldBe(0);
+    }
+
+    [Fact]
+    public async Task A_window_that_goes_during_the_question_still_ends_the_session()
+    {
+        CurtainUp();
+        Task<EndSessionOutcome> end = EndAsync();
+        _waits.Advance(40);
+
+        WindowGoes();
+        _waits.Advance(2);
+        Question.ShouldBeNull();
+        _waits.Advance(46);
+
+        (await Over(end)).Result.ShouldBe(EndSessionResult.Ended);
+        GameRuns.ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task With_the_switch_off_ending_the_session_never_asks()
+    {
+        _settings.Current = Settings(on: false);
+        CurtainUp();
+        Task<EndSessionOutcome> end = EndAsync();
+
+        _waits.Advance(16);
+
+        (await Over(end)).Result.ShouldBe(EndSessionResult.GameStillOpen);
+        Question.ShouldBeNull();
+    }
+
+    [Fact]
+    public async Task A_game_Windows_does_not_end_keeps_the_session()
+    {
+        CurtainUp();
+        _env.Unkillable.Add(_game.Id);
+        Task<EndSessionOutcome> end = EndAsync();
+        _waits.Advance(16);
+
+        _leaving.Answer(_game, GameAnswer.End);
+
+        (await Over(end)).Result.ShouldBe(EndSessionResult.GameStillOpen);
+        _playnite.Asked.ShouldBe(0);
+    }
+
+    [Theory]
+    [InlineData(true, EndSessionResult.Ended)]
+    [InlineData(false, EndSessionResult.GameStillOpen)]
+    public async Task One_that_runs_as_administrator_is_ended_by_the_scheduled_task(bool taskWorks, EndSessionResult expected)
+    {
+        CurtainUp();
+        InFolder(_game, elevated: true);
+        _env.AllowTask();
+        Task<EndSessionOutcome> end = EndAsync();
+        _waits.Advance(16);
+        _env.AllowTask(taskWorks ? 0 : (int)ElevatedCloseReason.UnexpectedError);
+
+        _leaving.Answer(_game, GameAnswer.End);
+
+        (await Over(end)).Result.ShouldBe(expected);
+        GameRuns.ShouldBe(!taskWorks);
+        _env.Calls.ShouldContain("task:kill:900");
+        _env.Calls.ShouldNotContain(call => call.StartsWith("killTree", StringComparison.Ordinal));
+    }
+
     [Fact]
     public void The_cards_and_the_curtain_wait_longer_than_the_slowest_end_of_the_session()
     {
-        TimeSpan longest = EndSessionService.GameTimeout + LeavingGameRule.WithoutWindow + LeavingGameWait.Reading
-            + EndSessionService.RecordTimeout + EndSessionService.PlayniteTimeout;
+        // The window can go at the last moment of the question; the curtain starts counting again after it.
+        TimeSpan afterTheQuestion = LeavingGameRule.WithoutWindow + LeavingGameWait.Reading + EndSessionService.RecordTimeout + EndSessionService.PlayniteTimeout;
 
-        CloseGameAlertModel.EndingFor.ShouldBeGreaterThan(longest);
-        Domain.Transitions.CurtainTimings.Default.EndSession.ShouldBeGreaterThan(longest);
+        CloseGameAlertModel.EndingFor.ShouldBeGreaterThan(LeavingGameRule.RequestHolds + afterTheQuestion);
+        Domain.Transitions.CurtainTimings.Default.EndSession.ShouldBeGreaterThan(EndSessionService.GameTimeout + afterTheQuestion);
     }
 }

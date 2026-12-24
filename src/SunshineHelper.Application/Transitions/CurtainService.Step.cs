@@ -53,10 +53,10 @@ public sealed partial class CurtainService
         // Before any drawing: View() carries the question.
         if (actions.HasFlag(CurtainActions.ShowAttention))
         {
-            if (_state.AboutGame)
+            if (_state.AboutGame is { } about)
             {
                 _question.Ask(store: null, _time.GetUtcNow() + GameAnswerGrace);
-                _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.CurtainGameAsked, "the game is still open: asking whether to end it");
+                _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.CurtainGameAsked, (about == GameQuestion.Stuck ? "the game is stuck without a window" : "the game is still open") + ": asking whether to end it");
             }
             else
             {
@@ -122,21 +122,26 @@ public sealed partial class CurtainService
         if (actions.HasFlag(CurtainActions.ShowGame) && _live.Current.Game.CloseRequest is { } request)
         {
             _actions.ShowGame(request.Process);
+            if (_foreground.Last is { } seen && seen.Process == request.Process)
+            {
+                // It goes on, and can still leave after answering what it asks: the request is over.
+                _watches.WatchGame(request.Process, seen.Window);
+            }
         }
     }
 
     /// <summary>B is the way that changes nothing, so it wins when both come together.</summary>
     private void AnswerAboutGame(GamepadButtons pressed)
     {
-        bool see = pressed.HasFlag(GamepadButtons.B);
-        if ((!see && !pressed.HasFlag(GamepadButtons.A)) || _live.Current.Game.CloseRequest is not { Asking: true } request)
+        bool leave = pressed.HasFlag(GamepadButtons.B);
+        if ((!leave && !pressed.HasFlag(GamepadButtons.A)) || _live.Current.Game.CloseRequest is not { Question: not null } request)
         {
             return;
         }
 
-        _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.CurtainGameAsked, see ? "the person sees the game (B)" : "the person ends the game (A)");
-        GameAnswered?.Invoke(request.Process, see ? GameAnswer.See : GameAnswer.End);
-        Do(CurtainRule.AnswerAboutGame(_state, end: !see), "the person sees the game");
+        _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.CurtainGameAsked, leave ? "the person leaves the game open (B)" : "the person ends the game (A)");
+        GameAnswered?.Invoke(request.Process, leave ? GameAnswer.Leave : GameAnswer.End);
+        Do(CurtainRule.AnswerAboutGame(_state, end: !leave, _time.GetUtcNow(), _timings), "the person leaves the game open");
     }
 
     private CurtainView View() => _picture.View(_state.Kind, _question.Store?.Launcher, _state.AboutGame);

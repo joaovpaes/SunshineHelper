@@ -62,7 +62,7 @@ A parte do Playnite por sessão foi feita no E12 (adendos do ADR 0035). Launcher
    (some por mais de 2 s = recomeça a contagem), aparece o aviso de atenção e o app para de minimizar: **A** recolhe a
    cortina (sem limite enquanto recolhida) e ela volta sozinha quando o launcher sai da frente, ou termina se o jogo
    pegar a frente; **B** continua esperando e não pergunta de novo nessa transição. O mesmo aviso pergunta sobre o jogo que recebeu o
-   pedido de fechar e continua aberto (CE1b, ADR 0016, adendo 14).
+   pedido de fechar e continua aberto, ou que travou sem janela (CE1b e CE1c, ADR 0016, adendo 14).
 6. **Fim da transmissão** ou interruptor desligado: a cortina sai na hora, sem aviso.
 7. **Interruptor** `transitions.curtain` (lançamento, desligado) entra com a ligação (E23c), não antes.
 8. **Divisão:** E23a regra; E23b janela e cartões gerados (aprovação visual); E23c ligação; E23d launchers e aviso;

@@ -180,7 +180,7 @@ O que está selecionado e o que cada botão faz, sem Windows e sem janela.
 ### Cortina (E23)
 
 - `D/Transitions/CurtainRule.cs`: a máquina de estados, pura (E23a); `D/Transitions/CurtainRule.GameQuestion.cs`: a pergunta sobre o jogo que não
-  fechou (CE1b)
+  sai (CE1b, CE1c)
 - `A/Transitions/CurtainService.cs`: guarda o estado e recebe o que chega (transmissão, aviso do Playnite, relógio; E23c);
   `A/Transitions/CurtainService.Step.cs` executa o que a regra pediu; `App/Services/CurtainHost.cs` liga
 - Uma peça por assunto (REF10), cada uma dona dos valores dela: `A/Transitions/CurtainNotices.cs` (o que o Playnite avisou), `A/Transitions/CurtainForeground.cs` (quem
@@ -253,8 +253,8 @@ continua sendo lido pelo jogo
   (segurar o combo) ou em `A/CloseGame/CloseGameService.Overlay.cs` (E19c-2) e termina em `A/CloseGame/CloseGameService.Launcher.cs` (a volta ao Playnite)
 - `A/CloseGame/CloseConfirmation.cs`: o jogo que espera a segunda segurada, até quando, e a pausa depois de cada rodada (REF10)
 - `D/Session/LeavingGameRule.cs`: quando o jogo que não sai é encerrado ou vira pergunta (CE1); `A/CloseGame/LeavingGameWait.cs`: a espera, uma só para o combo, o
-  overlay, "Encerrar sessão" e "Sair do Jogo"; `A/CloseGame/CloseGameService.Leaving.cs`: o que se diz depois da rodada
-  e o que a pessoa escolheu na cortina
+  overlay, "Encerrar sessão" e "Sair do Jogo"; `A/CloseGame/CloseGameService.Leaving.cs`: o que se diz depois da rodada,
+  o que a pessoa escolheu na cortina e o jogo que ela deixou pelo menu dele
 - `A/CloseGame/GameTargetFinder.cs`: qual jogo; `A/CloseGame/CloseGameProtection.cs`: o que nunca se fecha
 - `A/CloseGame/QuitGameCloser.cs`: "Sair do Jogo" pede para o jogo fechar (M35); chamado pelo `TriggerChannelHandler`
 - `I/CloseGame/WindowsGameWindowController.cs`: pedir, conferir e forçar; `App/Services/CloseGameAlertHost.cs`: o aviso na tela

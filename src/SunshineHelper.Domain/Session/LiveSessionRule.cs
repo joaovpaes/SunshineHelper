@@ -164,14 +164,14 @@ public static class LiveSessionRule
             : session;
     }
 
-    /// <summary>The game that was asked to close still has its window, and the person is asked what to do (CE1); or there is
-    /// nothing to ask any more. Like <see cref="GameLeaving"/>, only the request it got learns it.</summary>
-    public static LiveSession GameAskedAbout(LiveSession session, ProcessIdentity process, bool asking)
+    /// <summary>The game does not leave, and the person is asked what to do (CE1); null when there is nothing to ask any more.
+    /// Like <see cref="GameLeaving"/>, only the request it got learns it.</summary>
+    public static LiveSession GameAskedAbout(LiveSession session, ProcessIdentity process, LiveGameQuestion? question)
     {
         ArgumentNullException.ThrowIfNull(session);
 
         return session.Game.CloseRequest is { } request && request.Process == process
-            ? session with { Game = session.Game with { CloseRequest = request with { Asking = asking } } }
+            ? session with { Game = session.Game with { CloseRequest = request with { Question = question } } }
             : session;
     }
 

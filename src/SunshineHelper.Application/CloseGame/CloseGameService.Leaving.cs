@@ -1,4 +1,5 @@
 using SunshineHelper.Application.Diagnostics;
+using SunshineHelper.Application.Session;
 using SunshineHelper.Domain.Session;
 using SunshineHelper.Domain.Settings;
 
@@ -22,22 +23,59 @@ public sealed partial class CloseGameService
     /// new wait takes the place of the one before and goes on from its count.</summary>
     private void Follow(Target target, DateTimeOffset askedAt, CloseGameSettings closeGame)
     {
+        if (_leaving is { On: true } leaving)
+        {
+            // The round comes first, and with "end without confirming" there is nothing left to ask after it.
+            var round = TimeSpan.FromMilliseconds(closeGame.PoliteTimeoutMs);
+            TimeSpan? askAfter = closeGame.ForceWithoutConfirm ? null : round > LeavingGameRule.AskAfter ? round : LeavingGameRule.AskAfter;
+            Follow(target, stop => leaving.RunAsync(target.Process, target.Elevated, askedAt, LeavingGameRule.RequestHolds, askAfter, stop));
+        }
+        else
+        {
+            Follow(target, wait: null);
+        }
+    }
+
+    /// <summary>One wait at a time for the same game, and none when <paramref name="wait"/> is null.</summary>
+    private void Follow(Target target, Func<CancellationToken, Task<LeavingGameResult>>? wait)
+    {
         if (_following is { } before && before.Target.Process == target.Process)
         {
             before.Stop.Cancel();
         }
 
         _following = null;
-        if (_leaving is { On: true } leaving)
+        if (wait is not null)
         {
-            // The round comes first, and with "end without confirming" there is nothing left to ask after it.
-            var round = TimeSpan.FromMilliseconds(closeGame.PoliteTimeoutMs);
-            TimeSpan? askAfter = closeGame.ForceWithoutConfirm ? null : round > LeavingGameRule.AskAfter ? round : LeavingGameRule.AskAfter;
             var stop = new CancellationTokenSource();
-            _following = new Following(
-                target, leaving.RunAsync(target.Process, target.Elevated, askedAt, LeavingGameRule.RequestHolds, askAfter, stop.Token), stop);
+            _following = new Following(target, wait(stop.Token), stop);
             _following.Result.Observe(_log, Area, "follow the game that is leaving");
         }
+    }
+
+    /// <summary>The window of the game went without a request: the person left by its own menu. Follows it like a game that was
+    /// asked to close, with one difference: stuck, it is only ended when they say so on the curtain.</summary>
+    public async Task FollowLeftAsync(ProcessIdentity process, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(process);
+        if (_leaving is not { On: true } leaving || leaving.RunsAsAdministrator(process))
+        {
+            return;
+        }
+
+        SessionStatus session = await _session.ReadAsync(cancellationToken).ConfigureAwait(false);
+        if (session.Kind != SessionStatusKind.Active || session.Since is not { } streamStartedAt
+            || CloseGameProtection.Check(process, streamStartedAt, _settings.Current) != CloseGameProtectionReason.None
+            || _live.Current.Game.CloseRequest?.Process == process)
+        {
+            // Not ours to end, or somebody asked it to close meanwhile and already follows it.
+            return;
+        }
+
+        DateTimeOffset goneAt = _time.GetUtcNow();
+        _live.CloseRequested(process, goneAt);
+        Follow(new Target(process, Elevated: false), stop => leaving.RunUnaskedAsync(process, goneAt, stop));
+        SettleLater();
     }
 
     /// <summary>Whether <paramref name="target"/>, which is gone, went because the app ended it for being stuck.</summary>

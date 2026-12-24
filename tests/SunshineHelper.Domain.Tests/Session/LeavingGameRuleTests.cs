@@ -12,14 +12,14 @@ public sealed class LeavingGameRuleTests
     /// <summary>Reads every 2 s from the request on, until something other than waiting comes out.</summary>
     /// <returns>What came out, and how many seconds after the request.</returns>
     private static (LeavingGameStep Step, double After) Run(
-        Func<double, bool> hasWindow, Func<double, bool>? frozen = null, LeavingGame? before = null, double shownLimit = 45, double every = 2, double? askAfter = null)
+        Func<double, bool> hasWindow, Func<double, bool>? frozen = null, LeavingGame? before = null, double shownLimit = 45, double every = 2, double? askAfter = null, bool requested = true)
     {
         LeavingGame game = LeavingGameRule.Start(_asked, before);
         for (double at = 0; at < 600; at += every)
         {
             (game, LeavingGameStep step) = LeavingGameRule.Read(
                 game, _asked.AddSeconds(at), hasWindow(at), frozen?.Invoke(at) ?? false, TimeSpan.FromSeconds(shownLimit),
-                askAfter is { } after ? TimeSpan.FromSeconds(after) : null);
+                askAfter is { } after ? TimeSpan.FromSeconds(after) : null, requested);
             if (step != LeavingGameStep.Wait)
             {
                 return (step, at);
@@ -89,6 +89,25 @@ public sealed class LeavingGameRuleTests
     [Fact]
     public void A_frozen_game_is_not_asked_about_until_it_runs_again() =>
         Run(_ => true, frozen: at => at is >= 10 and < 100, askAfter: 15).ShouldBe((LeavingGameStep.Ask, 106));
+
+    // CE1c: the person left by the game's own menu, so nobody asked the app to close anything.
+    [Fact]
+    public void A_stuck_game_nobody_asked_to_close_is_asked_about_and_not_ended() =>
+        Run(_ => false, shownLimit: 0, requested: false).ShouldBe((LeavingGameStep.Ask, 46));
+
+    [Fact]
+    public void Its_window_back_ends_the_wait_at_once() =>
+        Run(at => at >= 10, shownLimit: 0, requested: false).ShouldBe((LeavingGameStep.StillOpen, 10));
+
+    [Theory]
+    [InlineData(74, LeavingGameStep.Ask)]
+    [InlineData(75, LeavingGameStep.StillOpen)]
+    public void Without_an_answer_in_30_seconds_the_stuck_game_is_left_alone(int seconds, LeavingGameStep expected)
+    {
+        var game = new LeavingGame(_asked, _asked, _asked.AddSeconds(73));
+
+        LeavingGameRule.Read(game, _asked.AddSeconds(seconds), hasWindow: false, frozen: false, TimeSpan.Zero, requested: false).Step.ShouldBe(expected);
+    }
 
     [Fact]
     public void The_question_ends_with_the_request()

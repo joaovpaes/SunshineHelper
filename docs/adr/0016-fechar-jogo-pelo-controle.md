@@ -316,7 +316,7 @@ e não ofereceu forçar. O Playnite segue o processo: aberto de novo, o jogo se 
 4. **O mesmo jogo aberto de novo não cancela a conta:** ela é do processo antigo.
 5. **Desconexão simples não é pedido** e não começa conta; a de um pedido anterior continua.
 6. **Continuam iguais:** a segunda escolha em até 15 s (seção 2 e adendo 10) e "encerrar sem confirmar", que é escolha de quem ligou.
-   Perfil sem cortina: o cartão do canto faz a vez da pergunta.
+   Perfil sem cortina: o cartão do canto faz a vez da pergunta para quem mandou fechar; quem saiu pelo menu do jogo, ver o item 15.
 7. **Substitui** o "só pedir, nunca encerrar" do adendo 9 (item 5) só para o jogo que já não tem janela.
 8. **Jogo de administrador sem janela fica de fora:** ver a nota no ADR 0017, seção 3.
 9. **P3 e P13:** no "Sair do Jogo", tudo roda depois de responder ao Trigger. Nenhuma leitura periódica com o jogo aberto, só
@@ -331,6 +331,15 @@ e não ofereceu forçar. O Playnite segue o processo: aberto de novo, o jogo se 
     segurada: a próxima volta a pedir com educação.
 13. **Um aviso só:** com a cortina na tela, o cartão "não fechou" não aparece. Espera do pedido (`politeTimeoutMs`) acima de 15 s: a
     pergunta vem no fim dela. Com "encerrar sem confirmar" não há pergunta.
+14. **Quem saiu pelo menu do jogo (CE1c):** a cortina, que já vigia a janela do jogo, avisa quem fecha jogos, e a espera é a mesma, sem
+    encerrar sozinha. **A** "Encerrar agora", **B** "Deixar aberto"; 30 s para responder, e sem resposta fica aberto e aparece o
+    Playnite. A janela voltou: a espera acaba na hora, porque o jogo continua. Fora da regra: jogo de administrador, protegido ou
+    aberto antes da transmissão.
+15. **Só com a cortina na tela.** Perfil sem cortina, ou Playnite já à frente: ninguém é perguntado, e "Fechar o jogo" no overlay
+    resolve, porque agora aceita jogo sem janela.
+16. **Depois de "Ver o jogo", ou sem resposta,** o pedido acabou e a janela do jogo volta a ser vigiada: se ele responder o que faltava,
+    fechar a janela e travar, vale o item 14. Se o jogo estava atrás do Playnite, não: o app não sabe com que janela ele volta.
+17. **"Encerrar sessão" (CE1c)** segue os itens 11 a 13; o resto está no ADR 0068, adendo CE1.
 
 **Por que 45 s e 15 s (`app.log` de 2026-12-10 a 12-24).** Das 371 saídas normais medidas, a mais lenta levou 35,3 s depois de a
 janela sumir. Fora o Khazan, que esconde a janela na hora, nenhum pedido levou mais de 12,9 s; 15 s já é o limite de "Encerrar sessão".
