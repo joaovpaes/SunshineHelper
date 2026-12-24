@@ -191,7 +191,8 @@ public sealed class PlayniteInputModule : IEnvironmentModule
     }
 
     /// <summary>One turn: what Playnite is told follows where it is. Armed again at the end, so turns never overlap; after an
-    /// error too, or Playnite would hear the controller for the rest of the game (D-LACO-PARA-NO-ERRO).</summary>
+    /// error too, or Playnite would hear the controller for the rest of the game (D-LACO-PARA-NO-ERRO), but at the slow pace:
+    /// an error that repeats must not fill the log.</summary>
     private void Keep()
     {
         lock (_gate)
@@ -201,15 +202,16 @@ public sealed class PlayniteInputModule : IEnvironmentModule
                 return;
             }
 
-            PlaynitePlace place = PlaynitePlace.Gone;
+            TimeSpan next = _findEvery;
             try
             {
-                place = FindPlace();
+                PlaynitePlace place = FindPlace();
                 TellByPlace(place);
+                next = place == PlaynitePlace.Gone ? _findEvery : _keepEvery;
             }
             finally
             {
-                _ = _keep.Change(place == PlaynitePlace.Gone ? _findEvery : _keepEvery, Timeout.InfiniteTimeSpan);
+                _ = _keep.Change(next, Timeout.InfiniteTimeSpan);
             }
         }
     }

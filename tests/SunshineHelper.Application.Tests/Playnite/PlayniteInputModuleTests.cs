@@ -227,13 +227,17 @@ public class PlayniteInputModuleTests
     }
 
     // D-LACO-PARA-NO-ERRO: a timer and the file watcher run these on threads of their own, where an error ends the app.
-    [Fact]
-    public async Task Um_erro_ao_olhar_o_Playnite_nao_derruba_o_app_nem_para_a_vigia()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Um_erro_ao_olhar_o_Playnite_nao_derruba_o_app_nem_para_a_vigia(bool whenTelling)
     {
         await StartWithGameInFront();
-        _activation.Error = new InvalidOperationException("broken");
+        var error = new InvalidOperationException("broken");
+        _activation.PlaceError = whenTelling ? null : error;
+        _activation.TellError = whenTelling ? error : null;
         _time.Advance(TimeSpan.FromMinutes(1));
-        _activation.Error = null;
+        _activation.PlaceError = _activation.TellError = null;
         _activation.Awake = true;
 
         _time.Advance(TimeSpan.FromSeconds(2));
@@ -308,10 +312,12 @@ public class PlayniteInputModuleTests
 
         public nint Closed { get; set; }
 
-        public Exception? Error { get; set; }
+        public Exception? PlaceError { get; set; }
+
+        public Exception? TellError { get; set; }
 
         public PlaynitePlace Place(nint window) =>
-            Error is not null ? throw Error
+            PlaceError is not null ? throw PlaceError
             : window == Closed ? PlaynitePlace.Gone
             : InFront() ? PlaynitePlace.InFront
             : PlaynitePlace.Behind;
@@ -325,6 +331,11 @@ public class PlayniteInputModuleTests
 
         public bool Deactivate(nint window)
         {
+            if (TellError is not null)
+            {
+                throw TellError;
+            }
+
             Quieted.Add(window);
             Awake = false;
             return true;
