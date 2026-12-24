@@ -25,12 +25,15 @@ public class OverlayModelStoppedRequestTests
         OverlayTabs.Go(model, OverlayScreen.Adjust);
         model.Handle(NavInput.Down);
         model.Handle(NavInput.Right);
+        model.IsWaiting.ShouldBeFalse();
         model.Handle(NavInput.Confirm).ShouldBe(OverlayRequest.ApplyChange);
         model.IsBusy.ShouldBeTrue();
+        model.IsWaiting.ShouldBeTrue();
 
         model.RequestStopped();
 
         model.IsBusy.ShouldBeFalse();
+        model.IsWaiting.ShouldBeFalse();
         model.PendingChange.ShouldBeNull();
         adjust.Active.ShouldBe(active);
         adjust.HasPending.ShouldBeTrue();
@@ -45,12 +48,15 @@ public class OverlayModelStoppedRequestTests
         model.ConfigureControl(control);
         OverlayTabs.Go(model, OverlayScreen.Control);
         model.Handle(NavInput.Confirm);
+        model.IsWaiting.ShouldBeFalse();
         model.Handle(NavInput.Right).ShouldBe(OverlayRequest.SaveControl);
         control.IsSaving.ShouldBeTrue();
+        model.IsWaiting.ShouldBeTrue();
 
         model.RequestStopped();
 
         control.IsSaving.ShouldBeFalse();
+        model.IsWaiting.ShouldBeFalse();
         model.Handle(NavInput.Right).ShouldBe(OverlayRequest.SaveControl);
     }
 
@@ -63,12 +69,15 @@ public class OverlayModelStoppedRequestTests
         model.ConfigureWindows(windows);
         OverlayTabs.Go(model, OverlayScreen.Windows);
         model.Handle(NavInput.X);
+        model.IsWaiting.ShouldBeFalse();
         model.Handle(NavInput.Confirm).ShouldBe(OverlayRequest.CloseWindow);
         windows.IsBusy.ShouldBeTrue();
+        model.IsWaiting.ShouldBeTrue();
 
         model.RequestStopped();
 
         windows.IsBusy.ShouldBeFalse();
+        model.IsWaiting.ShouldBeFalse();
         model.Handle(NavInput.X);
         model.Handle(NavInput.Confirm).ShouldBe(OverlayRequest.CloseWindow);
         model.PendingWindow.ShouldBe(game);

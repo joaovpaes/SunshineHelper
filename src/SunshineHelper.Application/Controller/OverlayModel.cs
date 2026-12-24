@@ -229,6 +229,10 @@ public sealed class OverlayModel
     /// the window shows "Applying" and the presses are ignored.</summary>
     public bool IsBusy { get; private set; }
 
+    /// <summary>Something was asked for and nobody said yet how it ended: a change, a save of the controller or a window.
+    /// Until then the screen that asked takes no press, B included.</summary>
+    public bool IsWaiting => IsBusy || Control is { IsSaving: true } || Windows is { IsBusy: true };
+
     /// <summary>True once <see cref="ConfigurePackage"/> was called.</summary>
     private bool _canPackage;
 
