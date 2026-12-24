@@ -1,5 +1,5 @@
 # Estado do projeto
-Última atualização: 2026-12-23 · estável `v0.1.0` · preview `v0.2.0-preview.8` (teste: #575)
+Última atualização: 2026-12-24 · estável `v0.1.0` · preview `v0.2.0-preview.8` (teste: #575)
 
 ## Agora
 - **Próximo: REF3** (`catch (Exception)` da `OverlaySession` e do `SessionOrchestrator`: nenhum sem registro ou justificativa). Os da
