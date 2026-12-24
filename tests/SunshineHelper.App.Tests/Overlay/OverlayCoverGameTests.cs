@@ -65,7 +65,7 @@ public sealed class OverlayCoverGameTests : OverlayHostTest
     {
         Env.FocusElevated(Game);
         Host.Open();
-        SpinWait.SpinUntil(() => Journal.Contains("surface:reveal"), TimeSpan.FromSeconds(2)).ShouldBeTrue();
+        Eventually(() => Journal.Contains("surface:reveal"));
     }
 
     [Fact]

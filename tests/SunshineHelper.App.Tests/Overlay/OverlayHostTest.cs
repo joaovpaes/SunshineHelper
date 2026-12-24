@@ -166,6 +166,11 @@ public abstract class OverlayHostTest : IDisposable
 
     internal bool Warned(string text) => Services.Lines.Contains(DiagnosticLevel.Warning, text);
 
+    /// <summary>Waits for what goes on in another thread. The wait ends as soon as it happens; the limit is long because a busy
+    /// CI machine may take seconds to give it a thread (CI-OVERLAY-FREEZEFIRST-INSTAVEL).</summary>
+    internal static void Eventually(Func<bool> happened) =>
+        SpinWait.SpinUntil(happened, TimeSpan.FromSeconds(30)).ShouldBeTrue("it did not happen in 30 s");
+
     public void Dispose()
     {
         _services?.Dispose();
