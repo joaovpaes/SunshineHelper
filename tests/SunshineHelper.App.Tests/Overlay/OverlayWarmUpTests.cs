@@ -63,4 +63,44 @@ public sealed class OverlayWarmUpTests : OverlayHostTest
         Journal.Count(line => line == "surface:close").ShouldBe(1);
         Host.IsOpen.ShouldBeTrue();
     }
+
+    [Fact]
+    public void The_window_outside_the_screen_is_drawn_once_with_the_empty_menu()
+    {
+        Start();
+
+        _ = Host.WarmUpAsync();
+
+        Surface.View!.StatusText.ShouldBe("Overlay.Status.Streaming");
+        Surface.View.Note.ShouldBeNull();
+        Surface.Model.ShouldNotBeNull();
+    }
+
+    [Fact]
+    public void After_an_opening_there_is_nothing_left_to_prepare()
+    {
+        Start();
+        Host.Open();
+        Step();
+        Host.Close();
+        Host.IsOpen.ShouldBeFalse();
+        Journal.Clear();
+
+        _ = Host.WarmUpAsync();
+
+        Journal.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void While_the_game_is_being_frozen_there_is_no_window_to_prepare()
+    {
+        Start();
+        Services.PausedStore.Hold = new TaskCompletionSource();
+        Host.Open();
+        Journal.Clear();
+
+        _ = Host.WarmUpAsync();
+
+        Journal.ShouldBeEmpty();
+    }
 }

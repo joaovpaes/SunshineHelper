@@ -13,6 +13,9 @@ internal sealed class JournalPauser(List<string> journal) : IProcessPauser
     /// <summary>What Windows answers to a request to freeze.</summary>
     public ProcessPauseResult FreezeResult { get; set; } = ProcessPauseResult.Done;
 
+    /// <summary>What Windows answers to a request to let run again.</summary>
+    public ProcessPauseResult UnfreezeResult { get; set; } = ProcessPauseResult.Done;
+
     /// <summary>When set, freezing and letting run fail with it (something nobody expects).</summary>
     public Exception? Error { get; set; }
 
@@ -25,7 +28,7 @@ internal sealed class JournalPauser(List<string> journal) : IProcessPauser
     public ProcessPauseResult Unfreeze(ProcessIdentity process)
     {
         journal.Add("unfreeze:" + process.Id.ToString(CultureInfo.InvariantCulture));
-        return Error is { } error ? throw error : ProcessPauseResult.Done;
+        return Error is { } error ? throw error : UnfreezeResult;
     }
 }
 
@@ -34,6 +37,9 @@ internal sealed class JournalElevatedTask(List<string> journal) : IElevatedGameC
 {
     /// <summary>When set, the task answers only after this is completed (a slow task).</summary>
     public TaskCompletionSource? Hold { get; set; }
+
+    /// <summary>What the Task Scheduler says; anything but finished means the task did not answer.</summary>
+    public ElevatedCloseStatus Status { get; set; } = ElevatedCloseStatus.Finished;
 
     /// <summary>When set, asking for the front fails with it.</summary>
     public Exception? FocusError { get; set; }
@@ -51,7 +57,7 @@ internal sealed class JournalElevatedTask(List<string> journal) : IElevatedGameC
             await hold.Task;
         }
 
-        return new ElevatedCloseAttempt(ElevatedCloseStatus.Finished, 0);
+        return new ElevatedCloseAttempt(Status, 0);
     }
 
     /// <summary>What the one run that freezes and brings forward answers.</summary>
@@ -65,7 +71,7 @@ internal sealed class JournalElevatedTask(List<string> journal) : IElevatedGameC
             await hold.Task;
         }
 
-        return new ElevatedCloseAttempt(ElevatedCloseStatus.Finished, (int)OneRunAnswer);
+        return new ElevatedCloseAttempt(Status, (int)OneRunAnswer);
     }
 
     public Task<bool> WaitForExitAsync(ProcessIdentity process, TimeSpan timeout, CancellationToken cancellationToken) =>

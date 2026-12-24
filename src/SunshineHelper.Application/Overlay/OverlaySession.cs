@@ -36,6 +36,8 @@ public sealed partial class OverlaySession
     private readonly OverlayFocus _focus;
     private readonly OverlayFreeze _freeze;
     private readonly OverlayInputGate _input;
+    private readonly OverlayWarmUp _warmUp;
+    private readonly OverlayOpening _opening;
     private readonly OverlayFrameTally _frames = new();
 
     // True while resolution, HDR or FPS are being changed or put back: the frame tally counts those waits apart (PV3).
@@ -52,8 +54,6 @@ public sealed partial class OverlaySession
     private TimeSpan _nextSlowFrameLog;
     private bool _refreshingWindows;
     private bool _makingPackage;
-    private bool _opening;
-    private TaskCompletionSource? _openCancelled;
 
     /// <summary>The app passes itself, <c>WindowsOverlayDesktop</c> and
     /// <c>DispatcherOverlayClock</c>; the characterization tests pass fakes (ROADMAP PC2a) and read the controller
@@ -69,13 +69,15 @@ public sealed partial class OverlaySession
         _timer = clock.CreateTicker(TimeSpan.FromMilliseconds(16));
         _input = new OverlayInputGate(host, clock, readInputOnOwnThread);
         _freeze = new OverlayFreeze(host, desktop, clock, () => _screen.Window is null && !_closing);
+        _warmUp = new OverlayWarmUp(host, desktop, clock, _screen);
+        _opening = new OverlayOpening(host, desktop, clock, _fireLog, _screen, _focus, _freeze, _input, _warmUp, StartTicking, NoteScreen);
         _timer.Tick += OnTick;
     }
 
     /// <summary>True while the overlay window is on screen, while it is closing (waiting for the
     /// buttons to be released) or while it waits for the game to freeze before it appears (Q2b): the
     /// combo does not open it again.</summary>
-    public bool IsOpen => _screen.Window is not null || _closing || _opening;
+    public bool IsOpen => _screen.Window is not null || _closing || _opening.Waiting;
 
     /// <summary>Called wherever <see cref="IsOpen"/> changes, for the parts of the app that look at the screen
     /// (ADR 0069).</summary>
@@ -97,13 +99,11 @@ public sealed partial class OverlaySession
         }
 
         TimeSpan openStarted = _clock.Elapsed;
-        _steps = new StepTimes(() => _clock.Elapsed);
+        _opening.Begin();
         _focus.Begin(_host.Settings.Current.Controller.Overlay.TakeFocus);
         _screen.Begin();
         _configured = false;
         _sessionId = null;
-        _timeoutNote = null;
-        _hidden = false;
         _game = null;
         _nextGameRead = TimeSpan.Zero;
         _nextRtssRead = TimeSpan.Zero;
@@ -133,148 +133,19 @@ public sealed partial class OverlaySession
         _lastScreen = OverlayScreen.Home;
         _nextWindowsRefresh = TimeSpan.Zero;
 
-        // Read before the overlay is on screen: after that, the overlay is the window in front.
-        // A game kept paused while another window is in front (A on the Windows screen) is
-        // already frozen: the overlay does not pause the window in front now on top of it.
-        _freeze.BeginOpen();
-        // D-OVERLAY-ADMIN-SEM-PAUSA: the game in front is read also without the pause, when the overlay
-        // takes the focus: over a program that runs as administrator the app's own request only fails
-        // (~400 ms), so the task must be asked at once. Everything that pauses is still guarded by _freeze.Requested.
-        ForegroundWindow pauseTarget = _freeze.Requested || _focus.Wanted ? _host.GetGameForeground() : ForegroundWindow.Nothing;
-
-        int frontBefore = _desktop.GetForegroundProcessId();
-        _focus.RememberFront();
-        _steps.Mark("prepare");
-
-        if (_freeze.Requested)
-        {
-            if (_focus.AppForOneRun(pauseTarget) is { } app)
-            {
-                OpenWithOneRun(openStarted, pauseTarget, frontBefore, app);
-                return;
-            }
-
-            if (_focus.UnlocksBeforeFreeze(pauseTarget))
-            {
-                _desktop.UnlockFocus();
-                _steps.Mark("unlock");
-            }
-
-            _opening = true;
-            NoteScreen();
-            _openCancelled = new TaskCompletionSource();
-            FreezeThenShowAsync(openStarted, pauseTarget, frontBefore).Observe(_fireLog, "overlay", "freeze then show");
-            return;
-        }
-
-        Show(openStarted, pauseTarget, frontBefore, early: null);
+        _opening.Start(openStarted);
     }
 
-    /// <summary>Puts the window on screen and starts what follows. <paramref name="early"/> is set
-    /// when the game was frozen before this (<see cref="FreezeThenShowAsync"/>); null when a game kept
-    /// paused behind another window was already frozen.</summary>
-    private void Show(TimeSpan openStarted, ForegroundWindow pauseTarget, int frontBefore, EarlyFreeze? early, OneRun? oneRun = null)
+    /// <summary>The window is on screen: the frames start.</summary>
+    private void StartTicking()
     {
-        if (early is not null)
-        {
-            _steps?.Mark("freeze");
-        }
-
-        // D-OVERLAY-ABRIR-ADMIN: which program is in front right after the game was frozen.
-        int frontAtShow = early is not null ? _desktop.GetForegroundProcessId() : frontBefore;
-        IOverlaySurface window = _desktop.CreateSurface(_host.GameNames.Display, CoverFor(early));
-        _screen.Attach(window);
-        NoteScreen();
-        _windowWarm = true;
-        _steps?.Mark("create");
-        _hidden = oneRun is not null;
-        if (_hidden)
-        {
-            window.OpenHidden();
-        }
-        else
-        {
-            window.Open(_focus.Wanted);
-        }
-
-        _steps?.Mark("show");
-        ForegroundWindow? elevatedFront = null;
-        string focus = "off";
-        if (_focus.Wanted && oneRun is null)
-        {
-            (focus, elevatedFront) = _focus.TakeAtShow(window, pauseTarget, frontAtShow);
-            _steps?.Mark("focus");
-        }
-
-        _input.Start();
-        _host.Log(DiagnosticLevel.Info, "overlay", "opened");
-        _focus.QuietPlayniteAtOpening();
-        _screen.Render();
         _lastTick = null;
         _frames.Restart();
         _timer.Start();
-        int openMs = (int)(_clock.Elapsed - openStarted).TotalMilliseconds;
-        if (_steps is { } steps)
-        {
-            steps.Mark("draw");
-            _host.Log(DiagnosticLevel.Info, "overlay", DiagnosticEvents.OverlayOpenSteps, steps.Describe("open steps"));
-        }
-
-        if (oneRun is not null)
-        {
-            RevealAfterOneRunAsync(window, pauseTarget, _desktop.ProgramName(frontBefore), openStarted, openMs, oneRun).Observe(_fireLog, "overlay", "reveal after one run");
-            return;
-        }
-
-        if (_focus.Wanted)
-        {
-            _focus.ConfirmAsync(window).Observe(_fireLog, "overlay", "confirm focus");
-        }
-
-        if (early is not null)
-        {
-            LogOpenReportAsync(window, focus, _desktop.ProgramName(frontBefore), early.Report, openMs, early.Freeze).Observe(_fireLog, "overlay", "log open report");
-            AfterFreezeFirstAsync(early).Observe(_fireLog, "overlay", "after freeze first");
-            if (elevatedFront is not null)
-            {
-                _focus.ThroughTaskAsync(elevatedFront, "when it opened").Observe(_fireLog, "overlay", "take front through task");
-            }
-
-            return;
-        }
-
-        LogOpenReportAsync(window, focus, _desktop.ProgramName(frontBefore), Task.FromResult("kept-from-before"), openMs).Observe(_fireLog, "overlay", "log open report");
-
-        if (elevatedFront is not null)
-        {
-            _focus.ThroughTaskAsync(elevatedFront, "when it opened").Observe(_fireLog, "overlay", "take front through task");
-        }
     }
 
-    /// <summary>Writes the line of this opening (<see cref="OverlayOpenReport"/>).</summary>
-    private async Task LogOpenReportAsync(IOverlaySurface window, string focus, string before, Task<string> pause, int openMs, string? freeze = null)
-    {
-        try
-        {
-            nint overlay = window.Handle;
-            string line = await OverlayOpenReport.BuildAsync(
-                focus,
-                before,
-                () => new FrontSample(
-                    _desktop.ProgramName(_desktop.GetForegroundProcessId()),
-                    _desktop.GetForeground() == overlay,
-                    !ReferenceEquals(_screen.Window, window)),
-                _clock.Delay,
-                pause,
-                openMs,
-                freeze);
-            _host.Log(DiagnosticLevel.Info, "overlay", DiagnosticEvents.OverlayOpenReport, line);
-        }
-        catch (Exception ex) when (ex is not OutOfMemoryException)
-        {
-            _host.Log(DiagnosticLevel.Warning, "overlay", "could not write the open report: " + ex.Message);
-        }
-    }
+    /// <summary>The first showing of the window, paid when a stream starts; see <see cref="OverlayWarmUp"/>.</summary>
+    public Task WarmUpAsync() => IsOpen ? Task.CompletedTask : _warmUp.RunAsync();
 
     /// <summary>Closes the overlay; see <see cref="CloseAsync"/>.</summary>
     public void Close() => _ = CloseAsync();
@@ -284,10 +155,10 @@ public sealed partial class OverlaySession
     /// section 2): a frozen game cannot take the focus or the keys of a shortcut.</summary>
     public async Task CloseAsync()
     {
-        if (_opening)
+        if (_opening.Waiting)
         {
-            // Not on screen yet: the opening ends here instead (FreezeThenShowAsync).
-            _openCancelled?.TrySetResult();
+            // Not on screen yet: the opening ends here instead.
+            _opening.Cancel();
             return;
         }
 
@@ -370,7 +241,7 @@ public sealed partial class OverlaySession
         _focus.KeepPlayniteQuiet(now);
 
         var held = _input.Read(now);
-        if (_hidden)
+        if (_opening.Hidden)
         {
             // Nothing to see yet: a button pressed now is not a choice in the overlay.
             _input.Rearm(held);
