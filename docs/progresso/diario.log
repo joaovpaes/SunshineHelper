@@ -393,3 +393,4 @@
 2026-12-24 | - | REF4 | feito | #607 | - | fix(app): Keep the loops of the app going after an error (REF4) | 196 | 0 | nao
 2026-12-24 | - | D-LACO-PARA-NO-ERRO | feito | #607 | - | fix(app): Keep the loops of the app going after an error (REF4) | 196 | 0 | nao
 2026-12-24 | - | REF5 | feito | #609 | - | refactor(app): Split AppHost by subject (REF5) | 1181 | 0 | nao
+2026-12-24 | - | REF10 | feito | #614 | - | refactor(tests): Split the large tests and the tablet scripts by subject (REF10) | 3620 | 0 | nao
