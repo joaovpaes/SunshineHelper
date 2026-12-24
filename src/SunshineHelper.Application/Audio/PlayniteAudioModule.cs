@@ -1,6 +1,7 @@
 using System.Text.Json.Nodes;
 using SunshineHelper.Application.Diagnostics;
 using SunshineHelper.Application.Features;
+using SunshineHelper.Application.Playnite;
 using SunshineHelper.Application.Session;
 using SunshineHelper.Domain.Features;
 using SunshineHelper.Domain.Session;
@@ -21,7 +22,7 @@ public sealed class PlayniteAudioModule : IEnvironmentModule
     private const string LogArea = "audio";
 
     private readonly IPlayniteMixer _mixer;
-    private readonly IPlayniteGameSignal _game;
+    private readonly IPlayniteGameReader _game;
     private readonly IPlayniteMuteNote _note;
     private readonly IFeatureFlags _flags;
     private readonly IDiagnosticLog _log;
@@ -30,7 +31,7 @@ public sealed class PlayniteAudioModule : IEnvironmentModule
 
     public PlayniteAudioModule(
         IPlayniteMixer mixer,
-        IPlayniteGameSignal game,
+        IPlayniteGameReader game,
         IPlayniteMuteNote note,
         IFeatureFlags flags,
         IDiagnosticLog log)

@@ -100,9 +100,14 @@ public sealed class ProblemMarkerTests
     private static ProblemMarker Marker(FakeStore store, string? gameJson = null) =>
         new(store, new FakeGame(gameJson), new FakeTimeProvider(_now), NullDiagnosticLog.Instance);
 
-    private sealed class FakeGame(string? json) : IPlayniteGameSource
+    private sealed class FakeGame(string? json) : IPlayniteGameReader
     {
-        public string? Read() => json;
+        public PlayniteGameRecord? GameThatMayBeOpen() => PlayniteGameRecord.TryParse(json);
+
+        /// <summary>The mark never asks whether a game is open: the one left behind counts too.</summary>
+        public bool GameIsOpen() => throw new NotSupportedException();
+
+        public IDisposable Watch(Action changed) => throw new NotSupportedException();
     }
 
     private sealed class FakeStore : IProblemStore

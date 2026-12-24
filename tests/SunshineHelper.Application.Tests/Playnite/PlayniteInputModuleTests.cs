@@ -1,5 +1,4 @@
 using Shouldly;
-using SunshineHelper.Application.Audio;
 using SunshineHelper.Application.CloseGame;
 using SunshineHelper.Application.Diagnostics;
 using SunshineHelper.Application.Playnite;
@@ -356,7 +355,7 @@ public class PlayniteInputModuleTests
         public void Write(DiagnosticLevel level, string area, string message) => Messages.Add(message);
     }
 
-    private sealed class FakeSignal : IPlayniteGameSignal
+    private sealed class FakeSignal : IPlayniteGameReader
     {
         private Action? _changed;
 
@@ -365,6 +364,9 @@ public class PlayniteInputModuleTests
         public bool Watching => _changed is not null;
 
         public bool GameIsOpen() => IsOpen;
+
+        /// <summary>The controller never asks which game: only whether one is open.</summary>
+        public PlayniteGameRecord? GameThatMayBeOpen() => throw new NotSupportedException();
 
         public IDisposable Watch(Action changed)
         {

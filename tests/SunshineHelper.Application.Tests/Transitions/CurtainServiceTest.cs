@@ -1,5 +1,4 @@
 using Shouldly;
-using SunshineHelper.Application.Audio;
 using SunshineHelper.Application.CloseGame;
 using SunshineHelper.Application.Launcher;
 using SunshineHelper.Application.Pause;
@@ -111,11 +110,14 @@ public abstract class CurtainServiceTest : ICurtainSurface, IPlayniteNoticeSourc
         public void Dispose() => action();
     }
 
-    private protected sealed class FakeSignal : IPlayniteGameSignal
+    private protected sealed class FakeSignal : IPlayniteGameReader
     {
         public bool Open { get; set; }
 
         public bool GameIsOpen() => Open;
+
+        /// <summary>The curtain never asks which game: only whether one is open.</summary>
+        public PlayniteGameRecord? GameThatMayBeOpen() => throw new NotSupportedException();
 
         public IDisposable Watch(Action changed) => throw new NotSupportedException();
     }

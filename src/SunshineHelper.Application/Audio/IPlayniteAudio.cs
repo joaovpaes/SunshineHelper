@@ -24,16 +24,6 @@ public interface IPlayniteMixer
     int SetMuted(bool muted);
 }
 
-/// <summary>Whether a game is open through Playnite, from <c>playnite-game.json</c> (ADR 0022).</summary>
-public interface IPlayniteGameSignal
-{
-    bool GameIsOpen();
-
-    /// <summary>Calls <paramref name="changed"/> when the file appears, changes or goes away: by file
-    /// system event, never by a polling loop (P13). Dispose to stop.</summary>
-    IDisposable Watch(Action changed);
-}
-
 /// <summary>The note <c>playnite-audio-muted.json</c>: proof that this app (not the person) muted
 /// Playnite. Written before muting, deleted after unmuting.</summary>
 public interface IPlayniteMuteNote

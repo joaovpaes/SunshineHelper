@@ -2,14 +2,6 @@ using SunshineHelper.Application.Diagnostics;
 
 namespace SunshineHelper.Application.Playnite;
 
-/// <summary>Where the extension's file is read from (the app's data folder).</summary>
-public interface IPlayniteGameSource
-{
-    /// <summary>The file's text, or null when there is none (the extension is not installed, or
-    /// no game it knows is running) or it is too big or cannot be read. Never throws.</summary>
-    string? Read();
-}
-
 /// <summary>What the resolver needs to know about running programs.</summary>
 public interface IGameProcessLookup
 {
@@ -39,18 +31,18 @@ public sealed class GameNameResolver
 {
     private const string Area = "playnite";
 
-    private readonly IPlayniteGameSource _source;
+    private readonly IPlayniteGameReader _playniteGame;
     private readonly IGameProcessLookup _processes;
     private readonly IDiagnosticLog _log;
     private readonly Dictionary<string, string> _known = new(StringComparer.OrdinalIgnoreCase);
     private readonly Lock _gate = new();
 
-    public GameNameResolver(IPlayniteGameSource source, IGameProcessLookup processes, IDiagnosticLog? log = null)
+    public GameNameResolver(IPlayniteGameReader playniteGame, IGameProcessLookup processes, IDiagnosticLog? log = null)
     {
-        ArgumentNullException.ThrowIfNull(source);
+        ArgumentNullException.ThrowIfNull(playniteGame);
         ArgumentNullException.ThrowIfNull(processes);
 
-        _source = source;
+        _playniteGame = playniteGame;
         _processes = processes;
         _log = log ?? NullDiagnosticLog.Instance;
     }
@@ -133,7 +125,7 @@ public sealed class GameNameResolver
     {
         try
         {
-            return PlayniteGameRecord.TryParse(_source.Read());
+            return _playniteGame.GameThatMayBeOpen();
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
         {

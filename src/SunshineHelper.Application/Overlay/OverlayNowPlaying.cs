@@ -1,4 +1,3 @@
-using SunshineHelper.Application.Audio;
 using SunshineHelper.Application.Playnite;
 using SunshineHelper.Application.Transitions;
 
@@ -15,7 +14,7 @@ public sealed record OverlayNowPlaying(OverlayGame? Game, TimeSpan? Streaming);
 /// <summary>Reads the open game for the card: what the Playnite extension wrote, only while the file
 /// still means a game is open, with its picture (the cache of the curtain). Data only: shown, never
 /// used to decide anything (ADR 0022).</summary>
-public sealed class NowPlayingReader(IPlayniteGameSource source, IPlayniteGameSignal signal, ICurtainCovers covers, Func<int?> confirmedProcessId)
+public sealed class NowPlayingReader(IPlayniteGameReader playniteGame, ICurtainCovers covers, Func<int?> confirmedProcessId)
 {
     private readonly Lock _gate = new();
     private (PlayniteGameRecord Record, OverlayGame Game)? _last;
@@ -28,7 +27,7 @@ public sealed class NowPlayingReader(IPlayniteGameSource source, IPlayniteGameSi
         PlayniteGameRecord? record;
         try
         {
-            record = signal.GameIsOpen() ? PlayniteGameRecord.TryParse(source.Read()) : null;
+            record = playniteGame.GameIsOpen() ? playniteGame.GameThatMayBeOpen() : null;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
         {

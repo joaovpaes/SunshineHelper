@@ -1,5 +1,4 @@
 using System.Text.Json.Nodes;
-using SunshineHelper.Application.Audio;
 using SunshineHelper.Application.Channel;
 using SunshineHelper.Application.CloseGame;
 using SunshineHelper.Application.Diagnostics;
@@ -67,7 +66,7 @@ public sealed class PlayniteInputModule : IEnvironmentModule
     /// <summary>Looking for the window reads the process list, so it is not done at that pace (P13).</summary>
     private static readonly TimeSpan _findEvery = TimeSpan.FromSeconds(2);
 
-    private readonly IPlayniteGameSignal _game;
+    private readonly IPlayniteGameReader _game;
     private readonly IPlayniteWindowFinder _finder;
     private readonly Func<ForegroundWindow> _front;
     private readonly IPlayniteActivation _activation;
@@ -83,7 +82,7 @@ public sealed class PlayniteInputModule : IEnvironmentModule
     private bool _open;
 
     public PlayniteInputModule(
-        IPlayniteGameSignal game,
+        IPlayniteGameReader game,
         IPlayniteWindowFinder finder,
         Func<ForegroundWindow> front,
         IPlayniteActivation activation,

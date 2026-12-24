@@ -1,8 +1,8 @@
 using Shouldly;
-using SunshineHelper.Application.Audio;
 using SunshineHelper.Application.CloseGame;
 using SunshineHelper.Application.Diagnostics;
 using SunshineHelper.Application.Pause;
+using SunshineHelper.Application.Playnite;
 using SunshineHelper.Application.Session;
 using SunshineHelper.Application.Tests.Channel;
 using SunshineHelper.Application.Tests.Controller;
@@ -472,11 +472,14 @@ public sealed class EndSessionServiceTests
         }
     }
 
-    private sealed class FakeSignal : IPlayniteGameSignal
+    private sealed class FakeSignal : IPlayniteGameReader
     {
         public bool Open { get; set; }
 
         public bool GameIsOpen() => Open;
+
+        /// <summary>Ending the session never asks which game: only whether one is open.</summary>
+        public PlayniteGameRecord? GameThatMayBeOpen() => throw new NotSupportedException();
 
         public IDisposable Watch(Action changed) => throw new NotSupportedException();
     }

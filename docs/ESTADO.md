@@ -2,10 +2,9 @@
 Última atualização: 2026-12-23 · estável `v0.1.0` · preview `v0.2.0-preview.8` (teste: #575)
 
 ## Agora
-- **Próximo: REF9c** (ADR 0069, regra 5, sem mudar comportamento): uma leitura só do `playnite-game.json` no app, com as duas respostas (jogo
-  aberto; jogo que pode ter ficado aberto). Ramo `refactor/ref9c-playnite-game-file`, só com este registro. Antes, ler a passagem de
-  bastão do #592 (REF9b). Para provar igual: a cortina de antes e a de agora lado a lado, em
-  `docs/plano/briefings/comparador-cortina-ref9b.zip`, fora do git
+- **Próximo: REF9d** (ADR 0069, sem mudar comportamento): a loja e a tela do app (cortina, overlay, aviso) no dono do estado; saem os
+  atalhos entre as janelas. Antes, ler a passagem de bastão do PR da REF9c. Para provar igual: o antes e o agora lado a lado, em
+  `docs/plano/briefings/comparador-leitura-ref9c.zip`, fora do git
 - **Linha de base do Refino:** feita (abaixo). Cópia em `docs/plano/briefings/linha-de-base-refino-2026-12-23`, fora do git
 - **Plano até a `rc.1`, aceito pelo João em 2026-12-23:** `docs/plano/plano-2026-12-23.md` (causa, prova, código e decisões de cada etapa)
 - **Ordem:** Refino (REF1 a REF10) → FL2 a FL4 (fluidez) → CE1 a CE5 (controle do estado) → E6 → `rc.1`

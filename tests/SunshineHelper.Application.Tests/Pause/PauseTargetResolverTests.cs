@@ -289,11 +289,16 @@ public sealed partial class PauseTargetResolverTests
         }
     }
 
-    private sealed class FakeSource : IPlayniteGameSource
+    private sealed class FakeSource : IPlayniteGameReader
     {
         public string? Text { get; set; }
 
-        public string? Read() => Text;
+        public PlayniteGameRecord? GameThatMayBeOpen() => PlayniteGameRecord.TryParse(Text);
+
+        /// <summary>Whoever looks for the game never asks whether a game is open: the one left behind counts too.</summary>
+        public bool GameIsOpen() => throw new NotSupportedException();
+
+        public IDisposable Watch(Action changed) => throw new NotSupportedException();
     }
 
     private sealed class FakeLookup : IGameProcessLookup

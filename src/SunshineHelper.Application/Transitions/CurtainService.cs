@@ -1,5 +1,4 @@
 using System.Globalization;
-using SunshineHelper.Application.Audio;
 using SunshineHelper.Application.Channel;
 using SunshineHelper.Application.CloseGame;
 using SunshineHelper.Application.Diagnostics;
@@ -98,7 +97,7 @@ public sealed class CurtainService
     private readonly TimeProvider _time;
     private readonly IDiagnosticLog _log;
     private readonly IGameWindowWatch _gameWatch;
-    private readonly IPlayniteGameSignal _playniteGame;
+    private readonly IPlayniteGameReader _playniteGame;
     private readonly LiveSessionOwner _live;
     private readonly CurtainTimings _timings = CurtainTimings.Default;
 
@@ -147,7 +146,7 @@ public sealed class CurtainService
         TimeProvider time,
         IDiagnosticLog log,
         IGameWindowWatch gameWatch,
-        IPlayniteGameSignal playniteGame,
+        IPlayniteGameReader playniteGame,
         LauncherIdentifier launchers,
         LiveSessionOwner live,
         Func<bool>? gateRunning = null,

@@ -1,6 +1,6 @@
 using System.Globalization;
-using SunshineHelper.Application.Audio;
 using SunshineHelper.Application.Diagnostics;
+using SunshineHelper.Application.Playnite;
 using SunshineHelper.Application.Session;
 using SunshineHelper.Domain.Session;
 
@@ -63,7 +63,7 @@ public sealed record EndSessionOutcome(EndSessionResult Result, string? ProcessN
 public sealed class EndSessionService(
     QuitGameCloser games,
     IEndSessionPlaynite playnite,
-    IPlayniteGameSignal gameSignal,
+    IPlayniteGameReader playniteGame,
     SessionStatusReader status,
     TimeProvider time,
     Func<TimeSpan, CancellationToken, Task> delay,
@@ -152,7 +152,7 @@ public sealed class EndSessionService(
                     game.Process.Name);
             }
 
-            bool recorded = await WaitAsync(() => !gameSignal.GameIsOpen(), RecordTimeout, cancellationToken).ConfigureAwait(false);
+            bool recorded = await WaitAsync(() => !playniteGame.GameIsOpen(), RecordTimeout, cancellationToken).ConfigureAwait(false);
             log.Write(
                 recorded ? DiagnosticLevel.Info : DiagnosticLevel.Warning,
                 Area,

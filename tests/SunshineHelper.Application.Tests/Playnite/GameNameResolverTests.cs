@@ -223,13 +223,18 @@ public sealed class GameNameResolverTests
         _resolver.Display("bravo").ShouldBe("bravo");
     }
 
-    private sealed class FakeSource : IPlayniteGameSource
+    private sealed class FakeSource : IPlayniteGameReader
     {
         public string? Text { get; set; }
 
         public Exception? Throw { get; set; }
 
-        public string? Read() => Throw is null ? Text : throw Throw;
+        public PlayniteGameRecord? GameThatMayBeOpen() => Throw is null ? PlayniteGameRecord.TryParse(Text) : throw Throw;
+
+        /// <summary>The name never asks whether a game is open: the one left behind counts too.</summary>
+        public bool GameIsOpen() => throw new NotSupportedException();
+
+        public IDisposable Watch(Action changed) => throw new NotSupportedException();
     }
 
     private sealed class FakeLookup : IGameProcessLookup
