@@ -2,8 +2,9 @@
 Última atualização: 2026-12-24 · estável `v0.1.0` · preview `v0.2.0-preview.8` (teste: #575)
 
 ## Agora
-- **Próximo: os 2 defeitos achados no REF3**, num PR só: D-OVERLAY-PRESO-NO-ERRO e D-SUNSHINE-CAIU-SEM-VOLTA. Depois, REF4
-- **REF3 feito:** erro pego pela sessão deixa o motivo no log (`orchestrator#1011` a `#1015`); um teste barra erro mudo nela e no overlay
+- **Próximo: REF4** (tarefas soltas pelo `SafeFire`, `Thread.Sleep` fora da linha da tela). Contar de novo antes
+- **REF3 feito:** erro pego pela sessão deixa o motivo no log (`orchestrator#1011` a `#1015`). 2 defeitos corrigidos: ação que para no meio
+  devolve os botões (`overlay#2012`); Sunshine caiu com o arquivo da sessão em uso: o app tenta de novo
 - **REF2 feito:** a `OverlaySession` virou 13 peças. Comparador: `docs/plano/briefings/comparador-overlay-ref2.zip` (fora do git)
 - **Linha de base do Refino:** feita (abaixo). Cópia em `docs/plano/briefings/linha-de-base-refino-2026-12-23`, fora do git
 - **Plano até a `rc.1`, aceito pelo João em 2026-12-23:** `docs/plano/plano-2026-12-23.md` (causa, prova, código e decisões de cada etapa)
