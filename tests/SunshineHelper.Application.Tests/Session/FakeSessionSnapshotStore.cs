@@ -30,6 +30,32 @@ internal sealed class FakeSessionSnapshotStore : ISessionSnapshotStore
 
     public Exception? ThrowOnDelete { get; set; }
 
+    private readonly List<TaskCompletionSource> _heldReads = [];
+
+    /// <summary>True: a read answers only at <see cref="ReleaseReads"/> (a slow disk).</summary>
+    public bool HoldReads { get; set; }
+
+    /// <summary>Answers the reads held until now, one at a time, on the caller's thread: of two waits on the same
+    /// task, .NET would run one on another thread.</summary>
+    public void ReleaseReads()
+    {
+        HoldReads = false;
+        TaskCompletionSource[] held = [.. _heldReads];
+        _heldReads.Clear();
+        foreach (TaskCompletionSource read in held)
+        {
+            read.SetResult();
+        }
+    }
+
+    private async Task<string?> ReadLaterAsync()
+    {
+        var held = new TaskCompletionSource();
+        _heldReads.Add(held);
+        await held.Task;
+        return Content;
+    }
+
     public Task<string?> ReadAsync(CancellationToken cancellationToken)
     {
         if (ThrowOnRead is not null)
@@ -37,7 +63,7 @@ internal sealed class FakeSessionSnapshotStore : ISessionSnapshotStore
             throw ThrowOnRead;
         }
 
-        return Task.FromResult(Content);
+        return HoldReads ? ReadLaterAsync() : Task.FromResult(Content);
     }
 
     public Task WriteAtomicAsync(string content, CancellationToken cancellationToken)
