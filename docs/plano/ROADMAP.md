@@ -72,7 +72,7 @@ As linhas estão na ordem de execução.
 | REF9c | Uma leitura só do `playnite-game.json` no app, com as duas respostas (jogo aberto; jogo que pode ter ficado aberto) | — | 0.2 | Refino | feito | REF9a | 0069 | — |
 | REF9d | A loja e a tela do app no registro; saem os atalhos entre as janelas | — | 0.2 | Refino | feito | REF9b | 0069 | — |
 | REF2 | Separar a OverlaySession por função, um PR por fatia; nenhum arquivo acima de ~500 linhas; desenho com Opus | — | 0.2 | Refino | a fazer | REF1, REF9 | — | — |
-| REF2a | O que a tela mostra (janela, menu, nota, linha de estado, ocupado): `OverlayPresenter` | — | 0.2 | Refino | a fazer | REF9 | — | — |
+| REF2a | O que a tela mostra (janela, menu, nota, linha de estado, ocupado): `OverlayPresenter` | — | 0.2 | Refino | feito | REF9 | — | — |
 | REF2b | Quem está na frente (pedir, conferir e devolver o foco; calar o Playnite): `OverlayFocus` | — | 0.2 | Refino | a fazer | REF2a | — | — |
 | REF2c | A abertura (congelar antes de mostrar, uma ida só ao auxiliar, preparar a janela): `OverlayOpening` e `OverlayWarmUp` | — | 0.2 | Refino | a fazer | REF2b | — | — |
 | REF2d | Trocar ajustes, restaurar, salvar e criar perfil: `OverlaySessionChanges` e `OverlayProfileSaving` | — | 0.2 | Refino | a fazer | REF2b | — | — |
