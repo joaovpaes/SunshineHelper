@@ -384,3 +384,4 @@
 2026-12-24 | - | REF2g | feito | #601 | - | refactor(overlay): Give the ways out and the Problem tab classes of their own (REF2g) | 769 | 0 | nao
 2026-12-24 | - | REF2 | feito | #601 | - | refactor(overlay): Give the ways out and the Problem tab classes of their own (REF2g) | 769 | 0 | nao
 2026-12-24 | - | I34 | feito | #601 | - | refactor(overlay): Give the ways out and the Problem tab classes of their own (REF2g) | 769 | 0 | nao
+2026-12-24 | - | REF3 | feito | #602 | - | refactor(session): Log the reason of every failure the session catches (REF3) | 80 | 0 | nao

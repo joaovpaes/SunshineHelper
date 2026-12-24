@@ -157,6 +157,61 @@ public class SunshineProcessWatchdogTests
         test.StepsOf("revert").Split(',', StringSplitOptions.RemoveEmptyEntries).Length.ShouldBe(reverts);
     }
 
+    [Theory]
+    [InlineData(2)] // conferir se a sessão ainda é a mesma
+    [InlineData(3)] // a própria restauração
+    public async Task Arquivo_da_sessao_em_uso_na_hora_de_restaurar_e_tentado_de_novo(int busyRead)
+    {
+        // D-SUNSHINE-CAIU-SEM-VOLTA: nada foi restaurado, e o vigia dava a sessão por resolvida.
+        var cancellationToken = TestContext.Current.CancellationToken;
+        var test = new OrchestratorTest();
+        var probe = new FakeSunshineProcessProbe { Running = { SunshinePid } };
+        using var handler = NewHandler(test);
+        var watchdog = new SunshineProcessWatchdog(probe, handler, test.Store);
+        await StartSessionAsync(test);
+        await watchdog.CheckAsync(cancellationToken);
+        probe.Running.Clear();
+        await watchdog.CheckAsync(cancellationToken);
+
+        test.Store.BusyRead = busyRead; // a 1ª leitura é a do próprio vigia
+        (await watchdog.CheckAsync(cancellationToken)).ShouldBeTrue();
+        test.Environment.ShouldBe("applied,applied,applied");
+
+        (await watchdog.CheckAsync(cancellationToken)).ShouldBeTrue();
+        test.Environment.ShouldBe("original,original,original");
+        test.Store.Exists().ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task Restauracao_que_falha_sem_conseguir_anotar_nao_e_repetida()
+    {
+        // O arquivo pode ser lido e não gravado (disco cheio): repetir só repetiria a falha (ADR 0013).
+        var cancellationToken = TestContext.Current.CancellationToken;
+        var test = new OrchestratorTest();
+        var probe = new FakeSunshineProcessProbe { Running = { SunshinePid } };
+        using var handler = NewHandler(test);
+        var watchdog = new SunshineProcessWatchdog(probe, handler, test.Store);
+        await StartSessionAsync(test);
+        test.Modules[0].RevertThrows = new InvalidOperationException("falhou de propósito");
+        test.Store.FailWriteAfter = test.Store.WriteCount;
+        string? before = test.Store.Content;
+
+        await watchdog.CheckAsync(cancellationToken);
+        probe.Running.Clear();
+        await watchdog.CheckAsync(cancellationToken);
+        (await watchdog.CheckAsync(cancellationToken)).ShouldBeTrue();
+        string reverts = test.StepsOf("revert");
+        reverts.ShouldNotBeEmpty();
+
+        for (int i = 0; i < 4; i++)
+        {
+            (await watchdog.CheckAsync(cancellationToken)).ShouldBeFalse();
+        }
+
+        test.StepsOf("revert").ShouldBe(reverts);
+        test.Store.Content.ShouldBe(before);
+    }
+
     [Fact]
     public async Task Sessao_nova_volta_a_ser_vigiada()
     {
@@ -233,6 +288,44 @@ public class SunshineProcessWatchdogTests
 
         response.State.ShouldBe(ChannelState.NothingToDo);
         test.Store.Exists().ShouldBeTrue();
+    }
+
+    [Theory]
+    [InlineData(1)] // conferir se a sessão ainda é a mesma
+    [InlineData(2)] // a própria restauração
+    public async Task Fim_condicional_com_o_arquivo_em_uso_diz_que_nada_foi_decidido(int busyRead)
+    {
+        var cancellationToken = TestContext.Current.CancellationToken;
+        var test = new OrchestratorTest();
+        using var handler = NewHandler(test);
+        await StartSessionAsync(test);
+        string? sessionId = await test.Orchestrator.ReadSessionIdAsync(cancellationToken);
+        sessionId.ShouldNotBeNull();
+        test.Store.BusyRead = busyRead;
+
+        var response = await handler.EndSessionIfCurrentAsync(sessionId, SessionEndReason.SunshineExited, cancellationToken);
+
+        response.Ok.ShouldBeFalse();
+        response.State.ShouldBeNull();
+        response.Error.ShouldNotBeNullOrEmpty();
+        test.Environment.ShouldBe("applied,applied,applied");
+    }
+
+    [Fact]
+    public async Task Fim_condicional_que_falha_ao_restaurar_diz_que_falhou()
+    {
+        var cancellationToken = TestContext.Current.CancellationToken;
+        var test = new OrchestratorTest();
+        using var handler = NewHandler(test);
+        await StartSessionAsync(test);
+        string? sessionId = await test.Orchestrator.ReadSessionIdAsync(cancellationToken);
+        sessionId.ShouldNotBeNull();
+        test.Modules[0].RevertThrows = new InvalidOperationException("falhou de propósito");
+
+        var response = await handler.EndSessionIfCurrentAsync(sessionId, SessionEndReason.SunshineExited, cancellationToken);
+
+        response.Ok.ShouldBeFalse();
+        response.State.ShouldBe(ChannelState.Failed);
     }
 
     [Fact]

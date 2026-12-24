@@ -219,6 +219,8 @@ internal sealed class FakeOverlayServices : IOverlayServices, IDisposable
 
     public void Log(DiagnosticLevel level, string source, string message) => Lines.Write(level, source, message);
 
+    public void Log(DiagnosticLevel level, string source, DiagnosticEvent logEvent, string message) => Lines.Write(level, source, logEvent, message);
+
     /// <summary>What marking a problem answers; it runs off the test's thread.</summary>
     public Func<ProblemMark> MarkAnswer { get; set; } = () => new ProblemMark(true, "problema-test", "-", 0, false);
 

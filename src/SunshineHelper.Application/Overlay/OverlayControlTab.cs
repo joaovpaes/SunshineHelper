@@ -11,14 +11,14 @@ namespace SunshineHelper.Application.Overlay;
 internal sealed class OverlayControlTab
 {
     private readonly IOverlayServices _host;
-    private readonly OverlayHostLog _log;
+    private readonly OverlayActionWatch _actions;
     private readonly OverlayPresenter _screen;
     private readonly OverlayInputGate _input;
 
-    public OverlayControlTab(IOverlayServices host, OverlayHostLog log, OverlayPresenter screen, OverlayInputGate input)
+    public OverlayControlTab(IOverlayServices host, OverlayActionWatch actions, OverlayPresenter screen, OverlayInputGate input)
     {
         _host = host;
-        _log = log;
+        _actions = actions;
         _screen = screen;
         _input = input;
     }
@@ -31,7 +31,7 @@ internal sealed class OverlayControlTab
         _input.SyncSuspension(_screen.Model.ControlSuspendsCombos);
         if (request == OverlayRequest.SaveControl)
         {
-            SaveAsync().Observe(_log, "overlay", "save control");
+            Save();
         }
 
         ShowNotice();
@@ -52,7 +52,10 @@ internal sealed class OverlayControlTab
         _host.Log(DiagnosticLevel.Info, "overlay", "combo recording ended without saving: " + notice);
     }
 
-    public async Task SaveAsync()
+    /// <summary>Saves what a press or a recording asked for.</summary>
+    public void Save() => _actions.Start(SaveAsync, "save control", "Overlay.Control.SaveFailed");
+
+    private async Task SaveAsync()
     {
         var edit = _screen.Model.Control?.PendingEdit;
         string log = _screen.Model.Control?.PendingEditLog ?? "settings";

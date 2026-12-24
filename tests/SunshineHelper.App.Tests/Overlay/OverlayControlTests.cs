@@ -214,6 +214,36 @@ public sealed class OverlayControlTests : OverlayHostTest
     }
 
     [Fact]
+    public void A_new_overlay_combo_whose_save_stops_halfway_gives_the_buttons_back()
+    {
+        // This save is asked by the recording, not by a press (D-OVERLAY-PRESO-NO-ERRO).
+        StartRecording(ControllerSettings.OverlayComboId, holdMs: ComboSettings.MinHoldMs);
+        HoldAndLetGo(NewCombo);
+        Press(GamepadButtons.A);
+        Services.SaveError = new NotSupportedException("broken");
+
+        Services.Gamepad.Held = NewCombo;
+        SpinWait.SpinUntil(
+            () =>
+            {
+                Step();
+                return Control.Recording is null;
+            },
+            TimeSpan.FromSeconds(10)).ShouldBeTrue();
+        Services.Gamepad.Held = GamepadButtons.None;
+        Step();
+
+        Surface.View!.Note.ShouldBe("Overlay.Control.SaveFailed");
+        Surface.View.Busy.ShouldBeFalse();
+        for (int i = 0; i < 4 && Host.IsOpen; i++)
+        {
+            Press(GamepadButtons.B);
+        }
+
+        Host.IsOpen.ShouldBeFalse();
+    }
+
+    [Fact]
     public void Holding_the_new_overlay_combo_saves_it()
     {
         // The recording counts the hold on the clock of the PC, not on the one of the overlay: half a second for real.

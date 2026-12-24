@@ -109,6 +109,23 @@ public class TriggerChannelHandlerTests
     }
 
     [Fact]
+    public async Task SessionEnd_com_o_arquivo_da_sessao_em_uso_responde_failed()
+    {
+        var test = new OrchestratorTest();
+        var profile = TestProfiles.FollowClient();
+        using var handler = NewHandler(test, Settings(defaultProfileId: profile.Id, profile));
+        await handler.HandleAsync(StartRequest(), TestContext.Current.CancellationToken);
+        test.Store.BusyRead = 1;
+
+        var response = await handler.HandleAsync(EndRequest(), TestContext.Current.CancellationToken);
+
+        response.Ok.ShouldBeFalse();
+        response.State.ShouldBe(ChannelState.Failed);
+        response.Error.ShouldNotBeNullOrEmpty();
+        test.Environment.ShouldBe("applied,applied,applied");
+    }
+
+    [Fact]
     public async Task HandleAsync_versao_de_protocolo_nao_suportada_responde_erro()
     {
         var test = new OrchestratorTest();

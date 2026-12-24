@@ -488,6 +488,15 @@ public sealed class OverlayModel
         PendingChange = null;
     }
 
+    /// <summary>Called by the window when what it was asked for stopped halfway: nothing is waited for any more, and what
+    /// was picked stays pending.</summary>
+    public void RequestStopped()
+    {
+        ChangeFinished(succeeded: false);
+        ControlSaveFinished(succeeded: false);
+        Windows?.ActionFinished();
+    }
+
     /// <summary>Applies one press and says what the window has to do about it.</summary>
     public OverlayRequest Handle(NavInput input)
     {

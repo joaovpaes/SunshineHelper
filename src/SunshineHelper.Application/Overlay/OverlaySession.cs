@@ -26,6 +26,7 @@ public sealed class OverlaySession
     private readonly IOverlayClock _clock;
     private readonly IOverlayTicker _timer;
     private readonly OverlayPresenter _screen;
+    private readonly OverlayActionWatch _actions;
     private readonly OverlayFocus _focus;
     private readonly OverlayFreeze _freeze;
     private readonly OverlayInputGate _input;
@@ -55,6 +56,7 @@ public sealed class OverlaySession
         _desktop = desktop;
         _clock = clock;
         _screen = new OverlayPresenter(host, desktop);
+        _actions = new OverlayActionWatch(host, _fireLog, _screen);
         _focus = new OverlayFocus(host, desktop, clock, _screen, _fireLog);
         _timer = clock.CreateTicker(TimeSpan.FromMilliseconds(16));
         _input = new OverlayInputGate(host, clock, readInputOnOwnThread);
@@ -66,7 +68,7 @@ public sealed class OverlaySession
         _features = new OverlayFeatureRows(host, clock, _screen);
         _watch = new OverlayStatusWatch(host, desktop, clock, _fireLog, _screen, _freeze, _changes, _features, Close);
         _windows = new OverlayWindowsTab(host, desktop, clock, _fireLog, _screen, _input, _freeze, _focus, CloseAsync);
-        _control = new OverlayControlTab(host, _fireLog, _screen, _input);
+        _control = new OverlayControlTab(host, _actions, _screen, _input);
         _leaving = new OverlayLeaving(host, clock, _fireLog, _screen, _input, _freeze, _focus, CloseAsync);
         _problem = new OverlayProblemTab(host, desktop, _screen, package => PackageCreated?.Invoke(package));
         _timer.Tick += OnTick;
@@ -285,28 +287,28 @@ public sealed class OverlaySession
                 Close();
                 return false;
             case OverlayRequest.RestoreNow:
-                _changes.RestoreNowAsync().Observe(_fireLog, "overlay", "restore now");
+                _actions.Start(_changes.RestoreNowAsync, "restore now", "Overlay.RestoreFailed");
                 break;
             case OverlayRequest.ApplyChange:
-                _changes.ApplyAsync().Observe(_fireLog, "overlay", "apply change");
+                _actions.Start(_changes.ApplyAsync, "apply change", "Overlay.ChangeFailed");
                 break;
             case OverlayRequest.SaveControl:
-                _control.SaveAsync().Observe(_fireLog, "overlay", "save control");
+                _control.Save();
                 break;
             case OverlayRequest.SaveProfile:
-                _profiles.SaveAsync().Observe(_fireLog, "overlay", "save to profile");
+                _actions.Start(_profiles.SaveAsync, "save to profile", "Overlay.Adjust.SaveFailed");
                 break;
             case OverlayRequest.CreateProfile:
-                _profiles.CreateAsync().Observe(_fireLog, "overlay", "create profile");
+                _actions.Start(_profiles.CreateAsync, "create profile", "Overlay.NewProfile.Failed");
                 break;
             case OverlayRequest.ToggleRtssOsd:
-                _features.ToggleRtssOsdAsync().Observe(_fireLog, "overlay", "toggle RTSS statistics");
+                _actions.Start(_features.ToggleRtssOsdAsync, "toggle RTSS statistics", "Overlay.RtssOsd.Failed");
                 break;
             case OverlayRequest.ToggleMouse:
-                _features.ToggleMouseAsync().Observe(_fireLog, "overlay", "toggle mouse pointer");
+                _actions.Start(_features.ToggleMouseAsync, "toggle mouse pointer", "Overlay.Mouse.Failed");
                 break;
             case OverlayRequest.OpenRtss:
-                _features.OpenRtssAsync().Observe(_fireLog, "overlay", "open RTSS");
+                _actions.Start(_features.OpenRtssAsync, "open RTSS", "Overlay.Rtss.Failed");
                 break;
             case OverlayRequest.CreatePackage:
                 _problem.CreatePackageAsync().Observe(_fireLog, "overlay", "create package");
@@ -317,22 +319,22 @@ public sealed class OverlaySession
             case OverlayRequest.BringWindowToFront:
                 if (_screen.Model.PendingWindow is { } chosen)
                 {
-                    _windows.BringToFrontAsync(chosen).Observe(_fireLog, "overlay", "bring window to front");
+                    _actions.Start(() => _windows.BringToFrontAsync(chosen), "bring window to front", "Overlay.Windows.FocusRefused");
                 }
 
                 return false;
             case OverlayRequest.BackToPlaynite:
-                _windows.BackToPlayniteAsync().Observe(_fireLog, "overlay", "back to Playnite");
+                _actions.Start(_windows.BackToPlayniteAsync, "back to Playnite", "Overlay.Windows.FocusRefused");
                 return false;
             case OverlayRequest.CloseGame:
-                _leaving.CloseGameAsync().Observe(_fireLog, "overlay", "close the game");
+                _actions.Start(_leaving.CloseGameAsync, "close the game", "Overlay.CloseGame.Unavailable");
                 return false;
             case OverlayRequest.EndSession:
-                _leaving.EndSessionAsync().Observe(_fireLog, "overlay", "end session");
+                _actions.Start(_leaving.EndSessionAsync, "end session", "EndAlert.Playnite.Hint");
                 return false;
             case OverlayRequest.CloseWindow:
             case OverlayRequest.EndWindow:
-                _windows.RunActionAsync(request).Observe(_fireLog, "overlay", "run window action");
+                _actions.Start(() => _windows.RunActionAsync(request), "run window action", "Overlay.Windows.Error");
                 break;
             case OverlayRequest.SendShortcut:
                 if (_screen.Model.PendingShortcut is { } shortcut)

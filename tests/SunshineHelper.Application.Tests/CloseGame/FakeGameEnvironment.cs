@@ -84,9 +84,13 @@ internal sealed class FakeGameEnvironment : IGameWindowController, IProcessContr
         return Foreground;
     }
 
+    /// <summary>Runs when a window is asked to close, before it answers.</summary>
+    public Action? OnCloseWindow { get; set; }
+
     public WindowCloseResult RequestCloseWindow(ProcessIdentity process, nint window)
     {
         Calls.Add($"closeWindow:{process.Id}:{window}");
+        OnCloseWindow?.Invoke();
         if (!Running.Contains(process))
         {
             return WindowCloseResult.Gone;
