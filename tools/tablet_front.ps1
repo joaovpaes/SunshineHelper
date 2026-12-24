@@ -6,7 +6,7 @@
 # capture (the test's own box) does not. Windows' own program is told apart: explorer(desktop), explorer(taskbar)... The
 # app's are SunshineHelper (curtain, overlay, notices) and backdrop (the black behind everything). "~program" is a drawing
 # that the mouse goes through, such as another tool's counter: told, but not a window. "?" is a look that failed.
-# With no -OutFile it only loads the types (test_tablet_results.py). It only reads; it changes nothing on the PC.
+# With no -OutFile it only loads the types (test_tablet_screen.py). It only reads; it changes nothing on the PC.
 param([string]$OutFile, [string]$StopFile, [int]$MaxSeconds = 900)
 
 if (-not ('ShFront' -as [type])) {

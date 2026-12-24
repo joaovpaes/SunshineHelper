@@ -1,11 +1,13 @@
 using Shouldly;
+using SunshineHelper.Application.Pause;
 using SunshineHelper.Application.Transitions;
+using SunshineHelper.Domain.Settings;
 using SunshineHelper.Domain.Transitions;
 using Xunit;
 
 namespace SunshineHelper.Application.Tests.Transitions;
 
-/// <summary>REF8: whose card the curtain draws, and when it looks for another picture.</summary>
+/// <summary>What the curtain draws: whose card, and when it looks for another picture.</summary>
 public sealed class CurtainCardTests : CurtainServiceTest
 {
     private static readonly CurtainCover _fromPlaynite = new(CurtainCoverSource.Playnite, "copy.jpg");
@@ -75,5 +77,80 @@ public sealed class CurtainCardTests : CurtainServiceTest
 
         _service.IsActive.ShouldBeFalse();
         _kept.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void The_connection_curtain_carries_the_card_of_the_profile()
+    {
+        Connect(new() { IconId = "laptop", ColorId = 3 });
+
+        _view!.Card.ShouldBe(new CurtainCard("laptop", 3, null));
+    }
+
+    [Theory]
+    [InlineData("mine.jpg", @"C:\cards\mine.jpg")]
+    [InlineData("gone.jpg", null)]
+    public void An_image_card_carries_the_picture_when_it_is_there(string file, string? path)
+    {
+        Connect(new() { Kind = CurtainCardKind.Image, ImageFile = file });
+
+        _view!.Card!.ImagePath.ShouldBe(path);
+    }
+
+    [Fact]
+    public void A_game_curtain_has_no_device_card()
+    {
+        StreamingWithoutCurtain();
+
+        Notice("starting");
+
+        _view!.Card.ShouldBeNull();
+    }
+
+    [Fact]
+    public void A_game_card_takes_the_cover_Playnite_sent_and_keeps_it_when_closing()
+    {
+        StreamingWithoutCurtain();
+        _found = new(CurtainCoverSource.Playnite, "copy.jpg");
+
+        Notice("starting", cover: "cover.png");
+
+        _view!.Cover.ShouldBe(_found);
+        _asked.ShouldBe(["Delta|cover.png|0"]);
+
+        _found = CurtainCover.Generated;
+        _service.CloseStarted("Delta", "Charlie");
+
+        _asked.Count.ShouldBe(1, "a curtain that is up never swaps the card of the same game");
+        _view.Cover!.Source.ShouldBe(CurtainCoverSource.Playnite);
+
+        _service.CloseSettled(false);
+        _service.CloseStarted("Delta", "Charlie");
+
+        _asked[^1].ShouldBe("Delta|cover.png|200");
+        _log.Entries.ShouldContain(entry => entry.Message == "capa: playnite");
+        _log.Entries.ShouldNotContain(entry => entry.Message.Contains("cover.png", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void The_icon_of_a_game_without_a_cover_is_kept_when_it_comes_to_the_front()
+    {
+        StreamingWithoutCurtain();
+        _fakes.Search.InFolder.Add(new FoundProcess(_game, 1, Elevated: false));
+        Notice("starting");
+        _env.Focus(_game);
+
+        _service.Tick();
+
+        _kept.ShouldBe(["Delta|200"]);
+    }
+
+    [Fact]
+    public void The_connection_card_is_the_device_and_asks_for_no_cover()
+    {
+        Connect();
+
+        _view!.Cover.ShouldBeNull();
+        _asked.ShouldBeEmpty();
     }
 }

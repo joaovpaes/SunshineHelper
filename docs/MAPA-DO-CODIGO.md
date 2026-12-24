@@ -192,7 +192,7 @@ O que está selecionado e o que cada botão faz, sem Windows e sem janela.
 - Janelas vigiadas: `A/Transitions/IGameWindowWatch.cs` e `I/Transitions/WindowsGameWindowWatch.cs` (a janela some ao sair pelo menu do jogo; gancho de eventos, só
   leitura), `I/Transitions/WindowsWindowCoverage.cs`, `I/Playnite/FilePlayniteNoticeSource.cs`
 
-**Testes:** `D.T/Transitions/`, `A.T/Transitions/Curtain*Tests.cs` (REF8: um arquivo por assunto, base `CurtainServiceTest`),
+**Testes:** `D.T/Transitions/`, `A.T/Transitions/Curtain*Tests.cs` (um arquivo por assunto, base `CurtainServiceTest`; a regra, em `D.T`, tem a base `CurtainRuleTest`),
 `App.T/Rendering/CurtainRenderingTests.cs`
 **Antes de mexer:** ADRs 0034, 0060, 0069; `sh-padroes-codigo`, `sunrise-ds`; `docs/regras/escopo-e-aparelhos.md`
 **Armadilhas:**
@@ -252,7 +252,7 @@ continua sendo lido pelo jogo
 - Aba Janelas: `A/DesktopWindows/WindowActionService.cs`, `A/DesktopWindows/WindowRowLook.cs` (E19f: ícone e "Congelado" de cada linha),
   `I/DesktopWindows/WindowsDesktopWindowList.cs`
 
-**Testes:** `A.T/CloseGame/` (base `CloseGameServiceTest`), `A.T/DesktopWindows/`, `I.T/CloseGame/`
+**Testes:** `A.T/CloseGame/` (um arquivo por assunto, base `CloseGameServiceTest`), `A.T/DesktopWindows/`, `I.T/CloseGame/`
 **Antes de mexer:** ADRs 0016, 0021; `sh-padroes-codigo`; `docs/regras/escopo-e-aparelhos.md`
 **Armadilhas:** não atingir outro programa: proteções e confirmação sempre; os valores da confirmação só mudam dentro do `CloseConfirmation`, que tem a tranca
 
@@ -413,14 +413,16 @@ oscila)
 
 ### Teste completo no tablet
 
-- `tools/testar_tablet.cmd` abre o `tools/tablet_e2e.ps1` (os casos, na ordem); `tools/tablet_adb.ps1` dirige o tablet (controle virtual, Moonlight)
+- `tools/testar_tablet.cmd` abre o `tools/tablet_e2e.ps1`: autorização, relatório, sessão e a ordem dos blocos. Ele carrega um arquivo por assunto (REF10):
+  `tools/tablet_blocks.ps1` (os casos de cada bloco), `tools/tablet_playnite.ps1` (a lista, abrir e sair de um jogo) e `tools/tablet_overlay.ps1` (botões, overlay, abas)
+- `tools/tablet_adb.ps1` dirige o tablet pelo cabo e carrega `tools/tablet_moonlight.ps1` (telas do Moonlight) e `tools/tablet_pad.ps1` (controle virtual)
 - Olhos no PC: `tools/tablet_pc_state.ps1` (só leitura), `tools/tablet_watch.ps1` (a tela enquanto os botões são apertados), `tools/tablet_front.ps1` (quem aparece na
   tela durante a cortina), `tools/tablet_status.ps1` (a caixa de andamento)
 - `tools/tablet_results.ps1`: casos, conferências e `results.json`; `tools/roteiro_tablet.py`: roteiro manual em tela cheia no tablet
 
-**Testes:** `tools/test_tablet_*.py` (rodam as funções com um tablet de mentira)
+**Testes:** `tools/test_tablet_*.py`, um por assunto (rodam as funções com um tablet de mentira; `tools/tablet_ps.py` acha cada função)
 **Antes de mexer:** `.claude/rules/testes.md`, `docs/regras/testes-automatizados.md`
-**Armadilhas:** os testes acham cada função pelo nome do arquivo; só roda com autorização do João
+**Armadilhas:** nome de função não se repete entre os `tools/tablet_*.ps1` (um teste confere); só roda com autorização do João
 
 ### Processo e CI
 

@@ -2,8 +2,8 @@
 Última atualização: 2026-12-24 · estável `v0.1.0` · preview `v0.2.0-preview.8` (teste: #575)
 
 ## Agora
-- **Próximo: REF10, parte 5 de 5** (testes e scripts). O João autorizou as 5 em sequência, com a CI verde. Lista: plano, etapa 3
-- **REF2 e REF5 feitos:** overlay e `AppHost` por assunto. Provas: `comparador-ref4.zip` e `separador-ref5.zip`, em `docs/plano/briefings/`
+- **Próximo: REF7** (uma revisão local do Refino com `/code-review`), depois FL2. O REF10 fechou o Refino: destino de cada arquivo no plano, etapa 3
+- **REF2 e REF5 feitos:** overlay e `AppHost` por assunto. Provas: `comparador-ref4.zip`, `separador-ref5.zip` e `provas-ref10.zip`, em `docs/plano/briefings/`
 - **REF3 e REF4 feitos:** erro pego deixa o motivo no log (`orchestrator#1011` a `#1015`; `[9010]` em tarefa, relógio e laço) e o app segue; a espera
   do foco saiu da linha da tela
 - **Linha de base do Refino:** abaixo. Cópia em `docs/plano/briefings/linha-de-base-refino-2026-12-23`, fora do git

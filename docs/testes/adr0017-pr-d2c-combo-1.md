@@ -3,7 +3,7 @@
 - ID ou PR: PR D2c do ADR 0017
 - Versão: —
 - Situação: automatizado
-- Destino: TA3 e TA3b: `ElevatedCloseChainTests` (regras do auxiliar), `scripts/ci-smoke-elevated-task.ps1` (tarefa real: instalar, disparar, recusa 17, remover) e `CloseGameServiceTests` (frases do combo, segunda segurada, permissão removida); sobra só ver o jogo de administrador fechar de verdade, em `uso-do-dia-a-dia.md` (Jogo de administrador)
+- Destino: TA3 e TA3b: `ElevatedCloseChainTests` (regras do auxiliar), `scripts/ci-smoke-elevated-task.ps1` (tarefa real: instalar, disparar, recusa 17, remover) e `CloseGameAdministratorTests` (frases do combo, segunda segurada, permissão removida); sobra só ver o jogo de administrador fechar de verdade, em `uso-do-dia-a-dia.md` (Jogo de administrador)
 
 **Antes:** pacote de prévia, permissão ligada (Geral → Permitir), "fechar o jogo" ligado, um jogo **de administrador** aberto pelo Sunshine/Playnite. Depois de cada item, veja a tela **Log**.
 

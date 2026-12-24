@@ -14,6 +14,7 @@ namespace SunshineHelper.Application.Tests.CloseGame;
 public abstract class CloseGameServiceTest
 {
     private protected static readonly DateTimeOffset _sessionStart = new(2026, 11, 27, 20, 0, 0, TimeSpan.Zero);
+    private protected static readonly string[] _gameProtected = ["Charlie.exe"];
     private protected readonly FakeGameEnvironment _env = new();
     private protected readonly FakeSessionSnapshotStore _store = new();
     private protected readonly FakeTimeProvider _time = new(_sessionStart.AddMinutes(30));
