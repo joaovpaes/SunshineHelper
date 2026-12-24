@@ -1,10 +1,8 @@
 using System.IO;
-using System.Reflection;
 using SunshineHelper.Application.Audio;
 using SunshineHelper.Application.Channel;
 using SunshineHelper.Application.CloseGame;
 using SunshineHelper.Application.Controller;
-using SunshineHelper.Application.DesktopWindows;
 using SunshineHelper.Application.Devices;
 using SunshineHelper.Application.Diagnostics;
 using SunshineHelper.Application.Features;
@@ -18,13 +16,11 @@ using SunshineHelper.Application.Settings;
 using SunshineHelper.Application.Transitions;
 using SunshineHelper.Domain.Features;
 using SunshineHelper.Domain.Monitoring;
-using SunshineHelper.Domain.Session;
 using SunshineHelper.Domain.Settings;
 using SunshineHelper.Infrastructure.Audio;
 using SunshineHelper.Infrastructure.Channel;
 using SunshineHelper.Infrastructure.CloseGame;
 using SunshineHelper.Infrastructure.Controller;
-using SunshineHelper.Infrastructure.DesktopWindows;
 using SunshineHelper.Infrastructure.Diagnostics;
 using SunshineHelper.Infrastructure.Display;
 using SunshineHelper.Infrastructure.Fps;
@@ -36,7 +32,6 @@ using SunshineHelper.Infrastructure.Playnite;
 using SunshineHelper.Infrastructure.Session;
 using SunshineHelper.Infrastructure.Settings;
 using SunshineHelper.Infrastructure.Transitions;
-using SunshineHelper.Protocol;
 
 namespace SunshineHelper.App.Services;
 
@@ -46,33 +41,20 @@ namespace SunshineHelper.App.Services;
 /// Order matters at startup: settings first, then recovery of a session a previous run
 /// left behind, and only then the pipe — so a client connecting during recovery never
 /// races with it.
+/// This file makes the pieces. What stays on while the app is open is in <c>AppHost.Running.cs</c>; what the overlay asks
+/// for, in <c>AppHost.Overlay.cs</c>; the curtain, in <c>AppHost.Curtain.cs</c>; the files, in <c>AppHost.Files.cs</c>.
 /// </summary>
-internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlayServices
+internal sealed partial class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlayServices
 {
     private readonly CancellationTokenSource _stopping = new();
     private readonly TriggerChannelHandler _handler;
-    private int _streamEndCount;
     private readonly NamedPipeChannelServer _pipeServer;
     private readonly SettingsService _settingsService;
     private readonly ISessionSnapshotStore _store;
-    private ControllerWatcher? _watcher;
-    private WindowActionService? _windowActions;
-    private OverlayFrontService? _overlayFront;
-    private PlayniteOverlayQuiet? _playniteQuiet;
-    private ProblemMarker? _problemMarker;
     private readonly IDiagnosticLog _diagnosticLog;
     private readonly IPlayniteGameReader _playniteGame;
     private readonly SemaphoreSlim _updateGate = new(1, 1);
     private readonly IGameWindowController _gameWindows;
-    private CancellationTokenSource? _monitorStopping;
-    private Task? _monitorTask;
-    private Task? _watchdogTask;
-    private Task? _silentLaunchersTask;
-    private Task? _triggerWatchTask;
-    private Task? _gamepadCheckTask;
-    private Task? _controllerTask;
-    private PlayniteAudioSessionWatcher? _audioWatcher;
-    private IDisposable? _rescueWatch;
 
     private AppHost(
         CurrentSettingsHolder settings,
@@ -143,170 +125,22 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
     /// <summary>The note that proves this app muted Playnite (ADR 0063); the overlay reads it for its chip.</summary>
     public IPlayniteMuteNote? PlayniteMuteNote { get; init; }
 
-    /// <inheritdoc/>
-    public bool PlayniteMuted => PlayniteMuteNote?.Exists() == true;
-
     /// <summary>The open game for the card of the overlay's home screen (E27a).</summary>
     public NowPlayingReader? NowPlaying { get; init; }
-
-    public Task<OverlayGame?> CurrentGameAsync() => NowPlaying?.ReadAsync() ?? Task.FromResult<OverlayGame?>(null);
-
-    public Task<RtssWarning> ReadRtssAsync() => Task.Run(() => RtssStartTask.IsRunning() ? RtssWarning.None
-        : RtssStartTask.CanStart() ? RtssWarning.CanOpen : RtssWarning.CannotOpen);
-
-    public Task<bool> OpenRtssAsync() => Task.Run(RtssStartTask.Start);
 
     /// <summary>RTSS's statistics, for the overlay's row and the session's snapshot (I32).</summary>
     private static readonly RtssOsd _rtssOsd = new();
 
-    public Task<bool?> ReadRtssOsdAsync() => Task.Run(_rtssOsd.Read);
-
-    public Task<bool?> SetRtssOsdAsync(bool visible) => Task.Run(() => _rtssOsd.Change(visible));
-
     /// <summary>The mouse pointer, for the overlay's "Mouse" row and the session's snapshot (I41).</summary>
     private static readonly SessionCursor _sessionCursor = new(new WindowsSystemCursor());
 
-    public bool? CursorHidden => _sessionCursor.State;
-
     /// <summary>"End session" of the overlay (I43a, ADR 0068); null in the offline host.</summary>
     internal EndSessionService? EndSession { get; init; }
-
-    public IReadOnlyList<UserNotice> TakeStartNotices() => _handler.TakeStartNotices();
-
-    public Task<bool> CanEndSessionAsync() =>
-        EndSession is { } service ? Task.Run(service.Available) : Task.FromResult(false);
-
-    public Task<EndSessionOutcome> EndSessionAsync(CancellationToken cancellationToken) =>
-        EndSession is { } service
-            ? Task.Run(() => service.EndAsync(cancellationToken), cancellationToken)
-            : Task.FromResult(new EndSessionOutcome(EndSessionResult.NoGate));
-
-    public Task<bool?> SetCursorHiddenAsync(bool hidden) => Task.Run(() => _sessionCursor.Change(hidden));
-
-    /// <summary>The user's own pictures for the profiles' cards: not a cache, never deleted by the app's limits.</summary>
-    private static string CardFolder(string settingsFile) =>
-        Path.Combine(Path.GetDirectoryName(settingsFile) ?? string.Empty, "cartoes");
-
-    /// <summary>The profile's own picture, when its card uses one and the file is still there.</summary>
-    internal string? CardImage(ProfileCurtainSettings curtain) => curtain is { Kind: CurtainCardKind.Image, ImageFile: { } file }
-        ? new CurtainCoverStore(CoverFolder(SettingsFile), _diagnosticLog, cards: CardFolder(SettingsFile)).CardImage(file)
-        : null;
-
-    /// <summary>Copies the picture chosen for a card into the app's folder and returns the copy's name; null when it
-    /// cannot be used.</summary>
-    internal string? ImportCardImage(string path) =>
-        new CurtainCoverStore(CoverFolder(SettingsFile), _diagnosticLog, cards: CardFolder(SettingsFile)).ImportCard(path);
-
-    private static string CoverFolder(string settingsFile) =>
-        Path.Combine(Path.GetDirectoryName(settingsFile) ?? string.Empty, "cache", "capas");
-
-    /// <summary>The window in front and its process, the way closing the game sees it; the overlay
-    /// reads it before it opens, to know which game to pause.</summary>
-    public ForegroundWindow GetGameForeground() => _gameWindows.GetForeground();
-
-    /// <summary>The overlay's Windows screen: the list of windows and what X and Y do
-    /// (docs/adr/0021-tela-janelas-do-overlay.md). Created on first use; UI thread only.</summary>
-    public WindowActionService WindowActions => _windowActions ??= new WindowActionService(
-        new WindowsDesktopWindowList(),
-        _gameWindows,
-        new WindowsProcessController(),
-        Settings,
-        Status,
-        new WindowsElevatedGameCloser(),
-        _diagnosticLog);
-
-    /// <summary>Brings the overlay to the front through the administrator task when a game that runs
-    /// as administrator keeps the app from doing it (docs/adr/0017-fechar-jogo-de-administrador.md,
-    /// section 7). Created on first use; UI thread only.</summary>
-    public OverlayFrontService OverlayFront => _overlayFront ??= new OverlayFrontService(
-        new WindowsElevatedGameCloser(),
-        OwnProcess.Identity,
-        _diagnosticLog,
-        _gameWindows.ProbeWindow);
-
-    /// <summary>Keeps the overlay's buttons away from Playnite (D-OVERLAY-PLAYNITE-ENTRADA). Created on first use.</summary>
-    public PlayniteOverlayQuiet? PlayniteQuiet => _playniteQuiet ??= new PlayniteOverlayQuiet(
-        new WindowsPlayniteWindowFinder(),
-        _gameWindows.GetForeground,
-        new WindowsPlayniteActivation(),
-        Settings,
-        _diagnosticLog);
 
     /// <summary>What the on-screen alert of the close-game combo should show (held, cancelled,
     /// result). Fed from the controller thread; <see cref="CloseGameAlertHost"/> draws it.</summary>
     public CloseGameAlertModel CloseGameAlert { get; } = new();
 
-    /// <summary>The close-game service, set when the controller watcher starts. The overlay's
-    /// "close window" shortcut uses it for games that run as administrator.</summary>
-    public CloseGameService? CloseGame { get; private set; }
-
-    /// <summary>Raised (on a background thread) when the user holds the overlay combo during a
-    /// stream. The window opens on the UI thread, in <see cref="OverlayHost"/>.</summary>
-    public event Action? OverlayRequested;
-
-    /// <summary>Raised (on a background thread) when "Restore the PC" in Playnite's menu was answered (E12d); the tray
-    /// tells the person.</summary>
-    public event Action<PlayniteRescueResult>? PlayniteRescued;
-
-    /// <summary>The channel's events for the curtain (E23c), raised on a background thread.</summary>
-    public event Action<string, ClientProfile, DesiredEnvironment>? StreamStarting
-    {
-        add => _handler.SessionApplying += value;
-        remove => _handler.SessionApplying -= value;
-    }
-
-    public event Action<bool>? StreamApplied
-    {
-        add => _handler.SessionApplyFinished += value;
-        remove => _handler.SessionApplyFinished -= value;
-    }
-
-    public event Action? StreamEnded
-    {
-        add => _handler.SessionEndAnswered += value;
-        remove => _handler.SessionEndAnswered -= value;
-    }
-
-    /// <summary>The "waiting for the controller" card's rules (I33), over the real controllers.</summary>
-    internal ControllerWaitNotice CreateControllerWaitNotice() =>
-        new(GamepadReader, TimeProvider.System, _diagnosticLog);
-
-    /// <summary>The curtain service over the real windows and processes; <paramref name="notices"/> is Playnite's
-    /// notice file, for the caller to watch.</summary>
-    internal CurtainService CreateCurtain(ICurtainSurface surface, Action<Action> post, out IPlayniteNoticeSource notices)
-    {
-        var covers = new CurtainCoverStore(
-            CoverFolder(SettingsFile),
-            _diagnosticLog,
-            cards: CardFolder(SettingsFile));
-        notices = new FilePlayniteNoticeSource();
-        return new CurtainService(
-            surface,
-            new WindowsWindowCoverage(),
-            new WindowsCurtainWindows(),
-            _gameWindows,
-            new WindowsProcessController(),
-            new WindowsGameProcessSearch(),
-            GameTargets,
-            Settings,
-            notices,
-            covers,
-            TimeProvider.System,
-            _diagnosticLog,
-            new WindowsGameWindowWatch(post),
-            _playniteGame,
-            new LauncherIdentifier(new WindowsLauncherPrograms()),
-            Live,
-            new WindowsEndSessionPlaynite().GateRunning,
-            _sessionCursor);
-    }
-
-    /// <summary>The same request, from the "Open overlay" button of the Dashboard.</summary>
-    public void RequestOverlay() => OverlayRequested?.Invoke();
-
-    /// <summary>Writes a line to the app log, for the parts of the UI that have something to
-    /// say about a stream (the overlay's focus, for one).</summary>
-    /// <summary>Starts work no one waits for (a button handler) and logs a failure (M13c).</summary>
     /// <summary>Pays, when a stream starts, the first use of the Task Scheduler that the first pause of an
     /// administrator game would otherwise pay (D-OVERLAY-PRIMEIRA-ABERTURA).</summary>
     private static void WarmUpElevatedTask(IDiagnosticLog log)
@@ -321,63 +155,16 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
             string.Create(System.Globalization.CultureInfo.InvariantCulture, $"administrator task read ahead of the first pause in {ms} ms"));
     }
 
+    /// <summary>Starts work no one waits for (a button handler) and logs a failure (M13c).</summary>
     internal void Fire(Task task, string area, string what) => task.Observe(_diagnosticLog, area, what);
 
+    /// <summary>Writes a line to the app log, for the parts of the UI that have something to
+    /// say about a stream (the overlay's focus, for one).</summary>
     public void Log(DiagnosticLevel level, string source, string message) =>
         _diagnosticLog.Write(level, source, message);
 
     public void Log(DiagnosticLevel level, string source, DiagnosticEvent logEvent, string message) =>
         _diagnosticLog.Write(level, source, logEvent, message);
-
-    /// <summary>"Mark problem" (T3): log of the last two minutes, picture of the main monitor and the
-    /// current game, kept in <c>diagnosticos\problemas</c>. Off the UI thread; never throws.</summary>
-    public ProblemMark MarkProblem(ProblemOrigin origin)
-    {
-        _problemMarker ??= new ProblemMarker(
-            new FileProblemStore(FileProblemStore.DefaultFolder, FileDiagnosticLog.DefaultPath, WindowsScreenCapture.CapturePrimaryAsPng),
-            _playniteGame,
-            TimeProvider.System,
-            _diagnosticLog);
-        return _problemMarker.Mark(origin);
-    }
-
-    /// <summary>Whether the "Mark problem" switch is on (tray item).</summary>
-    public bool MarkProblemEnabled => new FeatureFlags(Settings).IsEnabled(FeatureCatalog.MarkProblemKey);
-
-    /// <inheritdoc/>
-    public int StreamEndCount => Volatile.Read(ref _streamEndCount);
-
-    private void CountStreamEnd() => Interlocked.Increment(ref _streamEndCount);
-
-    /// <summary>"Restore now" from the overlay: puts the screen back like a plain disconnect
-    /// with "revert on disconnect" on. The launcher stays open, because the stream goes on and
-    /// the game was started from it (docs/adr/0008-modulo-launcher.md).</summary>
-    public Task<ChannelResponse> RestoreNowAsync(CancellationToken cancellationToken) =>
-        _handler.HandleAsync(new TriggerRequest { Op = TriggerOp.SessionEnd, Reason = SessionEndReason.Disconnect }, cancellationToken);
-
-    /// <inheritdoc/>
-    public Task ResumePausedGameAsync(CancellationToken cancellationToken) =>
-        Pause.ResumeAsync("the app is going down", cancellationToken);
-
-    /// <inheritdoc/>
-    /// <remarks>Like "Restore now": the screen goes back and the launcher stays, because the
-    /// stream may go on without the app. Waits up to the barrier ceiling; the crash guard's own
-    /// budget is shorter and decides.</remarks>
-    public Task RestoreSessionAsync(CancellationToken cancellationToken) =>
-        _handler.HandleAsync(
-            new TriggerRequest
-            {
-                Op = TriggerOp.SessionEnd,
-                Reason = SessionEndReason.Disconnect,
-                WaitMs = Settings.Current.Timing.BarrierCeilingMs,
-            },
-            cancellationToken);
-
-    /// <summary>Profiles and Adjust from the overlay: puts <paramref name="active"/> in place in the
-    /// session <paramref name="sessionId"/>, through the same queue as the start and the end of a
-    /// session (docs/adr/0018-trocar-perfil-no-meio-da-sessao.md).</summary>
-    public Task<SessionChangeResult> ChangeEnvironmentAsync(string sessionId, ActiveEnvironment active, CancellationToken cancellationToken) =>
-        _handler.ChangeEnvironmentIfCurrentAsync(sessionId, active, cancellationToken);
 
     /// <summary>The controller reader, shared by the watcher and the Controller screen.</summary>
     public IGamepadReader GamepadReader { get; internal set; } = new XInputGamepadReader();
@@ -398,51 +185,10 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
     /// <summary>What the restore at startup could not do, in words for the panel.</summary>
     public IReadOnlyList<UserNotice> RestoreNotices { get; private init; } = [];
 
-    /// <summary>False until the user sets the Sunshine log path; the log reader (resume
-    /// and plain disconnect) is off until then, the pipe works regardless.</summary>
-    public bool LogMonitorRunning => _monitorTask is not null;
-
     /// <summary>What the Sunshine log level looks like, judged when the log reader starts.
     /// <see cref="LogLevelVerdict.Insufficient"/> means /cancel and /resume would never
     /// show up; the app only says so, it never edits Sunshine's configuration.</summary>
     public LogLevelVerdict LogLevel { get; private set; } = LogLevelVerdict.Unknown;
-
-    /// <summary>Three numbers on purpose: the fourth one made "1.0.0.0" look like an IP
-    /// address to the redactor.</summary>
-    public static string AppVersion { get; } = ReadVersion();
-
-    /// <summary>The informational version keeps the "-preview.2" suffix that the numeric
-    /// assembly version drops; the "+commit" build metadata the SDK appends is cut off.</summary>
-    private static string ReadVersion()
-    {
-        var assembly = typeof(AppHost).Assembly;
-        string? informational = assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion;
-        if (!string.IsNullOrWhiteSpace(informational))
-        {
-            int plus = informational.IndexOf('+', StringComparison.Ordinal);
-            return plus >= 0 ? informational[..plus] : informational;
-        }
-
-        return assembly.GetName().Version?.ToString(3) ?? "unknown";
-    }
-
-    public static string SettingsPath { get; } = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "SunshineHelper",
-        "settings.json");
-
-    /// <summary>Where the record of a paused game lives (next to the session snapshot).</summary>
-    public static string PausedGamePath { get; } = Path.Combine(
-        Path.GetDirectoryName(FileSessionSnapshotStore.DefaultPath()) ?? string.Empty,
-        "paused.json");
-
-    public static string DevicesPath { get; } = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "SunshineHelper",
-        "devices.json");
-
-    /// <summary>The settings file this host reads and saves: the user's own, or a test folder's.</summary>
-    public string SettingsFile { get; private init; } = SettingsPath;
 
     /// <summary>The host of the UI tests (E37a, ADR 0048): fake settings given by the test, every file under
     /// <paramref name="folder"/>, and nothing that listens or watches (no pipe, no log reader, no controller, no
@@ -726,291 +472,5 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
     {
         using var process = System.Diagnostics.Process.GetCurrentProcess();
         return new ProcessReading(process.TotalProcessorTime, process.WorkingSet64);
-    }
-
-    /// <summary>
-    /// Builds the text of a diagnostic report from what is on disk right now (settings.json,
-    /// app.log, the Sunshine log) and the description the user typed. Already redacted; it
-    /// only returns the text, writing it to a file is the caller's job.
-    /// </summary>
-    public string BuildDiagnosticReport(string? description)
-    {
-        string? sunshineLogPath = Settings.Current.SunshineLogPath;
-        return DiagnosticReportBuilder.Build(new DiagnosticReportInput
-        {
-            GeneratedAt = DateTimeOffset.Now,
-            AppVersion = AppVersion,
-            OsVersion = Environment.OSVersion.Version.ToString(),
-            Description = description,
-            SettingsJson = DiagnosticFiles.ReadText(SettingsFile),
-            StartupProblems = StartupProblems,
-            AppLogLines = DiagnosticFiles.ReadLastLines(FileDiagnosticLog.DefaultPath, DiagnosticReportBuilder.AppLogLineLimit),
-            SunshineLogPath = sunshineLogPath,
-            SunshineLogLines = string.IsNullOrWhiteSpace(sunshineLogPath)
-                ? null
-                : DiagnosticFiles.ReadLastLines(sunshineLogPath, DiagnosticReportBuilder.SunshineLogLineLimit),
-        });
-    }
-
-    /// <summary>
-    /// Saves a settings change to settings.json and puts it into use: the pipe handler and
-    /// the log monitor read the new values from then on, and the log reader is restarted
-    /// when its path changed. Serialized, so two quick edits never interleave. Throws
-    /// <see cref="IOException"/> / <see cref="UnauthorizedAccessException"/> when the file
-    /// cannot be written (nothing is applied then) and
-    /// <see cref="InvalidOperationException"/> when the result would be invalid.
-    /// </summary>
-    public async Task UpdateSettingsAsync(Func<AppSettings, AppSettings> change, CancellationToken cancellationToken)
-    {
-        await _updateGate.WaitAsync(cancellationToken).ConfigureAwait(false);
-        try
-        {
-            var previous = Settings.Current;
-            var updated = change(previous);
-
-            var validation = SettingsValidator.Validate(updated);
-            if (!validation.IsValid)
-            {
-                throw new SettingsRejectedException(string.Join(' ', validation.Errors));
-            }
-
-            // Saved before it is used: a failed write must not leave the app running with
-            // settings that the next start would not find.
-            await _settingsService.SaveAsync(SettingsFile, updated, cancellationToken).ConfigureAwait(false);
-            Settings.Publish(updated);
-
-            if (!string.Equals(previous.SunshineLogPath, updated.SunshineLogPath, StringComparison.Ordinal))
-            {
-                await StopLogMonitorAsync().ConfigureAwait(false);
-                StartLogMonitor();
-            }
-        }
-        finally
-        {
-            _updateGate.Release();
-        }
-    }
-
-    public async ValueTask DisposeAsync()
-    {
-        // A paused game must never outlive the app.
-        await Pause.ResumeAsync("the app is closing", CancellationToken.None).ConfigureAwait(false);
-        await _stopping.CancelAsync().ConfigureAwait(false);
-        await StopLogMonitorAsync().ConfigureAwait(false);
-        if (_watchdogTask is not null)
-        {
-            await _watchdogTask.ConfigureAwait(false);
-        }
-
-        if (_silentLaunchersTask is not null)
-        {
-            await _silentLaunchersTask.ConfigureAwait(false);
-        }
-
-        if (_triggerWatchTask is not null)
-        {
-            await _triggerWatchTask.ConfigureAwait(false);
-        }
-
-        if (_gamepadCheckTask is not null)
-        {
-            await _gamepadCheckTask.ConfigureAwait(false);
-        }
-
-        if (_controllerTask is not null)
-        {
-            await _controllerTask.ConfigureAwait(false);
-        }
-
-        await _pipeServer.DisposeAsync().ConfigureAwait(false);
-        _handler.Dispose();
-        Devices.Dispose();
-        _updateGate.Dispose();
-        Pause.Dispose();
-        _audioWatcher?.Dispose();
-        _rescueWatch?.Dispose();
-        _stopping.Dispose();
-    }
-
-    /// <summary>Restores the environment by itself when Sunshine stops in the middle of a
-    /// session (docs/adr/0013-sunshine-encerrado-restaura.md). Runs whether or not the log
-    /// path is set: it only looks at the snapshot and the process list.</summary>
-    private void StartWatchdog()
-    {
-        var watchdog = new SunshineProcessWatchdog(new SunshineProcessProbe(), _handler, _store, TimeProvider.System, _diagnosticLog);
-        var token = _stopping.Token;
-        _watchdogTask = SafeFire.RunLoopAsync(() => watchdog.RunAsync(SunshineProcessWatchdog.DefaultInterval, token), _diagnosticLog, "watchdog", "watch the Sunshine process");
-    }
-
-    /// <summary>The delayed close of the launchers the app opened (E24), also for a close left over from a run that
-    /// ended before it was due.</summary>
-    private void StartSilentLaunchers(SilentLaunchersModule module)
-    {
-        var token = _stopping.Token;
-        _silentLaunchersTask = SafeFire.RunLoopAsync(() => module.RunAsync(token), _diagnosticLog, "launcher", "close the launchers the app opened");
-    }
-
-    /// <summary>Started by the app once the tray is there to show the warning, not by
-    /// <see cref="StartAsync"/>: the first check must not run before anyone is listening.</summary>
-    public void StartTriggerWatch()
-    {
-        var token = _stopping.Token;
-        _triggerWatchTask = SafeFire.RunLoopAsync(() => MissingTrigger.RunAsync(MissingTriggerWatch.DefaultInterval, token), _diagnosticLog, "trigger", "look for the Trigger");
-        _gamepadCheckTask = SafeFire.RunLoopAsync(() => VirtualGamepad.RunAsync(VirtualGamepadCheck.DefaultInterval, token), _diagnosticLog, "gamepad", "check the virtual controller");
-    }
-
-    /// <summary>Stops every combo from firing until the returned handle is disposed (the overlay
-    /// does this while it records a combo; docs/adr/0020-combos-por-perfil-e-gravacao-pelo-overlay.md).
-    /// Without a watcher there is nothing to stop.</summary>
-    public IDisposable SuspendCombos() => _watcher?.SuspendCombos() ?? NullDisposable.Instance;
-
-    private sealed class NullDisposable : IDisposable
-    {
-        public static readonly NullDisposable Instance = new();
-
-        public void Dispose()
-        {
-        }
-    }
-
-    /// <summary>Reads the controllers during a session and runs the action behind each combo
-    /// the user turned on (docs/adr/0015-overlay-pelo-controle.md). Today that is closing the
-    /// game in the foreground (docs/adr/0016-fechar-jogo-pelo-controle.md); the overlay joins
-    /// later. Outside a session, or with no combo turned on, it does nothing but look once a
-    /// second.</summary>
-    /// <summary>E12d: the request file of Playnite's menu item. Watched by a file system event; one look now drops a
-    /// request left from before the app opened (too old to run).</summary>
-    private void StartPlayniteRescue()
-    {
-        var request = new FilePlayniteRescueRequest();
-        var service = new PlayniteRescueService(
-            request,
-            TimeProvider.System,
-            _diagnosticLog,
-            async ct => (await RestoreNowAsync(ct).ConfigureAwait(false)).Ok,
-            result => PlayniteRescued?.Invoke(result));
-        void Run() => Fire(service.HandleAsync(CancellationToken.None), "playnite", "menu restore");
-        _rescueWatch = request.Watch(Run);
-        Run();
-    }
-
-    private void StartControllerWatcher()
-    {
-        var watcher = new ControllerWatcher(GamepadReader, _store, Settings, TimeProvider.System, _diagnosticLog, new SnapshotActiveProfileSource(_store));
-        _watcher = watcher;
-        var closeGame = new CloseGameService(
-            _gameWindows,
-            new WindowsProcessController(),
-            Settings,
-            Status,
-            Live,
-            TimeProvider.System,
-            _diagnosticLog,
-            new WindowsElevatedGameCloser());
-        CloseGame = closeGame;
-        var token = _stopping.Token;
-
-        // The watcher's loop must keep reading the controller while a game is being closed
-        // (the wait for the game can take seconds), so the action runs on its own task; the
-        // service lets only one round run at a time.
-        watcher.ComboHoldStarted += (combo, slot) =>
-        {
-            if (string.Equals(combo.Id, ControllerSettings.CloseGameComboId, StringComparison.Ordinal))
-            {
-                // The program in front now is the one the round will be about.
-                string? inFront = GetGameForeground().Process?.Name;
-                CloseGameAlert.HoldStarted(inFront is null ? null : GameNames.Display(inFront), combo.Hold, combo.Buttons);
-            }
-            else if (string.Equals(combo.Id, ControllerSettings.OverlayComboId, StringComparison.Ordinal))
-            {
-                // PV2: the game is found while the combo is held; the opening only checks it (off the watcher's loop).
-                Task.Run(() => GameTargets.Prepare(Settings.Current), CancellationToken.None).Observe(_diagnosticLog, "overlay", "find the game while the combo is held");
-            }
-        };
-        watcher.ComboHoldCancelled += (combo, slot) =>
-        {
-            if (string.Equals(combo.Id, ControllerSettings.CloseGameComboId, StringComparison.Ordinal))
-            {
-                CloseGameAlert.HoldCancelled();
-            }
-            else if (string.Equals(combo.Id, ControllerSettings.OverlayComboId, StringComparison.Ordinal))
-            {
-                GameTargets.Forget();
-            }
-        };
-        watcher.ComboFired += (combo, slot) =>
-        {
-            if (string.Equals(combo.Id, ControllerSettings.CloseGameComboId, StringComparison.Ordinal))
-            {
-                CloseGameAlert.HoldCompleted();
-                Task.Run(() => RunCloseGameAsync(closeGame, token), CancellationToken.None).Observe(_diagnosticLog, "closeGame", "close game combo");
-            }
-            else if (string.Equals(combo.Id, ControllerSettings.OverlayComboId, StringComparison.Ordinal))
-            {
-                OverlayRequested?.Invoke();
-            }
-        };
-        watcher.SessionEnded += closeGame.Reset;
-        watcher.SessionEnded += CloseGameAlert.Reset;
-        watcher.SessionEnded += () => Pause.ResumeAsync("the stream ended", CancellationToken.None).Observe(_diagnosticLog, "pause", "resume after the stream ended");
-
-        _controllerTask = SafeFire.RunLoopAsync(() => watcher.RunAsync(token), _diagnosticLog, "controller", "read the controllers");
-    }
-
-    private async Task RunCloseGameAsync(CloseGameService closeGame, CancellationToken cancellationToken)
-    {
-        try
-        {
-            var outcome = await CloseGameRound.RunAsync(Pause, closeGame, cancellationToken).ConfigureAwait(false);
-            CloseGameAlert.Completed(outcome with { ProcessName = outcome.ProcessName is null ? null : GameNames.Display(outcome.ProcessName) });
-            if (outcome.Result == CloseGameResult.AwaitingConfirmation
-                && await closeGame.WatchLateExitAsync(cancellationToken).ConfigureAwait(false) is { } late)
-            {
-                CloseGameAlert.ClosedLate(GameNames.Display(late));
-            }
-        }
-        catch (Exception ex) when (ex is not OperationCanceledException)
-        {
-            _diagnosticLog.Write(DiagnosticLevel.Error, "closeGame", DiagnosticEvents.CloseGameFailed, "failed: " + ex.Message);
-            CloseGameAlert.Reset();
-        }
-        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
-        {
-            // The app is shutting down.
-        }
-    }
-
-    private void StartLogMonitor()
-    {
-        var current = Settings.Current;
-        if (string.IsNullOrWhiteSpace(current.SunshineLogPath))
-        {
-            return;
-        }
-
-        LogLevel = SunshineLogLevelCheck.Evaluate(SunshineLogSampler.Read(current.SunshineLogPath));
-
-        _monitorStopping = CancellationTokenSource.CreateLinkedTokenSource(_stopping.Token);
-        var token = _monitorStopping.Token;
-
-        var source = new SunshineLogFileSource(current.SunshineLogPath, current.Timing.LogPollIntervalMs);
-        var monitor = new SunshineSessionMonitor(source, _handler, _store, Settings, _diagnosticLog);
-        monitor.StreamEnded += CountStreamEnd;
-        _monitorTask = SafeFire.RunLoopAsync(() => monitor.RunAsync(token), _diagnosticLog, "monitor", "read the Sunshine log");
-    }
-
-    private async Task StopLogMonitorAsync()
-    {
-        LogLevel = LogLevelVerdict.Unknown;
-        if (_monitorStopping is null || _monitorTask is null)
-        {
-            return;
-        }
-
-        await _monitorStopping.CancelAsync().ConfigureAwait(false);
-        await _monitorTask.ConfigureAwait(false);
-        _monitorStopping.Dispose();
-        _monitorStopping = null;
-        _monitorTask = null;
     }
 }
