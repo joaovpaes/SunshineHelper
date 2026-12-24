@@ -9,18 +9,6 @@ namespace SunshineHelper.Application.Overlay;
 /// </summary>
 public sealed partial class OverlaySession
 {
-    private bool _endSessionRead;
-
-    /// <summary>Once per opening: the gate lasts as long as the stream.</summary>
-    private async Task RefreshEndSessionAsync()
-    {
-        if (!_endSessionRead)
-        {
-            _endSessionRead = true;
-            _screen.Model.ShowEndSession(await _host.CanEndSessionAsync());
-        }
-    }
-
     private async Task EndSessionAsync()
     {
         _screen.Busy = true;

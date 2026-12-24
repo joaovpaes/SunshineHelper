@@ -2,7 +2,6 @@ using SunshineHelper.Application.CloseGame;
 using SunshineHelper.Application.Controller;
 using SunshineHelper.Application.DesktopWindows;
 using SunshineHelper.Application.Diagnostics;
-using SunshineHelper.Application.Session;
 using SunshineHelper.Domain.Keyboard;
 using SunshineHelper.Domain.Session;
 using SunshineHelper.Domain.Settings;
@@ -18,7 +17,6 @@ namespace SunshineHelper.Application.Overlay;
 /// </summary>
 public sealed partial class OverlaySession
 {
-    private static readonly TimeSpan _statusInterval = TimeSpan.FromSeconds(1);
     private static readonly TimeSpan _shortcutDelay = TimeSpan.FromMilliseconds(250);
     private static readonly TimeSpan _windowsInterval = TimeSpan.FromSeconds(2);
 
@@ -40,12 +38,11 @@ public sealed partial class OverlaySession
     private readonly OverlayOpening _opening;
     private readonly OverlaySessionChanges _changes;
     private readonly OverlayProfileSaving _profiles;
+    private readonly OverlayFeatureRows _features;
+    private readonly OverlayStatusWatch _watch;
     private readonly OverlayFrameTally _frames = new();
 
     private bool _closing;
-    private bool _checkingStatus;
-    private TimeSpan _nextStatusCheck;
-    private bool _configured;
     private OverlayScreen _lastScreen;
     private TimeSpan _nextWindowsRefresh;
     private TimeSpan? _lastTick;
@@ -71,6 +68,8 @@ public sealed partial class OverlaySession
         _opening = new OverlayOpening(host, desktop, clock, _fireLog, _screen, _focus, _freeze, _input, _warmUp, StartTicking, NoteScreen);
         _changes = new OverlaySessionChanges(host, desktop, _fireLog, _screen, _focus);
         _profiles = new OverlayProfileSaving(host, _screen, _changes);
+        _features = new OverlayFeatureRows(host, clock, _screen);
+        _watch = new OverlayStatusWatch(host, desktop, clock, _fireLog, _screen, _freeze, _changes, _features, Close);
         _timer.Tick += OnTick;
     }
 
@@ -102,13 +101,9 @@ public sealed partial class OverlaySession
         _opening.Begin();
         _focus.Begin(_host.Settings.Current.Controller.Overlay.TakeFocus);
         _screen.Begin();
-        _configured = false;
         _changes.Begin();
-        _game = null;
-        _nextGameRead = TimeSpan.Zero;
-        _nextRtssRead = TimeSpan.Zero;
-        _nextOsdRead = TimeSpan.Zero;
-        _nextStatusCheck = TimeSpan.Zero;
+        _features.Begin();
+        _watch.Begin();
 
         _screen.Model.ConfigureShortcuts(new ShortcutsModel(_host.Settings.Current.Shortcuts.Effective()));
         _screen.Model.ConfigureControl(new ControlModel(_host.Settings.Current, null));
@@ -121,11 +116,10 @@ public sealed partial class OverlaySession
 
         _screen.Model.ConfigureBackToPlaynite();
         _screen.Model.ConfigureCloseGame();
-        _endSessionRead = false;
         _screen.Model.ConfigureEndSession();
         _screen.Model.ConfigureRtssOsd();
 
-        if (HideCursorOn)
+        if (_features.HideCursorOn)
         {
             _screen.Model.ConfigureMouse();
         }
@@ -219,15 +213,6 @@ public sealed partial class OverlaySession
         _focus.TraceAsync("after the overlay closed").Observe(_fireLog, "overlay", "trace front");
     }
 
-    /// <summary>The 10-minute limit of the pause, checked once a second while the overlay is open.</summary>
-    private async Task CheckPauseLimitAsync()
-    {
-        if (await _freeze.CheckLimitAsync() && _screen.Window is not null)
-        {
-            _screen.Say(OverlayNoteKind.Info, "Overlay.PauseExpired");
-        }
-    }
-
     private void OnTick()
     {
         if (_screen.Window is null || !_input.Started)
@@ -291,13 +276,13 @@ public sealed partial class OverlaySession
                         _profiles.CreateAsync().Observe(_fireLog, "overlay", "create profile");
                         break;
                     case OverlayRequest.ToggleRtssOsd:
-                        ToggleRtssOsdAsync().Observe(_fireLog, "overlay", "toggle RTSS statistics");
+                        _features.ToggleRtssOsdAsync().Observe(_fireLog, "overlay", "toggle RTSS statistics");
                         break;
                     case OverlayRequest.ToggleMouse:
-                        ToggleMouseAsync().Observe(_fireLog, "overlay", "toggle mouse pointer");
+                        _features.ToggleMouseAsync().Observe(_fireLog, "overlay", "toggle mouse pointer");
                         break;
                     case OverlayRequest.OpenRtss:
-                        OpenRtssAsync().Observe(_fireLog, "overlay", "open RTSS");
+                        _features.OpenRtssAsync().Observe(_fireLog, "overlay", "open RTSS");
                         break;
                     case OverlayRequest.CreatePackage:
                         CreatePackageAsync().Observe(_fireLog, "overlay", "create package");
@@ -356,11 +341,7 @@ public sealed partial class OverlaySession
             RefreshWindowsAsync().Observe(_fireLog, "overlay", "refresh windows");
         }
 
-        if (now >= _nextStatusCheck && !_checkingStatus)
-        {
-            _nextStatusCheck = now + _statusInterval;
-            RefreshStatusAsync().Observe(_fireLog, "overlay", "refresh status");
-        }
+        _watch.Tick(now);
 
         if (changed)
         {
@@ -384,97 +365,6 @@ public sealed partial class OverlaySession
         }
 
         _lastTick = now;
-    }
-
-    /// <summary>Looks at the session once a second: updates the line at the top and closes the
-    /// overlay when the stream is over (unless the user restored from here, which clears the
-    /// session on purpose).</summary>
-    private async Task RefreshStatusAsync()
-    {
-        _checkingStatus = true;
-        try
-        {
-            var status = await _host.Status.ReadAsync(CancellationToken.None);
-            await CheckPauseLimitAsync();
-            await RefreshNowPlayingAsync(status);
-            await RefreshRtssAsync(status);
-            await RefreshEndSessionAsync();
-            await RefreshRtssOsdAsync(status);
-            RefreshCursor(status);
-            if (_screen.Window is null)
-            {
-                return;
-            }
-
-            if (_screen.Model.Restored)
-            {
-                // The session is gone on purpose; only the end of the stream closes the overlay now.
-                if (_changes.StreamEndedSinceRestore)
-                {
-                    Close();
-                    return;
-                }
-
-                _screen.ShowStatus(_screen.Text("Overlay.Status.Restored"), idle: true);
-            }
-            else if (status.Kind == SessionStatusKind.Idle)
-            {
-                Close();
-                return;
-            }
-            else
-            {
-                if (!_configured && status.Kind == SessionStatusKind.Active)
-                {
-                    ConfigureScreens(status);
-                }
-
-                _screen.Model.Control?.Update(_host.Settings.Current, status.Active?.ProfileId ?? status.ProfileId);
-                _screen.ShowStatus(StatusText(status), idle: false);
-            }
-
-            _screen.Render();
-        }
-        finally
-        {
-            _checkingStatus = false;
-        }
-    }
-
-    /// <summary>Gives the Profiles and Adjust screens what they need from the session on disk.
-    /// Without a session id or anything known about what is in effect (a snapshot from before
-    /// ADR 0018 whose profile was deleted), the two entries stay unavailable.</summary>
-    private void ConfigureScreens(SessionStatus status)
-    {
-        _configured = true;
-
-        var settings = _host.Settings.Current;
-        ActiveEnvironment? active = status.Active;
-        if (active is null && status.ProfileId is { } profileId)
-        {
-            foreach (var profile in settings.Profiles)
-            {
-                if (string.Equals(profile.Id, profileId, StringComparison.Ordinal))
-                {
-                    active = ActiveEnvironment.FromProfile(profile, status.Client);
-                    break;
-                }
-            }
-        }
-
-        if (status.SessionId is null || active is null)
-        {
-            _host.Log(DiagnosticLevel.Info, "overlay", "profiles and adjustments are off: the session does not say what is in effect");
-            return;
-        }
-
-        var client = status.Client ?? new ClientRequest { Name = status.ClientName };
-        string? deviceProfile = ClientProfileSelector.Select(settings, client)?.Id;
-        _changes.SessionFound(status.SessionId);
-        _screen.Model.Configure(
-            new ProfilesModel(settings.Profiles, client, active.ProfileId, deviceProfile),
-            new AdjustModel(active, settings.Profiles, client, _desktop.ScreenResolutions()));
-        _screen.Model.ConfigureNewProfile(settings.DefaultProfileId);
     }
 
     /// <summary>After a reading fed to a recording: keeps the watcher's combos suspended (or not)
@@ -771,47 +661,5 @@ public sealed partial class OverlaySession
             _host.Log(DiagnosticLevel.Warning, "shortcut", "'" + name + "' failed: " + ex.Message);
             return true;
         }
-    }
-
-    private string StatusText(SessionStatus status)
-    {
-        string? profile = ProfileName(status.Active?.ProfileId ?? status.ProfileId);
-
-        string text;
-        if (status.ClientName is { Length: > 0 } client && profile is not null)
-        {
-            text = _screen.Fill("Overlay.Status.ClientAndProfile", client, profile);
-        }
-        else
-        {
-            text = profile is not null
-                ? _screen.Fill("Overlay.Status.Profile", profile)
-                : _screen.Text("Overlay.Status.Streaming");
-        }
-
-        if (status.Active is { Adjusted: true })
-        {
-            text += " · " + _screen.Text("Overlay.Status.Adjusted");
-        }
-
-        return _host.Pause.IsPaused ? text + " · " + _screen.Text("Overlay.Status.GamePaused") : text;
-    }
-
-    private string? ProfileName(string? profileId)
-    {
-        if (profileId is null)
-        {
-            return null;
-        }
-
-        foreach (var profile in _host.Settings.Current.Profiles)
-        {
-            if (string.Equals(profile.Id, profileId, StringComparison.Ordinal))
-            {
-                return profile.Name;
-            }
-        }
-
-        return null;
     }
 }

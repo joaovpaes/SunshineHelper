@@ -53,11 +53,35 @@ internal sealed class FakeOverlayServices : IOverlayServices, IDisposable
 
     public OverlayGame? Now { get; set; }
 
-    public Task<OverlayGame?> CurrentGameAsync() => Task.FromResult(Now);
+    /// <summary>How many times each thing was read: the running programs are looked at in some of them (P13).</summary>
+    public Dictionary<string, int> Reads { get; } = [];
+
+    /// <summary>When set, the open game answers only after this is completed.</summary>
+    public TaskCompletionSource? GameHold { get; set; }
+
+    /// <summary>What happens when a row of the overlay asks for something, before it is done.</summary>
+    public Action? OnRow { get; set; }
+
+    public async Task<OverlayGame?> CurrentGameAsync()
+    {
+        CountRead("game");
+        if (GameHold is { } hold)
+        {
+            await hold.Task;
+        }
+
+        return Now;
+    }
+
+    private void CountRead(string what) => Reads[what] = Reads.GetValueOrDefault(what) + 1;
 
     public RtssWarning Rtss { get; set; }
 
-    public Task<RtssWarning> ReadRtssAsync() => Task.FromResult(Rtss);
+    public Task<RtssWarning> ReadRtssAsync()
+    {
+        CountRead("rtss");
+        return Task.FromResult(Rtss);
+    }
 
     /// <summary>RTSS's statistics (I32); null = RTSS closed.</summary>
     public bool? RtssOsd { get; set; }
@@ -65,11 +89,16 @@ internal sealed class FakeOverlayServices : IOverlayServices, IDisposable
     /// <summary>False: RTSS keeps the statistics as they are.</summary>
     public bool RtssOsdAccepts { get; set; } = true;
 
-    public Task<bool?> ReadRtssOsdAsync() => Task.FromResult(RtssOsd);
+    public Task<bool?> ReadRtssOsdAsync()
+    {
+        CountRead("statistics");
+        return Task.FromResult(RtssOsd);
+    }
 
     public Task<bool?> SetRtssOsdAsync(bool visible)
     {
         _journal.Add("app:rtss-osd " + (visible ? "on" : "off"));
+        OnRow?.Invoke();
         if (RtssOsdAccepts && RtssOsd is not null)
         {
             RtssOsd = visible;
@@ -87,6 +116,7 @@ internal sealed class FakeOverlayServices : IOverlayServices, IDisposable
     public Task<bool?> SetCursorHiddenAsync(bool hidden)
     {
         _journal.Add("app:cursor " + (hidden ? "hide" : "show"));
+        OnRow?.Invoke();
         if (CursorAccepts && CursorHidden is not null)
         {
             CursorHidden = hidden;
@@ -100,7 +130,11 @@ internal sealed class FakeOverlayServices : IOverlayServices, IDisposable
 
     public EndSessionOutcome EndResult { get; set; } = new(EndSessionResult.Ended);
 
-    public Task<bool> CanEndSessionAsync() => Task.FromResult(CanEnd);
+    public Task<bool> CanEndSessionAsync()
+    {
+        CountRead("end-session");
+        return Task.FromResult(CanEnd);
+    }
 
     /// <summary>What did not work at the start of the stream (PV10); taken once, like the app does.</summary>
     public List<UserNotice> StartNotices { get; } = [];
@@ -131,6 +165,7 @@ internal sealed class FakeOverlayServices : IOverlayServices, IDisposable
     public Task<bool> OpenRtssAsync()
     {
         _journal.Add("app:open-rtss");
+        OnRow?.Invoke();
         return Task.FromResult(OpenRtssAccepted);
     }
 
