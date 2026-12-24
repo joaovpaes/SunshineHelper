@@ -238,7 +238,9 @@ continua sendo lido pelo jogo
 
 ### Fechar jogo e janelas
 
-- `A/CloseGame/CloseGameService.cs`: a rodada do combo; `A/CloseGame/CloseGameService.Overlay.cs`: a pedida pelo overlay (E19c-2)
+- `A/CloseGame/CloseGameService.cs`: pede, espera e força, direto ou pela tarefa de administrador. A rodada começa em `A/CloseGame/CloseGameService.Combo.cs`
+  (segurar o combo) ou em `A/CloseGame/CloseGameService.Overlay.cs` (E19c-2) e termina em `A/CloseGame/CloseGameService.Launcher.cs` (a volta ao Playnite)
+- `A/CloseGame/CloseConfirmation.cs`: o jogo que espera a segunda segurada, até quando, e a pausa depois de cada rodada (REF10)
 - `A/CloseGame/GameTargetFinder.cs`: qual jogo; `A/CloseGame/CloseGameProtection.cs`: o que nunca se fecha
 - `A/CloseGame/QuitGameCloser.cs`: "Sair do Jogo" pede para o jogo fechar (M35); chamado pelo `TriggerChannelHandler`
 - `I/CloseGame/WindowsGameWindowController.cs`: pedir, conferir e forçar; `App/Services/CloseGameAlertHost.cs`: o aviso na tela
@@ -247,7 +249,7 @@ continua sendo lido pelo jogo
 
 **Testes:** `A.T/CloseGame/` (base `CloseGameServiceTest`), `A.T/DesktopWindows/`, `I.T/CloseGame/`
 **Antes de mexer:** ADRs 0016, 0021; `sh-padroes-codigo`; `docs/regras/escopo-e-aparelhos.md`
-**Armadilhas:** não atingir outro programa: proteções e confirmação sempre
+**Armadilhas:** não atingir outro programa: proteções e confirmação sempre; os valores da confirmação só mudam dentro do `CloseConfirmation`, que tem a tranca
 
 ### Tarefa de administrador
 
