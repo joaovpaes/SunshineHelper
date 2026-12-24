@@ -396,3 +396,5 @@
 2026-12-24 | - | REF10 | feito | #614 | - | refactor(tests): Split the large tests and the tablet scripts by subject (REF10) | 3620 | 0 | nao
 2026-12-24 | - | REF7 | feito | #615 | - | fix(overlay): Show the pause warning together with the window (REF7) | 32 | 0 | nao
 2026-12-24 | - | D-OVERLAY-AVISO-PAUSA-TARDE | feito | #615 | - | fix(overlay): Show the pause warning together with the window (REF7) | 32 | 0 | nao
+2026-12-24 | - | FL2 | feito | #616 | - | fix(overlay): Keep the picture of the game when the resolution changes (FL2) | 116 | 0 | nao
+2026-12-24 | - | D-FOTO-PRETA-RESOLUCAO | feito | #616 | - | fix(overlay): Keep the picture of the game when the resolution changes (FL2) | 116 | 0 | nao

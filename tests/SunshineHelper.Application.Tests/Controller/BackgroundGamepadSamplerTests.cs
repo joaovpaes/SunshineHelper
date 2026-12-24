@@ -79,7 +79,7 @@ public class BackgroundGamepadSamplerTests
         _reader.Connect(0, GamepadButtons.A);
         sampler.Pump(At(0));
         sampler.Take(out var first).ShouldBe(GamepadButtons.A);
-        first.ShouldBe(GamepadButtons.A);
+        first.WentDown.ShouldBe([GamepadButtons.A]);
 
         _reader.Connect(0, GamepadButtons.None);
         sampler.Pump(At(4));
@@ -87,7 +87,7 @@ public class BackgroundGamepadSamplerTests
         sampler.Pump(At(8));
 
         sampler.Take(out var again).ShouldBe(GamepadButtons.A);
-        again.ShouldBe(GamepadButtons.A);
+        again.WentDown.ShouldBe([GamepadButtons.A]);
     }
 
     [Fact]
@@ -100,8 +100,9 @@ public class BackgroundGamepadSamplerTests
 
         sampler.Pump(At(4));
 
-        sampler.Take(out var wentDown).ShouldBe(GamepadButtons.A);
-        wentDown.ShouldBe(GamepadButtons.None);
+        sampler.Take(out var changes).ShouldBe(GamepadButtons.A);
+        changes.WentDown.ShouldBeEmpty();
+        changes.Held.ShouldBe(GamepadButtons.A);
     }
 
     [Fact]
@@ -113,16 +114,16 @@ public class BackgroundGamepadSamplerTests
 
         _reader.Connect(0, GamepadButtons.A);
         sampler.Pump(At(0));
-        var held = sampler.Take(out var wentDown);
-        navigator.Update(held, At(0), wentDown).ShouldBe([NavInput.Confirm]);
+        sampler.Take(out var changes);
+        navigator.Update(changes, At(0)).ShouldBe([NavInput.Confirm]);
 
         _reader.Connect(0, GamepadButtons.None);
         sampler.Pump(At(100));
         _reader.Connect(0, GamepadButtons.A);
         sampler.Pump(At(400));
-        held = sampler.Take(out wentDown);
+        sampler.Take(out changes);
 
-        navigator.Update(held, At(450), wentDown).ShouldBe([NavInput.Confirm]);
+        navigator.Update(changes, At(450)).ShouldBe([NavInput.Confirm]);
     }
 
     [Fact]

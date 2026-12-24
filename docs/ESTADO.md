@@ -2,8 +2,9 @@
 Última atualização: 2026-12-24 · estável `v0.1.0` · preview `v0.2.0-preview.8` (teste: #575)
 
 ## Agora
-- **Próximo: FL3** (o overlay para até 1 s sobre o Playnite; plano, etapa 4): primeiro provar a causa, com Opus; junto, D-OVERLAY-TOQUE-NA-PARADA
+- **Próximo: FL3** (o overlay para até 1 s sobre o Playnite; plano, etapa 4): primeiro provar a causa, com Opus
 - **FL2 feita:** a imagem do jogo fica na troca de resolução e em "Restaurar agora"; falta a prova no tablet (caso 08)
+- **Toque durante uma parada do overlay** conta certo (D-OVERLAY-TOQUE-NA-PARADA)
 - **REF2 e REF5 feitos:** overlay e `AppHost` por assunto. Provas: `comparador-ref4.zip`, `separador-ref5.zip` e `provas-ref10.zip`, em `docs/plano/briefings/`
 - **REF3 e REF4 feitos:** erro pego deixa o motivo no log (`orchestrator#1011` a `#1015`; `[9010]` em tarefa, relógio e laço) e o app segue; a espera
   do foco saiu da linha da tela

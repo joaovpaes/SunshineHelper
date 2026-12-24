@@ -247,7 +247,7 @@ public sealed class OverlaySession
         }
         else
         {
-            foreach (var press in _input.Presses(held, now))
+            foreach (var press in _input.Presses(now))
             {
                 if (_screen.Busy)
                 {

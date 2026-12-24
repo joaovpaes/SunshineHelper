@@ -3,7 +3,7 @@
 Gerado do `problemas.log` por `python tools/gerar_indices.py`: não edite à mão. Aqui vai só o último registro de
 cada ID; a história inteira está no log.
 
-**Em aberto: 24**
+**Em aberto: 23**
 
 | ID | Aberto desde | Último registro | Registros | Resumo | Evidência |
 |---|---|---|---|---|---|
@@ -27,7 +27,6 @@ cada ID; a história inteira está no log.
 | D-E2E-ACORDAR-PLAYNITE | 2026-12-23 | 2026-12-23 | 1 | O teste do tablet segue sem guarda para o D-JOGO-ABRE-SOZINHO (corrigido no PR 585 e provado no uso). O caso acordava o Playnite atras do jogo com mensagens do Windows e conferia se ele ouvia o contr… | contraprova-20261223-140148 e e2e-20261223-143941 (19-JR2 e 03-JR2; playnite.log sem linhas de 14:4… |
 | D-ENCERRAR-NAO-TERMINA | 2026-12-23 | 2026-12-23 | 1 | Encerrar sessao fecha o Playnite e libera o porteiro, mas nao confere se a transmissao acabou: com uma loja aberta pelo Playnite, o Sunshine (wait-all) segue transmitindo a cortina de saida ate a pes… | app.log 2026-12-23: 'end session: Ended' 08:48:51, ClientDisconnected so 08:49:28 (37 s); sunshine.… |
 | D-FECHAR-SEM-JANELA | 2026-12-23 | 2026-12-23 | 1 | Jogo que ja fechou a janela mas ficou com o processo preso: Fechar o jogo, no overlay, responde que nao ha janela para pedir, nao fecha nada e nunca oferece forcar. Visto com um jogo comum preso por… | app.log 2026-12-23: pedido 08:37:22, a cortina desiste 08:38:07, 'has no window to ask' 08:38:21, o… |
-| D-FOTO-PRETA-RESOLUCAO | 2026-12-23 | 2026-12-23 | 1 | Trocar a resolucao pelo overlay com o jogo congelado deixa o fundo preto em vez da imagem do jogo: CoverBehind torna o veu opaco. Veio antes da foto do jogo e nao e preciso quando a foto ja cobre a t… | app.log 2026-12-23: 6 de 6 trocas de resolucao com o jogo congelado; OverlaySession.cs:1172 e Overl… |
 | D-LOJA-FECHADA-CORTINA | 2026-12-23 | 2026-12-23 | 1 | A pessoa fecha a loja (launcher) em vez de abrir o jogo: a cortina de inicio volta por ate 60 s, nao pergunta de novo e nao mostra nenhuma saida; so o atalho do overlay responde. O Playnite nao avisa… | app.log 2026-12-23 (Battle.net): pergunta 08:47:37, A 08:47:39, cortina de volta 08:47:54, overlay… |
 | D-OVERLAY-TOQUE-NA-PARADA | 2026-12-23 | 2026-12-23 | 1 | Quando o overlay para por mais de 400 ms, ele conta errado os toques do controle: um direcional apertado na hora da parada anda 2 vezes, e 2 toques dentro da mesma parada viram 1. No teste do tablet,… | e2e-20261223-152517, caso 06 (2 de 24 trocas erradas; 0 de 148 nas 6 rodadas anteriores), com parad… |
 | D-TESTE-RESULTADO-PERDIDO | 2026-12-23 | 2026-12-24 | 2 | Um resultado dos testes do App some sem passar nem falhar, e o total sai verde. Causa provada: o teste do icone (CurtainCoverStoreTests.cs, linha 80) abre um cmd.exe que escreve na mesma saida dos re… | bateria completa no PC durante o REF5, 2026-12-24; prova da causa no registro de 2026-12-23 |
