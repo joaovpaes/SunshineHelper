@@ -1,24 +1,20 @@
-using SunshineHelper.Application.CloseGame;
 using SunshineHelper.Application.Controller;
 using SunshineHelper.Application.DesktopWindows;
 using SunshineHelper.Application.Diagnostics;
-using SunshineHelper.Domain.Keyboard;
 using SunshineHelper.Domain.Session;
-using SunshineHelper.Domain.Settings;
 
 namespace SunshineHelper.Application.Overlay;
 
 /// <summary>
 /// Owns the overlay while it is open (docs/adr/0015-overlay-pelo-controle.md, PR F): opens the
-/// window when the combo fires, reads the controller to move through it, runs "Restore now",
-/// closes it (B, or the stream ending) and gives the focus back to what was in front. Everything
-/// here runs on the UI thread. The rules of the menu are in <see cref="OverlayModel"/> and
-/// <see cref="GamepadNavigator"/>, tested without a window.
+/// window when the combo fires, reads the controller to move through it, closes it (B, or the
+/// stream ending) and gives the focus back to what was in front. What each press asks for is done
+/// by a class of its own, one per subject (ROADMAP REF2). Everything here runs on the UI thread.
+/// The rules of the menu are in <see cref="OverlayModel"/> and <see cref="GamepadNavigator"/>,
+/// tested without a window.
 /// </summary>
-public sealed partial class OverlaySession
+public sealed class OverlaySession
 {
-    private static readonly TimeSpan _shortcutDelay = TimeSpan.FromMilliseconds(250);
-
     /// <summary>A frame this late is logged: the controller presses of 250 ms or more arrive together.</summary>
     private static readonly TimeSpan _slowFrame = TimeSpan.FromMilliseconds(250);
 
@@ -41,12 +37,13 @@ public sealed partial class OverlaySession
     private readonly OverlayStatusWatch _watch;
     private readonly OverlayWindowsTab _windows;
     private readonly OverlayControlTab _control;
+    private readonly OverlayLeaving _leaving;
+    private readonly OverlayProblemTab _problem;
     private readonly OverlayFrameTally _frames = new();
 
     private bool _closing;
     private TimeSpan? _lastTick;
     private TimeSpan _nextSlowFrameLog;
-    private bool _makingPackage;
 
     /// <summary>The app passes itself, <c>WindowsOverlayDesktop</c> and
     /// <c>DispatcherOverlayClock</c>; the characterization tests pass fakes (ROADMAP PC2a) and read the controller
@@ -70,6 +67,8 @@ public sealed partial class OverlaySession
         _watch = new OverlayStatusWatch(host, desktop, clock, _fireLog, _screen, _freeze, _changes, _features, Close);
         _windows = new OverlayWindowsTab(host, desktop, clock, _fireLog, _screen, _input, _freeze, _focus, CloseAsync);
         _control = new OverlayControlTab(host, _fireLog, _screen, _input);
+        _leaving = new OverlayLeaving(host, clock, _fireLog, _screen, _input, _freeze, _focus, CloseAsync);
+        _problem = new OverlayProblemTab(host, desktop, _screen, package => PackageCreated?.Invoke(package));
         _timer.Tick += OnTick;
     }
 
@@ -109,7 +108,7 @@ public sealed partial class OverlaySession
         _screen.Model.ConfigureControl(new ControlModel(_host.Settings.Current, null));
         _screen.Model.ConfigureWindows(new WindowsModel(_windows.List(), new WindowRules(_host.Settings.Current, null)));
         _screen.Model.ConfigurePackage();
-        if (MarkProblemOn)
+        if (_problem.MarkProblemOn)
         {
             _screen.Model.ConfigureMarkProblem();
         }
@@ -254,70 +253,9 @@ public sealed partial class OverlaySession
                 }
 
                 var request = _screen.Model.Handle(press);
-                switch (request)
+                if (!Run(request))
                 {
-                    case OverlayRequest.Close:
-                        Close();
-                        return;
-                    case OverlayRequest.RestoreNow:
-                        _changes.RestoreNowAsync().Observe(_fireLog, "overlay", "restore now");
-                        break;
-                    case OverlayRequest.ApplyChange:
-                        _changes.ApplyAsync().Observe(_fireLog, "overlay", "apply change");
-                        break;
-                    case OverlayRequest.SaveControl:
-                        _control.SaveAsync().Observe(_fireLog, "overlay", "save control");
-                        break;
-                    case OverlayRequest.SaveProfile:
-                        _profiles.SaveAsync().Observe(_fireLog, "overlay", "save to profile");
-                        break;
-                    case OverlayRequest.CreateProfile:
-                        _profiles.CreateAsync().Observe(_fireLog, "overlay", "create profile");
-                        break;
-                    case OverlayRequest.ToggleRtssOsd:
-                        _features.ToggleRtssOsdAsync().Observe(_fireLog, "overlay", "toggle RTSS statistics");
-                        break;
-                    case OverlayRequest.ToggleMouse:
-                        _features.ToggleMouseAsync().Observe(_fireLog, "overlay", "toggle mouse pointer");
-                        break;
-                    case OverlayRequest.OpenRtss:
-                        _features.OpenRtssAsync().Observe(_fireLog, "overlay", "open RTSS");
-                        break;
-                    case OverlayRequest.CreatePackage:
-                        CreatePackageAsync().Observe(_fireLog, "overlay", "create package");
-                        break;
-                    case OverlayRequest.MarkProblem:
-                        MarkProblemAsync().Observe(_fireLog, "overlay", "mark problem");
-                        break;
-                    case OverlayRequest.BringWindowToFront:
-                        if (_screen.Model.PendingWindow is { } chosen)
-                        {
-                            _windows.BringToFrontAsync(chosen).Observe(_fireLog, "overlay", "bring window to front");
-                        }
-
-                        return;
-                    case OverlayRequest.BackToPlaynite:
-                        _windows.BackToPlayniteAsync().Observe(_fireLog, "overlay", "back to Playnite");
-                        return;
-                    case OverlayRequest.CloseGame:
-                        CloseGameAsync().Observe(_fireLog, "overlay", "close the game");
-                        return;
-                    case OverlayRequest.EndSession:
-                        EndSessionAsync().Observe(_fireLog, "overlay", "end session");
-                        return;
-                    case OverlayRequest.CloseWindow:
-                    case OverlayRequest.EndWindow:
-                        _windows.RunActionAsync(request).Observe(_fireLog, "overlay", "run window action");
-                        break;
-                    case OverlayRequest.SendShortcut:
-                        if (_screen.Model.PendingShortcut is { } shortcut)
-                        {
-                            SendShortcutAsync(shortcut).Observe(_fireLog, "overlay", "send shortcut");
-                        }
-
-                        return;
-                    default:
-                        break;
+                    return;
                 }
 
                 _input.SyncSuspension(_screen.Model.ControlSuspendsCombos);
@@ -337,6 +275,79 @@ public sealed partial class OverlaySession
         }
     }
 
+    /// <summary>Does what a press asked for. False when the overlay is on its way out: the rest of the frame is
+    /// not for it.</summary>
+    private bool Run(OverlayRequest request)
+    {
+        switch (request)
+        {
+            case OverlayRequest.Close:
+                Close();
+                return false;
+            case OverlayRequest.RestoreNow:
+                _changes.RestoreNowAsync().Observe(_fireLog, "overlay", "restore now");
+                break;
+            case OverlayRequest.ApplyChange:
+                _changes.ApplyAsync().Observe(_fireLog, "overlay", "apply change");
+                break;
+            case OverlayRequest.SaveControl:
+                _control.SaveAsync().Observe(_fireLog, "overlay", "save control");
+                break;
+            case OverlayRequest.SaveProfile:
+                _profiles.SaveAsync().Observe(_fireLog, "overlay", "save to profile");
+                break;
+            case OverlayRequest.CreateProfile:
+                _profiles.CreateAsync().Observe(_fireLog, "overlay", "create profile");
+                break;
+            case OverlayRequest.ToggleRtssOsd:
+                _features.ToggleRtssOsdAsync().Observe(_fireLog, "overlay", "toggle RTSS statistics");
+                break;
+            case OverlayRequest.ToggleMouse:
+                _features.ToggleMouseAsync().Observe(_fireLog, "overlay", "toggle mouse pointer");
+                break;
+            case OverlayRequest.OpenRtss:
+                _features.OpenRtssAsync().Observe(_fireLog, "overlay", "open RTSS");
+                break;
+            case OverlayRequest.CreatePackage:
+                _problem.CreatePackageAsync().Observe(_fireLog, "overlay", "create package");
+                break;
+            case OverlayRequest.MarkProblem:
+                _problem.MarkProblemAsync().Observe(_fireLog, "overlay", "mark problem");
+                break;
+            case OverlayRequest.BringWindowToFront:
+                if (_screen.Model.PendingWindow is { } chosen)
+                {
+                    _windows.BringToFrontAsync(chosen).Observe(_fireLog, "overlay", "bring window to front");
+                }
+
+                return false;
+            case OverlayRequest.BackToPlaynite:
+                _windows.BackToPlayniteAsync().Observe(_fireLog, "overlay", "back to Playnite");
+                return false;
+            case OverlayRequest.CloseGame:
+                _leaving.CloseGameAsync().Observe(_fireLog, "overlay", "close the game");
+                return false;
+            case OverlayRequest.EndSession:
+                _leaving.EndSessionAsync().Observe(_fireLog, "overlay", "end session");
+                return false;
+            case OverlayRequest.CloseWindow:
+            case OverlayRequest.EndWindow:
+                _windows.RunActionAsync(request).Observe(_fireLog, "overlay", "run window action");
+                break;
+            case OverlayRequest.SendShortcut:
+                if (_screen.Model.PendingShortcut is { } shortcut)
+                {
+                    _leaving.SendShortcutAsync(shortcut).Observe(_fireLog, "overlay", "send shortcut");
+                }
+
+                return false;
+            default:
+                break;
+        }
+
+        return true;
+    }
+
     /// <summary>Logs a frame that came late (at most one line every 5 s): presses read meanwhile
     /// arrive together, which is how a second A got lost (D-OVERLAY-FECHAR-SEGUNDO-A).</summary>
     private void NoteSlowFrame(TimeSpan now)
@@ -353,60 +364,5 @@ public sealed partial class OverlaySession
         }
 
         _lastTick = now;
-    }
-
-    /// <summary>Closes the overlay so the focus goes back to the game, waits a moment for Windows
-    /// to finish moving it, and only then sends the keys (they go to whatever is in front).</summary>
-    private async Task SendShortcutAsync(KeyShortcut shortcut)
-    {
-        string name = ShortcutNames.Of(shortcut, _screen.Text);
-        await CloseAsync();
-        await _clock.Delay(_shortcutDelay);
-
-        // The keys of this app never reach a window that runs as administrator (Windows drops them
-        // without an error), so for such a game "Close window" goes through the same path as the
-        // close-game combo instead of claiming the keys were sent.
-        if (string.Equals(shortcut.Id, "closeWindow", StringComparison.Ordinal)
-            && _host.CloseGame is { } closeGame
-            && await TryCloseElevatedAsync(closeGame, name))
-        {
-            return;
-        }
-
-        var order = KeyCatalog.ToPressOrder(shortcut.Keys);
-        if (order is null)
-        {
-            _host.Log(DiagnosticLevel.Warning, "shortcut", "'" + name + "' not sent: it has a key that is not known");
-            return;
-        }
-
-        int expected = order.Count * 2;
-        int accepted = _host.KeyboardSender.Send(order);
-        if (accepted >= expected)
-        {
-            _host.Log(DiagnosticLevel.Info, "shortcut", "sent '" + name + "' (" + shortcut.KeysText() + ")");
-        }
-        else
-        {
-            string acceptedText = accepted.ToString(System.Globalization.CultureInfo.InvariantCulture);
-            string expectedText = expected.ToString(System.Globalization.CultureInfo.InvariantCulture);
-            _host.Log(
-                DiagnosticLevel.Warning,
-                "shortcut",
-                "'" + name + "' (" + shortcut.KeysText() + "): Windows accepted " + acceptedText + " of " + expectedText + " key events; a window running as administrator ignores keys from this app");
-        }
-    }
-
-    private async Task<bool> TryCloseElevatedAsync(CloseGameService closeGame, string name)
-    {
-        try
-        {
-            return await closeGame.CloseElevatedWindowAsync(_host.GetGameForeground(), CancellationToken.None);
-        }
-        catch (Exception ex) when (ex is not OperationCanceledException)
-        {
-            _host.Log(DiagnosticLevel.Warning, "shortcut", "'" + name + "' failed: " + ex.Message);
-            return true;
-        }
     }
 }

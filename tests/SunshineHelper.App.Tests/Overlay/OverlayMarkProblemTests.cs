@@ -86,4 +86,44 @@ public sealed class OverlayMarkProblemTests : OverlayHostTest
         SpinWait.SpinUntil(() => Host.Probe.Note == "Overlay.MarkProblem.Saved", TimeSpan.FromSeconds(5)).ShouldBeTrue();
         Journal.Count(line => line == "app:mark-problem:Overlay").ShouldBe(1);
     }
+
+    [Fact]
+    public void The_mark_is_told_while_it_is_made_shows_when_done_and_another_can_be_made_after()
+    {
+        Start(markProblem: true);
+        using var ready = new ManualResetEventSlim();
+        Services.MarkAnswer = () =>
+        {
+            ready.Wait(TimeSpan.FromSeconds(5));
+            return new ProblemMark(true, "problema-test", "-", 0, false);
+        };
+        Host.Open();
+        Step();
+
+        Choose(OverlayItem.MarkProblem);
+        Surface.View!.Note.ShouldBe("Overlay.MarkProblem.Working");
+        Press(GamepadButtons.A); // Already being made: does not count.
+        ready.Set();
+
+        // On screen without another frame.
+        SpinWait.SpinUntil(() => Surface.View!.Note == "Overlay.MarkProblem.Saved", TimeSpan.FromSeconds(5)).ShouldBeTrue();
+
+        Press(GamepadButtons.A);
+        SpinWait.SpinUntil(() => Surface.View!.Note == "Overlay.MarkProblem.Saved", TimeSpan.FromSeconds(5)).ShouldBeTrue();
+        Journal.Count(line => line == "app:mark-problem:Overlay").ShouldBe(2);
+    }
+
+    [Fact]
+    public void An_error_while_marking_goes_to_the_log()
+    {
+        Start(markProblem: true);
+        Services.MarkAnswer = () => throw new InvalidOperationException("broken");
+        Host.Open();
+        Step();
+
+        Choose(OverlayItem.MarkProblem);
+
+        SpinWait.SpinUntil(() => Host.Probe.NoteKind == OverlayNoteKind.Warn, TimeSpan.FromSeconds(5)).ShouldBeTrue();
+        Warned("mark from the overlay failed: InvalidOperationException").ShouldBeTrue();
+    }
 }

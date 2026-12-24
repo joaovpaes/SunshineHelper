@@ -77,7 +77,7 @@ As linhas estão na ordem de execução.
 | REF2c | A abertura (congelar antes de mostrar, uma ida só ao auxiliar, preparar a janela): `OverlayOpening` e `OverlayWarmUp` | — | 0.2 | Refino | feito | REF2b | — | — |
 | REF2d | Trocar ajustes, restaurar, salvar e criar perfil: `OverlaySessionChanges` e `OverlayProfileSaving` | — | 0.2 | Refino | feito | REF2b | — | — |
 | REF2e | A olhada de 1 segundo e as linhas do RTSS e do mouse: `OverlayStatusWatch` e `OverlayFeatureRows` | — | 0.2 | Refino | feito | REF2d | — | — |
-| REF2f | Aba Janelas, "Voltar ao Playnite" e gravar combo: `OverlayWindowsTab` e `OverlayControlTab` | — | 0.2 | Refino | a fazer | REF2b | — | — |
+| REF2f | Aba Janelas, "Voltar ao Playnite" e gravar combo: `OverlayWindowsTab` e `OverlayControlTab` | — | 0.2 | Refino | feito | REF2b | — | — |
 | REF2g | Fechar o jogo, encerrar a sessão, atalhos, pacote e marcar problema: `OverlayLeaving` e `OverlayProblemTab` | — | 0.2 | Refino | a fazer | REF2f | — | — |
 | REF3 | `catch (Exception)` da OverlaySession e do SessionOrchestrator: nenhum sem registro ou justificativa | — | 0.2 | Refino | a fazer | — | — | — |
 | REF4 | `_ = ...Async()` pelo SafeFire e `Thread.Sleep` fora da thread da tela (contar de novo antes) | — | 0.2 | Refino | a fazer | — | — | — |
