@@ -2,11 +2,12 @@
 Última atualização: 2026-12-24 · estável `v0.1.0` · preview `v0.2.0-preview.8` (teste: #575)
 
 ## Agora
-- **Próximo: REF5, parte 2 de 2.** Separar o `AppHost.cs` em partes, sem mudar o programa. A janela do overlay já foi; critério no plano, etapa 3
+- **Próximo: REF10.** Destino de cada arquivo acima de 500 linhas, pastas e mapa em dia. Lista e critério: plano, etapa 3
+- **REF2 e REF5 feitos:** `OverlaySession` virou 13 peças; janela do overlay e `AppHost`, partes por assunto. Provas: `comparador-ref4.zip` e
+  `separador-ref5.zip`, em `docs/plano/briefings/`
 - **REF3 e REF4 feitos:** erro pego deixa o motivo no log (`orchestrator#1011` a `#1015`; `[9010]` em tarefa, relógio e laço) e o app segue; a espera
   do foco saiu da linha da tela
-- **REF2 feito:** a `OverlaySession` virou 13 peças. Comparador (até o REF4): `docs/plano/briefings/comparador-ref4.zip` (fora do git)
-- **Linha de base do Refino:** feita (abaixo). Cópia em `docs/plano/briefings/linha-de-base-refino-2026-12-23`, fora do git
+- **Linha de base do Refino:** abaixo. Cópia em `docs/plano/briefings/linha-de-base-refino-2026-12-23`, fora do git
 - **Plano até a `rc.1`, aceito pelo João em 2026-12-23:** `docs/plano/plano-2026-12-23.md` (causa, prova, código e decisões de cada etapa)
 - **Ordem:** Refino (REF1 a REF10) → FL2 a FL4 (fluidez) → CE1 a CE5 (controle do estado) → E6 → `rc.1`
 - **Do CE1 ao CE5, a regra passa pelo João antes do código**, uma por vez (mudam ADR)
