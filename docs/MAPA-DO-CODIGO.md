@@ -135,7 +135,8 @@ O que está selecionado e o que cada botão faz, sem Windows e sem janela.
 - Uma aba por arquivo: `A/Overlay/ProfilesModel.cs`, `A/Overlay/AdjustModel.cs` ("Ajustes e recursos", I41b: Tela e Recursos), `A/Overlay/WindowsModel.cs`,
   `A/Overlay/ShortcutsModel.cs`, `A/Overlay/ControlModel.cs`
 - `A/Overlay/ProfileSaveEdit.cs` e `A/Overlay/ProfileCreateEdit.cs`: o que muda no perfil ao salvar ou criar
-- `A/Controller/GamepadNavigator.cs`: transforma os botões em cima, baixo, aba e confirmar
+- `A/Controller/GamepadNavigator.cs`: transforma os botões em cima, baixo, aba e confirmar; `A/Controller/GamepadChanges.cs`: o que os dedos fizeram desde o
+  último quadro, em ordem (uma parada do overlay não perde nem inventa toque)
 
 **Testes:** `A.T/Overlay/`
 **Antes de mexer:** ADRs 0015, 0018, 0020, 0021, 0023; `sh-padroes-codigo`; `docs/regras/escopo-e-aparelhos.md`

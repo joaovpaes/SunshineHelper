@@ -38,6 +38,13 @@ public sealed class OverlayInputGateTests : OverlayHostTest
         Should.Throw<InvalidOperationException>(() => gate.Read(Clock.Elapsed));
     }
 
+    /// <summary>A frame: reads the controller and answers what counted.</summary>
+    private IReadOnlyList<NavInput> PressesNow(OverlayInputGate gate)
+    {
+        _ = gate.Read(Clock.Elapsed);
+        return gate.Presses(Clock.Elapsed);
+    }
+
     [Fact]
     public void Botao_segurado_ao_abrir_nao_conta_como_toque()
     {
@@ -45,11 +52,11 @@ public sealed class OverlayInputGateTests : OverlayHostTest
         Services.Gamepad.Held = GamepadButtons.A;
         gate.Start();
 
-        var held = gate.Read(Clock.Elapsed);
+        _ = gate.Read(Clock.Elapsed);
 
         gate.Started.ShouldBeTrue();
         gate.AnyConnected.ShouldBeTrue();
-        gate.Presses(held, Clock.Elapsed).ShouldBeEmpty();
+        gate.Presses(Clock.Elapsed).ShouldBeEmpty();
     }
 
     [Fact]
@@ -59,13 +66,25 @@ public sealed class OverlayInputGateTests : OverlayHostTest
         gate.Start();
 
         Services.Gamepad.Held = GamepadButtons.DPadDown;
-        gate.Presses(gate.Read(Clock.Elapsed), Clock.Elapsed).ShouldBe([NavInput.Down]);
+        PressesNow(gate).ShouldBe([NavInput.Down]);
 
         Wait(TimeSpan.FromMilliseconds(100));
-        gate.Presses(gate.Read(Clock.Elapsed), Clock.Elapsed).ShouldBeEmpty();
+        PressesNow(gate).ShouldBeEmpty();
 
         Wait(GamepadNavigator.RepeatDelay);
-        gate.Presses(gate.Read(Clock.Elapsed), Clock.Elapsed).ShouldBe([NavInput.Down]);
+        PressesNow(gate).ShouldBe([NavInput.Down]);
+    }
+
+    [Fact]
+    public void Um_toque_perguntado_duas_vezes_no_mesmo_quadro_conta_uma_vez()
+    {
+        var gate = NewGate();
+        gate.Start();
+
+        Services.Gamepad.Held = GamepadButtons.DPadDown;
+        PressesNow(gate).ShouldBe([NavInput.Down]);
+
+        gate.Presses(Clock.Elapsed).ShouldBeEmpty();
     }
 
     [Fact]
@@ -78,7 +97,7 @@ public sealed class OverlayInputGateTests : OverlayHostTest
 
         gate.Rearm(held);
 
-        gate.Presses(held, Clock.Elapsed).ShouldBeEmpty();
+        gate.Presses(Clock.Elapsed).ShouldBeEmpty();
         gate.Sample(held).Buttons.ShouldBe(GamepadButtons.B);
     }
 
@@ -200,13 +219,13 @@ public sealed class OverlayInputGateTests : OverlayHostTest
         gate.Start();
         try
         {
-            gate.Presses(gate.Read(Clock.Elapsed), Clock.Elapsed).ShouldBeEmpty();
+            PressesNow(gate).ShouldBeEmpty();
 
             Services.Gamepad.Held = GamepadButtons.B;
             var presses = new List<NavInput>();
             WaitUntil(() =>
             {
-                presses.AddRange(gate.Presses(gate.Read(Clock.Elapsed), Clock.Elapsed));
+                presses.AddRange(PressesNow(gate));
                 return presses.Count > 0;
             });
 

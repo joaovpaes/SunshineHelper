@@ -61,54 +61,82 @@ public sealed class GamepadNavigator
         (GamepadButtons.RightShoulder, NavInput.NextTab),
     ];
 
+    /// <summary>The buttons that only move through the menu: every tap counts, also within one frame. The others act, and
+    /// count once in a frame: a second A would answer a question that was never on screen.</summary>
+    private const GamepadButtons Moves = GamepadButtons.DPadUp | GamepadButtons.DPadDown | GamepadButtons.DPadLeft | GamepadButtons.DPadRight
+        | GamepadButtons.LeftShoulder | GamepadButtons.RightShoulder;
+
     private readonly TimeSpan[] _nextRepeat = new TimeSpan[_directions.Length];
     private readonly PressLatch _latch = new();
 
     /// <summary>Takes what is held right now as already pressed, so the buttons still down
-    /// when the overlay opens (the combo that opened it) do not count as presses.</summary>
-    public void Reset(GamepadButtons held) => _latch.Reset(held);
-
-    /// <summary>The presses since the last call, in the order they happened to be checked
-    /// (directions first, then A, B, X, Y, LB, RB).</summary>
-    public IReadOnlyList<NavInput> Update(GamepadButtons held, TimeSpan now) => Update(held, now, GamepadButtons.None);
-
-    /// <summary>Same as <see cref="Update(GamepadButtons, TimeSpan)"/>; <paramref name="wentDown"/> are the
-    /// buttons the reader saw go down since the last call (<see cref="BackgroundGamepadSampler.Take(out GamepadButtons)"/>):
-    /// one let go and pressed again between two calls counts again, though it looks held all along.</summary>
-    public IReadOnlyList<NavInput> Update(GamepadButtons held, TimeSpan now, GamepadButtons wentDown)
+    /// when the overlay opens (the combo that opened it) do not count as presses, nor repeat until they are let go.</summary>
+    public void Reset(GamepadButtons held)
     {
-        GamepadButtons pressed = _latch.Feed(held) | (HeldButtons.Digital(wentDown) & held);
-        held = _latch.Held;
-        var presses = new List<NavInput>();
+        _latch.Reset(held);
+        Array.Fill(_nextRepeat, TimeSpan.MaxValue);
+    }
 
+    /// <summary>The presses since the last call, for a reader that only tells what is held: the repeats first, then the
+    /// directions, then A, B, X, Y, LB, RB.</summary>
+    public IReadOnlyList<NavInput> Update(GamepadButtons held, TimeSpan now) => Update(new GamepadChanges(held, []), now);
+
+    /// <summary>Same as <see cref="Update(GamepadButtons, TimeSpan)"/>, with every time a button went down since the last
+    /// call (<see cref="BackgroundGamepadSampler.Take(out GamepadChanges)"/>), in order. A direction repeats at most once in
+    /// a call, and only while it is held: after a late frame, one already let go is not taken as held all along
+    /// (D-OVERLAY-TOQUE-NA-PARADA).</summary>
+    public IReadOnlyList<NavInput> Update(GamepadChanges changes, TimeSpan now)
+    {
+        GamepadButtons latched = _latch.Feed(changes.Held);
+        GamepadButtons pressed = latched;
+        foreach (GamepadButtons wentDown in changes.WentDown)
+        {
+            pressed |= HeldButtons.Digital(wentDown);
+        }
+
+        var presses = new List<NavInput>();
         for (int i = 0; i < _directions.Length; i++)
         {
             var (button, input) = _directions[i];
-            if (HeldButtons.AllReleased(held, button))
-            {
-                continue;
-            }
-
             if (!HeldButtons.AllReleased(pressed, button))
             {
-                presses.Add(input);
                 _nextRepeat[i] = now + RepeatDelay;
             }
-            else if (now >= _nextRepeat[i])
+            else if (!HeldButtons.AllReleased(_latch.Held, button) && now >= _nextRepeat[i])
             {
                 presses.Add(input);
                 _nextRepeat[i] = now + RepeatInterval;
             }
         }
 
-        foreach (var (button, input) in _actions)
+        GamepadButtons counted = GamepadButtons.None;
+        foreach (GamepadButtons wentDown in changes.WentDown)
         {
-            if (!HeldButtons.AllReleased(pressed, button))
+            Add(presses, wentDown & (Moves | ~counted));
+            counted |= wentDown;
+        }
+
+        // What is held and no reading told: a reader without the history.
+        Add(presses, latched & ~counted);
+        return presses;
+    }
+
+    private static void Add(List<NavInput> presses, GamepadButtons buttons)
+    {
+        foreach (var (button, input) in _directions)
+        {
+            if (!HeldButtons.AllReleased(buttons, button))
             {
                 presses.Add(input);
             }
         }
 
-        return presses;
+        foreach (var (button, input) in _actions)
+        {
+            if (!HeldButtons.AllReleased(buttons, button))
+            {
+                presses.Add(input);
+            }
+        }
     }
 }

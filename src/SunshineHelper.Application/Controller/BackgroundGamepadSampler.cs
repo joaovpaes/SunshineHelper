@@ -7,14 +7,19 @@ namespace SunshineHelper.Application.Controller;
 /// Reads the controller on a thread of its own, so the overlay's frame (drawing, a slow screen)
 /// no longer decides when the buttons are looked at (ROADMAP Q5b).
 /// The thread keeps the latest reading and every button seen since the frame last asked, so a tap
-/// shorter than a slow frame still counts as one press, and every button that went down since then, so
-/// a button let go and pressed again within one slow frame counts again (D-OVERLAY-FECHAR-SEGUNDO-A). <see cref="Pump"/> is one reading, so the
-/// logic is tested without a thread; <see cref="Start"/> only calls it every few milliseconds.
+/// shorter than a slow frame still counts as one press, and each time a button went down since then, in order, so
+/// what was pressed within one slow frame counts as it was (D-OVERLAY-FECHAR-SEGUNDO-A, D-OVERLAY-TOQUE-NA-PARADA).
+/// <see cref="Pump"/> is one reading, so the logic is tested without a thread; <see cref="Start"/> only calls it every few
+/// milliseconds.
 /// </summary>
 public sealed class BackgroundGamepadSampler : IDisposable
 {
     /// <summary>The time between two readings on the thread.</summary>
     public static readonly TimeSpan Interval = TimeSpan.FromMilliseconds(4);
+
+    /// <summary>The most readings with a press kept for one frame: far more than a thumb gives in the longest stop. The rest
+    /// is dropped, so a reading never asks for memory (P13).</summary>
+    public const int MaxPresses = 32;
 
     private static readonly TimeSpan _stopTimeout = TimeSpan.FromMilliseconds(500);
 
@@ -24,7 +29,8 @@ public sealed class BackgroundGamepadSampler : IDisposable
     private readonly Stopwatch _clock = Stopwatch.StartNew();
     private GamepadButtons _current;
     private GamepadButtons _seen;
-    private GamepadButtons _wentDown;
+    private readonly GamepadButtons[] _wentDown = new GamepadButtons[MaxPresses];
+    private int _wentDownCount;
     private bool _anyConnected;
     private bool _reported;
     private Thread? _thread;
@@ -86,7 +92,12 @@ public sealed class BackgroundGamepadSampler : IDisposable
 
         lock (_lock)
         {
-            _wentDown |= held & ~_current;
+            GamepadButtons wentDown = held & ~_current;
+            if (wentDown != GamepadButtons.None && _wentDownCount < MaxPresses)
+            {
+                _wentDown[_wentDownCount++] = wentDown;
+            }
+
             _current = held;
             _seen |= held;
             _anyConnected = connected;
@@ -97,16 +108,16 @@ public sealed class BackgroundGamepadSampler : IDisposable
     /// What is still held counts again on the next call; what was let go does not.</summary>
     public GamepadButtons Take() => Take(out _);
 
-    /// <summary>Same as <see cref="Take()"/>; <paramref name="wentDown"/> is every button that went
+    /// <summary>Same as <see cref="Take()"/>; <paramref name="changes"/> tells what is held now and every time a button went
     /// down since the last call, even one that was held at that call, let go and pressed again.</summary>
-    public GamepadButtons Take(out GamepadButtons wentDown)
+    public GamepadButtons Take(out GamepadChanges changes)
     {
         lock (_lock)
         {
             var taken = _seen | _current;
             _seen = _current;
-            wentDown = _wentDown;
-            _wentDown = GamepadButtons.None;
+            changes = new GamepadChanges(_current, _wentDown.AsSpan(0, _wentDownCount).ToArray());
+            _wentDownCount = 0;
             return taken;
         }
     }

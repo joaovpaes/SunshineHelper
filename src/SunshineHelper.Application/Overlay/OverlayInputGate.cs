@@ -17,13 +17,15 @@ namespace SunshineHelper.Application.Overlay;
 [SuppressMessage("Design", "CA1001:Types that own disposable fields should be disposable", Justification = "The sampler lives from Start to Stop (the overlay's close), which the session calls in a finally; the thread is a background one.")]
 public sealed class OverlayInputGate
 {
+    private static readonly GamepadChanges _nothing = new(GamepadButtons.None, []);
+
     private readonly IOverlayServices _host;
     private readonly IOverlayClock _clock;
     private readonly GamepadNavigator _navigator = new();
     private readonly bool _ownThread;
     private BackgroundGamepadSampler? _sampler;
     private IDisposable? _suspension;
-    private GamepadButtons _wentDown;
+    private GamepadChanges _changes = _nothing;
     private string _signature = string.Empty;
 
     /// <param name="host">The app's services (the controller reader, the combos and the log).</param>
@@ -66,15 +68,15 @@ public sealed class OverlayInputGate
             _sampler.Pump(_clock.Elapsed);
         }
 
-        _navigator.Reset(_sampler.Take());
-        _wentDown = GamepadButtons.None;
+        _navigator.Reset(_sampler.Take(out _));
+        _changes = _nothing;
         _signature = string.Empty;
     }
 
     /// <summary>Ends the thread that reads the controller, if there is one.</summary>
     public void Stop()
     {
-        _wentDown = GamepadButtons.None;
+        _changes = _nothing;
         if (_sampler is null)
         {
             return;
@@ -84,7 +86,8 @@ public sealed class OverlayInputGate
         _sampler = null;
     }
 
-    /// <summary>The buttons held now, on every controller. Call <see cref="Start"/> first.</summary>
+    /// <summary>The buttons held since the last reading, even for an instant, on every controller. Call <see cref="Start"/>
+    /// first.</summary>
     public GamepadButtons Read(TimeSpan now)
     {
         var sampler = _sampler ?? throw new InvalidOperationException("Start first.");
@@ -93,26 +96,24 @@ public sealed class OverlayInputGate
             sampler.Pump(now);
         }
 
-        // Kept for Presses: a button let go and pressed again within one slow frame counts again.
-        var held = sampler.Take(out var wentDown);
-        _wentDown = wentDown;
-        return held;
+        // Kept for Presses: what was pressed within one slow frame counts as it was, in order.
+        return sampler.Take(out _changes);
     }
 
     /// <summary>What is held now must not count as a press later (a recording owns the buttons).</summary>
     public void Rearm(GamepadButtons held)
     {
-        _wentDown = GamepadButtons.None;
+        _changes = _nothing with { Held = held };
         _navigator.Reset(held);
     }
 
-    /// <summary>The presses that arrived with this reading: the first one, and the repeats of a
-    /// direction held down.</summary>
-    public IReadOnlyList<NavInput> Presses(GamepadButtons held, TimeSpan now)
+    /// <summary>The presses that arrived with the last <see cref="Read"/>: the new ones, and the repeats of a
+    /// direction held down. Asked again, it does not count them twice.</summary>
+    public IReadOnlyList<NavInput> Presses(TimeSpan now)
     {
-        var wentDown = _wentDown;
-        _wentDown = GamepadButtons.None;
-        return _navigator.Update(held, now, wentDown);
+        GamepadChanges changes = _changes;
+        _changes = changes with { WentDown = [] };
+        return _navigator.Update(changes, now);
     }
 
     /// <summary>The reading as a recording takes it.</summary>

@@ -35,8 +35,8 @@ public class GamepadNavigatorTests
         var navigator = new GamepadNavigator();
         navigator.Update(GamepadButtons.A, At(0)).ShouldBe([NavInput.Confirm]);
 
-        navigator.Update(GamepadButtons.A, At(400), wentDown: GamepadButtons.A).ShouldBe([NavInput.Confirm]);
-        navigator.Update(GamepadButtons.A, At(416), wentDown: GamepadButtons.None).ShouldBeEmpty();
+        navigator.Update(new GamepadChanges(GamepadButtons.A, [GamepadButtons.A]), At(400)).ShouldBe([NavInput.Confirm]);
+        navigator.Update(new GamepadChanges(GamepadButtons.A, []), At(416)).ShouldBeEmpty();
     }
 
     [Fact]
@@ -44,7 +44,7 @@ public class GamepadNavigatorTests
     {
         var navigator = new GamepadNavigator();
 
-        navigator.Update(GamepadButtons.A, At(0), wentDown: GamepadButtons.A).ShouldBe([NavInput.Confirm]);
+        navigator.Update(new GamepadChanges(GamepadButtons.A, [GamepadButtons.A]), At(0)).ShouldBe([NavInput.Confirm]);
     }
 
     [Theory]
