@@ -2,10 +2,9 @@
 Última atualização: 2026-12-24 · estável `v0.1.0` · preview `v0.2.0-preview.8` (teste: #575)
 
 ## Agora
-- **Próximo: REF5.** Avaliar separar `OverlayWindow.xaml.cs` e `AppHost.cs`, só com risco baixo
-- **REF4 feito:** erro em trabalho que ninguém espera (tarefa, relógio, laço) vai para o log (`[9010]`) e o app segue; a espera do foco
-  saiu da linha da tela
-- **REF3 feito:** erro pego pela sessão deixa o motivo no log (`orchestrator#1011` a `#1015`)
+- **Próximo: REF5, parte 2 de 2.** Separar o `AppHost.cs` em partes, sem mudar o programa. A janela do overlay já foi; critério no plano, etapa 3
+- **REF3 e REF4 feitos:** erro pego deixa o motivo no log (`orchestrator#1011` a `#1015`; `[9010]` em tarefa, relógio e laço) e o app segue; a espera
+  do foco saiu da linha da tela
 - **REF2 feito:** a `OverlaySession` virou 13 peças. Comparador (até o REF4): `docs/plano/briefings/comparador-ref4.zip` (fora do git)
 - **Linha de base do Refino:** feita (abaixo). Cópia em `docs/plano/briefings/linha-de-base-refino-2026-12-23`, fora do git
 - **Plano até a `rc.1`, aceito pelo João em 2026-12-23:** `docs/plano/plano-2026-12-23.md` (causa, prova, código e decisões de cada etapa)
