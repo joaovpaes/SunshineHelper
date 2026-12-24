@@ -83,7 +83,7 @@ As linhas estão na ordem de execução.
 | REF4 | `_ = ...Async()` pelo SafeFire e `Thread.Sleep` fora da thread da tela (contar de novo antes) | — | 0.2 | Refino | feito | — | — | — |
 | REF5 | Avaliar OverlayWindow.xaml.cs e AppHost.cs: separar só com risco baixo; decisão registrada (M15 e M16 não mudam) | — | 0.2 | Refino | feito | — | — | — |
 | REF10 | Organização do projeto (pedido do João, 2026-12-23): destino de cada arquivo acima de 500 linhas, nomes de pasta e `docs/MAPA-DO-CODIGO.md` em dia | — | 0.2 | Refino | feito | REF2, REF9 | — | — |
-| REF7 | `/code-review` local uma vez sobre o refino; achados tratados ou descartados com motivo | — | 0.2 | Refino | a fazer | — | — | — |
+| REF7 | `/code-review` local uma vez sobre o refino; achados tratados ou descartados com motivo | — | 0.2 | Refino | feito | — | — | — |
 | FL2 | A imagem do jogo continua na troca de resolução pelo overlay (D-FOTO-PRETA-RESOLUCAO) | — | 0.2 | Fluidez | a fazer | — | 0015 | — |
 | FL3 | Overlay sem trancos com o Playnite ocupado por trás (D-OVERLAY-TRANCO-PLAYNITE): provar a causa, depois corrigir | — | 0.2 | Fluidez | a fazer | FL1 | 0030 | — |
 | FL4 | Saída do overlay ao fechar o jogo (D-OVERLAY-FECHAR-TRAVA): medir depois do FL1 e corrigir se precisar | — | 0.2 | Fluidez | a fazer | FL1 | 0015 | — |

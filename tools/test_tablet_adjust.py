@@ -221,5 +221,33 @@ class OutrosCasosQueUsamAAba(unittest.TestCase):
         self.assertEqual(com("FAIL", d), [])
 
 
+FOTO = "overlay: the resolution changed with the game frozen: the picture of the game stays"
+PRETO = "overlay: the resolution changed with the game frozen: covering what is behind the overlay"
+
+
+@unittest.skipUnless(SHELL, "sem PowerShell")
+class FotoDoJogo(unittest.TestCase):
+    """FL2: o que o app.log diz sobre a imagem do jogo congelado, numa troca de resolução."""
+
+    def conferir(self, *linhas):
+        log = "`n".join(["antes: " + PRETO, *linhas])   # a primeira linha é de antes do caso
+        return rodar("""
+Get-ToolFunction 'Test-PictureStays' | ForEach-Object { . ([scriptblock]::Create($_)) }
+$log = "LOG"
+function Get-LogSince([int]$Mark) { $log.Substring($Mark) }
+function Check([string]$Name, [bool]$Ok, [string]$Detail = '') { $Ok }
+Test-PictureStays $log.IndexOf("`n")
+""".replace("LOG", log + "`n"))
+
+    def test_a_foto_fica_em_todas_as_trocas(self):
+        self.assertEqual(self.conferir(FOTO, FOTO), "True")
+
+    def test_uma_troca_com_fundo_preto_reprova(self):
+        self.assertEqual(self.conferir(FOTO, PRETO), "False")
+
+    def test_nenhuma_troca_com_o_jogo_congelado_reprova(self):
+        self.assertEqual(self.conferir("overlay: change: done, profile 'x'"), "False")
+
+
 if __name__ == "__main__":
     unittest.main()

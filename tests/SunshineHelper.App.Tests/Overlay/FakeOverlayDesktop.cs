@@ -113,7 +113,7 @@ internal sealed class FakeOverlayDesktop(List<string> journal, FakeGameEnvironme
         }
 
         Cover = cover;
-        Surface = new FakeOverlaySurface(journal) { CoverWorks = SurfaceCovers };
+        Surface = new FakeOverlaySurface(journal) { CoverWorks = SurfaceCovers, ShowsPicture = cover is not null };
         return Surface;
     }
 
@@ -167,13 +167,21 @@ internal sealed class FakeOverlaySurface(List<string> journal) : IOverlaySurface
         View = view;
     }
 
-    public void CoverBehind() => journal.Add("surface:cover");
+    /// <summary>The window has the picture of the frozen game, from the start or taken later.</summary>
+    public bool ShowsPicture { get; set; }
+
+    public bool CoverBehind()
+    {
+        journal.Add("surface:cover");
+        return ShowsPicture;
+    }
 
     public bool CoverWorks { get; init; } = true;
 
     public bool CoverWith(ScreenPicture picture)
     {
         journal.Add(CoverWorks ? "surface:cover-with" : "surface:cover-with:refused");
+        ShowsPicture |= CoverWorks;
         return CoverWorks;
     }
 

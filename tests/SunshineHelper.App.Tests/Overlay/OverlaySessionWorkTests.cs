@@ -3,7 +3,6 @@ using SunshineHelper.Application.Diagnostics;
 using SunshineHelper.Application.Overlay;
 using SunshineHelper.Application.Session;
 using SunshineHelper.Domain.Gamepad;
-using SunshineHelper.Domain.Settings;
 using SunshineHelper.Protocol;
 using Xunit;
 
@@ -88,17 +87,6 @@ public sealed class OverlaySessionWorkTests : OverlayHostTest
         Host.Close();
 
         Frames().ShouldContain("display changes 2 0 16");
-    }
-
-    [Fact]
-    public void The_log_says_that_what_is_behind_a_frozen_game_was_covered()
-    {
-        OpenWithAPendingChange();
-        Services.OnChange = () => Desktop.Screen = new Resolution(1920, 1080);
-
-        Press(GamepadButtons.A);
-
-        Logged("the resolution changed with the game frozen: covering what is behind the overlay").ShouldBeTrue();
     }
 
     [Fact]

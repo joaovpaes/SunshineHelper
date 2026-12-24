@@ -165,10 +165,91 @@ public sealed class OverlayEntranceTests
         closed.ShouldBeTrue();
     }
 
-    /// <summary>A small frozen picture, as the real one is frozen before it reaches the window.</summary>
-    private static System.Windows.Media.Imaging.BitmapSource Picture()
+    /// <summary>FL2 (D-FOTO-PRETA-RESOLUCAO): the screen changed resolution under a frozen game. The window takes the new
+    /// screen and goes on showing the picture under the same veil, whole and in its own proportions, whether it came
+    /// with the window or later.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_new_screen_keeps_the_picture_of_the_game(bool takenLater)
     {
-        var image = System.Windows.Media.Imaging.BitmapSource.Create(4, 4, 96, 96, PixelFormats.Bgra32, null, new byte[4 * 4 * 4], 4 * 4);
+        var (before, stays, after, width, shown, whole, corner) = Sta.Run(() =>
+        {
+            Sta.UseTheme("Dark");
+            Sta.UseTexts(longer: false);
+            var desktop = new WindowsOverlayDesktop();
+            var picture = new ScreenPicture(Picture(white: true), 4, 4);
+            var window = (OverlayWindow)desktop.CreateSurface(name => name ?? string.Empty, takenLater ? null : picture);
+            IOverlaySurface surface = window;
+            surface.OpenHidden();
+            if (takenLater)
+            {
+                surface.CoverWith(picture);
+            }
+
+            surface.Reveal();
+            var middle = new Point(0.5, 0.5);
+            var seen = Seen(window, middle);
+            window.Width /= 2;
+            bool kept = surface.CoverBehind();
+            window.UpdateLayout();
+            // A square picture: whole and not stretched, it is as big as the shorter side of the screen.
+            double side = Math.Min(window.ActualWidth, window.ActualHeight);
+            var result = (seen, kept, Seen(window, middle), window.Width, window.Picture.RenderSize, new Size(side, side), Seen(window, new Point(0.99, 0.5)));
+            window.Close();
+            return result;
+        });
+
+        before.R.ShouldBeGreaterThan((byte)60, "a white picture shows through the veil");
+        stays.ShouldBeTrue();
+        after.ShouldBe(before);
+        width.ShouldBe(SystemParameters.PrimaryScreenWidth);
+        shown.Width.ShouldBe(whole.Width, 1);
+        shown.Height.ShouldBe(whole.Height, 1);
+        corner.A.ShouldBe((byte)255, "what is behind the window never shows beside the picture");
+    }
+
+    /// <summary>D-OVERLAY-RESOLUCAO-CONGELADO: without a picture there is nothing of the game to show, and what is behind it
+    /// must not show either.</summary>
+    [Fact]
+    public void A_new_screen_without_the_picture_is_covered()
+    {
+        var (stays, veil) = Sta.Run(() =>
+        {
+            Sta.UseTheme("Dark");
+            Sta.UseTexts(longer: false);
+            var window = (OverlayWindow)new WindowsOverlayDesktop().CreateSurface(name => name ?? string.Empty, cover: null);
+            IOverlaySurface surface = window;
+            surface.OpenHidden();
+            surface.Reveal();
+            bool kept = surface.CoverBehind();
+            var seen = Seen(window, new Point(0.99, 0.5));
+            window.Close();
+            return (kept, seen);
+        });
+
+        stays.ShouldBeFalse();
+        veil.A.ShouldBe((byte)255);
+    }
+
+    /// <summary>The color drawn at a point of the window, in shares of its size.</summary>
+    private static Color Seen(OverlayWindow window, Point share)
+    {
+        window.UpdateLayout();
+        int width = (int)window.ActualWidth, height = (int)window.ActualHeight;
+        var drawn = new System.Windows.Media.Imaging.RenderTargetBitmap(width, height, 96, 96, PixelFormats.Pbgra32);
+        drawn.Render(window);
+        byte[] pixel = new byte[4];
+        drawn.CopyPixels(new Int32Rect((int)(width * share.X), (int)(height * share.Y), 1, 1), pixel, 4, 0);
+        return Color.FromArgb(pixel[3], pixel[2], pixel[1], pixel[0]);
+    }
+
+    /// <summary>A small frozen picture, as the real one is frozen before it reaches the window.</summary>
+    private static System.Windows.Media.Imaging.BitmapSource Picture(bool white = false)
+    {
+        byte[] pixels = new byte[4 * 4 * 4];
+        Array.Fill(pixels, white ? (byte)255 : (byte)0);
+        var image = System.Windows.Media.Imaging.BitmapSource.Create(4, 4, 96, 96, PixelFormats.Bgra32, null, pixels, 4 * 4);
         image.Freeze();
         return image;
     }

@@ -77,14 +77,7 @@ internal sealed class OverlaySessionChanges
         _screen.Busy = false;
         bool succeeded = result is { Status: SessionChangeStatus.Changed };
         _screen.Model.ChangeFinished(succeeded);
-        // A frozen game cannot redraw at a new resolution: it stays at the old size and the rest of
-        // the screen would show what is under it (D-OVERLAY-RESOLUCAO-CONGELADO). Judged by the screen
-        // itself, so a resolution the driver refused covers nothing.
-        if (gameFrozen && _desktop.CurrentResolution() != screenBefore)
-        {
-            _screen.Window?.CoverBehind();
-            _host.Log(DiagnosticLevel.Info, "overlay", "the resolution changed with the game frozen: covering what is behind the overlay");
-        }
+        CoverNewScreen(gameFrozen, screenBefore);
 
         _focus.QuietPlaynite("after the change");
         _focus.FollowChangeAsync(frontBefore).Observe(_log, "overlay", "follow front after change");
@@ -126,6 +119,9 @@ internal sealed class OverlaySessionChanges
         _screen.Say(OverlayNoteKind.Info, "Overlay.Restoring");
         _screen.Render();
 
+        bool gameFrozen = _host.Pause.IsPaused;
+        Resolution? screenBefore = _desktop.CurrentResolution();
+
         string? error = null;
         _streamEndsAtRestore = _host.StreamEndCount;
         ChangingDisplay = true;
@@ -147,6 +143,7 @@ internal sealed class OverlaySessionChanges
         }
 
         _screen.Busy = false;
+        CoverNewScreen(gameFrozen, screenBefore);
         if (error is null)
         {
             _screen.Model.MarkRestored();
@@ -165,5 +162,20 @@ internal sealed class OverlaySessionChanges
         {
             _screen.Render();
         }
+    }
+
+    /// <summary>A frozen game cannot redraw at a new resolution: it stays at the old size and the rest of the screen would
+    /// show what is under it (D-OVERLAY-RESOLUCAO-CONGELADO). Judged by the screen itself, so a resolution the driver
+    /// refused covers nothing.</summary>
+    private void CoverNewScreen(bool gameFrozen, Resolution? screenBefore)
+    {
+        if (!gameFrozen || _desktop.CurrentResolution() == screenBefore || _screen.Window is not { } window)
+        {
+            return;
+        }
+
+        _host.Log(DiagnosticLevel.Info, "overlay", window.CoverBehind()
+            ? "the resolution changed with the game frozen: the picture of the game stays"
+            : "the resolution changed with the game frozen: covering what is behind the overlay");
     }
 }
