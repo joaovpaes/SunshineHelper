@@ -221,8 +221,6 @@ public sealed class OverlayStoppedActionTests : OverlayHostTest
     [InlineData(OverlayRequest.ApplyChange, "Overlay.ChangeFailed")]
     [InlineData(OverlayRequest.CloseWindow, "Overlay.Windows.Error")]
     [InlineData(OverlayRequest.EndWindow, "Overlay.Windows.Error")]
-    [InlineData(OverlayRequest.CloseGame, "Overlay.CloseGame.Unavailable")]
-    [InlineData(OverlayRequest.EndSession, "EndAlert.Playnite.Hint")]
     [InlineData(OverlayRequest.SaveProfile, "Overlay.Adjust.SaveFailed")]
     public void A_cancelled_action_gives_the_buttons_back_too(OverlayRequest request, string note)
     {
@@ -236,6 +234,30 @@ public sealed class OverlayStoppedActionTests : OverlayHostTest
 
         FailWith(request, null);
         LeaveWithB();
+    }
+
+    /// <summary>These two let the game run only with the window gone (FL4): there is no overlay left to hold the buttons or to
+    /// say a note.</summary>
+    [Theory]
+    [InlineData(OverlayRequest.CloseGame)]
+    [InlineData(OverlayRequest.EndSession)]
+    public void What_closes_the_game_and_is_cancelled_closes_nothing_and_the_next_opening_works(OverlayRequest request)
+    {
+        GamepadButtons button = GoUpTo(request);
+        FailWith(request, new OperationCanceledException("stopped"));
+
+        Ask(button);
+
+        Host.IsOpen.ShouldBeFalse();
+        Journal.ShouldNotContain("app:end-session");
+        Env.Calls.ShouldNotContain(call => call.StartsWith("closeWindow", StringComparison.Ordinal));
+
+        FailWith(request, null);
+        Host.Open();
+        Step();
+        Surface.View!.Busy.ShouldBeFalse();
+        LeaveWithB();
+        Services.Pause.IsPaused.ShouldBeFalse();
     }
 
     [Theory]

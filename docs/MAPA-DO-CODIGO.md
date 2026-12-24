@@ -109,7 +109,8 @@ Uma peça por assunto (REF2); trabalho novo entra na peça do assunto, não na `
   `A/Overlay/RtssOsdModule.cs` (snapshot `rtss-osd`) com `I/Fps/RtssOsd.cs`
 - `A/Overlay/OverlayWindowsTab.cs`: a aba Janelas e o Voltar ao Playnite (E19c-1); `A/Overlay/OverlayControlTab.cs`: gravar e salvar um combo;
   `A/Overlay/OverlayProblemTab.cs`: pacote e marcar problema
-- `A/Overlay/OverlayLeaving.cs`: o que fecha o overlay antes de agir: fechar o jogo (E19c-2), encerrar a sessão e atalhos
+- `A/Overlay/OverlayLeaving.cs`: o que fecha o overlay antes de agir: fechar o jogo (E19c-2), encerrar a sessão e atalhos. Nos dois primeiros o jogo só volta a
+  rodar com a janela fora da tela (`LeaveAsync` do `OverlaySession`, FL4)
 - Encerrar a sessão (I43a): `A/CloseGame/EndSessionService.cs`, `I/Launcher/WindowsEndSessionPlaynite.cs`, aviso ao porteiro em `I/Launcher/LaunchWaitRelease.cs`;
   a cortina de saída (I43b) é o `CurtainKind.EndSession`
 
@@ -149,6 +150,8 @@ O que está selecionado e o que cada botão faz, sem Windows e sem janela.
   `.Adjust.cs`, `.Profiles.cs`, `.NewProfile.cs`, `.Save.cs`, `.Shortcuts.cs`, `.Control.cs`, `.Windows.cs`, `.Confirm.cs`, `.NowPlaying.cs`, `.Rtss.cs`
 - `App/Services/OverlayHost.cs`: casca fina, cria a sessão com `App/Services/WindowsOverlayDesktop.cs` e `App/Services/DispatcherOverlayClock.cs`
 - `App/Services/StreamTimer.cs`: o relógio de tudo que aparece durante a transmissão (overlay, cortina, avisos); com a prioridade da entrada, não para sobre o Playnite
+- `App/ScreenPacedMove.cs`: a entrada e a saída do painel, um passo por atualização da tela; quem avisa cada uma é o Windows (`I/Display/ScreenRefresh.cs`). Não usar a
+  animação do WPF aqui: quando um quadro não muda nada, ela cai para um relógio de 16 ms (FL4)
 - `I/Overlay/GlassWindow.cs`: janela misturada pelo Windows (D-OVERLAY-PAUSA-QUADROS)
 
 **Testes:** `App.T/Rendering/Overlay*Tests.cs`, `App.T/Architecture/ReducedMotionTests.cs`

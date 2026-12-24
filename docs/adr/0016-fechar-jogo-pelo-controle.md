@@ -276,6 +276,21 @@ deixar como estava.
 **Código.** `App/CloseGameAlertWindow*.cs`, com testes em `AlertCardTests`. O `tools/tablet_watch.ps1` olha uma área maior
 do canto, para caber o cartão novo.
 
+### 13. Adendo (2026-12-24, FL4, decisão técnica dentro do escopo): o jogo volta a rodar só depois que o overlay sai
+
+**Problema (D-OVERLAY-FECHAR-TRAVA).** No item 3 do adendo 10, o jogo voltava a rodar antes de o overlay sair. Com ele
+rodando e a cortina entrando no mesmo instante, a saída caía de cerca de 170 para 30 quadros por segundo (AP4, JR5).
+
+**Decisão.** A ordem passa a ser: solta o A, **o overlay sai da tela**, o jogo volta a rodar, a cortina entra e o jogo
+recebe o pedido de fechar. Vale também para "Encerrar sessão" (ADR 0068, item 2.1). Nada mais muda: a cortina continua
+vindo antes do pedido (ADR 0034) e o jogo recebe o pedido já rodando.
+
+**Riscos.** Fechar demora cerca de 0,6 s a mais. O jogo nunca fica preso por isso (P2): se a janela não sair em 2 s, ele
+volta a rodar assim mesmo, com aviso no log; o fim da transmissão e o fechamento do app também o soltam, como antes.
+Fechar só o overlay (B) não espera nada.
+
+**Código.** `LeaveAsync` em `A/Overlay/OverlaySession.cs`, com testes em `OverlayLeavingTests`.
+
 ## Alternativas consideradas
 
 - **Encerrar direto, como o AutoHotkey:** mais simples, mas perde o progresso dos jogos que salvam ao fechar e

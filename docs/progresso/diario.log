@@ -399,3 +399,5 @@
 2026-12-24 | - | FL2 | feito | #616 | - | fix(overlay): Keep the picture of the game when the resolution changes (FL2) | 116 | 0 | nao
 2026-12-24 | - | D-FOTO-PRETA-RESOLUCAO | feito | #616 | - | fix(overlay): Keep the picture of the game when the resolution changes (FL2) | 116 | 0 | nao
 2026-12-24 | - | D-OVERLAY-TOQUE-NA-PARADA | feito | #617 | - | fix(overlay): Count every press made while the overlay is stopped (FL3) | 159 | 0 | nao
+2026-12-24 | - | FL3 | feito | #618 | - | fix(overlay): Keep reading the controller while Playnite is busy (FL3) | 63 | 0 | nao
+2026-12-24 | - | D-OVERLAY-TRANCO-PLAYNITE | feito | #618 | - | fix(overlay): Keep reading the controller while Playnite is busy (FL3) | 63 | 0 | nao

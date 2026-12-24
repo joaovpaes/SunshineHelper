@@ -46,26 +46,87 @@ public sealed class OverlayLeavingTests : OverlayHostTest
     [Theory]
     [InlineData(OverlayItem.CloseGame)]
     [InlineData(OverlayItem.EndSession)]
-    public void The_work_begins_only_with_the_overlay_closed_and_the_game_does_not_get_the_focus_back(OverlayItem item)
+    public void The_game_stays_still_until_the_window_is_gone_and_only_then_the_work_begins(OverlayItem item)
+    {
+        // D-OVERLAY-FECHAR-TRAVA: a game that ran under the way out, with the curtain coming in, left it at 30 frames per second.
+        OpenHome();
+        Choose(item);
+        Journal.Clear();
+        TaskCompletionSource wayOut = Leaving();
+
+        Press(GamepadButtons.A);
+        Clock.Advance(TimeSpan.FromMilliseconds(600));
+        Journal.ShouldBe(["surface:close"]);
+        Services.Pause.IsPaused.ShouldBeTrue();
+        Host.IsOpen.ShouldBeTrue();
+        WorkBegan.ShouldBeFalse();
+
+        wayOut.SetResult();
+
+        Host.IsOpen.ShouldBeFalse();
+        Journal[1].ShouldBe("unfreeze:200");
+        WorkBegan.ShouldBeTrue();
+        Journal.ShouldNotContain("focus:2000");
+    }
+
+    [Theory]
+    [InlineData(OverlayItem.CloseGame)]
+    [InlineData(OverlayItem.EndSession)]
+    public void A_button_that_goes_down_during_the_way_out_is_not_read_by_the_game(OverlayItem item)
     {
         OpenHome();
         Choose(item);
         Journal.Clear();
-
-        // Another button goes down just as the game runs again: closing waits for it too.
-        Services.Pauser.OnUnfreeze = () => Services.Gamepad.Held = GamepadButtons.B;
+        TaskCompletionSource wayOut = Leaving();
         Press(GamepadButtons.A);
-        Journal.ShouldBe(["unfreeze:200", "surface:close"]);
-        Host.IsOpen.ShouldBeTrue();
-        WorkBegan.ShouldBeFalse();
+
+        Services.Gamepad.Held = GamepadButtons.B;
+        wayOut.SetResult();
+        Clock.Advance(TimeSpan.FromMilliseconds(100));
+        Journal.ShouldBe(["surface:close"]);
 
         Services.Gamepad.Held = GamepadButtons.None;
         Clock.Advance(TimeSpan.FromMilliseconds(100));
 
+        Journal[1].ShouldBe("unfreeze:200");
+        WorkBegan.ShouldBeTrue();
+    }
+
+    /// <summary>P2: the game never waits for a window that does not go away.</summary>
+    [Theory]
+    [InlineData(OverlayItem.CloseGame)]
+    [InlineData(OverlayItem.EndSession)]
+    public void A_way_out_that_does_not_end_holds_the_game_for_two_seconds_at_most(OverlayItem item)
+    {
+        OpenHome();
+        Choose(item);
+        Leaving();
+        Press(GamepadButtons.A);
+
+        Clock.Advance(TimeSpan.FromMilliseconds(1900));
+        Services.Pause.IsPaused.ShouldBeTrue();
+        Clock.Advance(TimeSpan.FromMilliseconds(200));
+
+        Services.Pause.IsPaused.ShouldBeFalse();
         Host.IsOpen.ShouldBeFalse();
         WorkBegan.ShouldBeTrue();
-        Journal.ShouldNotContain("focus:2000");
+        Warned("the window was still there 2 s after closing").ShouldBeTrue();
     }
+
+    [Fact]
+    public void Going_back_to_the_game_does_not_wait_for_the_way_out()
+    {
+        OpenHome();
+        Leaving();
+
+        Press(GamepadButtons.B);
+
+        Journal.ShouldBe(["surface:close", "unfreeze:200", "focus:2000"]);
+        Host.IsOpen.ShouldBeFalse();
+    }
+
+    /// <summary>The window takes its time to leave, as on the screen; the test says when it is gone.</summary>
+    private TaskCompletionSource Leaving() => Surface.WayOut = new TaskCompletionSource();
 
     [Fact]
     public void Closing_the_game_says_its_name_in_Playnite_and_the_result_goes_to_the_log()

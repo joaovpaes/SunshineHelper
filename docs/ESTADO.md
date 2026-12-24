@@ -2,15 +2,16 @@
 Última atualização: 2026-12-24 · estável `v0.1.0` · preview `v0.2.0-preview.8` (teste: #575)
 
 ## Agora
-- **Próximo: FL4** (saída lenta ao fechar o jogo): não é a cortina nem o jogo na placa de vídeo; achar a causa, com Opus
-- **FL3 feita:** o relógio do overlay cedia a vez à fila do Windows; agora tem a prioridade da entrada (`StreamTimer`)
+- **Próximo: CE1** (forçar o jogo que não fecha em 45 s): primeiro a regra, com o João (Opus); código só depois do aceite
+- **FL4 feita:** o overlay marca os próprios quadros (`ScreenPacedMove`); ao fechar o jogo, ele só volta a rodar com o overlay fora da tela
+- **FL3 feita:** o relógio do overlay tem a prioridade da entrada (`StreamTimer`)
 - **FL2 feita e provada no AP4:** a imagem do jogo fica na troca de resolução e em "Restaurar agora"
 - **REF2 e REF5 feitos:** overlay e `AppHost` por assunto. Provas: `comparador-ref4.zip`, `separador-ref5.zip` e `provas-ref10.zip`, em `docs/plano/briefings/`
 - **REF3 e REF4 feitos:** erro pego deixa o motivo no log (`orchestrator#1011` a `#1015`; `[9010]` em tarefa, relógio e laço) e o app segue; a espera
   do foco saiu da linha da tela
 - **Linha de base do Refino:** abaixo. Cópia em `docs/plano/briefings/linha-de-base-refino-2026-12-23`, fora do git
 - **Plano até a `rc.1`, aceito pelo João em 2026-12-23:** `docs/plano/plano-2026-12-23.md` (causa, prova, código e decisões de cada etapa)
-- **Ordem:** FL4 (fluidez) → CE1 a CE5 (controle do estado) → E6 → `rc.1`
+- **Ordem:** CE1 a CE5 (controle do estado) → E6 → `rc.1`
 - **Do CE1 ao CE5, a regra passa pelo João antes do código**, uma por vez (mudam ADR)
 - **O app publicado são dois arquivos** (`SunshineHelper.exe` e `PresentationFramework.dll`): sem a DLL ao lado, ele não abre (FL1)
 - **Com o João transmitindo:** não compilar, não dar push nem usar o tablet
@@ -23,7 +24,8 @@
 - Toda sexta, antes das 17h: resumo da semana (`docs/regras/ciclo-e-cota.md`)
 
 ## Último teste no PC
-- 2026-12-24 · medição no AP4 com o JR5 (FL2, FL3 e FL4): 0 falhas; provas em `provas-fl3.zip` (briefings)
+- 2026-12-24 · medição no AP4 com o JR5 (FL2, FL3 e FL4): 0 falhas; provas em `provas-fl3.zip` e `provas-fl4.zip` (briefings). Falta no aparelho: a
+  versão final do FL4 e "Encerrar sessão"
 - 2026-12-23 · **linha de base**, teste completo no AP4, código do app igual ao da `main` a818cdf: 72 de 72 casos em 1h26. Overlay em jogo comum: 1ª
   abertura 70 ms, seguintes 69 ms (medianas). 26 quadros acima de 100 ms, 19 deles em duas aberturas sem jogo
 - 2026-12-23 · #587 no AP4: overlay a 172 quadros por segundo com o limite em 60

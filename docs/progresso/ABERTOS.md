@@ -3,7 +3,7 @@
 Gerado do `problemas.log` por `python tools/gerar_indices.py`: não edite à mão. Aqui vai só o último registro de
 cada ID; a história inteira está no log.
 
-**Em aberto: 22**
+**Em aberto: 21**
 
 | ID | Aberto desde | Último registro | Registros | Resumo | Evidência |
 |---|---|---|---|---|---|
@@ -21,7 +21,6 @@ cada ID; a história inteira está no log.
 | D-OVERLAY-FECHAR-TRAVA | 2026-12-20 | 2026-12-24 | 3 | Medido depois do FL1 (AP4, JR5): 38, 36 e 61 quadros por segundo ao fechar o jogo, contra 134 a 144 ao fechar so o overlay. Duas suspeitas descartadas: a cortina (esperando o fim da saida, 36) e o jo… | provas-fl3.zip; e2e-20261224-170615 e e2e-20261224-172130 |
 | D-OVERLAY-JOGO-SEM-FOCO | 2026-12-20 | 2026-12-20 | 1 | Isolado para depois do marco 0.2 (Joao, 2026-12-20): Mario Kart World (recompilacao) segue com entrada ~75 a 78 quadros/s mesmo com a foto do jogo (saida ~145) e muitas vezes nem vem para o foco; Joa… | app.log 2026-12-20 22:41:07 a 22:41:16 (mkw, over the picture of the game) |
 | D-PLAYNITE-PRESO-EM-EXECUCAO | 2026-12-21 | 2026-12-23 | 2 | De novo no celular (2026-12-23), outro jogo: o processo ficou vivo 2 min 48 s depois de a janela fechar, e o Playnite segue o processo; aberto de novo, ele se prendeu ao processo antigo. Trata-se jun… | app.log 2026-12-23 08:37:22 a 08:40:10 |
-| D-OVERLAY-TRANCO-PLAYNITE | 2026-12-22 | 2026-12-24 | 6 | Causa provada no AP4: o overlay seguia desenhando; parava o relogio que le o controle, criado com a prioridade mais baixa do WPF, que espera enquanto o Windows diz que ha algo na fila da janela. Na m… | provas-fl3.zip; e2e-20261224-170615 |
 | D-CORTINA-RESPONDE-NO-OVERLAY | 2026-12-23 | 2026-12-23 | 1 | Quando a cortina pergunta sobre uma loja escondida (jogo que nao apareceu em 20 s) e a pessoa abre o overlay por cima, a cortina continua lendo o controle: o mesmo A dado no overlay tambem responde a… | CurtainHost._padTimer e CurtainRule.Tick (QuietAsk); teste descartavel no REF9d: com o overlay na f… |
 | D-CORTINA-SEM-CAPA-RETOMADA | 2026-12-23 | 2026-12-23 | 1 | Depois de pausar e retomar a transmissao, sair do jogo pelo menu dele mostra a cortina sem a imagem do jogo: StreamStarting esquece qual jogo esta aberto e ChooseCover nao tem o que procurar (CE2) | app.log 2026-12-23: retomada 08:18:37, 'shown (GameEnded)' 08:19:03 sem linha 'capa:'; CurtainServi… |
 | D-E2E-ACORDAR-PLAYNITE | 2026-12-23 | 2026-12-23 | 1 | O teste do tablet segue sem guarda para o D-JOGO-ABRE-SOZINHO (corrigido no PR 585 e provado no uso). O caso acordava o Playnite atras do jogo com mensagens do Windows e conferia se ele ouvia o contr… | contraprova-20261223-140148 e e2e-20261223-143941 (19-JR2 e 03-JR2; playnite.log sem linhas de 14:4… |

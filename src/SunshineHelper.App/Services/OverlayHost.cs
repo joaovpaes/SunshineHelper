@@ -18,7 +18,8 @@ internal sealed class OverlayHost
     {
         var desktop = new WindowsOverlayDesktop(
             line => host.Log(DiagnosticLevel.Info, "overlay", DiagnosticEvents.OverlayAnimationCadence, line),
-            line => host.Log(DiagnosticLevel.Info, "overlay", DiagnosticEvents.OverlayOpenSteps, line));
+            line => host.Log(DiagnosticLevel.Info, "overlay", DiagnosticEvents.OverlayOpenSteps, line),
+            new OverlayHostLog(host));
         _session = new OverlaySession(host, desktop, new DispatcherOverlayClock(TimeProvider.System));
     }
 

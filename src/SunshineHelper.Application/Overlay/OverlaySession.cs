@@ -20,6 +20,9 @@ public sealed class OverlaySession
 
     private static readonly TimeSpan _slowFrameLogGap = TimeSpan.FromSeconds(5);
 
+    /// <summary>The longest the game waits for the way out, which takes 600 ms.</summary>
+    private static readonly TimeSpan _longestWayOut = TimeSpan.FromSeconds(2);
+
     private readonly IOverlayServices _host;
     private readonly OverlayHostLog _fireLog;
     private readonly IOverlayDesktop _desktop;
@@ -69,7 +72,7 @@ public sealed class OverlaySession
         _watch = new OverlayStatusWatch(host, desktop, clock, _fireLog, _screen, _freeze, _changes, _features, Close);
         _windows = new OverlayWindowsTab(host, desktop, clock, _fireLog, _screen, _input, _freeze, _focus, CloseAsync);
         _control = new OverlayControlTab(host, _actions, _screen, _input);
-        _leaving = new OverlayLeaving(host, clock, _fireLog, _screen, _input, _freeze, _focus, CloseAsync);
+        _leaving = new OverlayLeaving(host, clock, _fireLog, _screen, _input, _focus, CloseAsync, CloseBeforeTheGameAsync);
         _problem = new OverlayProblemTab(host, desktop, _screen, package => PackageCreated?.Invoke(package));
         _timer.Tick += OnTick;
     }
@@ -147,7 +150,14 @@ public sealed class OverlaySession
     /// <summary>Closes the overlay, lets a paused game run again and, when the overlay took the
     /// focus, gives it back, in that order (docs/adr/0019-pausar-o-jogo-e-combos-menos-intrusivos.md,
     /// section 2): a frozen game cannot take the focus or the keys of a shortcut.</summary>
-    public async Task CloseAsync()
+    public Task CloseAsync() => LeaveAsync(gameLeaves: null);
+
+    /// <summary>Closes the overlay for what closes the game next (<paramref name="why"/>, for the log): the game stays paused
+    /// until the window is gone. Running, and with the curtain coming in at the same time, it took the way out from 170 to 30
+    /// frames per second (D-OVERLAY-FECHAR-TRAVA).</summary>
+    private Task CloseBeforeTheGameAsync(string why) => LeaveAsync(why);
+
+    private async Task LeaveAsync(string? gameLeaves)
     {
         if (_opening.Waiting)
         {
@@ -181,12 +191,24 @@ public sealed class OverlaySession
         _closing = true;
         try
         {
+            if (gameLeaves is not null)
+            {
+                await WaitUntilGoneAsync(window);
+            }
+
             // The button that closed the overlay (B, A on a shortcut, the combo) is still down:
             // the game stays paused, and without the focus, until it is up, or it reads it as a
             // press of its own.
             await _input.WaitForReleaseAsync();
 
-            await _freeze.ResumeOnCloseAsync();
+            if (gameLeaves is null)
+            {
+                await _freeze.ResumeOnCloseAsync();
+            }
+            else
+            {
+                await _freeze.ReleaseAsync(gameLeaves);
+            }
 
             if (previous != 0)
             {
@@ -211,6 +233,16 @@ public sealed class OverlaySession
         _focus.ReleasePlaynite();
         _host.Log(DiagnosticLevel.Info, "overlay", "closed");
         _focus.TraceAsync("after the overlay closed").Observe(_fireLog, "overlay", "trace front");
+    }
+
+    /// <summary>The way out of the window, to its end. A window that does not go away never keeps the game paused (P2).</summary>
+    private async Task WaitUntilGoneAsync(IOverlaySurface window)
+    {
+        Task gone = window.WaitUntilGoneAsync();
+        if (await Task.WhenAny(gone, _clock.Delay(_longestWayOut)) != gone)
+        {
+            _host.Log(DiagnosticLevel.Warning, "overlay", "the window was still there 2 s after closing; the game runs again anyway");
+        }
     }
 
     private void OnTick()

@@ -46,7 +46,7 @@ public sealed class OverlayEndSessionTests : OverlayHostTest
     }
 
     [Fact]
-    public void A_lets_the_game_run_closes_the_overlay_and_only_then_ends_the_session()
+    public void A_closes_the_overlay_lets_the_game_run_and_only_then_ends_the_session()
     {
         OpenHome();
 
@@ -54,10 +54,11 @@ public sealed class OverlayEndSessionTests : OverlayHostTest
         Press(GamepadButtons.A);
 
         Host.IsOpen.ShouldBeFalse();
+        int close = Journal.IndexOf("surface:close");
+        close.ShouldBeGreaterThanOrEqualTo(0);
         int unfreeze = Journal.IndexOf("unfreeze:200");
-        unfreeze.ShouldBeGreaterThanOrEqualTo(0);
-        Journal.IndexOf("surface:close").ShouldBeGreaterThan(unfreeze);
-        Journal.IndexOf("app:end-session").ShouldBeGreaterThan(Journal.IndexOf("surface:close"));
+        unfreeze.ShouldBeGreaterThan(close);
+        Journal.IndexOf("app:end-session").ShouldBeGreaterThan(unfreeze);
         Services.CloseGameAlert!.Snapshot().Kind.ShouldBe(CloseGameAlertKind.Hidden);
     }
 
