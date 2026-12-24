@@ -1,5 +1,5 @@
 using Shouldly;
-using SunshineHelper.Application.Controller;
+using SunshineHelper.Application.Overlay;
 using SunshineHelper.Domain.Gamepad;
 using SunshineHelper.Domain.Settings;
 using Xunit;

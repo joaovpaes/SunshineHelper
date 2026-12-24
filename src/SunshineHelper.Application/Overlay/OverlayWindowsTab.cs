@@ -1,4 +1,3 @@
-using SunshineHelper.Application.Controller;
 using SunshineHelper.Application.DesktopWindows;
 using SunshineHelper.Application.Diagnostics;
 

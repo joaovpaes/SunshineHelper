@@ -1,6 +1,6 @@
 using Shouldly;
-using SunshineHelper.Application.Controller;
 using SunshineHelper.Application.DesktopWindows;
+using SunshineHelper.Application.Overlay;
 using Xunit;
 
 namespace SunshineHelper.App.Tests.Overlay;

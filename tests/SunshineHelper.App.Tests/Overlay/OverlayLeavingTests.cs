@@ -1,6 +1,6 @@
 using Shouldly;
 using SunshineHelper.Application.CloseGame;
-using SunshineHelper.Application.Controller;
+using SunshineHelper.Application.Overlay;
 using SunshineHelper.Application.Pause;
 using SunshineHelper.Domain.Gamepad;
 using Xunit;

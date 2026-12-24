@@ -1,4 +1,3 @@
-using SunshineHelper.Application.Controller;
 using SunshineHelper.Domain.Settings;
 
 namespace SunshineHelper.Application.Overlay;

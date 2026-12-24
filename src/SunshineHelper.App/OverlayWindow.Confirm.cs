@@ -1,6 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
-using SunshineHelper.Application.Controller;
+using SunshineHelper.Application.Overlay;
 using Brush = System.Windows.Media.Brush;
 
 namespace SunshineHelper.App;

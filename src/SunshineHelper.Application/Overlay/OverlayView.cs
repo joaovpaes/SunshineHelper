@@ -33,8 +33,8 @@ public sealed record OverlayView(
 /// selected row of the home screen, whether the "Restore now?" question is up, the note, and what did not work at
 /// the start of the stream.</summary>
 public sealed record OverlayProbe(
-    Controller.OverlayScreen Screen,
-    Controller.OverlayItem? Selected,
+    OverlayScreen Screen,
+    OverlayItem? Selected,
     bool Confirming,
     string? Note,
     OverlayNoteKind NoteKind,

@@ -1,5 +1,4 @@
 using System.Globalization;
-using SunshineHelper.Application.Controller;
 using SunshineHelper.Application.Diagnostics;
 
 namespace SunshineHelper.Application.Overlay;

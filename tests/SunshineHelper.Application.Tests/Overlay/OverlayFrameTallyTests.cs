@@ -1,5 +1,4 @@
 using Shouldly;
-using SunshineHelper.Application.Controller;
 using SunshineHelper.Application.Overlay;
 using Xunit;
 
