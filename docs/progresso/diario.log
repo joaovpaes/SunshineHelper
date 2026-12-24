@@ -381,3 +381,6 @@
 2026-12-24 | - | REF2d | feito | #598 | - | refactor(overlay): Give the session changes and the profiles classes of their own (REF2d) | 686 | 0 | nao
 2026-12-24 | - | REF2e | feito | #599 | - | refactor(overlay): Give the look at the session a class of its own (REF2e) | 856 | 0 | nao
 2026-12-24 | - | REF2f | feito | #600 | - | refactor(overlay): Give the Windows and Controller tabs classes of their own (REF2f) | 760 | 0 | nao
+2026-12-24 | - | REF2g | feito | #601 | - | refactor(overlay): Give the ways out and the Problem tab classes of their own (REF2g) | 769 | 0 | nao
+2026-12-24 | - | REF2 | feito | #601 | - | refactor(overlay): Give the ways out and the Problem tab classes of their own (REF2g) | 769 | 0 | nao
+2026-12-24 | - | I34 | feito | #601 | - | refactor(overlay): Give the ways out and the Problem tab classes of their own (REF2g) | 769 | 0 | nao
