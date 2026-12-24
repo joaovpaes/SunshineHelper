@@ -174,11 +174,10 @@ internal sealed class OverlayOpening
         }
 
         _steps?.Mark("show");
-        ForegroundWindow? elevatedFront = null;
-        string focus = "off";
+        Task<(string Focus, ForegroundWindow? ElevatedFront)>? front = null;
         if (_focus.Wanted && oneRun is null)
         {
-            (focus, elevatedFront) = _focus.TakeAtShow(window, pauseTarget, frontAtShow);
+            front = _focus.TakeAtShowAsync(window, pauseTarget, frontAtShow);
             _steps?.Mark("focus");
         }
 
@@ -200,28 +199,30 @@ internal sealed class OverlayOpening
             return;
         }
 
-        if (_focus.Wanted)
+        FollowAsync(window, front, _desktop.ProgramName(frontBefore), early, openMs).Observe(_log, "overlay", "follow the opening");
+    }
+
+    /// <summary>What follows the window on screen: the looks that confirm the focus, the line of this opening and the note of a
+    /// pause that failed. It starts when Windows answered about the front, which may be a moment after the request; the
+    /// window is already drawn and hears the controller by then (REF4).</summary>
+    private async Task FollowAsync(
+        IOverlaySurface window, Task<(string Focus, ForegroundWindow? ElevatedFront)>? front, string before, EarlyFreeze? early, int openMs)
+    {
+        (string focus, ForegroundWindow? elevatedFront) = front is null ? ("off", null) : await front;
+        if (front is not null)
         {
             _focus.ConfirmAsync(window).Observe(_log, "overlay", "confirm focus");
         }
 
+        LogOpenReportAsync(window, focus, before, early?.Report ?? Task.FromResult("kept-from-before"), openMs, early?.Freeze).Observe(_log, "overlay", "log open report");
         if (early is not null)
         {
-            LogOpenReportAsync(window, focus, _desktop.ProgramName(frontBefore), early.Report, openMs, early.Freeze).Observe(_log, "overlay", "log open report");
             AfterFreezeFirstAsync(early).Observe(_log, "overlay", "after freeze first");
-            if (elevatedFront is not null)
-            {
-                _focus.ThroughTaskAsync(elevatedFront, "when it opened").Observe(_log, "overlay", "take front through task");
-            }
-
-            return;
         }
-
-        LogOpenReportAsync(window, focus, _desktop.ProgramName(frontBefore), Task.FromResult("kept-from-before"), openMs).Observe(_log, "overlay", "log open report");
 
         if (elevatedFront is not null)
         {
-            _focus.ThroughTaskAsync(elevatedFront, "when it opened").Observe(_log, "overlay", "take front through task");
+            await _focus.ThroughTaskAsync(elevatedFront, "when it opened");
         }
     }
 

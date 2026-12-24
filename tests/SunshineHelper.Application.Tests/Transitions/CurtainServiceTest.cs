@@ -47,6 +47,7 @@ public abstract class CurtainServiceTest : ICurtainSurface, IPlayniteNoticeSourc
     private protected Action? _playniteGone;
     private protected bool _minimizeWorks = true;
     private protected bool _restoreWorks = true;
+    private protected TaskCompletionSource<bool>? _restoring;
     private protected readonly List<string> _images = [];
     private protected readonly FakeSignal _signal = new();
     private protected readonly FakeStorePrograms _programs = new();
@@ -159,11 +160,11 @@ public abstract class CurtainServiceTest : ICurtainSurface, IPlayniteNoticeSourc
         return _minimizeWorks;
     }
 
-    bool ICurtainWindows.Restore(nint window)
+    Task<bool> ICurtainWindows.RestoreAsync(nint window)
     {
         _restored++;
         _restoredWindows.Add(window);
-        return _restoreWorks;
+        return _restoring?.Task ?? Task.FromResult(_restoreWorks);
     }
 
     void ICurtainSurface.Show(CurtainView view) => Draw("show", view);

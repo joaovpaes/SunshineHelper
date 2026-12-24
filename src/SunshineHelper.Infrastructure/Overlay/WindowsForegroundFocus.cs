@@ -43,14 +43,21 @@ public static class WindowsForegroundFocus
         return (int)processId;
     }
 
-    /// <summary>Asks Windows to bring <paramref name="window"/> to the front and says how it went.</summary>
+    /// <summary>Asks Windows to bring <paramref name="window"/> to the front and says how it went. The requests go out at
+    /// once, on the caller's thread; the last look, almost all of the time this takes, does not hold that thread (REF4).</summary>
     /// <param name="window">The window to bring.</param>
-    /// <param name="log">Told how long each request took; null measures nothing.</param>
-    public static FocusOutcome Focus(nint window, Action<string>? log = null)
+    /// <param name="log">Told how long each request took, on any thread; null measures nothing.</param>
+    public static async Task<FocusOutcome> FocusAsync(nint window, Action<string>? log = null)
     {
         long started = System.Diagnostics.Stopwatch.GetTimestamp();
         var steps = new StepTimes(() => System.Diagnostics.Stopwatch.GetElapsedTime(started));
         FocusOutcome outcome = Request(window, steps);
+        if (outcome == FocusOutcome.Refused && window != 0)
+        {
+            outcome = await WaitInFrontAsync(window).ConfigureAwait(false) ? FocusOutcome.Delayed : FocusOutcome.Refused;
+            steps.Mark("wait");
+        }
+
         if (outcome != FocusOutcome.AlreadyInFront)
         {
             log?.Invoke(steps.Describe("focus steps"));
@@ -95,26 +102,19 @@ public static class WindowsForegroundFocus
 
         done = WithAttachedInput(target) && IsInFront(target);
         steps.Mark("attached");
-        if (done)
-        {
-            return FocusOutcome.AttachedInput;
-        }
-
-        done = WaitInFront(target);
-        steps.Mark("wait");
-        return done ? FocusOutcome.Delayed : FocusOutcome.Refused;
+        return done ? FocusOutcome.AttachedInput : FocusOutcome.Refused;
     }
 
-    private static bool IsInFront(HWND window) => PInvoke.GetForegroundWindow().Value == window.Value;
+    private static bool IsInFront(nint window) => PInvoke.GetForegroundWindow().Value == window;
 
     /// <summary>Looks again for a short moment: a switch Windows accepted can show up only after
     /// the window that was in front answered (seen in the preview.16 test, where the window came
     /// to the front although the first look said no).</summary>
-    private static bool WaitInFront(HWND window)
+    private static async Task<bool> WaitInFrontAsync(nint window)
     {
         for (var waited = TimeSpan.Zero; waited < _lateSwitchWait; waited += _lateSwitchStep)
         {
-            Thread.Sleep(_lateSwitchStep);
+            await Task.Delay(_lateSwitchStep).ConfigureAwait(false);
             if (IsInFront(window))
             {
                 return true;

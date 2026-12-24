@@ -17,18 +17,18 @@ public sealed class WindowsCurtainWindows : ICurtainWindows
 {
     public bool Minimize(nint window) => window != 0 && PInvoke.ShowWindowAsync((HWND)window, SHOW_WINDOW_CMD.SW_MINIMIZE);
 
-    public bool Restore(nint window) =>
+    public Task<bool> RestoreAsync(nint window) => Task.Run(async () =>
         window != 0
         && PInvoke.ShowWindowAsync((HWND)window, SHOW_WINDOW_CMD.SW_RESTORE)
-        && WindowsForegroundFocus.Focus(window) != FocusOutcome.Refused;
+        && await WindowsForegroundFocus.FocusAsync(window).ConfigureAwait(false) != FocusOutcome.Refused);
 
     public Task<bool> FocusAsync(ProcessIdentity process)
     {
         ArgumentNullException.ThrowIfNull(process);
-        return Task.Run(() => Focus(process));
+        return Task.Run(() => BringAsync(process));
     }
 
-    private static bool Focus(ProcessIdentity process)
+    private static async Task<bool> BringAsync(ProcessIdentity process)
     {
         using Process? live = WindowsProcessController.FindLive(process);
         if (live is null)
@@ -43,6 +43,6 @@ public sealed class WindowsCurtainWindows : ICurtainWindows
             _ = window != 0 && PInvoke.ShowWindowAsync((HWND)window, SHOW_WINDOW_CMD.SW_RESTORE);
         }
 
-        return window != 0 && WindowsForegroundFocus.Focus(window) != FocusOutcome.Refused;
+        return window != 0 && await WindowsForegroundFocus.FocusAsync(window).ConfigureAwait(false) != FocusOutcome.Refused;
     }
 }

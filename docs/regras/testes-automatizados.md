@@ -76,7 +76,10 @@ Abra este arquivo antes de planejar qualquer código novo que exija teste.
   métricas (também em `results.json`, campo `metrics`) saem dos `app.log` dos casos: abertura do overlay (`open-ms`; 1ª
   da sessão e seguintes; jogo comum e administrador; mediana e p95) e quadros > 100 ms por tela, com as trocas de tela e
   as trocas de resolução ou HDR à parte (linha `frames by screen` que o app escreve ao fechar o overlay). A troca de
-  resolução ou HDR para todas as janelas por até ~1 s: é do Windows, não do overlay (PV3, medido em 2026-12-21). Depois o `results.json` (casos,
+  resolução ou HDR para todas as janelas por até ~1 s: é do Windows, não do overlay (PV3, medido em 2026-12-21). Desde o REF4 o
+  `open-ms` não conta a espera pela resposta do Windows ao pedido de foco, porque a janela já está desenhada; na linha de base de
+  2026-12-23 ele conta (`wait-ms` da linha `focus steps`: cerca de 50 ms em 1 de cada 3 pedidos). Para comparar as duas, desconte
+  o `wait-ms` da antiga. Depois o `results.json` (casos,
   resultado, tempos, commit do roteiro, versão e commit do app, casos que não rodaram); depois `cases/<id>/` só do caso que
   falhou: `app.log`, `moonlight.log` e fotos. Caso que passou não guarda foto, salvo a que só uma pessoa pode julgar.
   Formato interno, pode mudar. O pacote fica no PC: o `app.log` pode ter nome de jogo.

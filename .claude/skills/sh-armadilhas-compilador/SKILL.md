@@ -25,6 +25,10 @@ O ambiente do Claude não compila, então cada erro aqui custa um ciclo de CI. A
 - **Cobertura:** o CI exige 80% em Domain e Application (`scripts/check-coverage.ps1`). Código novo nessas camadas sem teste derruba o CI.
 - **gitleaks lê todos os commits do PR**, não só o último. Texto falso de teste que pareça segredo (`rikey=ABC...`) precisa ser plano e de pouca variedade (`qqqqqqqqqqqqqqqq`). Se um valor ruim já entrou num commit, recriar o branch a partir de um commit limpo e abrir outro PR. Nunca force-push nem arquivo de ignorar.
 - **Hook de formatação apaga membro privado sem uso (IDE0051/IDE0052):** o `dotnet format` roda depois de cada edição e remove campo, propriedade ou método privado que ainda não tem quem chame. Escreva primeiro quem chama (ou tudo no mesmo arquivo de uma vez) e confira o arquivo se a compilação disser que o nome não existe (E19c-1).
+- **BG1002 ou CS2001 num build que passava (sumiu um `.baml` ou `.g.cs`):** dois compiladores no mesmo `obj`. O do editor refaz tudo
+  quando o `project.assets.json` muda, e cada troca entre `c:\` e `C:\` no nome da pasta o regrava. PowerShell e Git Bash usam
+  `C:\`: script que abre o `dotnet` passa o `cwd` em `C:\` também. Voltou: encerrar só os `dotnet` do MSBuild que esta sessão
+  abriu e compilar 2 vezes; na 2ª o arquivo não pode mudar.
 - **Actions e permissões:** ação nova fixada por SHA e `permissions:` mínimo por job.
 - **CI só roda em PR com base `main`:** não empilhar PRs (a fila por bloco, ADR 0064, respeita a regra: um PR por vez, a partir da `main` atualizada). Depois de outro merge, atualizar o branch (`update-branch`) antes de mesclar.
 
@@ -64,7 +68,9 @@ As ações `github/codeql-action/*` andam juntas num grupo: `init`, `autobuild` 
 ## Analisadores VS Threading (M13c)
 - `Microsoft.VisualStudio.Threading.Analyzers` entra por `GlobalPackageReference` (só compilação). As regras `VSTHRD*` estão em `WarningsNotAsErrors` do `Directory.Build.props` **com a lista de IDs**: o prefixo `VSTHRD` sozinho não vale. Regra nova que quebrar a compilação: acrescentar o ID ali.
 - **VSTHRD100, 101 e 110 são erro desde o REF4** (tarefa que ninguém espera): a saída é o `SafeFire`, nunca devolver o ID à lista. `_ = FooAsync()` engana o compilador; quem barra é o `LooseTaskTests`. No `Dispatcher`: `InvokeAsync(...).Task.Observe(...)`.
-- Linha de base (2026-12-24, só `src`): VSTHRD001 15, 002 6, 003 15, 103 3, 200 2. Código novo não aumenta a conta.
+- **`Thread.Sleep`** só nos lugares da lista do `SleepingThreadTests`, todos fora da linha da tela (REF4). Na tela: `await Task.Delay`, e conferir
+  depois se a janela ainda é a mesma.
+- Linha de base (2026-12-24, só `src`): VSTHRD001 15, 002 6, 003 16, 103 1, 200 2. Código novo não aumenta a conta.
 - O CI passa `--exclude-diagnostics VSTHRD...` ao `dotnet format` (sem isso ele reprova os avisos da linha de base); ao limpar uma regra, tire o ID dali também.
 - Handler de tela: `private void OnX(...) => _host.Fire(OnXAsync(...), "ui", "OnX");` e a lógica em `OnXAsync`.
 - Campo `static readonly` pede o prefixo `_` (IDE1006); o `verificar_rapido.ps1` não pega, só a CI.

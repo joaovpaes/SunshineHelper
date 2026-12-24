@@ -152,14 +152,30 @@ internal sealed class OverlayWindowsTab
             await _freeze.ReleaseAsync("the game is brought to the front");
         }
 
-        if (_screen.Window is null)
+        if (_screen.Window is not { } window)
         {
             // Closed meanwhile (the stream ended).
             return;
         }
 
         bool restored = _desktop.Restore(chosen.Handle);
-        var outcome = _desktop.Focus(chosen.Handle);
+        FocusOutcome outcome;
+        _focus.GivingFront = true;
+        try
+        {
+            outcome = await _desktop.RequestFocusAsync(chosen.Handle);
+        }
+        finally
+        {
+            _focus.GivingFront = false;
+        }
+
+        if (!ReferenceEquals(_screen.Window, window))
+        {
+            // Closed before Windows answered: the game already runs again, and an overlay opened since is not this one's.
+            return;
+        }
+
         string restoredText = restored ? ", restored from minimized" : string.Empty;
         if (outcome == FocusOutcome.Refused)
         {

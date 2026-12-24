@@ -50,8 +50,9 @@ public interface ICurtainWindows
     /// <summary>Asks without waiting for the program; false when Windows refuses (a program run as administrator).</summary>
     bool Minimize(nint window);
 
-    /// <summary>Brings back a minimized window and puts it in front; false when Windows refuses or it is gone.</summary>
-    bool Restore(nint window);
+    /// <summary>Brings back a minimized window and puts it in front, away from the caller's thread like
+    /// <see cref="FocusAsync"/>; false when Windows refuses or it is gone.</summary>
+    Task<bool> RestoreAsync(nint window);
 
     /// <summary>Puts the main window of <paramref name="process"/> in front, with the overlay's ways of getting past
     /// Windows refusing a background app (ADR 0034: the simple request is not enough). Away from the caller's thread: a
@@ -728,17 +729,7 @@ public sealed class CurtainService
         // After the curtain is gone, so the store can take the focus.
         if (actions.HasFlag(CurtainActions.RestoreLauncher) && askedAbout is { } hidden)
         {
-            bool restored = _curtainWindows.Restore(hidden.Window);
-            if (restored)
-            {
-                _live.StoreInFront(hidden.Launcher, hidden.Window);
-            }
-
-            _log.Write(
-                DiagnosticLevel.Info,
-                Area,
-                DiagnosticEvents.CurtainLauncher,
-                (restored ? "restored " : "could not restore ") + hidden.Launcher);
+            RestoreLauncherAsync(hidden).Observe(_log, Area, "bring the launcher to the front");
         }
 
         if (actions.HasFlag(CurtainActions.Hide))
@@ -750,6 +741,24 @@ public sealed class CurtainService
                 actions.HasFlag(CurtainActions.NoticeTimeout) ? "left after the limit" : "left: " + why);
             _surface.Hide();
         }
+    }
+
+    /// <summary>The curtain is on its way out meanwhile, and Windows may take 0.3 s (REF4).</summary>
+    private async Task RestoreLauncherAsync(LiveStoreFacts hidden)
+    {
+        bool restored = await _curtainWindows.RestoreAsync(hidden.Window);
+
+        // Still what the person asked to see: the stream may have ended, or another curtain come, before Windows answered.
+        if (restored && _state.Phase == CurtainPhase.Retracted)
+        {
+            _live.StoreInFront(hidden.Launcher, hidden.Window);
+        }
+
+        _log.Write(
+            DiagnosticLevel.Info,
+            Area,
+            DiagnosticEvents.CurtainLauncher,
+            (restored ? "restored " : "could not restore ") + hidden.Launcher);
     }
 
     /// <summary>The controller does not reach a store's window or a question of Windows: the pointer the session hid shows

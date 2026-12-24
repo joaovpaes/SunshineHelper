@@ -68,7 +68,7 @@ internal static class UiTestRunner
                 return report;
             }
 
-            var focus = WindowsForegroundFocus.Focus(game.MainWindowHandle);
+            var focus = await WindowsForegroundFocus.FocusAsync(game.MainWindowHandle);
             bool gameInFront = await WaitAsync(() => WindowsForegroundFocus.GetForegroundProcessId() == game.Id);
             report.Add("game-in-front", gameInFront, focus.ToString());
             if (!gameInFront)
@@ -139,7 +139,7 @@ internal static class UiTestRunner
                 other.Refresh();
                 return other.MainWindowHandle != 0;
             });
-            _ = WindowsForegroundFocus.Focus(other.MainWindowHandle);
+            _ = await WindowsForegroundFocus.FocusAsync(other.MainWindowHandle);
             report.Add("other-window-in-front", await WaitAsync(() => WindowsForegroundFocus.GetForegroundProcessId() == other.Id), "pid " + other.Id);
 
             ProcessIdentity asked = new WindowsProcessController().FindByNames([game.ProcessName]).Single(found => found.Id == game.Id);

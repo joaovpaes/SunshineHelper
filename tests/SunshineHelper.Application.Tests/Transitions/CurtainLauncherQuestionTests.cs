@@ -2,6 +2,7 @@ using Shouldly;
 using SunshineHelper.Application.Diagnostics;
 using SunshineHelper.Application.Pause;
 using SunshineHelper.Domain.Gamepad;
+using SunshineHelper.Domain.Session;
 using SunshineHelper.Domain.Transitions;
 using Xunit;
 
@@ -40,6 +41,43 @@ public sealed class CurtainLauncherQuestionTests : CurtainServiceTest
 
         _log.Lines(DiagnosticEvents.CurtainLauncher).ShouldBe(
             [minimized, "asking about Steam (hidden, no game yet)", "pulled back to show the launcher (A)", restored]);
+    }
+
+    [Fact]
+    public void The_curtain_does_not_wait_for_Windows_to_bring_the_store()
+    {
+        AskToSeeAHiddenStoreThatComesLate();
+
+        _screen[^2..].ShouldBe(["hide", "retracted"]);
+        _log.Lines(DiagnosticEvents.CurtainLauncher)[^1].ShouldBe("pulled back to show the launcher (A)");
+        _live.Current.Store!.Place.ShouldBe(LiveStorePlace.Hidden);
+
+        _restoring!.SetResult(true);
+
+        _log.Lines(DiagnosticEvents.CurtainLauncher)[^1].ShouldBe("restored Steam");
+        _live.Current.Store!.Place.ShouldBe(LiveStorePlace.InFront);
+    }
+
+    [Fact]
+    public void A_store_that_comes_after_the_stream_ended_is_not_part_of_the_session()
+    {
+        AskToSeeAHiddenStoreThatComesLate();
+        _service.StreamEnded();
+        LiveStoreFacts? known = _live.Current.Store;
+
+        _restoring!.SetResult(true);
+
+        _live.Current.Store.ShouldBe(known);
+    }
+
+    [Fact]
+    public void An_error_nobody_expected_while_bringing_the_store_goes_to_the_log()
+    {
+        AskToSeeAHiddenStoreThatComesLate();
+
+        _restoring!.SetException(new InvalidOperationException("broken"));
+
+        _log.Entries.ShouldContain(entry => entry.Message.Contains("[9010] bring the launcher to the front failed", StringComparison.Ordinal));
     }
 
     // A game bought on Steam that also opens the program of its publisher: two stores at the same time.
@@ -262,6 +300,19 @@ public sealed class CurtainLauncherQuestionTests : CurtainServiceTest
     }
 
     /// <summary>A game start with Steam in front at one reading: the curtain asks it out of sight.</summary>
+    /// <summary>A on the question about a store that was hidden; Windows has not brought it yet.</summary>
+    private void AskToSeeAHiddenStoreThatComesLate()
+    {
+        HideSteam();
+        _env.Focus(_playnite);
+        _time.Now += CurtainTimings.Default.LauncherQuiet;
+        _service.Tick();
+        _restoring = new TaskCompletionSource<bool>();
+        _service.Buttons(GamepadButtons.None);
+        _service.Buttons(GamepadButtons.A);
+        _restoredWindows.ShouldBe([3000]);
+    }
+
     private void HideSteam()
     {
         StreamingWithoutCurtain();
