@@ -40,11 +40,17 @@ internal sealed class OverlayFocus
     /// <summary>The person lets the overlay take the focus (the setting, read when it opens).</summary>
     public bool Wanted => _takeFocus;
 
+    /// <summary>Windows is switching to the window the person chose, and the overlay goes on drawing meanwhile (REF4). Nothing
+    /// here works against the choice: the front is not asked back, and Playnite, maybe the one chosen, is not told it is
+    /// not active.</summary>
+    public bool GivingFront { get; set; }
+
     /// <summary>A new opening.</summary>
     public void Begin(bool takeFocus)
     {
         _takeFocus = takeFocus;
         _nextPlayniteQuiet = TimeSpan.Zero;
+        GivingFront = false;
     }
 
     /// <summary>Notes the window in front, before the overlay is on screen, to give it the focus back at the end.</summary>
@@ -75,9 +81,10 @@ internal sealed class OverlayFocus
             ? _host.OverlayFront.Self()
             : null;
 
-    /// <summary>Asks for the front for the window that just opened. Returns the word of the open report, and the
-    /// program in front when only the administrator task can take the front from it.</summary>
-    public (string Focus, ForegroundWindow? ElevatedFront) TakeAtShow(IOverlaySurface window, ForegroundWindow pauseTarget, int frontAtShow)
+    /// <summary>Asks for the front for the window that just opened: at once, and the answer may come a moment later (REF4).
+    /// Returns the word of the open report, and the program in front when only the administrator task can take the
+    /// front from it.</summary>
+    public async Task<(string Focus, ForegroundWindow? ElevatedFront)> TakeAtShowAsync(IOverlaySurface window, ForegroundWindow pauseTarget, int frontAtShow)
     {
         // Over a program that runs as administrator every request of the app fails, after ~400 ms
         // of tries (D-OVERLAY-ABRIR-ADMIN): ask the task at once instead. The game was read
@@ -85,7 +92,13 @@ internal sealed class OverlayFocus
         bool overAdministrator = OverlayFrontService.NeedsTask(_host.OverlayFront.Classify(pauseTarget));
         var outcome = overAdministrator && _desktop.GetForeground() != window.Handle
             ? FocusOutcome.Refused
-            : _desktop.Focus(window.Handle);
+            : await _desktop.RequestFocusAsync(window.Handle);
+        if (!ReferenceEquals(_screen.Window, window))
+        {
+            // Closed before Windows answered: who is in front says nothing about the overlay any more.
+            return ("closed", null);
+        }
+
         string focus = Token(outcome);
         ForegroundWindow? elevatedFront = null;
         if (outcome == FocusOutcome.Refused)
@@ -118,10 +131,10 @@ internal sealed class OverlayFocus
     }
 
     /// <summary>Asks the administrator task to bring the overlay over <paramref name="front"/>. Does
-    /// nothing when the overlay closed meanwhile; the service logs how it went.</summary>
+    /// nothing when the overlay closed meanwhile or the person chose another window; the service logs how it went.</summary>
     public async Task ThroughTaskAsync(ForegroundWindow front, string moment)
     {
-        if (_screen.Window is null)
+        if (_screen.Window is null || GivingFront)
         {
             return;
         }
@@ -167,9 +180,15 @@ internal sealed class OverlayFocus
     }
 
     /// <summary>Asks for the front again for the open overlay when another program took it.
-    /// Says how it went: <c>ok</c> (nothing to do), <c>retaken</c>, <c>refused</c>, <c>off</c>.</summary>
+    /// Says how it went: <c>ok</c> (nothing to do), <c>retaken</c>, <c>refused</c>, <c>closed</c>, <c>off</c>.</summary>
     private async Task<string> TakeBackAsync(string when)
     {
+        while (GivingFront)
+        {
+            // Asking now would take the front from the window the person chose: looks when Windows answered.
+            await _clock.Delay(_frontTraceStep);
+        }
+
         if (_screen.Window is not { } window || !_takeFocus)
         {
             return "off";
@@ -180,12 +199,16 @@ internal sealed class OverlayFocus
             return "ok";
         }
 
-        // Over an administrator game the app's own request always fails, after ~0.3 s of tries on the
-        // drawing thread, in the middle of the slide in (D-OVERLAY-TRAVADA-ABERTURA): as at the opening,
-        // go straight to the task.
+        // Over an administrator game the app's own request always fails, after ~0.3 s of tries
+        // (D-OVERLAY-TRAVADA-ABERTURA): as at the opening, go straight to the task.
         ForegroundWindow front = _host.OverlayFront.Classify(_host.GetGameForeground());
         bool overAdministrator = OverlayFrontService.NeedsTask(front);
-        var outcome = overAdministrator ? FocusOutcome.Refused : _desktop.Focus(window.Handle);
+        var outcome = overAdministrator ? FocusOutcome.Refused : await _desktop.RequestFocusAsync(window.Handle);
+        if (!ReferenceEquals(_screen.Window, window))
+        {
+            return "closed";
+        }
+
         if (outcome != FocusOutcome.Refused)
         {
             _host.Log(DiagnosticLevel.Info, "overlay", "took the front back " + when + " (" + Describe(outcome) + ")");
@@ -300,7 +323,7 @@ internal sealed class OverlayFocus
     /// change of the screen): repeated while the overlay is open (D-OVERLAY-PLAYNITE-ENTRADA).</summary>
     public void KeepPlayniteQuiet(TimeSpan now)
     {
-        if (now >= _nextPlayniteQuiet)
+        if (!GivingFront && now >= _nextPlayniteQuiet)
         {
             _nextPlayniteQuiet = now + _playniteQuietInterval;
             _host.PlayniteQuiet?.Keep();

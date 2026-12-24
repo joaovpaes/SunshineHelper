@@ -34,10 +34,19 @@ internal sealed class FakeOverlayDesktop(List<string> journal, FakeGameEnvironme
 
     public int GetForegroundProcessId() => ForegroundProcessId;
 
-    public FocusOutcome Focus(nint window)
+    /// <summary>Set by a test: Windows takes the next request and shows its answer only when this ends (REF4).</summary>
+    public TaskCompletionSource? LateSwitch { get; set; }
+
+    public async Task<FocusOutcome> RequestFocusAsync(nint window)
     {
         journal.Add("focus:" + Name(window));
         OnFocus?.Invoke();
+        if (LateSwitch is { } late)
+        {
+            LateSwitch = null;
+            await late.Task;
+        }
+
         if (Refused.Contains(window))
         {
             return FocusOutcome.Refused;
@@ -58,7 +67,7 @@ internal sealed class FakeOverlayDesktop(List<string> journal, FakeGameEnvironme
             await slow.Task;
         }
 
-        return Focus(window);
+        return await RequestFocusAsync(window);
     }
 
     public void UnlockFocus()

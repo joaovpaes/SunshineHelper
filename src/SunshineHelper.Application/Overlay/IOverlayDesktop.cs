@@ -17,11 +17,12 @@ public interface IOverlayDesktop
     /// <summary>The process of the window in front right now (0 when there is none).</summary>
     int GetForegroundProcessId();
 
-    /// <summary>Asks Windows to bring <paramref name="window"/> to the front.</summary>
-    FocusOutcome Focus(nint window);
+    /// <summary>Asks Windows to bring <paramref name="window"/> to the front. The requests go out at once, on the
+    /// overlay's thread; a switch that shows up a moment later is waited for without holding that thread (REF4).</summary>
+    Task<FocusOutcome> RequestFocusAsync(nint window);
 
-    /// <summary>Same as <see cref="Focus"/>, away from the overlay's thread: Windows may take more than 100 ms to
-    /// answer, and that thread draws the way out (D-OVERLAY-FECHAR-TRAVA).</summary>
+    /// <summary>Same as <see cref="RequestFocusAsync"/>, with the requests away from the overlay's thread too: Windows may
+    /// take more than 100 ms to answer them, and that thread draws the way out (D-OVERLAY-FECHAR-TRAVA).</summary>
     Task<FocusOutcome> FocusAsync(nint window);
 
     /// <summary>Sends the key no program uses, which lets this app take the front a moment later.</summary>

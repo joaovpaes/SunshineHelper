@@ -209,6 +209,40 @@ public sealed class OverlayPlayniteQuietTests : OverlayHostTest
         _calls.Count.ShouldBe(2);
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void While_Playnite_comes_to_the_front_it_is_not_told_it_is_not_active(bool comes)
+    {
+        // REF4: Windows may switch a moment after the request, and the overlay goes on drawing meanwhile.
+        Start(playniteLauncher: true);
+        Show(Env.Start(100, "Playnite.FullscreenApp", Game.StartedAt.AddMinutes(-5)), (int)PlayniteWindow);
+        PlayniteOverlayQuiet quiet = NewQuiet();
+        Services.PlayniteQuiet = quiet;
+        Host.Open();
+        Step();
+        WaitUntilTold(quiet, "overlay opened");
+        TaskCompletionSource late = Desktop.LateSwitch = new();
+        if (!comes)
+        {
+            Desktop.Refused.Add(PlayniteWindow);
+        }
+
+        Choose(OverlayItem.BackToPlaynite);
+        Journal[^1].ShouldBe("focus:4000");
+        _calls.Clear();
+        Clock.Advance(TimeSpan.FromMilliseconds(250));
+        Step();
+        _calls.ShouldBeEmpty();
+
+        late.SetResult();
+        Step();
+
+        // In front, Playnite gets the controller; refused, it goes on being kept quiet.
+        Host.IsOpen.ShouldBe(!comes);
+        _calls.ShouldBe([(comes ? "on:" : "off:") + PlayniteWindow]);
+    }
+
     [Fact]
     public void A_change_of_the_screen_tells_Playnite_at_once_and_1_and_3_seconds_after()
     {
