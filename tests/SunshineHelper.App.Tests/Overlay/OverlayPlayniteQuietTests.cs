@@ -21,6 +21,9 @@ public sealed class OverlayPlayniteQuietTests : OverlayHostTest
 
     private readonly ConcurrentQueue<string> _calls = new();
 
+    /// <summary>What happens when Playnite is told it is active again.</summary>
+    private Action? _onActivate;
+
     [Fact]
     public void Abrir_avisa_o_Playnite_e_fechar_devolve_o_controle()
     {
@@ -58,7 +61,7 @@ public sealed class OverlayPlayniteQuietTests : OverlayHostTest
     private PlayniteOverlayQuiet NewQuiet(Func<ForegroundWindow>? front = null) => new(
         new Finder(),
         front ?? (() => new ForegroundWindow(ForegroundStatus.Found, new ProcessIdentity(100, "Playnite.FullscreenApp", DateTimeOffset.UnixEpoch), PlayniteWindow)),
-        new Activation(_calls),
+        new Activation(_calls, () => _onActivate?.Invoke()),
         new Settings(),
         Services.Lines);
 
@@ -67,12 +70,13 @@ public sealed class OverlayPlayniteQuietTests : OverlayHostTest
         public nint MainWindow(IReadOnlyList<string> processNames) => PlayniteWindow;
     }
 
-    private sealed class Activation(ConcurrentQueue<string> calls) : IPlayniteActivation
+    private sealed class Activation(ConcurrentQueue<string> calls, Action onActivate) : IPlayniteActivation
     {
         public PlaynitePlace Place(nint window) => PlaynitePlace.Behind;
 
         public bool Activate(nint window)
         {
+            onActivate();
             calls.Enqueue("on:" + window);
             return true;
         }
@@ -108,6 +112,72 @@ public sealed class OverlayPlayniteQuietTests : OverlayHostTest
 
         Host.IsOpen.ShouldBeFalse();
         SpinWait.SpinUntil(() => _calls.Contains("on:" + PlayniteWindow), TimeSpan.FromSeconds(5)).ShouldBeTrue();
+    }
+
+    /// <summary>Opens over the game, with the question of "Close the game" on screen.</summary>
+    private PlayniteOverlayQuiet AskToCloseTheGame()
+    {
+        Start();
+        PlayniteOverlayQuiet quiet = NewQuiet(() => Env.Foreground);
+        Services.PlayniteQuiet = quiet;
+        Services.Playnite.Record(@"D:\Games\Charlie");
+        Services.Playnite.Search.InFolder.Add(new FoundProcess(Game, GameWindow, Elevated: false));
+        Host.Open();
+        Step();
+        WaitUntilTold(quiet, "overlay opened");
+        Choose(OverlayItem.CloseGame);
+        return quiet;
+    }
+
+    private bool ToldActive => _calls.Contains("on:" + PlayniteWindow);
+
+    [Fact]
+    public void Playnite_is_told_only_when_the_game_is_gone_also_by_force()
+    {
+        PlayniteOverlayQuiet quiet = AskToCloseTheGame();
+        Press(GamepadButtons.A);
+        Services.CloseGameAlert!.Snapshot().Result.ShouldBe(CloseGameResult.AwaitingConfirmation);
+        SpinWait.SpinUntil(() => ToldActive, TimeSpan.FromMilliseconds(100)).ShouldBeFalse();
+
+        Services.Lines.Entries.Clear();
+        Host.Open();
+        Step();
+        WaitUntilTold(quiet, "overlay opened");
+        Choose(OverlayItem.CloseGame);
+        Press(GamepadButtons.A);
+
+        Services.CloseGameAlert.Snapshot().Result.ShouldBe(CloseGameResult.Forced);
+        SpinWait.SpinUntil(() => ToldActive, TimeSpan.FromSeconds(5)).ShouldBeTrue();
+    }
+
+    [Fact]
+    public void A_game_that_leaves_late_tells_Playnite_too_and_not_on_the_thread_of_the_overlay()
+    {
+        // Finding the window of Playnite reads the list of programs.
+        int? thread = null;
+        _onActivate = () => thread = Environment.CurrentManagedThreadId;
+        AskToCloseTheGame();
+        Env.LeavesSlowly.Add(Game.Id);
+
+        // Not a thread of the pool, which could be the same one.
+        var overlay = new Thread(() => Press(GamepadButtons.A));
+        overlay.Start();
+        overlay.Join();
+
+        SpinWait.SpinUntil(() => ToldActive, TimeSpan.FromSeconds(5)).ShouldBeTrue();
+        thread.ShouldNotBe(overlay.ManagedThreadId);
+    }
+
+    [Fact]
+    public void An_error_while_telling_Playnite_goes_to_the_log()
+    {
+        _onActivate = () => throw new InvalidOperationException("no window");
+        AskToCloseTheGame();
+        Env.ClosesPolitely.Add(Game.Id);
+
+        Press(GamepadButtons.A);
+
+        SpinWait.SpinUntil(() => Logged("launcher returned failed in the background: InvalidOperationException: no window"), TimeSpan.FromSeconds(5)).ShouldBeTrue();
     }
 
     [Fact]
