@@ -239,15 +239,26 @@ internal sealed class FakeOverlayServices : IOverlayServices, IDisposable
         return new SessionChangeResult { Status = ChangeStatus, ErrorMessage = ChangeMessage, Elapsed = TimeSpan.Zero, Notices = [.. ChangeNotices] };
     }
 
-    public Task UpdateSettingsAsync(Func<AppSettings, AppSettings> change, CancellationToken cancellationToken)
+    /// <summary>What happens when the settings are asked to be written, before anything is.</summary>
+    public Action? OnSave { get; set; }
+
+    /// <summary>When set, the settings are written only after this is completed (a slow disk).</summary>
+    public TaskCompletionSource? SaveHold { get; set; }
+
+    public async Task UpdateSettingsAsync(Func<AppSettings, AppSettings> change, CancellationToken cancellationToken)
     {
+        OnSave?.Invoke();
+        if (SaveHold is { } hold)
+        {
+            await hold.Task;
+        }
+
         if (SaveError is { } error)
         {
-            return Task.FromException(error);
+            throw error;
         }
 
         Settings.Publish(change(Settings.Current));
-        return Task.CompletedTask;
     }
 
     /// <summary>How many times the combos were suspended, and how many of those are still.</summary>
