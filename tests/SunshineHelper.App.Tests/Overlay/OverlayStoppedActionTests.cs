@@ -37,7 +37,12 @@ public sealed class OverlayStoppedActionTests : OverlayHostTest
         Host.Open();
         Step();
         Services.Pause.IsPaused.ShouldBeTrue();
+        return Reach(request);
+    }
 
+    /// <summary>From the home screen up to the press that asks for <paramref name="request"/>; says which button that is.</summary>
+    private GamepadButtons Reach(OverlayRequest request)
+    {
         switch (request)
         {
             case OverlayRequest.RestoreNow:
@@ -343,6 +348,38 @@ public sealed class OverlayStoppedActionTests : OverlayHostTest
 
         saving.SetResult();
         Surface.View!.Note.ShouldBe("Overlay.Control.Saved");
+    }
+
+    [Theory]
+    [InlineData(OverlayRequest.ApplyChange, "Overlay.ChangeFailed")]
+    [InlineData(OverlayRequest.SaveControl, "Overlay.Control.SaveFailed")]
+    [InlineData(OverlayRequest.CloseWindow, "Overlay.Windows.Error")]
+    public void What_stops_after_one_of_another_opening_gave_its_buttons_back_does_not_leave_the_menu_waiting(OverlayRequest request, string note)
+    {
+        string? session = SessionStore.Content;
+        GamepadButtons button = GoUpTo(request == OverlayRequest.SaveControl ? OverlayRequest.ApplyChange : OverlayRequest.SaveControl);
+        TaskCompletionSource late = Services.Hold = Services.SaveHold = new TaskCompletionSource();
+        Press(button);
+        EndStream();
+        SessionStore.Content = session;
+        Host.Open();
+        Step();
+        button = Reach(request);
+        TaskCompletionSource now = Services.Hold = Services.SaveHold = new TaskCompletionSource();
+        SessionStore.HoldReads = request == OverlayRequest.CloseWindow;
+        Press(button);
+        Surface.View!.Busy.ShouldBeTrue();
+
+        // The one of the opening before ends well, and with it the buttons come back too early.
+        late.SetResult();
+        Surface.View!.Busy.ShouldBeFalse();
+        now.SetCanceled(TestContext.Current.CancellationToken);
+        SessionStore.ReleaseReads(new OperationCanceledException("stopped"));
+
+        ShouldBeFreeAndSay(note);
+        Services.Lines.Lines(DiagnosticEvents.OverlayActionStopped).ShouldHaveSingleItem();
+        LeaveWithB();
+        Services.Pause.IsPaused.ShouldBeFalse();
     }
 
     [Fact]

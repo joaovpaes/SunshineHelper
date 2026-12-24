@@ -27,8 +27,9 @@ internal sealed class OverlayActionWatch(IOverlayServices host, OverlayHostLog l
         await SafeFire.ObserveAsync(running, log, "overlay", what);
 
         // An action may give the buttons back and only then stop. By then they may be held by a later one, of this opening
-        // or of the next: only the last one started gives them back here.
-        if (running.IsCompletedSuccessfully || mine != _last || !screen.Busy)
+        // or of the next: only the last one started gives them back here. Free buttons do not say that nothing is held: one
+        // of an earlier opening may have given them back when it ended. The menu may still wait for this one, B included.
+        if (running.IsCompletedSuccessfully || mine != _last || !(screen.Busy || screen.Model.IsWaiting))
         {
             return;
         }
