@@ -45,6 +45,9 @@ public static class DiagnosticEvents
     /// <summary>The overlay's frames over 100 ms by screen, with the changes of screen apart, when it closes (EV6).</summary>
     public static DiagnosticEvent OverlayFrames { get; } = new(2011, "overlay-frames");
 
+    /// <summary>What a press asked for stopped halfway: the buttons were given back (D-OVERLAY-PRESO-NO-ERRO).</summary>
+    public static DiagnosticEvent OverlayActionStopped { get; } = new(2012, "overlay-action-stopped");
+
     public static DiagnosticEvent PauseApplied { get; } = new(3001, "pause-applied");
 
     public static DiagnosticEvent PauseSkipped { get; } = new(3002, "pause-skipped");
@@ -471,6 +474,7 @@ public static class DiagnosticEvents
         ProfileCreated,
         ProfileNotCreated,
         OverlayFrames,
+        OverlayActionStopped,
         WatchdogCheckFailed,
         WatchdogSunshineGone,
         WatchdogNoProcess,

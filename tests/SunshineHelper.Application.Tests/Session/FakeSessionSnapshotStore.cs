@@ -28,6 +28,9 @@ internal sealed class FakeSessionSnapshotStore : ISessionSnapshotStore
 
     public Exception? ThrowOnRead { get; set; }
 
+    /// <summary>Another program has the file open for one read: 1 = the next read fails, 2 = the one after it. 0 = none.</summary>
+    public int BusyRead { get; set; }
+
     public Exception? ThrowOnDelete { get; set; }
 
     private readonly List<TaskCompletionSource> _heldReads = [];
@@ -36,15 +39,22 @@ internal sealed class FakeSessionSnapshotStore : ISessionSnapshotStore
     public bool HoldReads { get; set; }
 
     /// <summary>Answers the reads held until now, one at a time, on the caller's thread: of two waits on the same
-    /// task, .NET would run one on another thread.</summary>
-    public void ReleaseReads()
+    /// task, .NET would run one on another thread. With <paramref name="error"/>, they fail with it.</summary>
+    public void ReleaseReads(Exception? error = null)
     {
         HoldReads = false;
         TaskCompletionSource[] held = [.. _heldReads];
         _heldReads.Clear();
         foreach (TaskCompletionSource read in held)
         {
-            read.SetResult();
+            if (error is null)
+            {
+                read.SetResult();
+            }
+            else
+            {
+                read.SetException(error);
+            }
         }
     }
 
@@ -61,6 +71,11 @@ internal sealed class FakeSessionSnapshotStore : ISessionSnapshotStore
         if (ThrowOnRead is not null)
         {
             throw ThrowOnRead;
+        }
+
+        if (BusyRead > 0 && --BusyRead == 0)
+        {
+            throw new IOException("O arquivo está em uso.");
         }
 
         return HoldReads ? ReadLaterAsync() : Task.FromResult(Content);

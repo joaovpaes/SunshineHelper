@@ -163,8 +163,9 @@ internal sealed class OverlayProfileSaving
                 refused = result.Status == SessionChangeStatus.Changed ? null : result.ErrorMessage ?? result.Status.ToString();
             }
         }
-        catch (Exception ex) when (ex is InvalidOperationException or System.IO.IOException or UnauthorizedAccessException)
+        catch (Exception ex) when (ex is not OperationCanceledException)
         {
+            // Whatever it was, the profile is already saved: it is never told as one that was not made.
             refused = ex.Message;
         }
         finally
