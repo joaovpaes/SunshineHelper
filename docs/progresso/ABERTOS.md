@@ -3,7 +3,7 @@
 Gerado do `problemas.log` por `python tools/gerar_indices.py`: não edite à mão. Aqui vai só o último registro de
 cada ID; a história inteira está no log.
 
-**Em aberto: 25**
+**Em aberto: 24**
 
 | ID | Aberto desde | Último registro | Registros | Resumo | Evidência |
 |---|---|---|---|---|---|
@@ -31,4 +31,3 @@ cada ID; a história inteira está no log.
 | D-LOJA-FECHADA-CORTINA | 2026-12-23 | 2026-12-23 | 1 | A pessoa fecha a loja (launcher) em vez de abrir o jogo: a cortina de inicio volta por ate 60 s, nao pergunta de novo e nao mostra nenhuma saida; so o atalho do overlay responde. O Playnite nao avisa… | app.log 2026-12-23 (Battle.net): pergunta 08:47:37, A 08:47:39, cortina de volta 08:47:54, overlay… |
 | D-OVERLAY-TOQUE-NA-PARADA | 2026-12-23 | 2026-12-23 | 1 | Quando o overlay para por mais de 400 ms, ele conta errado os toques do controle: um direcional apertado na hora da parada anda 2 vezes, e 2 toques dentro da mesma parada viram 1. No teste do tablet,… | e2e-20261223-152517, caso 06 (2 de 24 trocas erradas; 0 de 148 nas 6 rodadas anteriores), com parad… |
 | D-TESTE-RESULTADO-PERDIDO | 2026-12-23 | 2026-12-24 | 2 | Um resultado dos testes do App some sem passar nem falhar, e o total sai verde. Causa provada: o teste do icone (CurtainCoverStoreTests.cs, linha 80) abre um cmd.exe que escreve na mesma saida dos re… | bateria completa no PC durante o REF5, 2026-12-24; prova da causa no registro de 2026-12-23 |
-| D-OVERLAY-AVISO-PAUSA-TARDE | 2026-12-24 | 2026-12-24 | 1 | Quando a pausa do jogo falhava e o Windows demorava a responder sobre a frente, o aviso de que o jogo nao foi pausado saia ate 0,3 s depois da janela e podia cobrir o recado de uma acao pedida nesse… | Achado no REF7 pelo /code-review e provado com 2 testes que falham sem a correcao (OverlayLateFocus… |
