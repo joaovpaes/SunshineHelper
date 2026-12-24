@@ -66,12 +66,19 @@ As linhas estão na ordem de execução.
 | I34 | = REF2. Avaliar separar o `OverlaySession.cs` (1.402 linhas; 2.147 com as partes) por função | — | 0.2 | Refino | a fazer | — | — | — |
 | REF1 | Testes de caracterização da OverlaySession (abas, voltar, fechar, restaurar, congelar, controle, fim da sessão), sem mudar nada | — | 0.2 | Refino | feito | — | — | — |
 | REF8 | Testes de caracterização da cortina, do fechar jogo, da pausa e do encerrar sessão, sem mudar nada | — | 0.2 | Refino | feito | — | — | — |
-| REF9 | **Um só dono do estado da sessão** (que jogo e que loja estão abertos, o que a tela mostra, o que pode vir depois): desenho em ADR novo, com Opus e aprovação do João; depois, uma fatia por PR | — | 0.2 | Refino | a fazer | REF1, REF8 | 0069 | — |
+| REF9 | **Um só dono do estado da sessão** (que jogo e que loja estão abertos, o que a tela mostra, o que pode vir depois): desenho em ADR novo, com Opus e aprovação do João; depois, uma fatia por PR | — | 0.2 | Refino | feito | REF1, REF8 | 0069 | — |
 | REF9a | O registro, a regra e o dono; a cortina passa a ler dele a sessão e o jogo contado pelo Playnite | — | 0.2 | Refino | feito | REF9 aceito, linha de base no tablet | 0069 | — |
 | REF9b | Processo e janela do jogo, pedido de fechar, janela que sumiu e etapas de encerrar no registro | — | 0.2 | Refino | feito | REF9a | 0069 | — |
 | REF9c | Uma leitura só do `playnite-game.json` no app, com as duas respostas (jogo aberto; jogo que pode ter ficado aberto) | — | 0.2 | Refino | feito | REF9a | 0069 | — |
-| REF9d | A loja e a tela do app no registro; saem os atalhos entre as janelas | — | 0.2 | Refino | a fazer | REF9b | 0069 | — |
+| REF9d | A loja e a tela do app no registro; saem os atalhos entre as janelas | — | 0.2 | Refino | feito | REF9b | 0069 | — |
 | REF2 | Separar a OverlaySession por função, um PR por fatia; nenhum arquivo acima de ~500 linhas; desenho com Opus | — | 0.2 | Refino | a fazer | REF1, REF9 | — | — |
+| REF2a | O que a tela mostra (janela, menu, nota, linha de estado, ocupado): `OverlayPresenter` | — | 0.2 | Refino | a fazer | REF9 | — | — |
+| REF2b | Quem está na frente (pedir, conferir e devolver o foco; calar o Playnite): `OverlayFocus` | — | 0.2 | Refino | a fazer | REF2a | — | — |
+| REF2c | A abertura (congelar antes de mostrar, uma ida só ao auxiliar, preparar a janela): `OverlayOpening` e `OverlayWarmUp` | — | 0.2 | Refino | a fazer | REF2b | — | — |
+| REF2d | Trocar ajustes, restaurar, salvar e criar perfil: `OverlaySessionChanges` e `OverlayProfileSaving` | — | 0.2 | Refino | a fazer | REF2b | — | — |
+| REF2e | A olhada de 1 segundo e as linhas do RTSS e do mouse: `OverlayStatusWatch` e `OverlayFeatureRows` | — | 0.2 | Refino | a fazer | REF2d | — | — |
+| REF2f | Aba Janelas, "Voltar ao Playnite" e gravar combo: `OverlayWindowsTab` e `OverlayControlTab` | — | 0.2 | Refino | a fazer | REF2b | — | — |
+| REF2g | Fechar o jogo, encerrar a sessão, atalhos, pacote e marcar problema: `OverlayLeaving` e `OverlayProblemTab` | — | 0.2 | Refino | a fazer | REF2f | — | — |
 | REF3 | `catch (Exception)` da OverlaySession e do SessionOrchestrator: nenhum sem registro ou justificativa | — | 0.2 | Refino | a fazer | — | — | — |
 | REF4 | `_ = ...Async()` pelo SafeFire e `Thread.Sleep` fora da thread da tela (contar de novo antes) | — | 0.2 | Refino | a fazer | — | — | — |
 | REF5 | Avaliar OverlayWindow.xaml.cs e AppHost.cs: separar só com risco baixo; decisão registrada (M15 e M16 não mudam) | — | 0.2 | Refino | a fazer | — | — | — |

@@ -120,7 +120,7 @@ public sealed partial class OverlaySession
         }
 
         // Closed meanwhile: closing already lets the game run again.
-        if (!ReferenceEquals(_window, window))
+        if (!ReferenceEquals(_screen.Window, window))
         {
             return;
         }
@@ -147,7 +147,7 @@ public sealed partial class OverlaySession
             outcome = await run.Pause;
         }
 
-        if (!ReferenceEquals(_window, window))
+        if (!ReferenceEquals(_screen.Window, window))
         {
             return;
         }
@@ -164,7 +164,7 @@ public sealed partial class OverlaySession
     {
         if (token is "timeout" or "failed")
         {
-            _timeoutNote = Text(token == "timeout" ? "Overlay.Note.NotPausedSlow" : outcome?.Result == PauseResult.Elevated ? "Overlay.Note.NotPausedElevated" : "Overlay.Note.NotPausedFailed");
+            _timeoutNote = _screen.Text(token == "timeout" ? "Overlay.Note.NotPausedSlow" : outcome?.Result == PauseResult.Elevated ? "Overlay.Note.NotPausedElevated" : "Overlay.Note.NotPausedFailed");
         }
     }
 
@@ -203,7 +203,7 @@ public sealed partial class OverlaySession
             _opening = false;
             NoteScreen();
             _host.Log(DiagnosticLevel.Warning, "overlay", "could not open after the pause: " + ex.Message);
-            if (_window is null)
+            if (_screen.Window is null)
             {
                 await _freeze.ResumeOnCloseAsync();
             }
@@ -242,9 +242,8 @@ public sealed partial class OverlaySession
     {
         if (_timeoutNote is { } note)
         {
-            _note = note;
-            _noteKind = OverlayNoteKind.Warn;
-            Render();
+            _screen.SayText(OverlayNoteKind.Warn, note);
+            _screen.Render();
         }
 
         if (early.Pause.IsCompleted)
@@ -253,15 +252,14 @@ public sealed partial class OverlaySession
         }
 
         PauseOutcome? outcome = await early.Pause;
-        if (outcome?.Result == PauseResult.Paused && _window is not null)
+        if (outcome?.Result == PauseResult.Paused && _screen.Window is not null)
         {
-            if (_note is not null && _note == _timeoutNote)
+            if (_screen.Note is not null && _screen.Note == _timeoutNote)
             {
-                _note = null;
-                _noteKind = OverlayNoteKind.None;
+                _screen.ClearNote();
             }
 
-            Render();
+            _screen.Render();
         }
     }
 
@@ -278,7 +276,7 @@ public sealed partial class OverlaySession
             {
                 await _clock.Delay(at - done);
                 done = at;
-                if (!ReferenceEquals(_window, window))
+                if (!ReferenceEquals(_screen.Window, window))
                 {
                     return;
                 }

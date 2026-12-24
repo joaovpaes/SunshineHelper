@@ -76,4 +76,7 @@ internal sealed class FakeTicker(TimeSpan interval) : IOverlayTicker
             Tick?.Invoke();
         }
     }
+
+    /// <summary>A tick that was already on its way when the timer stopped, as the window's queue may bring one.</summary>
+    public void FireLate() => Tick?.Invoke();
 }

@@ -14,7 +14,7 @@ public sealed partial class OverlaySession
 {
     private async Task BackToPlayniteAsync()
     {
-        _busy = true;
+        _screen.Busy = true;
 
         // The A that chose it is still down, and Playnite reads the controller too.
         await _input.WaitForReleaseAsync();
@@ -28,20 +28,19 @@ public sealed partial class OverlaySession
             _host.Log(DiagnosticLevel.Warning, "pause", "could not resume the launcher: " + ex.Message);
         }
 
-        if (_window is null)
+        if (_screen.Window is null)
         {
             // Closed meanwhile (the stream ended).
-            _busy = false;
+            _screen.Busy = false;
             return;
         }
 
         if (FindLauncherWindow() is not { } playnite)
         {
-            _busy = false;
-            _note = Text("Overlay.BackToPlaynite.NotFound");
-            _noteKind = OverlayNoteKind.Warn;
+            _screen.Busy = false;
+            _screen.Say(OverlayNoteKind.Warn, "Overlay.BackToPlaynite.NotFound");
             _host.Log(DiagnosticLevel.Warning, "overlay", "back to Playnite: no window of the launcher (Playnite) is open; the overlay stays open");
-            Render();
+            _screen.Render();
             return;
         }
 

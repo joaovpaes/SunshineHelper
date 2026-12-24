@@ -17,27 +17,27 @@ public sealed partial class OverlaySession
         if (!_endSessionRead)
         {
             _endSessionRead = true;
-            _model.ShowEndSession(await _host.CanEndSessionAsync());
+            _screen.Model.ShowEndSession(await _host.CanEndSessionAsync());
         }
     }
 
     private async Task EndSessionAsync()
     {
-        _busy = true;
+        _screen.Busy = true;
 
         // The A that confirmed is still down, and the game reads the controller too.
         await _input.WaitForReleaseAsync();
         await _freeze.ReleaseAsync("the session is ended from the overlay");
 
-        if (_window is null)
+        if (_screen.Window is null)
         {
             // Closed meanwhile (the stream ended).
-            _busy = false;
+            _screen.Busy = false;
             return;
         }
 
         _previousForeground = 0;
-        _busy = false;
+        _screen.Busy = false;
         await CloseAsync();
 
         // A curtain covers it from start to end (I43b): the alert does not say it too.
