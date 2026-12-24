@@ -58,6 +58,10 @@ public static class FeatureCatalog
     /// pointers come back at the end (I41, docs/adr/0066-ocultar-o-mouse-na-transmissao.md).</summary>
     public const string HideCursorKey = "transitions.hideCursor";
 
+    /// <summary>A game the person asked to close and that has had no window for 45 s is ended (CE1, addendum 14 of
+    /// docs/adr/0016-fechar-jogo-pelo-controle.md).</summary>
+    public const string EndStuckGameKey = "closeGame.endStuck";
+
     public static IReadOnlyList<FeatureDefinition> All { get; } =
     [
         new FeatureDefinition(MutePlayniteDuringGameKey, "Feature.MutePlayniteDuringGame", OnByDefault: true, Group: FeatureGroup.Preference),
@@ -67,6 +71,7 @@ public static class FeatureCatalog
         new FeatureDefinition(HideTaskbarKey, "Feature.HideTaskbar", OnByDefault: true, Group: FeatureGroup.Preference),
         new FeatureDefinition(SessionBackdropKey, "Feature.SessionBackdrop", OnByDefault: true, Group: FeatureGroup.Preference),
         new FeatureDefinition(HideCursorKey, "Feature.HideCursor", OnByDefault: true, Group: FeatureGroup.Preference),
+        new FeatureDefinition(EndStuckGameKey, "Feature.EndStuckGame", Group: FeatureGroup.Testing),
     ];
 
     /// <summary>The switches of one card of the General screen, in catalog order.</summary>

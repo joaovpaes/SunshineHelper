@@ -22,7 +22,7 @@ namespace SunshineHelper.Application.CloseGame;
 /// ended on its own: holding the combo again within <see cref="ConfirmWindow"/> ends
 /// <em>that same process</em>, wherever the focus went in the meantime. A second hold never
 /// picks a new target. <see cref="CloseGameSettings.ForceWithoutConfirm"/> skips the second
-/// hold.</para>
+/// hold. One that stays without a window is ended by <see cref="LeavingGameWait"/> (CE1).</para>
 /// <para><b>Not leaking to the next program.</b> After every round that closed, ended or
 /// failed to end the game, the combo is ignored for <see cref="Cooldown"/>, so the launcher
 /// that comes to the front cannot be hit by a quick second hold.</para>
@@ -60,6 +60,7 @@ public sealed partial class CloseGameService
     private readonly IDiagnosticLog _log;
     private readonly IElevatedGameCloser _elevated;
     private readonly CloseConfirmation _confirmation;
+    private readonly LeavingGameWait? _leaving;
 
     private int _busy;
 
@@ -71,7 +72,8 @@ public sealed partial class CloseGameService
         LiveSessionOwner live,
         TimeProvider? timeProvider = null,
         IDiagnosticLog? log = null,
-        IElevatedGameCloser? elevated = null)
+        IElevatedGameCloser? elevated = null,
+        LeavingGameWait? leaving = null)
     {
         ArgumentNullException.ThrowIfNull(windows);
         ArgumentNullException.ThrowIfNull(processes);
@@ -88,6 +90,7 @@ public sealed partial class CloseGameService
         _log = log ?? NullDiagnosticLog.Instance;
         _elevated = elevated ?? NoElevatedGameCloser.Instance;
         _confirmation = new CloseConfirmation(_time);
+        _leaving = leaving;
     }
 
     /// <summary>A game is about to be asked to close, or ended (the process name): the curtain goes up (E23).</summary>
@@ -204,6 +207,12 @@ public sealed partial class CloseGameService
         }
 
         Target target = waiting.Target;
+        if (await WasStuckAsync(target).ConfigureAwait(false))
+        {
+            // Whoever follows it says so.
+            return null;
+        }
+
         StartCooldown();
         _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.CloseLate, "'" + target.Process.Name + "' closed on its own after the wait; no second hold needed");
         ReturnToLauncher(_settings.Current);
@@ -263,12 +272,19 @@ public sealed partial class CloseGameService
         CloseGameSettings closeGame = settings.Controller.CloseGame;
         TimeSpan timeout = TimeSpan.FromMilliseconds(closeGame.PoliteTimeoutMs);
         string timeoutText = closeGame.PoliteTimeoutMs.ToString(CultureInfo.InvariantCulture);
-        _live.CloseRequested(target.Process, _time.GetUtcNow());
+        DateTimeOffset askedAt = _time.GetUtcNow();
+        _live.CloseRequested(target.Process, askedAt);
         _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.CloseAsked, asked + "; waiting up to " + timeoutText + " ms");
 
+        Follow(target, askedAt);
         bool exited = await WaitForExitAsync(target, timeout, cancellationToken).ConfigureAwait(false);
         if (exited)
         {
+            if (await WasStuckAsync(target).ConfigureAwait(false))
+            {
+                return Finish(CloseGameResult.Forced, target.Process, settings, "'" + target.Process.Name + "' was stuck without a window and was ended");
+            }
+
             return Finish(CloseGameResult.Closed, target.Process, settings, "'" + target.Process.Name + "' closed");
         }
 
@@ -277,6 +293,7 @@ public sealed partial class CloseGameService
             return await ForceAsync(target, settings, cancellationToken).ConfigureAwait(false);
         }
 
+        SettleLater();
         if (!_confirmation.WaitForSecondHold(target))
         {
             _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.CloseNeedsSecondHold, "'" + target.Process.Name + "' did not close, and the stream ended meanwhile; nothing waits for a second hold");
@@ -353,22 +370,7 @@ public sealed partial class CloseGameService
         }
 
         ProcessIdentity process = target.Process;
-        bool protectedChild = false;
-        foreach (var child in _windows.GetDescendants(process))
-        {
-            if (CloseGameProtection.CheckName(child.Name, settings) != CloseGameProtectionReason.None)
-            {
-                protectedChild = true;
-                _log.Write(DiagnosticLevel.Warning, Area, DiagnosticEvents.CloseProtected, "'" + process.Name + "' started the protected program '" + child.Name + "'; ending only the game itself");
-                break;
-            }
-        }
-
-        bool gone = protectedChild
-            ? await _windows.KillProcessAsync(process, cancellationToken).ConfigureAwait(false)
-            : await _processes.KillTreeAsync(process, cancellationToken).ConfigureAwait(false);
-
-        if (!gone)
+        if (!await GameEnding.EndAsync(_windows, _processes, process, settings, _log, alone: false, cancellationToken).ConfigureAwait(false))
         {
             StartCooldown();
             _log.Write(

@@ -1,0 +1,63 @@
+namespace SunshineHelper.Domain.Session;
+
+/// <summary>A game that was asked to close and still runs.</summary>
+/// <param name="AskedAt">When it was asked, later by the time that did not count.</param>
+/// <param name="GoneAt">Since when it has no window a person can see, moved the same way; null while it has one.</param>
+/// <param name="ReadAt">The last time it was looked at.</param>
+public sealed record LeavingGame(DateTimeOffset AskedAt, DateTimeOffset? GoneAt, DateTimeOffset ReadAt);
+
+public enum LeavingGameStep
+{
+    Wait,
+
+    /// <summary>It has had no window for <see cref="LeavingGameRule.WithoutWindow"/>: nothing is left to ask, and it is
+    /// stuck.</summary>
+    End,
+
+    /// <summary>It still has a window, so it may be asking something: only the person can end it.</summary>
+    StillOpen,
+}
+
+/// <summary>
+/// When the app ends, on its own, a game the person asked to close (CE1, addendum 14 of
+/// docs/adr/0016-fechar-jogo-pelo-controle.md): only one that has had no window for 45 s. Pure: what is seen and the instant
+/// come as parameters.
+/// </summary>
+public static class LeavingGameRule
+{
+    /// <summary>How long a game may go on without a window. The slowest normal exit measured took 35.3 s.</summary>
+    public static readonly TimeSpan WithoutWindow = TimeSpan.FromSeconds(45);
+
+    /// <summary>How long a request counts while the game keeps its window: later the person may be playing again.</summary>
+    public static readonly TimeSpan RequestHolds = TimeSpan.FromSeconds(45);
+
+    /// <summary>Longer than this between two readings and the PC slept, or was too busy for the game to leave either.</summary>
+    public static readonly TimeSpan LongestGap = TimeSpan.FromSeconds(10);
+
+    /// <param name="askedAt">When the game was asked to close.</param>
+    /// <param name="before">What the last reading of the same game left, when it had been asked before: the time without a window
+    /// goes on. One from long ago counts for nothing, because the window may have come back unseen.</param>
+    public static LeavingGame Start(DateTimeOffset askedAt, LeavingGame? before = null) =>
+        before is not null && askedAt - before.ReadAt <= LongestGap ? before with { AskedAt = askedAt } : new LeavingGame(askedAt, null, askedAt);
+
+    /// <param name="game">What the last reading left.</param>
+    /// <param name="now">The instant of this one.</param>
+    /// <param name="hasWindow">The game has a window the person can see, minimized or not.</param>
+    /// <param name="frozen">The overlay froze it: it cannot leave, so its time does not count.</param>
+    /// <param name="shownLimit">How long after the request a game with a window is given up on.</param>
+    public static (LeavingGame Next, LeavingGameStep Step) Read(
+        LeavingGame game, DateTimeOffset now, bool hasWindow, bool frozen, TimeSpan shownLimit)
+    {
+        ArgumentNullException.ThrowIfNull(game);
+
+        TimeSpan since = now - game.ReadAt;
+        TimeSpan lost = frozen || since > LongestGap ? since : TimeSpan.Zero;
+        DateTimeOffset asked = game.AskedAt + lost;
+        DateTimeOffset? gone = hasWindow ? null : game.GoneAt + lost ?? now;
+        LeavingGameStep step = frozen ? LeavingGameStep.Wait
+            : now - gone >= WithoutWindow ? LeavingGameStep.End
+            : hasWindow && now - asked >= shownLimit ? LeavingGameStep.StillOpen
+            : LeavingGameStep.Wait;
+        return (new LeavingGame(asked, gone, now), step);
+    }
+}

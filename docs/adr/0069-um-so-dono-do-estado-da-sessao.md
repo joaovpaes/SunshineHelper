@@ -95,7 +95,7 @@ com o CE1**, o primeiro a usar. O Refino não muda nada do que está em "Hoje":
 |---|---|---|
 | Conectando, ou jogo abrindo | Esperar até 60 s. Se uma loja pedir atenção: A mostra a loja, B espera | CE2 |
 | Jogo aberto | Pelo overlay: voltar ao Playnite, fechar o jogo, encerrar a sessão. Pelo combo: fechar o jogo | — |
-| Jogo saindo | Esperar. Forçar, só repetindo o pedido em até 15 s (ou direto, com "encerrar sem confirmar" ligado) | CE1 |
+| Jogo saindo | Esperar. Forçar, só repetindo o pedido em até 15 s (ou direto, com "encerrar sem confirmar" ligado) | CE1: regra no ADR 0016, adendo 14 |
 | Playnite, sem jogo | Pelo overlay: encerrar a sessão | — |
 | Encerrando a sessão | Esperar | CE3 |
 | Modo desktop | Não existe | CE5 (traz o próprio fato) |
@@ -138,4 +138,5 @@ O CE4 não precisa de fato novo: o início da transmissão já está em disco.
     desligada no perfil. O CE1 precisa vigiá-la também nesses casos;
   - "ter janela" tem dois significados no código: qualquer janela que esteja na frente, ou só uma janela principal visível. No jogo
     preso, às 08:38:07 a cortina ainda via uma janela dele na frente, e às 08:38:21 quem fecha disse que não havia. O log não diz se a
-    das 08:38:07 era visível. O CE1 escolhe um significado só, antes da regra.
+    das 08:38:07 era visível. O CE1 escolhe um significado só, antes da regra. **Escolhido (2026-12-24):** janela que a pessoa pode
+    ver, minimizada ou não (ADR 0016, adendo 14).

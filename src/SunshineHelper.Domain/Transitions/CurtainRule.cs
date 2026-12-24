@@ -111,6 +111,7 @@ public enum CurtainActions
 /// <summary>The limits of the curtain. <see cref="Default"/> holds the values of ADR 0034.</summary>
 /// <param name="GameEnded">The game's window went and Playnite has not said it stopped yet; the process can live ~30 s more.</param>
 /// <param name="CloseLinger">The most a close request stays covered when the game has not left by the end of the polite wait.</param>
+/// <param name="StuckGame">How long after the moment the app ends a stuck game the curtain still waits for that (CE1).</param>
 /// <param name="StoppedNotice">How long after the game left Playnite may still say it stopped (163 measured: up to 7.4 s). It
 /// never does while another program of the game's folder is open, such as its error report.</param>
 /// <param name="AskAgain">How often Playnite is asked to the front again while another window keeps it.</param>
@@ -128,6 +129,7 @@ public sealed record CurtainTimings(
     TimeSpan BackToPlaynite,
     TimeSpan GameEnded,
     TimeSpan CloseLinger,
+    TimeSpan StuckGame,
     TimeSpan StoppedNotice,
     TimeSpan AskAgain,
     TimeSpan LauncherAttention,
@@ -145,12 +147,13 @@ public sealed record CurtainTimings(
         BackToPlaynite: TimeSpan.FromSeconds(15),
         GameEnded: TimeSpan.FromSeconds(45),
         CloseLinger: TimeSpan.FromSeconds(45),
+        StuckGame: TimeSpan.FromSeconds(8),
         StoppedNotice: TimeSpan.FromSeconds(8),
         AskAgain: TimeSpan.FromSeconds(1),
         LauncherAttention: TimeSpan.FromSeconds(8),
         LauncherGone: TimeSpan.FromSeconds(2),
         LauncherQuiet: TimeSpan.FromSeconds(20),
-        EndSession: TimeSpan.FromSeconds(80),
+        EndSession: TimeSpan.FromSeconds(90),
         PlayniteLeft: TimeSpan.FromSeconds(30),
         EndTail: TimeSpan.FromSeconds(2),
         ConfirmReads: 2);
@@ -174,6 +177,7 @@ public sealed record CurtainTimings(
 /// <param name="StreamOver">The stream ended under the curtain of an ending session: the deadline is its normal way out.</param>
 /// <param name="GameLeftAt">When the game of a close request left; null while it is there.</param>
 /// <param name="PlayniteAskedAt">The last time Playnite was asked to the front because that game left.</param>
+/// <param name="GameEndsBy">When the app ends the game of a close request, which has no window any more; null otherwise.</param>
 public sealed record CurtainState(
     CurtainPhase Phase,
     CurtainKind Kind,
@@ -186,7 +190,8 @@ public sealed record CurtainState(
     bool QuietAsk = false,
     bool StreamOver = false,
     DateTimeOffset? GameLeftAt = null,
-    DateTimeOffset? PlayniteAskedAt = null)
+    DateTimeOffset? PlayniteAskedAt = null,
+    DateTimeOffset? GameEndsBy = null)
 {
     public static CurtainState Hidden { get; } = new(CurtainPhase.Hidden, CurtainKind.Connect, DateTimeOffset.MinValue, 0, null, null, false);
 }
@@ -252,6 +257,11 @@ public static class CurtainRule
             ? state with { Deadline = state.Deadline - timings.Close + timings.CloseLinger }
             : state;
 
+    /// <summary>The game of a close request has no window any more and is ended at <paramref name="endsBy"/> if it does not leave
+    /// (CE1): the curtain stays for that. Null: it has a window again, and the limits are the usual ones.</summary>
+    public static CurtainState GameEnds(CurtainState state, DateTimeOffset? endsBy) =>
+        state.Phase != CurtainPhase.Hidden && state is { Kind: CurtainKind.Close, GameLeftAt: null } ? state with { GameEndsBy = endsBy } : state;
+
     /// <summary>The game that was asked to close left. Only Playnite is missing now: it is asked to the front, and the wait for
     /// it has the limit of going back to Playnite instead of what is left of <see cref="Linger"/>
     /// (D-CORTINA-JANELA-NA-FRENTE).</summary>
@@ -264,7 +274,7 @@ public static class CurtainRule
 
         DateTimeOffset limit = now + timings.BackToPlaynite;
         return new(
-            state with { GameLeftAt = now, PlayniteAskedAt = now, Deadline = limit < state.Deadline ? limit : state.Deadline },
+            state with { GameLeftAt = now, PlayniteAskedAt = now, GameEndsBy = null, Deadline = limit < state.Deadline ? limit : state.Deadline },
             CurtainActions.FocusPlaynite);
     }
 
@@ -342,7 +352,7 @@ public static class CurtainRule
                 : new(Covering(state.Kind, now, timings) with { AttentionAsked = true }, CurtainActions.Show);
         }
 
-        if (now >= state.Deadline)
+        if (now >= state.Deadline && !(now < state.GameEndsBy + timings.StuckGame))
         {
             return TimedOut(state, now, timings);
         }

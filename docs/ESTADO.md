@@ -2,10 +2,9 @@
 Última atualização: 2026-12-24 · estável `v0.1.0` · preview `v0.2.0-preview.8` (teste: #575)
 
 ## Agora
-- **Próximo: CE1** (forçar o jogo que não fecha em 45 s): primeiro a regra, com o João (Opus); código só depois do aceite
-- **FL4 feita:** o overlay marca os próprios quadros (`ScreenPacedMove`); ao fechar o jogo, ele só volta a rodar com o overlay fora da tela
-- **FL3 feita:** o relógio do overlay tem a prioridade da entrada (`StreamTimer`)
-- **FL2 feita e provada no AP4:** a imagem do jogo fica na troca de resolução e em "Restaurar agora"
+- **Próximo: CE1b** (a pergunta na cortina: "Ver o jogo", "Encerrar agora", "Deixar aberto"): regra já aceita (ADR 0016, adendo 14); tela pela `sunrise-ds`
+- **CE1a feita, desligada:** jogo que recebeu o pedido e ficou 45 s sem janela é encerrado (`closeGame.endStuck`, `LeavingGameWait`). Falta no aparelho
+- **FL2 a FL4 feitas:** imagem do jogo na troca de resolução, relógio do overlay (`StreamTimer`) e quadros próprios (`ScreenPacedMove`)
 - **REF2 e REF5 feitos:** overlay e `AppHost` por assunto. Provas: `comparador-ref4.zip`, `separador-ref5.zip` e `provas-ref10.zip`, em `docs/plano/briefings/`
 - **REF3 e REF4 feitos:** erro pego deixa o motivo no log (`orchestrator#1011` a `#1015`; `[9010]` em tarefa, relógio e laço) e o app segue; a espera
   do foco saiu da linha da tela

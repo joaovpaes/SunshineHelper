@@ -194,6 +194,40 @@ public sealed class CurtainRuleTests : CurtainRuleTest
         step.State.Deadline.ShouldBeLessThan(lingering.Deadline);
     }
 
+    // CE1: the game without a window is ended 45 s after it went, and the usual limit may come before.
+    [Fact]
+    public void The_curtain_waits_for_the_app_to_end_a_stuck_game()
+    {
+        var lingering = CurtainRule.Linger(Open(CurtainKind.Close), _timings);
+        var endsBy = lingering.Deadline.AddSeconds(14);
+
+        var state = CurtainRule.GameEnds(lingering, endsBy);
+
+        CurtainRule.Tick(state, CurtainFront.Other, lingering.Deadline, _timings).State.Phase.ShouldNotBe(CurtainPhase.Hidden);
+        CurtainRule.Tick(state, CurtainFront.Other, endsBy + _timings.StuckGame, _timings).State.Phase.ShouldBe(CurtainPhase.Hidden);
+        CurtainRule.Tick(CurtainRule.GameEnds(state, null), CurtainFront.Other, lingering.Deadline, _timings).State.Phase.ShouldBe(CurtainPhase.Hidden);
+    }
+
+    [Fact]
+    public void A_stuck_game_that_left_gives_the_curtain_its_usual_way_back()
+    {
+        var state = CurtainRule.GameEnds(CurtainRule.Linger(Open(CurtainKind.Close), _timings), _t0.AddSeconds(60));
+        var left = _t0.AddSeconds(30);
+
+        state = CurtainRule.GameLeft(state, left, _timings).State;
+
+        CurtainRule.GameEnds(state, _t0.AddSeconds(60)).ShouldBe(state);
+        CurtainRule.Tick(state, CurtainFront.Other, left + _timings.BackToPlaynite, _timings).State.Phase.ShouldBe(CurtainPhase.Hidden);
+    }
+
+    [Theory]
+    [InlineData(CurtainKind.Connect)]
+    [InlineData(CurtainKind.Launch)]
+    [InlineData(CurtainKind.GameEnded)]
+    [InlineData(CurtainKind.EndSession)]
+    public void A_stuck_game_only_holds_the_curtain_of_a_close_request(CurtainKind kind) =>
+        CurtainRule.GameEnds(Open(kind), _t0.AddSeconds(60)).ShouldBe(Open(kind));
+
     [Fact]
     public void A_game_that_left_at_once_keeps_the_limit_of_the_request()
     {

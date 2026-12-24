@@ -94,6 +94,17 @@ com o aviso.
    o porteiro rodando, sem jogo aberto e com `overlay.endSession` ligado. Se um Playnite voltar à frente (reinício dele),
    a cortina sai; limite de 30 s, com aviso. O porteiro não é avisado: o app não sabe se foi saída ou troca de modo.
 
+### Adendo CE1 (o jogo que não termina, 2026-12-24, aceito pelo autor: opção A)
+
+Muda o item 3 da Decisão ("nada é encerrado à força") e o fim do item 1 do I43c, pela regra do ADR 0016, adendo 14:
+
+1. **Sem janela há 45 s:** o app encerra o jogo e segue para o Playnite. Antes, parava com "o jogo ainda está aberto". Vale também
+   para o jogo que já estava sem janela quando a pessoa escolheu "Encerrar sessão".
+2. **Com janela aos 15 s:** a cortina oferece "Ver o jogo" (a sessão continua, como antes) ou "Encerrar agora" (encerra o jogo e
+   segue). Nunca encerra sozinho.
+3. **O limite da cortina** acompanha a conta nova. O texto da pergunta deixa de dizer que nada é forçado.
+4. **O Playnite** continua só recebendo o pedido; nunca é encerrado à força.
+
 ## Alternativas consideradas
 
 - **API do Sunshine para encerrar.** Serviria também ao Desktop, mas exige guardar a senha do Sunshine (P11; já

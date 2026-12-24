@@ -2,7 +2,6 @@ using Shouldly;
 using SunshineHelper.Application.CloseGame;
 using SunshineHelper.Application.Diagnostics;
 using SunshineHelper.Application.Pause;
-using SunshineHelper.Application.Playnite;
 using SunshineHelper.Application.Session;
 using SunshineHelper.Application.Tests.Channel;
 using SunshineHelper.Application.Tests.Controller;
@@ -432,55 +431,4 @@ public sealed class EndSessionServiceTests
 
     private void FailedToUndo() => _store.Content = SessionSnapshotSerializer.Serialize(
         SessionSnapshot.Create("sessao-1", BootIdentity.Unknown, _streamStart, []).WithState(SessionState.RevertFailed));
-
-    private sealed class FakePlaynite : IEndSessionPlaynite
-    {
-        private bool _running = true;
-
-        public void NotRunning() => _running = false;
-
-        public bool Gate { get; set; } = true;
-
-        public bool Closes { get; set; } = true;
-
-        public string? Failure { get; set; }
-
-        public int Asked { get; private set; }
-
-        public bool HearsRelease { get; set; } = true;
-
-        public int Released { get; private set; }
-
-        public bool ReleasedWhileRunning { get; private set; }
-
-        public bool ReleaseGate()
-        {
-            Released++;
-            ReleasedWhileRunning |= _running;
-            return HearsRelease;
-        }
-
-        public bool GateRunning() => Gate;
-
-        public bool PlayniteRunning() => _running;
-
-        public string? RequestShutdown()
-        {
-            Asked++;
-            _running = !Closes;
-            return Failure;
-        }
-    }
-
-    private sealed class FakeSignal : IPlayniteGameReader
-    {
-        public bool Open { get; set; }
-
-        public bool GameIsOpen() => Open;
-
-        /// <summary>Ending the session never asks which game: only whether one is open.</summary>
-        public PlayniteGameRecord? GameThatMayBeOpen() => throw new NotSupportedException();
-
-        public IDisposable Watch(Action changed) => throw new NotSupportedException();
-    }
 }

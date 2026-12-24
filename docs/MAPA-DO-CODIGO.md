@@ -251,6 +251,8 @@ continua sendo lido pelo jogo
 - `A/CloseGame/CloseGameService.cs`: pede, espera e força, direto ou pela tarefa de administrador. A rodada começa em `A/CloseGame/CloseGameService.Combo.cs`
   (segurar o combo) ou em `A/CloseGame/CloseGameService.Overlay.cs` (E19c-2) e termina em `A/CloseGame/CloseGameService.Launcher.cs` (a volta ao Playnite)
 - `A/CloseGame/CloseConfirmation.cs`: o jogo que espera a segunda segurada, até quando, e a pausa depois de cada rodada (REF10)
+- `D/Session/LeavingGameRule.cs`: quando o jogo que não sai é encerrado (CE1); `A/CloseGame/LeavingGameWait.cs`: a espera, uma só para o combo, o
+  overlay, "Encerrar sessão" e "Sair do Jogo"; `A/CloseGame/CloseGameService.Leaving.cs`: o que se diz depois da rodada
 - `A/CloseGame/GameTargetFinder.cs`: qual jogo; `A/CloseGame/CloseGameProtection.cs`: o que nunca se fecha
 - `A/CloseGame/QuitGameCloser.cs`: "Sair do Jogo" pede para o jogo fechar (M35); chamado pelo `TriggerChannelHandler`
 - `I/CloseGame/WindowsGameWindowController.cs`: pedir, conferir e forçar; `App/Services/CloseGameAlertHost.cs`: o aviso na tela

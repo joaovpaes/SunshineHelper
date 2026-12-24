@@ -76,7 +76,14 @@ internal sealed class FakeGameEnvironment : IGameWindowController, IProcessContr
     /// <summary>PIDs that hide their window when asked to close and leave only during the second wait.</summary>
     public HashSet<int> LeavesSlowly { get; } = [];
 
-    public bool HasShownWindow(ProcessIdentity process) => Running.Contains(process) && !LeavesSlowly.Contains(process.Id);
+    /// <summary>PIDs that run without a window a person can see.</summary>
+    public HashSet<int> WithoutWindow { get; } = [];
+
+    /// <summary>When set, the waits for a program to leave follow this clock.</summary>
+    public SteppedWaits? Waits { get; set; }
+
+    public bool HasShownWindow(ProcessIdentity process) =>
+        Running.Contains(process) && !LeavesSlowly.Contains(process.Id) && !WithoutWindow.Contains(process.Id);
 
     public ForegroundWindow GetForeground()
     {
@@ -183,6 +190,11 @@ internal sealed class FakeGameEnvironment : IGameWindowController, IProcessContr
     public async Task<bool> WaitForExitAsync(ProcessIdentity process, TimeSpan timeout, CancellationToken cancellationToken)
     {
         Calls.Add($"wait:{process.Id}:{(int)timeout.TotalMilliseconds}");
+        if (Waits is not null)
+        {
+            return await Waits.WaitAsync(process, timeout, cancellationToken).ConfigureAwait(false);
+        }
+
         if (WaitGate is not null)
         {
             await WaitGate.Task.WaitAsync(cancellationToken);
@@ -241,6 +253,11 @@ internal sealed class FakeGameEnvironment : IGameWindowController, IProcessContr
     async Task<bool> IElevatedGameCloser.WaitForExitAsync(ProcessIdentity process, TimeSpan timeout, CancellationToken cancellationToken)
     {
         Calls.Add($"waitElevated:{process.Id}:{(int)timeout.TotalMilliseconds}");
+        if (Waits is not null)
+        {
+            return await Waits.WaitAsync(process, timeout, cancellationToken).ConfigureAwait(false);
+        }
+
         if (WaitGate is not null)
         {
             await WaitGate.Task.WaitAsync(cancellationToken);

@@ -91,6 +91,12 @@ public static class DiagnosticEvents
     /// <summary>A game that "did not close" in time exited on its own within the confirmation window.</summary>
     public static DiagnosticEvent CloseLate { get; } = new(4012, "close-late");
 
+    /// <summary>A game that was asked to close stayed without a window, and the app ended it (CE1).</summary>
+    public static DiagnosticEvent CloseStuckEnded { get; } = new(4013, "close-stuck-ended");
+
+    /// <summary>The same, but the app did not end it; the line says why.</summary>
+    public static DiagnosticEvent CloseStuckLeft { get; } = new(4014, "close-stuck-left");
+
     public static DiagnosticEvent QuitSkipped { get; } = new(4021, "quit-skipped");
 
     public static DiagnosticEvent QuitAsked { get; } = new(4022, "quit-asked");

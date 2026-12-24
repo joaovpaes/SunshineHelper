@@ -341,6 +341,7 @@ public sealed partial class CurtainService
             : _state.Kind == CurtainKind.Close && _live.Current.Game.FollowedByPlaynite == true ? "Playnite is in front but never said the game stopped"
             : "the target is in front";
         CurtainKind kind = _state.Kind;
+        _state = CurtainRule.GameEnds(_state, _live.Current.Game.CloseRequest?.GoneAt + LeavingGameRule.WithoutWindow);
         CurtainStep step = CurtainRule.Tick(_state, front, _time.GetUtcNow(), _timings);
         NoteStore(store, seen.Window, hide: step.Actions.HasFlag(CurtainActions.MinimizeFront));
         Do(step, why, questionInFront: front == CurtainFront.Question);

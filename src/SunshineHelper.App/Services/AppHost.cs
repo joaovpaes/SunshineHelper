@@ -137,6 +137,9 @@ internal sealed partial class AppHost : IAsyncDisposable, ICrashRecoveryTarget, 
     /// <summary>"End session" of the overlay (I43a, ADR 0068); null in the offline host.</summary>
     internal EndSessionService? EndSession { get; init; }
 
+    /// <summary>Follows a game that was asked to close, and ends it when it is stuck (CE1).</summary>
+    internal LeavingGameWait? LeavingGame { get; init; }
+
     /// <summary>What the on-screen alert of the close-game combo should show (held, cancelled,
     /// result). Fed from the controller thread; <see cref="CloseGameAlertHost"/> draws it.</summary>
     public CloseGameAlertModel CloseGameAlert { get; } = new();
@@ -366,6 +369,18 @@ internal sealed partial class AppHost : IAsyncDisposable, ICrashRecoveryTarget, 
         // One owner for what is known of the stream (ADR 0069): the curtain and whoever closes a game share it.
         var live = new LiveSessionOwner(diagnosticLog);
 
+        // CE1: one wait for the game that was asked to close, whoever asked it.
+        var leavingGame = new LeavingGameWait(
+            gameWindows,
+            new WindowsProcessController(),
+            new WindowsElevatedGameCloser(),
+            new WindowsGameProcessSearch(),
+            settings,
+            live,
+            () => pause.FrozenProcess,
+            TimeProvider.System,
+            diagnosticLog);
+
         // M35: "Quit" in Moonlight asks the game Playnite opened to close.
         var quitCloser = new QuitGameCloser(
             gameTargets,
@@ -375,7 +390,8 @@ internal sealed partial class AppHost : IAsyncDisposable, ICrashRecoveryTarget, 
             settings,
             live,
             TimeProvider.System,
-            diagnosticLog);
+            diagnosticLog,
+            leavingGame);
         var handler = new TriggerChannelHandler(orchestrator, settings, diagnosticLog, devices, quitCloser, offline ? null : silentLaunchers, offline ? null : playniteDesktop, new GatedAppCheck(new TriggerFiles(), settings));
         var pipeServer = new NamedPipeChannelServer(handler, diagnosticLog);
 
@@ -396,6 +412,7 @@ internal sealed partial class AppHost : IAsyncDisposable, ICrashRecoveryTarget, 
             SettingsNotices = settingsNotices,
             RestoreNotices = restore.Notices,
             PlayniteMuteNote = muteNote,
+            LeavingGame = leavingGame,
             EndSession = offline
                 ? null
                 : new EndSessionService(

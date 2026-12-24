@@ -20,7 +20,8 @@ internal sealed class QuitFakes
         Source.Text = "{ \"schemaVersion\": 1, \"name\": \"Delta\", \"processId\": " + processId + ", \"installDirectory\": \""
             + folder.Replace("\\", "\\\\", StringComparison.Ordinal) + "\", \"startedAt\": \"2026-12-09T20:01:00Z\" }";
 
-    public QuitGameCloser NewCloser(FakeGameEnvironment env, ICurrentSettingsProvider settings, LiveSessionOwner? live = null, TimeProvider? time = null) =>
+    public QuitGameCloser NewCloser(
+        FakeGameEnvironment env, ICurrentSettingsProvider settings, LiveSessionOwner? live = null, TimeProvider? time = null, LeavingGameWait? leaving = null) =>
         new(
             new PauseTargetResolver(new GameNameResolver(Source, new FakeLookup()), Search),
             env,
@@ -28,7 +29,8 @@ internal sealed class QuitFakes
             env,
             settings,
             live ?? new LiveSessionOwner(NullDiagnosticLog.Instance),
-            time);
+            time,
+            leaving: leaving);
 
     internal sealed class FakeSource : IPlayniteGameReader
     {

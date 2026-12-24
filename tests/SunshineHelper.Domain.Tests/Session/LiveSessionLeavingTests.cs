@@ -134,6 +134,20 @@ public class LiveSessionLeavingTests
         LiveSessionRule.CloseRequested(Asked(), other, _now.AddMinutes(1)).Game.CloseRequest.ShouldBe(new LiveCloseRequest(other, _now.AddMinutes(1)));
     }
 
+    // CE1: what the curtain needs to know to stay until the game is ended.
+    [Fact]
+    public void Only_the_game_that_was_asked_says_since_when_it_has_no_window()
+    {
+        LiveSession asked = Asked();
+
+        LiveSession leaving = LiveSessionRule.GameLeaving(asked, _charlie, _now.AddSeconds(4));
+
+        leaving.ShouldBe(asked with { Game = asked.Game with { CloseRequest = new LiveCloseRequest(_charlie, _now, _now.AddSeconds(4)) } });
+        LiveSessionRule.GameLeaving(leaving, _charlie, goneAt: null).ShouldBe(asked);
+        LiveSessionRule.GameLeaving(asked, _charlie with { Id = 201 }, _now).ShouldBe(asked);
+        LiveSessionRule.GameLeaving(Playing(), _charlie, _now).ShouldBe(Playing());
+    }
+
     // "Quit" in Moonlight asks the game on its own thread: the end of the stream can be heard before or after.
     [Fact]
     public void The_request_lasts_until_another_game_starts_or_the_game_is_back_on_screen()
