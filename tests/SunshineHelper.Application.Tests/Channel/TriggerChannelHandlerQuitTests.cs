@@ -1,12 +1,12 @@
 using Shouldly;
 using SunshineHelper.Application.Channel;
 using SunshineHelper.Application.CloseGame;
-using SunshineHelper.Application.Launcher;
 using SunshineHelper.Application.Pause;
 using SunshineHelper.Application.Session;
 using SunshineHelper.Application.Tests.CloseGame;
 using SunshineHelper.Application.Tests.Session;
 using SunshineHelper.Application.Tests.Settings;
+using SunshineHelper.Domain.Session;
 using SunshineHelper.Domain.Settings;
 using SunshineHelper.Protocol;
 using Xunit;

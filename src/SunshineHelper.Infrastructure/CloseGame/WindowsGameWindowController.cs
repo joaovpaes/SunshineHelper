@@ -2,7 +2,7 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using SunshineHelper.Application.CloseGame;
-using SunshineHelper.Application.Launcher;
+using SunshineHelper.Domain.Session;
 using SunshineHelper.Infrastructure.Launcher;
 using Windows.Win32;
 using Windows.Win32.Foundation;

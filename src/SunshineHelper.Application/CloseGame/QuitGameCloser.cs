@@ -3,6 +3,8 @@ using SunshineHelper.Application.Channel;
 using SunshineHelper.Application.Diagnostics;
 using SunshineHelper.Application.Launcher;
 using SunshineHelper.Application.Pause;
+using SunshineHelper.Application.Session;
+using SunshineHelper.Domain.Session;
 using SunshineHelper.Domain.Settings;
 
 namespace SunshineHelper.Application.CloseGame;
@@ -67,6 +69,8 @@ public sealed class QuitGameCloser
     private readonly IProcessController _processes;
     private readonly IElevatedGameCloser _elevated;
     private readonly ICurrentSettingsProvider _settings;
+    private readonly LiveSessionOwner _live;
+    private readonly TimeProvider _time;
     private readonly IDiagnosticLog _log;
 
     public QuitGameCloser(
@@ -75,6 +79,8 @@ public sealed class QuitGameCloser
         IProcessController processes,
         IElevatedGameCloser elevated,
         ICurrentSettingsProvider settings,
+        LiveSessionOwner live,
+        TimeProvider? timeProvider = null,
         IDiagnosticLog? log = null)
     {
         ArgumentNullException.ThrowIfNull(resolver);
@@ -82,12 +88,15 @@ public sealed class QuitGameCloser
         ArgumentNullException.ThrowIfNull(processes);
         ArgumentNullException.ThrowIfNull(elevated);
         ArgumentNullException.ThrowIfNull(settings);
+        ArgumentNullException.ThrowIfNull(live);
 
         _resolver = resolver;
         _windows = windows;
         _processes = processes;
         _elevated = elevated;
         _settings = settings;
+        _live = live;
+        _time = timeProvider ?? TimeProvider.System;
         _log = log ?? NullDiagnosticLog.Instance;
     }
 
@@ -181,6 +190,7 @@ public sealed class QuitGameCloser
             return QuitCloseResult.AdministratorRefused;
         }
 
+        _live.CloseRequested(process, _time.GetUtcNow());
         string timeoutText = ((int)timeout.TotalMilliseconds).ToString(CultureInfo.InvariantCulture);
         _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.QuitAsked, "quit: asked '" + process.Name + "' to close; waiting up to " + timeoutText + " ms");
         Task<bool> ExitedAsync(TimeSpan wait) => elevated

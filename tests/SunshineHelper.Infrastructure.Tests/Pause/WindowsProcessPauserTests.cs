@@ -1,7 +1,7 @@
 using System.Diagnostics;
 using Shouldly;
-using SunshineHelper.Application.Launcher;
 using SunshineHelper.Application.Pause;
+using SunshineHelper.Domain.Session;
 using SunshineHelper.Infrastructure.Pause;
 using Xunit;
 

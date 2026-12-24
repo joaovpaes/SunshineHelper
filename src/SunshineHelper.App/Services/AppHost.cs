@@ -87,7 +87,8 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
         GamePauseService pause,
         IGameWindowController gameWindows,
         GameNameResolver gameNames,
-        PauseTargetResolver gameTargets)
+        PauseTargetResolver gameTargets,
+        LiveSessionOwner live)
     {
         Settings = settings;
         Status = status;
@@ -98,7 +99,7 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
         _settingsService = settingsService;
         _store = store;
         _diagnosticLog = diagnosticLog;
-        _live = new LiveSessionOwner(diagnosticLog);
+        _live = live;
         Devices = devices;
         Pause = pause;
         _gameWindows = gameWindows;
@@ -612,6 +613,9 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
         var devices = new DeviceRegistry(new FileSettingsFileStore(), paths.Devices, TimeProvider.System, diagnosticLog);
         await devices.LoadAsync(cancellationToken).ConfigureAwait(false);
 
+        // One owner for what is known of the stream (ADR 0069): the curtain and whoever closes a game share it.
+        var live = new LiveSessionOwner(diagnosticLog);
+
         // M35: "Quit" in Moonlight asks the game Playnite opened to close.
         var quitCloser = new QuitGameCloser(
             gameTargets,
@@ -619,6 +623,8 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
             new WindowsProcessController(),
             new WindowsElevatedGameCloser(),
             settings,
+            live,
+            TimeProvider.System,
             diagnosticLog);
         var handler = new TriggerChannelHandler(orchestrator, settings, diagnosticLog, devices, quitCloser, offline ? null : silentLaunchers, offline ? null : playniteDesktop, new GatedAppCheck(new TriggerFiles(), settings));
         var pipeServer = new NamedPipeChannelServer(handler);
@@ -633,7 +639,7 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
         handler.SessionStartApplied += new GameDoNotDisturbReport(new WindowsGameDoNotDisturbSource(), diagnosticLog).Write;
         handler.SessionEndAnswered += costSampler.Stop;
         handler.SessionEndAnswered += () => _ = Task.Run(() => SessionReportFile.TryWrite(FileDiagnosticLog.DefaultPath));
-        var host = new AppHost(settings, status, problems, handler, pipeServer, settingsService, store, diagnosticLog, devices, pause, gameWindows, gameNames, gameTargets)
+        var host = new AppHost(settings, status, problems, handler, pipeServer, settingsService, store, diagnosticLog, devices, pause, gameWindows, gameNames, gameTargets, live)
         {
             SettingsFile = paths.Settings,
             SettingsNotices = settingsNotices,
@@ -890,6 +896,7 @@ internal sealed class AppHost : IAsyncDisposable, ICrashRecoveryTarget, IOverlay
             new WindowsProcessController(),
             Settings,
             Status,
+            _live,
             TimeProvider.System,
             _diagnosticLog,
             new WindowsElevatedGameCloser());

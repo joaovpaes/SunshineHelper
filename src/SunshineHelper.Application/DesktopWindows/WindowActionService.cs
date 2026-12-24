@@ -3,6 +3,7 @@ using SunshineHelper.Application.CloseGame;
 using SunshineHelper.Application.Diagnostics;
 using SunshineHelper.Application.Launcher;
 using SunshineHelper.Application.Session;
+using SunshineHelper.Domain.Session;
 using SunshineHelper.Domain.Settings;
 
 namespace SunshineHelper.Application.DesktopWindows;

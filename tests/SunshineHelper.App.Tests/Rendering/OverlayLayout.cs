@@ -5,7 +5,6 @@ using System.Windows.Media.Imaging;
 using Shouldly;
 using SunshineHelper.Application.Controller;
 using SunshineHelper.Application.DesktopWindows;
-using SunshineHelper.Application.Launcher;
 using SunshineHelper.Application.Overlay;
 using SunshineHelper.Domain.Session;
 using SunshineHelper.Domain.Settings;

@@ -1,10 +1,10 @@
 using Shouldly;
 using SunshineHelper.Application.CloseGame;
 using SunshineHelper.Application.Diagnostics;
-using SunshineHelper.Application.Launcher;
 using SunshineHelper.Application.Playnite;
 using SunshineHelper.Application.Tests.Channel;
 using SunshineHelper.Application.Tests.Session;
+using SunshineHelper.Domain.Session;
 using SunshineHelper.Domain.Settings;
 using Xunit;
 

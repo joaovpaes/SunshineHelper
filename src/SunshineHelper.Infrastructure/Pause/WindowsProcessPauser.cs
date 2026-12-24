@@ -1,6 +1,6 @@
 using System.Runtime.InteropServices;
-using SunshineHelper.Application.Launcher;
 using SunshineHelper.Application.Pause;
+using SunshineHelper.Domain.Session;
 
 namespace SunshineHelper.Infrastructure.Pause;
 

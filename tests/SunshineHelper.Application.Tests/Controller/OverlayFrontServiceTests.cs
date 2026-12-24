@@ -2,8 +2,8 @@ using Shouldly;
 using SunshineHelper.Application.CloseGame;
 using SunshineHelper.Application.Controller;
 using SunshineHelper.Application.Diagnostics;
-using SunshineHelper.Application.Launcher;
 using SunshineHelper.Application.Tests.Session;
+using SunshineHelper.Domain.Session;
 using Xunit;
 
 namespace SunshineHelper.Application.Tests.Controller;

@@ -1,9 +1,6 @@
-namespace SunshineHelper.Application.Launcher;
+using SunshineHelper.Domain.Session;
 
-/// <summary>One running process, identified the only way that survives PID reuse: the PID
-/// together with the moment it started. Windows recycles PIDs, so a PID alone could point
-/// at an unrelated program by the time the session ends.</summary>
-public sealed record ProcessIdentity(int Id, string Name, DateTimeOffset StartedAt);
+namespace SunshineHelper.Application.Launcher;
 
 /// <summary>
 /// The few things <see cref="LauncherModule"/> needs from Windows' process list, kept

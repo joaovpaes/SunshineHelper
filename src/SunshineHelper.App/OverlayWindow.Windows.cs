@@ -2,8 +2,8 @@ using System.Windows;
 using System.Windows.Controls;
 using SunshineHelper.Application.Controller;
 using SunshineHelper.Application.DesktopWindows;
-using SunshineHelper.Application.Launcher;
 using SunshineHelper.Application.Overlay;
+using SunshineHelper.Domain.Session;
 
 namespace SunshineHelper.App;
 

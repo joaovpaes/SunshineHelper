@@ -16,7 +16,8 @@ public static class LiveSessionRule
         return session with
         {
             Stream = new LiveStreamFacts(device, profile),
-            Game = session.Game with { Name = null, Source = null, FollowedByPlaynite = null },
+            Game = session.Game with { Name = null, Source = null, FollowedByPlaynite = null, Window = null },
+            Ending = null,
         };
     }
 
@@ -27,12 +28,13 @@ public static class LiveSessionRule
         return session.Stream is { } stream ? session with { Stream = stream with { Applied = true } } : session;
     }
 
-    /// <summary>The game may go on without the stream: whether Playnite follows it is asked again at the next one.</summary>
+    /// <summary>The game may go on without the stream: whether Playnite follows it is asked again at the next one, and nobody
+    /// watches its window meanwhile.</summary>
     public static LiveSession StreamEnded(LiveSession session)
     {
         ArgumentNullException.ThrowIfNull(session);
 
-        return session with { Stream = null, Game = session.Game with { FollowedByPlaynite = null } };
+        return session with { Stream = null, Game = session.Game with { FollowedByPlaynite = null, Window = null } };
     }
 
     /// <summary>Playnite's file, read when a stream starts, says whether a game is open.</summary>
@@ -66,6 +68,8 @@ public static class LiveSessionRule
                     Source = Known(source),
                     Folder = Known(folder),
                     Cover = coverPath.Length == 0 ? null : new LiveGameCover(name, coverPath),
+                    Window = null,
+                    CloseRequest = null,
                 },
             };
     }
@@ -85,13 +89,90 @@ public static class LiveSessionRule
         return session with { Game = session.Game with { FollowedByPlaynite = false, StoppedAt = at } };
     }
 
-    /// <summary>The name of the game that is leaving, from whoever closes it or from Playnite; null when nobody knows
-    /// it.</summary>
+    /// <summary>The name of the game that is leaving; null when nobody knows it.</summary>
     public static LiveSession GameNamed(LiveSession session, string? name)
     {
         ArgumentNullException.ThrowIfNull(session);
 
         return session with { Game = session.Game with { Name = name } };
+    }
+
+    /// <summary>The game is in front, and from now on its window is watched. A request to close from before did not take it away
+    /// and counts no more.</summary>
+    public static LiveSession GameOnScreen(LiveSession session, ProcessIdentity process, nint window)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+
+        return session with { Game = session.Game with { Window = new LiveGameWindow(process, window), CloseRequest = null } };
+    }
+
+    /// <summary>Nobody watches the window any more: one that was there is unknown now, and one that went stays gone.</summary>
+    public static LiveSession GameUnwatched(LiveSession session)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+
+        return session.Game.Window is { GoneAt: null } ? session with { Game = session.Game with { Window = null } } : session;
+    }
+
+    /// <summary>The window that was watched went. The program is kept: a game that restarts comes back with the same
+    /// one (D-CORTINA-JOGO-REINICIA).</summary>
+    public static LiveSession GameWindowGone(LiveSession session, DateTimeOffset at)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+
+        return session.Game.Window is { GoneAt: null } window
+            ? session with { Game = session.Game with { Window = window with { GoneAt = at } } }
+            : session;
+    }
+
+    /// <summary>Somebody is about to ask the game to close, and says its name; null when nobody knows it. Its window is not
+    /// watched any more, and one that went is not expected back.</summary>
+    public static LiveSession GameClosing(LiveSession session, string? name)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+
+        return session with { Game = session.Game with { Name = name, Window = null } };
+    }
+
+    /// <summary>The request to close reached the game. It outlives the stream, which can end before the game
+    /// answers.</summary>
+    public static LiveSession CloseRequested(LiveSession session, ProcessIdentity process, DateTimeOffset at)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+
+        return session with { Game = session.Game with { CloseRequest = new LiveCloseRequest(process, at) } };
+    }
+
+    /// <summary>Playnite's own window went with no game open: the person is leaving, and no game is expected back.</summary>
+    public static LiveSession PlayniteLeft(LiveSession session)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+
+        return session with { Game = session.Game with { Window = null } };
+    }
+
+    /// <summary>"End session" reached <paramref name="stage"/>. The first one says whether there was a game to close, and then
+    /// nobody waits for a window of it. The end of the stream is part of it: only <see cref="EndingFinished"/> says it is
+    /// over.</summary>
+    public static LiveSession EndingReached(LiveSession session, EndSessionStage stage)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+
+        return session.Ending is { } ending
+            ? session with { Ending = ending with { Stage = stage } }
+            : session with
+            {
+                Ending = new LiveEnding(stage, WithGame: stage == EndSessionStage.ClosingGame),
+                Game = session.Game with { Window = null },
+            };
+    }
+
+    /// <summary>"End session" finished, whatever the end.</summary>
+    public static LiveSession EndingFinished(LiveSession session)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+
+        return session with { Ending = null };
     }
 
     private static string? Known(string text) => string.IsNullOrEmpty(text) ? null : text;

@@ -1,9 +1,9 @@
 using Shouldly;
 using SunshineHelper.Application.CloseGame;
-using SunshineHelper.Application.Launcher;
 using SunshineHelper.Application.Pause;
 using SunshineHelper.Application.Transitions;
 using SunshineHelper.Domain.Gamepad;
+using SunshineHelper.Domain.Session;
 using SunshineHelper.Domain.Settings;
 using SunshineHelper.Domain.Transitions;
 using Xunit;

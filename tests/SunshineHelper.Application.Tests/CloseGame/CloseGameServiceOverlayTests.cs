@@ -1,7 +1,6 @@
 using Shouldly;
 using SunshineHelper.Application.CloseGame;
 using SunshineHelper.Application.Diagnostics;
-using SunshineHelper.Application.Launcher;
 using SunshineHelper.Application.Pause;
 using SunshineHelper.Application.Playnite;
 using SunshineHelper.Application.Session;
@@ -27,6 +26,7 @@ public sealed class CloseGameServiceOverlayTests
     private readonly FakeTimeProvider _time = new(_sessionStart.AddMinutes(30));
     private readonly QuitFakes _fakes = new();
     private readonly ListDiagnosticLog _log = new();
+    private readonly LiveSessionOwner _live = new(NullDiagnosticLog.Instance);
     private readonly PauseTargetResolver _resolver;
     private FakeCurrentSettingsProvider _settings = new(Settings());
     private CloseGameService _service;
@@ -51,7 +51,7 @@ public sealed class CloseGameServiceOverlayTests
         };
 
     private CloseGameService NewService() =>
-        new(_env, _env, _settings, new SessionStatusReader(_store), _time, _log, _env);
+        new(_env, _env, _settings, new SessionStatusReader(_store), _live, _time, _log, _env);
 
     private ProcessIdentity GameInFolder(int id = 900, string name = "delta-shipping", DateTimeOffset? startedAt = null, bool elevated = false, bool window = true)
     {
@@ -91,6 +91,33 @@ public sealed class CloseGameServiceOverlayTests
         (await ChooseAsync()).Result.ShouldBe(CloseGameResult.Forced);
         _env.Calls.ShouldContain("killTree:900");
         _env.Running.ShouldNotContain(game);
+    }
+
+    // REF9b (ADR 0069): the same note as the combo's (CloseGameRequestTests).
+    [Fact]
+    public async Task The_game_that_was_asked_is_noted_for_the_rest_of_the_app()
+    {
+        ProcessIdentity game = GameInFolder();
+
+        await ChooseAsync();
+
+        _live.Current.Game.CloseRequest.ShouldBe(new LiveCloseRequest(game, _time.Now));
+    }
+
+    // D-FECHAR-SEM-JANELA: what CE1 will count from.
+    [Fact]
+    public async Task A_choice_that_finds_no_window_to_ask_keeps_the_hour_of_the_request_before()
+    {
+        ProcessIdentity game = GameInFolder();
+        DateTimeOffset asked = _time.Now;
+        await ChooseAsync();
+        _time.Now += TimeSpan.FromSeconds(59);
+        _fakes.Search.InFolder.Clear();
+        _fakes.Search.InFolder.Add(new FoundProcess(game, 0, Elevated: false));
+
+        (await ChooseAsync()).Result.ShouldBe(CloseGameResult.NoTarget);
+
+        _live.Current.Game.CloseRequest.ShouldBe(new LiveCloseRequest(game, asked));
     }
 
     [Fact]

@@ -1,9 +1,9 @@
 using Shouldly;
 using SunshineHelper.Application.CloseGame;
 using SunshineHelper.Application.Diagnostics;
-using SunshineHelper.Application.Launcher;
 using SunshineHelper.Application.Pause;
 using SunshineHelper.Application.Session;
+using SunshineHelper.Domain.Session;
 using Xunit;
 
 namespace SunshineHelper.Application.Tests.Pause;

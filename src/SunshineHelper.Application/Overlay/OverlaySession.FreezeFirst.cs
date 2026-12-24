@@ -1,8 +1,8 @@
 using SunshineHelper.Application.CloseGame;
 using SunshineHelper.Application.Controller;
 using SunshineHelper.Application.Diagnostics;
-using SunshineHelper.Application.Launcher;
 using SunshineHelper.Application.Pause;
+using SunshineHelper.Domain.Session;
 
 namespace SunshineHelper.Application.Overlay;
 

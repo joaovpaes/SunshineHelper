@@ -1,5 +1,5 @@
-using SunshineHelper.Application.Launcher;
 using SunshineHelper.Application.Pause;
+using SunshineHelper.Domain.Session;
 
 namespace SunshineHelper.Application.Tests.Pause;
 

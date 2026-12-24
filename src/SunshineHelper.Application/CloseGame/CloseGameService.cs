@@ -3,6 +3,7 @@ using SunshineHelper.Application.Channel;
 using SunshineHelper.Application.Diagnostics;
 using SunshineHelper.Application.Launcher;
 using SunshineHelper.Application.Session;
+using SunshineHelper.Domain.Session;
 using SunshineHelper.Domain.Settings;
 
 namespace SunshineHelper.Application.CloseGame;
@@ -54,6 +55,7 @@ public sealed partial class CloseGameService
     private readonly IProcessController _processes;
     private readonly ICurrentSettingsProvider _settings;
     private readonly SessionStatusReader _session;
+    private readonly LiveSessionOwner _live;
     private readonly TimeProvider _time;
     private readonly IDiagnosticLog _log;
     private readonly IElevatedGameCloser _elevated;
@@ -74,6 +76,7 @@ public sealed partial class CloseGameService
         IProcessController processes,
         ICurrentSettingsProvider settings,
         SessionStatusReader session,
+        LiveSessionOwner live,
         TimeProvider? timeProvider = null,
         IDiagnosticLog? log = null,
         IElevatedGameCloser? elevated = null)
@@ -82,11 +85,13 @@ public sealed partial class CloseGameService
         ArgumentNullException.ThrowIfNull(processes);
         ArgumentNullException.ThrowIfNull(settings);
         ArgumentNullException.ThrowIfNull(session);
+        ArgumentNullException.ThrowIfNull(live);
 
         _windows = windows;
         _processes = processes;
         _settings = settings;
         _session = session;
+        _live = live;
         _time = timeProvider ?? TimeProvider.System;
         _log = log ?? NullDiagnosticLog.Instance;
         _elevated = elevated ?? NoElevatedGameCloser.Instance;
@@ -415,6 +420,7 @@ public sealed partial class CloseGameService
         CloseGameSettings closeGame = settings.Controller.CloseGame;
         TimeSpan timeout = TimeSpan.FromMilliseconds(closeGame.PoliteTimeoutMs);
         string timeoutText = closeGame.PoliteTimeoutMs.ToString(CultureInfo.InvariantCulture);
+        _live.CloseRequested(target.Process, _time.GetUtcNow());
         _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.CloseAsked, asked + "; waiting up to " + timeoutText + " ms");
 
         bool exited = await WaitForExitAsync(target, timeout, cancellationToken).ConfigureAwait(false);

@@ -1,3 +1,4 @@
+using SunshineHelper.Domain.Session;
 using SunshineHelper.Domain.Transitions;
 
 namespace SunshineHelper.Application.Launcher;

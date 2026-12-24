@@ -1,8 +1,11 @@
 using Shouldly;
 using SunshineHelper.Application.CloseGame;
-using SunshineHelper.Application.Launcher;
+using SunshineHelper.Application.Diagnostics;
 using SunshineHelper.Application.Pause;
+using SunshineHelper.Application.Session;
 using SunshineHelper.Application.Tests.Channel;
+using SunshineHelper.Application.Tests.Settings;
+using SunshineHelper.Domain.Session;
 using SunshineHelper.Domain.Settings;
 using Xunit;
 
@@ -17,12 +20,14 @@ public sealed class QuitGameCloserTests
 
     private readonly FakeGameEnvironment _env = new();
     private readonly QuitFakes _fakes = new();
+    private readonly LiveSessionOwner _live = new(NullDiagnosticLog.Instance);
+    private readonly FakeTimeProvider _time = new(StreamStart.AddMinutes(40));
     private AppSettings _settings = AppSettings.CreateDefault() with
     {
         Launcher = new LauncherSettings { ProcessNames = ["Playnite.FullscreenApp"] },
     };
 
-    private QuitGameCloser NewCloser() => _fakes.NewCloser(_env, new FakeCurrentSettingsProvider(_settings));
+    private QuitGameCloser NewCloser() => _fakes.NewCloser(_env, new FakeCurrentSettingsProvider(_settings), _live, _time);
 
     /// <summary>A game in the install folder Playnite reports, with a window.</summary>
     private ProcessIdentity GameInFolder(int id = 900, string name = "delta-shipping", DateTimeOffset? startedAt = null, bool elevated = false)
@@ -158,6 +163,41 @@ public sealed class QuitGameCloserTests
 
         result.ShouldBe(QuitCloseResult.AdministratorRefused);
         _env.Running.ShouldContain(game);
+    }
+
+    // REF9b (ADR 0069): "Sair do Jogo" e "Encerrar sessão" passam os dois por aqui.
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task O_pedido_fica_anotado_enquanto_o_jogo_nao_responde(bool elevated)
+    {
+        ProcessIdentity game = GameInFolder(elevated: elevated);
+        _env.AllowTask();
+        _env.WaitGate = new TaskCompletionSource();
+        QuitGameCloser closer = NewCloser();
+        DateTimeOffset asked = _time.Now;
+
+        Task<QuitCloseResult> closing = closer.CloseAsync(closer.Choose(StreamStart)!, TestContext.Current.CancellationToken);
+
+        _live.Current.Game.CloseRequest.ShouldBe(new LiveCloseRequest(game, asked));
+        _time.Now += TimeSpan.FromSeconds(5);
+        _env.WaitGate.SetResult();
+        await closing;
+        _live.Current.Game.CloseRequest.ShouldBe(new LiveCloseRequest(game, asked));
+    }
+
+    [Fact]
+    public async Task Jogo_que_ja_tinha_saido_ou_que_nao_pode_ser_pedido_nao_deixa_anotacao()
+    {
+        ProcessIdentity game = GameInFolder();
+        QuitGameCloser closer = NewCloser();
+        GameCandidate chosen = closer.Choose(StreamStart)!;
+
+        (await closer.CloseAsync(chosen with { Elevated = true }, TestContext.Current.CancellationToken)).ShouldBe(QuitCloseResult.AdministratorRefused);
+        _env.Running.Remove(game);
+        (await closer.CloseAsync(chosen, TestContext.Current.CancellationToken)).ShouldBe(QuitCloseResult.Closed);
+
+        _live.Current.Game.CloseRequest.ShouldBeNull();
     }
 
     [Fact]

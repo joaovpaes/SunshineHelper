@@ -118,15 +118,11 @@ public sealed class CurtainService
     private GamepadButtons? _heldBefore;
     private LauncherGameReport? _report;
     private (ProcessIdentity Process, nint Window)? _gameFront;
-    private ProcessIdentity? _watchedGame;
 
     /// <summary>The last request for the front. One that Windows refuses takes longer than the time between two readings, so
     /// the next waits for it: never two at once.</summary>
     private Task _focusing = Task.CompletedTask;
 
-    /// <summary>The program whose window went and drew the curtain (D-CORTINA-JOGO-REINICIA): the same one in front again is
-    /// a game that restarted itself, not its end.</summary>
-    private string? _goneGame;
     private IDisposable? _watching;
 
     /// <summary>Playnite's window, watched for the person leaving by its own menu (I43c); kept after it went, to tell the
@@ -136,10 +132,6 @@ public sealed class CurtainService
     private readonly LauncherIdentifier _launchers;
     private readonly Func<bool>? _gateRunning;
     private readonly SessionCursor? _cursor;
-
-    /// <summary>How far ending the session is (I43b); null when it is not running.</summary>
-    private EndSessionStage? _ending;
-    private bool _endingGame;
 
     public CurtainService(
         ICurtainSurface surface,
@@ -220,15 +212,17 @@ public sealed class CurtainService
 
     private bool ProfileApplied => _live.Current.Stream is { Applied: true };
 
-    /// <summary>What Playnite told about the game.</summary>
+    /// <summary>What is known about the game.</summary>
     private LiveGameFacts Game => _live.Current.Game;
+
+    /// <summary>The window of the game while it is watched; null when none is, or when it already went.</summary>
+    private LiveGameWindow? WatchedGame => Game.Window is { GoneAt: null } window ? window : null;
 
     public void StreamStarting(string device, ClientProfile profile, DesiredEnvironment desired)
     {
         StopWatchingGame();
         StopWatchingPlaynite();
         _live.StreamStarting(device, profile.Name);
-        _ending = null;
         _desired = desired;
         _show = profile.Curtain.Show;
         _card = CardOf(profile.Curtain);
@@ -276,7 +270,6 @@ public sealed class CurtainService
         StopWatchingGame();
         StopWatchingPlaynite();
         _live.StreamEnded();
-        _goneGame = null;
         LogLauncherReport();
         Do(CurtainRule.StreamEnded(_state, _time.GetUtcNow(), _timings), "the stream ended");
     }
@@ -293,12 +286,11 @@ public sealed class CurtainService
             return;
         }
 
-        bool first = _ending is null;
-        _ending = stage;
+        bool first = _live.Current.Ending is null;
+        _live.EndingReached(stage);
         if (first)
         {
             StopWatchingGame();
-            _endingGame = stage == CloseGame.EndSessionStage.ClosingGame;
             Open(CurtainKind.EndSession);
         }
         else if (IsActive && _state.Kind == CurtainKind.EndSession)
@@ -310,7 +302,7 @@ public sealed class CurtainService
     /// <summary>Ending the session finished. When it stopped halfway the stream goes on: the person must see why.</summary>
     public void EndSessionFinished(EndSessionResult result)
     {
-        _ending = null;
+        _live.EndingFinished();
         if (result != EndSessionResult.Ended && _state.Kind == CurtainKind.EndSession)
         {
             Do(CurtainRule.End(_state), "ending the session stopped");
@@ -346,8 +338,8 @@ public sealed class CurtainService
 
         // Playnite can say "stopped" while a game of the Xbox store still runs (D-CORTINA-FECHAR-SOZINHA): with that
         // game in front there is nothing to cover, and its window keeps being watched for the real end.
-        if (Streaming && notice.Kind == PlayniteNoticeKind.Stopped && _watchedGame is { } watched
-            && _windows.GetForeground().Process?.Id == watched.Id)
+        if (Streaming && notice.Kind == PlayniteNoticeKind.Stopped && WatchedGame is { } watched
+            && _windows.GetForeground().Process?.Id == watched.Process.Id)
         {
             LogNotice("stopped ignored: the game is still in front");
             return;
@@ -423,8 +415,8 @@ public sealed class CurtainService
             return;
         }
 
+        _live.GameClosing(game);
         StopWatchingGame();
-        _live.GameNamed(game);
         IReadOnlyList<ProcessIdentity> running = processName is null ? [] : _processes.FindByNames([processName]);
         ChooseCover(running.Count > 0 ? running[0].Id : 0);
         Open(CurtainKind.Close);
@@ -528,13 +520,12 @@ public sealed class CurtainService
     /// moment and the same program comes back with a new window. The curtain leaves and the new window is watched.</summary>
     private bool CameBack(ForegroundWindow seen)
     {
-        if (_state.Kind != CurtainKind.GameEnded || _goneGame is not { } gone || seen.Process is not { } back || seen.Window == 0
-            || !string.Equals(back.Name, gone, StringComparison.OrdinalIgnoreCase))
+        if (_state.Kind != CurtainKind.GameEnded || Game.Window is not { GoneAt: not null } gone || seen.Process is not { } back || seen.Window == 0
+            || !string.Equals(back.Name, gone.Process.Name, StringComparison.OrdinalIgnoreCase))
         {
             return false;
         }
 
-        _goneGame = null;
         _front = seen;
         Do(CurtainRule.End(_state), "the game came back");
         WatchGame(back, seen.Window);
@@ -564,13 +555,15 @@ public sealed class CurtainService
     /// away. Ending the session from the overlay already has its curtain.</summary>
     private void PlayniteWindowGone()
     {
-        if (!Streaming || !On || _ending is not null || Game.FollowedByPlaynite == true || _watchedGame is not null || _gateRunning?.Invoke() != true)
+        if (!Streaming || !On || _live.Current.Ending is not null || Game.FollowedByPlaynite == true || WatchedGame is not null
+            || _gateRunning?.Invoke() != true)
         {
             return;
         }
 
         StopWatchingPlaynite();
         _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.CurtainGameGone, "Playnite's window gone, with no game open");
+        _live.PlayniteLeft();
         Open(CurtainKind.PlayniteLeft);
     }
 
@@ -582,13 +575,13 @@ public sealed class CurtainService
             return;
         }
 
-        _watchedGame = process;
+        _live.GameOnScreen(process, window);
         _watching = _gameWatch.Watch(process, window, GameWindowGone);
     }
 
     private void StopWatchingGame()
     {
-        _watchedGame = null;
+        _live.GameUnwatched();
         _watching?.Dispose();
         _watching = null;
     }
@@ -597,20 +590,20 @@ public sealed class CurtainService
     /// window and keeps another one in front is still running.</summary>
     public void GameWindowGone()
     {
-        if (!Streaming || !On || _watchedGame is not { } game)
+        if (!Streaming || !On || WatchedGame is not { } game)
         {
             return;
         }
 
         ForegroundWindow seen = _windows.GetForeground();
-        if (seen.Process?.Id == game.Id)
+        if (seen.Process?.Id == game.Process.Id)
         {
             return;
         }
 
         _front = seen;
+        _live.GameWindowGone(_time.GetUtcNow());
         StopWatchingGame();
-        _goneGame = game.Name;
         _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.CurtainGameGone, "game window gone; in front: " + FrontName());
         ChooseCover(processId: 0);
         Open(CurtainKind.GameEnded);
@@ -640,11 +633,6 @@ public sealed class CurtainService
 
     private void Open(CurtainKind kind)
     {
-        if (kind != CurtainKind.GameEnded)
-        {
-            _goneGame = null;
-        }
-
         if (On)
         {
             Do(CurtainRule.Open(_state, kind, _time.GetUtcNow(), _timings), "a new transition");
@@ -939,9 +927,10 @@ public sealed class CurtainService
                     Step(CurtainStepText.PlayniteInFront, CurtainStepState.Running),
                 ];
             case CurtainKind.PlayniteLeft:
-                return EndSessionSteps(CloseGame.EndSessionStage.ClosingPlaynite, withGame: false);
+                return EndSessionSteps(Domain.Session.EndSessionStage.ClosingPlaynite, withGame: false);
             case CurtainKind.EndSession:
-                return EndSessionSteps(_ending ?? CloseGame.EndSessionStage.EndingStream, _endingGame);
+                LiveEnding? ending = _live.Current.Ending;
+                return EndSessionSteps(ending?.Stage ?? Domain.Session.EndSessionStage.EndingStream, ending?.WithGame ?? false);
             default:
                 return [Step(CurtainStepText.PlayniteInFront, CurtainStepState.Running)];
         }
@@ -952,18 +941,18 @@ public sealed class CurtainService
         List<CurtainStepView> steps = [];
         if (withGame)
         {
-            steps.Add(stage == CloseGame.EndSessionStage.ClosingGame
+            steps.Add(stage == Domain.Session.EndSessionStage.ClosingGame
                 ? new(CurtainStepText.ClosingGame, CurtainStepState.Running)
                 : new(CurtainStepText.GameClosed, CurtainStepState.Done));
         }
 
         steps.Add(stage switch
         {
-            CloseGame.EndSessionStage.ClosingGame => new(CurtainStepText.ClosingPlaynite, CurtainStepState.Pending),
-            CloseGame.EndSessionStage.ClosingPlaynite => new(CurtainStepText.ClosingPlaynite, CurtainStepState.Running),
+            Domain.Session.EndSessionStage.ClosingGame => new(CurtainStepText.ClosingPlaynite, CurtainStepState.Pending),
+            Domain.Session.EndSessionStage.ClosingPlaynite => new(CurtainStepText.ClosingPlaynite, CurtainStepState.Running),
             _ => new(CurtainStepText.PlayniteClosed, CurtainStepState.Done),
         });
-        steps.Add(new(CurtainStepText.EndingStream, stage == CloseGame.EndSessionStage.EndingStream ? CurtainStepState.Running : CurtainStepState.Pending));
+        steps.Add(new(CurtainStepText.EndingStream, stage == Domain.Session.EndSessionStage.EndingStream ? CurtainStepState.Running : CurtainStepState.Pending));
         return steps;
     }
 }

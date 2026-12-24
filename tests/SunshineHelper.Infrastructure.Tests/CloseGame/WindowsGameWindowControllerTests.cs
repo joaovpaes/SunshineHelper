@@ -2,7 +2,7 @@ using System.Diagnostics;
 using System.Runtime.InteropServices;
 using Shouldly;
 using SunshineHelper.Application.CloseGame;
-using SunshineHelper.Application.Launcher;
+using SunshineHelper.Domain.Session;
 using SunshineHelper.Infrastructure.CloseGame;
 using SunshineHelper.Infrastructure.Launcher;
 using Xunit;

@@ -1,5 +1,6 @@
 using SunshineHelper.Application.CloseGame;
 using SunshineHelper.Application.Launcher;
+using SunshineHelper.Domain.Session;
 
 namespace SunshineHelper.Application.Tests.CloseGame;
 

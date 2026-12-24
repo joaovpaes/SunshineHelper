@@ -55,6 +55,32 @@ public sealed class LiveSessionOwner
     /// <inheritdoc cref="LiveSessionRule.GameNamed"/>
     public void GameNamed(string? name) => Change("game named", known => LiveSessionRule.GameNamed(known, name));
 
+    /// <inheritdoc cref="LiveSessionRule.GameOnScreen"/>
+    public void GameOnScreen(ProcessIdentity process, nint window) =>
+        Change("game on screen", known => LiveSessionRule.GameOnScreen(known, process, window));
+
+    /// <inheritdoc cref="LiveSessionRule.GameUnwatched"/>
+    public void GameUnwatched() => Change("game no longer watched", LiveSessionRule.GameUnwatched);
+
+    /// <inheritdoc cref="LiveSessionRule.GameWindowGone"/>
+    public void GameWindowGone(DateTimeOffset at) => Change("game window gone", known => LiveSessionRule.GameWindowGone(known, at));
+
+    /// <inheritdoc cref="LiveSessionRule.GameClosing"/>
+    public void GameClosing(string? name) => Change("game closing", known => LiveSessionRule.GameClosing(known, name));
+
+    /// <inheritdoc cref="LiveSessionRule.CloseRequested"/>
+    public void CloseRequested(ProcessIdentity process, DateTimeOffset at) =>
+        Change("close requested", known => LiveSessionRule.CloseRequested(known, process, at));
+
+    /// <inheritdoc cref="LiveSessionRule.PlayniteLeft"/>
+    public void PlayniteLeft() => Change("Playnite left", LiveSessionRule.PlayniteLeft);
+
+    /// <inheritdoc cref="LiveSessionRule.EndingReached"/>
+    public void EndingReached(EndSessionStage stage) => Change("ending the session", known => LiveSessionRule.EndingReached(known, stage));
+
+    /// <inheritdoc cref="LiveSessionRule.EndingFinished"/>
+    public void EndingFinished() => Change("ending finished", LiveSessionRule.EndingFinished);
+
     /// <summary>The line is written inside the lock, so the log tells the changes in the order they happened.</summary>
     private void Change(string what, Func<LiveSession, LiveSession> rule)
     {
@@ -78,6 +104,9 @@ public sealed class LiveSessionOwner
         string game = known.Game.Name is null ? "unknown" : "named";
         string folder = known.Game.Folder is null ? "unknown" : "known";
         string playnite = known.Game.FollowedByPlaynite switch { true => "yes", false => "no", null => "unknown" };
-        return $"stream={stream}; game={game}; folder={folder}; in-playnite={playnite}";
+        string window = known.Game.Window switch { null => "unknown", { GoneAt: null } => "watched", _ => "gone" };
+        string close = known.Game.CloseRequest is null ? "no" : "requested";
+        string ending = known.Ending?.Stage.ToString() ?? "no";
+        return $"stream={stream}; game={game}; folder={folder}; in-playnite={playnite}; window={window}; close={close}; ending={ending}";
     }
 }

@@ -2,6 +2,7 @@ using Shouldly;
 using SunshineHelper.Application.CloseGame;
 using SunshineHelper.Application.Diagnostics;
 using SunshineHelper.Application.Transitions;
+using SunshineHelper.Domain.Session;
 using SunshineHelper.Domain.Transitions;
 using Xunit;
 
@@ -106,6 +107,19 @@ public sealed class CurtainPlayniteWindowTests : CurtainServiceTest
         _playniteGone!();
 
         _screen.ShouldBe(["show", "hide"]);
+    }
+
+    [Fact]
+    public void Its_window_that_goes_after_an_ending_that_stopped_is_covered()
+    {
+        StreamingWithoutCurtain();
+        _service.EndSessionStage(EndSessionStage.ClosingPlaynite);
+        _service.EndSessionFinished(EndSessionResult.PlayniteStillOpen);
+
+        _playniteGone!();
+
+        _screen.ShouldBe(["show", "hide", "show"]);
+        _view!.Kind.ShouldBe(CurtainKind.PlayniteLeft);
     }
 
     [Fact]

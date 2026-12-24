@@ -1,7 +1,6 @@
 using Shouldly;
 using SunshineHelper.Application.CloseGame;
 using SunshineHelper.Application.Diagnostics;
-using SunshineHelper.Application.Launcher;
 using SunshineHelper.Application.Session;
 using SunshineHelper.Domain.Session;
 using Xunit;
@@ -502,10 +501,11 @@ public class CloseGameServiceTests : CloseGameServiceTest
     {
         var reader = new SessionStatusReader(_store);
 
-        Should.Throw<ArgumentNullException>(() => new CloseGameService(null!, _env, _settings, reader));
-        Should.Throw<ArgumentNullException>(() => new CloseGameService(_env, null!, _settings, reader));
-        Should.Throw<ArgumentNullException>(() => new CloseGameService(_env, _env, null!, reader));
-        Should.Throw<ArgumentNullException>(() => new CloseGameService(_env, _env, _settings, null!));
+        Should.Throw<ArgumentNullException>(() => new CloseGameService(null!, _env, _settings, reader, _live));
+        Should.Throw<ArgumentNullException>(() => new CloseGameService(_env, null!, _settings, reader, _live));
+        Should.Throw<ArgumentNullException>(() => new CloseGameService(_env, _env, null!, reader, _live));
+        Should.Throw<ArgumentNullException>(() => new CloseGameService(_env, _env, _settings, null!, _live));
+        Should.Throw<ArgumentNullException>(() => new CloseGameService(_env, _env, _settings, reader, null!));
     }
 
     [Fact]
@@ -525,7 +525,7 @@ public class CloseGameServiceTests : CloseGameServiceTest
     [Fact]
     public async Task Sem_o_fechador_de_administrador_o_jogo_de_administrador_nao_e_tocado()
     {
-        var service = new CloseGameService(_env, _env, _settings, new SessionStatusReader(_store), _time, _log);
+        var service = new CloseGameService(_env, _env, _settings, new SessionStatusReader(_store), _live, _time, _log);
         _env.AllowTask();
         _env.FocusElevated(_game);
 
