@@ -67,7 +67,7 @@ As ações `github/codeql-action/*` andam juntas num grupo: `init`, `autobuild` 
 
 ## Analisadores VS Threading (M13c)
 - `Microsoft.VisualStudio.Threading.Analyzers` entra por `GlobalPackageReference` (só compilação). As regras `VSTHRD*` estão em `WarningsNotAsErrors` do `Directory.Build.props` **com a lista de IDs**: o prefixo `VSTHRD` sozinho não vale. Regra nova que quebrar a compilação: acrescentar o ID ali.
-- **VSTHRD100, 101 e 110 são erro desde o REF4** (tarefa que ninguém espera): a saída é o `SafeFire`, nunca devolver o ID à lista. `_ = FooAsync()` engana o compilador; quem barra é o `LooseTaskTests`. No `Dispatcher`: `InvokeAsync(...).Task.Observe(...)`.
+- **VSTHRD100, 101 e 110 são erro desde o REF4** (tarefa que ninguém espera): a saída é o `SafeFire`, nunca devolver o ID à lista. `_ = FooAsync()` engana o compilador; quem barra é o `LooseTaskTests`, que barra também relógio sem `SafeFire.Run` e laço sem `SafeFire.RunLoopAsync`. No `Dispatcher`: `InvokeAsync(...).Task.Observe(...)`.
 - **`Thread.Sleep`** só nos lugares da lista do `SleepingThreadTests`, todos fora da linha da tela (REF4). Na tela: `await Task.Delay`, e conferir
   depois se a janela ainda é a mesma.
 - Linha de base (2026-12-24, só `src`): VSTHRD001 15, 002 6, 003 16, 103 1, 200 2. Código novo não aumenta a conta.

@@ -116,7 +116,7 @@ public sealed class PlayniteInputModule : IEnvironmentModule
         {
             Stop();
             _open = _game.GameIsOpen();
-            _watch = _game.Watch(OnGameSignal);
+            _watch = _game.Watch(() => SafeFire.Run(OnGameSignal, _log, Area, "read whether a game is open"));
             KeepWhileOpen(); // A stream resumed with the game already open.
         }
 
@@ -168,7 +168,7 @@ public sealed class PlayniteInputModule : IEnvironmentModule
             KeepWhileOpen();
             foreach (TimeSpan delay in open ? _afterOpen : _afterClose)
             {
-                _pending.Add(_time.CreateTimer(_ => Tell(open), null, delay, Timeout.InfiniteTimeSpan));
+                _pending.Add(_time.CreateTimer(_ => SafeFire.Run(() => Tell(open), _log, Area, "tell Playnite that it is active"), null, delay, Timeout.InfiniteTimeSpan));
             }
         }
     }
@@ -178,7 +178,7 @@ public sealed class PlayniteInputModule : IEnvironmentModule
         StopKeeping();
         if (_open)
         {
-            _keep = _time.CreateTimer(_ => Keep(), null, _keepEvery, Timeout.InfiniteTimeSpan);
+            _keep = _time.CreateTimer(_ => SafeFire.Run(Keep, _log, Area, "keep Playnite quiet behind the game"), null, _keepEvery, Timeout.InfiniteTimeSpan);
         }
     }
 
@@ -190,7 +190,8 @@ public sealed class PlayniteInputModule : IEnvironmentModule
         _quieted = false;
     }
 
-    /// <summary>One turn: what Playnite is told follows where it is. Armed again at the end, so turns never overlap.</summary>
+    /// <summary>One turn: what Playnite is told follows where it is. Armed again at the end, so turns never overlap; after an
+    /// error too, or Playnite would hear the controller for the rest of the game (D-LACO-PARA-NO-ERRO).</summary>
     private void Keep()
     {
         lock (_gate)
@@ -200,25 +201,36 @@ public sealed class PlayniteInputModule : IEnvironmentModule
                 return;
             }
 
-            PlaynitePlace place = FindPlace();
-            if (place == PlaynitePlace.Behind)
+            PlaynitePlace place = PlaynitePlace.Gone;
+            try
             {
-                bool sent = _activation.Deactivate(_window);
-                if (sent && !_quieted)
-                {
-                    _quieted = true;
-                    _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.PlayniteActivation, $"behind '{_front().Process?.Name ?? "none"}': told Playnite it is not active, and again while it stays there");
-                }
+                place = FindPlace();
+                TellByPlace(place);
             }
-            else if (place == PlaynitePlace.InFront && _quieted)
+            finally
             {
-                // Also undoes a message that crossed with Windows' own when Playnite came to the front.
-                _quieted = false;
-                bool sent = _activation.Activate(_window);
-                _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.PlayniteActivation, "back in front" + (sent ? ": told Playnite it is active" : ": Windows did not deliver the message"));
+                _ = _keep.Change(place == PlaynitePlace.Gone ? _findEvery : _keepEvery, Timeout.InfiniteTimeSpan);
             }
+        }
+    }
 
-            _ = _keep.Change(place == PlaynitePlace.Gone ? _findEvery : _keepEvery, Timeout.InfiniteTimeSpan);
+    private void TellByPlace(PlaynitePlace place)
+    {
+        if (place == PlaynitePlace.Behind)
+        {
+            bool sent = _activation.Deactivate(_window);
+            if (sent && !_quieted)
+            {
+                _quieted = true;
+                _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.PlayniteActivation, $"behind '{_front().Process?.Name ?? "none"}': told Playnite it is not active, and again while it stays there");
+            }
+        }
+        else if (place == PlaynitePlace.InFront && _quieted)
+        {
+            // Also undoes a message that crossed with Windows' own when Playnite came to the front.
+            _quieted = false;
+            bool sent = _activation.Activate(_window);
+            _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.PlayniteActivation, "back in front" + (sent ? ": told Playnite it is active" : ": Windows did not deliver the message"));
         }
     }
 

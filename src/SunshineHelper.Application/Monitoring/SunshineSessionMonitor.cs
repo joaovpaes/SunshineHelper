@@ -64,7 +64,8 @@ public sealed class SunshineSessionMonitor
 
     /// <summary>Reads <see cref="ISunshineLogSource"/> until <paramref
     /// name="cancellationToken"/> is cancelled. Meant to run for the lifetime of the app,
-    /// in the background.</summary>
+    /// in the background: an event that fails goes to the log and the reading goes on, or no
+    /// other disconnect would be heard (D-LACO-PARA-NO-ERRO).</summary>
     public async Task RunAsync(CancellationToken cancellationToken)
     {
         try
@@ -74,7 +75,9 @@ public sealed class SunshineSessionMonitor
                 var sunshineEvent = SunshineLogLineParser.TryParse(line);
                 if (sunshineEvent is not null)
                 {
-                    await HandleAsync(sunshineEvent.Value, cancellationToken).ConfigureAwait(false);
+                    await SafeFire
+                        .ObserveAsync(HandleAsync(sunshineEvent.Value, cancellationToken), _log, "monitor", "handle the log event " + sunshineEvent.Value)
+                        .ConfigureAwait(false);
                 }
             }
         }

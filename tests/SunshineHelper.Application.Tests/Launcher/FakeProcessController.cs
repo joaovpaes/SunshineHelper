@@ -17,6 +17,9 @@ internal sealed class FakeProcessController : IProcessController
 
     public List<string> Calls { get; } = [];
 
+    /// <summary>Windows does not give the list of processes.</summary>
+    public Exception? FindError { get; set; }
+
     public ProcessIdentity Start(int id, string name, DateTimeOffset startedAt)
     {
         var process = new ProcessIdentity(id, name, startedAt);
@@ -27,6 +30,11 @@ internal sealed class FakeProcessController : IProcessController
     public IReadOnlyList<ProcessIdentity> FindByNames(IReadOnlyCollection<string> names)
     {
         Calls.Add($"find:{string.Join('|', names)}");
+        if (FindError is not null)
+        {
+            throw FindError;
+        }
+
         return [.. Running.Where(process => names.Contains(process.Name, StringComparer.OrdinalIgnoreCase))];
     }
 

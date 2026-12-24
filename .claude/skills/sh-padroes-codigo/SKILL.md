@@ -40,7 +40,10 @@ modo professor): **Bloqueio** (ID) · **Pergunta** objetiva · **Opções** A e 
 
 ## Regras transversais
 - **Async:** nada de `async void`, exceto handler de evento da interface, que chama um utilitário de disparo seguro
-  que registra exceções. Nada de `.Result` ou `.Wait()`. Tarefa disparada sem `await` só pelo utilitário.
+  que registra exceções. Nada de `.Result` ou `.Wait()`. Tarefa disparada sem `await` só pelo utilitário, o `SafeFire`:
+  `Observe` para a tarefa; `Run` para o que um relógio (`CreateTimer`) ou um aviso do Windows chama (erro ali **fecha o
+  app**); `RunLoopAsync` para começar um laço que dura o app inteiro. Cada volta do laço aguenta o próprio erro
+  (`ObserveAsync`) e a seguinte vem do mesmo jeito.
 - **Fora do escopo (ADR 0052):** nada que configure jogos, leia ou edite configuração de jogos, crie perfil por jogo ou
   escolha o "melhor ajuste" por jogo ou aparelho. A ideia vira sugestão (fora do escopo); critério de aceite nunca
   depende de "ficar bom em um jogo".
