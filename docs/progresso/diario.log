@@ -378,3 +378,4 @@
 2026-12-23 | - | REF2a | feito | #595 | - | refactor(overlay): Give what the overlay shows a class of its own (REF2a) | 706 | 0 | nao
 2026-12-23 | - | REF2b | feito | #596 | - | refactor(overlay): Give who is in front a class of its own (REF2b) | 659 | 0 | nao
 2026-12-24 | - | REF2c | feito | #597 | - | refactor(overlay): Give the opening a class of its own (REF2c) | 422 | 0 | nao
+2026-12-24 | - | REF2d | feito | #598 | - | refactor(overlay): Give the session changes and the profiles classes of their own (REF2d) | 686 | 0 | nao
