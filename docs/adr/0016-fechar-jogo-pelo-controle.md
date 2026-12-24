@@ -337,7 +337,9 @@ e não ofereceu forçar. O Playnite segue o processo: aberto de novo, o jogo se 
     aberto antes da transmissão.
 15. **Só com a cortina na tela.** Perfil sem cortina, ou Playnite já à frente: ninguém é perguntado, e "Fechar o jogo" no overlay
     resolve, porque agora aceita jogo sem janela.
-16. **"Encerrar sessão" (CE1c)** segue os itens 11 a 13; o resto está no ADR 0068, adendo CE1.
+16. **Depois de "Ver o jogo", ou sem resposta,** o pedido acabou e a janela do jogo volta a ser vigiada: se ele responder o que faltava,
+    fechar a janela e travar, vale o item 14. Se o jogo estava atrás do Playnite, não: o app não sabe com que janela ele volta.
+17. **"Encerrar sessão" (CE1c)** segue os itens 11 a 13; o resto está no ADR 0068, adendo CE1.
 
 **Por que 45 s e 15 s (`app.log` de 2026-12-10 a 12-24).** Das 371 saídas normais medidas, a mais lenta levou 35,3 s depois de a
 janela sumir. Fora o Khazan, que esconde a janela na hora, nenhum pedido levou mais de 12,9 s; 15 s já é o limite de "Encerrar sessão".

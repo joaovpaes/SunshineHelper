@@ -298,6 +298,63 @@ public sealed class CurtainGameQuestionTests : CurtainServiceTest
         left.ShouldBeEmpty();
     }
 
+    // The person sees the game, answers what it asks, and then it leaves: like leaving by its own menu.
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void A_game_seen_after_the_question_is_watched_again(bool answered)
+    {
+        Asking();
+        List<string> left = [];
+        _service.GameLeftAlone += process => left.Add(process.Name);
+        if (answered)
+        {
+            Press(GamepadButtons.B);
+        }
+        else
+        {
+            _time.Now += TimeSpan.FromSeconds(29);
+            _service.Tick();
+        }
+
+        _service.IsActive.ShouldBeFalse();
+        _live.Current.Game.CloseRequest.ShouldBeNull("the request is over");
+        LeavesByItsMenu();
+
+        left.ShouldBe(["Charlie"]);
+        _view!.Kind.ShouldBe(CurtainKind.GameEnded);
+    }
+
+    // Nobody knows which window it comes back with.
+    [Fact]
+    public void A_game_that_was_behind_Playnite_is_not_watched()
+    {
+        Asking();
+        _env.Focus(_playnite);
+        _covers = false;
+        _service.Tick();
+        _watches.Clear();
+
+        Press(GamepadButtons.B);
+
+        _watches.ShouldBeEmpty();
+    }
+
+    // Ending the session already follows the game it asked to close.
+    [Fact]
+    public void A_window_that_goes_while_the_session_ends_is_not_told()
+    {
+        GameInFrontAfterStart();
+        List<string> left = [];
+        _service.GameLeftAlone += process => left.Add(process.Name);
+        _service.EndSessionStage(EndSessionStage.ClosingGame);
+
+        LeavesByItsMenu();
+
+        left.ShouldBeEmpty();
+        _view!.Kind.ShouldBe(CurtainKind.EndSession);
+    }
+
     private void LeavesByItsMenu()
     {
         _env.WithoutWindow.Add(_game.Id);

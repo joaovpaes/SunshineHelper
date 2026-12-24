@@ -122,6 +122,11 @@ public sealed partial class CurtainService
         if (actions.HasFlag(CurtainActions.ShowGame) && _live.Current.Game.CloseRequest is { } request)
         {
             _actions.ShowGame(request.Process);
+            if (_foreground.Last is { } seen && seen.Process == request.Process)
+            {
+                // It goes on, and can still leave after answering what it asks: the request is over.
+                _watches.WatchGame(request.Process, seen.Window);
+            }
         }
     }
 
