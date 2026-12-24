@@ -3,7 +3,7 @@
 Gerado do `problemas.log` por `python tools/gerar_indices.py`: não edite à mão. Aqui vai só o último registro de
 cada ID; a história inteira está no log.
 
-**Em aberto: 21**
+**Em aberto: 20**
 
 | ID | Aberto desde | Último registro | Registros | Resumo | Evidência |
 |---|---|---|---|---|---|
@@ -18,7 +18,6 @@ cada ID; a história inteira está no log.
 | D-CI-FATAL-NAO-SAI-20S | 2026-12-16 | 2026-12-16 | 2 | Causa vista pelo diagnostico do #488: WerFault (relatorio de erros do Windows) segurou o processo; saiu em 34 s, PC devolvido antes. Proximo passo: desligar o WER no runner ou medir sem ele (sem alar… | run do PR #490, job windows: threads=28, others=WerFault#4528, left after 34 s |
 | CI-UITEST-TEMPO-ABERTURA | 2026-12-20 | 2026-12-20 | 1 | CI do PR 511: overlay-open-time mediana 159 ms (limite 150), 1a abertura 653; freeze-ms 119, 224 e 5 no jogo falso. 9 execucoes anteriores com a medida: 39 a 62 ms, uma com o mesmo codigo de src (50)… | run 50625188202, job 156211533668 |
 | D-OVERLAY-FECHAR-JOGO-2O-A | 2026-12-20 | 2026-12-20 | 1 | AP4, JR1, sobre o Playnite com o jogo congelado: Fechar o jogo pelo overlay abriu a pergunta, mas o 2o A (confirmar) nao foi aceito; o overlay ficou na pergunta ate a sessao acabar (80 s). Antes: qua… | app.log 2026-12-20 21:11:28 a 21:12:51 (overlay#2002); e2e-20261220-210643 001-fail.png |
-| D-OVERLAY-FECHAR-TRAVA | 2026-12-20 | 2026-12-24 | 3 | Medido depois do FL1 (AP4, JR5): 38, 36 e 61 quadros por segundo ao fechar o jogo, contra 134 a 144 ao fechar so o overlay. Duas suspeitas descartadas: a cortina (esperando o fim da saida, 36) e o jo… | provas-fl3.zip; e2e-20261224-170615 e e2e-20261224-172130 |
 | D-OVERLAY-JOGO-SEM-FOCO | 2026-12-20 | 2026-12-20 | 1 | Isolado para depois do marco 0.2 (Joao, 2026-12-20): Mario Kart World (recompilacao) segue com entrada ~75 a 78 quadros/s mesmo com a foto do jogo (saida ~145) e muitas vezes nem vem para o foco; Joa… | app.log 2026-12-20 22:41:07 a 22:41:16 (mkw, over the picture of the game) |
 | D-PLAYNITE-PRESO-EM-EXECUCAO | 2026-12-21 | 2026-12-23 | 2 | De novo no celular (2026-12-23), outro jogo: o processo ficou vivo 2 min 48 s depois de a janela fechar, e o Playnite segue o processo; aberto de novo, ele se prendeu ao processo antigo. Trata-se jun… | app.log 2026-12-23 08:37:22 a 08:40:10 |
 | D-CORTINA-RESPONDE-NO-OVERLAY | 2026-12-23 | 2026-12-23 | 1 | Quando a cortina pergunta sobre uma loja escondida (jogo que nao apareceu em 20 s) e a pessoa abre o overlay por cima, a cortina continua lendo o controle: o mesmo A dado no overlay tambem responde a… | CurtainHost._padTimer e CurtainRule.Tick (QuietAsk); teste descartavel no REF9d: com o overlay na f… |

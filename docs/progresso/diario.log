@@ -401,3 +401,5 @@
 2026-12-24 | - | D-OVERLAY-TOQUE-NA-PARADA | feito | #617 | - | fix(overlay): Count every press made while the overlay is stopped (FL3) | 159 | 0 | nao
 2026-12-24 | - | FL3 | feito | #618 | - | fix(overlay): Keep reading the controller while Playnite is busy (FL3) | 63 | 0 | nao
 2026-12-24 | - | D-OVERLAY-TRANCO-PLAYNITE | feito | #618 | - | fix(overlay): Keep reading the controller while Playnite is busy (FL3) | 63 | 0 | nao
+2026-12-24 | - | FL4 | feito | #619 | - | fix(overlay): Keep the way out smooth when closing the game (FL4) | 341 | 1 | nao
+2026-12-24 | - | D-OVERLAY-FECHAR-TRAVA | feito | #619 | - | fix(overlay): Keep the way out smooth when closing the game (FL4) | 341 | 1 | nao

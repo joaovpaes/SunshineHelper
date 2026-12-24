@@ -93,6 +93,10 @@ pausa) continuam sendo feitas pelo app, **antes** de chamar a tarefa, como no AD
 porque dependeriam do `settings.json`, que qualquer programa do usuário pode alterar; ler um arquivo do usuário num
 processo elevado também aumentaria o que pode dar errado lá dentro.
 
+**Nota (2026-12-24, CE1, aceita pelo autor):** a regra 6 continua valendo para o `kill`. O jogo de administrador que ficou preso **sem
+janela** não é encerrado: o app avisa e registra. Em 76 pedidos a jogos de administrador (2026-12-10 a 12-24), todos fecharam em até
+1,1 s; afrouxar a regra por um caso nunca visto contraria o P4. Reabrir se aparecer.
+
 ### 4. O que o modo elevado nunca faz
 
 - **Não escreve em disco.** Nada de log no `%LOCALAPPDATA%`: um processo elevado gravando numa pasta que o usuário

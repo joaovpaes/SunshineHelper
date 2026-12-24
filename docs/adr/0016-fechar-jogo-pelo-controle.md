@@ -291,6 +291,47 @@ Fechar só o overlay (B) não espera nada.
 
 **Código.** `LeaveAsync` em `A/Overlay/OverlaySession.cs`, com testes em `OverlayLeavingTests`.
 
+### 14. Adendo (2026-12-24, aceito pelo autor: opção A, CE1): o jogo que não termina
+
+**Problema (D-FECHAR-SEM-JANELA, D-PLAYNITE-PRESO-EM-EXECUCAO).** Em 2026-12-23 um jogo recebeu o pedido de fechar às 08:37:22, ficou
+sem janela e o processo só acabou perto de 08:40:11. "Fechar o jogo", escolhido de novo, respondeu que não havia janela para pedir
+e não ofereceu forçar. O Playnite segue o processo: aberto de novo, o jogo se prendeu ao antigo.
+
+**Decisão.** O app só encerra sozinho o jogo que a pessoa **mandou fechar** e que está **sem janela** há 45 s. No resto, pergunta:
+
+| Situação | O que acontece |
+|---|---|
+| Pedido feito (combo, overlay, "Encerrar sessão") e a janela sumiu | Encerra sozinho 45 s depois de ela sumir, com aviso |
+| Pedido feito e a janela continua (pode estar perguntando se salva) | Aos 15 s do pedido, a cortina oferece "Ver o jogo" ou "Encerrar agora". Sem resposta, sai aos 45 s e mostra o jogo. Nunca encerra sozinho |
+| A pessoa saiu pelo menu do jogo e o processo ficou | Aos 45 s sem janela, a cortina oferece "Encerrar agora" ou "Deixar aberto" |
+| "Sair do Jogo" no Moonlight | Vale como pedido, mas ninguém pode responder: sem janela, encerra aos 45 s; com janela, fica aberto, como antes |
+
+1. **"Ter janela"** é ter uma janela que a pessoa pode ver, minimizada ou não (`HasShownWindow`). Estar na frente não serve: às
+   08:38:18 o jogo preso era o programa da frente e não tinha janela principal visível.
+2. **A conta é da janela que sumiu**, não do pedido: quem respondesse "salvar?" aos 40 s teria o jogo encerrado 5 s depois. A janela
+   voltou: a conta zera. Ninguém a viu sumir: começa na primeira leitura que não a encontra.
+3. **Conferir de novo na hora:** mesmo processo (PID e hora de início), as proteções de sempre e nenhuma janela visível nele **nem**
+   em outro programa do mesmo jogo. Um filho com janela (relatório de erro, navegador) não é encerrado junto.
+4. **O mesmo jogo aberto de novo não cancela a conta:** ela é do processo antigo.
+5. **Desconexão simples não é pedido** e não começa conta; a de um pedido anterior continua.
+6. **Continuam iguais:** a segunda escolha em até 15 s (seção 2 e adendo 10) e "encerrar sem confirmar", que é escolha de quem ligou.
+   Perfil sem cortina: o cartão do canto faz a vez da pergunta.
+7. **Substitui** o "só pedir, nunca encerrar" do adendo 9 (item 5) só para o jogo que já não tem janela.
+8. **Jogo de administrador sem janela fica de fora:** ver a nota no ADR 0017, seção 3.
+9. **P3 e P13:** no "Sair do Jogo", tudo roda depois de responder ao Trigger. Nenhuma leitura periódica com o jogo aberto, só
+   enquanto ele sai.
+10. **Interruptor** desligado na primeira preview. O log leva o motivo e as janelas do processo, sem títulos (P11).
+
+**Por que 45 s e 15 s (`app.log` de 2026-12-10 a 12-24).** Das 371 saídas normais medidas, a mais lenta levou 35,3 s depois de a
+janela sumir. Fora o Khazan, que esconde a janela na hora, nenhum pedido levou mais de 12,9 s; 15 s já é o limite de "Encerrar sessão".
+
+**Descartado (opção B):** encerrar sozinho também sem pedido. Em 2 das 75 vezes em que a janela sumiu sem pedido, o jogo ainda estava
+na frente 45 s depois; num deles a pessoa continuou jogando.
+
+**Risco aceito.** Um jogo que ainda grave algo mais de 45 s depois de fechar a janela perde essa gravação.
+
+**PRs:** CE1a (a conta e o encerramento sem janela, nos três caminhos) e CE1b (a pergunta na cortina).
+
 ## Alternativas consideradas
 
 - **Encerrar direto, como o AutoHotkey:** mais simples, mas perde o progresso dos jogos que salvam ao fechar e
