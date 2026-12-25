@@ -43,6 +43,7 @@ public sealed class OverlaySession
     private readonly OverlayControlTab _control;
     private readonly OverlayLeaving _leaving;
     private readonly OverlayProblemTab _problem;
+    private readonly OverlayDesktopMode _desktopMode;
     private readonly OverlayFrameTally _frames = new();
 
     private bool _closing;
@@ -74,6 +75,7 @@ public sealed class OverlaySession
         _control = new OverlayControlTab(host, _actions, _screen, _input);
         _leaving = new OverlayLeaving(host, clock, _fireLog, _screen, _input, _focus, CloseAsync, CloseBeforeTheGameAsync);
         _problem = new OverlayProblemTab(host, desktop, _screen, package => PackageCreated?.Invoke(package));
+        _desktopMode = new OverlayDesktopMode(host, _screen, _input, _freeze, _focus, CloseAsync);
         _timer.Tick += OnTick;
     }
 
@@ -116,6 +118,11 @@ public sealed class OverlaySession
         if (_problem.MarkProblemOn)
         {
             _screen.Model.ConfigureMarkProblem();
+        }
+
+        if (_desktopMode.Offered)
+        {
+            _screen.Model.ConfigureDesktopMode();
         }
 
         _screen.Model.ConfigureBackToPlaynite();
@@ -363,6 +370,9 @@ public sealed class OverlaySession
                 return false;
             case OverlayRequest.EndSession:
                 _actions.Start(_leaving.EndSessionAsync, "end session", "EndAlert.Playnite.Hint");
+                return false;
+            case OverlayRequest.OpenDesktopMode:
+                _actions.Start(_desktopMode.OpenAsync, "open the desktop mode", "Overlay.DesktopMode.Failed");
                 return false;
             case OverlayRequest.CloseWindow:
             case OverlayRequest.EndWindow:

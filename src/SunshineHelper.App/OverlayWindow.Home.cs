@@ -78,6 +78,7 @@ public partial class OverlayWindow
         OverlayItem.BackToPlaynite => "Icon.Library",
         OverlayItem.CloseGame => "Icon.Power",
         OverlayItem.EndSession => "Icon.Tv",
+        OverlayItem.DesktopMode => "Icon.DesktopTower",
         OverlayItem.Package => "Icon.Log",
         OverlayItem.MarkProblem => "Icon.Shield",
         _ => "Icon.History",
@@ -87,7 +88,7 @@ public partial class OverlayWindow
     private WrapPanel BuildFooter(OverlayModel model, OverlayView view)
     {
         var hints = Hints();
-        if (model.Confirming || model.ConfirmingCloseGame || model.ConfirmingEndSession || view.Busy)
+        if (model.Confirming || model.ConfirmingCloseGame || model.ConfirmingEndSession || model.ConfirmingDesktopMode || view.Busy)
         {
             return hints;
         }

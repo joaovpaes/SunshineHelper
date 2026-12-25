@@ -48,3 +48,6 @@
   do foco saiu da linha da tela
 - **FL2 a FL4 feitas:** imagem do jogo na troca de resolução, relógio do overlay (`StreamTimer`) e quadros próprios (`ScreenPacedMove`) (saiu do ESTADO em 2026-12-25)
 - (movida em 2026-12-25) **Linha de base do Refino:** cópia em `docs/plano/briefings/linha-de-base-refino-2026-12-23`, fora do git
+- (movidas em 2026-12-25) O teste longo do João no celular (2026-12-23) vale pelo do Xbox. Provou o #580, o #581 e o #585; achou 6 defeitos, todos no plano
+- 2026-12-23 · #587 no AP4: overlay a 172 quadros por segundo com o limite em 60
+- 2026-12-23 · `main` 92be585 no celular, uso livre do João: 10 transmissões, 18 inícios de jogo, 0 ERROR

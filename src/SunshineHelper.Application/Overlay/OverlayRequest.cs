@@ -55,6 +55,9 @@ public enum OverlayRequest
     /// <summary>The question "End the session?" was answered with A (I43a).</summary>
     EndSession,
 
+    /// <summary>The question "Open the desktop mode?" was answered with A (CE5).</summary>
+    OpenDesktopMode,
+
     /// <summary>A on the "RTSS is closed" row: start RTSS (E27b).</summary>
     OpenRtss,
 

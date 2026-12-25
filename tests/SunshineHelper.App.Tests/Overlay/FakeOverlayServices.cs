@@ -1,5 +1,6 @@
 using SunshineHelper.Application.CloseGame;
 using SunshineHelper.Application.Controller;
+using SunshineHelper.Application.DesktopMode;
 using SunshineHelper.Application.DesktopWindows;
 using SunshineHelper.Application.Diagnostics;
 using SunshineHelper.Application.Overlay;
@@ -134,6 +135,26 @@ internal sealed class FakeOverlayServices : IOverlayServices, IDisposable
     {
         CountRead("end-session");
         return Task.FromResult(CanEnd);
+    }
+
+    /// <summary>What the desktop mode answers (CE5).</summary>
+    public DesktopModeResult DesktopAnswer { get; set; } = DesktopModeResult.Opened;
+
+    /// <summary>What happens while the desktop mode opens.</summary>
+    public Action? OnDesktop { get; set; }
+
+    public Task<DesktopModeResult> OpenDesktopModeAsync(CancellationToken cancellationToken)
+    {
+        _journal.Add("app:desktop");
+        OnDesktop?.Invoke();
+        return Task.FromResult(DesktopAnswer);
+    }
+
+    public Task LeaveDesktopModeAsync(string why, CancellationToken cancellationToken)
+    {
+        _journal.Add("app:leave-desktop");
+        Live.DesktopClosed();
+        return Task.CompletedTask;
     }
 
     /// <summary>What did not work at the start of the stream (PV10); taken once, like the app does.</summary>

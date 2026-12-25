@@ -219,7 +219,9 @@ O que está selecionado e o que cada botão faz, sem Windows e sem janela.
 - Fundo preto (E25b): `A/Transitions/SessionBackdropModule.cs`, `A/Transitions/ISessionBackdrop.cs`, `App/Services/SessionBackdropHost.cs`, `App/BackdropWindow.cs`,
   `I/Transitions/DesktopLevelWindow.cs` (logo acima da área de trabalho)
 - Modo desktop (CE5, ADR 0070): `A/DesktopMode/DesktopModeService.cs` (entra, vigia e sai), `A/DesktopMode/DesktopModeParts.cs`,
-  `I/DesktopWindows/WindowsWindowMinimizer.cs`; `A/Transitions/ISessionCover.cs` (cada módulo acima mostra e esconde de novo só o que a sessão escondeu)
+  `I/DesktopWindows/WindowsWindowMinimizer.cs`; `A/Transitions/ISessionCover.cs` (cada módulo acima mostra e esconde de novo só o que a sessão escondeu).
+  Na tela: `A/Overlay/OverlayDesktopMode.cs` (a linha da aba Problema), `App/DesktopModeCardWindow.xaml` e `App/Services/DesktopModeCardHost.cs` (o cartão),
+  `App/Services/AppHost.DesktopMode.cs` (liga as peças), `I/DesktopWindows/WindowsTaskManager.cs`
 - Regra "Não perturbe ao jogar", só leitura (E25c): `D/Transitions/GameDoNotDisturbRule.cs`, `A/Transitions/GameDoNotDisturbReport.cs`,
   `A/Transitions/IGameDoNotDisturbSource.cs`, `I/Transitions/WindowsGameDoNotDisturbSource.cs`
 
@@ -434,7 +436,7 @@ oscila)
 
 - `tools/testar_tablet.cmd` abre o `tools/tablet_e2e.ps1`: autorização, relatório, sessão e a ordem dos blocos. Ele carrega um arquivo por assunto (REF10):
   `tools/tablet_blocks.ps1` (os casos de cada bloco), `tools/tablet_playnite.ps1` (a lista, abrir e sair de um jogo), `tools/tablet_overlay.ps1` (botões, overlay, abas) e
-  `tools/tablet_leftovers.ps1` (o que segura a transmissão, CE3)
+  `tools/tablet_leftovers.ps1` (o que segura a transmissão, CE3), `tools/tablet_desktop.ps1` (modo desktop, CE5)
 - `tools/tablet_adb.ps1` dirige o tablet pelo cabo e carrega `tools/tablet_moonlight.ps1` (telas do Moonlight) e `tools/tablet_pad.ps1` (controle virtual)
 - Olhos no PC: `tools/tablet_pc_state.ps1` (só leitura), `tools/tablet_watch.ps1` (a tela enquanto os botões são apertados), `tools/tablet_front.ps1` (quem aparece na
   tela durante a cortina), `tools/tablet_status.ps1` (a caixa de andamento)

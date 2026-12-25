@@ -25,6 +25,7 @@ public partial class OverlayWindow
         _tabHintsOn = !model.Confirming
             && !model.ConfirmingCloseGame
             && !model.ConfirmingEndSession
+            && !model.ConfirmingDesktopMode
             && model.NewProfile is null
             && model.Windows?.Confirming is null
             && model.Adjust?.SavePlan is null

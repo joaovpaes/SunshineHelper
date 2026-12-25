@@ -85,6 +85,22 @@ public sealed class OverlayEndSessionTests : OverlayHostTest
         meanwhile.ShouldBe(shown);
     }
 
+    // CE5 (ADR 0070): no curtain comes up in the desktop mode, so the alert says it.
+    [Fact]
+    public void In_the_desktop_mode_the_alert_says_the_session_is_ending()
+    {
+        OpenHome();
+        Services.Live.StreamStarting("Sala", "tv-4k", curtain: true);
+        Services.Live.DesktopOpened();
+        CloseGameAlertKind? meanwhile = null;
+        Services.OnEnd = () => meanwhile = Services.CloseGameAlert!.Snapshot().Kind;
+
+        Choose(OverlayItem.EndSession);
+        Press(GamepadButtons.A);
+
+        meanwhile.ShouldBe(CloseGameAlertKind.EndingSession);
+    }
+
     [Fact]
     public void A_game_that_did_not_close_is_said_on_the_alert()
     {

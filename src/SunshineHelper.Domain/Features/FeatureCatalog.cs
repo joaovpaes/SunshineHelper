@@ -73,6 +73,10 @@ public static class FeatureCatalog
     /// addendum 9 of docs/adr/0021-tela-janelas-do-overlay.md).</summary>
     public const string EndOpenedBeforeKey = "overlay.endOpenedBefore";
 
+    /// <summary>"Desktop mode" on the overlay's Problem tab: shows Windows during the stream, to fix an error (CE5,
+    /// docs/adr/0070-modo-desktop-para-corrigir-erros.md).</summary>
+    public const string DesktopModeKey = "overlay.desktopMode";
+
     public static IReadOnlyList<FeatureDefinition> All { get; } =
     [
         new FeatureDefinition(MutePlayniteDuringGameKey, "Feature.MutePlayniteDuringGame", OnByDefault: true, Group: FeatureGroup.Preference),
@@ -86,6 +90,7 @@ public static class FeatureCatalog
         new FeatureDefinition(CurtainExitKey, "Feature.CurtainExit", Group: FeatureGroup.Testing),
         new FeatureDefinition(EndLeftoversKey, "Feature.EndLeftovers", Group: FeatureGroup.Testing),
         new FeatureDefinition(EndOpenedBeforeKey, "Feature.EndOpenedBefore", Group: FeatureGroup.Testing),
+        new FeatureDefinition(DesktopModeKey, "Feature.DesktopMode", Group: FeatureGroup.Testing),
     ];
 
     /// <summary>The switches of one card of the General screen, in catalog order.</summary>

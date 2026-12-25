@@ -54,6 +54,32 @@ public class DesktopModeLeaveTests : DesktopModeServiceTest
         _service.IsOn.ShouldBeFalse();
     }
 
+    // Seen on the tablet: left minimized, Playnite kept the curtain of the next stream waiting for it.
+    [Theory]
+    [InlineData("jogo")]
+    [InlineData("Playnite por cima do jogo")]
+    [InlineData("jogo que fechou no modo")]
+    public async Task Pausar_a_transmissao_poe_de_volta_quem_estava_na_frente(string scene)
+    {
+        _live.GameOnScreen(_game, _game.Id * 10);
+        if (scene == "Playnite por cima do jogo")
+        {
+            _windows.Windows.Reverse(); // In the order Windows gives them: the one in front first.
+        }
+
+        await EnterAsync();
+        if (scene == "jogo que fechou no modo")
+        {
+            _env.Running.Remove(_game);
+        }
+
+        _live.StreamEnded();
+        Look();
+
+        _env.Calls.Where(call => call.StartsWith("front:", StringComparison.Ordinal)).ShouldBe([scene == "jogo" ? "front:AlphaRecomp" : "front:Playnite.FullscreenApp"]);
+        _did.ShouldNotContain("Playnite ouve", "the stream is over: nobody holds the controller for it");
+    }
+
     [Theory]
     [InlineData(true)]
     [InlineData(false)]

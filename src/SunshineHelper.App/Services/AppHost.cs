@@ -314,6 +314,11 @@ internal sealed partial class AppHost : IAsyncDisposable, ICrashRecoveryTarget, 
 
         // One count of display changes for HDR and resolution (D-TELA-CONFERENCIA-ANTIGA).
         var displayTurns = new DisplayChangeTurns();
+
+        // What the session hides of Windows, which the desktop mode shows for a while (CE5, ADR 0070).
+        var hideTaskbar = new HideTaskbarModule(new WindowsTaskbar(), new FeatureFlags(settings), diagnosticLog);
+        var blackBackdrop = backdrop is null ? null : new SessionBackdropModule(backdrop, new FeatureFlags(settings), diagnosticLog);
+        var hideCursor = new HideCursorModule(_sessionCursor, new FeatureFlags(settings), diagnosticLog);
         var orchestrator = new SessionOrchestrator(
             offline
                 ? []
@@ -326,13 +331,11 @@ internal sealed partial class AppHost : IAsyncDisposable, ICrashRecoveryTarget, 
                     playniteDesktop,
                     new PlayniteSessionModule(new FilePlayniteSessionRequest()),
                     silentLaunchers,
-                    new HideTaskbarModule(new WindowsTaskbar(), new FeatureFlags(settings), diagnosticLog),
-                    .. (backdrop is null
-                        ? Array.Empty<IEnvironmentModule>()
-                        : [new SessionBackdropModule(backdrop, new FeatureFlags(settings), diagnosticLog)]),
+                    hideTaskbar,
+                    .. (blackBackdrop is null ? Array.Empty<IEnvironmentModule>() : [blackBackdrop]),
                     playniteInput,
                     new RtssOsdModule(_rtssOsd, diagnosticLog),
-                    new HideCursorModule(_sessionCursor, new FeatureFlags(settings), diagnosticLog),
+                    hideCursor,
                 ],
             store,
             new UptimeBootIdentityProvider(),
@@ -413,6 +416,7 @@ internal sealed partial class AppHost : IAsyncDisposable, ICrashRecoveryTarget, 
             RestoreNotices = restore.Notices,
             PlayniteMuteNote = muteNote,
             LeavingGame = leavingGame,
+            SessionCovers = blackBackdrop is null ? [hideTaskbar, hideCursor] : [hideTaskbar, blackBackdrop, hideCursor],
             EndSession = offline
                 ? null
                 : new EndSessionService(

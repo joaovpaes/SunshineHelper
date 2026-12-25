@@ -768,6 +768,8 @@
     <sys:String x:Key="Feature.EndLeftovers.Hint">You chose "End session", or left by Playnite's menu, and the stream went on? What usually holds it is a store that Playnite opened, such as Battle.net. The app asks it to close and, after 15 s, ends it. The same goes for a program without a window that was opened in the stream. Another program with a window, or one you protected, is never ended on its own: the curtain asks. If the stream does not end, it says so too. What was open before the stream is not touched. If you leave by Playnite's menu with a game open, nothing is closed. If the store was downloading something or sending a saved game to the cloud, that stops halfway and goes on when it opens again.</sys:String>
     <sys:String x:Key="Feature.EndOpenedBefore.Name">End programs opened before the stream</sys:String>
     <sys:String x:Key="Feature.EndOpenedBefore.Hint">On the Windows tab of the overlay, Y (End) also works on a program that was already open before the stream, such as a browser that froze in front of the game. The app asks first. Anything not saved is lost, and the program is not opened again at the end. Only that program is ended: a game it opened goes on. Windows, Sunshine, this app, Playnite, your protected list and administrator programs opened before stay out. Nothing is ended on its own: only what you pick on the list.</sys:String>
+    <sys:String x:Key="Feature.DesktopMode.Name">Desktop mode in the overlay</sys:String>
+    <sys:String x:Key="Feature.DesktopMode.Hint">Did a store freeze, or did an error window show up? On the overlay's Problem tab, "Desktop mode" shows Windows without ending the Playnite stream. Use it only to fix the error: do not open games or Playnite from there. Playnite and the game are minimized, and the game stays paused for up to 10 minutes. A card in the corner of the screen has the "Back to Playnite" and "Task Manager" buttons. To click with the controller, turn on Moonlight's mouse mode: on Xbox, View + Menu and "Enter Mouse Mode"; on other devices, hold Menu for 1 second. The mode ends on its own when a game opens, when Playnite is in front again or when the stream ends. What you open stays open. With a game that runs as administrator it does not open: close the game first.</sys:String>
     <sys:String x:Key="Feature.HideCursor.Name">Hide the mouse during the stream</sys:String>
     <sys:String x:Key="Feature.HideCursor.Hint">The mouse pointer disappears while the stream lasts, on the PC and on the device, and comes back as it was at the end. If the app closes with an error, it comes back when the app opens again or when you restart the PC. To show the mouse during the stream, use the "Mouse" row on the overlay's Settings and features tab.</sys:String>
     <sys:String x:Key="Overlay.Item.EndSession">End session</sys:String>
@@ -789,6 +791,24 @@
     <sys:String x:Key="Overlay.Chip.PlayniteMuted">Playnite muted</sys:String>
     <sys:String x:Key="Overlay.Hint.Tabs">Tabs</sys:String>
     <sys:String x:Key="Overlay.Problem.Title">Problem</sys:String>
+    <!-- The desktop mode (CE5, ADR 0070): the row, the question and the card on the Windows desktop. -->
+    <sys:String x:Key="Overlay.Item.DesktopMode">Desktop mode</sys:String>
+    <sys:String x:Key="Overlay.Item.DesktopMode.Description">Shows Windows so you can fix an error</sys:String>
+    <sys:String x:Key="Overlay.DesktopMode.Confirm.Title">Open the desktop mode?</sys:String>
+    <sys:String x:Key="Overlay.DesktopMode.Confirm.Text">Use it only to fix an error: do not open games or Playnite from here. The game stays paused, and what you open stays open afterwards.</sys:String>
+    <sys:String x:Key="Overlay.DesktopMode.Confirm.Ok">Open</sys:String>
+    <sys:String x:Key="Overlay.DesktopMode.Mouse.Title">To use the controller as a mouse</sys:String>
+    <sys:String x:Key="Overlay.DesktopMode.Mouse.Xbox">On Xbox:</sys:String>
+    <sys:String x:Key="Overlay.DesktopMode.Mouse.XboxEnd">and choose "Enter Mouse Mode"</sys:String>
+    <sys:String x:Key="Overlay.DesktopMode.Mouse.Others">On other devices: hold</sys:String>
+    <sys:String x:Key="Overlay.DesktopMode.Mouse.OthersEnd">for 1 second</sys:String>
+    <sys:String x:Key="Overlay.DesktopMode.GameStays">The game did not get out of the way: it runs as administrator or does not answer. Close the game on the Home tab and try again.</sys:String>
+    <sys:String x:Key="Overlay.DesktopMode.Failed">The desktop mode did not open. The stream goes on as it was. Try again.</sys:String>
+    <sys:String x:Key="DesktopCard.Title">Desktop mode</sys:String>
+    <sys:String x:Key="DesktopCard.Text">Only to fix an error. Do not open games or Playnite from here.</sys:String>
+    <sys:String x:Key="DesktopCard.Back">Back to Playnite</sys:String>
+    <sys:String x:Key="DesktopCard.TaskManager">Task Manager</sys:String>
+    <sys:String x:Key="DesktopCard.TaskManager.Failed">Windows did not open the Task Manager. Try again or go back to Playnite.</sys:String>
     <!-- Transition curtain (E23). -->
     <sys:String x:Key="Curtain.Brand">SunshineHelper · streaming to {0}</sys:String>
     <sys:String x:Key="Curtain.Connect.Eyebrow">Stream · {0}</sys:String>

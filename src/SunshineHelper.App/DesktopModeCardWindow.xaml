@@ -1,0 +1,36 @@
+<Window x:Class="SunshineHelper.App.DesktopModeCardWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="SunshineHelper"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        Topmost="True" ShowInTaskbar="False" ShowActivated="False" Focusable="False"
+        ResizeMode="NoResize" SizeToContent="WidthAndHeight"
+        WindowStartupLocation="Manual">
+    <!-- Always dark, like the overlay and the close-game alert: DesktopModeCardWindow.xaml.cs puts the dark colors in this
+         window's own resources. It takes the mouse and never the focus. -->
+    <Border x:Name="Card" Width="{StaticResource Size.Alert}" Padding="{StaticResource Pad.Tile}"
+            Background="{DynamicResource Brush.Surface}" BorderBrush="{DynamicResource Brush.Line}"
+            BorderThickness="{StaticResource Line.Thickness}" CornerRadius="{StaticResource Radius.XLarge}"
+            Effect="{StaticResource Shadow.2}">
+        <StackPanel>
+            <StackPanel Orientation="Horizontal">
+                <Path Data="{StaticResource Icon.DesktopTower}" Fill="{DynamicResource Brush.Warn}" Stretch="Uniform"
+                      Width="{StaticResource Size.Icon}" Height="{StaticResource Size.Icon}" VerticalAlignment="Center" />
+                <TextBlock Text="{DynamicResource DesktopCard.Title}" Foreground="{DynamicResource Brush.Text}" FontWeight="SemiBold"
+                           FontFamily="{StaticResource Font.Display}" FontSize="{StaticResource FontSize.TV.Item}"
+                           Margin="{StaticResource Space.Left.3}" VerticalAlignment="Center" />
+            </StackPanel>
+            <TextBlock x:Name="Message" Text="{DynamicResource DesktopCard.Text}" Foreground="{DynamicResource Brush.TextDim}"
+                       FontFamily="{StaticResource Font.Text}" FontSize="{StaticResource FontSize.TV.Body}"
+                       TextWrapping="Wrap" Margin="{StaticResource Space.Top.3}" />
+            <WrapPanel Margin="{StaticResource Space.Top.2}">
+                <Button x:Name="Back" Style="{StaticResource Button.Primary}" Content="{DynamicResource DesktopCard.Back}"
+                        FontSize="{StaticResource FontSize.TV.Body}" MinHeight="{StaticResource Size.OverlayIcon}"
+                        Padding="{StaticResource Space.Field}" Margin="{StaticResource Space.Buttons}" Focusable="False" />
+                <Button x:Name="TaskManager" Style="{StaticResource Button.Secondary}" Content="{DynamicResource DesktopCard.TaskManager}"
+                        FontSize="{StaticResource FontSize.TV.Body}" MinHeight="{StaticResource Size.OverlayIcon}"
+                        Padding="{StaticResource Space.Field}" Margin="{StaticResource Space.Buttons}" Focusable="False" />
+            </WrapPanel>
+        </StackPanel>
+    </Border>
+</Window>

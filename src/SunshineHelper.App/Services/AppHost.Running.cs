@@ -295,6 +295,7 @@ internal sealed partial class AppHost
             await _controllerTask.ConfigureAwait(false);
         }
 
+        _desktopMode?.Dispose();
         await _pipeServer.DisposeAsync().ConfigureAwait(false);
         _handler.Dispose();
         Devices.Dispose();

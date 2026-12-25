@@ -1,5 +1,6 @@
 using SunshineHelper.Application.CloseGame;
 using SunshineHelper.Application.Controller;
+using SunshineHelper.Application.DesktopMode;
 using SunshineHelper.Application.DesktopWindows;
 using SunshineHelper.Application.Diagnostics;
 using SunshineHelper.Application.Pause;
@@ -61,6 +62,12 @@ public interface IOverlayServices
     /// <summary>Asks the game and then Playnite to close, so that the stream ends (I43a).</summary>
     Task<EndSessionOutcome> EndSessionAsync(CancellationToken cancellationToken) =>
         Task.FromResult(new EndSessionOutcome(EndSessionResult.NoGate));
+
+    /// <summary>Gets the game and Playnite out of the way and shows Windows (CE5, ADR 0070).</summary>
+    Task<DesktopModeResult> OpenDesktopModeAsync(CancellationToken cancellationToken) => Task.FromResult(DesktopModeResult.NoStream);
+
+    /// <summary>Hides Windows again; nothing outside the desktop mode. <paramref name="why"/> goes to the log.</summary>
+    Task LeaveDesktopModeAsync(string why, CancellationToken cancellationToken) => Task.CompletedTask;
 
     /// <summary>What did not work at the start of the stream (PV10), handed over once; empty when nothing to tell.</summary>
     IReadOnlyList<UserNotice> TakeStartNotices() => [];
