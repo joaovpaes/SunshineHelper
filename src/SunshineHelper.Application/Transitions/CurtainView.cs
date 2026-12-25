@@ -52,6 +52,7 @@ public sealed record CurtainCard(string IconId, int ColorId, string? ImagePath);
 /// <param name="Card">The device's card (connection and end of the session); null draws the default one.</param>
 /// <param name="Attention">The store that keeps coming to the front: the curtain asks about it (A or B).</param>
 /// <param name="AboutGame">The game does not leave: the curtain asks what to do (A or B).</param>
+/// <param name="Exit">Where B leads, alone or in the question about a store; null while there is no way out (CE2).</param>
 public sealed record CurtainView(
     CurtainKind Kind,
     string Device,
@@ -62,4 +63,5 @@ public sealed record CurtainView(
     CurtainLauncher? Attention = null,
     CurtainCover? Cover = null,
     CurtainCard? Card = null,
-    GameQuestion? AboutGame = null);
+    GameQuestion? AboutGame = null,
+    CurtainExit? Exit = null);

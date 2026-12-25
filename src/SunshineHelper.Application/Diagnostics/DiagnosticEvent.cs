@@ -281,6 +281,9 @@ public static class DiagnosticEvents
     /// <summary>The curtain asked about a game that was asked to close and still has its window, or got the answer (CE1).</summary>
     public static DiagnosticEvent CurtainGameAsked { get; } = new(6309, "curtain-game-asked");
 
+    /// <summary>A curtain that takes long showed its way out, or the person took it (CE2).</summary>
+    public static DiagnosticEvent CurtainExit { get; } = new(6310, "curtain-exit");
+
     /// <summary>The taskbar's "automatically hide" turned on for the session or back off (E25a).</summary>
     public static DiagnosticEvent TaskbarChanged { get; } = new(6501, "taskbar-changed");
 

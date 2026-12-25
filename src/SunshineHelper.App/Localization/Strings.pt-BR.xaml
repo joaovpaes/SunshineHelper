@@ -759,6 +759,8 @@
     <sys:String x:Key="Overlay.Mouse.Failed">O Windows não aceitou a troca. O mouse ficou como estava.</sys:String>
     <sys:String x:Key="Feature.EndStuckGame.Name">Encerrar o jogo que não fecha</sys:String>
     <sys:String x:Key="Feature.EndStuckGame.Hint">Você mandou fechar, a janela do jogo sumiu e o programa dele continuou preso? O app o encerra 45 s depois de a janela sumir. Vale para o combo de fechar o jogo, para o overlay, para "Encerrar sessão" e para "Sair do Jogo" no Moonlight. Se a janela continuar aberta, nada é encerrado sozinho: depois de 15 s, a cortina pergunta se você quer encerrar o jogo ou vê-lo. Ela também pergunta quando você sai pelo menu do jogo e ele trava. Jogo que roda como administrador e travou sem janela não é encerrado. Se o jogo ainda estava salvando depois desse tempo, o que faltava se perde.</sys:String>
+    <sys:String x:Key="Feature.CurtainExit.Name">Saída na cortina que demora</sys:String>
+    <sys:String x:Key="Feature.CurtainExit.Hint">A cortina de conectar, abrir ou fechar um jogo passou de 15 s? Ela mostra uma saída no botão B: "Voltar ao Playnite" ou, ao conectar, "Ver a tela". Para continuar esperando, não aperte nada. Voltar ao Playnite não fecha nada: se o jogo ainda abrir depois, ele aparece normalmente. Quando a Steam ou outra loja precisar de atenção, B também volta ao Playnite. Enquanto a saída está na tela, o jogo que estiver abrindo atrás da cortina também recebe o botão B.</sys:String>
     <sys:String x:Key="Feature.HideCursor.Name">Esconder o mouse na transmissão</sys:String>
     <sys:String x:Key="Feature.HideCursor.Hint">O ponteiro do mouse some enquanto a transmissão dura, no PC e no aparelho, e volta como era no fim. Se o app fechar com erro, ele volta quando o app abrir de novo ou quando você reiniciar o PC. Para mostrar o mouse no meio da transmissão, use a linha "Mouse", na aba Ajustes e recursos do overlay.</sys:String>
     <sys:String x:Key="Overlay.Item.EndSession">Encerrar sessão</sys:String>
@@ -816,6 +818,10 @@
     <sys:String x:Key="Curtain.Attention.Lead">Atualização ou login pendente.</sys:String>
     <sys:String x:Key="Curtain.Attention.Show">Mostrar {0}</sys:String>
     <sys:String x:Key="Curtain.Attention.Wait">Continuar esperando</sys:String>
+    <sys:String x:Key="Curtain.Exit.Title">Está demorando mais que o normal</sys:String>
+    <sys:String x:Key="Curtain.Exit.Lead">Para continuar esperando, não aperte nada.</sys:String>
+    <sys:String x:Key="Curtain.Exit.BackToPlaynite">Voltar ao Playnite</sys:String>
+    <sys:String x:Key="Curtain.Exit.SeeScreen">Ver a tela</sys:String>
     <sys:String x:Key="Curtain.StillOpen.Title">{0} continua aberto</sys:String>
     <sys:String x:Key="Curtain.StillOpen.Lead">Ele pode estar salvando ou esperando uma resposta sua. Se encerrar agora, o que não foi salvo se perde.</sys:String>
     <sys:String x:Key="Curtain.StillOpen.Leave">Ver o jogo</sys:String>

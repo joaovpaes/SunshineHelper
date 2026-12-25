@@ -74,7 +74,8 @@ internal sealed class CurtainPicture
     /// <param name="kind">Which curtain is up.</param>
     /// <param name="askingAbout">The store it asks about; null when it asks about none.</param>
     /// <param name="askingAboutGame">What it asks about the game that does not leave; null when it asks nothing.</param>
-    public CurtainView View(CurtainKind kind, CurtainLauncher? askingAbout, GameQuestion? askingAboutGame)
+    /// <param name="exit">Where its way out leads; null while it shows none.</param>
+    public CurtainView View(CurtainKind kind, CurtainLauncher? askingAbout, GameQuestion? askingAboutGame, CurtainExit? exit)
     {
         // The session comes and goes with the device's card; everything between them is about a game.
         bool device = kind == CurtainKind.Connect || CurtainRule.EndsSession(kind);
@@ -89,7 +90,8 @@ internal sealed class CurtainPicture
             askingAbout,
             device ? null : _cover,
             device ? _card : null,
-            askingAboutGame);
+            askingAboutGame,
+            exit);
     }
 
     private List<CurtainStepView> Steps(CurtainKind kind, LiveSession known)

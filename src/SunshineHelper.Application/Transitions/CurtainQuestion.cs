@@ -3,8 +3,8 @@ using SunshineHelper.Domain.Session;
 
 namespace SunshineHelper.Application.Transitions;
 
-/// <summary>The question the curtain has on screen, about a store or about the game that did not close, and the buttons that
-/// answer it (ROADMAP REF10, CE1).</summary>
+/// <summary>The question the curtain has on screen, about a store or about the game that did not close, or only its way out, and the
+/// buttons that answer it (ROADMAP REF10, CE1, CE2).</summary>
 internal sealed class CurtainQuestion
 {
     private GamepadButtons? _heldBefore;
@@ -13,7 +13,7 @@ internal sealed class CurtainQuestion
     /// <summary>The store of the question on screen: another one can come to the front before the person answers.</summary>
     public LiveStoreFacts? Store { get; private set; }
 
-    /// <param name="store">The store it is about; null when it is about the game.</param>
+    /// <param name="store">The store it is about; null when it is about the game, or only the way out.</param>
     /// <param name="answersFrom">A press before this does not answer.</param>
     public void Ask(LiveStoreFacts? store, DateTimeOffset answersFrom)
     {

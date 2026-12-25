@@ -14,19 +14,19 @@ public sealed partial class CurtainService
     {
         if (On)
         {
-            Do(CurtainRule.Open(_state, kind, _time.GetUtcNow(), _timings), "a new transition");
+            Do(CurtainRule.Open(_state, kind, _time.GetUtcNow(), Timings), "a new transition");
         }
     }
 
     /// <summary>The new state and everything the rule asked for with it. The order matters.</summary>
-    private void Do(CurtainStep step, string why, bool questionInFront = false)
+    private void Do(CurtainStep step, string why, bool leavesToAnswer = false)
     {
         CurtainState before = _state;
         LiveStoreFacts? askedAbout = _question.Store;
         _state = step.State;
         _live.ScreenChanged(LiveScreens.Curtain, IsActive);
         CurtainActions actions = step.Actions;
-        _actions.LendCursor(before.Phase, _state.Phase, questionInFront);
+        _actions.LendCursor(before.Phase, _state.Phase, leavesToAnswer);
 
         if (actions.HasFlag(CurtainActions.NoticeTimeout))
         {
@@ -55,13 +55,18 @@ public sealed partial class CurtainService
         {
             if (_state.AboutGame is { } about)
             {
-                _question.Ask(store: null, _time.GetUtcNow() + GameAnswerGrace);
+                _question.Ask(store: null, _time.GetUtcNow() + AnswerGrace);
                 _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.CurtainGameAsked, (about == GameQuestion.Stuck ? "the game is stuck without a window" : "the game is still open") + ": asking whether to end it");
+            }
+            else if (_state.Phase != CurtainPhase.Attention)
+            {
+                _question.Ask(store: null, _time.GetUtcNow() + AnswerGrace);
+                _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.CurtainExit, "shows the way out (" + _state.Kind + ")");
             }
             else
             {
                 // The one in front or, with none there, the last one hidden (QuietAsk).
-                _question.Ask(_live.Current.Store, _time.GetUtcNow());
+                _question.Ask(_live.Current.Store, _state.Exit ? _time.GetUtcNow() + AnswerGrace : _time.GetUtcNow());
                 _log.Write(
                     DiagnosticLevel.Info,
                     Area,
@@ -130,6 +135,22 @@ public sealed partial class CurtainService
         }
     }
 
+    /// <summary>The person takes the way out. A start counts as cancelled, although Playnite goes on waiting for the game: its SDK has
+    /// no way to stop that.</summary>
+    private void TakeExit()
+    {
+        bool see = CurtainRule.ExitOf(_state.Kind) == CurtainExit.SeeScreen;
+        string choice = see ? "the person asked to see the screen" : "the person goes back to Playnite";
+        _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.CurtainExit, choice + " (B)");
+        if (_state.Kind == CurtainKind.Launch)
+        {
+            LogLauncherReport();
+            _live.StartCancelled();
+        }
+
+        Do(CurtainRule.TakeExit(_state, _time.GetUtcNow(), Timings), choice, leavesToAnswer: see);
+    }
+
     /// <summary>B is the way that changes nothing, so it wins when both come together.</summary>
     private void AnswerAboutGame(GamepadButtons pressed)
     {
@@ -141,8 +162,8 @@ public sealed partial class CurtainService
 
         _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.CurtainGameAsked, leave ? "the person leaves the game open (B)" : "the person ends the game (A)");
         GameAnswered?.Invoke(request.Process, leave ? GameAnswer.Leave : GameAnswer.End);
-        Do(CurtainRule.AnswerAboutGame(_state, end: !leave, _time.GetUtcNow(), _timings), "the person leaves the game open");
+        Do(CurtainRule.AnswerAboutGame(_state, end: !leave, _time.GetUtcNow(), Timings), "the person leaves the game open");
     }
 
-    private CurtainView View() => _picture.View(_state.Kind, _question.Store?.Launcher, _state.AboutGame);
+    private CurtainView View() => _picture.View(_state.Kind, _question.Store?.Launcher, _state.AboutGame, _state.Exit ? CurtainRule.ExitOf(_state.Kind) : null);
 }

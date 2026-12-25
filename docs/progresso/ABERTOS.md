@@ -3,7 +3,7 @@
 Gerado do `problemas.log` por `python tools/gerar_indices.py`: não edite à mão. Aqui vai só o último registro de
 cada ID; a história inteira está no log.
 
-**Em aberto: 18**
+**Em aberto: 16**
 
 | ID | Aberto desde | Último registro | Registros | Resumo | Evidência |
 |---|---|---|---|---|---|
@@ -19,8 +19,6 @@ cada ID; a história inteira está no log.
 | CI-UITEST-TEMPO-ABERTURA | 2026-12-20 | 2026-12-20 | 1 | CI do PR 511: overlay-open-time mediana 159 ms (limite 150), 1a abertura 653; freeze-ms 119, 224 e 5 no jogo falso. 9 execucoes anteriores com a medida: 39 a 62 ms, uma com o mesmo codigo de src (50)… | run 50625188202, job 156211533668 |
 | D-OVERLAY-FECHAR-JOGO-2O-A | 2026-12-20 | 2026-12-20 | 1 | AP4, JR1, sobre o Playnite com o jogo congelado: Fechar o jogo pelo overlay abriu a pergunta, mas o 2o A (confirmar) nao foi aceito; o overlay ficou na pergunta ate a sessao acabar (80 s). Antes: qua… | app.log 2026-12-20 21:11:28 a 21:12:51 (overlay#2002); e2e-20261220-210643 001-fail.png |
 | D-OVERLAY-JOGO-SEM-FOCO | 2026-12-20 | 2026-12-20 | 1 | Isolado para depois do marco 0.2 (Joao, 2026-12-20): Mario Kart World (recompilacao) segue com entrada ~75 a 78 quadros/s mesmo com a foto do jogo (saida ~145) e muitas vezes nem vem para o foco; Joa… | app.log 2026-12-20 22:41:07 a 22:41:16 (mkw, over the picture of the game) |
-| D-CORTINA-RESPONDE-NO-OVERLAY | 2026-12-23 | 2026-12-23 | 1 | Quando a cortina pergunta sobre uma loja escondida (jogo que nao apareceu em 20 s) e a pessoa abre o overlay por cima, a cortina continua lendo o controle: o mesmo A dado no overlay tambem responde a… | CurtainHost._padTimer e CurtainRule.Tick (QuietAsk); teste descartavel no REF9d: com o overlay na f… |
-| D-CORTINA-SEM-CAPA-RETOMADA | 2026-12-23 | 2026-12-23 | 1 | Depois de pausar e retomar a transmissao, sair do jogo pelo menu dele mostra a cortina sem a imagem do jogo: StreamStarting esquece qual jogo esta aberto e ChooseCover nao tem o que procurar (CE2) | app.log 2026-12-23: retomada 08:18:37, 'shown (GameEnded)' 08:19:03 sem linha 'capa:'; CurtainServi… |
 | D-E2E-ACORDAR-PLAYNITE | 2026-12-23 | 2026-12-23 | 1 | O teste do tablet segue sem guarda para o D-JOGO-ABRE-SOZINHO (corrigido no PR 585 e provado no uso). O caso acordava o Playnite atras do jogo com mensagens do Windows e conferia se ele ouvia o contr… | contraprova-20261223-140148 e e2e-20261223-143941 (19-JR2 e 03-JR2; playnite.log sem linhas de 14:4… |
 | D-ENCERRAR-NAO-TERMINA | 2026-12-23 | 2026-12-23 | 1 | Encerrar sessao fecha o Playnite e libera o porteiro, mas nao confere se a transmissao acabou: com uma loja aberta pelo Playnite, o Sunshine (wait-all) segue transmitindo a cortina de saida ate a pes… | app.log 2026-12-23: 'end session: Ended' 08:48:51, ClientDisconnected so 08:49:28 (37 s); sunshine.… |
 | D-LOJA-FECHADA-CORTINA | 2026-12-23 | 2026-12-23 | 1 | A pessoa fecha a loja (launcher) em vez de abrir o jogo: a cortina de inicio volta por ate 60 s, nao pergunta de novo e nao mostra nenhuma saida; so o atalho do overlay responde. O Playnite nao avisa… | app.log 2026-12-23 (Battle.net): pergunta 08:47:37, A 08:47:39, cortina de volta 08:47:54, overlay… |

@@ -73,7 +73,8 @@ public enum CurtainPhase
     Covering,
 
     /// <summary>On screen with a question: "launcher needs attention" (A shows the launcher, B keeps waiting) or, with
-    /// <see cref="CurtainState.AboutGame"/>, the game that did not close (A ends it, B shows it).</summary>
+    /// <see cref="CurtainState.AboutGame"/>, the game that did not close (A ends it, B shows it). With
+    /// <see cref="CurtainState.Exit"/>, B is the way out instead of the wait.</summary>
     Attention,
 
     /// <summary>Pulled back so the person can deal with the launcher; comes back by itself.</summary>
@@ -95,6 +96,8 @@ public enum CurtainActions
 
     /// <summary>Minimize the launcher window in front (never close it).</summary>
     MinimizeFront = 8,
+
+    /// <summary>The bar at the bottom shows up or changes: a question, or only the way out.</summary>
     ShowAttention = 16,
     HideAttention = 32,
 
@@ -126,6 +129,8 @@ public enum CurtainActions
 /// <param name="PlayniteLeft">Playnite takes up to ~6 s to go, and the gate up to ~18 s more (addendum 11 of ADR 0062).</param>
 /// <param name="EndTail">The device still shows the screen for ~1 s after the app put the PC back (measured: up to 1.0 s).</param>
 /// <param name="ConfirmReads">Readings in a row with the target in front before the curtain leaves.</param>
+/// <param name="Exit">How long before the way out shows up; null while its switch is off (CE2). Of 1303 curtains measured, 60
+/// lasted longer.</param>
 /// <param name="LauncherAttention">How long a launcher may keep coming back to the front before the notice.</param>
 /// <param name="LauncherGone">A launcher not seen for this long starts the count again.</param>
 public sealed record CurtainTimings(
@@ -144,7 +149,8 @@ public sealed record CurtainTimings(
     TimeSpan EndSession,
     TimeSpan PlayniteLeft,
     TimeSpan EndTail,
-    int ConfirmReads)
+    int ConfirmReads,
+    TimeSpan? Exit = null)
 {
     public static CurtainTimings Default { get; } = new(
         Connect: TimeSpan.FromSeconds(60),
@@ -163,6 +169,9 @@ public sealed record CurtainTimings(
         PlayniteLeft: TimeSpan.FromSeconds(30),
         EndTail: TimeSpan.FromSeconds(2),
         ConfirmReads: 2);
+
+    /// <summary>With the way out (CE2). A hidden store is asked about at the same moment, so the bar does not change twice.</summary>
+    public static CurtainTimings WithExit { get; } = Default with { Exit = TimeSpan.FromSeconds(15), LauncherQuiet = TimeSpan.FromSeconds(15) };
 
     public TimeSpan LimitOf(CurtainKind kind) => kind switch
     {
@@ -186,6 +195,8 @@ public sealed record CurtainTimings(
 /// <param name="GameEndsBy">When the app ends the game of a close request, which has no window any more; null otherwise.</param>
 /// <param name="AboutGame">The question on screen, when it is about the game of the close request; null when it is about a store,
 /// or there is none (CE1).</param>
+/// <param name="Exit">The way out is on screen, on B: alone, or in the question about a store (CE2).</param>
+/// <param name="ExitAt">When it shows up by itself; null when this curtain has none.</param>
 public sealed record CurtainState(
     CurtainPhase Phase,
     CurtainKind Kind,
@@ -200,7 +211,9 @@ public sealed record CurtainState(
     DateTimeOffset? GameLeftAt = null,
     DateTimeOffset? PlayniteAskedAt = null,
     DateTimeOffset? GameEndsBy = null,
-    GameQuestion? AboutGame = null)
+    GameQuestion? AboutGame = null,
+    bool Exit = false,
+    DateTimeOffset? ExitAt = null)
 {
     public static CurtainState Hidden { get; } = new(CurtainPhase.Hidden, CurtainKind.Connect, DateTimeOffset.MinValue, 0, null, null, false);
 }
@@ -366,32 +379,19 @@ public static partial class CurtainRule
             return TimedOut(state, now, timings);
         }
 
-        if (state.Phase == CurtainPhase.Attention)
-        {
-            return state.QuietAsk || state.AboutGame is not null || front == CurtainFront.KnownLauncher
-                ? new(state, CurtainActions.None)
-                : new(
-                    state with { Phase = CurtainPhase.Covering, LauncherSince = null, LauncherLastSeen = null, LauncherHidden = false },
-                    CurtainActions.HideAttention);
-        }
-
-        // The closed game left a window in front, or Windows refused Playnite the front: nobody else will ask again.
-        if (front == CurtainFront.Other && state.PlayniteAskedAt is { } asked && now - asked >= timings.AskAgain)
-        {
-            return new(state with { PlayniteAskedAt = now }, CurtainActions.FocusPlaynite);
-        }
-
-        return front == CurtainFront.KnownLauncher ? Launcher(state, waitsForPlay, now, timings) : Quiet(state, now, timings);
+        return OfferExit(Wait(state, front, waitsForPlay, now, timings), now, timings);
     }
 
     /// <summary>The store counts as seen at <paramref name="now"/>: a restored window takes a moment to show up.</summary>
     public static CurtainStep PressA(CurtainState state, DateTimeOffset now) =>
         state.Phase == CurtainPhase.Attention
             ? new(
-                state with { Phase = CurtainPhase.Retracted, Confirmed = 0, LauncherLastSeen = now, QuietAsk = false },
+                state with { Phase = CurtainPhase.Retracted, Confirmed = 0, LauncherLastSeen = now, QuietAsk = false, Exit = false },
                 CurtainActions.HideAttention | CurtainActions.Retract | (state.QuietAsk ? CurtainActions.RestoreLauncher : CurtainActions.None))
             : new(state, CurtainActions.None);
 
+    /// <summary>Keeps waiting for the store: only while the way out has no switch on (CE2), which then takes this button
+    /// (<see cref="TakeExit"/>).</summary>
     public static CurtainStep PressB(CurtainState state) =>
         state.Phase == CurtainPhase.Attention
             ? new(state with { Phase = CurtainPhase.Covering, AttentionAsked = true, LauncherSince = null, LauncherLastSeen = null, QuietAsk = false }, CurtainActions.HideAttention)
@@ -414,7 +414,28 @@ public static partial class CurtainRule
     };
 
     private static CurtainState Covering(CurtainKind kind, DateTimeOffset now, CurtainTimings timings) =>
-        new(CurtainPhase.Covering, kind, now + timings.LimitOf(kind), 0, null, null, false);
+        new(CurtainPhase.Covering, kind, now + timings.LimitOf(kind), 0, null, null, false, ExitAt: ExitTime(kind, now, timings));
+
+    /// <summary>One more reading without the target and inside the limit.</summary>
+    private static CurtainStep Wait(CurtainState state, CurtainFront front, bool waitsForPlay, DateTimeOffset now, CurtainTimings timings)
+    {
+        if (state.Phase == CurtainPhase.Attention)
+        {
+            return state.QuietAsk || state.AboutGame is not null || front == CurtainFront.KnownLauncher
+                ? new(state, CurtainActions.None)
+                : new(
+                    state with { Phase = CurtainPhase.Covering, LauncherSince = null, LauncherLastSeen = null, LauncherHidden = false, Exit = false },
+                    CurtainActions.HideAttention);
+        }
+
+        // The closed game left a window in front, or Windows refused Playnite the front: nobody else will ask again.
+        if (front == CurtainFront.Other && state.PlayniteAskedAt is { } asked && now - asked >= timings.AskAgain)
+        {
+            return new(state with { PlayniteAskedAt = now }, CurtainActions.FocusPlaynite);
+        }
+
+        return front == CurtainFront.KnownLauncher ? Launcher(state, waitsForPlay, now, timings) : Quiet(state, now, timings);
+    }
 
     private static CurtainStep TimedOut(CurtainState state, DateTimeOffset now, CurtainTimings timings)
     {
@@ -449,7 +470,7 @@ public static partial class CurtainRule
         // Ending the session never asks: the store is on its way out or stays behind, and the stream ends anyway.
         bool longEnough = now - since >= timings.LauncherAttention || (waitsForPlay && state.Kind == CurtainKind.Launch);
         return !EndsSession(state.Kind) && !state.AttentionAsked && longEnough
-            ? new(state with { Phase = CurtainPhase.Attention }, CurtainActions.ShowAttention)
+            ? new(state with { Phase = CurtainPhase.Attention, Exit = timings.Exit is not null }, CurtainActions.ShowAttention)
             : new(state with { LauncherHidden = true }, CurtainActions.MinimizeFront);
     }
 
@@ -457,6 +478,6 @@ public static partial class CurtainRule
     private static CurtainStep Quiet(CurtainState state, DateTimeOffset now, CurtainTimings timings) =>
         state.Kind == CurtainKind.Launch && state.LauncherHidden && !state.AttentionAsked
             && now >= state.Deadline - timings.Launch + timings.LauncherQuiet
-            ? new(state with { Phase = CurtainPhase.Attention, QuietAsk = true }, CurtainActions.ShowAttention)
+            ? new(state with { Phase = CurtainPhase.Attention, QuietAsk = true, Exit = timings.Exit is not null }, CurtainActions.ShowAttention)
             : new(state, CurtainActions.None);
 }

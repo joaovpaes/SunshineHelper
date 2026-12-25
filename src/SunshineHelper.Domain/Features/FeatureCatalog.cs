@@ -62,6 +62,9 @@ public static class FeatureCatalog
     /// docs/adr/0016-fechar-jogo-pelo-controle.md).</summary>
     public const string EndStuckGameKey = "closeGame.endStuck";
 
+    /// <summary>A curtain that takes long shows a way out, on B (CE2, addendum of docs/adr/0034-transicoes-sem-windows.md).</summary>
+    public const string CurtainExitKey = "transitions.curtainExit";
+
     public static IReadOnlyList<FeatureDefinition> All { get; } =
     [
         new FeatureDefinition(MutePlayniteDuringGameKey, "Feature.MutePlayniteDuringGame", OnByDefault: true, Group: FeatureGroup.Preference),
@@ -72,6 +75,7 @@ public static class FeatureCatalog
         new FeatureDefinition(SessionBackdropKey, "Feature.SessionBackdrop", OnByDefault: true, Group: FeatureGroup.Preference),
         new FeatureDefinition(HideCursorKey, "Feature.HideCursor", OnByDefault: true, Group: FeatureGroup.Preference),
         new FeatureDefinition(EndStuckGameKey, "Feature.EndStuckGame", Group: FeatureGroup.Testing),
+        new FeatureDefinition(CurtainExitKey, "Feature.CurtainExit", Group: FeatureGroup.Testing),
     ];
 
     /// <summary>The switches of one card of the General screen, in catalog order.</summary>

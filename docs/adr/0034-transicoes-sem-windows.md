@@ -331,6 +331,13 @@ A parte do Playnite por sessão foi feita no E12 (adendos do ADR 0035). Launcher
   5. **Overlay aberto:** a cortina não ouve o controle (D-CORTINA-RESPONDE-NO-OVERLAY). Botão já apertado quando a barra aparece, ou no
      primeiro segundo dela, não responde, como no CE1.
   6. **Retomada (D-CORTINA-SEM-CAPA-RETOMADA):** com um jogo aberto no Playnite, o nome, a loja, a pasta e a capa dele vêm do registro da extensão.
+- **Detalhes (CE2b):**
+  - Na cortina de fechar, a saída aparece aos **18 s**: a pergunta do CE1 chega até 2 s depois dos 15 s dela, e assim uma barra não pisca antes da
+    outra.
+  - "Ver a tela" também mostra o ponteiro do mouse, como na pergunta do Windows: o que está na tela pode pedir uma resposta que o controle não dá.
+    Ele se esconde de novo na próxima cortina.
+  - Com a saída na tela, a cortina segue o trabalho: minimiza loja que apareça, pergunta sobre ela e sai quando o destino chega à frente.
+  - O jogo que abre atrás da cortina também recebe o botão, como no CE1. Por isso, nada que feche ou encerre fica no B.
 - **Mudou do plano:** "loja fechada" não volta na hora. Loja que a pessoa fechou e loja que se escondeu porque o jogo vai abrir são iguais vistas
   de fora: em 2026-12-23 08:25 a Steam sumiu e o jogo apareceu 0,5 s depois de a cortina voltar.
 - **Ficam de fora:** "Encerrando a sessão" e "Playnite saiu" (CE3) e "Voltando ao Playnite" (0,7 s no máximo; limite de 15 s).

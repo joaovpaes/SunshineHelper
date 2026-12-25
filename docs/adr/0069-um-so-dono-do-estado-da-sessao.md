@@ -96,7 +96,7 @@ pergunta e até quando, e só a cortina lê. A tabela em código fica para o pri
 
 | Momento | Hoje | Quem muda |
 |---|---|---|
-| Conectando, ou jogo abrindo | Esperar até 60 s. Se uma loja pedir atenção: A mostra a loja, B espera | CE2 |
+| Conectando, ou jogo abrindo | Esperar até 60 s. Se uma loja pedir atenção: A mostra a loja, B espera | CE2, atrás do interruptor: aos 15 s, B volta ao Playnite ou, ao conectar, mostra a tela (ADR 0034, adendo CE2) |
 | Jogo aberto | Pelo overlay: voltar ao Playnite, fechar o jogo, encerrar a sessão. Pelo combo: fechar o jogo | — |
 | Jogo saindo | Esperar. Forçar, só repetindo o pedido em até 15 s (ou direto, com "encerrar sem confirmar" ligado) | CE1, feito, atrás do interruptor: a cortina pergunta (ADR 0016, adendo 14) |
 | Playnite, sem jogo | Pelo overlay: encerrar a sessão | — |
