@@ -168,14 +168,22 @@ function Invoke-Unlock {
     }
     $size = Get-ScreenSize
     $cx = [int]($size.W / 2)
-    Invoke-Shell "input swipe $cx $([int]($size.H * 0.85)) $cx $([int]($size.H * 0.25)) 300" | Out-Null
-    Start-Sleep -Milliseconds 700
-    Invoke-Adb @('shell', "input text '$pin'") | Out-Null
-    Invoke-Shell 'input keyevent KEYCODE_ENTER' | Out-Null
-    $pin = $null
-    Start-Sleep -Milliseconds 1200
-    if (Test-Locked) { throw 'unlock: still locked after typing the PIN.' }
-    Write-Host 'unlock: ok'
+    # After hours asleep the tablet may take longer to show the PIN field, and what is typed before it is lost (2026-12-25). Two tries at
+    # most: Android locks the screen after five wrong ones. Never typed on an open tablet: it would land in some app.
+    foreach ($try in 1..2) {
+        Invoke-Shell "input swipe $cx $([int]($size.H * 0.85)) $cx $([int]($size.H * 0.25)) 300" | Out-Null
+        Start-Sleep -Milliseconds 700
+        if (Test-Locked) {
+            Invoke-Adb @('shell', "input text '$pin'") | Out-Null
+            Invoke-Shell 'input keyevent KEYCODE_ENTER' | Out-Null
+        }
+        $until = (Get-Date).AddSeconds(5)
+        do {
+            Start-Sleep -Milliseconds 600
+            if (-not (Test-Locked)) { Write-Host "unlock: ok (try $try)"; return }
+        } while ((Get-Date) -lt $until)
+    }
+    throw 'unlock: still locked after typing the PIN twice.'
 }
 
 function Invoke-Lock {

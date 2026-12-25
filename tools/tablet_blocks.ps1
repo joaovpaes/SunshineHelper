@@ -237,7 +237,7 @@ function Test-ExitTaken([int]$Mark) {
 }
 
 function Invoke-ExitBlock {
-    if (-not $settings.features.'transitions.curtainExit') {
+    if (-not $settings.features.flags.'transitions.curtainExit') {
         Test-Case '19' 'cortina que demora: a saída no B (CE2)' { Note 'transitions.curtainExit is off: turn it on in the General screen first' }
         return
     }

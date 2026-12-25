@@ -56,7 +56,7 @@ Get-ToolFunction 'Get-LogTime', 'Test-LeftoverOpen', 'Stop-Leftover', 'Request-E
 $tree = [Management.Automation.Language.Parser]::ParseFile((Join-Path $toolsFolder 'tablet_leftovers.ps1'), [ref]$null, [ref]$null)
 $tree.FindAll({ param($n) $n -is [Management.Automation.Language.AssignmentStatementAst] -and $n.Left.Extent.Text -eq '$leftoverAsked' }, $true) |
     ForEach-Object { . ([scriptblock]::Create($_.Extent.Text)) }
-$settings = [pscustomobject]@{ features = [pscustomobject]@{ 'closeGame.endLeftovers' = LIGADO } }
+$settings = [pscustomobject]@{ features = [pscustomobject]@{ flags = [pscustomobject]@{ 'closeGame.endLeftovers' = LIGADO } } }
 $ends = $true; $endAfter = 15; $asks = $true; $asksAll = $false; $impatient = $false; $ignoresB = $false; $deaf = $false; $seesGame = $true
 # APP
 $script:now = [datetime]'2026-12-25T20:00:00'; $script:log = "before`n"; $script:events = @()
@@ -126,7 +126,7 @@ function Check([string]$Name, [bool]$Ok, [string]$Detail = '') { Write-Host "$(i
 function Test-Case([string]$Id, [string]$Title, [scriptblock]$Body) {
     Write-Host "CASE $Id"; $script:events = @(); $script:leftover = $null
     & $Body
-    if ($script:leftover) { Write-Host 'LEFT the program' } elseif ($settings.features.'closeGame.endLeftovers') { Write-Host 'LEFT nothing' }
+    if ($script:leftover) { Write-Host 'LEFT the program' } elseif ($settings.features.flags.'closeGame.endLeftovers') { Write-Host 'LEFT nothing' }
 }
 Invoke-LeftoversBlock
 """

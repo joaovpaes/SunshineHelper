@@ -3,7 +3,7 @@
 Gerado do `problemas.log` por `python tools/gerar_indices.py`: não edite à mão. Aqui vai só o último registro de
 cada ID; a história inteira está no log.
 
-**Em aberto: 15**
+**Em aberto: 17**
 
 | ID | Aberto desde | Último registro | Registros | Resumo | Evidência |
 |---|---|---|---|---|---|
@@ -22,3 +22,5 @@ cada ID; a história inteira está no log.
 | D-E2E-ACORDAR-PLAYNITE | 2026-12-23 | 2026-12-23 | 1 | O teste do tablet segue sem guarda para o D-JOGO-ABRE-SOZINHO (corrigido no PR 585 e provado no uso). O caso acordava o Playnite atras do jogo com mensagens do Windows e conferia se ele ouvia o contr… | contraprova-20261223-140148 e e2e-20261223-143941 (19-JR2 e 03-JR2; playnite.log sem linhas de 14:4… |
 | D-ENCERRAR-NAO-TERMINA | 2026-12-23 | 2026-12-23 | 1 | Encerrar sessao fecha o Playnite e libera o porteiro, mas nao confere se a transmissao acabou: com uma loja aberta pelo Playnite, o Sunshine (wait-all) segue transmitindo a cortina de saida ate a pes… | app.log 2026-12-23: 'end session: Ended' 08:48:51, ClientDisconnected so 08:49:28 (37 s); sunshine.… |
 | D-TESTE-RESULTADO-PERDIDO | 2026-12-23 | 2026-12-24 | 2 | Um resultado dos testes do App some sem passar nem falhar, e o total sai verde. Causa provada: o teste do icone (CurtainCoverStoreTests.cs, linha 80) abre um cmd.exe que escreve na mesma saida dos re… | bateria completa no PC durante o REF5, 2026-12-24; prova da causa no registro de 2026-12-23 |
+| D-E2E-BLOCO-SEM-TRANSMISSAO | 2026-12-25 | 2026-12-25 | 1 | Depois de uma noite dormindo, o tablet nao desbloqueou com o PIN digitado 0,7 s depois de acender; sem transmissao, os outros casos do bloco rodaram e abriram a Steam na tela do PC. Causa do PIN perd… | e2e-20261225-105142, casos 19, 19b e 19c |
+| D-E2E-INTERRUPTOR-LUGAR-ERRADO | 2026-12-25 | 2026-12-25 | 1 | Os blocos saida e encerrar do teste no tablet liam o interruptor em features; o app grava em features.flags. Com ele ligado, os dois diriam desligado e nao testariam nada; os testes do roteiro imitav… | settings.json do PC lido em 2026-12-25; test_tablet_curtain e test_tablet_leftovers falham sem o co… |

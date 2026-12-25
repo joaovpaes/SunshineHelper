@@ -3,10 +3,8 @@
 
 ## Agora
 - **Próximo: CE4** (encerrar programas abertos antes da transmissão): a regra vai ao João antes (plano)
-- **CE3 feito, desligado** (`closeGame.endLeftovers`; ADR 0068, adendo CE3): o app fecha o que segura a transmissão, também ao sair pelo Playnite. Falta no
-  aparelho, e só isso fecha o D-ENCERRAR-NAO-TERMINA: `tablet_e2e.ps1 -Only encerrar`
-- **CE2 feito, desligado** (`transitions.curtainExit`; ADR 0034, adendo CE2): saída no B aos 15 s e depois da loja; capa na retomada. Falta no
-  aparelho: `tablet_e2e.ps1 -Only saida`
+- **CE3 provado no AP4, desligado** (`closeGame.endLeftovers`; ADR 0068, adendo CE3): o app fecha o que segura a transmissão, também ao sair pelo Playnite
+- **CE2 provado no AP4, desligado** (`transitions.curtainExit`; ADR 0034, adendo CE2): saída no B aos 15 s e depois da loja; capa na retomada
 - **CE1 feito, desligado** (`closeGame.endStuck`; ADR 0016, adendo 14): sem janela há 45 s, encerra; com janela aos 15 s, a cortina pergunta. Falta no aparelho
 - **FL2 a FL4 feitas:** imagem do jogo na troca de resolução, relógio do overlay (`StreamTimer`) e quadros próprios (`ScreenPacedMove`)
 - **REF2 e REF5 feitos:** overlay e `AppHost` por assunto. Provas: `comparador-ref4.zip`, `separador-ref5.zip` e `provas-ref10.zip`, em `docs/plano/briefings/`
@@ -22,13 +20,14 @@
 - Toda sexta, antes das 17h: resumo da semana (`docs/regras/ciclo-e-cota.md`)
 
 ## Último teste no PC
+- 2026-12-25 · `main` 5ca75a55 no AP4, blocos `encerrar` (5 de 5) e `saida` (3 de 3; na 1ª rodada o tablet não desbloqueou). Loja e
+  programa de teste, sem loja de verdade. Provas em `provas-ce2-ce3-tablet.zip` (briefings)
 - 2026-12-24 · medição no AP4 com o JR5 (FL2, FL3 e FL4): 0 falhas; provas em `provas-fl3.zip` e `provas-fl4.zip` (briefings). Falta no aparelho: a
   versão final do FL4 e "Encerrar sessão"
 - 2026-12-23 · **linha de base**, teste completo no AP4, código do app igual ao da `main` a818cdf: 72 de 72 casos em 1h26. Overlay em jogo comum: 1ª
   abertura 70 ms, seguintes 69 ms (medianas). 26 quadros acima de 100 ms, 19 deles em duas aberturas sem jogo
 - 2026-12-23 · #587 no AP4: overlay a 172 quadros por segundo com o limite em 60
 - 2026-12-23 · `main` 92be585 no celular, uso livre do João: 10 transmissões, 18 inícios de jogo, 0 ERROR
-- 2026-12-22 · `main` 6c6d5db no AP4: cortina 40 de 40 voltas e teste completo (JR1 a JR6)
 
 ## Aguardando o João (máx. 5 linhas: ID · o quê · tipo · bloqueia?)
 - RV1, RV2, RV3, RV5, NB1 e NB4 · recomendações da revisão 40, validação e nome · DECISÃO · NB1 e NB4 antes da `v0.2.0`
