@@ -368,6 +368,83 @@ public sealed class StreamLeftoversTests
         next.ShouldBe(new LiveHolder(_env.Running[0], "Battle.net", CurtainLauncher.BattleNet));
     }
 
+    // The curtain would say "still open" about one that is gone, and "See the screen" would bring nobody.
+    [Theory]
+    [InlineData(700, "delta")]
+    [InlineData(703, "editor")]
+    public async Task One_that_closes_leaves_the_question_which_goes_on_about_the_other(int closes, string stays)
+    {
+        Covered();
+        Open(700, "editor");
+        Open(703, "delta");
+        List<LiveHolder?> shown = [];
+        After(16, () => shown.Add(Holder));
+        After(20, () => _env.Running.RemoveAll(process => process.Id == closes));
+        After(21, () => shown.Add(Holder));
+
+        (await CloseAsync()).ShouldBe(StreamLeftoversResult.NeedsPerson);
+
+        shown.Select(holder => (holder!.Name, holder.Others)).ShouldBe([("editor", 1), (stays, 0)]);
+        shown[1]!.Question.ShouldBe(shown[0]!.Question, "the time to answer is the same");
+        _holders.ShouldBe(["editor", stays], "the curtain is told to draw the name again");
+        Holder.ShouldBe(shown[1]! with { Question = null });
+    }
+
+    // It may still be saving: what was asked about is only ended by the answer.
+    [Fact]
+    public async Task One_that_hides_its_window_during_the_question_is_still_in_it()
+    {
+        Covered();
+        ProcessIdentity editor = Open(700, "editor");
+        After(20, () => _env.WithoutWindow.Add(editor.Id));
+        LiveHolder? shown = null;
+        After(21, () => shown = Holder);
+
+        (await CloseAsync()).ShouldBe(StreamLeftoversResult.NeedsPerson);
+
+        shown!.Question.ShouldNotBeNull();
+        Ended().ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task A_question_about_nobody_that_is_left_goes_even_with_another_program_open()
+    {
+        Covered();
+        ProcessIdentity editor = Open(700, "editor");
+        After(20, () =>
+        {
+            _env.Running.Remove(editor);
+            Open(710, "relatorio");
+        });
+        long started = _time.GetTimestamp();
+
+        (await CloseAsync()).ShouldBe(StreamLeftoversResult.Held);
+
+        (Holder!.Name, Holder.Question).ShouldBe(("relatorio", null));
+        Elapsed(started).ShouldBeLessThan(TimeSpan.FromSeconds(21));
+        Ended().ShouldBeEmpty();
+    }
+
+    // Until the next look at the list, the curtain would ask again what was just answered.
+    [Theory]
+    [InlineData(GameAnswer.End)]
+    [InlineData(GameAnswer.Leave)]
+    public async Task The_answer_takes_the_question_away_at_once(GameAnswer answer)
+    {
+        Covered();
+        ProcessIdentity editor = Open(700, "editor");
+        LiveHolder? after = null;
+        After(18, () =>
+        {
+            _leftovers.Answer(answer);
+            after = Holder;
+        });
+
+        await CloseAsync();
+
+        after.ShouldBe(new LiveHolder(editor, "editor"));
+    }
+
     [Fact]
     public async Task What_shows_up_after_the_answer_is_not_ended_and_nobody_is_asked_twice()
     {

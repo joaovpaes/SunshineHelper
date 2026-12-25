@@ -267,6 +267,17 @@ public class LiveSessionLeavingTests
     }
 
     [Fact]
+    public void A_question_about_fewer_programs_keeps_its_time_and_one_answered_does_not_come_back()
+    {
+        LiveHolder left = new(_charlie, "Delta");
+
+        LiveSessionRule.EndingAsksAbout(Held(), left).Ending!.HeldBy.ShouldBe(left with { Question = _holder.Question });
+        LiveSessionRule.EndingAsksAbout(LiveSessionRule.EndingAnswered(Held()), left with { Question = _holder.Question }).Ending!.HeldBy.ShouldBe(left);
+        LiveSessionRule.EndingAsksAbout(Ending(), left).ShouldBe(Ending());
+        LiveSessionRule.EndingAsksAbout(Playing(), left).ShouldBe(Playing());
+    }
+
+    [Fact]
     public void An_answer_takes_the_question_away_and_keeps_the_name()
     {
         LiveSessionRule.EndingAnswered(Held()).Ending!.HeldBy.ShouldBe(_holder with { Question = null });

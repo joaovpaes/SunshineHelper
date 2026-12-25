@@ -154,13 +154,19 @@ public sealed class StreamLeftovers(
             }
         }
 
-        StreamLeftover[] seen = [.. left.Select(member => new StreamLeftover(KindOf(member), windows.HasShownWindow(member.Process), round.Chosen.Contains(member.Process)))];
+        // One that hides its window under the question may still be saving: only the answer ends it.
+        StreamLeftover[] seen =
+        [
+            .. left.Select(member => new StreamLeftover(
+                KindOf(member),
+                HasWindow: windows.HasShownWindow(member.Process) || _question?.About.Contains(member.Process) == true,
+                Chosen: round.Chosen.Contains(member.Process))),
+        ];
         IReadOnlyList<LeftoverAction> actions = StreamLeftoverRule.Decide(seen, elapsed);
-        bool person = actions.Contains(LeftoverAction.AskPerson);
-        if (_question is not null && !person)
+        StreamGroupMember[] undecided = [.. left.Where((_, i) => actions[i] == LeftoverAction.AskPerson)];
+        if (_question is { } open)
         {
-            // They closed by themselves.
-            Settle(round, elapsed);
+            KeepAsking(round, [.. undecided.Where(member => open.About.Contains(member.Process))], elapsed);
         }
 
         if (left.Count > 0)
@@ -168,14 +174,14 @@ public sealed class StreamLeftovers(
             Show(round, left, seen, actions, elapsed);
         }
 
-        if (person && !round.Asked)
+        if (undecided.Length > 0 && !round.Asked)
         {
             if (!canAsk)
             {
                 return StreamLeftoversResult.NeedsPerson;
             }
 
-            Ask(round, [.. left.Where((_, i) => actions[i] == LeftoverAction.AskPerson)], elapsed);
+            Ask(round, undecided, elapsed);
         }
 
         await ActAsync(round, left, actions, cancellationToken).ConfigureAwait(false);
@@ -217,18 +223,43 @@ public sealed class StreamLeftovers(
     /// <param name="round">What was done so far.</param>
     /// <param name="about">What only the person can decide about; at least one.</param>
     /// <param name="elapsed">Since the round began.</param>
-    private void Ask(Round round, IReadOnlyList<StreamGroupMember> about, TimeSpan elapsed)
+    private void Ask(Round round, StreamGroupMember[] about, TimeSpan elapsed)
     {
         round.Asked = true;
         round.Holder = about[0].Process;
         _question = new Question(about.Select(member => member.Process).ToHashSet(), elapsed);
-        int names = about.DistinctBy(member => member.Process.Name, StringComparer.OrdinalIgnoreCase).Count();
         live.EndingHeldBy(HolderOf(about[0]) with
         {
-            Others = names - 1,
+            Others = OthersIn(about),
             Question = new LiveGameQuestion(GameQuestion.HoldsStream, time.GetUtcNow() + StreamLeftoverRule.AnswerWithin),
         });
     }
+
+    /// <summary>One that closed by itself leaves the question, which goes on about the others; with nobody left it is over.</summary>
+    /// <param name="round">What was done so far.</param>
+    /// <param name="still">What the question is about and still needs the person.</param>
+    /// <param name="elapsed">Since the round began.</param>
+    private void KeepAsking(Round round, StreamGroupMember[] still, TimeSpan elapsed)
+    {
+        if (still.Length == 0)
+        {
+            Settle(round, elapsed);
+            return;
+        }
+
+        StreamGroupMember named = still.FirstOrDefault(member => member.Process == round.Holder) ?? still[0];
+        LiveHolder holder = HolderOf(named) with { Others = OthersIn(still) };
+        if (live.Current.Ending?.HeldBy is { } shown && shown with { Question = null } != holder)
+        {
+            round.Holder = named.Process;
+            live.EndingAsksAbout(holder);
+            round.HolderChanged();
+        }
+    }
+
+    /// <summary>How many programs besides the named one, as the person counts them.</summary>
+    private static int OthersIn(StreamGroupMember[] about) =>
+        about.DistinctBy(member => member.Process.Name, StringComparer.OrdinalIgnoreCase).Count() - 1;
 
     /// <summary>The question is over, and what is left has its time to go again.</summary>
     private void Settle(Round round, TimeSpan elapsed)
@@ -246,7 +277,7 @@ public sealed class StreamLeftovers(
         }
     }
 
-    /// <summary>The name on the curtain only changes when its program goes, and never under a question.</summary>
+    /// <summary>The name on the curtain only changes when its program goes. Under a question, <see cref="KeepAsking"/> does it.</summary>
     private void Show(
         Round round, IReadOnlyList<StreamGroupMember> left, IReadOnlyList<StreamLeftover> seen, IReadOnlyList<LeftoverAction> actions, TimeSpan elapsed)
     {
@@ -261,7 +292,7 @@ public sealed class StreamLeftovers(
             Name(left);
         }
 
-        if (_question is null && !left.Any(member => member.Process == round.Holder))
+        if (!left.Any(member => member.Process == round.Holder))
         {
             StreamGroupMember holder = left[StreamLeftoverRule.Named(seen, actions)];
             round.Holder = holder.Process;

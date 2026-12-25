@@ -30,6 +30,7 @@ internal static class LiveSessionEvents
         ["Playnite left"] = LiveSessionRule.PlayniteLeft,
         ["ending reached"] = known => LiveSessionRule.EndingReached(known, EndSessionStage.ClosingPlaynite),
         ["ending held"] = known => LiveSessionRule.EndingHeldBy(known, new LiveHolder(_charlie, "Charlie", CurtainLauncher.BattleNet)),
+        ["ending asks about fewer"] = known => LiveSessionRule.EndingAsksAbout(known, new LiveHolder(_charlie, "Charlie")),
         ["ending answered"] = LiveSessionRule.EndingAnswered,
         ["ending finished"] = known => LiveSessionRule.EndingFinished(known, ended: true),
         ["ending stopped"] = known => LiveSessionRule.EndingFinished(known, ended: false),

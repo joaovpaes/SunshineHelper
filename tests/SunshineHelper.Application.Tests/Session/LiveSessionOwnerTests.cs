@@ -80,6 +80,10 @@ public class LiveSessionOwnerTests
         _owner.EndingHeldBy(holder);
         _owner.Current.ShouldBe(known = LiveSessionRule.EndingHeldBy(known, holder));
 
+        LiveHolder fewer = holder with { Name = "Delta" };
+        _owner.EndingAsksAbout(fewer);
+        _owner.Current.ShouldBe(known = LiveSessionRule.EndingAsksAbout(known, fewer));
+
         _owner.EndingAnswered();
         _owner.Current.ShouldBe(known = LiveSessionRule.EndingAnswered(known));
 

@@ -143,6 +143,8 @@ CE3c (item 7 e o caso no teste do tablet).
   resposta, porque só ele sabe quem ainda está aberto; a conta toda cabe nos 120 s que ele espera.
 - **"Encerrar agora"** encerra o que a pergunta citou, inclusive o protegido, e depois a loja e o que não tem janela. O app pergunta uma vez só: programa
   com janela que apareça depois da resposta fica aberto.
+- **A pergunta acompanha quem falta:** o programa que fecha sozinho sai dela, sem dar mais tempo; sem nenhum, ela some. O que esconde a janela no meio
+  continua nela, porque pode estar salvando.
 - **"Ver a tela"** tira a cortina, traz o programa à frente e mostra o mouse. A transmissão acaba sozinha quando ele fechar.
 - **O aviso "A transmissão não terminou"** diz o que falta fechar, quando o app sabe, e manda sair pelo Moonlight. Sem ninguém olhando, a cortina sai no
   limite dela, com o cartão de sempre.

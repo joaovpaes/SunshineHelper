@@ -94,6 +94,9 @@ public sealed class LiveSessionOwner
     /// <inheritdoc cref="LiveSessionRule.EndingHeldBy"/>
     public void EndingHeldBy(LiveHolder? holder) => Change("stream held", known => LiveSessionRule.EndingHeldBy(known, holder));
 
+    /// <inheritdoc cref="LiveSessionRule.EndingAsksAbout"/>
+    public void EndingAsksAbout(LiveHolder holder) => Change("stream held by fewer", known => LiveSessionRule.EndingAsksAbout(known, holder));
+
     /// <inheritdoc cref="LiveSessionRule.EndingAnswered"/>
     public void EndingAnswered() => Change("stream held, answered", LiveSessionRule.EndingAnswered);
 

@@ -109,6 +109,25 @@ public sealed class CurtainRuleLeftoversTests : CurtainRuleTest
         });
     }
 
+    // One of the programs closed by itself: the curtain draws the name of the other.
+    [Fact]
+    public void The_same_stage_again_does_not_give_more_time_to_answer() =>
+        CurtainRule.EndingReached(Asking(), EndSessionStage.ClosingLeftovers, _at.AddSeconds(5), _on).ShouldBe(Asking());
+
+    // The app let go before the curtain read that nobody is asked any more.
+    [Fact]
+    public void The_last_stage_counts_even_with_the_question_still_on_screen()
+    {
+        CurtainState last = CurtainRule.EndingReached(Asking(), EndSessionStage.EndingStream, _at.AddSeconds(30), _on);
+
+        CurtainState alone = At(last, 30.25).State;
+
+        (alone.AboutGame, alone.Exit).ShouldBe((null, false));
+        alone.Deadline.ShouldBe(_at.AddSeconds(30.25) + _on.EndSession);
+        At(alone, 44.75).Actions.ShouldBe(CurtainActions.None);
+        At(alone, 45).State.Exit.ShouldBeTrue();
+    }
+
     [Theory]
     [InlineData(CurtainKind.Close)]
     [InlineData(CurtainKind.GameEnded)]

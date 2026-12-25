@@ -31,10 +31,11 @@ public static partial class CurtainRule
     };
 
     /// <summary>"End session" reached <paramref name="stage"/> (CE3): each one has the whole limit of the curtain, and in the last one the
-    /// way out says that the stream did not end. Only with its switch on, whatever the one of the other curtains says.</summary>
+    /// way out says that the stream did not end. A question on screen keeps the time to answer. Only with its switch on, whatever the one
+    /// of the other curtains says.</summary>
     public static CurtainState EndingReached(CurtainState state, EndSessionStage stage, DateTimeOffset now, CurtainTimings timings) =>
         timings.StreamStays is { } stays && state.Phase != CurtainPhase.Hidden && state is { Kind: CurtainKind.EndSession, StreamOver: false }
-            ? state with { Deadline = now + timings.EndSession, ExitAt = stage == EndSessionStage.EndingStream ? now + stays : null }
+            ? state with { Deadline = state.AboutGame is null ? now + timings.EndSession : state.Deadline, ExitAt = stage == EndSessionStage.EndingStream ? now + stays : null }
             : state;
 
     /// <summary>The person took the way out. The curtain only leaves with Playnite in front, like at the end of any game.</summary>

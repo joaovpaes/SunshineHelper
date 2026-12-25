@@ -217,6 +217,17 @@ public static class LiveSessionRule
         return session.Ending is { } ending ? session with { Ending = ending with { HeldBy = holder } } : session;
     }
 
+    /// <summary>The question goes on about fewer programs, with the time it had. One answered meanwhile does not come back.</summary>
+    /// <param name="session">What is known.</param>
+    /// <param name="holder">Who is left; its question is not read.</param>
+    public static LiveSession EndingAsksAbout(LiveSession session, LiveHolder holder)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        ArgumentNullException.ThrowIfNull(holder);
+
+        return session.Ending?.HeldBy is { } before ? EndingHeldBy(session, holder with { Question = before.Question }) : session;
+    }
+
     /// <summary>The person answered about what keeps the stream open, or nobody waits for the answer any more.</summary>
     public static LiveSession EndingAnswered(LiveSession session)
     {
