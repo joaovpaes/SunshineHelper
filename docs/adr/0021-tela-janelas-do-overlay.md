@@ -155,7 +155,11 @@ importa, o do programa travado.
 **Prova no PC (2026-12-25).** Serviço e leitura reais do Windows contra programas de teste: o travado ignorou o X, o Y o encerrou e o programa que ele
 tinha aberto continuou; os itens 5 e 6 recusaram. Ler a lista com 2 janelas abertas custa 0,5 ms, e só com a aba aberta.
 
-**PR:** CE4 (um só). Falta no aparelho.
+**PR:** CE4 (#630). Falta no aparelho.
+
+**Correção (D-JANELAS-COPIA-TRAVADA, 2026-12-25):** o Windows põe uma cópia ("não está respondendo") por cima da janela travada que a pessoa
+tenta usar. A cópia é do gerenciador de janelas (`dwm`, classe `Ghost`), aparecia como segunda linha, marcada como administrador, e não aceitava
+nada. Ela fica fora da lista; a linha do programa continua e aceita X e Y.
 
 ## Alternativas consideradas
 

@@ -22,6 +22,9 @@ public sealed class WindowsDesktopWindowList : IDesktopWindowList
 {
     private const int MaxWindowsScanned = 2000;
     private const int MaxTitleLength = 512;
+    private const int MaxClassLength = 64;
+    private const string FrozenCopyClass = "Ghost";
+    private const string WindowManager = "dwm";
     private const int ExStyleIndex = -20;
     private const int ToolWindow = 0x00000080;
     private const int AppWindow = 0x00040000;
@@ -55,6 +58,11 @@ public sealed class WindowsDesktopWindowList : IDesktopWindowList
             }
 
             var (identity, elevated, path) = Identify((int)processId, ref system);
+            if (IsFrozenCopy(ReadClass(current), identity?.Name))
+            {
+                continue;
+            }
+
             found.Add(new DesktopWindow(current.Value, title, identity, elevated, PInvoke.IsIconic(current))
             {
                 InWindowsFolder = IsInFolder(path, _windowsFolder),
@@ -83,6 +91,11 @@ public sealed class WindowsDesktopWindowList : IDesktopWindowList
         string.IsNullOrEmpty(path) || string.IsNullOrEmpty(folder)
             ? null
             : path.StartsWith(folder.TrimEnd('\\') + "\\", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>Whether this is the copy ("not responding") that Windows draws over a frozen window. The real window stays in the
+    /// list and takes the actions; the copy belongs to the desktop window manager, which nobody may end.</summary>
+    public static bool IsFrozenCopy(string windowClass, string? program) =>
+        windowClass == FrozenCopyClass && string.Equals(program, WindowManager, StringComparison.OrdinalIgnoreCase);
 
     private static (ProcessIdentity? Identity, bool Elevated, string? Path) Identify(int processId, ref IReadOnlyList<SystemProcess>? system)
     {
@@ -173,6 +186,13 @@ public sealed class WindowsDesktopWindowList : IDesktopWindowList
 
         string title = new string(buffer, 0, read).Trim();
         return title.Length == 0 ? null : title;
+    }
+
+    private static unsafe string ReadClass(HWND window)
+    {
+        char* buffer = stackalloc char[MaxClassLength];
+        int read = PInvoke.GetClassName(window, new PWSTR(buffer), MaxClassLength);
+        return read > 0 ? new string(buffer, 0, read) : "";
     }
 
     private static unsafe uint OwnerProcessId(HWND window)
