@@ -10,8 +10,10 @@ Uso (na raiz do repositório):
 Confere: etiqueta válida e nova; notas em docs/releases/<etiqueta>.md no formato do repositório (## English antes de
 ## Português, 800+ caracteres, Requirements, Known limits, Devices tested, Games tested e Launchers tested; Windows 11 com a versão e a build deste PC,
 ADR 0051); último run da CI na main
-verde; nenhum PR aberto; performance do último fluxo semanal dentro do orçamento (rc e estável, PF5); estável: a issue da última rc com o AP4 (BT-A, BT-B) e a regressão de 15 min marcados (Q7c); issue "Teste da <etiqueta>" criada (preview e rc); nenhum problema "bloqueante" aberto.
-Sem o GitHub CLI, os itens que dependem dele saem como "não verificado". Saída: até 14 linhas; código 0 se tudo OK.
+verde; nenhum PR aberto; performance do último fluxo semanal dentro do orçamento (rc e estável, PF5); estável: a issue da última rc com o AP4 (BT-A, BT-B) e a regressão de 15 min marcados (Q7c); issue "Teste da <etiqueta>" criada (preview e rc); nenhum problema "bloqueante" aberto;
+o auxiliar de administrador, se mudou desde a versão anterior, com a prova pedida na issue de teste; e nenhum alerta do Defender desde
+a versão anterior, ou o aviso nas notas (E6, adendo do ADR 0047).
+Sem o GitHub CLI, os itens que dependem dele saem como "não verificado". Saída: até 18 linhas; código 0 se tudo OK.
 """
 import json, os, re, subprocess, sys, tempfile
 
@@ -89,6 +91,106 @@ def portao_da_candidata(tag):
     return ("OK", rotulo + f" (issue #{num})") if not faltam else ("FALTA", rotulo + f" (issue #{num}; falta marcar: {'; '.join(faltam)})")
 
 
+# O que entra no auxiliar de administrador (adendo do ADR 0047): mudou algo aqui, a prova sem exceção do Defender se repete.
+AUXILIAR = ("src/SunshineHelper.Elevated", "src/SunshineHelper.Protocol", "global.json")
+CAIXA_AUXILIAR = "Auxiliar de administrador"
+
+
+def versao_anterior(tag, releases_json):
+    """(etiqueta, data de publicação) da última versão publicada antes de `tag`, ou None."""
+    outras = [(x["publishedAt"], x["tagName"]) for x in json.loads(releases_json or "[]")
+              if x.get("publishedAt") and not x.get("isDraft") and x.get("tagName") != tag and PADRAO.match(x.get("tagName", ""))]
+    return max(outras)[::-1] if outras else None
+
+
+def caixa_auxiliar(corpo):
+    """A caixa da prova do auxiliar na issue de teste: True (marcada), False (vazia) ou None (não há caixa)."""
+    achadas = [m.group(1) != " " for linha in (corpo or "").replace("\r\n", "\n").split("\n")
+               if (m := CAIXA.match(linha)) and m.group(2).startswith(CAIXA_AUXILIAR)]
+    return all(achadas) if achadas else None
+
+
+def estado_do_auxiliar(tipo, anterior, mudou, caixa_anterior, caixa):
+    """Regra da prova do auxiliar. `caixa`: a da issue desta versão (na estável, a da candidata)."""
+    if tipo == "estável":
+        ok = caixa is not False
+        return "OK" if ok else "FALTA", "auxiliar de administrador provado na candidata" + ("" if ok else ": marque a caixa depois da prova")
+    if not mudou and caixa_anterior is not False:
+        return "OK", f"auxiliar de administrador igual ao da {anterior}: nada a provar"
+    motivo = f"mudou desde a {anterior}" if mudou else f"ficou sem prova na {anterior}"
+    ok = caixa is not None
+    return "OK" if ok else "FALTA", f"auxiliar de administrador {motivo}: caixa \"{CAIXA_AUXILIAR}\" na issue de teste"
+
+
+def corpo_da_issue(titulo):
+    """Corpo da issue com este título exato; '' se ela não existe; None sem GitHub CLI."""
+    bruto = gh(["issue", "list", "--state", "all", "--search", f"\"{titulo}\" in:title", "--json", "title,body"])
+    if bruto is None:
+        return None
+    return next((i.get("body") or "" for i in json.loads(bruto) if i.get("title", "").strip() == titulo), "")
+
+
+def auxiliar_mudou(anterior):
+    """True se o código do auxiliar mudou entre a versão anterior e a main do GitHub; None se o git não responde."""
+    try:
+        subprocess.run(["git", "fetch", "--quiet", "--tags", "origin", "main"], capture_output=True, timeout=60, cwd=RAIZ, check=True)
+        r = subprocess.run(["git", "diff", "--quiet", anterior, "origin/main", "--", *AUXILIAR], capture_output=True, timeout=30, cwd=RAIZ)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return {0: False, 1: True}.get(r.returncode)
+
+
+def prova_do_auxiliar(tag, tipo, anterior):
+    rotulo = "prova do auxiliar de administrador (ADR 0047)"
+    if tipo == "estável":
+        num = issue_da_candidata(tag, gh(["issue", "list", "--state", "all", "--limit", "200", "--json", "number,title"]))
+        bruto = gh(["issue", "view", str(num), "--json", "body"]) if num else None
+        if bruto is None:
+            return "NÃO VERIFICADO", rotulo + ": issue da candidata não encontrada"
+        return estado_do_auxiliar(tipo, None, None, None, caixa_auxiliar(json.loads(bruto).get("body")))
+    mudou = auxiliar_mudou(anterior)
+    antes, agora = corpo_da_issue(f"Teste da {anterior}"), corpo_da_issue(f"Teste da {tag}")
+    if None in (mudou, antes, agora):
+        return "NÃO VERIFICADO", rotulo
+    return estado_do_auxiliar(tipo, anterior, mudou, caixa_auxiliar(antes), caixa_auxiliar(agora))
+
+
+# Alertas do Defender (1116: achou; 1117: agiu) sobre um arquivo do projeto. A cópia compilada neste PC não conta: não é ela que
+# o usuário baixa. Só sai a data: o caminho traz o usuário do Windows (P11).
+ALERTAS = r"""
+$ErrorActionPreference = 'Stop'
+$find = @{ LogName = 'Microsoft-Windows-Windows Defender/Operational'; Id = 1116, 1117; StartTime = [datetime]::Parse('@DESDE@').ToLocalTime() }
+try { $all = @(Get-WinEvent -FilterHashtable $find) } catch { if ($_.FullyQualifiedErrorId -like 'NoMatchingEventsFound*') { $all = @() } else { exit 1 } }
+foreach ($one in $all) {
+    $path = (([xml]$one.ToXml()).Event.EventData.Data | Where-Object { $_.Name -eq 'Path' }).'#text'
+    if ($path -match 'SunshineHelper[^\\/:]*\.(exe|dll|zip)' -and $path -notmatch '\\(bin|obj|publish)\\') { $one.TimeCreated.ToString('yyyy-MM-dd') }
+}
+exit 0
+"""
+
+
+def alertas_do_defender(desde):
+    """Dias em que o Defender deste PC acusou um arquivo publicado do projeto desde `desde`; None se não deu para ler."""
+    try:
+        r = subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", ALERTAS.replace("@DESDE@", desde)],
+                           capture_output=True, text=True, timeout=60)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return sorted(set(r.stdout.split())) if r.returncode == 0 else None
+
+
+def estado_do_defender(anterior, dias, notas):
+    """Só um alerta pede algo (adendo do ADR 0047): o aviso nas notas, nas duas línguas, com o SHA-256 do arquivo."""
+    if dias is None:
+        return "NÃO VERIFICADO", "alertas do Defender (rode no PC Windows do autor)"
+    if not dias:
+        return "OK", f"nenhum alerta do Defender desde a {anterior}"
+    avisado = "Aviso conhecido" in notas and "Known warning" in notas and re.search(r"\b[0-9a-fA-F]{64}\b", notas)
+    texto = f"alerta do Defender em {', '.join(dias)}"
+    return ("OK", texto + ", avisado nas notas") if avisado else (
+        "FALTA", texto + ": reabrir D-DEFENDER-AUXILIAR, enviar o arquivo da CI ao WDSI e pôr \"Aviso conhecido\" / \"Known warning\" com o SHA-256 nas notas")
+
+
 def windows_deste_pc():
     """Versão e build do Windows deste PC (ex.: '25H2 (build 26200.7171)') ou None fora do Windows."""
     try:
@@ -111,7 +213,7 @@ def main(argv):
     if not m:
         print(f"FALTA  etiqueta '{tag}' fora do padrão (vX.Y.Z, vX.Y.Z-preview.N ou vX.Y.Z-rc.N)"); return 1
     tipo = m.group(4) or "estável"
-    etiquetas = gh(["release", "list", "--limit", "200", "--json", "tagName"])
+    etiquetas = gh(["release", "list", "--limit", "200", "--json", "tagName,publishedAt,isDraft"])
     if etiquetas is None:
         res.append(("NÃO VERIFICADO", "etiqueta nova (sem GitHub CLI)"))
     else:
@@ -119,6 +221,7 @@ def main(argv):
         usada = etiqueta_usada(tag, etiquetas, tags_git)
         res.append(("FALTA" if usada else "OK", "etiqueta nova" if not usada else "etiqueta já usada: use o número seguinte"))
 
+    txt = ""
     notas = os.path.join(RAIZ, "docs", "releases", tag + ".md")
     if not os.path.isfile(notas):
         res.append(("FALTA", f"notas em docs/releases/{tag}.md"))
@@ -166,6 +269,13 @@ def main(argv):
 
     if tipo == "estável":  # só o AP4 conta (adendo 2 do ADR 0053); a rc em si publica antes de ser testada
         res.append(portao_da_candidata(tag))
+
+    anterior = versao_anterior(tag, etiquetas)
+    if anterior is None:
+        res.append(("NÃO VERIFICADO", "auxiliar de administrador e Defender: sem a versão anterior"))
+    else:
+        res.append(prova_do_auxiliar(tag, tipo, anterior[0]))
+        res.append(estado_do_defender(anterior[0], alertas_do_defender(anterior[1]), txt))
 
     blq = gh(["issue", "list", "--state", "open", "--label", "bloqueante", "--json", "number"])
     if blq is None:

@@ -13,7 +13,7 @@ body:
     id: regression
     attributes:
       label: Checklist completo de regressão (todos os roteiros do marco)
-      description: Um roteiro de docs/testes/ por linha. Marque o que passou.
+      description: "Um roteiro de docs/testes/ por linha. Marque o que passou. Só se o checar_publicacao.py disser que o auxiliar mudou, acrescente: '- [ ] Auxiliar de administrador: Remover e Permitir, JR2, sem exceção e sem alerta do Defender'"
       value: |
         - [ ] <roteiro>
     validations:
