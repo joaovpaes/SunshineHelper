@@ -84,6 +84,22 @@ public sealed class OverlayDesktopModeTests : OverlayHostTest
     }
 
     [Fact]
+    public void An_overlay_opened_meanwhile_stays_open()
+    {
+        OpenProblem();
+        Services.OnDesktop = () =>
+        {
+            Host.Close();
+            Host.Open();
+        };
+
+        Confirm();
+        Step();
+
+        Host.IsOpen.ShouldBeTrue("the answer was for the one before");
+    }
+
+    [Fact]
     public void After_Restore_now_there_is_nothing_hidden_to_show()
     {
         OpenProblem();
