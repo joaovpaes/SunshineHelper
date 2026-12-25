@@ -93,6 +93,17 @@ public static class CloseGameProtection
             : CloseGameProtectionReason.None;
     }
 
+    /// <summary>Whether the stream goes down with this program: Sunshine, Playnite or a program of this app. Not all that
+    /// <see cref="CheckName"/> protects: nearly every program with a console has a <c>conhost</c> below it.</summary>
+    public static bool StreamNeeds(string processName, AppSettings settings)
+    {
+        string name = LauncherSettings.NormalizeName(processName);
+        return name.StartsWith("SunshineHelper", StringComparison.OrdinalIgnoreCase)
+            || name.Equals("sunshine", StringComparison.OrdinalIgnoreCase)
+            || name.Equals("sunshinesvc", StringComparison.OrdinalIgnoreCase)
+            || CheckName(name, settings) == CloseGameProtectionReason.Launcher;
+    }
+
     private static bool Matches(IReadOnlyList<string> names, string normalized)
     {
         foreach (string candidate in names)

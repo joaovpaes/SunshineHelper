@@ -101,7 +101,7 @@ public sealed class WindowActionService
     {
         ArgumentNullException.ThrowIfNull(target);
 
-        var (current, refusal) = await RecheckAsync(WindowAction.Close, target, cancellationToken).ConfigureAwait(false);
+        var (current, _, refusal) = await RecheckAsync(WindowAction.Close, target, cancellationToken).ConfigureAwait(false);
         if (current?.Process is not { } process)
         {
             return refusal!;
@@ -128,12 +128,13 @@ public sealed class WindowActionService
     }
 
     /// <summary>Y: ends the program, with the programs it started unless one of them is protected
-    /// (then the program alone), like the close-game combo.</summary>
+    /// (then the program alone), like the close-game combo. A program that was open before the stream always ends alone
+    /// (<see cref="EndOpenedBeforeAsync"/>).</summary>
     public async Task<WindowActionOutcome> EndAsync(DesktopWindow target, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(target);
 
-        var (current, refusal) = await RecheckAsync(WindowAction.End, target, cancellationToken).ConfigureAwait(false);
+        var (current, tags, refusal) = await RecheckAsync(WindowAction.End, target, cancellationToken).ConfigureAwait(false);
         if (current?.Process is not { } process)
         {
             return refusal!;
@@ -160,6 +161,11 @@ public sealed class WindowActionService
         }
 
         AppSettings settings = _settings.Current;
+        if (tags.HasFlag(WindowTags.StartedBeforeSession))
+        {
+            return await EndOpenedBeforeAsync(process, settings, cancellationToken).ConfigureAwait(false);
+        }
+
         bool protectedChild = false;
         foreach (var child in _windows.GetDescendants(process))
         {
@@ -184,9 +190,30 @@ public sealed class WindowActionService
         return new WindowActionOutcome(WindowActionStatus.Ended, process.Name);
     }
 
+    /// <summary>Ends a program that was open before the stream (CE4), alone: a store that was already open may have started the
+    /// game being played. One that started Sunshine, Playnite or this app is left as it is: closing a console takes what runs
+    /// inside it along.</summary>
+    private async Task<WindowActionOutcome> EndOpenedBeforeAsync(ProcessIdentity process, AppSettings settings, CancellationToken cancellationToken)
+    {
+        if (_windows.GetDescendants(process).FirstOrDefault(child => CloseGameProtection.StreamNeeds(child.Name, settings)) is { } needed)
+        {
+            _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.WindowBlocked, "'" + process.Name + "' not touched: it started '" + needed.Name + "', which the stream needs");
+            return new WindowActionOutcome(WindowActionStatus.Blocked, process.Name, WindowActionBlock.HoldsStream);
+        }
+
+        if (!await _windows.KillProcessAsync(process, cancellationToken).ConfigureAwait(false))
+        {
+            _log.Write(DiagnosticLevel.Warning, Area, DiagnosticEvents.WindowEndFailed, "could not end '" + process.Name + "', which was open before the stream");
+            return new WindowActionOutcome(WindowActionStatus.Failed, process.Name);
+        }
+
+        _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.WindowEnded, "ended '" + process.Name + "', which was open before the stream; what it had started was left alone");
+        return new WindowActionOutcome(WindowActionStatus.Ended, process.Name);
+    }
+
     /// <summary>Looks the window up again and checks the rules with what is in effect now. Returns
-    /// the window as it is now, or why nothing is done.</summary>
-    private async Task<(DesktopWindow? Current, WindowActionOutcome? Refusal)> RecheckAsync(WindowAction action, DesktopWindow target, CancellationToken cancellationToken)
+    /// the window as it is now with its marks, or why nothing is done.</summary>
+    private async Task<(DesktopWindow? Current, WindowTags Tags, WindowActionOutcome? Refusal)> RecheckAsync(WindowAction action, DesktopWindow target, CancellationToken cancellationToken)
     {
         string? name = target.Process?.Name;
         DesktopWindow? current = null;
@@ -202,7 +229,7 @@ public sealed class WindowActionService
         if (current is null)
         {
             _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.WindowTargetGone, "the window of '" + (name ?? "?") + "' is gone, or now belongs to another program; nothing was done");
-            return (null, new WindowActionOutcome(WindowActionStatus.Gone, name));
+            return (null, WindowTags.None, new WindowActionOutcome(WindowActionStatus.Gone, name));
         }
 
         WindowRules rules = await ReadRulesAsync(cancellationToken).ConfigureAwait(false);
@@ -210,10 +237,10 @@ public sealed class WindowActionService
         if (block != WindowActionBlock.None)
         {
             _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.WindowBlocked, "'" + (name ?? "?") + "' not touched: " + block);
-            return (null, new WindowActionOutcome(WindowActionStatus.Blocked, name, block));
+            return (null, WindowTags.None, new WindowActionOutcome(WindowActionStatus.Blocked, name, block));
         }
 
-        return (current, null);
+        return (current, WindowActionPolicy.Tags(current, rules), null);
     }
 
     /// <summary>Turns the answer of the scheduled task into an outcome, and logs it.</summary>

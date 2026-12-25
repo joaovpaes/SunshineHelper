@@ -352,6 +352,13 @@ na frente 45 s depois; num deles a pessoa continuou jogando.
 **PRs:** CE1a (a conta e o encerramento sem janela, nos três caminhos), CE1b (a pergunta na cortina, no combo e no overlay) e CE1c (a
 pergunta em "Encerrar sessão" e no jogo que travou ao sair pelo próprio menu).
 
+### 15. Adendo (2026-12-25, aceito pelo autor: opção A, CE4): a regra "aberto antes" e a aba Janelas
+
+A regra 4 da seção 1 (o que começou antes da sessão fica a salvo) **não muda** para o combo, "Fechar o jogo", "Encerrar sessão" e tudo o que o app
+faz sozinho. A exceção é só o **Y da aba Janelas**, onde a pessoa escolhe o programa pelo nome e responde a uma pergunta própria: regras no ADR 0021,
+adendo 9. No código, a exceção mora na `WindowActionPolicy`; a `CloseGameProtection.Check`, que os outros usam, continua igual, com teste que
+reprova se ela seguir o interruptor.
+
 ## Alternativas consideradas
 
 - **Encerrar direto, como o AutoHotkey:** mais simples, mas perde o progresso dos jogos que salvam ao fechar e

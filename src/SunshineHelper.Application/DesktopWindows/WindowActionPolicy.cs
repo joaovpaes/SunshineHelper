@@ -1,4 +1,5 @@
 using SunshineHelper.Application.CloseGame;
+using SunshineHelper.Domain.Features;
 using SunshineHelper.Domain.Settings;
 
 namespace SunshineHelper.Application.DesktopWindows;
@@ -34,7 +35,8 @@ public enum WindowActionBlock
     /// <summary>On the user's list of names to protect (End only; Close is allowed).</summary>
     Protected,
 
-    /// <summary>It was already running before the stream began (End only).</summary>
+    /// <summary>It was already running before the stream began (End only). With <c>overlay.endOpenedBefore</c> on,
+    /// only when the folder of its file could not be read.</summary>
     StartedBeforeSession,
 
     /// <summary>No stream is on, so nothing counts as "opened during the stream" (End only, and
@@ -44,6 +46,13 @@ public enum WindowActionBlock
     /// <summary>A program that runs as administrator and was not opened during the stream: the
     /// scheduled task only takes what Sunshine started, so it is closed on the PC.</summary>
     ElevatedOutsideStream,
+
+    /// <summary>A program of Windows itself that was open before the stream (End only).</summary>
+    WindowsProgram,
+
+    /// <summary>It was open before the stream and started Sunshine, Playnite or this app, which can go down with it (End only,
+    /// found when acting).</summary>
+    HoldsStream,
 }
 
 /// <summary>What is on a line of the Windows screen besides the title.</summary>
@@ -68,8 +77,9 @@ public sealed record WindowRules(AppSettings Settings, DateTimeOffset? SessionSt
 /// Which button works on which window (docs/adr/0021-tela-janelas-do-overlay.md, section 2).
 /// A works on every window. X works on every window but the fixed list and the launcher,
 /// including programs opened before the stream and the user's protected list, because the
-/// program decides (it may ask to save). Y follows exactly the rules of the close-game combo
-/// (<see cref="CloseGameProtection.Check"/>). Pure.
+/// program decides (it may ask to save). Y follows the rules of the close-game combo
+/// (<see cref="CloseGameProtection.Check"/>) and, with <c>overlay.endOpenedBefore</c> on, also takes a program opened
+/// before the stream (CE4, addendum 9). Only this screen does: there the person picks the program by name. Pure.
 /// </summary>
 public static class WindowActionPolicy
 {
@@ -123,9 +133,30 @@ public static class WindowActionPolicy
         {
             CloseGameProtectionReason.None => WindowActionBlock.None,
             CloseGameProtectionReason.UserList => WindowActionBlock.Protected,
-            CloseGameProtectionReason.StartedBeforeSession => WindowActionBlock.StartedBeforeSession,
+            CloseGameProtectionReason.StartedBeforeSession => CheckOpenedBefore(window, rules.Settings),
             CloseGameProtectionReason.Launcher => WindowActionBlock.Launcher,
             _ => WindowActionBlock.Fixed,
+        };
+    }
+
+    /// <summary>Y on a program that was open before the stream (CE4).</summary>
+    private static WindowActionBlock CheckOpenedBefore(DesktopWindow window, AppSettings settings)
+    {
+        if (!settings.Features.IsEnabled(FeatureCatalog.EndOpenedBeforeKey))
+        {
+            return WindowActionBlock.StartedBeforeSession;
+        }
+
+        if (window.Elevated)
+        {
+            return WindowActionBlock.ElevatedOutsideStream;
+        }
+
+        return window.InWindowsFolder switch
+        {
+            false => WindowActionBlock.None,
+            true => WindowActionBlock.WindowsProgram,
+            null => WindowActionBlock.StartedBeforeSession,
         };
     }
 

@@ -125,6 +125,38 @@ A aba Início do overlay (E19b) ganha **"Voltar ao Playnite"**, que segue a regr
 - "Fechar o jogo" pelo overlay é o E19c-2 e terá adendo próprio no ADR 0016. A decisão A também vale para ele: funciona
   mesmo com o combo de fechar desligado em Geral, com confirmação no overlay e as mesmas proteções.
 
+### 9. Adendo (2026-12-25, aceito pelo autor: opção A, CE4): o Y também encerra programa aberto antes da transmissão
+
+**Problema.** Um programa que já estava aberto antes e travou (um navegador na frente do jogo, por exemplo) não obedece ao X, e o Y era recusado
+("aberto antes da transmissão: dá para fechar (X), não finalizar"). Pelo controle, não havia saída. Decisão do autor de 2026-12-23: a pessoa
+pode encerrá-los; a regra abaixo foi aceita em 2026-12-25.
+
+**Decisão.** Muda a linha do **Y** da seção 2 e a alternativa "Y com as mesmas regras do X", só nesta tela e só durante a transmissão:
+1. **Y vale também para programa aberto antes**, depois de uma **pergunta própria**: ele já estava aberto antes, o que não foi salvo se perde, o app
+   não o abre de novo depois, e o X é o caminho para ele poder salvar. A confirma, B cancela.
+2. **Só ele é encerrado, nunca o que ele abriu.** Uma loja que já estava aberta pode ter aberto o jogo de agora. (Programa aberto na transmissão
+   continua como antes: encerra junto o que ele abriu.)
+3. **Continuam recusados:** a lista fixa (Windows, Sunshine, este app), o launcher e os protegidos da pessoa.
+4. **Administrador aberto antes:** recusado no app, com "feche no PC", sem chamar a tarefa elevada. Nada muda no auxiliar (ADR 0017, seção 3; P4).
+5. **Programa do Windows** (arquivo dentro da pasta do Windows): só X. Antes quem o segurava era a regra "aberto antes"; a lista fixa não
+   cita todos. Se a pasta não puder ser lida, também só X.
+6. **Quem abriu o Sunshine, o Playnite ou este app** (uma janela de comando, por exemplo): recusado, com o motivo. Fechá-la derrubaria o que roda
+   dentro dela. Isso só é visto na hora de agir, depois da pergunta, para não procurar os filhos de cada programa a cada 2 s (P13).
+7. **Nada automático usa esta permissão:** combo, "Fechar o jogo", "Encerrar sessão", CE1 e CE3 seguem sem tocar no que já estava aberto (ADR 0016,
+   adendo 15). Tudo é conferido de novo na hora de agir, como na seção 2.
+8. **Interruptor** `overlay.endOpenedBefore`, desligado na primeira preview. O log diz "open before the stream", só com o nome do programa (P11).
+
+**Risco aceito.** O programa encerrado não volta no fim da transmissão, como já acontece com o X (P2: é a pessoa quem escolhe, pelo nome, e a
+pergunta avisa). O que ele tinha aberto sem janela pode ficar rodando.
+
+**Descartado:** liberar o Y só depois de um X que não fechou em 10 s (opção B). Protege mais contra engano, mas põe um passo e uma espera no caso que
+importa, o do programa travado.
+
+**Prova no PC (2026-12-25).** Serviço e leitura reais do Windows contra programas de teste: o travado ignorou o X, o Y o encerrou e o programa que ele
+tinha aberto continuou; os itens 5 e 6 recusaram. Ler a lista com 2 janelas abertas custa 0,5 ms, e só com a aba aberta.
+
+**PR:** CE4 (um só). Falta no aparelho.
+
 ## Alternativas consideradas
 
 - **Listar só os programas da transmissão:** lista menor, mas não dá para trazer à frente um navegador ou um aviso

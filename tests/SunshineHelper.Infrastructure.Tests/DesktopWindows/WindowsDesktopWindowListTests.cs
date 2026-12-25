@@ -16,6 +16,26 @@ public class WindowsDesktopWindowListTests
         windows.Select(w => w.Handle).Distinct().Count().ShouldBe(windows.Count);
     }
 
+    [Theory]
+    [InlineData(@"C:\Windows\System32\cmd.exe", true)]
+    [InlineData(@"c:\WINDOWS\explorer.exe", true)]
+    [InlineData(@"C:\WindowsApps\tool.exe", false)]
+    [InlineData(@"C:\Program Files\Tool\tool.exe", false)]
+    [InlineData(@"D:\Windows\tool.exe", false)]
+    [InlineData("", null)]
+    [InlineData(null, null)]
+    public void Diz_se_o_arquivo_do_programa_esta_na_pasta_do_Windows(string? path, bool? expected)
+    {
+        WindowsDesktopWindowList.IsInFolder(path, @"C:\Windows").ShouldBe(expected);
+        WindowsDesktopWindowList.IsInFolder(path, @"C:\Windows\").ShouldBe(expected);
+    }
+
+    [Fact]
+    public void Pasta_do_Windows_desconhecida_nao_vira_resposta()
+    {
+        WindowsDesktopWindowList.IsInFolder(@"C:\Tool\tool.exe", "").ShouldBeNull();
+    }
+
     [Fact]
     public void Restaurar_uma_janela_que_nao_existe_nao_faz_nada()
     {

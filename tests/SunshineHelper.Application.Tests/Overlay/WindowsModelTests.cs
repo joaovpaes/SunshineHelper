@@ -2,6 +2,7 @@ using Shouldly;
 using SunshineHelper.Application.Controller;
 using SunshineHelper.Application.DesktopWindows;
 using SunshineHelper.Application.Overlay;
+using SunshineHelper.Domain.Features;
 using SunshineHelper.Domain.Session;
 using SunshineHelper.Domain.Settings;
 using Xunit;
@@ -54,6 +55,29 @@ public class WindowsModelTests
 
         model.Target.ShouldBe(_playnite);
         model.IsBusy.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void Y_no_que_ja_estava_aberto_tem_pergunta_propria()
+    {
+        var rules = _rules with { Settings = _rules.Settings with { Features = new FeatureSettings().With(FeatureCatalog.EndOpenedBeforeKey, true) } };
+        var model = new WindowsModel([_game, _chrome with { InWindowsFolder = false }], rules);
+
+        model.Handle(NavInput.Y);
+        model.Confirming.ShouldBe(WindowAction.End);
+        model.ConfirmsOpenedBefore.ShouldBeFalse("the game was opened in the stream");
+        model.Handle(NavInput.Back);
+
+        model.Handle(NavInput.Down);
+        model.Handle(NavInput.X);
+        model.ConfirmsOpenedBefore.ShouldBeFalse("X only asks");
+        model.Handle(NavInput.Back);
+
+        model.Handle(NavInput.Y);
+        model.Confirming.ShouldBe(WindowAction.End);
+        model.ConfirmsOpenedBefore.ShouldBeTrue();
+        model.Handle(NavInput.Confirm).ShouldBe(WindowsRequest.End);
+        model.ConfirmsOpenedBefore.ShouldBeFalse();
     }
 
     [Fact]

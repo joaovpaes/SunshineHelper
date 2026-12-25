@@ -6,6 +6,7 @@ using SunshineHelper.Application.Session;
 using SunshineHelper.Application.Tests.Channel;
 using SunshineHelper.Application.Tests.CloseGame;
 using SunshineHelper.Application.Tests.Session;
+using SunshineHelper.Domain.Features;
 using SunshineHelper.Domain.Session;
 using SunshineHelper.Domain.Settings;
 using Xunit;
@@ -50,6 +51,18 @@ public class WindowActionServiceTests
         _desktop.Windows.Add(window);
         return window;
     }
+
+    /// <summary>Turns <c>overlay.endOpenedBefore</c> on (CE4) and shows the program that was open before the stream.</summary>
+    private DesktopWindow ShowOpenedBefore(bool? inWindowsFolder = false)
+    {
+        SwitchOpenedBefore(true);
+        var window = Show(_chrome) with { InWindowsFolder = inWindowsFolder };
+        _desktop.Windows[^1] = window;
+        return window;
+    }
+
+    private void SwitchOpenedBefore(bool on) =>
+        _settings.Current = _settings.Current with { Features = new FeatureSettings().With(FeatureCatalog.EndOpenedBeforeKey, on) };
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
@@ -213,6 +226,72 @@ public class WindowActionServiceTests
         var game = await _service.EndAsync(Show(_game), Token);
         game.Block.ShouldBe(WindowActionBlock.NoSession);
         _env.Calls.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task Y_no_que_ja_estava_aberto_finaliza_so_ele_e_deixa_o_jogo_que_ele_abriu()
+    {
+        var window = ShowOpenedBefore();
+        _env.Children[_chrome.Id] = [_game, new ProcessIdentity(301, "conhost", _sessionStart.AddHours(-1))];
+
+        (await _service.EndAsync(window, Token)).Status.ShouldBe(WindowActionStatus.Ended);
+
+        _env.Calls.ShouldContain("killOne:300");
+        _env.Calls.ShouldNotContain(call => call.StartsWith("killTree", StringComparison.Ordinal));
+        _env.Running.ShouldContain(_game);
+        _log.Contains(DiagnosticLevel.Info, "ended 'chrome', which was open before the stream; what it had started was left alone").ShouldBeTrue();
+    }
+
+    [Theory]
+    [InlineData("sunshine")]
+    [InlineData("SunshineHelper")]
+    [InlineData("SunshineHelper.LaunchWait")]
+    [InlineData("Playnite.FullscreenApp")]
+    public async Task Y_nao_finaliza_quem_abriu_o_que_a_transmissao_precisa(string child)
+    {
+        var window = ShowOpenedBefore();
+        _env.Children[_chrome.Id] = [new ProcessIdentity(301, child, _sessionStart.AddMinutes(-50))];
+
+        var outcome = await _service.EndAsync(window, Token);
+
+        outcome.ShouldBe(new WindowActionOutcome(WindowActionStatus.Blocked, "chrome", WindowActionBlock.HoldsStream));
+        _env.Calls.ShouldBeEmpty();
+        _log.Contains(DiagnosticLevel.Info, "'chrome' not touched: it started '" + child + "', which the stream needs").ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task O_interruptor_e_a_pasta_do_programa_sao_conferidos_de_novo_na_hora()
+    {
+        var window = ShowOpenedBefore();
+        SwitchOpenedBefore(false);
+        (await _service.EndAsync(window, Token)).Block.ShouldBe(WindowActionBlock.StartedBeforeSession);
+
+        SwitchOpenedBefore(true);
+        _desktop.Windows[^1] = window with { InWindowsFolder = true };
+        (await _service.EndAsync(window, Token)).Block.ShouldBe(WindowActionBlock.WindowsProgram);
+
+        _env.Calls.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task Y_em_administrador_aberto_antes_nem_chega_na_tarefa()
+    {
+        SwitchOpenedBefore(true);
+        _env.AllowTask();
+
+        var outcome = await _service.EndAsync(Show(_chrome, elevated: true), Token);
+
+        outcome.Block.ShouldBe(WindowActionBlock.ElevatedOutsideStream);
+        _env.Calls.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task Y_no_que_ja_estava_aberto_e_nao_some_avisa()
+    {
+        var window = ShowOpenedBefore();
+        _env.Unkillable.Add(_chrome.Id);
+
+        (await _service.EndAsync(window, Token)).Status.ShouldBe(WindowActionStatus.Failed);
     }
 
     [Fact]

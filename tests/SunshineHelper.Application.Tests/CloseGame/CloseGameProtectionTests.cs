@@ -1,5 +1,6 @@
 using Shouldly;
 using SunshineHelper.Application.CloseGame;
+using SunshineHelper.Domain.Features;
 using SunshineHelper.Domain.Session;
 using SunshineHelper.Domain.Settings;
 using Xunit;
@@ -47,6 +48,30 @@ public class CloseGameProtectionTests
 
         CloseGameProtection.Check(almost, _start, _settings).ShouldBe(CloseGameProtectionReason.None);
         CloseGameProtection.Check(before, _start, _settings).ShouldBe(CloseGameProtectionReason.StartedBeforeSession);
+    }
+
+    [Fact]
+    public void O_interruptor_da_aba_Janelas_nao_solta_o_combo_nem_o_Fechar_o_jogo()
+    {
+        AppSettings on = _settings with { Features = new FeatureSettings().With(FeatureCatalog.EndOpenedBeforeKey, true) };
+
+        CloseGameProtection.Check(new ProcessIdentity(2, "chrome", _start.AddHours(-1)), _start, on).ShouldBe(CloseGameProtectionReason.StartedBeforeSession);
+    }
+
+    [Theory]
+    [InlineData("sunshine", true)]
+    [InlineData("sunshinesvc.exe", true)]
+    [InlineData("SunshineHelper", true)]
+    [InlineData("SunshineHelper.LaunchWait", true)]
+    [InlineData("Playnite.FullscreenApp", true)]
+    [InlineData("Playnite.DesktopApp", true)]
+    [InlineData("conhost", false)]
+    [InlineData("obs64", false)]
+    [InlineData("Charlie", false)]
+    [InlineData("", false)]
+    public void Quem_a_transmissao_precisa_ter_aberto(string name, bool expected)
+    {
+        CloseGameProtection.StreamNeeds(name, _settings).ShouldBe(expected);
     }
 
     [Fact]

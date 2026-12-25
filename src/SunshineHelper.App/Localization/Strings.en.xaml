@@ -514,6 +514,8 @@
     <sys:String x:Key="Overlay.Windows.Block.StartedBeforeSession">Opened before the stream: it can be closed (X), not ended.</sys:String>
     <sys:String x:Key="Overlay.Windows.Block.NoSession">No stream is on: nothing is ended from here.</sys:String>
     <sys:String x:Key="Overlay.Windows.Block.ElevatedOutsideStream">An administrator program opened outside the stream: close it on the PC.</sys:String>
+    <sys:String x:Key="Overlay.Windows.Block.WindowsProgram">A Windows program opened before the stream: it can be closed (X), not ended.</sys:String>
+    <sys:String x:Key="Overlay.Windows.Block.HoldsStream">This program opened Sunshine, Playnite or this app: ending it could bring the stream down.</sys:String>
     <sys:String x:Key="Overlay.Hint.BringToFront">Bring to front</sys:String>
     <sys:String x:Key="Overlay.Hint.CloseWindow">Close</sys:String>
     <sys:String x:Key="Overlay.Hint.EndProgram">End</sys:String>
@@ -521,6 +523,7 @@
     <sys:String x:Key="Overlay.Windows.Confirm.CloseText">Asks the window to close, like clicking its X. The program may ask whether you want to save.</sys:String>
     <sys:String x:Key="Overlay.Windows.Confirm.End">End '{0}'?</sys:String>
     <sys:String x:Key="Overlay.Windows.Confirm.EndText">Ends the program and what it opened, without asking: all its windows close and anything not saved is lost.</sys:String>
+    <sys:String x:Key="Overlay.Windows.Confirm.EndOpenedBeforeText">It was already open before the stream. All its windows close, anything not saved is lost and the app does not open it again later. To let it save, cancel and use X (Close).</sys:String>
     <sys:String x:Key="Overlay.Windows.FocusRefused">Windows did not let the app bring this window to the front. Use Alt+Tab on the PC.</sys:String>
     <sys:String x:Key="Overlay.Windows.Closing">Asking it to close…</sys:String>
     <sys:String x:Key="Overlay.Windows.Ending">Ending…</sys:String>
@@ -763,6 +766,8 @@
     <sys:String x:Key="Feature.CurtainExit.Hint">Is the curtain that connects, opens or closes a game up for more than 15 s? It shows a way out on the B button: "Back to Playnite" or, while connecting, "See the screen". To keep waiting, press nothing. Going back to Playnite closes nothing: if the game still opens later, it shows up as usual. When Steam or another store needs your attention, B also goes back to Playnite. If you open the store and close it, the curtain comes back with the same way out and, with no game after 30 s, goes to Playnite on its own. While the way out is on screen, a game that is opening behind the curtain also gets the B button.</sys:String>
     <sys:String x:Key="Feature.EndLeftovers.Name">Close what keeps the stream open</sys:String>
     <sys:String x:Key="Feature.EndLeftovers.Hint">You chose "End session", or left by Playnite's menu, and the stream went on? What usually holds it is a store that Playnite opened, such as Battle.net. The app asks it to close and, after 15 s, ends it. The same goes for a program without a window that was opened in the stream. Another program with a window, or one you protected, is never ended on its own: the curtain asks. If the stream does not end, it says so too. What was open before the stream is not touched. If you leave by Playnite's menu with a game open, nothing is closed. If the store was downloading something or sending a saved game to the cloud, that stops halfway and goes on when it opens again.</sys:String>
+    <sys:String x:Key="Feature.EndOpenedBefore.Name">End programs opened before the stream</sys:String>
+    <sys:String x:Key="Feature.EndOpenedBefore.Hint">On the Windows tab of the overlay, Y (End) also works on a program that was already open before the stream, such as a browser that froze in front of the game. The app asks first. Anything not saved is lost, and the program is not opened again at the end. Only that program is ended: a game it opened goes on. Windows, Sunshine, this app, Playnite, your protected list and administrator programs opened before stay out. Nothing is ended on its own: only what you pick on the list.</sys:String>
     <sys:String x:Key="Feature.HideCursor.Name">Hide the mouse during the stream</sys:String>
     <sys:String x:Key="Feature.HideCursor.Hint">The mouse pointer disappears while the stream lasts, on the PC and on the device, and comes back as it was at the end. If the app closes with an error, it comes back when the app opens again or when you restart the PC. To show the mouse during the stream, use the "Mouse" row on the overlay's Settings and features tab.</sys:String>
     <sys:String x:Key="Overlay.Item.EndSession">End session</sys:String>

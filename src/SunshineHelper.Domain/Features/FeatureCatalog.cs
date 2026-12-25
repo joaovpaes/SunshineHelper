@@ -69,6 +69,10 @@ public static class FeatureCatalog
     /// docs/adr/0068-encerrar-sessao-pelo-overlay.md).</summary>
     public const string EndLeftoversKey = "closeGame.endLeftovers";
 
+    /// <summary>Y on the overlay's Windows tab also ends a program that was open before the stream, after its own question (CE4,
+    /// addendum 9 of docs/adr/0021-tela-janelas-do-overlay.md).</summary>
+    public const string EndOpenedBeforeKey = "overlay.endOpenedBefore";
+
     public static IReadOnlyList<FeatureDefinition> All { get; } =
     [
         new FeatureDefinition(MutePlayniteDuringGameKey, "Feature.MutePlayniteDuringGame", OnByDefault: true, Group: FeatureGroup.Preference),
@@ -81,6 +85,7 @@ public static class FeatureCatalog
         new FeatureDefinition(EndStuckGameKey, "Feature.EndStuckGame", Group: FeatureGroup.Testing),
         new FeatureDefinition(CurtainExitKey, "Feature.CurtainExit", Group: FeatureGroup.Testing),
         new FeatureDefinition(EndLeftoversKey, "Feature.EndLeftovers", Group: FeatureGroup.Testing),
+        new FeatureDefinition(EndOpenedBeforeKey, "Feature.EndOpenedBefore", Group: FeatureGroup.Testing),
     ];
 
     /// <summary>The switches of one card of the General screen, in catalog order.</summary>
