@@ -50,8 +50,13 @@ GitHub (Actions › Run workflow); os nomes dos campos desse workflow **a confir
 - [ ] Issue "Teste da <etiqueta>" criada (modelo `teste-semana.yml`; candidata usa `teste-candidata.yml`) com uma
       caixa por roteiro do que mudou
 - [ ] Recurso novo atrás de interruptor, **desligado** (na candidata: no estado decidido para a estável)
-- [ ] Versão que muda o `SunshineHelper.Elevated.exe`: instalação (Remover e Permitir) e JR2 provados sem exceção do
-      Defender, com o arquivo da CI; sem mudança, não repetir o aviso antigo do Defender nas notas
+- [ ] **Rotina por versão (E6, adendo do ADR 0047):** o script diz se o auxiliar de administrador mudou desde a versão anterior. Mudou:
+      a issue de teste leva a caixa "Auxiliar de administrador: Remover e Permitir, JR2, sem exceção e sem alerta do Defender", marcada
+      depois da prova com o arquivo da CI (a estável exige). Não mudou: nada, nem a caixa
+- [ ] **Defender:** o script lê os alertas deste PC desde a versão anterior. Sem alerta, as notas não falam dele. Com alerta: reabrir
+      D-DEFENDER-AUXILIAR, enviar o arquivo da CI ao WDSI e pôr "Known warning" / "Aviso conhecido" com o SHA-256, sem mandar desligar a proteção
+- [ ] **Assinatura:** o pacote só sai se todos os programas estiverem sem assinatura ou todos com assinatura aceita
+      (`scripts/ci-check-signature.ps1`); as notas dizem qual dos dois em "Code signing policy"
 - [ ] Nenhum problema bloqueante aberto da versão anterior (ou justificativa no corpo)
 Só publique depois do **"pode publicar"** do usuário. Candidata e estável exigem **"pode promover"**.
 

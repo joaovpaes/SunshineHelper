@@ -515,6 +515,17 @@ jobs:
           if (-not $gate -or -not $fake) { throw 'Published SunshineHelper.LaunchWait.exe or the pretend Playnite not found.' }
           ./scripts/ci-smoke-launchwait.ps1 -GateExe $gate.FullName -FakePlayniteExe $fake.FullName
 
+      # E6: the same check as in the package of a version (build-package.yml), so it is known to work before a release needs it.
+      - name: The published programs are all unsigned or all signed (ADR 0047)
+        shell: pwsh
+        run: |
+          $programs = foreach ($name in 'Trigger', 'Elevated', 'LaunchWait') {
+            Get-ChildItem -Path "src/SunshineHelper.$name/bin/Release" -Recurse -Filter "SunshineHelper.$name.exe" |
+              Where-Object { $_.DirectoryName -like '*publish*' } | Select-Object -First 1
+          }
+          if (@($programs).Count -ne 3) { throw 'A published program was not found.' }
+          ./scripts/ci-check-signature.ps1 -Path $programs.FullName
+
       - name: The published auxiliary ignores variables that load DLLs (ADR 0017)
         # The elevated-close mode runs elevated with the user's environment, which any program of the
         # user can change. A .NET runtime that honored a custom GC, a startup hook or a profiler from

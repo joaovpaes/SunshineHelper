@@ -453,6 +453,7 @@ oscila)
   `tools/verificar_rapido.ps1` (antes do push)
 - `.github/workflows/ci.yml` e os passos em `scripts/`: `scripts/ci-test.sh` (roda os testes e nomeia o que travou), `scripts/ci-smoke-*.ps1` (programas publicados),
   `scripts/check-coverage.ps1`
+- Versão: `tools/checar_publicacao.py` (o que falta para publicar), `.github/workflows/build-package.yml` (o pacote) e `scripts/ci-check-signature.ps1` (a assinatura)
 
 **Testes:** `tools/test_*.py`, um por ferramenta
 **Antes de mexer:** ADR 0036; `docs/regras/git-e-releases.md`. Erro de compilador ou de CI, em qualquer área: skill `sh-armadilhas-compilador`

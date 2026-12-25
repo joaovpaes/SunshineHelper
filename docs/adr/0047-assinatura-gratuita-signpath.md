@@ -42,6 +42,10 @@ Defender, o auxiliar gerado pela CI (`preview.5`) foi instalado e usado em duas 
   com a explicação e o SHA-256, sem orientar a desligar a proteção.
 - Não instalar auxiliar compilado no PC: foi essa a cópia que gerou o alerta.
 
+**Como se cumpre (E6, 2026-12-25):** `tools/checar_publicacao.py` compara o código do auxiliar com o da versão anterior e pede a caixa da
+prova na issue de teste; lê os alertas 1116 e 1117 deste PC e, com alerta, barra a versão sem o aviso nas notas; uma prova que ficou
+devendo passa para a versão seguinte. A assinatura, quando houver, é conferida ao montar o pacote (`scripts/ci-check-signature.ps1`).
+
 **Alternativa descartada:** aviso nas notas e envio ao WDSI em toda versão (revisão 40 do plano). Assustaria o usuário por um
 alerta que não se repetiu.
 
