@@ -7,7 +7,7 @@ namespace SunshineHelper.Infrastructure.Launcher;
 /// <summary><see cref="IEndSessionPlaynite"/> over Windows (docs/adr/0068-encerrar-sessao-pelo-overlay.md).</summary>
 public sealed class WindowsEndSessionPlaynite : IEndSessionPlaynite
 {
-    private const string GateProcessName = "SunshineHelper.LaunchWait";
+    internal const string GateProcessName = "SunshineHelper.LaunchWait";
 
     private static readonly string[] _playniteNames = ["Playnite.FullscreenApp", WindowsPlayniteRestartProbe.DesktopProcessName];
 

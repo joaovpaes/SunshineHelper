@@ -1,3 +1,4 @@
+using System.Globalization;
 using SunshineHelper.Application.Diagnostics;
 using SunshineHelper.Domain.Launcher;
 
@@ -51,12 +52,38 @@ public interface IPlayniteSafeStart
     SafeStartClearResult Clear();
 }
 
+/// <summary>What the app told the gate after it closed Playnite to end the session.</summary>
+public enum LaunchWaitNotice
+{
+    None,
+
+    /// <summary>Leave now (addendum 12 of ADR 0062).</summary>
+    Release,
+
+    /// <summary>Say which programs still hold the stream and leave after the last of them (addendum 13).</summary>
+    LeaveLast,
+}
+
 /// <summary>The app's notice that it closed Playnite to end the session
-/// (addendum 12 of docs/adr/0062-porteiro-da-transmissao-playnite-ja-aberto.md).</summary>
+/// (addenda 12 and 13 of docs/adr/0062-porteiro-da-transmissao-playnite-ja-aberto.md).</summary>
 public interface ILaunchWaitRelease
 {
-    /// <summary>Waits up to <paramref name="timeout"/>; true as soon as the app gave the notice.</summary>
-    Task<bool> WaitAsync(TimeSpan timeout, CancellationToken cancellationToken);
+    /// <summary>Waits up to <paramref name="timeout"/>; answers as soon as the app gave a notice.</summary>
+    Task<LaunchWaitNotice> WaitAsync(TimeSpan timeout, CancellationToken cancellationToken);
+}
+
+/// <summary>The programs Sunshine counts as part of the stream: it opened the gate inside a group, everything born from the gate is in it,
+/// and only a program inside can list it (addendum 13).</summary>
+public interface IStreamGroupReport
+{
+    /// <summary>The ids of the others in the group; null when Windows does not say.</summary>
+    IReadOnlyList<int>? Others();
+
+    /// <summary>Leaves the list for the app. False when it could not be written.</summary>
+    bool Write(IReadOnlyList<int> ids);
+
+    /// <summary>Takes the list away.</summary>
+    void Clear();
 }
 
 /// <summary>
@@ -71,7 +98,8 @@ public sealed class LaunchWaitService(
     Func<TimeSpan, CancellationToken, Task> delay,
     IPlayniteRestartProbe? restart = null,
     IPlayniteSafeStart? safeStart = null,
-    ILaunchWaitRelease? release = null)
+    ILaunchWaitRelease? release = null,
+    IStreamGroupReport? group = null)
 {
     private const string Area = "launchWait";
 
@@ -81,6 +109,10 @@ public sealed class LaunchWaitService(
     /// <summary>How long the gate looks for desktop Playnite after the fullscreen one closed: switching modes may
     /// leave a moment with neither running (addendum 11).</summary>
     public static TimeSpan ModeSwitchGrace { get; } = TimeSpan.FromSeconds(3);
+
+    /// <summary>How long the gate stays for the programs that hold the stream: more than the app takes to close them, so it is only
+    /// reached when the app is gone.</summary>
+    public static TimeSpan LeaveLastTimeout { get; } = TimeSpan.FromSeconds(120);
 
     private static readonly TimeSpan _shutdownReading = TimeSpan.FromMilliseconds(250);
 
@@ -109,15 +141,18 @@ public sealed class LaunchWaitService(
 
         long started = time.GetTimestamp();
         LaunchWaitState state = LaunchWaitState.Initial;
-        bool released = false;
+        LaunchWaitNotice notice = LaunchWaitNotice.None;
         while (true)
         {
             bool running = target.IsRunning();
 
             // The notice only saves the waiting to be sure: with any Playnite open it counts for nothing.
-            if (released && !running && restart?.DesktopOpen() != true)
+            if (notice != LaunchWaitNotice.None && !running && restart?.DesktopOpen() != true)
             {
-                End(DiagnosticLevel.Info, "closed by the app");
+                string left = notice == LaunchWaitNotice.LeaveLast && release is not null && group is not null
+                    ? await LeaveLastAsync(release, group, cancellationToken).ConfigureAwait(false)
+                    : string.Empty;
+                End(DiagnosticLevel.Info, "closed by the app" + left);
                 return;
             }
 
@@ -144,8 +179,51 @@ public sealed class LaunchWaitService(
             }
             else
             {
-                released = await release.WaitAsync(LaunchWaitRule.ReadingInterval, cancellationToken).ConfigureAwait(false);
+                notice = await release.WaitAsync(LaunchWaitRule.ReadingInterval, cancellationToken).ConfigureAwait(false);
             }
+        }
+    }
+
+    /// <summary>Tells the app who still holds the stream and waits for them to go; the app does the closing. Returns what to add to
+    /// the last line.</summary>
+    private async Task<string> LeaveLastAsync(ILaunchWaitRelease notices, IStreamGroupReport report, CancellationToken cancellationToken)
+    {
+        long asked = time.GetTimestamp();
+        IReadOnlyList<int> told = [];
+        try
+        {
+            while (true)
+            {
+                if (report.Others() is not { } others)
+                {
+                    return "; Windows did not say who is left";
+                }
+
+                if (others.Count == 0)
+                {
+                    return told.Count == 0 ? string.Empty : "; nobody is left";
+                }
+
+                if (!others.SequenceEqual(told))
+                {
+                    if (!report.Write(others))
+                    {
+                        return "; the list of who is left could not be written";
+                    }
+
+                    told = others;
+                }
+
+                if (time.GetElapsedTime(asked) >= LeaveLastTimeout
+                    || await notices.WaitAsync(_shutdownReading, cancellationToken).ConfigureAwait(false) == LaunchWaitNotice.Release)
+                {
+                    return string.Create(CultureInfo.InvariantCulture, $"; programs still open: {others.Count}");
+                }
+            }
+        }
+        finally
+        {
+            report.Clear();
         }
     }
 

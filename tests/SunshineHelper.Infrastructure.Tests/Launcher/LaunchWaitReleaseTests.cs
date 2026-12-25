@@ -1,4 +1,5 @@
 using Shouldly;
+using SunshineHelper.Application.Launcher;
 using SunshineHelper.Infrastructure.Launcher;
 using Xunit;
 
@@ -16,8 +17,27 @@ public sealed class LaunchWaitReleaseTests
 
         LaunchWaitRelease.Signal(_name).ShouldBeTrue();
 
-        (await gate.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken)).ShouldBeTrue();
-        (await gate.WaitAsync(TimeSpan.Zero, TestContext.Current.CancellationToken)).ShouldBeFalse();
+        (await gate.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken)).ShouldBe(LaunchWaitNotice.Release);
+        (await gate.WaitAsync(TimeSpan.Zero, TestContext.Current.CancellationToken)).ShouldBe(LaunchWaitNotice.None);
+    }
+
+    [Fact]
+    public async Task The_notice_to_leave_last_is_another_one()
+    {
+        using LaunchWaitRelease gate = LaunchWaitRelease.TryCreate(_name).ShouldNotBeNull();
+
+        LaunchWaitRelease.SignalLeaveLast(_name).ShouldBeTrue();
+
+        (await gate.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken)).ShouldBe(LaunchWaitNotice.LeaveLast);
+    }
+
+    // A gate from before CE3 only creates the first event.
+    [Fact]
+    public void An_older_gate_is_not_asked_to_leave_last()
+    {
+        using var older = new EventWaitHandle(false, EventResetMode.AutoReset, _name);
+
+        LaunchWaitRelease.SignalLeaveLast(_name).ShouldBeFalse();
     }
 
     [Fact]

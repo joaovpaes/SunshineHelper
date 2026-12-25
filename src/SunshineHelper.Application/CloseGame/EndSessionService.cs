@@ -70,7 +70,8 @@ public sealed class EndSessionService(
     SessionStatusReader status,
     TimeProvider time,
     Func<TimeSpan, CancellationToken, Task> delay,
-    IDiagnosticLog log)
+    IDiagnosticLog log,
+    StreamLeftovers? leftovers = null)
 {
     private const string Area = "endSession";
 
@@ -197,11 +198,22 @@ public sealed class EndSessionService(
         }
 
         int ms = (int)time.GetElapsedTime(asked).TotalMilliseconds;
-        string gate = playnite.ReleaseGate() ? "the gate was told" : "the gate was not told and waits by itself";
+        string gate = leftovers is { On: true }
+            ? await CloseLeftoversAsync(leftovers, cancellationToken).ConfigureAwait(false)
+            : ReleaseGate();
         StageChanged?.Invoke(EndSessionStage.EndingStream);
         log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.EndSessionDone, string.Create(CultureInfo.InvariantCulture, $"Playnite closed in {ms} ms; {gate}"));
         return new EndSessionOutcome(EndSessionResult.Ended);
     }
+
+    /// <summary>Closes what Playnite opened and would keep the stream going (CE3), and says how the gate left.</summary>
+    private async Task<string> CloseLeftoversAsync(StreamLeftovers leftovers, CancellationToken cancellationToken)
+    {
+        StreamLeftoversResult result = await leftovers.CloseAsync(cancellationToken).ConfigureAwait(false);
+        return result == StreamLeftoversResult.Gone ? "nobody holds the stream and the gate left" : ReleaseGate() + "; what was left: " + result;
+    }
+
+    private string ReleaseGate() => playnite.ReleaseGate() ? "the gate was told" : "the gate was not told and waits by itself";
 
     /// <summary>True as soon as <paramref name="done"/> holds; false when <paramref name="limit"/> passes first.</summary>
     private async Task<bool> WaitAsync(Func<bool> done, TimeSpan limit, CancellationToken cancellationToken)

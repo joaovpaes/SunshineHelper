@@ -349,20 +349,114 @@ public sealed class LaunchWaitServiceTests
         _log.Lines[^1].ShouldNotEndWith("closed by the app");
     }
 
+    // Addendum 13 (CE3): Playnite is closed and the app asks who still holds the stream.
+    [Fact]
+    public async Task LeavesAfterTheLastProgramThatHoldsTheStream()
+    {
+        var group = new FakeGroup([5604, 27856], [27856], [27856], []);
+
+        await RunAsync(OpenThenClosed(), new FakeProbe(), release: new FakeRelease(_time, saysAfter: 1, LaunchWaitNotice.LeaveLast), group: group);
+
+        group.Written.ShouldBe(["5604,27856", "27856"]);
+        group.Cleared.ShouldBeTrue();
+        _log.Lines[^1].ShouldBe("launchWait: ending ('Playnite.FullscreenApp.exe'): closed by the app; nobody is left");
+    }
+
+    [Fact]
+    public async Task LeavesAtOnceWhenNobodyHoldsTheStream()
+    {
+        var group = new FakeGroup(looks: [[]]);
+
+        await RunAsync(OpenThenClosed(), new FakeProbe(), release: new FakeRelease(_time, saysAfter: 1, LaunchWaitNotice.LeaveLast), group: group);
+
+        group.Written.ShouldBeEmpty();
+        _log.Lines[^1].ShouldEndWith(": closed by the app");
+    }
+
+    [Fact]
+    public async Task LeavesWhenTheAppGivesUpOnThePrograms()
+    {
+        var release = new FakeRelease(_time, saysAfter: 1, LaunchWaitNotice.LeaveLast) { ReleasesAfter = 5 };
+        DateTimeOffset started = _time.Now;
+
+        await RunAsync(OpenThenClosed(), new FakeProbe(), release: release, group: new FakeGroup([5604]));
+
+        (_time.Now - started).ShouldBeLessThan(TimeSpan.FromSeconds(5));
+        _log.Lines[^1].ShouldEndWith("closed by the app; programs still open: 1");
+    }
+
+    [Fact]
+    public async Task DoesNotStayForeverWhenTheAppIsGone()
+    {
+        DateTimeOffset started = _time.Now;
+
+        await RunAsync(OpenThenClosed(), new FakeProbe(), release: new FakeRelease(_time, saysAfter: 1, LaunchWaitNotice.LeaveLast), group: new FakeGroup([5604]));
+
+        (_time.Now - started).ShouldBeInRange(LaunchWaitService.LeaveLastTimeout, LaunchWaitService.LeaveLastTimeout + TimeSpan.FromSeconds(1));
+        _log.Lines[^1].ShouldEndWith("programs still open: 1");
+    }
+
+    [Theory]
+    [InlineData(true, "; Windows did not say who is left")]
+    [InlineData(false, "; the list of who is left could not be written")]
+    public async Task LeavesAsBeforeWhenTheAppCannotBeTold(bool unknown, string reason)
+    {
+        var group = new FakeGroup([5604]) { Unknown = unknown, Writes = false };
+
+        await RunAsync(OpenThenClosed(), new FakeProbe(), release: new FakeRelease(_time, saysAfter: 1, LaunchWaitNotice.LeaveLast), group: group);
+
+        _log.Lines[^1].ShouldEndWith("closed by the app" + reason);
+    }
+
+    private static FakeTarget OpenThenClosed() => new(openBefore: false, true, false);
+
+    /// <summary>Who is in the group at each look; the last look repeats.</summary>
+    private sealed class FakeGroup(params int[][] looks) : IStreamGroupReport
+    {
+        private int _look;
+
+        public bool Unknown { get; init; }
+
+        public bool Writes { get; init; } = true;
+
+        public List<string> Written { get; } = [];
+
+        public bool Cleared { get; private set; }
+
+        public IReadOnlyList<int>? Others() => Unknown ? null : looks[Math.Min(_look++, looks.Length - 1)];
+
+        public bool Write(IReadOnlyList<int> ids)
+        {
+            Written.Add(string.Join(',', ids));
+            return Writes;
+        }
+
+        public void Clear() => Cleared = true;
+    }
+
     /// <summary>The app's notice arrives during the wait number <paramref name="saysAfter"/>.</summary>
-    private sealed class FakeRelease(FakeTimeProvider time, int saysAfter) : ILaunchWaitRelease
+    private sealed class FakeRelease(FakeTimeProvider time, int saysAfter, LaunchWaitNotice notice = LaunchWaitNotice.Release) : ILaunchWaitRelease
     {
         private int _waits;
 
-        public Task<bool> WaitAsync(TimeSpan timeout, CancellationToken cancellationToken)
+        /// <summary>The wait during which the app says "leave now" after its first notice.</summary>
+        public int? ReleasesAfter { get; init; }
+
+        public Task<LaunchWaitNotice> WaitAsync(TimeSpan timeout, CancellationToken cancellationToken)
         {
-            bool says = ++_waits == saysAfter;
-            time.Now += says ? TimeSpan.FromMilliseconds(100) : timeout;
-            return Task.FromResult(says);
+            _waits++;
+            LaunchWaitNotice said = _waits == saysAfter ? notice : _waits == ReleasesAfter ? LaunchWaitNotice.Release : LaunchWaitNotice.None;
+            time.Now += said == LaunchWaitNotice.None ? timeout : TimeSpan.FromMilliseconds(100);
+            return Task.FromResult(said);
         }
     }
 
-    private Task RunAsync(FakeTarget target, IPlayniteRestartProbe? probe = null, FakeSafeStart? safeStart = null, ILaunchWaitRelease? release = null)
+    private Task RunAsync(
+        FakeTarget target,
+        IPlayniteRestartProbe? probe = null,
+        FakeSafeStart? safeStart = null,
+        ILaunchWaitRelease? release = null,
+        IStreamGroupReport? group = null)
     {
         if (safeStart is not null)
         {
@@ -373,7 +467,7 @@ public sealed class LaunchWaitServiceTests
         {
             _time.Now += delay;
             return Task.CompletedTask;
-        }, probe, safeStart, release);
+        }, probe, safeStart, release, group);
 
         return service.RunAsync(TestContext.Current.CancellationToken);
     }

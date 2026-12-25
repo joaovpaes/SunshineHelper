@@ -42,3 +42,7 @@
 
 ## Histórico
 `docs/historico/ESTADO-ate-2026-12-22.md` tem o texto inteiro até esta data (não ler na rotina)
+
+## Movido em 2026-12-24
+- **REF3 e REF4 feitos:** erro pego deixa o motivo no log (`orchestrator#1011` a `#1015`; `[9010]` em tarefa, relógio e laço) e o app segue; a espera
+  do foco saiu da linha da tela

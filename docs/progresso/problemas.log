@@ -382,3 +382,4 @@
 2026-12-24 | D-PLAYNITE-PRESO-EM-EXECUCAO | resolvido | 1 | Mesclado (#622): feat(close): Ask about the game when ending the session or leaving by its menu (CE1c) | PR #622
 2026-12-24 | D-CORTINA-SEM-CAPA-RETOMADA | resolvido | 0 | Mesclado (#623): fix(curtain): Know the open game after resuming and ignore the controller under the overlay (CE2a) | PR #623
 2026-12-24 | D-CORTINA-RESPONDE-NO-OVERLAY | resolvido | 1 | Mesclado (#623): fix(curtain): Know the open game after resuming and ignore the controller under the overlay (CE2a) | PR #623
+2026-12-24 | D-LOJA-FECHADA-CORTINA | resolvido | 0 | Mesclado (#625): feat(curtain): Bring the curtain back from the store with the way out (CE2c) | PR #625
