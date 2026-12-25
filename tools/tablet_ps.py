@@ -8,6 +8,7 @@ SHELL = shutil.which("powershell") or shutil.which("pwsh")
 
 # O texto de cada função pedida, esteja em que arquivo estiver. Uma que não existe para o teste: sem ela, o falso passaria no lugar.
 FUNCOES = r"""
+$toolsFolder = 'TOOLS'
 function Get-ToolFunction([string[]]$Names) {
     $found = @{}
     foreach ($file in Get-ChildItem -LiteralPath 'TOOLS' -Filter 'tablet_*.ps1') {

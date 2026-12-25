@@ -131,6 +131,8 @@ public enum CurtainActions
 /// <param name="ConfirmReads">Readings in a row with the target in front before the curtain leaves.</param>
 /// <param name="Exit">How long before the way out shows up; null while its switch is off (CE2). Of 1303 curtains measured, 60
 /// lasted longer.</param>
+/// <param name="AfterStore">The most a start waits for the game once the store the person went to see left the front; null for a
+/// whole limit again, while that switch is off. Of 401 starts measured, 1 took longer than this from its beginning.</param>
 /// <param name="LauncherAttention">How long a launcher may keep coming back to the front before the notice.</param>
 /// <param name="LauncherGone">A launcher not seen for this long starts the count again.</param>
 public sealed record CurtainTimings(
@@ -150,7 +152,8 @@ public sealed record CurtainTimings(
     TimeSpan PlayniteLeft,
     TimeSpan EndTail,
     int ConfirmReads,
-    TimeSpan? Exit = null)
+    TimeSpan? Exit = null,
+    TimeSpan? AfterStore = null)
 {
     public static CurtainTimings Default { get; } = new(
         Connect: TimeSpan.FromSeconds(60),
@@ -171,7 +174,12 @@ public sealed record CurtainTimings(
         ConfirmReads: 2);
 
     /// <summary>With the way out (CE2). A hidden store is asked about at the same moment, so the bar does not change twice.</summary>
-    public static CurtainTimings WithExit { get; } = Default with { Exit = TimeSpan.FromSeconds(15), LauncherQuiet = TimeSpan.FromSeconds(15) };
+    public static CurtainTimings WithExit { get; } = Default with
+    {
+        Exit = TimeSpan.FromSeconds(15),
+        LauncherQuiet = TimeSpan.FromSeconds(15),
+        AfterStore = TimeSpan.FromSeconds(30),
+    };
 
     public TimeSpan LimitOf(CurtainKind kind) => kind switch
     {
@@ -371,7 +379,7 @@ public static partial class CurtainRule
             // A launcher changes windows while it works: it left only when it was not seen for a while.
             return state.LauncherLastSeen is { } seen && now - seen <= timings.LauncherGone
                 ? new(state, CurtainActions.None)
-                : new(Covering(state.Kind, now, timings) with { AttentionAsked = true }, CurtainActions.Show);
+                : OfferExit(new(BackFromStore(state.Kind, now, timings), CurtainActions.Show), now, timings);
         }
 
         if (now >= state.Deadline && !(now < state.GameEndsBy + timings.StuckGame))

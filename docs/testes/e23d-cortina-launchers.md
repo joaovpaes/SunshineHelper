@@ -9,6 +9,9 @@
 **Antes:** extensão 1.6.0 do Playnite; a cortina (PV13f) e os avisos do Playnite (PV13e) não têm mais
 interruptor.
 
+Com `transitions.curtainExit` ligado (CE2), o aviso do passo 4 vem aos 15 s, **B** volta ao Playnite nos passos 2 e 4, e a cortina que volta depois
+da loja já mostra a saída. A loja e a saída têm caso próprio no teste do tablet: `tools/tablet_e2e.ps1 -Only saida`.
+
 No tablet (AP4), o Claude conduz com o controle virtual:
 
 1. [ ] **Dado** o Playnite na tela, **quando** iniciar JR3 e JR4, **então** a janela da loja é minimizada atrás da cortina e o

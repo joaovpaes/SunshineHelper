@@ -266,6 +266,49 @@ public sealed class CurtainExitTests : CurtainServiceTest
         _screen.ShouldBe(["show", "update"], "one bar, drawn once");
     }
 
+    // D-LOJA-FECHADA-CORTINA, as on 2026-12-23: the person opened the store and closed it without starting the game.
+    [Fact]
+    public void Closing_the_store_brings_the_curtain_back_with_the_way_out_and_B_goes_to_Playnite()
+    {
+        AskAboutSteam();
+        Press(GamepadButtons.A);
+        _service.Tick();
+        _service.NeedsController.ShouldBeFalse("the person uses the store");
+        _screen.Clear();
+        _env.Focus(_playnite);
+        _covers = false;
+
+        Wait(3);
+
+        _screen.ShouldBe(["show", "no-retracted"]);
+        _view!.Attention.ShouldBeNull();
+        _view.Exit.ShouldBe(CurtainExit.BackToPlaynite);
+        _service.NeedsController.ShouldBeTrue();
+        _cursor.State.ShouldBe(true);
+
+        Press(GamepadButtons.B);
+
+        _view!.Kind.ShouldBe(CurtainKind.BackToPlaynite);
+        _live.Current.Game.FollowedByPlaynite.ShouldBe(false);
+    }
+
+    [Fact]
+    public void With_no_game_30_seconds_after_the_store_the_curtain_goes_to_Playnite_by_itself()
+    {
+        AskAboutSteam();
+        Press(GamepadButtons.A);
+        _env.Focus(_playnite);
+        _covers = false;
+        Wait(3);
+
+        Wait(29.75);
+        _view!.Kind.ShouldBe(CurtainKind.Launch);
+        Wait(0.25);
+
+        _view.Kind.ShouldBe(CurtainKind.BackToPlaynite);
+        _screen.ShouldContain("timeout");
+    }
+
     // What is written on the screen is what the button does, whatever the switch says by then.
     [Fact]
     public void Turning_the_switch_off_with_the_way_out_on_screen_keeps_its_button()

@@ -30,7 +30,8 @@
   e volta sozinha), **B** volta ao Playnite; esperar não pede botão (`transitions.curtainExit` desligado: B continua esperando).
   Nunca fechar janelas por conta própria.
 - **Saída escrita (CE2):** cortina que passa de 15 s mostra no rodapé a mesma barra da tela 38, só com o **B**: "Voltar ao Playnite" ou, ao
-  conectar, "Ver a tela". Uma barra por vez; a pergunta sobre o jogo toma o lugar dela.
+  conectar, "Ver a tela". Uma barra por vez; a pergunta sobre o jogo toma o lugar dela. A cortina que volta
+  depois da loja já vem com a saída.
 
 ## Cartões da cortina (ADR 0060)
 - Formato **3:4** (168 × 224 px no desenho de 1240 × 697 do protótipo, que escala com a altura da tela), cantos `LG`, sombra 3, véu escuro embaixo (de transparente a 72% preto)

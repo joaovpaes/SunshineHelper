@@ -52,6 +52,19 @@ public static partial class CurtainRule
         _ => null,
     };
 
+    /// <summary>The curtain again, after the store the person went to see. The way out is there from the start: they may have closed it
+    /// (D-LOJA-FECHADA-CORTINA). It does not go back to Playnite at once because a store also hides when the game is about to open, and
+    /// from outside both look the same.</summary>
+    private static CurtainState BackFromStore(CurtainKind kind, DateTimeOffset now, CurtainTimings timings)
+    {
+        CurtainState back = Covering(kind, now, timings) with { AttentionAsked = true };
+        return back with
+        {
+            ExitAt = back.ExitAt is null ? null : now,
+            Deadline = kind == CurtainKind.Launch && timings.AfterStore is { } wait ? now + wait : back.Deadline,
+        };
+    }
+
     /// <summary>The way out shows up on a curtain that asks nothing. It takes the place of a question that just left.</summary>
     private static CurtainStep OfferExit(CurtainStep step, DateTimeOffset now, CurtainTimings timings) =>
         timings.Exit is not null && step.State is { Phase: CurtainPhase.Covering, Exit: false, ExitAt: { } at } && now >= at
