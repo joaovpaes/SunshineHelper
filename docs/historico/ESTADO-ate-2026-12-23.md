@@ -46,3 +46,4 @@
 ## Movido em 2026-12-24
 - **REF3 e REF4 feitos:** erro pego deixa o motivo no log (`orchestrator#1011` a `#1015`; `[9010]` em tarefa, relógio e laço) e o app segue; a espera
   do foco saiu da linha da tela
+- **FL2 a FL4 feitas:** imagem do jogo na troca de resolução, relógio do overlay (`StreamTimer`) e quadros próprios (`ScreenPacedMove`) (saiu do ESTADO em 2026-12-25)

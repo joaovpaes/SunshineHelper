@@ -137,12 +137,15 @@ public partial class OverlayWindow
 
         string program = target.Process is { } identity ? DisplayName(identity.Name) : Text("Overlay.Windows.UnknownProgram");
         bool close = action == WindowAction.Close;
+        string text = close ? "Overlay.Windows.Confirm.CloseText"
+            : model.Windows.ConfirmsOpenedBefore ? "Overlay.Windows.Confirm.EndOpenedBeforeText"
+            : "Overlay.Windows.Confirm.EndText";
         ShowConfirm(
             "Icon.Power",
             Br("Brush.DangerTint"),
             _danger,
             Fill(close ? "Overlay.Windows.Confirm.Close" : "Overlay.Windows.Confirm.End", program),
-            Text(close ? "Overlay.Windows.Confirm.CloseText" : "Overlay.Windows.Confirm.EndText"),
+            Text(text),
             null,
             Text("Overlay.Confirm.Confirm"),
             Text("Overlay.Confirm.Cancel"));

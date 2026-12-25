@@ -1,6 +1,9 @@
 using Shouldly;
+using SunshineHelper.Application.DesktopWindows;
 using SunshineHelper.Application.Overlay;
+using SunshineHelper.Domain.Features;
 using SunshineHelper.Domain.Gamepad;
+using SunshineHelper.Domain.Settings;
 using Xunit;
 
 namespace SunshineHelper.App.Tests.Overlay;
@@ -104,6 +107,58 @@ public sealed class OverlayWindowsTabTests : OverlayHostTest
         Surface.View!.Note.ShouldBe("ended tool");
         Surface.View.NoteKind.ShouldBe(OverlayNoteKind.Ok);
         Windows.Windows.ShouldBeEmpty();
+    }
+
+    /// <summary>Opens the tab on a program that was open before the stream, with the switch of CE4 as given.</summary>
+    private void OpenWithTheBrowser(bool on)
+    {
+        OpenReady();
+        Services.Settings.Publish(Services.Settings.Current with { Features = new FeatureSettings().With(FeatureCatalog.EndOpenedBeforeKey, on) });
+        Services.WindowList.Windows.Add(new DesktopWindow(OtherWindow, "News", Other, false, false) { InWindowsFolder = false });
+        GoTo(OverlayScreen.Windows);
+        Journal.Clear();
+    }
+
+    [Fact]
+    public void Y_ends_a_program_that_was_open_before_the_stream_and_the_game_stays_frozen()
+    {
+        OpenWithTheBrowser(on: true);
+        Env.Children[Other.Id] = [Game];
+
+        Press(GamepadButtons.Y);
+        Windows.ConfirmsOpenedBefore.ShouldBeTrue();
+        Env.Calls.ShouldNotContain(call => call.StartsWith("kill", StringComparison.Ordinal));
+        Press(GamepadButtons.A);
+
+        Env.Calls.ShouldContain("killOne:300");
+        Env.Running.ShouldContain(Game);
+        Journal.ShouldNotContain(line => line.StartsWith("unfreeze", StringComparison.Ordinal));
+        Surface.View!.Note.ShouldBe("Overlay.Windows.Result.Ended");
+        Windows.Windows.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void With_the_switch_off_Y_refuses_it_without_a_question()
+    {
+        OpenWithTheBrowser(on: false);
+
+        Press(GamepadButtons.Y);
+
+        Windows.Confirming.ShouldBeNull();
+        Windows.Refused.ShouldBe(WindowActionBlock.StartedBeforeSession);
+    }
+
+    [Fact]
+    public void A_program_that_started_Playnite_is_refused_with_the_reason()
+    {
+        OpenWithTheBrowser(on: true);
+        Env.Children[Other.Id] = [new(301, "Playnite.DesktopApp", Other.StartedAt)];
+
+        AskAndConfirm(GamepadButtons.Y);
+
+        Surface.View!.Note.ShouldBe("Overlay.Windows.Block.HoldsStream");
+        Surface.View.NoteKind.ShouldBe(OverlayNoteKind.Warn);
+        Env.Calls.ShouldNotContain(call => call.StartsWith("kill", StringComparison.Ordinal));
     }
 
     [Fact]

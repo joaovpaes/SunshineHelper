@@ -56,6 +56,10 @@ public sealed class WindowsModel
     /// <summary>The question on screen ("Close ...?" or "End ...?"), or null.</summary>
     public WindowAction? Confirming { get; private set; }
 
+    /// <summary>The question on screen is about ending a program that was open before the stream (CE4).</summary>
+    public bool ConfirmsOpenedBefore =>
+        Confirming == WindowAction.End && Target is { } target && TagsOf(target).HasFlag(WindowTags.StartedBeforeSession);
+
     /// <summary>The window the question or the request is about.</summary>
     public DesktopWindow? Target { get; private set; }
 

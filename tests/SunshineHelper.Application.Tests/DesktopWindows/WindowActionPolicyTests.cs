@@ -1,5 +1,6 @@
 using Shouldly;
 using SunshineHelper.Application.DesktopWindows;
+using SunshineHelper.Domain.Features;
 using SunshineHelper.Domain.Session;
 using SunshineHelper.Domain.Settings;
 using Xunit;
@@ -19,6 +20,10 @@ public class WindowActionPolicyTests
 
     private static readonly WindowRules _stream = new(_settings, _start);
     private static readonly WindowRules _noStream = new(_settings, null);
+
+    /// <summary>With <c>overlay.endOpenedBefore</c> on (CE4).</summary>
+    private static readonly WindowRules _endsOpenedBefore =
+        _stream with { Settings = _settings with { Features = new FeatureSettings().With(FeatureCatalog.EndOpenedBeforeKey, true) } };
 
     private static DesktopWindow Window(string name, int minutesAfterStart = 5, bool elevated = false, bool minimized = false) =>
         new(10, "Título", new ProcessIdentity(1, name, _start.AddMinutes(minutesAfterStart)), elevated, minimized);
@@ -58,6 +63,45 @@ public class WindowActionPolicyTests
 
         WindowActionPolicy.Check(WindowAction.Close, chrome, _stream).ShouldBe(WindowActionBlock.None);
         WindowActionPolicy.Check(WindowAction.End, chrome, _stream).ShouldBe(WindowActionBlock.StartedBeforeSession);
+    }
+
+    [Fact]
+    public void Com_o_interruptor_o_programa_aberto_antes_tambem_e_finalizado()
+    {
+        var chrome = Window("chrome", minutesAfterStart: -30) with { InWindowsFolder = false };
+
+        WindowActionPolicy.Check(WindowAction.End, chrome, _endsOpenedBefore).ShouldBe(WindowActionBlock.None);
+        WindowActionPolicy.Check(WindowAction.Close, chrome, _endsOpenedBefore).ShouldBe(WindowActionBlock.None);
+        WindowActionPolicy.Check(WindowAction.End, chrome, _stream).ShouldBe(WindowActionBlock.StartedBeforeSession);
+    }
+
+    [Fact]
+    public void Programa_do_Windows_ou_sem_pasta_conhecida_aberto_antes_nao_e_finalizado()
+    {
+        var windows = Window("TextInputHost", minutesAfterStart: -30) with { InWindowsFolder = true };
+        var unreadable = Window("chrome", minutesAfterStart: -30);
+
+        WindowActionPolicy.Check(WindowAction.End, windows, _endsOpenedBefore).ShouldBe(WindowActionBlock.WindowsProgram);
+        WindowActionPolicy.Check(WindowAction.Close, windows, _endsOpenedBefore).ShouldBe(WindowActionBlock.None);
+        WindowActionPolicy.Check(WindowAction.End, unreadable, _endsOpenedBefore).ShouldBe(WindowActionBlock.StartedBeforeSession);
+        WindowActionPolicy.Check(WindowAction.End, Window("notepad") with { InWindowsFolder = true }, _endsOpenedBefore)
+            .ShouldBe(WindowActionBlock.None, "opened during the stream: as before");
+    }
+
+    [Fact]
+    public void Com_o_interruptor_as_outras_protecoes_continuam()
+    {
+        WindowActionBlock End(string name, bool elevated = false) => WindowActionPolicy.Check(
+            WindowAction.End, Window(name, minutesAfterStart: -30, elevated: elevated) with { InWindowsFolder = false }, _endsOpenedBefore);
+
+        End("sunshine").ShouldBe(WindowActionBlock.Fixed);
+        End("SunshineHelper").ShouldBe(WindowActionBlock.Fixed);
+        End("Playnite.FullscreenApp").ShouldBe(WindowActionBlock.Launcher);
+        End("Playnite.DesktopApp").ShouldBe(WindowActionBlock.Launcher);
+        End("Discord").ShouldBe(WindowActionBlock.Protected);
+        End("tool", elevated: true).ShouldBe(WindowActionBlock.ElevatedOutsideStream);
+        WindowActionPolicy.Check(WindowAction.End, Window("chrome", -30) with { InWindowsFolder = false }, _endsOpenedBefore with { SessionStartedAt = null })
+            .ShouldBe(WindowActionBlock.NoSession);
     }
 
     [Fact]

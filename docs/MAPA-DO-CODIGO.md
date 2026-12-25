@@ -262,7 +262,7 @@ continua sendo lido pelo jogo
 - `A/CloseGame/GameTargetFinder.cs`: qual jogo; `A/CloseGame/CloseGameProtection.cs`: o que nunca se fecha
 - `A/CloseGame/QuitGameCloser.cs`: "Sair do Jogo" pede para o jogo fechar (M35); chamado pelo `TriggerChannelHandler`
 - `I/CloseGame/WindowsGameWindowController.cs`: pedir, conferir e forçar; `App/Services/CloseGameAlertHost.cs`: o aviso na tela
-- Aba Janelas: `A/DesktopWindows/WindowActionService.cs`, `A/DesktopWindows/WindowRowLook.cs` (E19f: ícone e "Congelado" de cada linha),
+- Aba Janelas: `A/DesktopWindows/WindowActionPolicy.cs` (que botão vale em cada janela; CE4: programa aberto antes), `A/DesktopWindows/WindowActionService.cs`, `A/DesktopWindows/WindowRowLook.cs` (E19f: ícone e "Congelado" de cada linha),
   `I/DesktopWindows/WindowsDesktopWindowList.cs`
 
 **Testes:** `A.T/CloseGame/` (um arquivo por assunto, base `CloseGameServiceTest`), `A.T/DesktopWindows/`, `I.T/CloseGame/`

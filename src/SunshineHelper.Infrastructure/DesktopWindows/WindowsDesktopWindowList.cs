@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Diagnostics;
 using SunshineHelper.Application.DesktopWindows;
 using SunshineHelper.Domain.Session;
@@ -26,6 +27,8 @@ public sealed class WindowsDesktopWindowList : IDesktopWindowList
     private const int AppWindow = 0x00040000;
     private const int NoActivate = 0x08000000;
 
+    private static readonly string _windowsFolder = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
+
     public IReadOnlyList<DesktopWindow> List()
     {
         var found = new List<DesktopWindow>();
@@ -51,8 +54,11 @@ public sealed class WindowsDesktopWindowList : IDesktopWindowList
                 continue;
             }
 
-            var (identity, elevated) = Identify((int)processId, ref system);
-            found.Add(new DesktopWindow(current.Value, title, identity, elevated, PInvoke.IsIconic(current)));
+            var (identity, elevated, path) = Identify((int)processId, ref system);
+            found.Add(new DesktopWindow(current.Value, title, identity, elevated, PInvoke.IsIconic(current))
+            {
+                InWindowsFolder = IsInFolder(path, _windowsFolder),
+            });
         }
 
         return found;
@@ -72,32 +78,51 @@ public sealed class WindowsDesktopWindowList : IDesktopWindowList
         return true;
     }
 
-    private static (ProcessIdentity? Identity, bool Elevated) Identify(int processId, ref IReadOnlyList<SystemProcess>? system)
+    /// <summary>Whether <paramref name="path"/> is inside <paramref name="folder"/>; null when either is not known.</summary>
+    public static bool? IsInFolder(string? path, string folder) =>
+        string.IsNullOrEmpty(path) || string.IsNullOrEmpty(folder)
+            ? null
+            : path.StartsWith(folder.TrimEnd('\\') + "\\", StringComparison.OrdinalIgnoreCase);
+
+    private static (ProcessIdentity? Identity, bool Elevated, string? Path) Identify(int processId, ref IReadOnlyList<SystemProcess>? system)
     {
         try
         {
             using Process process = Process.GetProcessById(processId);
             if (WindowsProcessController.TryIdentify(process) is { } identity)
             {
-                return (identity, false);
+                return (identity, false, PathOf(process));
             }
         }
         catch (ArgumentException)
         {
             // Ended since the window was seen.
-            return (null, false);
+            return (null, false, null);
         }
         catch (InvalidOperationException)
         {
-            return (null, false);
+            return (null, false, null);
         }
 
         // Most likely a program that runs as administrator: identified without opening it. The
         // system's list is read once per refresh, and only when it is needed.
         system ??= SystemProcessList.Read();
         return SystemProcessList.Find(system, processId) is { } listed
-            ? (listed.ToIdentity(), true)
-            : (null, false);
+            ? (listed.ToIdentity(), true, null)
+            : (null, false, null);
+    }
+
+    private static string? PathOf(Process process)
+    {
+        try
+        {
+            return process.MainModule?.FileName;
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or Win32Exception or NotSupportedException)
+        {
+            // Gone, or Windows does not let this app look inside it.
+            return null;
+        }
     }
 
     /// <summary>Visible, without an owner (or asking for a taskbar button), not a tool window,

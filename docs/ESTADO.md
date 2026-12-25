@@ -2,15 +2,15 @@
 Última atualização: 2026-12-25 · estável `v0.1.0` · preview `v0.2.0-preview.8` (teste: #575)
 
 ## Agora
-- **Próximo: CE4** (encerrar programas abertos antes da transmissão): a regra vai ao João antes (plano)
+- **Próximo: CE5** (modo desktop, só para corrigir erros): a regra e a tela vão ao João antes (plano)
+- **CE4 feito, desligado** (`overlay.endOpenedBefore`; ADR 0021, adendo 9): o Y da aba Janelas encerra programa aberto antes, com pergunta. Falta no aparelho
 - **CE3 provado no AP4, desligado** (`closeGame.endLeftovers`; ADR 0068, adendo CE3): o app fecha o que segura a transmissão, também ao sair pelo Playnite
 - **CE2 provado no AP4, desligado** (`transitions.curtainExit`; ADR 0034, adendo CE2): saída no B aos 15 s e depois da loja; capa na retomada
 - **CE1 feito, desligado** (`closeGame.endStuck`; ADR 0016, adendo 14): sem janela há 45 s, encerra; com janela aos 15 s, a cortina pergunta. Falta no aparelho
-- **FL2 a FL4 feitas:** imagem do jogo na troca de resolução, relógio do overlay (`StreamTimer`) e quadros próprios (`ScreenPacedMove`)
 - **REF2 e REF5 feitos:** overlay e `AppHost` por assunto. Provas: `comparador-ref4.zip`, `separador-ref5.zip` e `provas-ref10.zip`, em `docs/plano/briefings/`
 - **Linha de base do Refino:** abaixo. Cópia em `docs/plano/briefings/linha-de-base-refino-2026-12-23`, fora do git
 - **Plano até a `rc.1`, aceito pelo João em 2026-12-23:** `docs/plano/plano-2026-12-23.md` (causa, prova, código e decisões de cada etapa)
-- **Ordem:** CE4 e CE5 (controle do estado) → E6 → `rc.1`. No CE4 e no CE5, a regra passa pelo João antes do código (mudam ADR)
+- **Ordem:** CE5 (controle do estado) → E6 → `rc.1`. No CE5, a regra passa pelo João antes do código (muda ADR)
 - **O app publicado são dois arquivos** (`SunshineHelper.exe` e `PresentationFramework.dll`): sem a DLL ao lado, ele não abre (FL1)
 - **Com o João transmitindo:** não compilar, não dar push nem usar o tablet
 - Marco 0.2 · Transições: Fase 0 e Fase 1 mescladas, menos o E6
