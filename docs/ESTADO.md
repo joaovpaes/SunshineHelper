@@ -18,7 +18,7 @@
 - Toda sexta, antes das 17h: resumo da semana (`docs/regras/ciclo-e-cota.md`)
 
 ## Último teste no PC
-- 2026-12-25 · CE5b no AP4, blocos `desktop` (58 conferências) e `desktop-JR1`/`JR2` (@@): 0 falhas, 0 ERROR. Achou e corrigiu 1 defeito (Playnite
+- 2026-12-25 · CE5b no AP4, blocos `desktop` (58 conferências) e `desktop-JR1`/`JR2` (55): 0 falhas, 0 ERROR. Achou e corrigiu 1 defeito (Playnite
   minimizado na retomada). Provas em `provas-ce5-tablet.zip` (briefings)
 - 2026-12-25 · `main` 5ca75a55 no AP4, blocos `encerrar` (5 de 5) e `saida` (3 de 3; na 1ª rodada o tablet não desbloqueou). Loja e
   programa de teste, sem loja de verdade. Provas em `provas-ce2-ce3-tablet.zip` (briefings)
