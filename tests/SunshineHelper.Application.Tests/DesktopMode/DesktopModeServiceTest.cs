@@ -123,7 +123,7 @@ public abstract class DesktopModeServiceTest : IDisposable
 
         public Task<bool> RestoreAsync(nint window) => throw new NotSupportedException();
 
-        public Task<bool> FocusAsync(ProcessIdentity process) => Task.FromResult(env.BringToFront(process));
+        public Task<bool> FocusAsync(ProcessIdentity process) => Task.FromResult(env.Running.Contains(process) && env.BringToFront(process));
     }
 
     private sealed class FakeCover(string name, List<string> did) : ISessionCover

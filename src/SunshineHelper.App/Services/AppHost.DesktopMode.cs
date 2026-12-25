@@ -1,4 +1,3 @@
-using System.Windows.Threading;
 using SunshineHelper.Application.DesktopMode;
 using SunshineHelper.Application.Transitions;
 using SunshineHelper.Infrastructure.DesktopWindows;
@@ -17,9 +16,9 @@ internal sealed partial class AppHost
     internal IReadOnlyList<ISessionCover> SessionCovers { get; init; } = [];
 
     /// <summary>Makes the mode, with its card. Called once, on the UI thread; without it the mode never opens.</summary>
-    internal DesktopModeCardHost StartDesktopMode(Dispatcher dispatcher)
+    internal DesktopModeCardHost StartDesktopMode()
     {
-        var card = new DesktopModeCardHost(dispatcher, _diagnosticLog, new WindowsTaskManager(_diagnosticLog));
+        var card = new DesktopModeCardHost(_diagnosticLog, new WindowsTaskManager(_diagnosticLog));
         var mode = new DesktopModeService(new DesktopModeParts
         {
             Live = Live,

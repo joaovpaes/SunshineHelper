@@ -1,4 +1,3 @@
-using System.Windows.Threading;
 using SunshineHelper.Application.DesktopMode;
 using SunshineHelper.Application.Diagnostics;
 using SunshineHelper.Infrastructure.DesktopWindows;
@@ -11,14 +10,16 @@ internal sealed class DesktopModeCardHost : IDesktopModeCard
 {
     private const string Area = "desktop";
 
-    private readonly Dispatcher _dispatcher;
+    private readonly IProgress<bool> _wanted;
     private readonly IDiagnosticLog _log;
     private readonly WindowsTaskManager _taskManager;
     private DesktopModeCardWindow? _window;
 
-    public DesktopModeCardHost(Dispatcher dispatcher, IDiagnosticLog log, WindowsTaskManager taskManager)
+    /// <summary>Made on the UI thread: whoever shows or hides the card later, from any other one, the window is only touched
+    /// there.</summary>
+    public DesktopModeCardHost(IDiagnosticLog log, WindowsTaskManager taskManager)
     {
-        _dispatcher = dispatcher;
+        _wanted = new Progress<bool>(shown => SafeFire.Run(shown ? Open : Close, log, Area, "show or hide the card"));
         _log = log;
         _taskManager = taskManager;
     }
@@ -26,28 +27,28 @@ internal sealed class DesktopModeCardHost : IDesktopModeCard
     /// <summary>What "Back to Playnite" does. It runs away from the UI thread.</summary>
     public Func<Task>? GoBack { get; set; }
 
-    public void Show() => Post(
-        () =>
-        {
-            if (_window is not null)
-            {
-                return;
-            }
+    public void Show() => _wanted.Report(true);
 
-            _window = new DesktopModeCardWindow();
-            _window.BackChosen += () => Task.Run(() => GoBack?.Invoke() ?? Task.CompletedTask).Observe(_log, Area, "go back to Playnite from the card");
-            _window.TaskManagerChosen += () => OpenTaskManagerAsync().Observe(_log, Area, "open the Task Manager from the card");
-            _window.Show();
-        },
-        "show the card");
-
-    public void Hide() => Post(Close, "take the card down");
+    public void Hide() => _wanted.Report(false);
 
     /// <summary>Takes the card down at once; for the UI thread (the app is exiting).</summary>
     public void Close()
     {
         _window?.Close();
         _window = null;
+    }
+
+    private void Open()
+    {
+        if (_window is not null)
+        {
+            return;
+        }
+
+        _window = new DesktopModeCardWindow();
+        _window.BackChosen += () => Task.Run(() => GoBack?.Invoke() ?? Task.CompletedTask).Observe(_log, Area, "go back to Playnite from the card");
+        _window.TaskManagerChosen += () => OpenTaskManagerAsync().Observe(_log, Area, "open the Task Manager from the card");
+        _window.Show();
     }
 
     private async Task OpenTaskManagerAsync()
@@ -57,6 +58,4 @@ internal sealed class DesktopModeCardHost : IDesktopModeCard
             _window?.SayTaskManagerFailed();
         }
     }
-
-    private void Post(Action work, string what) => _dispatcher.InvokeAsync(work).Task.Observe(_log, Area, what);
 }

@@ -143,7 +143,7 @@ public partial class App : System.Windows.Application
         }
 
         _controllerWait = new ControllerWaitHost(_host, Dispatcher);
-        _desktopCard = _host.StartDesktopMode(Dispatcher);
+        _desktopCard = _host.StartDesktopMode();
 
         KeepStartupEntryCurrent();
 

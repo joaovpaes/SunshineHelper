@@ -31,7 +31,7 @@ e um aviso de que não é para jogar por ali.
 3. **Cartão sempre à vista**, embaixo à esquerda, clicável e sem tomar o foco: "Voltar ao Playnite" e "Gerenciador de Tarefas". Em cima à direita ele
    cobriria o X das janelas; embaixo à direita ficam os avisos do Windows.
 4. **Voltar:** pelo cartão ou pelo overlay. Sozinho: se um jogo começar a abrir, se o Playnite ou o jogo vier à frente, ou se a transmissão acabar ou
-   for pausada. A transmissão seguinte começa no modo normal.
+   for pausada: aí quem estava na frente (o jogo ou o Playnite) volta para lá, como numa pausa comum. A transmissão seguinte começa no modo normal.
 5. **O app só mostra o que esta sessão escondeu.** Cada módulo sabe o que escondeu e o esconde de novo na volta. Mostrar e esconder esperam a vez na mesma
    fila do começo e do fim da transmissão: a volta nunca esconde a barra depois que o PC já foi devolvido (P2). O snapshot não muda.
 6. **Trocar resolução, HDR, FPS ou perfil** durante o modo não esconde nada de novo.

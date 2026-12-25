@@ -27,6 +27,7 @@ public sealed class DesktopModeService : IDisposable
     private volatile bool _isOn;
     private ITimer? _look;
     private ProcessIdentity? _game;
+    private ProcessIdentity? _wasInFront;
     private bool _leftFront;
 
     public DesktopModeService(DesktopModeParts parts)
@@ -68,11 +69,11 @@ public sealed class DesktopModeService : IDisposable
 
     /// <summary>The card's "Back to Playnite".</summary>
     public Task ReturnToPlayniteAsync(CancellationToken cancellationToken) =>
-        LeaveAsync("the person chose to go back to Playnite", toPlaynite: true, cancellationToken);
+        LeaveAsync("the person chose to go back to Playnite", BringPlayniteAsync, cancellationToken);
 
     /// <summary>Ends the mode without touching what is in front: whoever asks takes care of that.</summary>
     /// <param name="why">Goes to the log.</param>
-    public Task LeaveAsync(string why, CancellationToken cancellationToken) => LeaveAsync(why, toPlaynite: false, cancellationToken);
+    public Task LeaveAsync(string why, CancellationToken cancellationToken) => LeaveAsync(why, bringBack: null, cancellationToken);
 
     public void Dispose()
     {
@@ -91,6 +92,10 @@ public sealed class DesktopModeService : IDisposable
         IReadOnlyList<DesktopWindow> windows = ListWindows();
         _game = FindGame(settings);
         List<nint> ofTheGame = WindowsOfTheGame(windows);
+
+        // The list comes in the order of the screen, from the front to the back.
+        _wasInFront = windows.FirstOrDefault(w => !w.Minimized && w.Process is { } owner
+            && (PlayniteProcess.Is(settings, owner.Name) || (_game is { } game && IsSame(owner, game))))?.Process ?? _game;
         if (ofTheGame.Count > 0)
         {
             bool cleared = false;
@@ -145,7 +150,7 @@ public sealed class DesktopModeService : IDisposable
         return DesktopModeResult.Opened;
     }
 
-    private async Task LeaveAsync(string why, bool toPlaynite, CancellationToken cancellationToken)
+    private async Task LeaveAsync(string why, Func<Task>? bringBack, CancellationToken cancellationToken)
     {
         await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
@@ -160,9 +165,9 @@ public sealed class DesktopModeService : IDisposable
             _look = null;
             _parts.Card.Hide();
             _parts.Live.DesktopClosed();
-            if (toPlaynite)
+            if (bringBack is not null)
             {
-                await BringPlayniteAsync().ConfigureAwait(false);
+                await bringBack().ConfigureAwait(false);
             }
 
             await _parts.Turn(
@@ -197,6 +202,21 @@ public sealed class DesktopModeService : IDisposable
         if (!front || fit == LauncherFit.Failed)
         {
             Log(DiagnosticLevel.Warning, DiagnosticEvents.DesktopModeChanged, "Playnite did not come back whole (in front: " + front + ", size: " + fit + ")");
+        }
+    }
+
+    /// <summary>The stream was paused, dropped or ended: what the mode took from the front goes back there, as a pause outside the mode
+    /// leaves it. Left minimized, the next stream would wait for it, covered.</summary>
+    private async Task BringWhatWasInFrontAsync()
+    {
+        if (_wasInFront is { } before && await _parts.Focus.FocusAsync(before).ConfigureAwait(false))
+        {
+            return;
+        }
+
+        foreach (ProcessIdentity playnite in _parts.Processes.FindByNames(PlayniteProcess.Names(_parts.Settings.Current)))
+        {
+            _ = await _parts.Focus.FocusAsync(playnite).ConfigureAwait(false);
         }
     }
 
@@ -270,12 +290,11 @@ public sealed class DesktopModeService : IDisposable
             return;
         }
 
-        string? why = !_parts.Live.Current.Desktop
-            ? (_parts.Live.Current.Stream is null ? "the stream ended" : "a game is starting")
-            : WhoCameBack();
+        bool ended = _parts.Live.Current.Stream is null;
+        string? why = ended ? "the stream ended" : !_parts.Live.Current.Desktop ? "a game is starting" : WhoCameBack();
         if (why is not null)
         {
-            await LeaveAsync(why, CancellationToken.None).ConfigureAwait(false);
+            await LeaveAsync(why, ended ? BringWhatWasInFrontAsync : null, CancellationToken.None).ConfigureAwait(false);
             return;
         }
 

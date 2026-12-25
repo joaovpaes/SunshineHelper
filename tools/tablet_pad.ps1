@@ -177,7 +177,8 @@ function Wait-PadReady {
     throw 'controller: the PC never saw it after 30 s (is the stream open?).'
 }
 
-function Invoke-Press([string]$ButtonList, [int]$Hold) {
+# -Blind: with Moonlight's mouse mode on, the controller does not reach the PC (CE5): sent once, not checked.
+function Invoke-Press([string]$ButtonList, [int]$Hold, [switch]$Blind) {
     Wait-PadReady
     $report = Get-PadReport $ButtonList
     $names = @($ButtonList -split '[,+ ]' | Where-Object { $_ } | ForEach-Object { $_.ToLowerInvariant() })
@@ -189,7 +190,7 @@ function Invoke-Press([string]$ButtonList, [int]$Hold) {
         "{`"id`":1,`"command`":`"delay`",`"duration`":$holdMs}",
         "{`"id`":1,`"command`":`"report`",`"report`":[$($script:padNeutral)]}"
     )
-    $checkable = $want -ne 0 -or $lt -or $rt
+    $checkable = -not $Blind -and ($want -ne 0 -or $lt -or $rt)
     # Tries twice: a press the PC did not see never reached it (guide cannot be read, so it is sent once, not checked).
     for ($try = 1; $try -le 2; $try++) {
         $sent = Get-Date

@@ -64,6 +64,9 @@ Abra este arquivo antes de planejar qualquer código novo que exija teste.
   programa de teste dentro do grupo da transmissão, como se o Playnite o tivesse aberto (ele se fecha sozinho em 4 min). Precisa do interruptor
   `closeGame.endLeftovers` ligado. Confere "Encerrar sessão" com programa sem janela e com janela (A e B na pergunta), a saída pelo Playnite com uma
   "loja" aberta e, com jogo aberto, que nada é fechado. Em todos, a transmissão tem de acabar sozinha.
+- **Bloco `desktop` (CE5, ADR 0070):** fora da lista padrão; `-Only desktop`, cerca de 5 min, sem abrir jogo; `-Only desktop-JR1` (3 min) é o modo com o jogo
+  aberto, e `desktop-JR2` confere que jogo de administrador não abre o modo. Precisa do interruptor `overlay.desktopMode` ligado. Confere a barra, o fundo e o mouse na
+  ida e na volta, o cartão clicado pelo tablet (toque, e controle no modo mouse do Moonlight), o Gerenciador de Tarefas e as saídas sozinhas (jogo, pausa e fim).
 - **Só abre o jogo certo (D-E2E-JOGO-ERRADO):** o `jr-map.json` guarda a posição e o `id` de cada jogo no Playnite. Três travas:
   - **Caso 00, sempre o primeiro:** acha na lista todos os jogos da rodada, sem abrir nenhum. Faltou um, o teste acaba ali.
     `-Only jogos` roda só ele (cerca de 4 min).

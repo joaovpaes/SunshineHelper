@@ -436,7 +436,7 @@ oscila)
 
 - `tools/testar_tablet.cmd` abre o `tools/tablet_e2e.ps1`: autorização, relatório, sessão e a ordem dos blocos. Ele carrega um arquivo por assunto (REF10):
   `tools/tablet_blocks.ps1` (os casos de cada bloco), `tools/tablet_playnite.ps1` (a lista, abrir e sair de um jogo), `tools/tablet_overlay.ps1` (botões, overlay, abas) e
-  `tools/tablet_leftovers.ps1` (o que segura a transmissão, CE3)
+  `tools/tablet_leftovers.ps1` (o que segura a transmissão, CE3), `tools/tablet_desktop.ps1` (modo desktop, CE5)
 - `tools/tablet_adb.ps1` dirige o tablet pelo cabo e carrega `tools/tablet_moonlight.ps1` (telas do Moonlight) e `tools/tablet_pad.ps1` (controle virtual)
 - Olhos no PC: `tools/tablet_pc_state.ps1` (só leitura), `tools/tablet_watch.ps1` (a tela enquanto os botões são apertados), `tools/tablet_front.ps1` (quem aparece na
   tela durante a cortina), `tools/tablet_status.ps1` (a caixa de andamento)

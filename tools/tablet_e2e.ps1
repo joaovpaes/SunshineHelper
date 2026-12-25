@@ -21,6 +21,8 @@
 #           transitions.curtainExit on, and Steam open in the background for its second case
 #   encerrar  what keeps the stream open after Playnite closed (CE3), never run by default: about 8 min, with no game and no store: a
 #           program of pretend is left open in the stream (tablet_leftovers.ps1). Needs the switch closeGame.endLeftovers on
+#   desktop  the desktop mode (CE5), never run by default: about 5 min, with no game. Needs the switch overlay.desktopMode on; with
+#           transitions.curtainExit on the third case is shorter. "desktop-JR1" is the mode over that game, about 3 min
 #   cortina  the proof of ADR 0034 (E23), never run by default: JR1 to JR4, -Rounds times each, connect, launch and close
 #           with only the curtain, Playnite and the game on screen (tablet_front.ps1). About 2.5 min per round;
 #           "cortina-JR2" runs one game only
@@ -44,6 +46,7 @@ if ($List) { "blocks: $($Only -join ', ')"; return }
 . (Join-Path $PSScriptRoot 'tablet_overlay.ps1')
 . (Join-Path $PSScriptRoot 'tablet_blocks.ps1')
 . (Join-Path $PSScriptRoot 'tablet_leftovers.ps1')
+. (Join-Path $PSScriptRoot 'tablet_desktop.ps1')
 
 $runDir = Join-Path $stateDir ('e2e-' + (Get-Date -Format 'yyyyMMdd-HHmmss'))
 $previous = Find-PreviousRun $stateDir $runDir   # summary.md compares this run with it (EV2)
@@ -107,7 +110,7 @@ $script:shotNumber = 1
 
 # Planned minutes of each case, for the progress bar of the box on screen (tablet_status.ps1).
 $plan = [ordered]@{}
-$jrs = @($Only | Where-Object { $_ -match 'JR\d$' } | ForEach-Object { $_ -replace '^cortina-' } | Select-Object -Unique)
+$jrs = @($Only | Where-Object { $_ -match 'JR\d$' } | ForEach-Object { $_ -replace '^(cortina|desktop)-' } | Select-Object -Unique)
 if ($Only -contains 'jogos') { $jrs = @(1..6 | ForEach-Object { "JR$_" }) }
 if ($jrs) { $plan['00'] = 1 + 0.5 * $jrs.Count }
 if ($Only -contains 'controle') { $plan += [ordered]@{ '13' = 2.5 } }
@@ -117,6 +120,8 @@ if ($Only -contains 'sessao') { $plan += [ordered]@{ '03' = 1; '04' = 0.5; '05' 
 if ($Only -contains 'janela') { $plan += [ordered]@{ '16' = 2 } }
 if ($Only -contains 'saida') { $plan += [ordered]@{ '19' = 1.8; '19b' = 1.5; '19c' = 0.5 } }
 if ($Only -contains 'encerrar') { $plan += [ordered]@{ '20' = 1.5; '20b' = 1.5; '20c' = 1.7; '20d' = 1.5; '20e' = 1.7 } }
+if ($Only -contains 'desktop') { $plan += [ordered]@{ '21' = 1.5; '21b' = 0.8; '21c' = 1; '21d' = 0.8; '21e' = 0.7 } }
+foreach ($block in $Only | Where-Object { $_ -match '^desktop-JR\d$' }) { $plan["22-$($block -replace '^desktop-')"] = 3 }
 foreach ($jr in $Only | Where-Object { $_ -match '^JR\d$' }) {
     foreach ($step in @(@('02', 2), @('17', 0.3), @('12', 0.5), @('08', 2.3), @('10', 0.5), @('03', 1), @('09', 0.5), @('15', 1.5), @('04', 0.5))) { $plan["$($step[0])-$jr"] = $step[1] }
 }
@@ -159,7 +164,7 @@ function Test-Case([string]$Id, [string]$Title, [scriptblock]$Body) {
             try { if (Test-StreamShown) { Press b; Press b } } catch { }   # out of a half-open overlay
         }
     }
-    # Only the cases "02", "15" and "18" open a game: in the others, one that started took a press meant for the overlay.
+    # Only the cases "02", "15", "18" and "22" open a game: in the others, one that started took a press meant for the overlay.
     $gameAfter = Get-LastGameStart
     # A press that reached Playnite by accident may open any game: one that is not of the test ends it all.
     if ($gameAfter -and $gameAfter -ne $gameBefore -and -not (Test-LastStart @($jrMap.PSObject.Properties | ForEach-Object { $_.Value.id }))) {
@@ -168,7 +173,7 @@ function Test-Case([string]$Id, [string]$Title, [scriptblock]$Body) {
         if ($script:cancelArmed) { throw 'CANCELLED' }
         return
     }
-    if ($Id -notlike '02*' -and $Id -notlike '15*' -and $Id -notlike '18*' -and $gameAfter -and $gameAfter -ne $gameBefore) {
+    if ($Id -notlike '02*' -and $Id -notlike '15*' -and $Id -notlike '18*' -and $Id -notlike '22*' -and $gameAfter -and $gameAfter -ne $gameBefore) {
         Check 'no game started by itself' $false 'a press with the overlay open reached Playnite (D-OVERLAY-PLAYNITE-ENTRADA)'
         # In the list block, a new session puts things back for the next cases (quitting asks the game to close).
         if ($Id -notlike '*-*') {
@@ -361,9 +366,9 @@ function Stop-Session([string]$When) {
     if ($DesktopFirst) {
         Check "Playnite window mode back $When" (Wait-Until { Get-Process Playnite.DesktopApp -ErrorAction SilentlyContinue } 30)
     }
-    # The last word of the session's log, not one after the quit: "Restore now" takes it down earlier.
+    # The last word of the session's log, not one after the quit: "Restore now" and the desktop mode take it down earlier.
     Check "black backdrop gone $When" (Wait-Until {
-            @([regex]::Matches((Get-LogSince $script:streamMark), 'backdrop: (shown|taken down)'))[-1].Value -match 'taken down' } 15)
+            @([regex]::Matches((Get-LogSince $script:streamMark), 'backdrop: (shown|taken down)|desktop mode: on'))[-1].Value -match 'taken down|mode: on' } 15)
 }
 
 # The view the person had, at the end of the run. After a game Playnite's list stays on it, looks like the first picture in
@@ -445,6 +450,8 @@ try {
     if ($Only -contains 'janela') { Invoke-Block { Invoke-DesktopModeBlock } }
     if ($Only -contains 'saida') { Invoke-Block { Invoke-ExitBlock } }
     if ($Only -contains 'encerrar') { Invoke-Block { Invoke-LeftoversBlock } }
+    if ($Only -contains 'desktop') { Invoke-Block { Invoke-DesktopBlock } }
+    foreach ($block in $Only | Where-Object { $_ -match '^desktop-JR\d$' }) { Invoke-Block { Invoke-DesktopGameBlock ($block -replace '^desktop-') } }
     foreach ($jr in $Only | Where-Object { $_ -match '^JR\d$' }) { Invoke-Block { Invoke-GameBlock $jr } }
     foreach ($block in $Only | Where-Object { $_ -match '^cortina-JR\d$' }) { Invoke-CurtainBlock ($block -replace '^cortina-') }
     Invoke-LauncherCheck
