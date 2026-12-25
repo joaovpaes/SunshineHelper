@@ -60,6 +60,7 @@ internal sealed class CurtainHost : ICurtainSurface, IDisposable
         {
             // Waits for the curtain, for the same reason.
             endSession.StageChanged += stage => _dispatcher.Invoke(() => Run(service => service.EndSessionStage(stage)));
+            _service.HolderAnswered += endSession.AnswerAboutLeftovers;
             endSession.Finished += result => Post(service => service.EndSessionFinished(result));
         }
 

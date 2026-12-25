@@ -81,9 +81,9 @@ public sealed record LiveGameWindow(ProcessIdentity Process, nint Handle, DateTi
 /// <param name="Question">What the app waits for the person to answer about it (CE1); null when it asks nothing.</param>
 public sealed record LiveCloseRequest(ProcessIdentity Process, DateTimeOffset At, DateTimeOffset? GoneAt = null, LiveGameQuestion? Question = null);
 
-/// <summary>The person is asked whether to end the game.</summary>
+/// <summary>The person is asked whether to end the game, or what keeps the stream open.</summary>
 /// <param name="About">Why.</param>
-/// <param name="Until">When the app stops waiting for the answer, and leaves the game as it is.</param>
+/// <param name="Until">When the app stops waiting for the answer, and leaves it as it is.</param>
 public sealed record LiveGameQuestion(GameQuestion About, DateTimeOffset Until);
 
 public enum GameQuestion
@@ -93,6 +93,10 @@ public enum GameQuestion
 
     /// <summary>The person left by its own menu, its window went and the program is stuck.</summary>
     Stuck,
+
+    /// <summary>Not a game: a program opened in the stream that did not close after Playnite, so the stream does not end
+    /// (CE3).</summary>
+    HoldsStream,
 }
 
 /// <summary>The program of a store (Steam, EA…) that came to the front.</summary>
@@ -112,7 +116,18 @@ public enum LiveStorePlace
 
 /// <param name="Stage">How far it is.</param>
 /// <param name="WithGame">There was a game to close first.</param>
-public sealed record LiveEnding(EndSessionStage Stage, bool WithGame);
+/// <param name="WithLeftovers">Something else had to close after Playnite (CE3).</param>
+/// <param name="HeldBy">What keeps the stream open now; null when the app knows of nothing.</param>
+public sealed record LiveEnding(EndSessionStage Stage, bool WithGame, bool WithLeftovers = false, LiveHolder? HeldBy = null);
+
+/// <summary>A program opened in the stream that is still open after Playnite closed (CE3). For the person to read: whoever closes
+/// it goes by its own list.</summary>
+/// <param name="Process">The program.</param>
+/// <param name="Name">What the person knows it by; for a store, <paramref name="Store"/> has the name to show.</param>
+/// <param name="Store">Which store it is; null when it is none the app knows.</param>
+/// <param name="Others">How many other programs the question is also about.</param>
+/// <param name="Question">What the app waits for the person to answer; null when it asks nothing.</param>
+public sealed record LiveHolder(ProcessIdentity Process, string Name, CurtainLauncher? Store = null, int Others = 0, LiveGameQuestion? Question = null);
 
 /// <summary>What the app puts over Playnite and the game. Several can be up at once.</summary>
 [Flags]

@@ -9,6 +9,7 @@ using System.Windows.Shapes;
 using SunshineHelper.Application.Transitions;
 using SunshineHelper.Domain.Gamepad;
 using SunshineHelper.Domain.Launcher;
+using SunshineHelper.Domain.Session;
 using SunshineHelper.Domain.Settings;
 using SunshineHelper.Domain.Transitions;
 using SunshineHelper.Infrastructure.Display;
@@ -204,7 +205,7 @@ public partial class CurtainWindow : Window
         Steps.Children.Clear();
         foreach (CurtainStepView step in view.Steps)
         {
-            Steps.Children.Add(Row(step));
+            Steps.Children.Add(Row(step.Text == CurtainStepText.ClosingLeftover ? step with { Argument = Holder(view.HeldBy) } : step));
         }
 
         if (_open)
@@ -213,7 +214,8 @@ public partial class CurtainWindow : Window
         }
     }
 
-    /// <summary>The bar at the bottom: the question about the game that does not leave or about a store, or only the way out (CE2).</summary>
+    /// <summary>The bar at the bottom: the question about the game that does not leave, about what keeps the stream open or about a store,
+    /// or only the way out (CE2, CE3).</summary>
     private void RenderAttention(CurtainView view, string game)
     {
         Attention.Visibility = view.AboutGame is not null || view.Attention is not null || view.Exit is not null ? Visibility.Visible : Visibility.Collapsed;
@@ -221,7 +223,7 @@ public partial class CurtainWindow : Window
         if (view.AboutGame is { } about)
         {
             string text = "Curtain." + about;
-            string title = Format(text + ".Title", game);
+            string title = Format(text + ".Title", about == GameQuestion.HoldsStream ? Holder(view.HeldBy) : game);
 
             // "o jogo" starts the sentence when nobody knows the name; a name stays as it is written.
             Ask(
@@ -243,10 +245,22 @@ public partial class CurtainWindow : Window
                 a: Format("Curtain.Attention.Show", name),
                 b: exit ?? Text("Curtain.Attention.Wait"));
         }
+        else if (exit is not null && CurtainRule.EndsSession(view.Kind))
+        {
+            string lead = view.HeldBy is null ? Text("Curtain.NotOver.Lead") : Format("Curtain.NotOver.Lead.Held", Holder(view.HeldBy));
+            Ask(Text("Curtain.NotOver.Title"), lead, a: null, b: exit);
+        }
         else if (exit is not null)
         {
             Ask(Text("Curtain.Exit.Title"), Text("Curtain.Exit.Lead"), a: null, b: exit);
         }
+    }
+
+    /// <summary>What keeps the stream open, as the person reads it: "Battle.net", or "editor and 2 more".</summary>
+    private string Holder(LiveHolder? holder)
+    {
+        string name = holder?.Store is { } store ? Text("Curtain.Launcher." + store) : holder?.Name ?? string.Empty;
+        return holder is { Others: > 0 and int others } ? string.Format(CultureInfo.CurrentCulture, Text("Curtain.Holder.Several"), name, others) : name;
     }
 
     /// <param name="title">May begin with an article ("a Steam"), so it gets a capital.</param>

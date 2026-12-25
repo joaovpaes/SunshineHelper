@@ -1,3 +1,5 @@
+using SunshineHelper.Domain.Session;
+
 namespace SunshineHelper.Domain.Transitions;
 
 /// <summary>Where the way out of the curtain leads (CE2).</summary>
@@ -7,7 +9,8 @@ public enum CurtainExit
     /// closed.</summary>
     BackToPlaynite,
 
-    /// <summary>To whatever is on the screen: while connecting there may be no Playnite yet.</summary>
+    /// <summary>To whatever is on the screen: there may be no Playnite yet while connecting, or not any more when the session
+    /// ends.</summary>
     SeeScreen,
 }
 
@@ -19,11 +22,20 @@ public static partial class CurtainRule
     /// curtain waits for it, so one bar does not flash before the other.</summary>
     private static readonly TimeSpan _afterTheGameQuestion = TimeSpan.FromSeconds(3);
 
-    /// <summary>Null for the curtains that lead out of the stream: their end is the end of the stream.</summary>
-    public static CurtainExit? ExitOf(CurtainKind kind) =>
-        EndsSession(kind) ? null
-        : kind == CurtainKind.Connect ? CurtainExit.SeeScreen
-        : CurtainExit.BackToPlaynite;
+    /// <summary>Null for the curtain of a person who left Playnite: its end is the end of the stream.</summary>
+    public static CurtainExit? ExitOf(CurtainKind kind) => kind switch
+    {
+        CurtainKind.PlayniteLeft => null,
+        CurtainKind.Connect or CurtainKind.EndSession => CurtainExit.SeeScreen,
+        _ => CurtainExit.BackToPlaynite,
+    };
+
+    /// <summary>"End session" reached <paramref name="stage"/> (CE3): each one has the whole limit of the curtain, and in the last one the
+    /// way out says that the stream did not end. Only with its switch on, whatever the one of the other curtains says.</summary>
+    public static CurtainState EndingReached(CurtainState state, EndSessionStage stage, DateTimeOffset now, CurtainTimings timings) =>
+        timings.StreamStays is { } stays && state.Phase != CurtainPhase.Hidden && state is { Kind: CurtainKind.EndSession, StreamOver: false }
+            ? state with { Deadline = now + timings.EndSession, ExitAt = stage == EndSessionStage.EndingStream ? now + stays : null }
+            : state;
 
     /// <summary>The person took the way out. The curtain only leaves with Playnite in front, like at the end of any game.</summary>
     public static CurtainStep TakeExit(CurtainState state, DateTimeOffset now, CurtainTimings timings)
@@ -67,7 +79,7 @@ public static partial class CurtainRule
 
     /// <summary>The way out shows up on a curtain that asks nothing. It takes the place of a question that just left.</summary>
     private static CurtainStep OfferExit(CurtainStep step, DateTimeOffset now, CurtainTimings timings) =>
-        timings.Exit is not null && step.State is { Phase: CurtainPhase.Covering, Exit: false, ExitAt: { } at } && now >= at
+        (step.State.Kind == CurtainKind.EndSession ? timings.StreamStays : timings.Exit) is not null && step.State is { Phase: CurtainPhase.Covering, Exit: false, ExitAt: { } at } && now >= at
             ? new(step.State with { Exit = true }, (step.Actions & ~CurtainActions.HideAttention) | CurtainActions.ShowAttention)
             : step;
 }

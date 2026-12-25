@@ -91,8 +91,14 @@ public sealed class LiveSessionOwner
     /// <inheritdoc cref="LiveSessionRule.EndingReached"/>
     public void EndingReached(EndSessionStage stage) => Change("ending the session", known => LiveSessionRule.EndingReached(known, stage));
 
+    /// <inheritdoc cref="LiveSessionRule.EndingHeldBy"/>
+    public void EndingHeldBy(LiveHolder? holder) => Change("stream held", known => LiveSessionRule.EndingHeldBy(known, holder));
+
+    /// <inheritdoc cref="LiveSessionRule.EndingAnswered"/>
+    public void EndingAnswered() => Change("stream held, answered", LiveSessionRule.EndingAnswered);
+
     /// <inheritdoc cref="LiveSessionRule.EndingFinished"/>
-    public void EndingFinished() => Change("ending finished", LiveSessionRule.EndingFinished);
+    public void EndingFinished(bool ended) => Change("ending finished", known => LiveSessionRule.EndingFinished(known, ended));
 
     /// <inheritdoc cref="LiveSessionRule.StoreInFront"/>
     public void StoreInFront(CurtainLauncher launcher, nint window) =>
@@ -134,7 +140,8 @@ public sealed class LiveSessionOwner
         string playnite = known.Game.FollowedByPlaynite switch { true => "yes", false => "no", null => "unknown" };
         string window = known.Game.Window switch { null => "unknown", { GoneAt: null } => "watched", _ => "gone" };
         string close = known.Game.CloseRequest switch { null => "no", { Question: not null } => "asking", { GoneAt: null } => "requested", _ => "without-window" };
-        string ending = known.Ending?.Stage.ToString() ?? "no";
+        string held = known.Ending?.HeldBy switch { null => string.Empty, { Question: not null } => "(asking)", _ => "(held)" };
+        string ending = known.Ending is { } end ? end.Stage + held : "no";
         string store = known.Store?.Place switch { LiveStorePlace.InFront => "in-front", LiveStorePlace.Hidden => "hidden", _ => "unknown" };
         return $"stream={stream}; game={game}; folder={folder}; in-playnite={playnite}; window={window}; close={close}; ending={ending}; store={store}; screen={known.Screens}";
     }

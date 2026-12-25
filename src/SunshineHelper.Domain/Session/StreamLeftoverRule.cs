@@ -19,7 +19,8 @@ public enum LeftoverKind
 /// <summary>One program that keeps the stream open.</summary>
 /// <param name="Kind">What it is to the app.</param>
 /// <param name="HasWindow">Whether the person can see a window of it, minimized or not.</param>
-public sealed record StreamLeftover(LeftoverKind Kind, bool HasWindow);
+/// <param name="Chosen">The person was asked about it and chose to end it.</param>
+public sealed record StreamLeftover(LeftoverKind Kind, bool HasWindow, bool Chosen = false);
 
 public enum LeftoverAction
 {
@@ -47,6 +48,10 @@ public static class StreamLeftoverRule
     /// <summary>How long a program has to close on its own.</summary>
     public static TimeSpan ClosesWithin { get; } = TimeSpan.FromSeconds(15);
 
+    /// <summary>How long the person has to answer: the same as for a game that does not close (CE1). Without an answer nobody is
+    /// ended.</summary>
+    public static TimeSpan AnswerWithin { get; } = TimeSpan.FromSeconds(30);
+
     /// <summary>One action for each program, in the same order.</summary>
     public static IReadOnlyList<LeftoverAction> Decide(IReadOnlyList<StreamLeftover> left, TimeSpan sinceAsked)
     {
@@ -61,8 +66,24 @@ public static class StreamLeftoverRule
 
         // What the person may choose to keep can depend on the others (a game on its store).
         return actions.Contains(LeftoverAction.AskPerson)
-            ? [.. actions.Select(action => action == LeftoverAction.End ? LeftoverAction.Wait : action)]
+            ? [.. actions.Zip(left, (action, program) => action == LeftoverAction.End && !program.Chosen ? LeftoverAction.Wait : action)]
             : actions;
+    }
+
+    /// <summary>Which one the person reads the name of: the one only they can decide about, then a store, then one with a
+    /// window.</summary>
+    /// <param name="left">The programs; at least one.</param>
+    /// <param name="actions">What <see cref="Decide"/> said about them.</param>
+    public static int Named(IReadOnlyList<StreamLeftover> left, IReadOnlyList<LeftoverAction> actions)
+    {
+        ArgumentNullException.ThrowIfNull(left);
+        ArgumentNullException.ThrowIfNull(actions);
+
+        return Enumerable.Range(0, left.Count).MinBy(i =>
+            actions[i] == LeftoverAction.AskPerson ? 0
+            : left[i].Kind == LeftoverKind.Store ? 1
+            : left[i].HasWindow ? 2
+            : 3);
     }
 
     private static LeftoverAction Early(StreamLeftover program) => program.Kind switch
@@ -75,6 +96,7 @@ public static class StreamLeftoverRule
     private static LeftoverAction Late(StreamLeftover program) => program.Kind switch
     {
         LeftoverKind.OutOfReach => LeftoverAction.LeaveAlone,
+        _ when program.Chosen => LeftoverAction.End,
         LeftoverKind.Protected => LeftoverAction.AskPerson,
         LeftoverKind.Store => LeftoverAction.End,
         _ => program.HasWindow ? LeftoverAction.AskPerson : LeftoverAction.End,

@@ -1,6 +1,7 @@
 using System.Globalization;
 using SunshineHelper.Application.Channel;
 using SunshineHelper.Application.Diagnostics;
+using SunshineHelper.Application.Session;
 using SunshineHelper.Domain.Features;
 using SunshineHelper.Domain.Session;
 using SunshineHelper.Domain.Transitions;
@@ -27,8 +28,11 @@ public enum StreamLeftoversResult
     /// <summary>Nobody is left, and the gate is gone: Sunshine ends the stream.</summary>
     Gone,
 
-    /// <summary>Something stays open that only the person can decide about.</summary>
+    /// <summary>Something stays open that only the person can decide about, and they did not answer or could not be asked.</summary>
     NeedsPerson,
+
+    /// <summary>The person chose to see what is open instead of ending it.</summary>
+    Kept,
 
     /// <summary>Something stays open that the app could not close.</summary>
     Held,
@@ -39,14 +43,17 @@ public enum StreamLeftoversResult
 
 /// <summary>
 /// Closes what keeps the stream open after Playnite closed (CE3, D-ENCERRAR-NAO-TERMINA): a store Playnite opened, for example. What to do
-/// is <see cref="StreamLeftoverRule"/>; nothing that was open before the stream is ever in the list. Behind the switch
-/// <c>closeGame.endLeftovers</c>.
+/// is <see cref="StreamLeftoverRule"/>; nothing that was open before the stream is ever in the list. The curtain shows the name and asks
+/// the question that are left in <see cref="LiveSessionOwner"/> (CE3b). Behind the switch <c>closeGame.endLeftovers</c>.
 /// </summary>
+/// <remarks>One at a time: only "End session" calls it, and it never runs twice at once.</remarks>
 public sealed class StreamLeftovers(
     IStreamGroup group,
     IEndSessionPlaynite playnite,
     IGameWindowController windows,
     ICurrentSettingsProvider settings,
+    LiveSessionOwner live,
+    Func<string, string> displayName,
     TimeProvider time,
     Func<TimeSpan, CancellationToken, Task> delay,
     IDiagnosticLog log)
@@ -64,73 +71,135 @@ public sealed class StreamLeftovers(
 
     private static readonly TimeSpan _reading = TimeSpan.FromMilliseconds(250);
 
+    /// <summary>The question on screen; null when there is none.</summary>
+    private volatile Question? _question;
+
     public bool On => settings.Current.Features.IsEnabled(FeatureCatalog.EndLeftoversKey);
 
-    public async Task<StreamLeftoversResult> CloseAsync(CancellationToken cancellationToken)
+    /// <summary>The curtain of the ending session is on screen, and it is where the person is asked.</summary>
+    private bool CanAsk => live.Current is { Ending: not null } known && known.Screens.HasFlag(LiveScreens.Curtain);
+
+    /// <summary>The person answered. With no question on screen any more it changes nothing.</summary>
+    public void Answer(GameAnswer answer)
     {
+        if (_question is { } question)
+        {
+            live.EndingAnswered();
+            question.Answer = answer;
+        }
+    }
+
+    /// <param name="holderChanged">Called when another program becomes the one that keeps the stream open, already noted in
+    /// <see cref="LiveSessionOwner"/>.</param>
+    /// <param name="cancellationToken">Leaves what is open as it is.</param>
+    public async Task<StreamLeftoversResult> CloseAsync(Action holderChanged, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(holderChanged);
+
         long started = time.GetTimestamp();
-        HashSet<ProcessIdentity> asked = [];
-        HashSet<ProcessIdentity> ended = [];
-        bool named = false;
+        var round = new Round(holderChanged);
         if (playnite.GateRunning() && !group.Ask())
         {
             return StreamLeftoversResult.NoAnswer;
         }
 
-        while (playnite.GateRunning())
+        try
         {
-            TimeSpan elapsed = time.GetElapsedTime(started);
-            IReadOnlyList<StreamGroupMember>? left = group.Read();
-            if (left is null && elapsed >= AnswerTimeout)
+            while (playnite.GateRunning())
             {
-                return StreamLeftoversResult.NoAnswer;
-            }
-
-            if (left is { Count: > 0 })
-            {
-                IReadOnlyList<LeftoverAction> actions = StreamLeftoverRule.Decide([.. left.Select(Describe)], elapsed);
-                if (!named && (elapsed >= _settles || actions.Contains(LeftoverAction.Ask)))
+                if (await LookAsync(round, time.GetElapsedTime(started), cancellationToken).ConfigureAwait(false) is { } result)
                 {
-                    named = true;
-                    Name(left);
+                    return result;
                 }
 
-                if (actions.Contains(LeftoverAction.AskPerson))
-                {
-                    return StreamLeftoversResult.NeedsPerson;
-                }
-
-                await ActAsync(left, actions, asked, ended, cancellationToken).ConfigureAwait(false);
+                await delay(_reading, cancellationToken).ConfigureAwait(false);
             }
-
-            // From here on, only what the app cannot touch is left, or what it ended does not go.
-            bool leaving = ended.Count > 0 || left is { Count: 0 };
-            if (elapsed >= StreamLeftoverRule.ClosesWithin + (leaving ? EndTimeout : TimeSpan.Zero))
-            {
-                return StreamLeftoversResult.Held;
-            }
-
-            await delay(_reading, cancellationToken).ConfigureAwait(false);
+        }
+        finally
+        {
+            Withdraw();
         }
 
+        live.EndingHeldBy(null);
         return StreamLeftoversResult.Gone;
     }
 
+    /// <summary>One look at who is left, and what to do about them. Null: look again.</summary>
+    private async Task<StreamLeftoversResult?> LookAsync(Round round, TimeSpan elapsed, CancellationToken cancellationToken)
+    {
+        if (group.Read() is not { } left)
+        {
+            return elapsed - round.HeardAt >= AnswerTimeout ? StreamLeftoversResult.NoAnswer : null;
+        }
+
+        round.HeardAt = elapsed;
+
+        // Read before the answer: a curtain that left because of the answer has already given it.
+        bool canAsk = CanAsk;
+        if (_question is { } question)
+        {
+            if (question.Answer == GameAnswer.Leave)
+            {
+                return StreamLeftoversResult.Kept;
+            }
+
+            if (question.Answer == GameAnswer.End)
+            {
+                round.Chosen = question.About;
+                Settle(round, elapsed);
+            }
+            else if (elapsed - question.AskedAt >= StreamLeftoverRule.AnswerWithin || !canAsk)
+            {
+                return StreamLeftoversResult.NeedsPerson;
+            }
+        }
+
+        StreamLeftover[] seen = [.. left.Select(member => new StreamLeftover(KindOf(member), windows.HasShownWindow(member.Process), round.Chosen.Contains(member.Process)))];
+        IReadOnlyList<LeftoverAction> actions = StreamLeftoverRule.Decide(seen, elapsed);
+        bool person = actions.Contains(LeftoverAction.AskPerson);
+        if (_question is not null && !person)
+        {
+            // They closed by themselves.
+            Settle(round, elapsed);
+        }
+
+        if (left.Count > 0)
+        {
+            Show(round, left, seen, actions, elapsed);
+        }
+
+        if (person && !round.Asked)
+        {
+            if (!canAsk)
+            {
+                return StreamLeftoversResult.NeedsPerson;
+            }
+
+            Ask(round, [.. left.Where((_, i) => actions[i] == LeftoverAction.AskPerson)], elapsed);
+        }
+
+        await ActAsync(round, left, actions, cancellationToken).ConfigureAwait(false);
+
+        // From here on, only what the app cannot touch is left, or what it ended does not go.
+        TimeSpan decided = round.SettledAt > StreamLeftoverRule.ClosesWithin ? round.SettledAt : StreamLeftoverRule.ClosesWithin;
+        bool leaving = round.Ended.Count > 0 || left.Count == 0;
+        return _question is null && elapsed >= decided + (leaving ? EndTimeout : TimeSpan.Zero) ? StreamLeftoversResult.Held : null;
+    }
+
     private async Task ActAsync(
+        Round round,
         IReadOnlyList<StreamGroupMember> left,
         IReadOnlyList<LeftoverAction> actions,
-        HashSet<ProcessIdentity> asked,
-        HashSet<ProcessIdentity> ended,
         CancellationToken cancellationToken)
     {
         for (int i = 0; i < left.Count; i++)
         {
             StreamGroupMember member = left[i];
-            if (actions[i] == LeftoverAction.Ask && member.Window != 0 && asked.Add(member.Process))
+            if (actions[i] == LeftoverAction.Ask && member.Window != 0 && round.Requested.Add(member.Process))
             {
                 windows.RequestCloseWindow(member.Process, member.Window);
             }
-            else if (actions[i] == LeftoverAction.End && ended.Add(member.Process))
+            else if (actions[i] == LeftoverAction.End && round.Ended.Add(member.Process))
             {
                 // Alone: what it started is in the group too and is judged by itself.
                 bool gone = await windows.KillProcessAsync(member.Process, cancellationToken).ConfigureAwait(false);
@@ -138,12 +207,71 @@ public sealed class StreamLeftovers(
                     DiagnosticLevel.Warning,
                     Area,
                     DiagnosticEvents.StreamLeftoverEnded,
-                    (gone ? "ended '" : "could not end '") + member.Process.Name + "': it did not close within 15 s");
+                    (gone ? "ended '" : "could not end '") + member.Process.Name
+                        + (round.Chosen.Contains(member.Process) ? "': the person chose to end it" : "': it did not close within 15 s"));
             }
         }
     }
 
-    private StreamLeftover Describe(StreamGroupMember member) => new(KindOf(member), windows.HasShownWindow(member.Process));
+    /// <summary>Asks only once: what shows up later was in no question, and is left alone.</summary>
+    /// <param name="round">What was done so far.</param>
+    /// <param name="about">What only the person can decide about; at least one.</param>
+    /// <param name="elapsed">Since the round began.</param>
+    private void Ask(Round round, IReadOnlyList<StreamGroupMember> about, TimeSpan elapsed)
+    {
+        round.Asked = true;
+        round.Holder = about[0].Process;
+        _question = new Question(about.Select(member => member.Process).ToHashSet(), elapsed);
+        int names = about.DistinctBy(member => member.Process.Name, StringComparer.OrdinalIgnoreCase).Count();
+        live.EndingHeldBy(HolderOf(about[0]) with
+        {
+            Others = names - 1,
+            Question = new LiveGameQuestion(GameQuestion.HoldsStream, time.GetUtcNow() + StreamLeftoverRule.AnswerWithin),
+        });
+    }
+
+    /// <summary>The question is over, and what is left has its time to go again.</summary>
+    private void Settle(Round round, TimeSpan elapsed)
+    {
+        Withdraw();
+        round.SettledAt = elapsed;
+    }
+
+    private void Withdraw()
+    {
+        if (_question is not null)
+        {
+            _question = null;
+            live.EndingAnswered();
+        }
+    }
+
+    /// <summary>The name on the curtain only changes when its program goes, and never under a question.</summary>
+    private void Show(
+        Round round, IReadOnlyList<StreamGroupMember> left, IReadOnlyList<StreamLeftover> seen, IReadOnlyList<LeftoverAction> actions, TimeSpan elapsed)
+    {
+        if (!round.Named)
+        {
+            if (elapsed < _settles && !actions.Contains(LeftoverAction.Ask))
+            {
+                return;
+            }
+
+            round.Named = true;
+            Name(left);
+        }
+
+        if (_question is null && !left.Any(member => member.Process == round.Holder))
+        {
+            StreamGroupMember holder = left[StreamLeftoverRule.Named(seen, actions)];
+            round.Holder = holder.Process;
+            live.EndingHeldBy(HolderOf(holder));
+            round.HolderChanged();
+        }
+    }
+
+    private LiveHolder HolderOf(StreamGroupMember member) =>
+        new(member.Process, displayName(member.Process.Name), KnownLaunchers.Of(member.Process.Name));
 
     private LeftoverKind KindOf(StreamGroupMember member)
     {
@@ -166,5 +294,47 @@ public sealed class StreamLeftovers(
             .GroupBy(member => member.Process.Name, StringComparer.OrdinalIgnoreCase)
             .Select(same => "'" + same.Key + "'" + (same.Count() > 1 ? " x" + same.Count().ToString(CultureInfo.InvariantCulture) : string.Empty));
         log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.StreamHeld, "still open in the stream after Playnite closed: " + string.Join(", ", names));
+    }
+
+    /// <summary>What one call did so far. The times count from its beginning.</summary>
+    private sealed class Round(Action holderChanged)
+    {
+        public Action HolderChanged { get; } = holderChanged;
+
+        public HashSet<ProcessIdentity> Requested { get; } = [];
+
+        public HashSet<ProcessIdentity> Ended { get; } = [];
+
+        /// <summary>What the person chose to end.</summary>
+        public IReadOnlySet<ProcessIdentity> Chosen { get; set; } = new HashSet<ProcessIdentity>();
+
+        /// <summary>The program whose name is on the curtain.</summary>
+        public ProcessIdentity? Holder { get; set; }
+
+        public bool Named { get; set; }
+
+        public bool Asked { get; set; }
+
+        /// <summary>The last time the gate said who is left.</summary>
+        public TimeSpan HeardAt { get; set; }
+
+        /// <summary>When the question was over.</summary>
+        public TimeSpan SettledAt { get; set; }
+    }
+
+    /// <summary>Answered on the thread of the curtain and read on this one.</summary>
+    private sealed class Question(IReadOnlySet<ProcessIdentity> about, TimeSpan askedAt)
+    {
+        private int _answer = -1;
+
+        public IReadOnlySet<ProcessIdentity> About { get; } = about;
+
+        public TimeSpan AskedAt { get; } = askedAt;
+
+        public GameAnswer? Answer
+        {
+            get => Volatile.Read(ref _answer) is >= 0 and int answer ? (GameAnswer)answer : null;
+            set => Volatile.Write(ref _answer, value is { } answer ? (int)answer : -1);
+        }
     }
 }

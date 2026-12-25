@@ -91,7 +91,8 @@ internal sealed class CurtainPicture
             device ? null : _cover,
             device ? _card : null,
             askingAboutGame,
-            exit);
+            exit,
+            known.Ending?.HeldBy);
     }
 
     private List<CurtainStepView> Steps(CurtainKind kind, LiveSession known)
@@ -123,18 +124,19 @@ internal sealed class CurtainPicture
                     Step(CurtainStepText.PlayniteInFront, CurtainStepState.Running),
                 ];
             case CurtainKind.PlayniteLeft:
-                return EndSessionSteps(EndSessionStage.ClosingPlaynite, withGame: false);
+                return EndSessionSteps(new LiveEnding(EndSessionStage.ClosingPlaynite, WithGame: false));
             case CurtainKind.EndSession:
-                return EndSessionSteps(known.Ending?.Stage ?? EndSessionStage.EndingStream, known.Ending?.WithGame ?? false);
+                return EndSessionSteps(known.Ending ?? new LiveEnding(EndSessionStage.EndingStream, WithGame: false));
             default:
                 return [Step(CurtainStepText.PlayniteInFront, CurtainStepState.Running)];
         }
     }
 
-    private static List<CurtainStepView> EndSessionSteps(EndSessionStage stage, bool withGame)
+    private static List<CurtainStepView> EndSessionSteps(LiveEnding ending)
     {
+        EndSessionStage stage = ending.Stage;
         List<CurtainStepView> steps = [];
-        if (withGame)
+        if (ending.WithGame)
         {
             steps.Add(stage == EndSessionStage.ClosingGame
                 ? new(CurtainStepText.ClosingGame, CurtainStepState.Running)
@@ -147,6 +149,17 @@ internal sealed class CurtainPicture
             EndSessionStage.ClosingPlaynite => new(CurtainStepText.ClosingPlaynite, CurtainStepState.Running),
             _ => new(CurtainStepText.PlayniteClosed, CurtainStepState.Done),
         });
+
+        // One that did not close has no line in the last stage: the bar at the bottom says it.
+        if (stage == EndSessionStage.ClosingLeftovers)
+        {
+            steps.Add(new(CurtainStepText.ClosingLeftover, CurtainStepState.Running));
+        }
+        else if (ending is { WithLeftovers: true, HeldBy: null })
+        {
+            steps.Add(new(CurtainStepText.LeftoversClosed, CurtainStepState.Done));
+        }
+
         steps.Add(new(CurtainStepText.EndingStream, stage == EndSessionStage.EndingStream ? CurtainStepState.Running : CurtainStepState.Pending));
         return steps;
     }

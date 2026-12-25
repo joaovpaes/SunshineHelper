@@ -29,7 +29,7 @@ public sealed class CurtainRenderingTests
     public static TheoryData<string, string> Matrix()
     {
         var data = new TheoryData<string, string>();
-        foreach (string scene in new[] { "Connect", "Launch", "Close", "Attention", "StillOpen", "Stuck", "EndSessionStillOpen", "Exit", "ExitConnect", "AttentionExit", "Cover", "Icon", "DeviceIcon", "DeviceImage", "Preview", "EndSession" })
+        foreach (string scene in new[] { "Connect", "Launch", "Close", "Attention", "StillOpen", "Stuck", "EndSessionStillOpen", "Exit", "ExitConnect", "AttentionExit", "Cover", "Icon", "DeviceIcon", "DeviceImage", "Preview", "EndSession", "ClosingLeftover", "HoldsStream", "NotOver", "NotOverHeld" })
         {
             data.Add(scene, "Dark");
             data.Add(scene, "Light");
@@ -235,6 +235,27 @@ public sealed class CurtainRenderingTests
             Game = "Ashen Keep",
             AboutGame = GameQuestion.StillOpen,
             Steps = [new(GameClosed, Running), new(ClosingPlaynite, Pending), new(EndingStream, Pending)],
+        },
+        "ClosingLeftover" => View("EndSession") with
+        {
+            Steps = [new(GameClosed, Done), new(PlayniteClosed, Done), new(CurtainStepText.ClosingLeftover, Running), new(EndingStream, Pending)],
+            HeldBy = new(new ProcessIdentity(5604, "Battle.net", DateTimeOffset.UnixEpoch), "Battle.net", CurtainLauncher.BattleNet),
+        },
+        "HoldsStream" => View("ClosingLeftover") with
+        {
+            AboutGame = GameQuestion.HoldsStream,
+            HeldBy = new(new ProcessIdentity(700, "editor", DateTimeOffset.UnixEpoch), "Editor", Others: 2),
+        },
+        "NotOver" => View("EndSession") with
+        {
+            Exit = CurtainExit.SeeScreen,
+            Steps = [new(PlayniteClosed, Done), new(LeftoversClosed, Done), new(EndingStream, Running)],
+        },
+        "NotOverHeld" => View("HoldsStream") with
+        {
+            AboutGame = null,
+            Exit = CurtainExit.SeeScreen,
+            Steps = [new(GameClosed, Done), new(PlayniteClosed, Done), new(EndingStream, Running)],
         },
         "Launch" => new(CurtainKind.Launch, "Tablet", null, "Ashen Keep", "Steam",
         [

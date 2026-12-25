@@ -100,7 +100,7 @@ pergunta e até quando, e só a cortina lê. A tabela em código fica para o pri
 | Jogo aberto | Pelo overlay: voltar ao Playnite, fechar o jogo, encerrar a sessão. Pelo combo: fechar o jogo | — |
 | Jogo saindo | Esperar. Forçar, só repetindo o pedido em até 15 s (ou direto, com "encerrar sem confirmar" ligado) | CE1, feito, atrás do interruptor: a cortina pergunta (ADR 0016, adendo 14) |
 | Playnite, sem jogo | Pelo overlay: encerrar a sessão | — |
-| Encerrando a sessão | Esperar | CE3, em partes, atrás do interruptor: o app fecha o que segura a transmissão; o que só a pessoa decide vira pergunta (ADR 0068, adendo CE3) |
+| Encerrando a sessão | Esperar | CE3, em partes, atrás do interruptor: o app fecha o que segura a transmissão; o que só a pessoa decide vira pergunta, e a etapa dura até a transmissão acabar (ADR 0068, adendo CE3) |
 | Modo desktop | Não existe | CE5 (traz o próprio fato) |
 
 O CE4 não precisa de fato novo: o início da transmissão já está em disco.

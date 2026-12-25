@@ -138,6 +138,17 @@ saído); perguntar sempre, até para loja (sem ninguém olhando, a transmissão 
 **PRs:** CE3a (itens 1, 2, 4, 5, 8 e o encerrar do item 3; quando só a pessoa pode decidir, o app para e o log diz); CE3b (a pergunta e o item 6);
 CE3c (item 7 e o caso no teste do tablet).
 
+**Detalhes (CE3b):**
+- **30 s para responder,** como no CE1. Sem resposta, ninguém é encerrado: a cortina continua e cai no item 6. O porteiro só é liberado depois da
+  resposta, porque só ele sabe quem ainda está aberto; a conta toda cabe nos 120 s que ele espera.
+- **"Encerrar agora"** encerra o que a pergunta citou, inclusive o protegido, e depois a loja e o que não tem janela. O app pergunta uma vez só: programa
+  com janela que apareça depois da resposta fica aberto.
+- **"Ver a tela"** tira a cortina, traz o programa à frente e mostra o mouse. A transmissão acaba sozinha quando ele fechar.
+- **O aviso "A transmissão não terminou"** diz o que falta fechar, quando o app sabe, e manda sair pelo Moonlight. Sem ninguém olhando, a cortina sai no
+  limite dela, com o cartão de sempre.
+- **O limite de 90 s** passa a valer para cada etapa, e não para todas juntas.
+- **Sem cortina na tela** (perfil sem ela, ou uma pergunta do Windows que a tirou), o app não pergunta nem avisa: o que está aberto já está à vista.
+
 ## Alternativas consideradas
 
 - **API do Sunshine para encerrar.** Serviria também ao Desktop, mas exige guardar a senha do Sunshine (P11; já
