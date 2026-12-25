@@ -338,6 +338,10 @@ A parte do Playnite por sessão foi feita no E12 (adendos do ADR 0035). Launcher
     Ele se esconde de novo na próxima cortina.
   - Com a saída na tela, a cortina segue o trabalho: minimiza loja que apareça, pergunta sobre ela e sai quando o destino chega à frente.
   - O jogo que abre atrás da cortina também recebe o botão, como no CE1. Por isso, nada que feche ou encerre fica no B.
+- **Detalhes (CE2c):**
+  - Os 30 s valem só para o início de um jogo, contados de quando a cortina volta. Nas outras cortinas, o limite de antes recomeça.
+  - Aos 30 s aparece o cartão "A cortina saiu", como em todo limite. A loja que voltar à frente nesse tempo é minimizada, sem nova pergunta.
+  - Prova no aparelho: `tools/tablet_e2e.ps1 -Only saida` (sem jogo; precisa do interruptor ligado).
 - **Mudou do plano:** "loja fechada" não volta na hora. Loja que a pessoa fechou e loja que se escondeu porque o jogo vai abrir são iguais vistas
   de fora: em 2026-12-23 08:25 a Steam sumiu e o jogo apareceu 0,5 s depois de a cortina voltar.
 - **Ficam de fora:** "Encerrando a sessão" e "Playnite saiu" (CE3) e "Voltando ao Playnite" (0,7 s no máximo; limite de 15 s).

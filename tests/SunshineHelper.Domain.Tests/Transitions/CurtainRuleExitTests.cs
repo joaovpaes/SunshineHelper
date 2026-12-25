@@ -221,6 +221,89 @@ public sealed class CurtainRuleExitTests : CurtainRuleTest
         step.State.Exit.ShouldBeFalse();
     }
 
+    // The store the person went to see left the front (D-LOJA-FECHADA-CORTINA). It may be about to open the game, so the curtain does
+    // not go back to Playnite at once.
+    [Theory]
+    [InlineData(CurtainKind.Launch)]
+    [InlineData(CurtainKind.Connect)]
+    [InlineData(CurtainKind.GameEnded)]
+    public void The_curtain_that_comes_back_after_the_store_already_has_the_way_out(CurtainKind kind)
+    {
+        CurtainStep step = At(SeeingTheStore(kind), 60);
+
+        step.Actions.ShouldBe(CurtainActions.Show | CurtainActions.ShowAttention);
+        (step.State.Phase, step.State.Kind, step.State.Exit).ShouldBe((CurtainPhase.Covering, kind, true));
+        At(step.State, 60.25).Actions.ShouldBe(CurtainActions.None);
+    }
+
+    [Fact]
+    public void With_no_game_30_seconds_after_the_store_it_goes_back_to_Playnite_by_itself()
+    {
+        CurtainState back = At(SeeingTheStore(CurtainKind.Launch), 60).State;
+
+        At(back, 89.75).Actions.ShouldBe(CurtainActions.None);
+        CurtainStep step = At(back, 90);
+
+        step.State.Kind.ShouldBe(CurtainKind.BackToPlaynite);
+        step.Actions.ShouldBe(CurtainActions.FocusPlaynite | CurtainActions.NoticeTimeout | CurtainActions.UpdateContent);
+    }
+
+    [Theory]
+    [InlineData(CurtainKind.Connect)]
+    [InlineData(CurtainKind.GameEnded)]
+    public void Only_a_start_has_the_shorter_limit_after_the_store(CurtainKind kind) =>
+        At(SeeingTheStore(kind), 60).State.Deadline.ShouldBe(_t0.AddSeconds(60) + _on.LimitOf(kind));
+
+    [Fact]
+    public void The_game_that_opens_after_the_store_takes_the_curtain()
+    {
+        CurtainState back = At(SeeingTheStore(CurtainKind.Launch), 60).State;
+
+        CurtainState seen = At(back, 60.5, CurtainFront.Target).State;
+
+        At(seen, 60.75, CurtainFront.Target).ShouldBe(new CurtainStep(CurtainState.Hidden, CurtainActions.Hide));
+    }
+
+    [Fact]
+    public void A_store_that_shows_up_again_is_minimized_and_not_asked_about_twice()
+    {
+        CurtainState state = At(SeeingTheStore(CurtainKind.Launch), 60).State;
+        for (double seconds = 60.25; seconds < 89; seconds += 0.25)
+        {
+            CurtainStep step = At(state, seconds, CurtainFront.KnownLauncher);
+            step.Actions.ShouldBe(CurtainActions.MinimizeFront);
+            state = step.State;
+        }
+
+        state.Exit.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void B_after_the_store_goes_back_to_Playnite()
+    {
+        CurtainState back = At(SeeingTheStore(CurtainKind.Launch), 60).State;
+
+        CurtainRule.TakeExit(back, _t0.AddSeconds(62), _on).State.Kind.ShouldBe(CurtainKind.BackToPlaynite);
+    }
+
+    [Fact]
+    public void Going_back_to_Playnite_has_no_way_out_after_the_store_either()
+    {
+        CurtainStep step = At(SeeingTheStore(CurtainKind.BackToPlaynite), 60);
+
+        (step.Actions, step.State.Exit).ShouldBe((CurtainActions.Show, false));
+    }
+
+    [Fact]
+    public void With_the_switch_off_the_curtain_after_the_store_is_the_one_of_before()
+    {
+        CurtainStep step = CurtainRule.Tick(SeeingTheStore(CurtainKind.Launch), CurtainFront.Other, _t0.AddSeconds(60), _timings);
+
+        step.Actions.ShouldBe(CurtainActions.Show);
+        (step.State.Exit, step.State.Deadline).ShouldBe((false, _t0.AddSeconds(60) + _timings.Launch));
+        CurtainRule.Tick(step.State, CurtainFront.Other, _t0.AddSeconds(110), _timings).Actions.ShouldBe(CurtainActions.None);
+    }
+
     // The game that does not close (CE1).
     [Fact]
     public void The_question_about_the_game_takes_the_place_of_the_way_out()
@@ -252,6 +335,9 @@ public sealed class CurtainRuleExitTests : CurtainRuleTest
 
         At(on, 25.25).Actions.ShouldBe(CurtainActions.ShowAttention);
     }
+
+    /// <summary>The person pressed A 10 s after the curtain opened and looks at the store.</summary>
+    private static CurtainState SeeingTheStore(CurtainKind kind) => CurtainRule.PressA(AskedAboutAStore(kind), _t0.AddSeconds(10)).State;
 
     private static LiveGameQuestion StuckUntil(double seconds) => new(GameQuestion.Stuck, _t0.AddSeconds(seconds));
 

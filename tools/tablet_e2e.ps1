@@ -17,6 +17,8 @@
 #   janela  Playnite's "switch to window mode" must end the stream and leave window mode open
 #   jogos   finds every reference game on Playnite's list and opens none (about 4 min). It also runs first, by itself,
 #           whenever a game is going to be opened: one that is not found stops the test there
+#   saida   the way out of a curtain that takes long (CE2), never run by default: about 4 min, with no game. Needs the switch
+#           transitions.curtainExit on, and Steam open in the background for its second case
 #   cortina  the proof of ADR 0034 (E23), never run by default: JR1 to JR4, -Rounds times each, connect, launch and close
 #           with only the curtain, Playnite and the game on screen (tablet_front.ps1). About 2.5 min per round;
 #           "cortina-JR2" runs one game only
@@ -110,6 +112,7 @@ if ($Only -contains 'animacao') { $plan += [ordered]@{ '14' = 1; '14b' = 1.2 } }
 if ($Only -contains 'lista') { $plan += [ordered]@{ '01' = 1; '06' = 1.2; '07' = 1.1; '10a' = 1; '10b' = 0.5; '10e' = 0.7; '10c' = 0.5; '10d' = 0.5 } }
 if ($Only -contains 'sessao') { $plan += [ordered]@{ '03' = 1; '04' = 0.5; '05' = 1 } }
 if ($Only -contains 'janela') { $plan += [ordered]@{ '16' = 2 } }
+if ($Only -contains 'saida') { $plan += [ordered]@{ '19' = 1.8; '19b' = 1.5; '19c' = 0.5 } }
 foreach ($jr in $Only | Where-Object { $_ -match '^JR\d$' }) {
     foreach ($step in @(@('02', 2), @('17', 0.3), @('12', 0.5), @('08', 2.3), @('10', 0.5), @('03', 1), @('09', 0.5), @('15', 1.5), @('04', 0.5))) { $plan["$($step[0])-$jr"] = $step[1] }
 }
@@ -430,6 +433,7 @@ try {
     if ($Only -contains 'lista') { Invoke-Block { Invoke-ListBlock } }
     if ($Only -contains 'sessao') { Invoke-Block { Invoke-SessionBlock } }
     if ($Only -contains 'janela') { Invoke-Block { Invoke-DesktopModeBlock } }
+    if ($Only -contains 'saida') { Invoke-Block { Invoke-ExitBlock } }
     foreach ($jr in $Only | Where-Object { $_ -match '^JR\d$' }) { Invoke-Block { Invoke-GameBlock $jr } }
     foreach ($block in $Only | Where-Object { $_ -match '^cortina-JR\d$' }) { Invoke-CurtainBlock ($block -replace '^cortina-') }
     Invoke-LauncherCheck

@@ -212,6 +212,73 @@ function Invoke-GameBlock([string]$Jr) {
     Test-Case "04-$Jr" "${Jr}: Sair do Jogo pelo Moonlight" { Stop-Session "after $Jr" }
 }
 
+# ---- The way out of a curtain that takes long (CE2) ---------------------------------------------------------------------
+
+$exitShown = 'curtain#\d+: shows the way out \(Launch\)'
+$exitTaken = 'curtain#\d+: the person goes back to Playnite \(B\)'
+
+# What Playnite's extension writes when a game starts, with no game behind it: the curtain waits for a window that never comes, the
+# same way every time, and nothing is opened.
+function Send-FalseStart {
+    $notice = [ordered]@{ schemaVersion = 1; event = 'starting'; name = 'Teste da cortina'; installDirectory = ''; source = ''; coverPath = ''
+        at = [datetime]::UtcNow.ToString('o') }
+    [System.IO.File]::WriteAllText((Join-Path $appData 'playnite-event.json'), (ConvertTo-Json $notice -Compress), [System.Text.UTF8Encoding]::new($false))
+}
+
+# B on the curtain: it leaves with Playnite in front, and not because its limit came.
+function Test-ExitTaken([int]$Mark) {
+    Start-Sleep 2   # a press in the first second does not count
+    Press b
+    Check 'B goes back to Playnite' (Wait-Until { (Get-LogSince $Mark) -match "(?s)$exitTaken.*curtain#\d+: left" } 10)
+    Check 'the curtain did not wait for its limit' ((Get-LogSince $Mark) -notmatch 'curtain#\d+: gave up waiting')
+    Check 'Playnite in front' ((Get-ForegroundName) -match 'Playnite') (Get-ForegroundName)
+    Start-Sleep 1
+    Restore-ListView   # Playnite heard that B too
+}
+
+function Invoke-ExitBlock {
+    if (-not $settings.features.'transitions.curtainExit') {
+        Test-Case '19' 'cortina que demora: a saída no B (CE2)' { Note 'transitions.curtainExit is off: turn it on in the General screen first' }
+        return
+    }
+    Test-Case '19' 'cortina que demora: a saída no B (CE2)' {
+        Start-Stream
+        $mark = Get-LogMark
+        Send-FalseStart
+        $shown = Wait-Until { (Get-LogSince $mark) -match $exitShown } 25
+        $log = Get-LogSince $mark
+        $wait = if ($shown) { [Math]::Round(((Get-LogTime $log $exitShown) - (Get-LogTime $log 'curtain#\d+: shown \(Launch\)')).TotalSeconds, 1) }
+        Check 'the way out shows up after 15 s' ($shown -and $wait -ge 14.5 -and $wait -le 17) "$wait s"
+        Keep-Shot 'exit' -Asked
+        Test-ExitTaken $mark
+        Test-PlayniteResponds 'after the way out'
+    }
+    Test-Case '19b' 'loja fechada pela pessoa: a cortina volta com a saída (D-LOJA-FECHADA-CORTINA)' {
+        if (-not (Get-Process steam -ErrorAction SilentlyContinue)) { Note 'Steam is closed: leave it open in the background before the test'; return }
+        $mark = Get-LogMark
+        Send-FalseStart
+        Start-Sleep 1
+        Start-Process 'steam://open/main'
+        $asked = Wait-Until { (Get-LogSince $mark) -match 'curtain#\d+: asking about Steam' } 25
+        Check 'the curtain asks about the store' $asked
+        if (-not $asked) { Wait-Until { (Get-LogSince $mark) -match $exitShown } 20 | Out-Null; Test-ExitTaken $mark; return }
+        Start-Sleep 2; Press a
+        Check 'A shows the store' (Wait-Until { (Get-LogSince $mark) -match 'curtain#\d+: pulled back' } 5)
+        Start-Sleep 4
+        $closed = Get-LogMark
+        Get-Process steamwebhelper -ErrorAction SilentlyContinue | Where-Object MainWindowHandle -ne 0 | ForEach-Object { $_.CloseMainWindow() | Out-Null }
+        $back = Wait-Until { (Get-LogSince $closed) -match $exitShown } 8
+        Check 'the curtain comes back with the way out' $back
+        # Nobody presses anything: it goes to Playnite by itself, 30 s later.
+        $alone = Wait-Until { (Get-LogSince $closed) -match 'curtain#\d+: now BackToPlaynite' } 40
+        $log = Get-LogSince $closed
+        $wait = if ($back -and $alone) { [Math]::Round(((Get-LogTime $log 'curtain#\d+: now BackToPlaynite') - (Get-LogTime $log $exitShown)).TotalSeconds, 1) }
+        Check 'with no game it goes back to Playnite 30 s later' ($back -and $alone -and $wait -ge 29 -and $wait -le 33) "$wait s"
+        Check 'Playnite in front' (Wait-Until { (Get-ForegroundName) -match 'Playnite' } 15) (Get-ForegroundName)
+    }
+    Test-Case '19c' 'sair depois da saída da cortina' { Stop-Session 'after the way out' }
+}
+
 # ---- The curtain, many times over (E23) ----------------------------------------------------------------------------------
 
 # From the moment the PC answered the stream until the game closed, only what belongs there was on the screen.
