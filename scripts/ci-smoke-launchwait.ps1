@@ -4,6 +4,7 @@
 #      closes.
 #   2. A game still running: nothing is closed ("GameRunning").
 #   3. A program opened in the stream holds it (CE3): inside a group like Sunshine's, the gate lists it and leaves after it.
+#   4. The same when Playnite closes by itself: the gate tells the app, and does what it answers.
 # Since PV13d the gate reads no switch: the cases with desktop Playnite open are in LaunchWaitServiceTests.
 # What stays for the tablet: the real Playnite saving its data on --shutdown and showing again on the screen.
 # It writes under %LOCALAPPDATA%\SunshineHelper: only run it on a disposable machine (the CI runner).
@@ -74,7 +75,25 @@ function Stop-AllUntilGateEnds($Gate, [string]$Exe) {
     Remove-Item (Join-Path $fullscreenFolder 'shutdown.flag') -ErrorAction SilentlyContinue
 }
 
+# Opens the gate inside a group like Sunshine's, next to a program that stays: $script:gate and $script:helper. Returns the log mark.
+function Start-GateInGroup {
+    $job = [Smoke.Job]::CreateJobObjectW([IntPtr]::Zero, [IntPtr]::Zero)
+    # It waits 2 s, to be in the group before it opens anything, and is gone when the gate is asked.
+    $opener = Join-Path $work 'open.cmd'
+    Set-Content $opener "@ping -n 3 127.0.0.1 >nul`r`n@start `"`" /b ping -n 120 127.0.0.1 >nul`r`n@start `"`" `"$GateExe`" `"$fullscreen`"" -Encoding ascii
+    $mark = Get-LogMark
+    $cmd = Start-Process cmd.exe -ArgumentList "/c `"$opener`"" -PassThru -WindowStyle Hidden
+    Assert-That ([Smoke.Job]::AssignProcessToJobObject($job, $cmd.Handle)) 'the group is ready'
+    Assert-That (Wait-LogLine $mark "started ${name}") 'the gate opened Playnite inside the group'
+    $born = Get-CimInstance Win32_Process -Filter "ParentProcessId = $($cmd.Id)"
+    $script:helper = Get-Process -Id ($born | Where-Object Name -eq 'PING.EXE').ProcessId
+    $script:gate = Get-Process -Id ($born | Where-Object Name -eq 'SunshineHelper.LaunchWait.exe').ProcessId
+    $null = $script:gate.Handle
+    return $mark
+}
+
 $helper = $null
+$playniteClosed = $null
 try {
     New-Item -ItemType Directory -Path $fullscreenFolder -Force | Out-Null
     Copy-Item (Join-Path (Split-Path $FakePlayniteExe) '*') $fullscreenFolder -Recurse -Force
@@ -121,18 +140,7 @@ try {
 '@
     $listPath = Join-Path $data 'stream-group.txt'
     Remove-Item $listPath -ErrorAction SilentlyContinue
-    $job = [Smoke.Job]::CreateJobObjectW([IntPtr]::Zero, [IntPtr]::Zero)
-    # It waits 2 s, to be in the group before it opens anything, and is gone when the gate is asked.
-    $opener = Join-Path $work 'open.cmd'
-    Set-Content $opener "@ping -n 3 127.0.0.1 >nul`r`n@start `"`" /b ping -n 120 127.0.0.1 >nul`r`n@start `"`" `"$GateExe`" `"$fullscreen`"" -Encoding ascii
-    $mark = Get-LogMark
-    $cmd = Start-Process cmd.exe -ArgumentList "/c `"$opener`"" -PassThru -WindowStyle Hidden
-    Assert-That ([Smoke.Job]::AssignProcessToJobObject($job, $cmd.Handle)) 'the group is ready'
-    Assert-That (Wait-LogLine $mark "started ${name}") 'the gate opened Playnite inside the group'
-    $born = Get-CimInstance Win32_Process -Filter "ParentProcessId = $($cmd.Id)"
-    $helper = Get-Process -Id ($born | Where-Object Name -eq 'PING.EXE').ProcessId
-    $gate = Get-Process -Id ($born | Where-Object Name -eq 'SunshineHelper.LaunchWait.exe').ProcessId
-    $null = $gate.Handle
+    $mark = Start-GateInGroup
     $leaveLast = [Threading.EventWaitHandle]::OpenExisting('Local\SunshineHelper.LaunchWait.Release.LeaveLast')
     # With Playnite open the notice counts for nothing, so it is repeated until the gate answers.
     Assert-That (-not (Test-Path $listPath)) 'there is no list while Playnite is open'
@@ -145,9 +153,27 @@ try {
     Assert-That ($gate.WaitForExit(10000)) 'the gate leaves after the last program'
     Assert-That (Wait-LogLine $mark "ending (${name}): closed by the app; nobody is left") 'the log says nobody is left'
     Assert-That (-not (Test-Path $listPath)) 'the list was taken away'
+    $leaveLast.Dispose()
+
+    # --- 4. Playnite closes by itself: the gate tells the app, which takes care of what is left --------------
+    $playniteClosed = [Threading.EventWaitHandle]::new($false, 'AutoReset', 'Local\SunshineHelper.LaunchWait.Release.PlayniteClosed')
+    $mark = Start-GateInGroup
+    Assert-That (-not $playniteClosed.WaitOne(0)) 'the app hears nothing while Playnite is open'
+    & $fullscreen --shutdown
+    Assert-That ($playniteClosed.WaitOne(30000)) 'the gate told the app that Playnite closed by itself'
+    $leaveLast = [Threading.EventWaitHandle]::OpenExisting('Local\SunshineHelper.LaunchWait.Release.LeaveLast')
+    $null = $leaveLast.Set()
+    Assert-That (Wait-Until { Test-Path $listPath } 10) 'once the app answered, the gate wrote who holds the stream'
+    Assert-That ((Get-Content $listPath) -contains "$($helper.Id)") 'the program opened in the stream is in the list again'
+    Assert-That (-not $gate.HasExited) 'the gate stays while the program is open'
+    $helper.Kill(); $helper = $null
+    Assert-That ($gate.WaitForExit(10000)) 'the gate leaves after the last program'
+    Assert-That (Wait-LogLine $mark "ending (${name}): closed; nobody is left") 'the log says it closed by itself and nobody is left'
+    $leaveLast.Dispose()
 }
 finally {
     if ($helper -and -not $helper.HasExited) { $helper.Kill() }
+    if ($playniteClosed) { $playniteClosed.Dispose() }
     Stop-Ours
     Get-Process 'SunshineHelper.LaunchWait' -ErrorAction SilentlyContinue | Where-Object { $_.Id -eq $gate.Id } | Stop-Process -Force
     Remove-Item $recordPath -ErrorAction SilentlyContinue

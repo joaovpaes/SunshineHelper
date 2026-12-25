@@ -114,7 +114,8 @@ Uma peça por assunto (REF2); trabalho novo entra na peça do assunto, não na `
 - Encerrar a sessão (I43a): `A/CloseGame/EndSessionService.cs`, `I/Launcher/WindowsEndSessionPlaynite.cs`, aviso ao porteiro em `I/Launcher/LaunchWaitRelease.cs`;
   a cortina de saída (I43b) é o `CurtainKind.EndSession`
 - O que segura a transmissão depois de o Playnite fechar (CE3): `D/Session/StreamLeftoverRule.cs` (a regra), `A/CloseGame/StreamLeftovers.cs` (pede, pergunta pela cortina e encerra),
-  `I/Launcher/WindowsStreamGroup.cs` (lê a lista do porteiro)
+  `I/Launcher/WindowsStreamGroup.cs` (lê a lista do porteiro). Quem sai pelo menu do Playnite (CE3c) chega pelo `ListenForClosed` do `LaunchWaitRelease`, ligado em
+  `App/Services/AppHost.Running.cs`, ao `FollowPlayniteAsync` do `EndSessionService`
 
 **Testes:** `App.T/Overlay/` (um arquivo por assunto, base `OverlayHostTest`), `App.T/Architecture/LayerTests.cs` (camadas, Q1),
 `App.T/Architecture/HeldButtonsTests.cs` (ação que segura os botões), `App.T/Architecture/SleepingThreadTests.cs` (nada dorme na linha da tela, REF4)
@@ -427,7 +428,8 @@ oscila)
 ### Teste completo no tablet
 
 - `tools/testar_tablet.cmd` abre o `tools/tablet_e2e.ps1`: autorização, relatório, sessão e a ordem dos blocos. Ele carrega um arquivo por assunto (REF10):
-  `tools/tablet_blocks.ps1` (os casos de cada bloco), `tools/tablet_playnite.ps1` (a lista, abrir e sair de um jogo) e `tools/tablet_overlay.ps1` (botões, overlay, abas)
+  `tools/tablet_blocks.ps1` (os casos de cada bloco), `tools/tablet_playnite.ps1` (a lista, abrir e sair de um jogo), `tools/tablet_overlay.ps1` (botões, overlay, abas) e
+  `tools/tablet_leftovers.ps1` (o que segura a transmissão, CE3)
 - `tools/tablet_adb.ps1` dirige o tablet pelo cabo e carrega `tools/tablet_moonlight.ps1` (telas do Moonlight) e `tools/tablet_pad.ps1` (controle virtual)
 - Olhos no PC: `tools/tablet_pc_state.ps1` (só leitura), `tools/tablet_watch.ps1` (a tela enquanto os botões são apertados), `tools/tablet_front.ps1` (quem aparece na
   tela durante a cortina), `tools/tablet_status.ps1` (a caixa de andamento)

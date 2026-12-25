@@ -115,6 +115,10 @@ public sealed class QuitGameCloser
     /// and for the log to be complete before the app exits.</summary>
     public Task<QuitCloseResult?> Running { get; private set; } = Task.FromResult<QuitCloseResult?>(null);
 
+    /// <summary>Whether what Playnite said last still leads to a program that runs, whatever may be done to it. Closes nothing and
+    /// writes nothing.</summary>
+    public bool GameOpen => _resolver.Resolve(_settings.Current) is not null;
+
     /// <summary>The game to ask to close, or null (the reason goes to the log).</summary>
     /// <param name="streamStartedAt">When the stream began (<c>streamStartedAt ?? capturedAt</c>).</param>
     public GameCandidate? Choose(DateTimeOffset streamStartedAt) => Examine(streamStartedAt).Game;

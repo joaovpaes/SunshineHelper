@@ -487,6 +487,7 @@ internal sealed partial class AppHost : IAsyncDisposable, ICrashRecoveryTarget, 
         host.StartPlayniteRescue();
         host.StartLogMonitor();
         host.StartWatchdog();
+        host.StartPlayniteClosedWatch();
         host.StartSilentLaunchers(silentLaunchers);
         host.StartControllerWatcher();
         return host;

@@ -69,6 +69,34 @@ public sealed class CurtainRuleEndSessionTests : CurtainRuleTest
         ended.State.Deadline.ShouldBe(_t0.AddSeconds(6) + _timings.EndTail);
     }
 
+    // CE3c: something else has to close, so the curtain of "End session" goes on from there, with its own time.
+    [Fact]
+    public void What_is_left_after_Playnite_continues_under_the_same_picture()
+    {
+        CurtainStep step = CurtainRule.Open(Open(CurtainKind.PlayniteLeft), CurtainKind.EndSession, _t0.AddSeconds(11), _timings);
+
+        step.Actions.ShouldBe(CurtainActions.UpdateContent);
+        step.State.ShouldBe(Open(CurtainKind.EndSession) with { Deadline = _t0.AddSeconds(11) + _timings.EndSession });
+    }
+
+    // "End session" twice is one ending: the second gives no more time.
+    [Fact]
+    public void The_curtain_of_End_session_does_not_begin_again()
+    {
+        CurtainState ending = Open(CurtainKind.EndSession);
+
+        CurtainRule.Open(ending, CurtainKind.EndSession, _t0.AddSeconds(11), _timings).ShouldBe(new CurtainStep(ending, CurtainActions.None));
+    }
+
+    [Fact]
+    public void After_the_stream_the_curtain_of_who_left_keeps_its_own_end()
+    {
+        CurtainState over = CurtainRule.StreamEnded(Open(CurtainKind.PlayniteLeft), _t0.AddSeconds(6), _timings).State;
+
+        CurtainRule.Open(over, CurtainKind.EndSession, _t0.AddSeconds(7), _timings).ShouldBe(new CurtainStep(over, CurtainActions.None));
+        CurtainRule.Open(Open(CurtainKind.EndSession), CurtainKind.PlayniteLeft, _t0.AddSeconds(7), _timings).Actions.ShouldBe(CurtainActions.None);
+    }
+
     [Fact]
     public void Playnite_que_reabriu_tira_a_cortina()
     {

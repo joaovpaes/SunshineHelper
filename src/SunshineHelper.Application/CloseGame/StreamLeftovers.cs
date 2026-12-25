@@ -2,6 +2,7 @@ using System.Globalization;
 using SunshineHelper.Application.Channel;
 using SunshineHelper.Application.Diagnostics;
 using SunshineHelper.Application.Session;
+using SunshineHelper.Application.Transitions;
 using SunshineHelper.Domain.Features;
 using SunshineHelper.Domain.Session;
 using SunshineHelper.Domain.Transitions;
@@ -46,7 +47,7 @@ public enum StreamLeftoversResult
 /// is <see cref="StreamLeftoverRule"/>; nothing that was open before the stream is ever in the list. The curtain shows the name and asks
 /// the question that are left in <see cref="LiveSessionOwner"/> (CE3b). Behind the switch <c>closeGame.endLeftovers</c>.
 /// </summary>
-/// <remarks>One at a time: only "End session" calls it, and it never runs twice at once.</remarks>
+/// <remarks>One at a time: only <see cref="EndSessionService"/> calls it, and it never runs twice at once.</remarks>
 public sealed class StreamLeftovers(
     IStreamGroup group,
     IEndSessionPlaynite playnite,
@@ -75,6 +76,10 @@ public sealed class StreamLeftovers(
     private volatile Question? _question;
 
     public bool On => settings.Current.Features.IsEnabled(FeatureCatalog.EndLeftoversKey);
+
+    /// <summary>One of the programs left may be a game: Playnite still says one runs, also before it has a window, or its window is being
+    /// watched (Playnite can say "stopped" of a game of the Xbox store that goes on).</summary>
+    public bool GameOpen => live.Current is var known && (known.Game.FollowedByPlaynite == true || known.WatchedGame() is not null);
 
     /// <summary>The curtain of the ending session is on screen, and it is where the person is asked.</summary>
     private bool CanAsk => live.Current is { Ending: not null } known && known.Screens.HasFlag(LiveScreens.Curtain);

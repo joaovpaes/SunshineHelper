@@ -1,9 +1,10 @@
 # Estado do projeto
-Última atualização: 2026-12-24 · estável `v0.1.0` · preview `v0.2.0-preview.8` (teste: #575)
+Última atualização: 2026-12-25 · estável `v0.1.0` · preview `v0.2.0-preview.8` (teste: #575)
 
 ## Agora
-- **Próximo: CE3c** (saída pelo menu do Playnite e o caso no teste do tablet; fecha o CE3). Regra: ADR 0068, adendo CE3
-- **CE3a e CE3b feitos, desligados** (`closeGame.endLeftovers`): o app fecha o que segura a transmissão; a cortina pergunta e só diz que acabou quando acabou
+- **Próximo: CE4** (encerrar programas abertos antes da transmissão): a regra vai ao João antes (plano)
+- **CE3 feito, desligado** (`closeGame.endLeftovers`; ADR 0068, adendo CE3): o app fecha o que segura a transmissão, também ao sair pelo Playnite. Falta no
+  aparelho, e só isso fecha o D-ENCERRAR-NAO-TERMINA: `tablet_e2e.ps1 -Only encerrar`
 - **CE2 feito, desligado** (`transitions.curtainExit`; ADR 0034, adendo CE2): saída no B aos 15 s e depois da loja; capa na retomada. Falta no
   aparelho: `tablet_e2e.ps1 -Only saida`
 - **CE1 feito, desligado** (`closeGame.endStuck`; ADR 0016, adendo 14): sem janela há 45 s, encerra; com janela aos 15 s, a cortina pergunta. Falta no aparelho
@@ -11,7 +12,7 @@
 - **REF2 e REF5 feitos:** overlay e `AppHost` por assunto. Provas: `comparador-ref4.zip`, `separador-ref5.zip` e `provas-ref10.zip`, em `docs/plano/briefings/`
 - **Linha de base do Refino:** abaixo. Cópia em `docs/plano/briefings/linha-de-base-refino-2026-12-23`, fora do git
 - **Plano até a `rc.1`, aceito pelo João em 2026-12-23:** `docs/plano/plano-2026-12-23.md` (causa, prova, código e decisões de cada etapa)
-- **Ordem:** CE3 a CE5 (controle do estado) → E6 → `rc.1`. No CE4 e no CE5, a regra passa pelo João antes do código (mudam ADR)
+- **Ordem:** CE4 e CE5 (controle do estado) → E6 → `rc.1`. No CE4 e no CE5, a regra passa pelo João antes do código (mudam ADR)
 - **O app publicado são dois arquivos** (`SunshineHelper.exe` e `PresentationFramework.dll`): sem a DLL ao lado, ele não abre (FL1)
 - **Com o João transmitindo:** não compilar, não dar push nem usar o tablet
 - Marco 0.2 · Transições: Fase 0 e Fase 1 mescladas, menos o E6

@@ -66,7 +66,8 @@ public sealed record EndSessionOutcome(EndSessionResult Result, string? ProcessN
 /// <summary>
 /// "End session" on the overlay's home screen (I43a, docs/adr/0068-encerrar-sessao-pelo-overlay.md): asks the game to
 /// close, then Playnite, and the launch-wait gate ends the stream. Never ends Playnite by force, nor a game that still has a window without asking (<see cref="LeavingGameWait"/>), and undoes nothing by
-/// itself: the normal end of the stream does it.
+/// itself: the normal end of the stream does it. A person who leaves by Playnite's own menu ends up here too, for what Playnite opened
+/// (<see cref="FollowPlayniteAsync"/>).
 /// </summary>
 public sealed class EndSessionService(
     QuitGameCloser games,
@@ -129,6 +130,61 @@ public sealed class EndSessionService(
             Volatile.Write(ref _busy, 0);
             Finished?.Invoke(result);
         }
+    }
+
+    /// <summary>The person left by Playnite's own menu, and the gate says that something opened in the stream is still there: it is closed
+    /// as after "End session", unless a game is open (item 7 of addendum CE3). When there is nothing to do the gate leaves at once and
+    /// nobody hears of it.</summary>
+    public async Task FollowPlayniteAsync(CancellationToken cancellationToken)
+    {
+        // Taken: "End session" is the one that closes Playnite, and it talks to the gate by itself.
+        if (Interlocked.CompareExchange(ref _busy, 1, 0) != 0)
+        {
+            return;
+        }
+
+        EndSessionResult? result = null;
+        try
+        {
+            if (!playnite.GateRunning())
+            {
+                return;
+            }
+
+            if (leftovers is not { On: true } || await LeavesOpenAsync(leftovers, cancellationToken).ConfigureAwait(false))
+            {
+                playnite.ReleaseGate();
+                return;
+            }
+
+            // What an exception leaves behind, as in "End session".
+            result = EndSessionResult.PlayniteStillOpen;
+            StageChanged?.Invoke(EndSessionStage.ClosingPlaynite);
+            result = (await CloseLeftoversAsync("the person left by Playnite", cancellationToken).ConfigureAwait(false)).Result;
+        }
+        finally
+        {
+            Volatile.Write(ref _busy, 0);
+            if (result is { } ended)
+            {
+                Finished?.Invoke(ended);
+            }
+        }
+    }
+
+    /// <summary>Whether what Playnite left behind is not to be closed; the log says why.</summary>
+    private async Task<bool> LeavesOpenAsync(StreamLeftovers left, CancellationToken cancellationToken)
+    {
+        string? why = playnite.PlayniteRunning() ? "Playnite is open again"
+            : (await status.ReadAsync(cancellationToken).ConfigureAwait(false)).Kind != SessionStatusKind.Active ? "there is no stream"
+            : left.GameOpen || games.GameOpen ? "a game is open"
+            : null;
+        if (why is not null)
+        {
+            log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.StreamHeld, "the person left by Playnite, and nothing was closed: " + why);
+        }
+
+        return why is not null;
     }
 
     private async Task<EndSessionOutcome> RunAsync(CancellationToken cancellationToken)
@@ -206,8 +262,14 @@ public sealed class EndSessionService(
         }
 
         int ms = (int)time.GetElapsedTime(asked).TotalMilliseconds;
+        return await CloseLeftoversAsync(string.Create(CultureInfo.InvariantCulture, $"Playnite closed in {ms} ms"), cancellationToken).ConfigureAwait(false);
+    }
 
-        // What Playnite opened would keep the stream going (CE3). The gate stays for that: only it can say who is left.
+    /// <summary>What Playnite opened would keep the stream going (CE3). The gate stays for that: only it can say who is left.</summary>
+    /// <param name="closed">How Playnite closed, for the log.</param>
+    /// <param name="cancellationToken">Leaves what is open as it is.</param>
+    private async Task<EndSessionOutcome> CloseLeftoversAsync(string closed, CancellationToken cancellationToken)
+    {
         StreamLeftoversResult? left = leftovers is { On: true }
             ? await leftovers.CloseAsync(() => StageChanged?.Invoke(EndSessionStage.ClosingLeftovers), cancellationToken).ConfigureAwait(false)
             : null;
@@ -217,7 +279,7 @@ public sealed class EndSessionService(
             StreamLeftoversResult.Gone => "nobody holds the stream and the gate left",
             _ => ReleaseGate() + "; what was left: " + left,
         };
-        log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.EndSessionDone, string.Create(CultureInfo.InvariantCulture, $"Playnite closed in {ms} ms; {gate}"));
+        log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.EndSessionDone, closed + "; " + gate);
         if (left == StreamLeftoversResult.Kept)
         {
             return new EndSessionOutcome(EndSessionResult.StreamKept);
