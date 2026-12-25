@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using SunshineHelper.Application.Overlay;
+using SunshineHelper.Domain.Gamepad;
 using Brush = System.Windows.Media.Brush;
 
 namespace SunshineHelper.App;
@@ -27,6 +28,12 @@ public partial class OverlayWindow
             return;
         }
 
+        if (model.ConfirmingDesktopMode)
+        {
+            ShowConfirm("Icon.DesktopTower", Br("Brush.OkTint"), _ok, Text("Overlay.DesktopMode.Confirm.Title"), null, DesktopModeBody(), Text("Overlay.DesktopMode.Confirm.Ok"), Text("Overlay.Confirm.Cancel"));
+            return;
+        }
+
         ConfirmLayer.Visibility = model.Confirming ? Visibility.Visible : Visibility.Collapsed;
         if (!model.Confirming)
         {
@@ -34,6 +41,40 @@ public partial class OverlayWindow
         }
 
         ShowConfirm("Icon.History", Br("Brush.WarnTint"), _warn, Text("Overlay.Confirm.Title"), Text("Overlay.Confirm.Text"), null, Text("Overlay.Confirm.Ok"), Text("Overlay.Confirm.Cancel"));
+    }
+
+    /// <summary>What the desktop mode is for, and how to turn on Moonlight's mouse: from then on the controller no longer reaches the
+    /// PC, so this is the last moment to say it (CE5, ADR 0070).</summary>
+    private StackPanel DesktopModeBody()
+    {
+        var title = new StackPanel { Orientation = System.Windows.Controls.Orientation.Horizontal };
+        title.Children.Add(Glyph("Icon.Cursor", _text, "Size.NavIcon"));
+        title.Children.Add(Block(Text("Overlay.DesktopMode.Mouse.Title"), FS.Item, _text, bold: true, margin: Mar(8, 0, 0, 0)));
+
+        var mouse = new StackPanel();
+        mouse.Children.Add(title);
+        mouse.Children.Add(KeysLine("Overlay.DesktopMode.Mouse.Xbox", "Overlay.DesktopMode.Mouse.XboxEnd", GamepadButtons.Back, GamepadButtons.Start));
+        mouse.Children.Add(KeysLine("Overlay.DesktopMode.Mouse.Others", "Overlay.DesktopMode.Mouse.OthersEnd", GamepadButtons.Start));
+
+        var body = new StackPanel();
+        body.SetResourceReference(WidthProperty, "Size.Modal");
+        body.Children.Add(Block(Text("Overlay.DesktopMode.Confirm.Text"), FS.Body, _dim, margin: Mar(0, 8, 0, 16)));
+        body.Children.Add(new Border { Background = _raised, CornerRadius = Rad("Radius.Small"), Padding = Mar(20, 16, 20, 16), Child = mouse });
+        return body;
+    }
+
+    /// <summary>A line of text with the controller's buttons in the middle; it wraps around them, never inside.</summary>
+    private WrapPanel KeysLine(string before, string after, params GamepadButtons[] buttons)
+    {
+        var keys = new StackPanel { Orientation = System.Windows.Controls.Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+        keys.SetResourceReference(MarginProperty, "Space.Inline");
+        ControllerGlyphs.Show(keys, buttons, button => Text("Button." + button), compact: true);
+
+        var line = new WrapPanel { Margin = Mar(0, 8, 0, 0) };
+        line.Children.Add(Center(Block(Text(before), FS.Body, _dim)));
+        line.Children.Add(keys);
+        line.Children.Add(Center(Block(Text(after), FS.Body, _dim)));
+        return line;
     }
 
     /// <summary>The question in the middle of the screen: an icon tile, the title and the text, then A (focused) and B.</summary>

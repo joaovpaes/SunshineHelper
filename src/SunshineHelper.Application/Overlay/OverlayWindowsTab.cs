@@ -237,6 +237,12 @@ internal sealed class OverlayWindowsTab
             return;
         }
 
+        // In the desktop mode Playnite is minimized: the card goes and Windows is hidden again before it is back (ADR 0070).
+        if (_host.Live.Current.Desktop)
+        {
+            await _host.LeaveDesktopModeAsync("the overlay goes back to Playnite", CancellationToken.None);
+        }
+
         await BringToFrontAsync(playnite);
     }
 

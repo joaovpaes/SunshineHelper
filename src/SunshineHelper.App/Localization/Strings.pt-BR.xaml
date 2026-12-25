@@ -768,6 +768,8 @@
     <sys:String x:Key="Feature.EndLeftovers.Hint">Você escolheu "Encerrar sessão", ou saiu pelo menu do Playnite, e a transmissão continuou? Quem costuma segurar é uma loja que o Playnite abriu, como a Battle.net. O app pede para ela fechar e, depois de 15 s, a encerra. O mesmo vale para um programa sem janela aberto na transmissão. Outro programa com janela, ou um que você protegeu, nunca é encerrado sozinho: a cortina pergunta. Se a transmissão não terminar, ela também avisa. O que já estava aberto antes da transmissão não é tocado. Se você sair pelo menu do Playnite com um jogo aberto, nada é fechado. Se a loja estava baixando algo ou enviando um jogo salvo para a nuvem, isso para no meio e continua quando ela abrir de novo.</sys:String>
     <sys:String x:Key="Feature.EndOpenedBefore.Name">Finalizar programas abertos antes da transmissão</sys:String>
     <sys:String x:Key="Feature.EndOpenedBefore.Hint">Na aba Janelas do overlay, o Y (Finalizar) passa a valer também para um programa que já estava aberto antes da transmissão, como um navegador que travou na frente do jogo. O app pergunta antes. O que não foi salvo se perde, e o programa não é aberto de novo no fim. Só ele é finalizado: um jogo que ele abriu continua. Continuam de fora o Windows, o Sunshine, este app, o Playnite, a sua lista de protegidos e os programas de administrador abertos antes. Nada é finalizado sozinho: só o que você escolher na lista.</sys:String>
+    <sys:String x:Key="Feature.DesktopMode.Name">Modo desktop no overlay</sys:String>
+    <sys:String x:Key="Feature.DesktopMode.Hint">Uma loja travou ou apareceu uma janela de erro? Na aba Problema do overlay, "Modo desktop" mostra o Windows sem encerrar a transmissão do Playnite. Use só para corrigir o erro: não abra jogos nem o Playnite por ali. O Playnite e o jogo são minimizados, e o jogo fica pausado por até 10 minutos. Um cartão no canto da tela tem os botões "Voltar ao Playnite" e "Gerenciador de Tarefas". Para clicar com o controle, ligue o modo mouse do Moonlight: no Xbox, View + Menu e "Enter Mouse Mode"; nos outros aparelhos, segure Menu por 1 segundo. O modo termina sozinho quando um jogo abre, quando o Playnite volta à frente ou quando a transmissão acaba. O que você abrir continua aberto. Com um jogo que roda como administrador, ele não abre: feche o jogo antes.</sys:String>
     <sys:String x:Key="Feature.HideCursor.Name">Esconder o mouse na transmissão</sys:String>
     <sys:String x:Key="Feature.HideCursor.Hint">O ponteiro do mouse some enquanto a transmissão dura, no PC e no aparelho, e volta como era no fim. Se o app fechar com erro, ele volta quando o app abrir de novo ou quando você reiniciar o PC. Para mostrar o mouse no meio da transmissão, use a linha "Mouse", na aba Ajustes e recursos do overlay.</sys:String>
     <sys:String x:Key="Overlay.Item.EndSession">Encerrar sessão</sys:String>
@@ -789,6 +791,24 @@
     <sys:String x:Key="Overlay.Chip.PlayniteMuted">Playnite silenciado</sys:String>
     <sys:String x:Key="Overlay.Hint.Tabs">Abas</sys:String>
     <sys:String x:Key="Overlay.Problem.Title">Problema</sys:String>
+    <!-- The desktop mode (CE5, ADR 0070): the row, the question and the card on the Windows desktop. -->
+    <sys:String x:Key="Overlay.Item.DesktopMode">Modo desktop</sys:String>
+    <sys:String x:Key="Overlay.Item.DesktopMode.Description">Mostra o Windows para corrigir um erro</sys:String>
+    <sys:String x:Key="Overlay.DesktopMode.Confirm.Title">Abrir o modo desktop?</sys:String>
+    <sys:String x:Key="Overlay.DesktopMode.Confirm.Text">Use só para corrigir um erro: não abra jogos nem o Playnite por aqui. O jogo fica pausado, e o que você abrir continua aberto depois.</sys:String>
+    <sys:String x:Key="Overlay.DesktopMode.Confirm.Ok">Abrir</sys:String>
+    <sys:String x:Key="Overlay.DesktopMode.Mouse.Title">Para usar o controle como mouse</sys:String>
+    <sys:String x:Key="Overlay.DesktopMode.Mouse.Xbox">No Xbox:</sys:String>
+    <sys:String x:Key="Overlay.DesktopMode.Mouse.XboxEnd">e escolha "Enter Mouse Mode"</sys:String>
+    <sys:String x:Key="Overlay.DesktopMode.Mouse.Others">Nos outros aparelhos: segure</sys:String>
+    <sys:String x:Key="Overlay.DesktopMode.Mouse.OthersEnd">por 1 segundo</sys:String>
+    <sys:String x:Key="Overlay.DesktopMode.GameStays">O jogo não saiu da frente: ele roda como administrador ou não responde. Feche o jogo na aba Início e tente de novo.</sys:String>
+    <sys:String x:Key="Overlay.DesktopMode.Failed">O modo desktop não abriu. A transmissão continua como estava. Tente de novo.</sys:String>
+    <sys:String x:Key="DesktopCard.Title">Modo desktop</sys:String>
+    <sys:String x:Key="DesktopCard.Text">Só para corrigir um erro. Não abra jogos nem o Playnite por aqui.</sys:String>
+    <sys:String x:Key="DesktopCard.Back">Voltar ao Playnite</sys:String>
+    <sys:String x:Key="DesktopCard.TaskManager">Gerenciador de Tarefas</sys:String>
+    <sys:String x:Key="DesktopCard.TaskManager.Failed">O Windows não abriu o Gerenciador de Tarefas. Tente de novo ou volte ao Playnite.</sys:String>
     <!-- Transition curtain (E23). -->
     <sys:String x:Key="Curtain.Brand">SunshineHelper · transmitindo para {0}</sys:String>
     <sys:String x:Key="Curtain.Connect.Eyebrow">Transmissão · {0}</sys:String>

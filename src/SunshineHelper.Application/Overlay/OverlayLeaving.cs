@@ -137,9 +137,9 @@ internal sealed class OverlayLeaving
         _screen.Busy = false;
         await _closeBeforeTheGame("the session is ended from the overlay");
 
-        // A curtain covers it from start to end (I43b): the alert does not say it too.
+        // A curtain covers it from start to end (I43b): the alert does not say it too. In the desktop mode there is none.
         var alert = _host.CloseGameAlert;
-        alert?.EndSessionStarted(covered: _host.Live.Current.Stream is { Curtain: true });
+        alert?.EndSessionStarted(covered: _host.Live.Current is { Stream.Curtain: true, Desktop: false });
         try
         {
             EndSessionOutcome outcome = await _host.EndSessionAsync(CancellationToken.None);

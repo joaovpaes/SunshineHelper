@@ -27,6 +27,7 @@ public sealed partial class OverlayModel
     private static readonly OverlayItem[] _problem =
     [
         OverlayItem.Restore,
+        OverlayItem.DesktopMode,
         OverlayItem.Package,
         OverlayItem.MarkProblem,
     ];
@@ -128,6 +129,9 @@ public sealed partial class OverlayModel
     /// <summary>True once <see cref="ConfigureEndSession"/> was called (the switch is on).</summary>
     private bool _hasEndSession;
 
+    /// <summary>True once <see cref="ConfigureDesktopMode"/> was called (the switch is on).</summary>
+    private bool _hasDesktopMode;
+
     /// <summary>True once <see cref="ConfigureRtssOsd"/> was called (the switch is on).</summary>
     private bool _hasRtssOsd;
 
@@ -149,6 +153,9 @@ public sealed partial class OverlayModel
 
     /// <summary>True while the "End the session?" question is on screen (I43a).</summary>
     public bool ConfirmingEndSession { get; private set; }
+
+    /// <summary>True while the "Open the desktop mode?" question is on screen (CE5).</summary>
+    public bool ConfirmingDesktopMode { get; private set; }
 
     /// <summary>True once the environment was restored from here: there is nothing left to
     /// restore, and the stream goes on without the profile.</summary>
@@ -288,6 +295,12 @@ public sealed partial class OverlayModel
             }
         }
 
+        if (ConfirmingDesktopMode)
+        {
+            ConfirmingDesktopMode = input is not (NavInput.Confirm or NavInput.Back);
+            return input == NavInput.Confirm ? OverlayRequest.OpenDesktopMode : OverlayRequest.None;
+        }
+
         if (Confirming)
         {
             switch (input)
@@ -318,6 +331,9 @@ public sealed partial class OverlayModel
             case NavInput.Confirm when Selected == OverlayItem.Restore:
                 Confirming = true;
                 return OverlayRequest.None;
+            case NavInput.Confirm when Selected == OverlayItem.DesktopMode && IsAvailable(OverlayItem.DesktopMode):
+                ConfirmingDesktopMode = true;
+                return OverlayRequest.None;
             case NavInput.Confirm when Selected == OverlayItem.Package && _canPackage:
                 return OverlayRequest.CreatePackage;
             case NavInput.Confirm when Selected == OverlayItem.BackToPlaynite && _canBackToPlaynite:
@@ -341,6 +357,7 @@ public sealed partial class OverlayModel
         Confirming
         || ConfirmingCloseGame
         || ConfirmingEndSession
+        || ConfirmingDesktopMode
         || NewProfile is not null
         || Windows?.Confirming is not null
         || Adjust?.SavePlan is not null;

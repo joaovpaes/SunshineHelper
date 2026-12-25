@@ -88,6 +88,7 @@ internal static class OverlayLayout
         model.ConfigureBackToPlaynite();
         model.ConfigureCloseGame();
         model.ConfigureEndSession();
+        model.ConfigureDesktopMode();
         model.ShowEndSession(true);
         model.ConfigureRtssOsd();
         model.ShowRtssOsd(true);

@@ -23,7 +23,7 @@ public class OverlayModelProblemTabTests
     {
         OverlayModel.ItemsOf(OverlayScreen.Home).ShouldNotContain(OverlayItem.Restore);
         OverlayModel.ItemsOf(OverlayScreen.Home).ShouldNotContain(OverlayItem.Package);
-        OverlayModel.ItemsOf(OverlayScreen.Problem).ShouldBe([OverlayItem.Restore, OverlayItem.Package, OverlayItem.MarkProblem]);
+        OverlayModel.ItemsOf(OverlayScreen.Problem).ShouldBe([OverlayItem.Restore, OverlayItem.DesktopMode, OverlayItem.Package, OverlayItem.MarkProblem]);
     }
 
     [Fact]

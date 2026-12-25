@@ -20,6 +20,7 @@ public sealed partial class OverlayModel
         OverlayItem.OpenRtss => Rtss != RtssWarning.None && !Restored,
         OverlayItem.MarkProblem => _canMarkProblem,
         OverlayItem.EndSession => _hasEndSession,
+        OverlayItem.DesktopMode => IsAvailable(item),
         _ => true,
     };
 
@@ -34,6 +35,9 @@ public sealed partial class OverlayModel
         OverlayItem.CloseGame => _canCloseGame,
         OverlayItem.EndSession => _hasEndSession && CanEndSession == true && !Restored,
         OverlayItem.MarkProblem => _canMarkProblem,
+
+        // Without the gate it is not Playnite's stream: Windows is already on the screen.
+        OverlayItem.DesktopMode => _hasDesktopMode && CanEndSession == true && !Restored,
         _ => false,
     };
 
@@ -130,6 +134,10 @@ public sealed partial class OverlayModel
         _hasEndSession = true;
         Selected = FirstAvailable();
     }
+
+    /// <summary>Offers "Desktop mode" on the Problem tab. Called only with the switch on and outside the mode; it is drawn once
+    /// <see cref="ShowEndSession"/> says the gate runs.</summary>
+    public void ConfigureDesktopMode() => _hasDesktopMode = true;
 
     /// <summary>Whether the stream can be ended from here. It never moves the focus.</summary>
     public void ShowEndSession(bool possible)

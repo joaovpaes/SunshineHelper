@@ -36,6 +36,23 @@ public sealed class OverlayBackToPlayniteTests : OverlayHostTest
         Journal.ShouldContain("unfreeze:200");
     }
 
+    // CE5 (ADR 0070): Windows is hidden again before Playnite comes back.
+    [Fact]
+    public void In_the_desktop_mode_it_ends_the_mode_first()
+    {
+        Start(playniteLauncher: true);
+        Services.Live.StreamStarting("Sala", "tv-4k", curtain: true);
+        Services.Live.DesktopOpened();
+        Host.Open();
+        Step();
+        Show(Env.Start(100, "Playnite.FullscreenApp", Game.StartedAt.AddMinutes(-5)), PlayniteWindow);
+        Journal.Clear();
+
+        Choose(OverlayItem.BackToPlaynite);
+
+        Journal.ShouldBe(["app:leave-desktop", "restore:4000", "focus:4000", "surface:close"]);
+    }
+
     [Fact]
     public void Without_Playnite_open_the_overlay_stays_and_says_so()
     {

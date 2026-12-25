@@ -219,7 +219,9 @@ O que está selecionado e o que cada botão faz, sem Windows e sem janela.
 - Fundo preto (E25b): `A/Transitions/SessionBackdropModule.cs`, `A/Transitions/ISessionBackdrop.cs`, `App/Services/SessionBackdropHost.cs`, `App/BackdropWindow.cs`,
   `I/Transitions/DesktopLevelWindow.cs` (logo acima da área de trabalho)
 - Modo desktop (CE5, ADR 0070): `A/DesktopMode/DesktopModeService.cs` (entra, vigia e sai), `A/DesktopMode/DesktopModeParts.cs`,
-  `I/DesktopWindows/WindowsWindowMinimizer.cs`; `A/Transitions/ISessionCover.cs` (cada módulo acima mostra e esconde de novo só o que a sessão escondeu)
+  `I/DesktopWindows/WindowsWindowMinimizer.cs`; `A/Transitions/ISessionCover.cs` (cada módulo acima mostra e esconde de novo só o que a sessão escondeu).
+  Na tela: `A/Overlay/OverlayDesktopMode.cs` (a linha da aba Problema), `App/DesktopModeCardWindow.xaml` e `App/Services/DesktopModeCardHost.cs` (o cartão),
+  `App/Services/AppHost.DesktopMode.cs` (liga as peças), `I/DesktopWindows/WindowsTaskManager.cs`
 - Regra "Não perturbe ao jogar", só leitura (E25c): `D/Transitions/GameDoNotDisturbRule.cs`, `A/Transitions/GameDoNotDisturbReport.cs`,
   `A/Transitions/IGameDoNotDisturbSource.cs`, `I/Transitions/WindowsGameDoNotDisturbSource.cs`
 

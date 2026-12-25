@@ -50,6 +50,7 @@ public partial class App : System.Windows.Application
     private ControllerWaitHost? _controllerWait;
     private CurtainHost? _curtain;
     private SessionBackdropHost? _backdrop;
+    private DesktopModeCardHost? _desktopCard;
 
     /// <summary>True once the user chose Exit; until then closing the window only hides it.</summary>
     internal bool IsExiting { get; private set; }
@@ -142,6 +143,7 @@ public partial class App : System.Windows.Application
         }
 
         _controllerWait = new ControllerWaitHost(_host, Dispatcher);
+        _desktopCard = _host.StartDesktopMode(Dispatcher);
 
         KeepStartupEntryCurrent();
 
@@ -234,6 +236,7 @@ public partial class App : System.Windows.Application
         _controllerWait?.Close();
         _curtain?.Dispose();
         _backdrop?.Dispose();
+        _desktopCard?.Close();
         _trayStateTimer.Stop();
         _tray?.Dispose();
 

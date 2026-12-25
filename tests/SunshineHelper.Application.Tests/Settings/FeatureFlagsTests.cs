@@ -39,9 +39,9 @@ public class FeatureFlagsTests
         }
 
         // PV0 (decision of the author, 2026-12-21): every switch proven on a device comes on; "Mark problem", a tool for tests,
-        // stays off, and so does what no device proved yet (CE1 to CE4).
+        // stays off, and so does what no device proved yet (CE1 to CE5).
         FeatureCatalog.All.Where(f => !f.OnByDefault).Select(f => f.Key).ShouldBe(
-            [FeatureCatalog.MarkProblemKey, FeatureCatalog.EndStuckGameKey, FeatureCatalog.CurtainExitKey, FeatureCatalog.EndLeftoversKey, FeatureCatalog.EndOpenedBeforeKey], ignoreOrder: true);
+            [FeatureCatalog.MarkProblemKey, FeatureCatalog.EndStuckGameKey, FeatureCatalog.CurtainExitKey, FeatureCatalog.EndLeftoversKey, FeatureCatalog.EndOpenedBeforeKey, FeatureCatalog.DesktopModeKey], ignoreOrder: true);
     }
 
     [Fact]
@@ -112,7 +112,7 @@ public class FeatureFlagsTests
         FeatureCatalog.InGroup(FeatureGroup.Debug).Select(f => f.Key).ShouldBe(
             [FeatureCatalog.MarkProblemKey, FeatureCatalog.EventIdsKey], ignoreOrder: true);
         FeatureCatalog.InGroup(FeatureGroup.Testing).Select(f => f.Key).ShouldBe(
-            [FeatureCatalog.EndStuckGameKey, FeatureCatalog.CurtainExitKey, FeatureCatalog.EndLeftoversKey, FeatureCatalog.EndOpenedBeforeKey]);
+            [FeatureCatalog.EndStuckGameKey, FeatureCatalog.CurtainExitKey, FeatureCatalog.EndLeftoversKey, FeatureCatalog.EndOpenedBeforeKey, FeatureCatalog.DesktopModeKey]);
     }
 
     [Fact]

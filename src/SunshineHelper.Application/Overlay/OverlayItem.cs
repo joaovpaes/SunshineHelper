@@ -21,6 +21,10 @@ public enum OverlayItem
     /// <summary>Put the screen back to how it was before the stream, now, with the stream going on.</summary>
     Restore,
 
+    /// <summary>Show Windows for a while, to fix an error, after a question (CE5, ADR 0070); only drawn with its release switch on,
+    /// in a stream started through the launch-wait gate.</summary>
+    DesktopMode,
+
     /// <summary>Make a diagnostic package, without leaving the stream (ADR 0038).</summary>
     Package,
 
