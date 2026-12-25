@@ -380,3 +380,5 @@
 2026-12-24 | CI-CURTAIN-COVER-INSTAVEL | aberto | 4 | CurtainCoverStoreTests.A_running_program_gives_its_icon falhou pela 4a vez, 1 vez, com o PC ocupado (depende de abrir o cmd.exe); passou 6 de 6 sozinho e na bateria completa seguinte | bateria completa no PC durante o CE1b, 2026-12-24
 2026-12-24 | D-FECHAR-SEM-JANELA | resolvido | 0 | Mesclado (#622): feat(close): Ask about the game when ending the session or leaving by its menu (CE1c) | PR #622
 2026-12-24 | D-PLAYNITE-PRESO-EM-EXECUCAO | resolvido | 1 | Mesclado (#622): feat(close): Ask about the game when ending the session or leaving by its menu (CE1c) | PR #622
+2026-12-24 | D-CORTINA-SEM-CAPA-RETOMADA | resolvido | 0 | Mesclado (#623): fix(curtain): Know the open game after resuming and ignore the controller under the overlay (CE2a) | PR #623
+2026-12-24 | D-CORTINA-RESPONDE-NO-OVERLAY | resolvido | 1 | Mesclado (#623): fix(curtain): Know the open game after resuming and ignore the controller under the overlay (CE2a) | PR #623

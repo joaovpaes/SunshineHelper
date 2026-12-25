@@ -27,7 +27,10 @@
 - Saída: só quando o destino (jogo ou Playnite) está à frente com foco confirmado; senão, após o limite de tempo, com
   aviso.
 - Launcher pedindo atenção (atualização, login): aviso na própria cortina — **A** mostra o launcher (a cortina se recolhe
-  e volta sozinha), **B** continua esperando. Nunca fechar janelas por conta própria.
+  e volta sozinha), **B** volta ao Playnite; esperar não pede botão (`transitions.curtainExit` desligado: B continua esperando).
+  Nunca fechar janelas por conta própria.
+- **Saída escrita (CE2):** cortina que passa de 15 s mostra no rodapé a mesma barra da tela 38, só com o **B**: "Voltar ao Playnite" ou, ao
+  conectar, "Ver a tela". Uma barra por vez; a pergunta sobre o jogo toma o lugar dela.
 
 ## Cartões da cortina (ADR 0060)
 - Formato **3:4** (168 × 224 px no desenho de 1240 × 697 do protótipo, que escala com a altura da tela), cantos `LG`, sombra 3, véu escuro embaixo (de transparente a 72% preto)

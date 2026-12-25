@@ -180,12 +180,12 @@ O que está selecionado e o que cada botão faz, sem Windows e sem janela.
 ### Cortina (E23)
 
 - `D/Transitions/CurtainRule.cs`: a máquina de estados, pura (E23a); `D/Transitions/CurtainRule.GameQuestion.cs`: a pergunta sobre o jogo que não
-  sai (CE1b, CE1c)
+  sai (CE1b, CE1c); `D/Transitions/CurtainRule.Exit.cs`: a saída no B da cortina que demora (CE2b)
 - `A/Transitions/CurtainService.cs`: guarda o estado e recebe o que chega (transmissão, aviso do Playnite, relógio; E23c);
   `A/Transitions/CurtainService.Step.cs` executa o que a regra pediu; `App/Services/CurtainHost.cs` liga
 - Uma peça por assunto (REF10), cada uma dona dos valores dela: `A/Transitions/CurtainNotices.cs` (o que o Playnite avisou), `A/Transitions/CurtainForeground.cs` (quem
   está na frente), `A/Transitions/CurtainWatches.cs` (as janelas que ela espera sumir), `A/Transitions/CurtainPicture.cs` (o que ela desenha),
-  `A/Transitions/CurtainQuestion.cs` (a pergunta sobre a loja ou o jogo) e `A/Transitions/CurtainWindowActions.cs` (o que ela faz com janelas de outros e com o mouse).
+  `A/Transitions/CurtainQuestion.cs` (a pergunta sobre a loja ou o jogo, ou só a saída, e os botões) e `A/Transitions/CurtainWindowActions.cs` (o que ela faz com janelas de outros e com o mouse).
   `A/Transitions/CurtainFacts.cs`: as perguntas que todas fazem ao estado da sessão
 - `A/Transitions/CurtainView.cs` e `A/Transitions/CurtainConnectSteps.cs`: o que vai para a tela; `D/Transitions/CurtainCardStyle.cs`: cartão gerado
 - Janela (E23b): `App/CurtainWindow.xaml(.cs)`, `I/Transitions/ClickThroughWindow.cs` (sem foco, clique atravessa, fade)

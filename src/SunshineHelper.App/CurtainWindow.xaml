@@ -71,7 +71,7 @@
                    Text="{DynamicResource Curtain.Preview.Close}" />
 
         <!-- Screen 38: a store keeps coming to the front; A shows it, B keeps waiting (read from the controller). Also the game
-             that does not leave (CE1): A ends it, B leaves it as it is. -->
+             that does not leave (CE1): A ends it, B leaves it as it is. With the way out (CE2), B takes it, and it can be alone. -->
         <Border x:Name="Attention" Visibility="Collapsed" VerticalAlignment="Bottom" Margin="{StaticResource Pad.CurtainAttention}"
                 Background="{DynamicResource Brush.Surface}" BorderBrush="{DynamicResource Brush.Warn}"
                 BorderThickness="{StaticResource Line.Callout}" CornerRadius="{StaticResource Radius.Medium}"

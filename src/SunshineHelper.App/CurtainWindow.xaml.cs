@@ -213,10 +213,11 @@ public partial class CurtainWindow : Window
         }
     }
 
-    /// <summary>The question at the bottom: about the game that does not leave, or about a store.</summary>
+    /// <summary>The bar at the bottom: the question about the game that does not leave or about a store, or only the way out (CE2).</summary>
     private void RenderAttention(CurtainView view, string game)
     {
-        Attention.Visibility = view.AboutGame is not null || view.Attention is not null ? Visibility.Visible : Visibility.Collapsed;
+        Attention.Visibility = view.AboutGame is not null || view.Attention is not null || view.Exit is not null ? Visibility.Visible : Visibility.Collapsed;
+        string? exit = view.Exit is { } way ? Text("Curtain.Exit." + way) : null;
         if (view.AboutGame is { } about)
         {
             string text = "Curtain." + about;
@@ -236,18 +237,27 @@ public partial class CurtainWindow : Window
                 view.Kind != CurtainKind.Launch ? "Curtain.Attention.Lead"
                 : LauncherCatalog.Of(launcher).WaitsForPlay ? "Curtain.Attention.Lead.Play"
                 : "Curtain.Attention.Lead.Launch");
-            Ask(Format("Curtain.Attention.Title", name), lead, a: Format("Curtain.Attention.Show", name), b: Text("Curtain.Attention.Wait"));
+            Ask(
+                Format("Curtain.Attention.Title", name),
+                exit is null ? lead : lead + " " + Text("Curtain.Exit.Lead"),
+                a: Format("Curtain.Attention.Show", name),
+                b: exit ?? Text("Curtain.Attention.Wait"));
+        }
+        else if (exit is not null)
+        {
+            Ask(Text("Curtain.Exit.Title"), Text("Curtain.Exit.Lead"), a: null, b: exit);
         }
     }
 
     /// <param name="title">May begin with an article ("a Steam"), so it gets a capital.</param>
     /// <param name="lead">What the person needs to know to choose.</param>
-    /// <param name="a">What A does.</param>
+    /// <param name="a">What A does; null when only B does something.</param>
     /// <param name="b">What B does.</param>
-    private void Ask(string title, string lead, string a, string b)
+    private void Ask(string title, string lead, string? a, string b)
     {
         AttentionTitle.Text = string.Concat(title[..1].ToUpper(CultureInfo.CurrentUICulture), title.AsSpan(1));
         AttentionLead.Text = lead;
+        ShowKey.Visibility = ShowText.Visibility = a is null ? Visibility.Collapsed : Visibility.Visible;
         ShowText.Text = a;
         WaitText.Text = b;
         ControllerGlyphs.Show(ShowKey, [GamepadButtons.A], _ => Text("Button.A"), compact: true);

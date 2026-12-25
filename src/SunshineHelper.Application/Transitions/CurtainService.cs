@@ -5,6 +5,7 @@ using SunshineHelper.Application.Launcher;
 using SunshineHelper.Application.Pause;
 using SunshineHelper.Application.Playnite;
 using SunshineHelper.Application.Session;
+using SunshineHelper.Domain.Features;
 using SunshineHelper.Domain.Gamepad;
 using SunshineHelper.Domain.Session;
 using SunshineHelper.Domain.Settings;
@@ -36,9 +37,9 @@ public sealed partial class CurtainService
     /// <summary>After Playnite says a game stopped, its "game running" screen is still fading out for a moment.</summary>
     public static readonly TimeSpan RunningScreenFade = TimeSpan.FromSeconds(1.5);
 
-    /// <summary>How long the question about the game is on screen before a button answers it: one pressed for the game, still
-    /// unseen behind the curtain, must not end it.</summary>
-    public static readonly TimeSpan GameAnswerGrace = TimeSpan.FromSeconds(1);
+    /// <summary>How long the question about the game, or the way out, is on screen before a button answers it: one pressed for the
+    /// game, still unseen behind the curtain, must not end it or cancel its start.</summary>
+    public static readonly TimeSpan AnswerGrace = TimeSpan.FromSeconds(1);
 
     /// <summary>The area of the curtain's lines in the log.</summary>
     internal const string Area = "curtain";
@@ -51,7 +52,7 @@ public sealed partial class CurtainService
     private readonly IPlayniteGameReader _playniteGame;
     private readonly LiveSessionOwner _live;
     private readonly Func<bool>? _gateRunning;
-    private readonly CurtainTimings _timings = CurtainTimings.Default;
+    private readonly ICurrentSettingsProvider _settings;
     private readonly CurtainNotices _notices;
     private readonly CurtainForeground _foreground;
     private readonly CurtainWatches _watches;
@@ -85,6 +86,7 @@ public sealed partial class CurtainService
         _surface = surface;
         _processes = processes;
         _targets = targets;
+        _settings = settings;
         _time = time;
         _log = log;
         _playniteGame = playniteGame;
@@ -92,7 +94,7 @@ public sealed partial class CurtainService
         _gateRunning = gateRunning;
         _notices = new CurtainNotices(notices, time, live, log);
         _watches = new CurtainWatches(gameWatch, live, GameWindowGone, PlayniteWindowGone);
-        _foreground = new CurtainForeground(windows, coverage, search, targets, launchers, settings, time, live, _watches, _timings);
+        _foreground = new CurtainForeground(windows, coverage, search, targets, launchers, settings, time, live, _watches, CurtainTimings.Default);
         _picture = new CurtainPicture(covers, live, log);
         _actions = new CurtainWindowActions(actions, processes, _foreground, live, cursor, log);
     }
@@ -106,9 +108,11 @@ public sealed partial class CurtainService
 
     /// <summary>True while the app must read the controller and call <see cref="Buttons"/>. Never with the overlay open: it is over
     /// the curtain, and its buttons are not for the question behind it (D-CORTINA-RESPONDE-NO-OVERLAY).</summary>
-    public bool NeedsController => _state.Phase == CurtainPhase.Attention && !_live.Current.Screens.HasFlag(LiveScreens.Overlay);
+    public bool NeedsController => (_state.Phase == CurtainPhase.Attention || _state.Exit) && !_live.Current.Screens.HasFlag(LiveScreens.Overlay);
 
     private bool On => _live.Current.CurtainOn();
+
+    private CurtainTimings Timings => _settings.Current.Features.IsEnabled(FeatureCatalog.CurtainExitKey) ? CurtainTimings.WithExit : CurtainTimings.Default;
 
     private bool Streaming => _live.Current.Stream is not null;
 
@@ -134,9 +138,13 @@ public sealed partial class CurtainService
         {
             AnswerAboutGame(pressed);
         }
-        else if (pressed.HasFlag(GamepadButtons.A))
+        else if (pressed.HasFlag(GamepadButtons.A) && _state.Phase == CurtainPhase.Attention)
         {
             Do(CurtainRule.PressA(_state, _time.GetUtcNow()), "the person asked to see the launcher");
+        }
+        else if (pressed.HasFlag(GamepadButtons.B) && _state.Exit)
+        {
+            TakeExit();
         }
         else if (pressed.HasFlag(GamepadButtons.B))
         {
@@ -195,7 +203,7 @@ public sealed partial class CurtainService
         _watches.StopWatchingPlaynite();
         _live.StreamEnded();
         LogLauncherReport();
-        Do(CurtainRule.StreamEnded(_state, _time.GetUtcNow(), _timings), "the stream ended");
+        Do(CurtainRule.StreamEnded(_state, _time.GetUtcNow(), Timings), "the stream ended");
     }
 
     /// <summary>Ending the session reached <paramref name="stage"/>: the first one brings the curtain, the others only
@@ -264,7 +272,7 @@ public sealed partial class CurtainService
                 break;
             case PlayniteNoticeKind.Cancelled:
                 LogLauncherReport();
-                Do(CurtainRule.Cancelled(_state, _time.GetUtcNow(), _timings), "the start was cancelled");
+                Do(CurtainRule.Cancelled(_state, _time.GetUtcNow(), Timings), "the start was cancelled");
                 break;
             default:
                 // No start seen (the stream began with the game running): nothing was watched.
@@ -316,11 +324,11 @@ public sealed partial class CurtainService
 
         if (gone)
         {
-            Do(CurtainRule.GameLeft(_state, _time.GetUtcNow(), _timings), "the game left");
+            Do(CurtainRule.GameLeft(_state, _time.GetUtcNow(), Timings), "the game left");
         }
         else if (stillClosing)
         {
-            _state = CurtainRule.Linger(_state, _timings);
+            _state = CurtainRule.Linger(_state, Timings);
         }
         else
         {
@@ -372,12 +380,12 @@ public sealed partial class CurtainService
         _state = CurtainRule.GameEnds(_state, request?.GoneAt + LeavingGameRule.WithoutWindow);
         if (front != CurtainFront.Question)
         {
-            Do(CurtainRule.AskAboutGame(_state, request?.Question, _time.GetUtcNow(), _timings), "the game does not leave");
+            Do(CurtainRule.AskAboutGame(_state, request?.Question, _time.GetUtcNow(), Timings), "the game does not leave");
         }
 
-        CurtainStep step = CurtainRule.Tick(_state, front, _time.GetUtcNow(), _timings);
+        CurtainStep step = CurtainRule.Tick(_state, front, _time.GetUtcNow(), Timings);
         NoteStore(store, seen.Window, hide: step.Actions.HasFlag(CurtainActions.MinimizeFront));
-        Do(step, why, questionInFront: front == CurtainFront.Question);
+        Do(step, why, leavesToAnswer: front == CurtainFront.Question);
         if (!IsActive && front == CurtainFront.Target)
         {
             LeftWithTargetInFront(kind, seen);

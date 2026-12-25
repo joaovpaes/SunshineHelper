@@ -107,9 +107,13 @@ internal sealed class CurtainWindowActions
     /// <summary>The controller does not reach a store's window or a question of Windows: the pointer the session hid shows
     /// while the person answers (D-LAUNCHER-SEM-MOUSE). It hides again when the store is left; after a question, which has
     /// no known end, at the next curtain.</summary>
-    public void LendCursor(CurtainPhase before, CurtainPhase now, bool questionInFront)
+    /// <param name="before">The phase that ends.</param>
+    /// <param name="now">The one that begins.</param>
+    /// <param name="leavesToAnswer">The curtain leaves because a window asks something, or the person wants to see what is
+    /// there.</param>
+    public void LendCursor(CurtainPhase before, CurtainPhase now, bool leavesToAnswer)
     {
-        bool answering = now == CurtainPhase.Retracted || (now == CurtainPhase.Hidden && questionInFront);
+        bool answering = now == CurtainPhase.Retracted || (now == CurtainPhase.Hidden && leavesToAnswer);
         if (answering && (before != CurtainPhase.Retracted || now != CurtainPhase.Retracted))
         {
             if (_cursor?.Lend() == true)

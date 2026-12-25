@@ -2,9 +2,9 @@
 Última atualização: 2026-12-24 · estável `v0.1.0` · preview `v0.2.0-preview.8` (teste: #575)
 
 ## Agora
-- **Próximo: CE2b** (a saída na cortina aos 15 s), depois CE2c: regra aprovada, adendo CE2 do ADR 0034. O João autorizou mesclar os PRs do
-  CE2 com CI verde
-- **CE2a feita:** capa do jogo depois da retomada; com o overlay aberto, a cortina não ouve o controle
+- **Próximo: CE2c** (a cortina que volta depois da loja): regra no adendo CE2 do ADR 0034. O João autorizou mesclar cada PR do CE2 com CI verde
+- **CE2a e CE2b feitas:** capa do jogo na retomada; a cortina não ouve o controle com o overlay aberto; saída no B aos 15 s, desligada
+  (`transitions.curtainExit`)
 - **CE1 feito, desligado** (`closeGame.endStuck`; ADR 0016, adendo 14): sem janela há 45 s, encerra; com janela aos 15 s, a cortina pergunta. Falta no aparelho
 - **FL2 a FL4 feitas:** imagem do jogo na troca de resolução, relógio do overlay (`StreamTimer`) e quadros próprios (`ScreenPacedMove`)
 - **REF2 e REF5 feitos:** overlay e `AppHost` por assunto. Provas: `comparador-ref4.zip`, `separador-ref5.zip` e `provas-ref10.zip`, em `docs/plano/briefings/`

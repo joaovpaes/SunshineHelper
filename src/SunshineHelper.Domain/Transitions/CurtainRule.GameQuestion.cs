@@ -16,7 +16,7 @@ public static partial class CurtainRule
         if (question is not null && Asks(state.Kind, question.About)
             && state is { Phase: CurtainPhase.Covering or CurtainPhase.Attention, AboutGame: null, GameLeftAt: null })
         {
-            return new(state with { Phase = CurtainPhase.Attention, AboutGame = question.About, Deadline = question.Until }, CurtainActions.ShowAttention);
+            return new(state with { Phase = CurtainPhase.Attention, AboutGame = question.About, Deadline = question.Until, Exit = false }, CurtainActions.ShowAttention);
         }
 
         // At the limit whoever follows the game stops asking too: the way out is still the one of a question nobody answered.
@@ -32,8 +32,10 @@ public static partial class CurtainRule
     public static CurtainStep AnswerAboutGame(CurtainState state, bool end, DateTimeOffset now, CurtainTimings timings) =>
         state.AboutGame is null ? new(state, CurtainActions.None)
             : !end ? LeaveGame(state)
-            : state.Kind == CurtainKind.GameEnded ? GoOn(state with { PlayniteAskedAt = now }, now, timings)
-            : GoOn(state, now, timings);
+            : GoOn(
+                state with { ExitAt = ExitTime(state.Kind, now, timings), PlayniteAskedAt = state.Kind == CurtainKind.GameEnded ? now : state.PlayniteAskedAt },
+                now,
+                timings);
 
     /// <summary>A game that was asked to close, by itself or with the session; or one the person left by its own menu.</summary>
     private static bool Asks(CurtainKind kind, GameQuestion about) => about == GameQuestion.Stuck

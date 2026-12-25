@@ -406,3 +406,5 @@
 2026-12-24 | - | CE1 | feito | #622 | - | feat(close): Ask about the game when ending the session or leaving by its menu (CE1c) | 484 | 0 | nao
 2026-12-24 | - | D-FECHAR-SEM-JANELA | feito | #622 | - | feat(close): Ask about the game when ending the session or leaving by its menu (CE1c) | 484 | 0 | nao
 2026-12-24 | - | D-PLAYNITE-PRESO-EM-EXECUCAO | feito | #622 | - | feat(close): Ask about the game when ending the session or leaving by its menu (CE1c) | 484 | 0 | nao
+2026-12-24 | - | D-CORTINA-SEM-CAPA-RETOMADA | feito | #623 | - | fix(curtain): Know the open game after resuming and ignore the controller under the overlay (CE2a) | 135 | 0 | nao
+2026-12-24 | - | D-CORTINA-RESPONDE-NO-OVERLAY | feito | #623 | - | fix(curtain): Know the open game after resuming and ignore the controller under the overlay (CE2a) | 135 | 0 | nao
