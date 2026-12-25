@@ -37,6 +37,8 @@ internal static class LiveSessionEvents
         ["store in front"] = known => LiveSessionRule.StoreInFront(known, CurtainLauncher.Ea, 3100),
         ["store hidden"] = known => LiveSessionRule.StoreHidden(known, CurtainLauncher.Ea, 3100),
         ["store left the front"] = LiveSessionRule.StoreLeftFront,
+        ["desktop opened"] = LiveSessionRule.DesktopOpened,
+        ["desktop closed"] = LiveSessionRule.DesktopClosed,
         ["curtain shown"] = known => LiveSessionRule.ScreenChanged(known, LiveScreens.Curtain, shown: true),
         ["curtain gone"] = known => LiveSessionRule.ScreenChanged(known, LiveScreens.Curtain, shown: false),
         ["overlay shown"] = known => LiveSessionRule.ScreenChanged(known, LiveScreens.Overlay, shown: true),

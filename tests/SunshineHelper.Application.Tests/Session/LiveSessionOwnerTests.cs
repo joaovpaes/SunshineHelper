@@ -48,6 +48,12 @@ public class LiveSessionOwnerTests
         _owner.StartCancelled();
         _owner.Current.ShouldBe(known = LiveSessionRule.StartCancelled(known));
 
+        _owner.DesktopOpened();
+        _owner.Current.ShouldBe(known = LiveSessionRule.DesktopOpened(known));
+
+        _owner.DesktopClosed();
+        _owner.Current.ShouldBe(known = LiveSessionRule.DesktopClosed(known));
+
         _owner.GameNamed("Echo");
         _owner.Current.ShouldBe(known = LiveSessionRule.GameNamed(known, "Echo"));
 

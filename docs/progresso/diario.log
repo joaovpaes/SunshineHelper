@@ -419,3 +419,4 @@
 2026-12-25 | - | D-E2E-INTERRUPTOR-LUGAR-ERRADO | feito | #629 | - | fix(tools): Read the switches where the app keeps them and stop a block with no stream | 152 | 0 | nao
 2026-12-25 | - | D-E2E-BLOCO-SEM-TRANSMISSAO | feito | #629 | - | fix(tools): Read the switches where the app keeps them and stop a block with no stream | 152 | 0 | nao
 2026-12-25 | - | CE4 | feito | #630 | - | feat(windows): End programs opened before the stream from the overlay (CE4) | 231 | 0 | nao
+2026-12-25 | - | D-JANELAS-COPIA-TRAVADA | feito | #631 | - | fix(windows): Leave the frozen window's copy out of the overlay list | 68 | 0 | nao

@@ -119,6 +119,46 @@ public class SessionBackdropModuleTests
         public bool IsEnabled(string key) => On && key == FeatureCatalog.SessionBackdropKey;
     }
 
+    // CE5 (ADR 0070): the desktop mode takes the window down, and only puts back what this session had put up.
+    [Fact]
+    public async Task No_modo_desktop_o_fundo_sai_e_volta_no_fim_do_modo()
+    {
+        var module = NewModule();
+        await module.CaptureAsync(Token);
+        await module.ApplyAsync(Playnite, Token);
+
+        await module.UncoverAsync(Token);
+        _backdrop.Shown.ShouldBeFalse();
+        (await module.ApplyAsync(Playnite, Token)).Status.ShouldBe(ApplyStatus.Changed);
+        _backdrop.Shown.ShouldBeFalse("a change of resolution in the middle does not bring it back");
+
+        await module.CoverAsync(Token);
+        _backdrop.Shown.ShouldBeTrue();
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Sem_fundo_ou_com_a_transmissao_acabada_o_fim_do_modo_desktop_nao_o_mostra(bool ended)
+    {
+        var module = NewModule();
+        var snapshot = await module.CaptureAsync(Token);
+        if (ended)
+        {
+            await module.ApplyAsync(Playnite, Token);
+        }
+
+        await module.UncoverAsync(Token);
+        if (ended)
+        {
+            await module.RevertAsync(snapshot, Token);
+        }
+
+        await module.CoverAsync(Token);
+
+        _backdrop.Shown.ShouldBeFalse();
+    }
+
     private sealed class FakeBackdrop : ISessionBackdrop
     {
         public bool Shown { get; private set; }

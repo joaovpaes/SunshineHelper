@@ -63,6 +63,27 @@ public class TriggerChannelHandlerChangeTests
         }
     }
 
+    // CE5 (ADR 0070): what the desktop mode shows and hides never runs next to the start or the end of a stream.
+    [Fact]
+    public async Task O_que_o_modo_desktop_mostra_espera_a_vez_na_fila_da_transmissao()
+    {
+        var (handler, display, _, _) = await StartedAsync();
+        using (handler)
+        {
+            var hold = new TaskCompletionSource();
+            Task shown = handler.RunInTurnAsync(_ => hold.Task, TestContext.Current.CancellationToken);
+
+            Task<ChannelResponse> end = handler.HandleAsync(new TriggerRequest { Op = TriggerOp.SessionEnd }, TestContext.Current.CancellationToken);
+            end.IsCompleted.ShouldBeFalse();
+            display.Value.ShouldBe(FakeEnvironmentModule.Applied, "the end waits its turn");
+
+            hold.SetResult();
+            await shown;
+            (await end).Ok.ShouldBeTrue();
+            display.Value.ShouldBe(FakeEnvironmentModule.Original);
+        }
+    }
+
     private static async Task<(TriggerChannelHandler Handler, FakeEnvironmentModule Display, FakeEnvironmentModule Launcher, FakeSessionSnapshotStore Store)> StartedAsync()
     {
         var display = new FakeEnvironmentModule("display", 2);

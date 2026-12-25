@@ -218,12 +218,17 @@ O que está selecionado e o que cada botão faz, sem Windows e sem janela.
   dividido com a linha "Mouse" do overlay (I41b), é o `A/Transitions/SessionCursor.cs`
 - Fundo preto (E25b): `A/Transitions/SessionBackdropModule.cs`, `A/Transitions/ISessionBackdrop.cs`, `App/Services/SessionBackdropHost.cs`, `App/BackdropWindow.cs`,
   `I/Transitions/DesktopLevelWindow.cs` (logo acima da área de trabalho)
+- Modo desktop (CE5, ADR 0070): `A/DesktopMode/DesktopModeService.cs` (entra, vigia e sai), `A/DesktopMode/DesktopModeParts.cs`,
+  `I/DesktopWindows/WindowsWindowMinimizer.cs`; `A/Transitions/ISessionCover.cs` (cada módulo acima mostra e esconde de novo só o que a sessão escondeu)
 - Regra "Não perturbe ao jogar", só leitura (E25c): `D/Transitions/GameDoNotDisturbRule.cs`, `A/Transitions/GameDoNotDisturbReport.cs`,
   `A/Transitions/IGameDoNotDisturbSource.cs`, `I/Transitions/WindowsGameDoNotDisturbSource.cs`
 
-**Testes:** `D.T/Transitions/`, `A.T/Transitions/`
-**Antes de mexer:** ADRs 0034, 0066; `sh-padroes-codigo`; `docs/regras/escopo-e-aparelhos.md`
-**Armadilhas:** o `WindowsTaskbar` importa `SHAppBarMessage` à mão, porque o CsWin32 não o gera para AnyCPU
+**Testes:** `D.T/Transitions/`, `A.T/Transitions/`, `A.T/DesktopMode/`, `A.T/Pause/GamePauseBrieflyTests.cs`
+**Antes de mexer:** ADRs 0034, 0066, 0070; `sh-padroes-codigo`; `docs/regras/escopo-e-aparelhos.md`
+**Armadilhas:**
+- O `WindowsTaskbar` importa `SHAppBarMessage` à mão, porque o CsWin32 não o gera para AnyCPU
+- Mostrar e esconder no modo desktop só na fila da transmissão (`TriggerChannelHandler.RunInTurnAsync`): fora dela, a barra pode sumir depois do fim (P2)
+- Jogo congelado ignora até minimizar: `GamePauseService.RunBrieflyAsync` o deixa rodar só por esse instante
 
 ## Jogo
 

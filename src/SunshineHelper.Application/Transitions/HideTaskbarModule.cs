@@ -12,7 +12,7 @@ namespace SunshineHelper.Application.Transitions;
 /// puts the person's choice back at the end (E25a, addendum E25 of docs/adr/0034-transicoes-sem-windows.md). A taskbar
 /// that already hid itself is never touched; one the person shows again during the session stays shown.
 /// </summary>
-public sealed class HideTaskbarModule : IEnvironmentModule
+public sealed class HideTaskbarModule : IEnvironmentModule, ISessionCover
 {
     public const string ModuleId = "session-taskbar";
 
@@ -26,6 +26,9 @@ public sealed class HideTaskbarModule : IEnvironmentModule
 
     // True while this session is the one hiding the taskbar; false when the person already had it hidden.
     private bool _hiddenBySession;
+
+    // True while the desktop mode shows the taskbar this session hid (ADR 0070).
+    private bool _uncovered;
 
     public HideTaskbarModule(ITaskbar taskbar, IFeatureFlags flags, IDiagnosticLog log)
     {
@@ -45,6 +48,7 @@ public sealed class HideTaskbarModule : IEnvironmentModule
     public Task<ModuleSnapshot> CaptureAsync(CancellationToken cancellationToken)
     {
         _hiddenBySession = false;
+        _uncovered = false;
         bool? autoHide = _taskbar.IsAutoHide();
         return Task.FromResult(new ModuleSnapshot
         {
@@ -61,6 +65,12 @@ public sealed class HideTaskbarModule : IEnvironmentModule
         if (!_flags.IsEnabled(FeatureCatalog.HideTaskbarKey) || !desired.GatedApp)
         {
             return Task.FromResult(ApplyOutcome.NothingToDo());
+        }
+
+        // The desktop mode shows it now: a change in the middle does not hide it again.
+        if (_uncovered)
+        {
+            return Task.FromResult(ApplyOutcome.Changed());
         }
 
         // Already hiding, or no taskbar to ask. A change in the middle of the stream applies every module again: hidden by
@@ -81,6 +91,23 @@ public sealed class HideTaskbarModule : IEnvironmentModule
         return Task.FromResult(ApplyOutcome.Changed());
     }
 
+    public Task UncoverAsync(CancellationToken cancellationToken)
+    {
+        _uncovered = _hiddenBySession && _taskbar.IsAutoHide() is true && _taskbar.SetAutoHide(false);
+        return Task.CompletedTask;
+    }
+
+    public Task CoverAsync(CancellationToken cancellationToken)
+    {
+        if (_uncovered && _taskbar.IsAutoHide() is false && !_taskbar.SetAutoHide(true))
+        {
+            _log.Write(DiagnosticLevel.Warning, LogArea, DiagnosticEvents.TaskbarChanged, "taskbar: Windows did not take auto-hide back on after the desktop mode");
+        }
+
+        _uncovered = false;
+        return Task.CompletedTask;
+    }
+
     public Task<RevertOutcome> RevertAsync(ModuleSnapshot snapshot, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(snapshot);
@@ -93,6 +120,7 @@ public sealed class HideTaskbarModule : IEnvironmentModule
         }
 
         _hiddenBySession = false;
+        _uncovered = false;
 
         // Only a taskbar that was shown before is shown again, and only while it still hides: the person may have
         // changed it during the session.

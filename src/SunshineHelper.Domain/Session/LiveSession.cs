@@ -26,6 +26,10 @@ public sealed record LiveSession
     /// <summary>"End session" of the overlay (ADR 0068); null when it is not running.</summary>
     public LiveEnding? Ending { get; init; }
 
+    /// <summary>The person is in the desktop mode, fixing something in Windows
+    /// (docs/adr/0070-modo-desktop-para-corrigir-erros.md): no curtain comes up.</summary>
+    public bool Desktop { get; init; }
+
     /// <summary>What the app itself shows now. Whoever shows something says when it goes: some of it outlives the
     /// stream.</summary>
     public LiveScreens Screens { get; init; }

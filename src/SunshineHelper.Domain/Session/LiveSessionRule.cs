@@ -25,6 +25,7 @@ public static class LiveSessionRule
             Game = session.Game with { Name = null, Source = null, FollowedByPlaynite = null, Window = null },
             Store = null,
             Ending = null,
+            Desktop = false,
         };
     }
 
@@ -48,6 +49,7 @@ public static class LiveSessionRule
             Game = session.Game with { FollowedByPlaynite = null, Window = null },
             Store = null,
             Ending = session.Ending is { Stage: EndSessionStage.EndingStream } ? null : session.Ending,
+            Desktop = false,
         };
     }
 
@@ -88,7 +90,27 @@ public static class LiveSessionRule
 
         return session.Stream is null
             ? session with { Game = session.Game with { FollowedByPlaynite = true } }
-            : session with { Game = Told(session.Game, name, source, folder, coverPath) with { Window = null, CloseRequest = null } };
+            : session with
+            {
+                Game = Told(session.Game, name, source, folder, coverPath) with { Window = null, CloseRequest = null },
+                Desktop = false,
+            };
+    }
+
+    /// <summary>The desktop mode opened (ADR 0070). It lasts until it is left, a game starts, or the stream ends or starts again:
+    /// each stream begins in the normal mode.</summary>
+    public static LiveSession DesktopOpened(LiveSession session)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+
+        return session.Stream is null ? session : session with { Desktop = true };
+    }
+
+    public static LiveSession DesktopClosed(LiveSession session)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+
+        return session with { Desktop = false };
     }
 
     public static LiveSession StartCancelled(LiveSession session)

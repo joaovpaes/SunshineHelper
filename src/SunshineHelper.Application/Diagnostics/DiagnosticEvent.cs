@@ -306,6 +306,12 @@ public static class DiagnosticEvents
 
     public static DiagnosticEvent CursorNotRestored { get; } = new(6506, "cursor-not-restored");
 
+    /// <summary>The desktop mode opened or closed, and why (CE5).</summary>
+    public static DiagnosticEvent DesktopModeChanged { get; } = new(6507, "desktop-mode-changed");
+
+    /// <summary>The desktop mode did not open: a window stayed in the way, or there is no stream (CE5).</summary>
+    public static DiagnosticEvent DesktopModeRefused { get; } = new(6508, "desktop-mode-refused");
+
     public static DiagnosticEvent WatchdogCheckFailed { get; } = new(7001, "watchdog-check-failed");
 
     public static DiagnosticEvent WatchdogSunshineGone { get; } = new(7002, "watchdog-sunshine-gone");
@@ -492,6 +498,8 @@ public static class DiagnosticEvents
         GameDoNotDisturbRead,
         CursorChanged,
         CursorNotRestored,
+        DesktopModeChanged,
+        DesktopModeRefused,
         ProfileCreated,
         ProfileNotCreated,
         OverlayFrames,

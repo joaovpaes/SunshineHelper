@@ -3,7 +3,7 @@
 Gerado do `problemas.log` por `python tools/gerar_indices.py`: não edite à mão. Aqui vai só o último registro de
 cada ID; a história inteira está no log.
 
-**Em aberto: 15**
+**Em aberto: 14**
 
 | ID | Aberto desde | Último registro | Registros | Resumo | Evidência |
 |---|---|---|---|---|---|
@@ -21,4 +21,3 @@ cada ID; a história inteira está no log.
 | D-OVERLAY-JOGO-SEM-FOCO | 2026-12-20 | 2026-12-20 | 1 | Isolado para depois do marco 0.2 (Joao, 2026-12-20): Mario Kart World (recompilacao) segue com entrada ~75 a 78 quadros/s mesmo com a foto do jogo (saida ~145) e muitas vezes nem vem para o foco; Joa… | app.log 2026-12-20 22:41:07 a 22:41:16 (mkw, over the picture of the game) |
 | D-E2E-ACORDAR-PLAYNITE | 2026-12-23 | 2026-12-23 | 1 | O teste do tablet segue sem guarda para o D-JOGO-ABRE-SOZINHO (corrigido no PR 585 e provado no uso). O caso acordava o Playnite atras do jogo com mensagens do Windows e conferia se ele ouvia o contr… | contraprova-20261223-140148 e e2e-20261223-143941 (19-JR2 e 03-JR2; playnite.log sem linhas de 14:4… |
 | D-TESTE-RESULTADO-PERDIDO | 2026-12-23 | 2026-12-24 | 2 | Um resultado dos testes do App some sem passar nem falhar, e o total sai verde. Causa provada: o teste do icone (CurtainCoverStoreTests.cs, linha 80) abre um cmd.exe que escreve na mesma saida dos re… | bateria completa no PC durante o REF5, 2026-12-24; prova da causa no registro de 2026-12-23 |
-| D-JANELAS-COPIA-TRAVADA | 2026-12-25 | 2026-12-25 | 1 | Na aba Janelas, um programa travado que esta a vista aparece em duas linhas: a dele, que aceita o Y, e a copia que o Windows poe no lugar (classe Ghost, do dwm), marcada como administrador e protegid… | ensaio no PC em 2026-12-25, WindowsDesktopWindowList real, programa de teste travado ha 13 s e ativ… |

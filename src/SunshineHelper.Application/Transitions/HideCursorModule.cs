@@ -13,7 +13,7 @@ namespace SunshineHelper.Application.Transitions;
 /// docs/adr/0066-ocultar-o-mouse-na-transmissao.md). The snapshot keeps whether this session hid it, so a crash is
 /// undone at the next start even with the switch turned off meanwhile.
 /// </summary>
-public sealed class HideCursorModule : IEnvironmentModule
+public sealed class HideCursorModule : IEnvironmentModule, ISessionCover
 {
     public const string ModuleId = "session-cursor";
 
@@ -84,6 +84,18 @@ public sealed class HideCursorModule : IEnvironmentModule
 
         _log.Write(DiagnosticLevel.Info, LogArea, DiagnosticEvents.CursorChanged, "cursor: hidden for the session");
         return Task.FromResult(ApplyOutcome.Changed());
+    }
+
+    public Task UncoverAsync(CancellationToken cancellationToken)
+    {
+        _cursor.Uncover();
+        return Task.CompletedTask;
+    }
+
+    public Task CoverAsync(CancellationToken cancellationToken)
+    {
+        _cursor.Cover();
+        return Task.CompletedTask;
     }
 
     public Task<RevertOutcome> RevertAsync(ModuleSnapshot snapshot, CancellationToken cancellationToken)

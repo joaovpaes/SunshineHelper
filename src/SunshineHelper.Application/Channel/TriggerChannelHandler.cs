@@ -219,6 +219,24 @@ public sealed partial class TriggerChannelHandler : IDisposable
         }
     }
 
+    /// <summary>Runs <paramref name="work"/> with no session-start, session-end or change next to it (the desktop mode,
+    /// docs/adr/0070-modo-desktop-para-corrigir-erros.md): what it hides again can never come after the end of the stream put the
+    /// PC back. It must be quick: a stream that starts or ends waits for it.</summary>
+    public async Task RunInTurnAsync(Func<CancellationToken, Task> work, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(work);
+
+        await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            await work(cancellationToken).ConfigureAwait(false);
+        }
+        finally
+        {
+            _gate.Release();
+        }
+    }
+
     private async Task<ChannelResponse> RaceAsync(
         TriggerRequest request,
         Func<TriggerRequest, CancellationToken, Task<ChannelResponse>> work,
