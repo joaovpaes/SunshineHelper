@@ -20,7 +20,7 @@ class OQueSeguraATransmissao(unittest.TestCase):
         self.assertNotIn("STOP", linhas, "a transmissão acabou sozinha em todos os casos")
 
     def test_com_o_interruptor_desligado_nada_comeca(self):
-        self.assertEqual([l.split(":")[0] for l in bloco(ligado="$false")], ["CASE 20", "NOTE closeGame.endLeftovers is off"])
+        self.assertEqual([l.split(":")[0] for l in bloco(ligado="$false")], ["CASE 20", "NOTE closeGame.endLeftovers is off in settings.json"])
 
     def test_cada_defeito_reprova_o_caso_dele_e_nada_fica_aberto(self):
         defeitos = (
@@ -51,7 +51,7 @@ class OQueSeguraATransmissao(unittest.TestCase):
 
 # As funções de verdade do bloco; o relógio, o controle, o Playnite e o app são falsos. O app escreve no log o que o de verdade escreveria.
 FALSO = r"""
-Get-ToolFunction 'Get-LogTime', 'Test-LeftoverOpen', 'Stop-Leftover', 'Request-EndSession', 'Close-PlayniteByItself', 'Get-SecondsBetween',
+Get-ToolFunction 'Test-FeatureOn', 'Get-LogTime', 'Test-LeftoverOpen', 'Stop-Leftover', 'Request-EndSession', 'Close-PlayniteByItself', 'Get-SecondsBetween',
     'Test-StreamEnds', 'Test-LeftoverCase', 'Test-LeftoverQuestion', 'Invoke-LeftoversBlock' | ForEach-Object { . ([scriptblock]::Create($_)) }
 $tree = [Management.Automation.Language.Parser]::ParseFile((Join-Path $toolsFolder 'tablet_leftovers.ps1'), [ref]$null, [ref]$null)
 $tree.FindAll({ param($n) $n -is [Management.Automation.Language.AssignmentStatementAst] -and $n.Left.Extent.Text -eq '$leftoverAsked' }, $true) |
@@ -126,7 +126,7 @@ function Check([string]$Name, [bool]$Ok, [string]$Detail = '') { Write-Host "$(i
 function Test-Case([string]$Id, [string]$Title, [scriptblock]$Body) {
     Write-Host "CASE $Id"; $script:events = @(); $script:leftover = $null
     & $Body
-    if ($script:leftover) { Write-Host 'LEFT the program' } elseif ($settings.features.flags.'closeGame.endLeftovers') { Write-Host 'LEFT nothing' }
+    if ($script:leftover) { Write-Host 'LEFT the program' } elseif (Test-FeatureOn 'closeGame.endLeftovers') { Write-Host 'LEFT nothing' }
 }
 Invoke-LeftoversBlock
 """

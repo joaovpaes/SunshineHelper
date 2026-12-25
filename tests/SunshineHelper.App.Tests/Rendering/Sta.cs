@@ -16,6 +16,7 @@ internal static class Sta
 
     private static readonly Lock _gate = new();
     private static WpfApplication? _app;
+    private static bool _otherTexts;
 
     /// <summary>The app's own dictionaries, loaded the way App.xaml does it, with the dark theme last (swapped by the tests).</summary>
     public static WpfApplication EnsureApplication()
@@ -46,7 +47,7 @@ internal static class Sta
         };
 
     /// <summary>The texts of a language (English by default), or the same texts 40% longer (a stand-in for the longest
-    /// language: the screens must not cut it).</summary>
+    /// language: the screens must not cut it). <see cref="Run"/> puts the usual ones back: the next test must not get these.</summary>
     public static void UseTexts(bool longer, string language = "en")
     {
         var app = EnsureApplication();
@@ -63,6 +64,7 @@ internal static class Sta
         }
 
         app.Resources.MergedDictionaries[2] = texts;
+        _otherTexts = longer || language != "en";
     }
 
     public static T Run<T>(Func<T> work)
@@ -81,6 +83,11 @@ internal static class Sta
             }
             finally
             {
+                if (_otherTexts)
+                {
+                    UseTexts(longer: false);
+                }
+
                 // A window makes a Dispatcher for this thread; shutting it down leaves no thread behind for the test run.
                 System.Windows.Threading.Dispatcher.CurrentDispatcher.InvokeShutdown();
             }

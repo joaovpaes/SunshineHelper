@@ -280,8 +280,11 @@ function Test-PictureStays([int]$Start) {
 
 # ---- Overlay functions -------------------------------------------------------------------------------------------------
 
+# A switch as the app reads it: the file only has the keys the person changed, and one it does not mention is on, as in FeatureCatalog (PV0).
+function Test-FeatureOn([string]$Key) { $settings.features.flags.$Key -ne $false }
+
 # "Desktop mode" is the second row of the Problem tab, only with its switch on: the rows below it go down by one (CE5).
-function Get-ProblemRow([int]$Row) { if ($settings.features.flags.'overlay.desktopMode') { $Row + 1 } else { $Row } }
+function Get-ProblemRow([int]$Row) { if (Test-FeatureOn 'overlay.desktopMode') { $Row + 1 } else { $Row } }
 
 function Test-Package {
     $folder = Join-Path $appData 'diagnosticos'

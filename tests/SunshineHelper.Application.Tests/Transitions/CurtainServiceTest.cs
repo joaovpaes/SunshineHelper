@@ -9,6 +9,8 @@ using SunshineHelper.Application.Tests.CloseGame;
 using SunshineHelper.Application.Tests.Session;
 using SunshineHelper.Application.Tests.Settings;
 using SunshineHelper.Application.Transitions;
+using SunshineHelper.Domain.Features;
+using SunshineHelper.Domain.Gamepad;
 using SunshineHelper.Domain.Session;
 using SunshineHelper.Domain.Settings;
 using SunshineHelper.Domain.Transitions;
@@ -195,8 +197,20 @@ public abstract class CurtainServiceTest : ICurtainSurface, IPlayniteNoticeSourc
             : new FeatureSettings(),
     };
 
+    /// <summary>The curtain as it was before the way out (CE2): <c>transitions.curtainExit</c> off.</summary>
+    private protected void WithoutTheWayOut() =>
+        _settings.Current = Settings() with { Features = new FeatureSettings().With(FeatureCatalog.CurtainExitKey, false) };
+
     private protected string[] NoticeLines() =>
         [.. _log.Entries.Where(entry => entry.Message.StartsWith("notice", StringComparison.Ordinal)).Select(entry => entry.Message)];
+
+    /// <summary>The button, after the bar was on screen long enough for one to count.</summary>
+    private protected void Press(GamepadButtons button, double after = 2)
+    {
+        _service.Buttons(GamepadButtons.None);
+        _time.Now += TimeSpan.FromSeconds(after);
+        _service.Buttons(button);
+    }
 
     private protected void WatchingPlaynite()
     {

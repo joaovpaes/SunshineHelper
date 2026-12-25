@@ -86,11 +86,11 @@ public static class FeatureCatalog
         new FeatureDefinition(HideTaskbarKey, "Feature.HideTaskbar", OnByDefault: true, Group: FeatureGroup.Preference),
         new FeatureDefinition(SessionBackdropKey, "Feature.SessionBackdrop", OnByDefault: true, Group: FeatureGroup.Preference),
         new FeatureDefinition(HideCursorKey, "Feature.HideCursor", OnByDefault: true, Group: FeatureGroup.Preference),
-        new FeatureDefinition(EndStuckGameKey, "Feature.EndStuckGame", Group: FeatureGroup.Testing),
-        new FeatureDefinition(CurtainExitKey, "Feature.CurtainExit", Group: FeatureGroup.Testing),
-        new FeatureDefinition(EndLeftoversKey, "Feature.EndLeftovers", Group: FeatureGroup.Testing),
-        new FeatureDefinition(EndOpenedBeforeKey, "Feature.EndOpenedBefore", Group: FeatureGroup.Testing),
-        new FeatureDefinition(DesktopModeKey, "Feature.DesktopMode", Group: FeatureGroup.Testing),
+        new FeatureDefinition(EndStuckGameKey, "Feature.EndStuckGame", OnByDefault: true),
+        new FeatureDefinition(CurtainExitKey, "Feature.CurtainExit", OnByDefault: true),
+        new FeatureDefinition(EndLeftoversKey, "Feature.EndLeftovers", OnByDefault: true),
+        new FeatureDefinition(EndOpenedBeforeKey, "Feature.EndOpenedBefore", OnByDefault: true),
+        new FeatureDefinition(DesktopModeKey, "Feature.DesktopMode", OnByDefault: true),
     ];
 
     /// <summary>The switches of one card of the General screen, in catalog order.</summary>

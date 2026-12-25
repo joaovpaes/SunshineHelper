@@ -2,17 +2,18 @@
 Última atualização: 2026-12-25 · estável `v0.1.0` · preview `v0.2.0-preview.8` (teste: #575)
 
 ## Agora
-- **Próximo: ligar de fábrica os 5 interruptores do CE** (PV0: provado vem ligado; os da linha de baixo) → portão da `rc.1` no ROADMAP
+- **Próximo: portão da `v0.2.0-rc.1`** (ROADMAP): dois testes completos seguidos no AP4 (com autorização do João) → notas, com o guia
+  `docs/preview-como-usar.md` conferido por inteiro → issue de teste → "pode publicar"
 - **E6 feita:** `checar_publicacao.py` diz se o auxiliar de administrador precisa de nova prova e se o Defender alertou; o pacote confere a assinatura.
   Para a `rc.1`: auxiliar igual ao da `preview.8` e nenhum alerta
-- **Controle do estado fechado (CE1 a CE5):** tudo na `main` e provado no AP4 em 2026-12-25, com os 5 interruptores **desligados** de fábrica:
+- **Controle do estado fechado (CE1 a CE5):** provado no AP4 em 2026-12-25, com os 5 interruptores **ligados** de fábrica e fora da tela Geral (PV0):
   `closeGame.endStuck` (ADR 0016), `transitions.curtainExit` (0034), `closeGame.endLeftovers` (0068), `overlay.endOpenedBefore` (0021) e
   `overlay.desktopMode` (0070). No Xbox, só sentir o "Enter Mouse Mode" do modo desktop
 - **REF2 e REF5 feitos:** overlay e `AppHost` por assunto. Provas: `comparador-ref4.zip`, `separador-ref5.zip` e `provas-ref10.zip`, em `docs/plano/briefings/`
 - **Plano até a `rc.1`, aceito pelo João em 2026-12-23:** `docs/plano/plano-2026-12-23.md` (causa, prova, código e decisões de cada etapa)
 - **O app publicado são dois arquivos** (`SunshineHelper.exe` e `PresentationFramework.dll`): sem a DLL ao lado, ele não abre (FL1)
 - **Com o João transmitindo:** não compilar, não dar push nem usar o tablet
-- App de uso do João: `main` f22289dc, extensão 1.6.0, com os 5 interruptores do CE **ligados** (a pedido dele); para voltar: `C:\Projetos\volta-1f33c52c`
+- App de uso do João: `main` f22289dc, extensão 1.6.0, com os 5 interruptores do CE ligados no arquivo dele; para voltar: `C:\Projetos\volta-1f33c52c`
 - Bloqueios: nenhum. Problemas em aberto: `docs/progresso/ABERTOS.md` (gerado)
 - Toda sexta, antes das 17h: resumo da semana (`docs/regras/ciclo-e-cota.md`)
 

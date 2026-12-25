@@ -139,7 +139,7 @@ public sealed class CurtainCloseGameTests : CurtainServiceTest
         _time.Now += TimeSpan.FromSeconds(30);
         _service.Tick();
 
-        _screen.ShouldBe(["show"]);
+        _screen.ShouldBe(["show", "update"], "the way out, after 15 s");
 
         _time.Now += TimeSpan.FromSeconds(10);
         _service.Tick();
@@ -161,7 +161,7 @@ public sealed class CurtainCloseGameTests : CurtainServiceTest
 
         _time.Now += TimeSpan.FromSeconds(45);
         _service.Tick();
-        _screen.ShouldBe(["show"]);
+        _screen.ShouldBe(["show", "update"], "the way out, after 15 s");
 
         // Its window is back: the usual limit, already over, counts again.
         _live.GameLeaving(_game, goneAt: null);
@@ -194,7 +194,7 @@ public sealed class CurtainCloseGameTests : CurtainServiceTest
         AskedForPlaynite().ShouldBe(3, "it is in front already");
 
         TickFor(TimeSpan.FromSeconds(2));
-        _screen.ShouldBe(["show", "hide"]);
+        _screen.ShouldBe(["show", "update", "hide"], "the way out, after 15 s");
         _env.Running.ShouldContain(report, "nothing is closed");
         _minimized.ShouldBe(0);
         _log.Entries.Count(entry => entry.Message == "asked Playnite to the front again; in front: CrashReportClient").ShouldBe(1);
@@ -228,10 +228,10 @@ public sealed class CurtainCloseGameTests : CurtainServiceTest
         _service.CloseSettled(true);
 
         TickFor(CurtainTimings.Default.BackToPlaynite - CurtainService.ReadInterval);
-        _screen.ShouldBe(["show"]);
+        _screen.ShouldBe(["show", "update"], "the way out, after 15 s");
         TickFor(CurtainService.ReadInterval);
 
-        _screen.ShouldBe(["show", "timeout", "hide"]);
+        _screen.ShouldBe(["show", "update", "timeout", "hide"]);
     }
 
     [Fact]

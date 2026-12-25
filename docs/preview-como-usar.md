@@ -270,15 +270,29 @@ limite de FPS ao que eram antes da transmissão **sem encerrar a transmissão** 
 combos só voltam na próxima transmissão). **Perfis** troca de perfil na hora (**A** aplica, sem pergunta) e **Ajustes**
 muda a resolução, o HDR e o limite de FPS (esquerda e direita mudam o valor, **A** aplica tudo junto, **Y** volta aos
 valores do perfil, **X** salva no perfil, **B** sai sem aplicar). Em qualquer linha, **Original** é como estava antes da transmissão.
-**Criar perfil para este aparelho** (com "Criar perfil pelo overlay" ligado em Geral): num aparelho sem perfil próprio, a
+**Criar perfil para este aparelho:** num aparelho sem perfil próprio, a
 última linha de **Perfis** cria o perfil dele com o que está em uso, e o perfil padrão não muda. Com o perfil padrão em uso,
 o **X** de Ajustes e recursos faz o mesmo. Ele pergunta antes (A cria, B cancela).
-**Encerrar sessão** (com "Encerrar sessão pelo overlay" ligado em Geral): a última linha do **Início** pede para o jogo e o
-Playnite fecharem e a transmissão termina, sem o menu do Moonlight. Ela pergunta antes (A encerra, B cancela). Nada é fechado
-à força: se o jogo não fechar em 15 segundos, a transmissão continua e um aviso explica. A linha fica apagada quando a
-transmissão não abriu o Playnite pelo Sunshine Helper (por exemplo, no app Desktop). Com a "Cortina de transição" ligada, uma
+**Encerrar sessão:** a última linha do **Início** pede para o jogo e o
+Playnite fecharem e a transmissão termina, sem o menu do Moonlight. Ela pergunta antes (A encerra, B cancela). A linha fica apagada quando a
+transmissão não abriu o Playnite pelo Sunshine Helper (por exemplo, no app Desktop). Uma
 tela "Encerrando a sessão" cobre tudo até a transmissão acabar, também quando você sai pelo menu
-do Playnite. Um jogo que já fechou a janela e ainda está saindo ganha até 45 segundos.
+do Playnite.
+- **Jogo que não fecha:** com a janela ainda aberta depois de 15 segundos, a tela pergunta se você quer encerrar o jogo ou vê-lo. Se a janela
+  sumiu e o programa ficou preso, o app o encerra 45 segundos depois. Vale também para o combo de fechar o jogo e para "Sair do Jogo" no
+  Moonlight. Se você saiu pelo menu do jogo, ele pergunta antes. Jogo de administrador preso sem janela não é encerrado.
+- **Outro programa segurando a transmissão:** uma loja que o Playnite abriu (como a Battle.net) recebe o pedido para fechar e, depois de 15
+  segundos, é encerrada. Outro programa com janela, ou um da sua lista de protegidos, nunca é encerrado sozinho: a tela pergunta. O que já
+  estava aberto antes da transmissão não é tocado.
+
+**Tela de espera que demora:** depois de 15 segundos conectando, abrindo ou fechando um jogo, ela mostra uma saída no **B** ("Voltar ao
+Playnite" ou "Ver a tela"). Para continuar esperando, não aperte nada.
+
+**Modo desktop:** na aba **Problema**, mostra o Windows para você corrigir um erro, como uma loja travada, sem encerrar a transmissão. Não
+abra jogos por ali. O jogo fica pausado por até 10 minutos, e um cartão no canto da tela tem o botão "Voltar ao Playnite". Para clicar com o controle,
+ligue o modo mouse do Moonlight: no Xbox, View + Menu e "Enter Mouse Mode"; nos outros aparelhos, segure Menu por 1 segundo. Com um jogo de administrador aberto,
+ele não abre: feche o jogo antes.
+
 **Salvar no perfil:** depois de aplicar com **A**, o **X** grava no perfil em uso só o que você mudou à
 mão, para valer nas próximas transmissões. Ele pergunta antes, mostrando cada mudança (A confirma, B cancela). O resto do
 perfil não muda, inclusive o que segue o aparelho. "Original" vira "Deixar como está", e "Sem limite" de FPS fica de fora,
@@ -289,8 +303,8 @@ transmissão sempre volta ao estado de antes de conectar, qualquer que seja o pe
 aberto como administrador ignora essas teclas. **Janelas** lista as janelas abertas como o Alt+Tab, a da
 frente primeiro, com etiquetas (administrador, minimizada, launcher, protegido, aberto antes). **A** traz a janela à frente
 (o overlay fecha e o foco vai para ela), **X** pede para ela fechar, como clicar no X (todas, menos Windows, Sunshine, este app
-e o launcher), e **Y** finaliza o programa (só o que o combo de fechar o jogo finalizaria: aberto durante a transmissão, fora
-do launcher e da sua lista de protegidos). X e Y perguntam antes (A confirma, B cancela); quando um botão não vale, a tela diz
+e o launcher), e **Y** finaliza o programa, também um que já estava aberto antes da transmissão (menos o Windows, o Sunshine, este app, o
+launcher, a sua lista de protegidos e os programas de administrador abertos antes). X e Y perguntam antes (A confirma, B cancela); quando um botão não vale, a tela diz
 por quê. Programas de administrador vão pela permissão da tela Geral e só os abertos pelo Sunshine. Com a pausa do jogo
 ligada, o jogo volta a rodar antes de X ou Y. O título das janelas não vai para o log. Trocar o HDR com a transmissão rolando faz a tela reconectar: a imagem pode
 demorar alguns segundos para voltar.
