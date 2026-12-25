@@ -331,7 +331,13 @@ function Start-Stream {
     $script:padReady = $false
     $mark = Get-LogMark
     $script:streamMark = $mark
-    Invoke-Stream | Out-Null
+    try { Invoke-Stream | Out-Null }
+    catch {
+        if ($_.Exception.Message -in 'CANCELLED', 'BLOCK') { throw }
+        # With no stream the other cases of the block would act on the person's own screen.
+        Check 'the stream opened on the tablet' $false (Hide-Private $_.Exception.Message)
+        throw 'BLOCK'
+    }
     $applied = Wait-Until { (Get-Session) -and (Get-LogSince $mark) -match "op 'session-start', ok True" } 30
     Check 'session started and applied' $applied
     # With no session, a game opened from here counts as "opened before the stream": the app never closes it.

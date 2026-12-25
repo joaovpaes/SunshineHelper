@@ -412,3 +412,6 @@
 2026-12-24 | - | E23 | feito | #625 | - | feat(curtain): Bring the curtain back from the store with the way out (CE2c) | 232 | 0 | nao
 2026-12-24 | - | D-LOJA-FECHADA-CORTINA | feito | #625 | - | feat(curtain): Bring the curtain back from the store with the way out (CE2c) | 232 | 0 | nao
 2026-12-24 | - | CE3 | em andamento | - | - | CE3a: o porteiro diz quem segura a transmissao e o app fecha | - | - | -
+2026-12-25 | - | CE3 | feito | #628 | - | feat(close): Close what keeps the stream open after leaving by Playnite (CE3c) | 626 | 0 | nao
+2026-12-25 | - | CE2 | testado no PC | #625 | - | AP4, 2026-12-25: bloco saida, 0 falhas; saida aos 15,2 s e volta sozinha aos 30 s | 232 | 0 | nao
+2026-12-25 | - | CE3 | testado no PC | #628 | - | AP4, 2026-12-25: bloco encerrar, 5 de 5 casos; programa e loja de teste, sem loja de verdade | 626 | 0 | nao

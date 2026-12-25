@@ -53,7 +53,7 @@ $tree = [Management.Automation.Language.Parser]::ParseFile((Join-Path $toolsFold
 $tree.FindAll({ param($n) $n -is [Management.Automation.Language.AssignmentStatementAst] -and $n.Left.Extent.Text -match '^\$exit(Shown|Taken)$' }, $true) |
     ForEach-Object { . ([scriptblock]::Create($_.Extent.Text)) }
 $appData = 'PASTA'
-$settings = [pscustomobject]@{ features = [pscustomobject]@{ 'transitions.curtainExit' = LIGADO } }
+$settings = [pscustomobject]@{ features = [pscustomobject]@{ flags = [pscustomobject]@{ 'transitions.curtainExit' = LIGADO } } }
 $exitAfter = 15; $afterStore = 30; $deaf = $false; $backWithExit = $true
 # APP
 $script:now = [datetime]'2026-12-24T20:00:00'; $script:log = "before`n"; $script:events = @(); $script:mode = 'none'; $script:front = 'Playnite.FullscreenApp'
