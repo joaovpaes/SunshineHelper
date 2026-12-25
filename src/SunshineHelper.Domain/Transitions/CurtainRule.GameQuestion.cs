@@ -2,8 +2,9 @@ using SunshineHelper.Domain.Session;
 
 namespace SunshineHelper.Domain.Transitions;
 
-/// <summary>The question about a game that does not leave (CE1, addendum 14 of docs/adr/0016-fechar-jogo-pelo-controle.md). It
-/// takes the place of the one about a store, and while it is up the limit of the curtain is the one of the answer.</summary>
+/// <summary>The question about a game that does not leave (CE1, addendum 14 of docs/adr/0016-fechar-jogo-pelo-controle.md), or about
+/// what keeps the stream open (CE3). It takes the place of the one about a store, and while it is up the limit of the curtain is the
+/// one of the answer.</summary>
 public static partial class CurtainRule
 {
     /// <summary>Shows the question while there is something to ask, and takes it away when there is not any more.</summary>
@@ -13,8 +14,8 @@ public static partial class CurtainRule
     /// <param name="timings">The limits of the curtain.</param>
     public static CurtainStep AskAboutGame(CurtainState state, LiveGameQuestion? question, DateTimeOffset now, CurtainTimings timings)
     {
-        if (question is not null && Asks(state.Kind, question.About)
-            && state is { Phase: CurtainPhase.Covering or CurtainPhase.Attention, AboutGame: null, GameLeftAt: null })
+        if (question is not null && now < question.Until && Asks(state.Kind, question.About)
+            && state is { Phase: CurtainPhase.Covering or CurtainPhase.Attention, AboutGame: null, GameLeftAt: null, StreamOver: false })
         {
             return new(state with { Phase = CurtainPhase.Attention, AboutGame = question.About, Deadline = question.Until, Exit = false }, CurtainActions.ShowAttention);
         }
@@ -37,13 +38,17 @@ public static partial class CurtainRule
                 now,
                 timings);
 
-    /// <summary>A game that was asked to close, by itself or with the session; or one the person left by its own menu.</summary>
-    private static bool Asks(CurtainKind kind, GameQuestion about) => about == GameQuestion.Stuck
-        ? kind == CurtainKind.GameEnded
-        : kind is CurtainKind.Close or CurtainKind.EndSession;
+    /// <summary>A game that was asked to close, by itself or with the session; one the person left by its own menu; or what is left
+    /// when the session ends.</summary>
+    private static bool Asks(CurtainKind kind, GameQuestion about) => about switch
+    {
+        GameQuestion.Stuck => kind == CurtainKind.GameEnded,
+        GameQuestion.HoldsStream => kind == CurtainKind.EndSession,
+        _ => kind is CurtainKind.Close or CurtainKind.EndSession,
+    };
 
     /// <summary>The curtain without the question. The time to answer took the place of its limit: the end of the session has a
-    /// whole one again, and a game that is gone has the one of going back to Playnite.</summary>
+    /// whole one again, unless the stream already ended, and a game that is gone has the one of going back to Playnite.</summary>
     private static CurtainStep GoOn(CurtainState state, DateTimeOffset now, CurtainTimings timings) => new(
         state with
         {
@@ -51,15 +56,15 @@ public static partial class CurtainRule
             AboutGame = null,
             Deadline = state.Kind switch
             {
-                CurtainKind.EndSession => now + timings.EndSession,
+                CurtainKind.EndSession when !state.StreamOver => now + timings.EndSession,
                 CurtainKind.GameEnded => now + timings.BackToPlaynite,
                 _ => state.Deadline,
             },
         },
         CurtainActions.HideAttention);
 
-    /// <summary>The game stays as it is: the person chose it, or did not answer in time. They see it or, when it has no window,
-    /// Playnite.</summary>
+    /// <summary>The game, or the program, stays as it is: the person chose it, or did not answer in time. They see it or, for a game
+    /// that has no window, Playnite.</summary>
     private static CurtainStep LeaveGame(CurtainState state) => new(
         CurtainState.Hidden,
         CurtainActions.HideAttention | CurtainActions.Hide | (state.AboutGame == GameQuestion.Stuck ? CurtainActions.FocusPlaynite : CurtainActions.ShowGame));

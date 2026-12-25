@@ -32,7 +32,7 @@ não conhece o overlay; o menu, as abas e o que ele mostra ficam em `A/Overlay/`
 
 ### Estado da sessão na memória
 
-- `D/Session/LiveSession.cs`: o registro, só com fatos: transmissão, jogo contado pelo Playnite, janela dele, pedido de fechar, etapa do "Encerrar sessão", loja
+- `D/Session/LiveSession.cs`: o registro, só com fatos: transmissão, jogo contado pelo Playnite, janela dele, pedido de fechar, etapa do "Encerrar sessão" e quem ainda segura a transmissão, loja
   vista pela cortina e o que o app mostra na tela
 - `D/Session/LiveSessionRule.cs`: um método por acontecimento; o único lugar que diz quanto dura cada fato
 - `A/Session/LiveSessionOwner.cs`: o dono, o único que troca o registro; linha `session#1010` a cada mudança
@@ -113,7 +113,7 @@ Uma peça por assunto (REF2); trabalho novo entra na peça do assunto, não na `
   rodar com a janela fora da tela (`LeaveAsync` do `OverlaySession`, FL4)
 - Encerrar a sessão (I43a): `A/CloseGame/EndSessionService.cs`, `I/Launcher/WindowsEndSessionPlaynite.cs`, aviso ao porteiro em `I/Launcher/LaunchWaitRelease.cs`;
   a cortina de saída (I43b) é o `CurtainKind.EndSession`
-- O que segura a transmissão depois de o Playnite fechar (CE3): `D/Session/StreamLeftoverRule.cs` (a regra), `A/CloseGame/StreamLeftovers.cs` (pede e encerra),
+- O que segura a transmissão depois de o Playnite fechar (CE3): `D/Session/StreamLeftoverRule.cs` (a regra), `A/CloseGame/StreamLeftovers.cs` (pede, pergunta pela cortina e encerra),
   `I/Launcher/WindowsStreamGroup.cs` (lê a lista do porteiro)
 
 **Testes:** `App.T/Overlay/` (um arquivo por assunto, base `OverlayHostTest`), `App.T/Architecture/LayerTests.cs` (camadas, Q1),
@@ -182,7 +182,8 @@ O que está selecionado e o que cada botão faz, sem Windows e sem janela.
 ### Cortina (E23)
 
 - `D/Transitions/CurtainRule.cs`: a máquina de estados, pura (E23a); `D/Transitions/CurtainRule.GameQuestion.cs`: a pergunta sobre o jogo que não
-  sai (CE1b, CE1c); `D/Transitions/CurtainRule.Exit.cs`: a saída no B da cortina que demora (CE2b)
+  sai (CE1b, CE1c) ou sobre o que segura a transmissão (CE3b); `D/Transitions/CurtainRule.Exit.cs`: a saída no B da cortina que demora (CE2b) e da
+  transmissão que não termina (CE3b)
 - `A/Transitions/CurtainService.cs`: guarda o estado e recebe o que chega (transmissão, aviso do Playnite, relógio; E23c);
   `A/Transitions/CurtainService.Step.cs` executa o que a regra pediu; `App/Services/CurtainHost.cs` liga
 - Uma peça por assunto (REF10), cada uma dona dos valores dela: `A/Transitions/CurtainNotices.cs` (o que o Playnite avisou), `A/Transitions/CurtainForeground.cs` (quem

@@ -76,8 +76,19 @@ public class LiveSessionOwnerTests
         _owner.EndingReached(EndSessionStage.ClosingGame);
         _owner.Current.ShouldBe(known = LiveSessionRule.EndingReached(known, EndSessionStage.ClosingGame));
 
-        _owner.EndingFinished();
-        _owner.Current.ShouldBe(known = LiveSessionRule.EndingFinished(known));
+        var holder = new LiveHolder(_charlie, "Charlie", Question: new LiveGameQuestion(GameQuestion.HoldsStream, _now));
+        _owner.EndingHeldBy(holder);
+        _owner.Current.ShouldBe(known = LiveSessionRule.EndingHeldBy(known, holder));
+
+        LiveHolder fewer = holder with { Name = "Delta" };
+        _owner.EndingAsksAbout(fewer);
+        _owner.Current.ShouldBe(known = LiveSessionRule.EndingAsksAbout(known, fewer));
+
+        _owner.EndingAnswered();
+        _owner.Current.ShouldBe(known = LiveSessionRule.EndingAnswered(known));
+
+        _owner.EndingFinished(ended: false);
+        _owner.Current.ShouldBe(known = LiveSessionRule.EndingFinished(known, ended: false));
 
         _owner.StoreInFront(CurtainLauncher.Steam, 3000);
         _owner.Current.ShouldBe(known = LiveSessionRule.StoreInFront(known, CurtainLauncher.Steam, 3000));
@@ -115,8 +126,12 @@ public class LiveSessionOwnerTests
         _owner.CloseRequested(_charlie, _now);
         _owner.EndingReached(EndSessionStage.ClosingGame);
         _owner.EndingReached(EndSessionStage.ClosingPlaynite);
+        _owner.EndingHeldBy(new LiveHolder(_charlie, "Charlie", Question: new LiveGameQuestion(GameQuestion.HoldsStream, _now)));
+        _owner.EndingAnswered();
+        _owner.EndingHeldBy(null);
         _owner.EndingReached(EndSessionStage.EndingStream);
-        _owner.EndingFinished();
+        _owner.EndingFinished(ended: true);
+        _owner.EndingFinished(ended: false);
 
         const string Known = "stream=applying; game=named; folder=known; in-playnite=yes; ";
         const string Unnamed = "stream=applying; game=unknown; folder=known; in-playnite=yes; ";
@@ -132,6 +147,9 @@ public class LiveSessionOwnerTests
             "close requested: " + Unnamed + "window=unknown; close=requested; ending=no" + Rest,
             "ending the session: " + Unnamed + "window=unknown; close=requested; ending=ClosingGame" + Rest,
             "ending the session: " + Unnamed + "window=unknown; close=requested; ending=ClosingPlaynite" + Rest,
+            "stream held: " + Unnamed + "window=unknown; close=requested; ending=ClosingPlaynite(asking)" + Rest,
+            "stream held, answered: " + Unnamed + "window=unknown; close=requested; ending=ClosingPlaynite(held)" + Rest,
+            "stream held: " + Unnamed + "window=unknown; close=requested; ending=ClosingPlaynite" + Rest,
             "ending the session: " + Unnamed + "window=unknown; close=requested; ending=EndingStream" + Rest,
             "ending finished: " + Unnamed + "window=unknown; close=requested; ending=no" + Rest,
         ]);

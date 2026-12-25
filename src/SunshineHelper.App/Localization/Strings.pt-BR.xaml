@@ -762,7 +762,7 @@
     <sys:String x:Key="Feature.CurtainExit.Name">Saída na cortina que demora</sys:String>
     <sys:String x:Key="Feature.CurtainExit.Hint">A cortina de conectar, abrir ou fechar um jogo passou de 15 s? Ela mostra uma saída no botão B: "Voltar ao Playnite" ou, ao conectar, "Ver a tela". Para continuar esperando, não aperte nada. Voltar ao Playnite não fecha nada: se o jogo ainda abrir depois, ele aparece normalmente. Quando a Steam ou outra loja precisar de atenção, B também volta ao Playnite. Se você abrir a loja e fechá-la, a cortina volta com a mesma saída e, sem jogo em 30 s, vai sozinha ao Playnite. Enquanto a saída está na tela, o jogo que estiver abrindo atrás da cortina também recebe o botão B.</sys:String>
     <sys:String x:Key="Feature.EndLeftovers.Name">Fechar o que segura a transmissão</sys:String>
-    <sys:String x:Key="Feature.EndLeftovers.Hint">Você escolheu "Encerrar sessão", o Playnite fechou e a transmissão continuou? Quem costuma segurar é uma loja que o Playnite abriu, como a Battle.net. O app pede para ela fechar e, depois de 15 s, a encerra. O mesmo vale para um programa sem janela aberto na transmissão. Outro programa com janela, ou um que você protegeu, nunca é encerrado sozinho. O que já estava aberto antes da transmissão não é tocado. Se a loja estava baixando algo ou enviando um jogo salvo para a nuvem, isso para no meio e continua quando ela abrir de novo.</sys:String>
+    <sys:String x:Key="Feature.EndLeftovers.Hint">Você escolheu "Encerrar sessão", o Playnite fechou e a transmissão continuou? Quem costuma segurar é uma loja que o Playnite abriu, como a Battle.net. O app pede para ela fechar e, depois de 15 s, a encerra. O mesmo vale para um programa sem janela aberto na transmissão. Outro programa com janela, ou um que você protegeu, nunca é encerrado sozinho: a cortina pergunta. Se a transmissão não terminar, ela também avisa. O que já estava aberto antes da transmissão não é tocado. Se a loja estava baixando algo ou enviando um jogo salvo para a nuvem, isso para no meio e continua quando ela abrir de novo.</sys:String>
     <sys:String x:Key="Feature.HideCursor.Name">Esconder o mouse na transmissão</sys:String>
     <sys:String x:Key="Feature.HideCursor.Hint">O ponteiro do mouse some enquanto a transmissão dura, no PC e no aparelho, e volta como era no fim. Se o app fechar com erro, ele volta quando o app abrir de novo ou quando você reiniciar o PC. Para mostrar o mouse no meio da transmissão, use a linha "Mouse", na aba Ajustes e recursos do overlay.</sys:String>
     <sys:String x:Key="Overlay.Item.EndSession">Encerrar sessão</sys:String>
@@ -813,6 +813,8 @@
     <sys:String x:Key="Curtain.Step.ClosingGame">Fechando o jogo</sys:String>
     <sys:String x:Key="Curtain.Step.ClosingPlaynite">Fechando o Playnite</sys:String>
     <sys:String x:Key="Curtain.Step.PlayniteClosed">Playnite fechado</sys:String>
+    <sys:String x:Key="Curtain.Step.ClosingLeftover">Fechando {0}</sys:String>
+    <sys:String x:Key="Curtain.Step.LeftoversClosed">Outros programas fechados</sys:String>
     <sys:String x:Key="Curtain.Step.EndingStream">Encerrando a transmissão</sys:String>
     <sys:String x:Key="Curtain.Attention.Title">{0} precisa de atenção</sys:String>
     <sys:String x:Key="Curtain.Attention.Lead.Launch">Atualização ou login pendente antes de abrir o jogo.</sys:String>
@@ -830,7 +832,14 @@
     <sys:String x:Key="Curtain.Stuck.Title">{0} não terminou de fechar</sys:String>
     <sys:String x:Key="Curtain.Stuck.Lead">A janela sumiu há 45 segundos e o jogo continua preso. Se ele ainda estiver salvando, encerrar agora perde o que falta.</sys:String>
     <sys:String x:Key="Curtain.Stuck.Leave">Deixar aberto</sys:String>
+    <sys:String x:Key="Curtain.HoldsStream.Title">Falta fechar {0}</sys:String>
+    <sys:String x:Key="Curtain.HoldsStream.Lead">A transmissão só acaba quando tudo fechar. Se encerrar agora, o que não foi salvo se perde.</sys:String>
+    <sys:String x:Key="Curtain.HoldsStream.Leave">Ver a tela</sys:String>
     <sys:String x:Key="Curtain.Question.End">Encerrar agora</sys:String>
+    <sys:String x:Key="Curtain.NotOver.Title">A transmissão não terminou</sys:String>
+    <sys:String x:Key="Curtain.NotOver.Lead">Saia pelo Moonlight para encerrar.</sys:String>
+    <sys:String x:Key="Curtain.NotOver.Lead.Held">Falta fechar {0}. Saia pelo Moonlight para encerrar.</sys:String>
+    <sys:String x:Key="Curtain.Holder.Several">{0} e mais {1}</sys:String>
     <sys:String x:Key="Curtain.Retracted">Cortina recolhida ·</sys:String>
     <sys:String x:Key="Curtain.Retracted.Back">volta quando terminar</sys:String>
     <sys:String x:Key="Curtain.Preview.Close">Clique ou Esc para fechar</sys:String>

@@ -7,6 +7,9 @@ public enum EndSessionStage
     ClosingGame,
     ClosingPlaynite,
 
+    /// <summary>Only when something else that was opened in the stream is still open (CE3).</summary>
+    ClosingLeftovers,
+
     /// <summary>Playnite closed: the gate and Sunshine do the rest.</summary>
     EndingStream,
 }

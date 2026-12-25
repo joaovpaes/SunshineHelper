@@ -36,12 +36,19 @@ public static class LiveSessionRule
     }
 
     /// <summary>The game may go on without the stream: whether Playnite follows it is asked again at the next one, and nobody
-    /// watches its window or the stores meanwhile.</summary>
+    /// watches its window or the stores meanwhile. An ending that had closed everything is over too; one still at work says so
+    /// itself (<see cref="EndingFinished"/>).</summary>
     public static LiveSession StreamEnded(LiveSession session)
     {
         ArgumentNullException.ThrowIfNull(session);
 
-        return session with { Stream = null, Game = session.Game with { FollowedByPlaynite = null, Window = null }, Store = null };
+        return session with
+        {
+            Stream = null,
+            Game = session.Game with { FollowedByPlaynite = null, Window = null },
+            Store = null,
+            Ending = session.Ending is { Stage: EndSessionStage.EndingStream } ? null : session.Ending,
+        };
     }
 
     /// <summary>Playnite's file, read when a stream starts, says whether a game is open.</summary>
@@ -187,14 +194,14 @@ public static class LiveSessionRule
     }
 
     /// <summary>"End session" reached <paramref name="stage"/>. The first one says whether there was a game to close, and then
-    /// nobody waits for a window of it. The end of the stream is part of it: only <see cref="EndingFinished"/> says it is
-    /// over.</summary>
+    /// nobody waits for a window of it. The end of the stream is part of it. The stages only go forward: an earlier one belongs to
+    /// another ending.</summary>
     public static LiveSession EndingReached(LiveSession session, EndSessionStage stage)
     {
         ArgumentNullException.ThrowIfNull(session);
 
-        return session.Ending is { } ending
-            ? session with { Ending = ending with { Stage = stage } }
+        return session.Ending is { } ending && stage >= ending.Stage
+            ? session with { Ending = ending with { Stage = stage, WithLeftovers = ending.WithLeftovers || stage == EndSessionStage.ClosingLeftovers } }
             : session with
             {
                 Ending = new LiveEnding(stage, WithGame: stage == EndSessionStage.ClosingGame),
@@ -202,12 +209,42 @@ public static class LiveSessionRule
             };
     }
 
-    /// <summary>"End session" finished, whatever the end.</summary>
-    public static LiveSession EndingFinished(LiveSession session)
+    /// <summary>What keeps the stream open after Playnite closed (CE3); null when nothing does any more.</summary>
+    public static LiveSession EndingHeldBy(LiveSession session, LiveHolder? holder)
     {
         ArgumentNullException.ThrowIfNull(session);
 
-        return session with { Ending = null };
+        return session.Ending is { } ending ? session with { Ending = ending with { HeldBy = holder } } : session;
+    }
+
+    /// <summary>The question goes on about fewer programs, with the time it had. One answered meanwhile does not come back.</summary>
+    /// <param name="session">What is known.</param>
+    /// <param name="holder">Who is left; its question is not read.</param>
+    public static LiveSession EndingAsksAbout(LiveSession session, LiveHolder holder)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        ArgumentNullException.ThrowIfNull(holder);
+
+        return session.Ending?.HeldBy is { } before ? EndingHeldBy(session, holder with { Question = before.Question }) : session;
+    }
+
+    /// <summary>The person answered about what keeps the stream open, or nobody waits for the answer any more.</summary>
+    public static LiveSession EndingAnswered(LiveSession session)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+
+        return session.Ending?.HeldBy is { Question: not null } holder ? EndingHeldBy(session, holder with { Question = null }) : session;
+    }
+
+    /// <summary>"End session" has nothing more to do.</summary>
+    /// <param name="session">What is known.</param>
+    /// <param name="ended">Everything was closed: with the stream still on, its end is the part that is missing. False: it
+    /// stopped halfway.</param>
+    public static LiveSession EndingFinished(LiveSession session, bool ended)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+
+        return ended && session.Stream is not null ? session : session with { Ending = null };
     }
 
     /// <summary>A store is in front, and the curtain leaves it there: the person has something to do in it.</summary>

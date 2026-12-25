@@ -32,7 +32,7 @@ public enum LeavingGameResult
     NotEnded,
 }
 
-/// <summary>What the person says about a game that does not leave.</summary>
+/// <summary>What the person says about a game that does not leave, or about what keeps the stream open (CE3).</summary>
 public enum GameAnswer
 {
     /// <summary>End it now.</summary>

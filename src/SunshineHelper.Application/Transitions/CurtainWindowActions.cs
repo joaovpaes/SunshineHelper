@@ -80,12 +80,13 @@ internal sealed class CurtainWindowActions
         }
     }
 
-    /// <summary>The game the person did not end, which may be minimized or behind Playnite (CE1).</summary>
-    public void ShowGame(ProcessIdentity game)
+    /// <summary>What the person did not end, which may be minimized or behind another window: the game (CE1), or a program that keeps
+    /// the stream open (CE3).</summary>
+    public void ShowKept(ProcessIdentity process)
     {
-        if (_foreground.Last?.Process != game)
+        if (_foreground.Last?.Process != process)
         {
-            _windows.FocusAsync(game).Observe(_log, CurtainService.Area, "bring the game to the front");
+            _windows.FocusAsync(process).Observe(_log, CurtainService.Area, "bring what the person kept to the front");
         }
     }
 

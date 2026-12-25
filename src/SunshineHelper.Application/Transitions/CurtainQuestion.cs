@@ -3,8 +3,8 @@ using SunshineHelper.Domain.Session;
 
 namespace SunshineHelper.Application.Transitions;
 
-/// <summary>The question the curtain has on screen, about a store or about the game that did not close, or only its way out, and the
-/// buttons that answer it (ROADMAP REF10, CE1, CE2).</summary>
+/// <summary>The question the curtain has on screen, about a store, the game that did not close or what keeps the stream open, or only its
+/// way out, and the buttons that answer it (ROADMAP REF10, CE1, CE2, CE3).</summary>
 internal sealed class CurtainQuestion
 {
     private GamepadButtons? _heldBefore;

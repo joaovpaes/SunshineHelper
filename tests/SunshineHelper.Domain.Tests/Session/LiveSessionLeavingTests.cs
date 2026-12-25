@@ -204,18 +204,84 @@ public class LiveSessionLeavingTests
     }
 
     [Fact]
-    public void Ending_the_session_lasts_until_it_finishes_or_another_stream_starts()
+    public void Ending_the_session_lasts_until_it_stops_or_another_stream_starts()
     {
-        LiveSessionEvents.Where(Ending(), known => known.Ending is null).ShouldBe(["stream starting", "ending finished"]);
-        LiveSessionRule.EndingFinished(Ending()).ShouldBe(Playing());
+        LiveSessionEvents.Where(Ending(), known => known.Ending is null).ShouldBe(["stream starting", "ending stopped"]);
+        LiveSessionRule.EndingFinished(Ending(), ended: false).ShouldBe(Playing());
+    }
+
+    // CE3b: Playnite is closed, but only the end of the stream is the end.
+    [Fact]
+    public void Once_everything_is_closed_the_ending_lasts_until_the_stream_ends()
+    {
+        LiveSession closed = LiveSessionRule.EndingFinished(Ending(EndSessionStage.EndingStream), ended: true);
+
+        closed.ShouldBe(Ending(EndSessionStage.EndingStream));
+        LiveSessionRule.StreamEnded(closed).Ending.ShouldBeNull();
     }
 
     [Fact]
-    public void An_ending_after_one_that_finished_is_a_new_one()
+    public void A_stream_that_ended_first_leaves_the_ending_to_whoever_runs_it()
     {
-        LiveSession finished = LiveSessionRule.EndingFinished(Ending(EndSessionStage.ClosingGame));
+        LiveSession over = LiveSessionRule.StreamEnded(Ending(EndSessionStage.ClosingPlaynite));
+
+        over.Ending.ShouldBe(new LiveEnding(EndSessionStage.ClosingPlaynite, WithGame: false));
+        LiveSessionRule.EndingFinished(over, ended: true).Ending.ShouldBeNull();
+    }
+
+    [Fact]
+    public void An_ending_after_one_that_stopped_is_a_new_one()
+    {
+        LiveSession finished = LiveSessionRule.EndingFinished(Ending(EndSessionStage.ClosingGame), ended: false);
 
         LiveSessionRule.EndingReached(finished, EndSessionStage.ClosingPlaynite).Ending
             .ShouldBe(new LiveEnding(EndSessionStage.ClosingPlaynite, WithGame: false));
+    }
+
+    [Fact]
+    public void A_stage_that_goes_back_is_another_ending() =>
+        LiveSessionRule.EndingReached(Held() with { Ending = Held().Ending! with { WithGame = true } }, EndSessionStage.ClosingPlaynite).Ending
+            .ShouldBe(new LiveEnding(EndSessionStage.ClosingPlaynite, WithGame: false));
+
+    // CE3b: the program that keeps the stream open.
+    private static readonly LiveHolder _holder = new(_charlie, "Charlie", Store: null, Others: 1, _question with { About = GameQuestion.HoldsStream });
+
+    private static LiveSession Held() =>
+        LiveSessionRule.EndingHeldBy(LiveSessionRule.EndingReached(Ending(EndSessionStage.ClosingPlaynite), EndSessionStage.ClosingLeftovers), _holder);
+
+    [Fact]
+    public void What_keeps_the_stream_open_is_part_of_the_ending()
+    {
+        Held().Ending.ShouldBe(new LiveEnding(EndSessionStage.ClosingLeftovers, WithGame: false, WithLeftovers: true, _holder));
+        LiveSessionRule.EndingHeldBy(Held(), null).Ending!.HeldBy.ShouldBeNull();
+        LiveSessionRule.EndingHeldBy(Playing(), _holder).ShouldBe(Playing(), "nobody is ending the session");
+    }
+
+    [Fact]
+    public void The_last_stage_still_knows_what_had_to_close_and_what_did_not()
+    {
+        LiveSession last = LiveSessionRule.EndingReached(Held(), EndSessionStage.EndingStream);
+
+        last.Ending.ShouldBe(Held().Ending! with { Stage = EndSessionStage.EndingStream });
+        Ending(EndSessionStage.EndingStream).Ending!.WithLeftovers.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void A_question_about_fewer_programs_keeps_its_time_and_one_answered_does_not_come_back()
+    {
+        LiveHolder left = new(_charlie, "Delta");
+
+        LiveSessionRule.EndingAsksAbout(Held(), left).Ending!.HeldBy.ShouldBe(left with { Question = _holder.Question });
+        LiveSessionRule.EndingAsksAbout(LiveSessionRule.EndingAnswered(Held()), left with { Question = _holder.Question }).Ending!.HeldBy.ShouldBe(left);
+        LiveSessionRule.EndingAsksAbout(Ending(), left).ShouldBe(Ending());
+        LiveSessionRule.EndingAsksAbout(Playing(), left).ShouldBe(Playing());
+    }
+
+    [Fact]
+    public void An_answer_takes_the_question_away_and_keeps_the_name()
+    {
+        LiveSessionRule.EndingAnswered(Held()).Ending!.HeldBy.ShouldBe(_holder with { Question = null });
+        LiveSessionRule.EndingAnswered(Ending()).ShouldBe(Ending());
+        LiveSessionRule.EndingAnswered(Playing()).ShouldBe(Playing());
     }
 }

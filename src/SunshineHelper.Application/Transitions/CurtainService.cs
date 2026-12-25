@@ -112,13 +112,24 @@ public sealed partial class CurtainService
 
     private bool On => _live.Current.CurtainOn();
 
-    private CurtainTimings Timings => _settings.Current.Features.IsEnabled(FeatureCatalog.CurtainExitKey) ? CurtainTimings.WithExit : CurtainTimings.Default;
+    private CurtainTimings Timings
+    {
+        get
+        {
+            FeatureSettings features = _settings.Current.Features;
+            CurtainTimings timings = features.IsEnabled(FeatureCatalog.CurtainExitKey) ? CurtainTimings.WithExit : CurtainTimings.Default;
+            return features.IsEnabled(FeatureCatalog.EndLeftoversKey) ? timings with { StreamStays = CurtainTimings.StreamStaysFor } : timings;
+        }
+    }
 
     private bool Streaming => _live.Current.Stream is not null;
 
     /// <summary>What the person chose about the game that does not leave (CE1). The curtain only asks: whoever closes games does
     /// it.</summary>
     public event Action<ProcessIdentity, GameAnswer>? GameAnswered;
+
+    /// <summary>What the person chose about what keeps the stream open (CE3). Here too the curtain only asks.</summary>
+    public event Action<GameAnswer>? HolderAnswered;
 
     /// <summary>The window of the game went without a request to close: the person left by its own menu, and the program may
     /// still be on its way out (CE1).</summary>
@@ -134,7 +145,11 @@ public sealed partial class CurtainService
         }
 
         GamepadButtons pressed = _question.Pressed(held, _time.GetUtcNow());
-        if (_state.AboutGame is not null)
+        if (_state.AboutGame == GameQuestion.HoldsStream)
+        {
+            AnswerAboutHolder(pressed);
+        }
+        else if (_state.AboutGame is not null)
         {
             AnswerAboutGame(pressed);
         }
@@ -215,7 +230,8 @@ public sealed partial class CurtainService
             return;
         }
 
-        bool first = _live.Current.Ending is null;
+        // An ending that closed everything stays known while the stream goes on: an earlier stage is another one.
+        bool first = _live.Current.Ending is not { } ending || stage < ending.Stage;
         _live.EndingReached(stage);
         if (first)
         {
@@ -224,14 +240,16 @@ public sealed partial class CurtainService
         }
         else if (IsActive && _state.Kind == CurtainKind.EndSession)
         {
+            _state = CurtainRule.EndingReached(_state, stage, _time.GetUtcNow(), Timings);
             _surface.Update(View());
         }
     }
 
-    /// <summary>Ending the session finished. When it stopped halfway the stream goes on: the person must see why.</summary>
+    /// <summary>Ending the session finished. When it stopped halfway the stream goes on: the person must see why. Otherwise the curtain
+    /// waits for the end of the stream.</summary>
     public void EndSessionFinished(EndSessionResult result)
     {
-        _live.EndingFinished();
+        _live.EndingFinished(ended: result == EndSessionResult.Ended);
         if (result != EndSessionResult.Ended && _state.Kind == CurtainKind.EndSession)
         {
             Do(CurtainRule.End(_state), "ending the session stopped");
@@ -380,7 +398,7 @@ public sealed partial class CurtainService
         _state = CurtainRule.GameEnds(_state, request?.GoneAt + LeavingGameRule.WithoutWindow);
         if (front != CurtainFront.Question)
         {
-            Do(CurtainRule.AskAboutGame(_state, request?.Question, _time.GetUtcNow(), Timings), "the game does not leave");
+            Do(CurtainRule.AskAboutGame(_state, request?.Question ?? _live.Current.Ending?.HeldBy?.Question, _time.GetUtcNow(), Timings), "the game does not leave");
         }
 
         CurtainStep step = CurtainRule.Tick(_state, front, _time.GetUtcNow(), Timings);

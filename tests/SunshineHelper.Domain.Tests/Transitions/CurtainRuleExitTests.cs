@@ -119,7 +119,7 @@ public sealed class CurtainRuleExitTests : CurtainRuleTest
     [InlineData(CurtainKind.Close, CurtainExit.BackToPlaynite)]
     [InlineData(CurtainKind.GameEnded, CurtainExit.BackToPlaynite)]
     [InlineData(CurtainKind.BackToPlaynite, CurtainExit.BackToPlaynite)]
-    [InlineData(CurtainKind.EndSession, null)]
+    [InlineData(CurtainKind.EndSession, CurtainExit.SeeScreen)]
     [InlineData(CurtainKind.PlayniteLeft, null)]
     public void Each_curtain_knows_where_its_way_out_leads(CurtainKind kind, CurtainExit? exit) => CurtainRule.ExitOf(kind).ShouldBe(exit);
 

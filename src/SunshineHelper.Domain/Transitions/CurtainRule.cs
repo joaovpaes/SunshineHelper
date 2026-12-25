@@ -125,7 +125,8 @@ public enum CurtainActions
 /// never does while another program of the game's folder is open, such as its error report.</param>
 /// <param name="AskAgain">How often Playnite is asked to the front again while another window keeps it.</param>
 /// <param name="LauncherQuiet">A game that has not shown up after this long, with a store minimized, gets the question too.</param>
-/// <param name="EndSession">Longer than all the limits of ending the session together.</param>
+/// <param name="EndSession">Longer than all the limits of ending the session together or, with <paramref name="StreamStays"/>, than
+/// any of its stages.</param>
 /// <param name="PlayniteLeft">Playnite takes up to ~6 s to go, and the gate up to ~18 s more (addendum 11 of ADR 0062).</param>
 /// <param name="EndTail">The device still shows the screen for ~1 s after the app put the PC back (measured: up to 1.0 s).</param>
 /// <param name="ConfirmReads">Readings in a row with the target in front before the curtain leaves.</param>
@@ -133,6 +134,8 @@ public enum CurtainActions
 /// lasted longer.</param>
 /// <param name="AfterStore">The most a start waits for the game once the store the person went to see left the front; null for a
 /// whole limit again, while that switch is off. Of 401 starts measured, 1 took longer than this from its beginning.</param>
+/// <param name="StreamStays">How long the stream has to end once everything is closed, before the curtain says it did not; null while
+/// its switch is off (CE3).</param>
 /// <param name="LauncherAttention">How long a launcher may keep coming back to the front before the notice.</param>
 /// <param name="LauncherGone">A launcher not seen for this long starts the count again.</param>
 public sealed record CurtainTimings(
@@ -153,8 +156,12 @@ public sealed record CurtainTimings(
     TimeSpan EndTail,
     int ConfirmReads,
     TimeSpan? Exit = null,
-    TimeSpan? AfterStore = null)
+    TimeSpan? AfterStore = null,
+    TimeSpan? StreamStays = null)
 {
+    /// <summary>The value of <see cref="StreamStays"/>. Of 12 endings measured, the 11 that went well took up to 0.2 s.</summary>
+    public static TimeSpan StreamStaysFor { get; } = TimeSpan.FromSeconds(15);
+
     public static CurtainTimings Default { get; } = new(
         Connect: TimeSpan.FromSeconds(60),
         Launch: TimeSpan.FromSeconds(60),
@@ -201,8 +208,8 @@ public sealed record CurtainTimings(
 /// <param name="GameLeftAt">When the game of a close request left; null while it is there.</param>
 /// <param name="PlayniteAskedAt">The last time Playnite was asked to the front because that game left.</param>
 /// <param name="GameEndsBy">When the app ends the game of a close request, which has no window any more; null otherwise.</param>
-/// <param name="AboutGame">The question on screen, when it is about the game of the close request; null when it is about a store,
-/// or there is none (CE1).</param>
+/// <param name="AboutGame">The question on screen, when it is about the game of the close request (CE1) or what keeps the stream open
+/// (CE3); null when it is about a store, or there is none.</param>
 /// <param name="Exit">The way out is on screen, on B: alone, or in the question about a store (CE2).</param>
 /// <param name="ExitAt">When it shows up by itself; null when this curtain has none.</param>
 public sealed record CurtainState(
@@ -452,9 +459,10 @@ public static partial class CurtainRule
             return End(state);
         }
 
-        if (state.AboutGame is not null)
+        if (state.AboutGame is { } about)
         {
-            return LeaveGame(state);
+            // The stream goes on, and the curtain is where the person reads that.
+            return about == GameQuestion.HoldsStream ? GoOn(state, now, timings) : LeaveGame(state);
         }
 
         CurtainActions attention = state.Phase == CurtainPhase.Attention ? CurtainActions.HideAttention : CurtainActions.None;

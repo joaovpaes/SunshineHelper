@@ -56,7 +56,13 @@ public sealed partial class CurtainService
             if (_state.AboutGame is { } about)
             {
                 _question.Ask(store: null, _time.GetUtcNow() + AnswerGrace);
-                _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.CurtainGameAsked, (about == GameQuestion.Stuck ? "the game is stuck without a window" : "the game is still open") + ": asking whether to end it");
+                string what = about switch
+                {
+                    GameQuestion.Stuck => "the game is stuck without a window",
+                    GameQuestion.HoldsStream => "a program keeps the stream open",
+                    _ => "the game is still open",
+                };
+                _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.CurtainGameAsked, what + ": asking whether to end it");
             }
             else if (_state.Phase != CurtainPhase.Attention)
             {
@@ -124,9 +130,16 @@ public sealed partial class CurtainService
         }
 
         // After the curtain is gone, like the store.
-        if (actions.HasFlag(CurtainActions.ShowGame) && _live.Current.Game.CloseRequest is { } request)
+        if (actions.HasFlag(CurtainActions.ShowGame) && before.AboutGame == GameQuestion.HoldsStream)
         {
-            _actions.ShowGame(request.Process);
+            if (_live.Current.Ending?.HeldBy is { } holder)
+            {
+                _actions.ShowKept(holder.Process);
+            }
+        }
+        else if (actions.HasFlag(CurtainActions.ShowGame) && _live.Current.Game.CloseRequest is { } request)
+        {
+            _actions.ShowKept(request.Process);
             if (_foreground.Last is { } seen && seen.Process == request.Process)
             {
                 // It goes on, and can still leave after answering what it asks: the request is over.
@@ -163,6 +176,22 @@ public sealed partial class CurtainService
         _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.CurtainGameAsked, leave ? "the person leaves the game open (B)" : "the person ends the game (A)");
         GameAnswered?.Invoke(request.Process, leave ? GameAnswer.Leave : GameAnswer.End);
         Do(CurtainRule.AnswerAboutGame(_state, end: !leave, _time.GetUtcNow(), Timings), "the person leaves the game open");
+    }
+
+    /// <summary>Like the question about the game. Seeing the screen lends the mouse: the program may ask something the controller does
+    /// not reach.</summary>
+    private void AnswerAboutHolder(GamepadButtons pressed)
+    {
+        bool see = pressed.HasFlag(GamepadButtons.B);
+        if ((!see && !pressed.HasFlag(GamepadButtons.A)) || _live.Current.Ending?.HeldBy?.Question is null)
+        {
+            return;
+        }
+
+        string choice = see ? "the person asked to see the screen" : "the person ends what keeps the stream open";
+        _log.Write(DiagnosticLevel.Info, Area, DiagnosticEvents.CurtainGameAsked, choice + (see ? " (B)" : " (A)"));
+        HolderAnswered?.Invoke(see ? GameAnswer.Leave : GameAnswer.End);
+        Do(CurtainRule.AnswerAboutGame(_state, end: !see, _time.GetUtcNow(), Timings), choice, leavesToAnswer: see);
     }
 
     private CurtainView View() => _picture.View(_state.Kind, _question.Store?.Launcher, _state.AboutGame, _state.Exit ? CurtainRule.ExitOf(_state.Kind) : null);

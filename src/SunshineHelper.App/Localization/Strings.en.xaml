@@ -762,7 +762,7 @@
     <sys:String x:Key="Feature.CurtainExit.Name">Way out of a curtain that takes long</sys:String>
     <sys:String x:Key="Feature.CurtainExit.Hint">Is the curtain that connects, opens or closes a game up for more than 15 s? It shows a way out on the B button: "Back to Playnite" or, while connecting, "See the screen". To keep waiting, press nothing. Going back to Playnite closes nothing: if the game still opens later, it shows up as usual. When Steam or another store needs your attention, B also goes back to Playnite. If you open the store and close it, the curtain comes back with the same way out and, with no game after 30 s, goes to Playnite on its own. While the way out is on screen, a game that is opening behind the curtain also gets the B button.</sys:String>
     <sys:String x:Key="Feature.EndLeftovers.Name">Close what keeps the stream open</sys:String>
-    <sys:String x:Key="Feature.EndLeftovers.Hint">You chose "End session", Playnite closed and the stream went on? What usually holds it is a store that Playnite opened, such as Battle.net. The app asks it to close and, after 15 s, ends it. The same goes for a program without a window that was opened in the stream. Another program with a window, or one you protected, is never ended on its own. What was open before the stream is not touched. If the store was downloading something or sending a saved game to the cloud, that stops halfway and goes on when it opens again.</sys:String>
+    <sys:String x:Key="Feature.EndLeftovers.Hint">You chose "End session", Playnite closed and the stream went on? What usually holds it is a store that Playnite opened, such as Battle.net. The app asks it to close and, after 15 s, ends it. The same goes for a program without a window that was opened in the stream. Another program with a window, or one you protected, is never ended on its own: the curtain asks. If the stream does not end, it says so too. What was open before the stream is not touched. If the store was downloading something or sending a saved game to the cloud, that stops halfway and goes on when it opens again.</sys:String>
     <sys:String x:Key="Feature.HideCursor.Name">Hide the mouse during the stream</sys:String>
     <sys:String x:Key="Feature.HideCursor.Hint">The mouse pointer disappears while the stream lasts, on the PC and on the device, and comes back as it was at the end. If the app closes with an error, it comes back when the app opens again or when you restart the PC. To show the mouse during the stream, use the "Mouse" row on the overlay's Settings and features tab.</sys:String>
     <sys:String x:Key="Overlay.Item.EndSession">End session</sys:String>
@@ -813,6 +813,8 @@
     <sys:String x:Key="Curtain.Step.ClosingGame">Closing the game</sys:String>
     <sys:String x:Key="Curtain.Step.ClosingPlaynite">Closing Playnite</sys:String>
     <sys:String x:Key="Curtain.Step.PlayniteClosed">Playnite closed</sys:String>
+    <sys:String x:Key="Curtain.Step.ClosingLeftover">Closing {0}</sys:String>
+    <sys:String x:Key="Curtain.Step.LeftoversClosed">Other programs closed</sys:String>
     <sys:String x:Key="Curtain.Step.EndingStream">Ending the stream</sys:String>
     <sys:String x:Key="Curtain.Attention.Title">{0} needs your attention</sys:String>
     <sys:String x:Key="Curtain.Attention.Lead.Launch">An update or a sign-in is waiting before the game can open.</sys:String>
@@ -830,7 +832,14 @@
     <sys:String x:Key="Curtain.Stuck.Title">{0} did not finish closing</sys:String>
     <sys:String x:Key="Curtain.Stuck.Lead">Its window went away 45 seconds ago and the game is still stuck. If it is still saving, ending it now loses the rest.</sys:String>
     <sys:String x:Key="Curtain.Stuck.Leave">Leave it open</sys:String>
+    <sys:String x:Key="Curtain.HoldsStream.Title">Still open: {0}</sys:String>
+    <sys:String x:Key="Curtain.HoldsStream.Lead">The stream only ends when everything closes. If you end it now, anything not saved is lost.</sys:String>
+    <sys:String x:Key="Curtain.HoldsStream.Leave">See the screen</sys:String>
     <sys:String x:Key="Curtain.Question.End">End it now</sys:String>
+    <sys:String x:Key="Curtain.NotOver.Title">The stream did not end</sys:String>
+    <sys:String x:Key="Curtain.NotOver.Lead">Leave from Moonlight to end it.</sys:String>
+    <sys:String x:Key="Curtain.NotOver.Lead.Held">Still open: {0}. Leave from Moonlight to end it.</sys:String>
+    <sys:String x:Key="Curtain.Holder.Several">{0} and {1} more</sys:String>
     <sys:String x:Key="Curtain.Retracted">Curtain pulled back ·</sys:String>
     <sys:String x:Key="Curtain.Retracted.Back">comes back when you are done</sys:String>
     <sys:String x:Key="Curtain.Preview.Close">Click or press Esc to close</sys:String>

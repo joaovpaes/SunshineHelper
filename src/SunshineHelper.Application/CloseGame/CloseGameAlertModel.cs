@@ -171,7 +171,7 @@ public sealed class CloseGameAlertModel
                 return;
             }
 
-            _phase = outcome.Result is EndSessionResult.Ended or EndSessionResult.NoSession or EndSessionResult.GameKept ? Phase.Hidden : Phase.EndSessionStopped;
+            _phase = outcome.Result is EndSessionResult.Ended or EndSessionResult.NoSession or EndSessionResult.GameKept or EndSessionResult.StreamKept ? Phase.Hidden : Phase.EndSessionStopped;
             _since = _time.GetTimestamp();
             _gameName = outcome.ProcessName;
             _endSession = outcome.Result;

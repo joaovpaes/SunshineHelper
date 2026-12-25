@@ -2,8 +2,8 @@
 Última atualização: 2026-12-24 · estável `v0.1.0` · preview `v0.2.0-preview.8` (teste: #575)
 
 ## Agora
-- **Próximo: CE3b** (a cortina pergunta e só diz que acabou quando acabou), depois CE3c. Regra aceita pelo João em 2026-12-24 (opção A): ADR 0068, adendo CE3
-- **CE3a feito, desligado** (`closeGame.endLeftovers`; ADR 0062, adendo 13): o porteiro diz quem segura a transmissão; o app pede e, aos 15 s, encerra a loja
+- **Próximo: CE3c** (saída pelo menu do Playnite e o caso no teste do tablet; fecha o CE3). Regra: ADR 0068, adendo CE3
+- **CE3a e CE3b feitos, desligados** (`closeGame.endLeftovers`): o app fecha o que segura a transmissão; a cortina pergunta e só diz que acabou quando acabou
 - **CE2 feito, desligado** (`transitions.curtainExit`; ADR 0034, adendo CE2): saída no B aos 15 s e depois da loja; capa na retomada. Falta no
   aparelho: `tablet_e2e.ps1 -Only saida`
 - **CE1 feito, desligado** (`closeGame.endStuck`; ADR 0016, adendo 14): sem janela há 45 s, encerra; com janela aos 15 s, a cortina pergunta. Falta no aparelho
