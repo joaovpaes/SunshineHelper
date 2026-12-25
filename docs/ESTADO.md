@@ -2,10 +2,12 @@
 Última atualização: 2026-12-25 · estável `v0.1.0` · preview `v0.2.0-preview.8` (teste: #575)
 
 ## Agora
-- **Próximo: E6 → `rc.1`** (portão no ROADMAP). A rotina por versão ainda não existe no `checar_publicacao.py`
+- **Próximo: ligar de fábrica os 5 interruptores do CE** (PV0: provado vem ligado; os da linha de baixo) → portão da `rc.1` no ROADMAP
+- **E6 feita:** `checar_publicacao.py` diz se o auxiliar de administrador precisa de nova prova e se o Defender alertou; o pacote confere a assinatura.
+  Para a `rc.1`: auxiliar igual ao da `preview.8` e nenhum alerta
 - **Controle do estado fechado (CE1 a CE5):** tudo na `main` e provado no AP4 em 2026-12-25, com os 5 interruptores **desligados** de fábrica:
   `closeGame.endStuck` (ADR 0016), `transitions.curtainExit` (0034), `closeGame.endLeftovers` (0068), `overlay.endOpenedBefore` (0021) e
-  `overlay.desktopMode` (0070). Falta decidir quais vêm ligados na `rc.1` (PV0). No Xbox, só sentir o "Enter Mouse Mode" do modo desktop
+  `overlay.desktopMode` (0070). No Xbox, só sentir o "Enter Mouse Mode" do modo desktop
 - **REF2 e REF5 feitos:** overlay e `AppHost` por assunto. Provas: `comparador-ref4.zip`, `separador-ref5.zip` e `provas-ref10.zip`, em `docs/plano/briefings/`
 - **Plano até a `rc.1`, aceito pelo João em 2026-12-23:** `docs/plano/plano-2026-12-23.md` (causa, prova, código e decisões de cada etapa)
 - **O app publicado são dois arquivos** (`SunshineHelper.exe` e `PresentationFramework.dll`): sem a DLL ao lado, ele não abre (FL1)
