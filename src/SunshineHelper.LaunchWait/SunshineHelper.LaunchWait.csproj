@@ -9,6 +9,8 @@
     <AssemblyName>SunshineHelper.LaunchWait</AssemblyName>
     <InvariantGlobalization>true</InvariantGlobalization>
     <PublishAot>true</PublishAot>
+    <!-- For the one Windows call in WindowsStreamGroupReport. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
 
   <ItemGroup>
@@ -23,6 +25,7 @@
     <Compile Include="..\SunshineHelper.Infrastructure\Launcher\WindowsLaunchWaitTarget.cs" Link="Linked\WindowsLaunchWaitTarget.cs" />
     <Compile Include="..\SunshineHelper.Infrastructure\Launcher\WindowsPlayniteRestartProbe.cs" Link="Linked\WindowsPlayniteRestartProbe.cs" />
     <Compile Include="..\SunshineHelper.Infrastructure\Launcher\WindowsPlayniteSafeStart.cs" Link="Linked\WindowsPlayniteSafeStart.cs" />
+    <Compile Include="..\SunshineHelper.Infrastructure\Launcher\WindowsStreamGroupReport.cs" Link="Linked\WindowsStreamGroupReport.cs" />
   </ItemGroup>
 
 </Project>

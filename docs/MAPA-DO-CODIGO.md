@@ -113,6 +113,8 @@ Uma peça por assunto (REF2); trabalho novo entra na peça do assunto, não na `
   rodar com a janela fora da tela (`LeaveAsync` do `OverlaySession`, FL4)
 - Encerrar a sessão (I43a): `A/CloseGame/EndSessionService.cs`, `I/Launcher/WindowsEndSessionPlaynite.cs`, aviso ao porteiro em `I/Launcher/LaunchWaitRelease.cs`;
   a cortina de saída (I43b) é o `CurtainKind.EndSession`
+- O que segura a transmissão depois de o Playnite fechar (CE3): `D/Session/StreamLeftoverRule.cs` (a regra), `A/CloseGame/StreamLeftovers.cs` (pede e encerra),
+  `I/Launcher/WindowsStreamGroup.cs` (lê a lista do porteiro)
 
 **Testes:** `App.T/Overlay/` (um arquivo por assunto, base `OverlayHostTest`), `App.T/Architecture/LayerTests.cs` (camadas, Q1),
 `App.T/Architecture/HeldButtonsTests.cs` (ação que segura os botões), `App.T/Architecture/SleepingThreadTests.cs` (nada dorme na linha da tela, REF4)
@@ -309,6 +311,7 @@ continua sendo lido pelo jogo
 - Reabrir o modo janela no fim (módulo `playnite-desktop`): `D/Launcher/PlayniteReopenRule.cs`, `A/Playnite/PlayniteDesktopModule.cs`,
   `I/Launcher/WindowsPlayniteDesktop.cs`
 - `I/Launcher/WindowsPlayniteSafeStart.cs`: apaga o `safestart.flag` que sobrou (adendo 9)
+- Quem ainda segura a transmissão (adendo 13): `I/Launcher/WindowsStreamGroupReport.cs`, `A/Launcher/StreamGroupFile.cs`
 
 **Testes:** `D.T/Launcher/`, `A.T/Launcher/`, `I.T/Launcher/`, `scripts/ci-smoke-launchwait.ps1` (o programa publicado)
 **Antes de mexer:** ADR 0062; `sh-padroes-codigo`; `docs/regras/escopo-e-aparelhos.md`

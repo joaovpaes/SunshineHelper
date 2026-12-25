@@ -28,7 +28,8 @@ try
         ? new WindowsPlayniteSafeStart(args[0], WindowsPlayniteSafeStart.DefaultAppDataFolder)
         : null;
     using LaunchWaitRelease? release = playnite ? LaunchWaitRelease.TryCreate() : null;
-    await new LaunchWaitService(target, log, TimeProvider.System, Task.Delay, restart, safeStart, release)
+    IStreamGroupReport? group = playnite ? new WindowsStreamGroupReport(StreamGroupFile.DefaultPath) : null;
+    await new LaunchWaitService(target, log, TimeProvider.System, Task.Delay, restart, safeStart, release, group)
         .RunAsync(CancellationToken.None)
         .ConfigureAwait(false);
 }

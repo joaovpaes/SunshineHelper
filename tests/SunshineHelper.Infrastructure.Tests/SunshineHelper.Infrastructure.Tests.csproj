@@ -8,6 +8,8 @@
          instead of only tools/manual-tests. -->
     <IsPackable>false</IsPackable>
     <IsTestProject>true</IsTestProject>
+    <!-- For the Windows calls the tests declare (WindowsStreamGroupTests). -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
 
   <ItemGroup>

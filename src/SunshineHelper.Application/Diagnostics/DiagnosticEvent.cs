@@ -183,6 +183,12 @@ public static class DiagnosticEvents
     /// <summary>"End session" closed Playnite.</summary>
     public static DiagnosticEvent EndSessionDone { get; } = new(4033, "end-session-done");
 
+    /// <summary>What keeps the stream open after Playnite closed (CE3).</summary>
+    public static DiagnosticEvent StreamHeld { get; } = new(4034, "stream-held");
+
+    /// <summary>A program that kept the stream open was ended (CE3).</summary>
+    public static DiagnosticEvent StreamLeftoverEnded { get; } = new(4035, "stream-leftover-ended");
+
     public static DiagnosticEvent CloseGameFailed { get; } = new(4028, "close-failed");
 
     public static DiagnosticEvent AudioRecovery { get; } = new(5001, "audio-recovery");
@@ -442,6 +448,8 @@ public static class DiagnosticEvents
         EndSessionGame,
         EndSessionStopped,
         EndSessionDone,
+        StreamHeld,
+        StreamLeftoverEnded,
         CloseGameFailed,
         AudioRecovery,
         AudioAdjustFailed,

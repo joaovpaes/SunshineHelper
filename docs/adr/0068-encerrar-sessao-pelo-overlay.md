@@ -110,6 +110,34 @@ Muda o item 3 da Decisão ("nada é encerrado à força") e o fim do item 1 do I
 6. **Jogo de administrador com janela:** "Encerrar agora" usa a operação `kill` da tarefa agendada, que já existe (ADR 0017); nada novo
    roda elevado.
 
+### Adendo CE3 (o que segura a transmissão, 2026-12-24, aceito pelo autor: opção A)
+
+**Problema (D-ENCERRAR-NAO-TERMINA, 2026-12-23):** Playnite fechado e porteiro fora às 08:48:51, mas a transmissão só acabou às 08:49:28, quando
+a pessoa desconectou. Quem segurou foi a Battle.net, aberta pelo Playnite: o Sunshine só encerra quando não resta ninguém no grupo de programas
+que ele abriu (`wait-all`, ligado por padrão), sem limite de tempo. De 15 a 24/12, 1 de 12 "Encerrar sessão" ficou assim; as outras acabaram em
+até 0,2 s.
+
+**Decisão:**
+1. **Só conta quem nasceu nesta transmissão.** O porteiro lista o grupo (ADR 0062, adendo 13). O que já estava aberto antes fica fora (P2).
+2. **O app pede para cada um fechar,** como clicar no X, e espera até 15 s.
+3. **Quem não fechou em 15 s:** loja conhecida (`KnownLaunchers`) é encerrada; outro programa sem janela à vista, também. Outro programa com
+   janela, ou protegido pela pessoa: a cortina pergunta, "Encerrar agora" ou "Ver a tela". Enquanto houver pergunta, ninguém é encerrado.
+4. **Só o próprio programa é encerrado,** nunca os que ele abriu: cada um está na lista e é julgado sozinho.
+5. **Programa de administrador ou do Windows:** o app não toca nele e não pede UAC (P4). Vale o item 6.
+6. **A cortina só diz que acabou quando acabou.** Se a transmissão seguir por mais 15 s, ela avisa e mostra "Ver a tela" no B.
+7. **Sair pelo menu do Playnite** segue a mesma regra, menos com jogo aberto: aí nada é fechado e a transmissão segue com o jogo.
+8. **Interruptor** `closeGame.endLeftovers`, desligado na primeira preview. **Log:** os nomes de quem segurou, sem caminhos (P11).
+
+**Risco aceito:** encerrar a loja pode parar no meio um download ou o envio de um jogo salvo para a nuvem, que continua quando ela abrir de novo. O
+"Sair do Jogo" do Moonlight já faz isso: o Sunshine espera 5 s e encerra o grupo inteiro.
+
+**Descartadas:** desligar o `wait-all` (se o Playnite cair com um jogo aberto, o Sunshine encerraria o jogo em 5 s, e cada pessoa teria de mudar a opção);
+abrir o Playnite fora do grupo (o "Sair do Jogo" deixaria de fechá-lo); achar a loja por quem a abriu (o programa que abriu a Battle.net já tinha
+saído); perguntar sempre, até para loja (sem ninguém olhando, a transmissão continuaria aberta).
+
+**PRs:** CE3a (itens 1, 2, 4, 5, 8 e o encerrar do item 3; quando só a pessoa pode decidir, o app para e o log diz); CE3b (a pergunta e o item 6);
+CE3c (item 7 e o caso no teste do tablet).
+
 ## Alternativas consideradas
 
 - **API do Sunshine para encerrar.** Serviria também ao Desktop, mas exige guardar a senha do Sunshine (P11; já

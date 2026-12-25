@@ -65,6 +65,10 @@ public static class FeatureCatalog
     /// <summary>A curtain that takes long shows a way out, on B (CE2, addendum of docs/adr/0034-transicoes-sem-windows.md).</summary>
     public const string CurtainExitKey = "transitions.curtainExit";
 
+    /// <summary>What Playnite opened in the stream and keeps it open after "End session" is closed too (CE3, addendum CE3 of
+    /// docs/adr/0068-encerrar-sessao-pelo-overlay.md).</summary>
+    public const string EndLeftoversKey = "closeGame.endLeftovers";
+
     public static IReadOnlyList<FeatureDefinition> All { get; } =
     [
         new FeatureDefinition(MutePlayniteDuringGameKey, "Feature.MutePlayniteDuringGame", OnByDefault: true, Group: FeatureGroup.Preference),
@@ -76,6 +80,7 @@ public static class FeatureCatalog
         new FeatureDefinition(HideCursorKey, "Feature.HideCursor", OnByDefault: true, Group: FeatureGroup.Preference),
         new FeatureDefinition(EndStuckGameKey, "Feature.EndStuckGame", Group: FeatureGroup.Testing),
         new FeatureDefinition(CurtainExitKey, "Feature.CurtainExit", Group: FeatureGroup.Testing),
+        new FeatureDefinition(EndLeftoversKey, "Feature.EndLeftovers", Group: FeatureGroup.Testing),
     ];
 
     /// <summary>The switches of one card of the General screen, in catalog order.</summary>

@@ -215,6 +215,23 @@ troca de modo com um que fechou; ali o app já sabe que ele fechou, porque pediu
 3. Sem o aviso (porteiro de versão antiga, Windows que recusa o evento), nada muda: o porteiro espera como antes.
 4. **Registro:** `ending (...): closed by the app`; no app, `the gate was told` ou `was not told and waits by itself`.
 
+### 13. Adendo (2026-12-24, aceito pelo autor): o porteiro diz quem ainda segura a transmissão e sai por último (CE3)
+
+**Problema:** ADR 0068, adendo CE3. O grupo de programas do Sunshine não tem nome: só quem está dentro dele consegue listá-lo. O app está fora; o
+porteiro está dentro. Ensaio de 2026-12-24, sem administrador: o programa de dentro listou todos, inclusive um cujo pai já tinha saído e um filho
+dele em grupo próprio.
+
+**Decisão:**
+1. Um segundo evento com nome, `...LaunchWait.Release.LeaveLast`. Com ele, e sem nenhum Playnite aberto, o porteiro grava em
+   `%LOCALAPPDATA%\SunshineHelper\stream-group.txt` os números dos outros programas do grupo, atualiza a lista quando ela muda e sai quando não
+   resta ninguém. O arquivo é apagado na saída.
+2. **O porteiro só informa.** Quem decide e fecha é o app, com as proteções de sempre (ADR 0069, regra 4).
+3. **O app desconfia da lista:** só pergunta a um porteiro aberto pelo Sunshine, descobre sozinho o que é cada número e descarta programa mais antigo
+   que o porteiro.
+4. **Nunca fica preso:** o aviso do adendo 12 o faz sair na hora, e sem o app ele sai em 120 s. A transmissão já estaria aberta de qualquer jeito.
+5. **Porteiro antigo** não tem o segundo evento: o app percebe e usa o aviso do adendo 12, como antes.
+6. **Registro:** `ending (...): closed by the app; nobody is left` ou `programs still open: N`.
+
 ## Alternativas consideradas
 
 - **B. O Trigger fecha o Playnite já aberto antes da transmissão.** Descartada: fecha algo que o usuário tinha aberto,
