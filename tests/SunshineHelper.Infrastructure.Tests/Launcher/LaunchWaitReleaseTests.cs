@@ -58,7 +58,8 @@ public sealed class LaunchWaitReleaseTests
             }
         }
 
-        gate.TellClosed().ShouldBeFalse("the app stopped listening");
+        // The pool may hold the event for an instant more (under 1 ms, D-TESTE-PORTEIRO-ESCUTA).
+        SpinWait.SpinUntil(() => !gate.TellClosed(), TimeSpan.FromSeconds(5)).ShouldBeTrue("the app stopped listening");
         (await heard.WaitAsync(TimeSpan.FromMilliseconds(100), TestContext.Current.CancellationToken)).ShouldBeFalse();
     }
 

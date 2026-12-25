@@ -19,6 +19,7 @@ Jogos só por categoria (JR1 a JR4; `docs/regras/escopo-e-aparelhos.md`).
 | **Latência** | a resposta ao controle fica perceptivelmente pior com o app ligado do que sem ele | BT-A, BT-B, PF7 |
 | **Foco do overlay** | com o overlay aberto, os botões ainda mexem no jogo; depois de fechar, o jogo não responde ao controle | foco-overlay, E48d |
 | **Aparência do overlay** | o overlay aparece cortado, fora do lugar, piscando, ou com texto ilegível sobre o jogo | ADR 0015, sunrise-ds |
+| **Cortina que pergunta** (jogo ou loja que demora) | a pergunta aparece com o jogo abrindo ou fechando normalmente; o texto não diz o que está preso; A ou B não respondem | CE1, CE2, CE3 |
 | **Modo desktop** (aba Problema) | no Xbox, View + Menu e "Enter Mouse Mode" não deixam clicar no cartão; o cartão cobre o que você precisa ver; ao voltar, a barra do Windows ou o mouse continuam na tela | CE5, ADR 0070 |
 | **Jogo de administrador** | o jogo aberto como administrador não fecha pelo combo, ou o Playnite não volta depois; o overlay não vem à frente dele, ou a tela Janelas não traz a janela escolhida | PR D2c e P2 do ADR 0017, TA3b, E48g |
 | **Playnite reaberto pelo porteiro** | com a chave ligada, o Playnite não volta em tela cheia no tablet, perde biblioteca ou configurações, ou o `app.log` diz `did not close within 15 s` | F-7, TA4b |

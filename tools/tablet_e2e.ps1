@@ -21,6 +21,10 @@
 #           transitions.curtainExit on, and Steam open in the background for its second case
 #   encerrar  what keeps the stream open after Playnite closed (CE3), never run by default: about 8 min, with no game and no store: a
 #           program of pretend is left open in the stream (tablet_leftovers.ps1). Needs the switch closeGame.endLeftovers on
+#   preso   a game that does not leave (CE1), never run by default: about 8 min, with a game of pretend (tablet_stuck.ps1). Needs the
+#           switch closeGame.endStuck on
+#   antes   ends a program that was open before the stream (CE4), never run by default: about 5 min, with programs of pretend. Needs the
+#           switch overlay.endOpenedBefore on
 #   desktop  the desktop mode (CE5), never run by default: about 5 min, with no game. Needs the switch overlay.desktopMode on; with
 #           transitions.curtainExit on the third case is shorter. "desktop-JR1" is the mode over that game, about 3 min
 #   cortina  the proof of ADR 0034 (E23), never run by default: JR1 to JR4, -Rounds times each, connect, launch and close
@@ -47,6 +51,7 @@ if ($List) { "blocks: $($Only -join ', ')"; return }
 . (Join-Path $PSScriptRoot 'tablet_blocks.ps1')
 . (Join-Path $PSScriptRoot 'tablet_leftovers.ps1')
 . (Join-Path $PSScriptRoot 'tablet_desktop.ps1')
+. (Join-Path $PSScriptRoot 'tablet_stuck.ps1')
 
 $runDir = Join-Path $stateDir ('e2e-' + (Get-Date -Format 'yyyyMMdd-HHmmss'))
 $previous = Find-PreviousRun $stateDir $runDir   # summary.md compares this run with it (EV2)
@@ -120,6 +125,8 @@ if ($Only -contains 'sessao') { $plan += [ordered]@{ '03' = 1; '04' = 0.5; '05' 
 if ($Only -contains 'janela') { $plan += [ordered]@{ '16' = 2 } }
 if ($Only -contains 'saida') { $plan += [ordered]@{ '19' = 1.8; '19b' = 1.5; '19c' = 0.5 } }
 if ($Only -contains 'encerrar') { $plan += [ordered]@{ '20' = 1.5; '20b' = 1.5; '20c' = 1.7; '20d' = 1.5; '20e' = 1.7 } }
+if ($Only -contains 'preso') { $plan += [ordered]@{ '23' = 3; '23b' = 2; '23c' = 2; '23d' = 2 } }
+if ($Only -contains 'antes') { $plan += [ordered]@{ '24' = 5 } }
 if ($Only -contains 'desktop') { $plan += [ordered]@{ '21' = 1.5; '21b' = 0.8; '21c' = 1; '21d' = 0.8; '21e' = 0.7 } }
 foreach ($block in $Only | Where-Object { $_ -match '^desktop-JR\d$' }) { $plan["22-$($block -replace '^desktop-')"] = 3 }
 foreach ($jr in $Only | Where-Object { $_ -match '^JR\d$' }) {
@@ -450,6 +457,8 @@ try {
     if ($Only -contains 'janela') { Invoke-Block { Invoke-DesktopModeBlock } }
     if ($Only -contains 'saida') { Invoke-Block { Invoke-ExitBlock } }
     if ($Only -contains 'encerrar') { Invoke-Block { Invoke-LeftoversBlock } }
+    if ($Only -contains 'preso') { Invoke-Block { Invoke-StuckBlock } }
+    if ($Only -contains 'antes') { Invoke-Block { Invoke-OldProgramBlock } }
     if ($Only -contains 'desktop') { Invoke-Block { Invoke-DesktopBlock } }
     foreach ($block in $Only | Where-Object { $_ -match '^desktop-JR\d$' }) { Invoke-Block { Invoke-DesktopGameBlock ($block -replace '^desktop-') } }
     foreach ($jr in $Only | Where-Object { $_ -match '^JR\d$' }) { Invoke-Block { Invoke-GameBlock $jr } }
