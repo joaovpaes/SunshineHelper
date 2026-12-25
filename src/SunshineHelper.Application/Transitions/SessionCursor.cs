@@ -13,6 +13,7 @@ public sealed class SessionCursor
     private bool _armed;
     private bool _hidden;
     private bool _lent;
+    private bool _uncovered;
 
     public SessionCursor(ISystemCursor cursor)
     {
@@ -41,6 +42,7 @@ public sealed class SessionCursor
             _armed = true;
             _hidden = false;
             _lent = false;
+            _uncovered = false;
         }
     }
 
@@ -51,6 +53,7 @@ public sealed class SessionCursor
         {
             _armed = false;
             _lent = false;
+            _uncovered = false;
         }
     }
 
@@ -84,6 +87,7 @@ public sealed class SessionCursor
             }
 
             _lent = false; // The person's own choice is kept.
+            _uncovered = false;
             _ = hidden ? HideCore() : RestoreCore();
             return _hidden;
         }
@@ -107,7 +111,32 @@ public sealed class SessionCursor
         {
             bool lent = _lent;
             _lent = false;
-            return lent && HideCore();
+            return lent && !_uncovered && HideCore();
+        }
+    }
+
+    /// <summary>The desktop mode (ADR 0070): shows the pointer this session hid until <see cref="Cover"/>, whatever
+    /// <see cref="TakeBack"/> says meanwhile.</summary>
+    public void Uncover()
+    {
+        lock (_gate)
+        {
+            _uncovered = _armed && (_lent || (_hidden && RestoreCore()));
+        }
+    }
+
+    /// <summary>Hides the pointer that <see cref="Uncover"/> showed, unless the person chose in the "Mouse" row, a store has it
+    /// on loan or the session ended.</summary>
+    public void Cover()
+    {
+        lock (_gate)
+        {
+            if (_uncovered && !_lent)
+            {
+                _ = HideCore();
+            }
+
+            _uncovered = false;
         }
     }
 

@@ -5,9 +5,9 @@ namespace SunshineHelper.Application.Transitions;
 /// <summary>The questions every piece of the curtain asks of what is known about the stream (ADR 0069).</summary>
 internal static class CurtainFacts
 {
-    /// <summary>The choice of the profile the stream connected with. The curtain of an ending session outlives its
-    /// stream.</summary>
-    public static bool CurtainOn(this LiveSession known) => known.Stream is not { Curtain: false };
+    /// <summary>The choice of the profile the stream connected with, and never in the desktop mode (ADR 0070). The curtain of an
+    /// ending session outlives its stream.</summary>
+    public static bool CurtainOn(this LiveSession known) => known is { Stream: not { Curtain: false }, Desktop: false };
 
     public static bool ProfileApplied(this LiveSession known) => known.Stream is { Applied: true };
 

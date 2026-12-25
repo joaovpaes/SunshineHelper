@@ -38,6 +38,7 @@ MonitorFromWindow
 GetMonitorInfo
 FindWindow
 FindWindowEx
+IsWindow
 IsWindowVisible
 IsIconic
 ShowWindow

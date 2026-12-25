@@ -165,6 +165,56 @@ public class HideTaskbarModuleTests
         _taskbar.AutoHide.ShouldBe(false);
     }
 
+    // CE5 (ADR 0070): the desktop mode shows the taskbar this session hid, also through a change in the middle.
+    [Fact]
+    public async Task No_modo_desktop_a_barra_aparece_e_volta_a_sumir_no_fim_do_modo()
+    {
+        var module = NewModule();
+        var snapshot = await module.CaptureAsync(Token);
+        await module.ApplyAsync(Playnite, Token);
+
+        await module.UncoverAsync(Token);
+        _taskbar.AutoHide.ShouldBe(false);
+        (await module.ApplyAsync(Playnite, Token)).Status.ShouldBe(ApplyStatus.Changed);
+        _taskbar.AutoHide.ShouldBe(false);
+
+        await module.CoverAsync(Token);
+        _taskbar.AutoHide.ShouldBe(true);
+
+        await module.RevertAsync(snapshot, Token);
+        _taskbar.AutoHide.ShouldBe(false);
+    }
+
+    // P2: the stream ends in the desktop mode, the PC goes back to what it was, and only then the mode is over.
+    [Fact]
+    public async Task Fim_da_transmissao_no_modo_desktop_deixa_a_barra_a_mostra()
+    {
+        var module = NewModule();
+        var snapshot = await module.CaptureAsync(Token);
+        await module.ApplyAsync(Playnite, Token);
+        await module.UncoverAsync(Token);
+
+        (await module.RevertAsync(snapshot, Token)).Reverted.ShouldBeTrue();
+        await module.CoverAsync(Token);
+
+        _taskbar.AutoHide.ShouldBe(false);
+        _taskbar.Sets.ShouldBe([true, false]);
+    }
+
+    [Fact]
+    public async Task Barra_que_a_pessoa_ja_escondia_continua_escondida_no_modo_desktop()
+    {
+        _taskbar.AutoHide = true;
+        var module = NewModule();
+        await module.CaptureAsync(Token);
+        await module.ApplyAsync(Playnite, Token);
+
+        await module.UncoverAsync(Token);
+        await module.CoverAsync(Token);
+
+        _taskbar.Sets.ShouldBeEmpty();
+    }
+
     // D-BARRA-TROCA-NO-MEIO: every other change of resolution, HDR or FPS in the overlay showed the taskbar again.
     [Fact]
     public async Task Trocas_no_meio_da_sessao_mantem_a_barra_oculta_ate_o_fim()

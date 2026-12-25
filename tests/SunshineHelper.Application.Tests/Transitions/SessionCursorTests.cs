@@ -130,6 +130,60 @@ public class SessionCursorTests
         _cursor.Calls.ShouldBe(["hide", "restore", "restore"]);
     }
 
+    // CE5 (ADR 0070): the desktop mode shows the pointer, whatever the curtain does with it meanwhile.
+    [Fact]
+    public void No_modo_desktop_o_mouse_aparece_e_so_volta_a_sumir_no_fim_do_modo()
+    {
+        var cursor = new SessionCursor(_cursor);
+        cursor.Arm();
+        cursor.Hide();
+        cursor.Lend();
+
+        cursor.Uncover();
+        cursor.TakeBack().ShouldBeFalse("the curtain does not hide it in the desktop mode");
+        cursor.State.ShouldBe(false);
+        cursor.Cover();
+
+        cursor.State.ShouldBe(true);
+        _cursor.Calls.ShouldBe(["hide", "restore", "hide"]);
+    }
+
+    [Theory]
+    [InlineData("shown by the person before")]
+    [InlineData("chosen by the person meanwhile")]
+    [InlineData("stream ended")]
+    [InlineData("never hidden")]
+    public void O_fim_do_modo_desktop_so_esconde_o_mouse_que_ele_mostrou(string what)
+    {
+        var cursor = new SessionCursor(_cursor);
+        cursor.Arm();
+        if (what != "never hidden")
+        {
+            cursor.Hide();
+        }
+
+        if (what == "shown by the person before")
+        {
+            cursor.Change(hidden: false);
+        }
+
+        cursor.Uncover();
+        if (what == "chosen by the person meanwhile")
+        {
+            cursor.Change(hidden: false);
+        }
+
+        if (what == "stream ended")
+        {
+            cursor.Disarm();
+        }
+
+        _cursor.Calls.Clear();
+        cursor.Cover();
+
+        _cursor.Calls.ShouldBeEmpty();
+    }
+
     internal sealed class FakeCursor : ISystemCursor
     {
         public bool RefuseHide { get; set; }

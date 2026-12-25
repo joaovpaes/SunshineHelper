@@ -114,6 +114,12 @@ public sealed class LiveSessionOwner
     /// <inheritdoc cref="LiveSessionRule.StoreLeftFront"/>
     public void StoreLeftFront() => Change("store left the front", LiveSessionRule.StoreLeftFront);
 
+    /// <inheritdoc cref="LiveSessionRule.DesktopOpened"/>
+    public void DesktopOpened() => Change("desktop mode opened", LiveSessionRule.DesktopOpened);
+
+    /// <inheritdoc cref="LiveSessionRule.DesktopClosed"/>
+    public void DesktopClosed() => Change("desktop mode closed", LiveSessionRule.DesktopClosed);
+
     /// <inheritdoc cref="LiveSessionRule.ScreenChanged"/>
     public void ScreenChanged(LiveScreens screen, bool shown) =>
         Change("screen changed", known => LiveSessionRule.ScreenChanged(known, screen, shown));
@@ -146,6 +152,6 @@ public sealed class LiveSessionOwner
         string held = known.Ending?.HeldBy switch { null => string.Empty, { Question: not null } => "(asking)", _ => "(held)" };
         string ending = known.Ending is { } end ? end.Stage + held : "no";
         string store = known.Store?.Place switch { LiveStorePlace.InFront => "in-front", LiveStorePlace.Hidden => "hidden", _ => "unknown" };
-        return $"stream={stream}; game={game}; folder={folder}; in-playnite={playnite}; window={window}; close={close}; ending={ending}; store={store}; screen={known.Screens}";
+        return $"stream={stream}; game={game}; folder={folder}; in-playnite={playnite}; window={window}; close={close}; ending={ending}; store={store}; screen={known.Screens}{(known.Desktop ? "; desktop" : string.Empty)}";
     }
 }

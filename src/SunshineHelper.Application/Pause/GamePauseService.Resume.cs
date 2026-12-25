@@ -92,6 +92,54 @@ public sealed partial class GamePauseService
         }
     }
 
+    /// <summary>
+    /// Runs <paramref name="work"/> with the frozen game running, and freezes it again: a frozen window does not obey, not even
+    /// to be minimized (docs/adr/0070-modo-desktop-para-corrigir-erros.md). The record stays all along, so an app that dies in
+    /// between leaves nothing frozen for good, and the 10 minutes go on counting. With nothing frozen it only runs the work.
+    /// </summary>
+    /// <returns>False when the frozen game runs as administrator: the app cannot reach its window, so it stays frozen and nothing
+    /// is done.</returns>
+    public async Task<bool> RunBrieflyAsync(Func<CancellationToken, Task> work, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(work);
+
+        await _gate.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            if (_paused is not { } game || await ReadAsync(cancellationToken).ConfigureAwait(false) is not { } record)
+            {
+                await work(cancellationToken).ConfigureAwait(false);
+                return true;
+            }
+
+            if (record.Elevated)
+            {
+                return false;
+            }
+
+            _ = _pauser.Unfreeze(game);
+            try
+            {
+                await work(cancellationToken).ConfigureAwait(false);
+            }
+            finally
+            {
+                ProcessPauseResult again = _pauser.Freeze(game);
+                if (again != ProcessPauseResult.Done)
+                {
+                    _log.Write(DiagnosticLevel.Warning, Area, DiagnosticEvents.PauseSkipped, "'" + game.Name + "' ran for a moment and was not paused again (" + again + ")");
+                    _ = await ResumeCoreAsync("it could not be paused again", CancellationToken.None).ConfigureAwait(false);
+                }
+            }
+
+            return true;
+        }
+        finally
+        {
+            _gate.Release();
+        }
+    }
+
     private async Task<ResumeResult> ResumeCoreAsync(string why, CancellationToken cancellationToken)
     {
         PausedGame? paused = await ReadAsync(cancellationToken).ConfigureAwait(false);
