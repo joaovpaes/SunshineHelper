@@ -112,8 +112,8 @@ function Test-StuckCase([string]$Id, [string]$Title, [scriptblock]$Steps) {
 }
 
 function Invoke-StuckBlock {
-    if (-not $settings.features.flags.'closeGame.endStuck') {
-        Test-Case '23' 'jogo que não fecha (CE1)' { Note 'closeGame.endStuck is off: turn it on in the General screen first' }
+    if (-not (Test-FeatureOn 'closeGame.endStuck')) {
+        Test-Case '23' 'jogo que não fecha (CE1)' { Note 'closeGame.endStuck is off in settings.json: take the key out first' }
         return
     }
     Test-StuckCase '23' 'jogo com janela que não fecha: B deixa aberto, A encerra' {
@@ -196,8 +196,8 @@ function Find-OldProgram([string]$Button) {
 function Test-OldRunning($Program) { [bool]($Program -and -not $Program.HasExited) }
 
 function Invoke-OldProgramBlock {
-    if (-not $settings.features.flags.'overlay.endOpenedBefore') {
-        Test-Case '24' 'programa aberto antes da transmissão (CE4)' { Note 'overlay.endOpenedBefore is off: turn it on in the General screen first' }
+    if (-not (Test-FeatureOn 'overlay.endOpenedBefore')) {
+        Test-Case '24' 'programa aberto antes da transmissão (CE4)' { Note 'overlay.endOpenedBefore is off in settings.json: take the key out first' }
         return
     }
     Test-Case '24' 'programa aberto antes da transmissão: X pede, Y pergunta e encerra só ele' {

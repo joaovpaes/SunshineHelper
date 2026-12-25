@@ -16,6 +16,24 @@ class LinhasDosAtalhos(unittest.TestCase):
         self.assertEqual(d, [ordem.index("desktop"), ordem.index("switchWindow")])
 
 
+@unittest.skipUnless(SHELL, "sem PowerShell")
+class InterruptorComoOAppLe(unittest.TestCase):
+    """PV0: o arquivo só tem as chaves que a pessoa mudou. A que ele não menciona vale ligada, e o teste não pode pular o caso dela."""
+
+    def test_so_a_chave_desligada_no_arquivo_vale_desligada(self):
+        for arquivo, linha in (('{}', 2), ('{"features":{"flags":{}}}', 2), ('{"features":{"flags":{"overlay.desktopMode":true}}}', 2),
+                               ('{"features":{"flags":{"overlay.desktopMode":false}}}', 1)):
+            with self.subTest(arquivo):
+                self.assertEqual(rodar(INTERRUPTOR.replace("ARQUIVO", arquivo)), f"{linha == 2} {linha}")
+
+
+INTERRUPTOR = r"""
+Get-ToolFunction 'Test-FeatureOn', 'Get-ProblemRow' | ForEach-Object { . ([scriptblock]::Create($_)) }
+$settings = 'ARQUIVO' | ConvertFrom-Json
+"$(Test-FeatureOn 'overlay.desktopMode') $(Get-ProblemRow 1)"
+"""
+
+
 # Test-Shortcuts de verdade, com o RTSS aberto: quantos "para baixo" antes de cada A.
 ATALHOS = r"""
 Get-ToolFunction 'Test-Shortcuts' |

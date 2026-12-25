@@ -24,7 +24,7 @@ class SaidaDaCortina(unittest.TestCase):
         with tempfile.TemporaryDirectory() as pasta:
             linhas = bloco(pasta, ligado="$false")
             self.assertEqual(list(pathlib.Path(pasta).iterdir()), [])
-        self.assertEqual([l.split(":")[0] for l in linhas], ["CASE 19", "NOTE transitions.curtainExit is off"])
+        self.assertEqual([l.split(":")[0] for l in linhas], ["CASE 19", "NOTE transitions.curtainExit is off in settings.json"])
 
     def test_sem_a_steam_aberta_o_caso_da_loja_so_avisa(self):
         with tempfile.TemporaryDirectory() as pasta:
@@ -48,7 +48,7 @@ class SaidaDaCortina(unittest.TestCase):
 
 # As funções de verdade do bloco; o relógio, o controle, a Steam e o app são falsos. O app escreve no log o que a cortina escreveria.
 FALSO = r"""
-Get-ToolFunction 'Send-FalseStart', 'Test-ExitTaken', 'Invoke-ExitBlock', 'Get-LogTime' | ForEach-Object { . ([scriptblock]::Create($_)) }
+Get-ToolFunction 'Test-FeatureOn', 'Send-FalseStart', 'Test-ExitTaken', 'Invoke-ExitBlock', 'Get-LogTime' | ForEach-Object { . ([scriptblock]::Create($_)) }
 $tree = [Management.Automation.Language.Parser]::ParseFile((Join-Path $toolsFolder 'tablet_blocks.ps1'), [ref]$null, [ref]$null)
 $tree.FindAll({ param($n) $n -is [Management.Automation.Language.AssignmentStatementAst] -and $n.Left.Extent.Text -match '^\$exit(Shown|Taken)$' }, $true) |
     ForEach-Object { . ([scriptblock]::Create($_.Extent.Text)) }

@@ -26,8 +26,8 @@ class JogoPresoEProgramaAntigo(unittest.TestCase):
                 self.assertEqual([l for l in linhas if l.startswith("LEFT")], ["LEFT nothing"] * len(casos))
 
     def test_com_o_interruptor_desligado_nada_comeca(self):
-        self.assertEqual([l.split(":")[0] for l in bloco(PRESO, ligado="$false")], ["CASE 23", "NOTE closeGame.endStuck is off", "LEFT nothing"])
-        self.assertEqual([l.split(":")[0] for l in bloco(ANTES, ligado="$false")], ["CASE 24", "NOTE overlay.endOpenedBefore is off", "LEFT nothing"])
+        self.assertEqual([l.split(":")[0] for l in bloco(PRESO, ligado="$false")], ["CASE 23", "NOTE closeGame.endStuck is off in settings.json", "LEFT nothing"])
+        self.assertEqual([l.split(":")[0] for l in bloco(ANTES, ligado="$false")], ["CASE 24", "NOTE overlay.endOpenedBefore is off in settings.json", "LEFT nothing"])
 
     def test_nos_programas_da_pessoa_a_resposta_e_sempre_b(self):
         linhas = bloco(ANTES)
@@ -71,7 +71,7 @@ class JogoPresoEProgramaAntigo(unittest.TestCase):
 # As funções de verdade dos blocos; o relógio, o controle, a janela do overlay e o app são falsos. O app escreve no log o que o de verdade
 # escreveria.
 FALSO = r"""
-Get-ToolFunction 'Get-LogTime', 'Test-LeftoverOpen', 'Stop-Leftover', 'Request-EndSession', 'Get-SecondsBetween', 'Stop-PretendGame', 'Request-CloseGame',
+Get-ToolFunction 'Test-FeatureOn', 'Get-LogTime', 'Test-LeftoverOpen', 'Stop-Leftover', 'Request-EndSession', 'Get-SecondsBetween', 'Stop-PretendGame', 'Request-CloseGame',
     'Test-GameEnded', 'Test-PlayniteIsBack', 'Test-GameQuestion', 'Test-StuckCase', 'Invoke-StuckBlock', 'Find-OldProgram', 'Test-OldRunning',
     'Invoke-OldProgramBlock' | ForEach-Object { . ([scriptblock]::Create($_)) }
 $tree = [Management.Automation.Language.Parser]::ParseFile((Join-Path $toolsFolder 'tablet_stuck.ps1'), [ref]$null, [ref]$null)

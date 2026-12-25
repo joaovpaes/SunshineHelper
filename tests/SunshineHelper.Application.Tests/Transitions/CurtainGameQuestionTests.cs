@@ -41,14 +41,6 @@ public sealed class CurtainGameQuestionTests : CurtainServiceTest
         _service.Tick();
     }
 
-    /// <summary>The buttons, some time after the question showed up.</summary>
-    private void Press(GamepadButtons buttons, double after = 2)
-    {
-        _service.Buttons(GamepadButtons.None);
-        _time.Now += TimeSpan.FromSeconds(after);
-        _service.Buttons(buttons);
-    }
-
     [Fact]
     public void The_question_is_drawn_and_the_controller_is_read()
     {

@@ -118,7 +118,7 @@ public sealed class LeftByPlayniteTests
     [Fact]
     public async Task With_the_switch_off_the_gate_goes_at_once_and_nothing_is_written()
     {
-        _settings.Current = _settings.Current with { Features = new FeatureSettings() };
+        _settings.Current = _settings.Current with { Features = new FeatureSettings().With(FeatureCatalog.EndLeftoversKey, false) };
         Open(5604, "Battle.net");
 
         await FollowAsync();

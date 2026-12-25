@@ -202,8 +202,7 @@ public sealed class CurtainLiveSessionTests : CurtainServiceTest
         _service.Tick();
         _live.Current.Store.ShouldBe(Steam(LiveStorePlace.Hidden));
 
-        _service.Buttons(GamepadButtons.None);
-        _service.Buttons(GamepadButtons.A);
+        Press(GamepadButtons.A);
 
         _live.Current.Store.ShouldBe(Steam(place));
     }

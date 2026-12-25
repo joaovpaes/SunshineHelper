@@ -14,9 +14,9 @@ public sealed class CurtainLauncherQuestionTests : CurtainServiceTest
     [Fact]
     public void The_log_tells_the_visit_of_a_store_once_and_the_answer_B()
     {
+        WithoutTheWayOut();
         AskAboutSteam();
-        _service.Buttons(GamepadButtons.None);
-        _service.Buttons(GamepadButtons.B);
+        Press(GamepadButtons.B);
 
         _minimized.ShouldBeGreaterThan(1);
         _log.Lines(DiagnosticEvents.CurtainLauncher).ShouldBe(["minimized Steam", "asking about Steam", "keeps waiting (B)"]);
@@ -36,8 +36,7 @@ public sealed class CurtainLauncherQuestionTests : CurtainServiceTest
         _env.Focus(_playnite);
         _time.Now += CurtainTimings.Default.LauncherQuiet;
         _service.Tick();
-        _service.Buttons(GamepadButtons.None);
-        _service.Buttons(GamepadButtons.A);
+        Press(GamepadButtons.A);
 
         _log.Lines(DiagnosticEvents.CurtainLauncher).ShouldBe(
             [minimized, "asking about Steam (hidden, no game yet)", "pulled back to show the launcher (A)", restored]);
@@ -91,8 +90,7 @@ public sealed class CurtainLauncherQuestionTests : CurtainServiceTest
         _env.Focus(_env.Start(310, "EADesktop", _start));
         _service.Tick();
 
-        _service.Buttons(GamepadButtons.None);
-        _service.Buttons(GamepadButtons.A);
+        Press(GamepadButtons.A);
 
         _restoredWindows.ShouldBe([3000]);
         _log.Lines(DiagnosticEvents.CurtainLauncher).ShouldBe(
@@ -110,8 +108,7 @@ public sealed class CurtainLauncherQuestionTests : CurtainServiceTest
         _service.Tick();
         _view!.Attention.ShouldBe(CurtainLauncher.Ea);
 
-        _service.Buttons(GamepadButtons.None);
-        _service.Buttons(GamepadButtons.A);
+        Press(GamepadButtons.A);
 
         _restoredWindows.ShouldBe([3100]);
     }
@@ -160,11 +157,11 @@ public sealed class CurtainLauncherQuestionTests : CurtainServiceTest
     public void A_button_held_since_before_the_second_question_does_not_answer_it()
     {
         AskAboutSteam();
-        _service.Buttons(GamepadButtons.None);
-        _service.Buttons(GamepadButtons.B);
+        Press(GamepadButtons.B);
         Notice("starting");
         KeepSteamInFront();
         _service.NeedsController.ShouldBeTrue();
+        _time.Now += TimeSpan.FromSeconds(2);
 
         _service.Buttons(GamepadButtons.A);
 
@@ -338,8 +335,7 @@ public sealed class CurtainLauncherQuestionTests : CurtainServiceTest
         _service.Buttons(GamepadButtons.B);
         _service.NeedsController.ShouldBeTrue("it was already held");
 
-        _service.Buttons(GamepadButtons.None);
-        _service.Buttons(GamepadButtons.B);
+        Press(GamepadButtons.B);
         _service.NeedsController.ShouldBeFalse();
     }
 
@@ -358,8 +354,7 @@ public sealed class CurtainLauncherQuestionTests : CurtainServiceTest
     {
         AskAboutAHiddenStore();
         _restoring = new TaskCompletionSource<bool>();
-        _service.Buttons(GamepadButtons.None);
-        _service.Buttons(GamepadButtons.A);
+        Press(GamepadButtons.A);
         _restoredWindows.ShouldBe([3000]);
     }
 

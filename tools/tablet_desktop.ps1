@@ -151,8 +151,8 @@ function Test-BackOnPlaynite([string]$When) {
 }
 
 function Invoke-DesktopBlock {
-    if (-not $settings.features.flags.'overlay.desktopMode') {
-        Test-Case '21' 'modo desktop (CE5)' { Note 'overlay.desktopMode is off: turn it on in the General screen first' }
+    if (-not (Test-FeatureOn 'overlay.desktopMode')) {
+        Test-Case '21' 'modo desktop (CE5)' { Note 'overlay.desktopMode is off in settings.json: take the key out first' }
         return
     }
     $before = Get-Covers

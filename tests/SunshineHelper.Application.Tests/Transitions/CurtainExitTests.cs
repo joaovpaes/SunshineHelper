@@ -23,14 +23,6 @@ public sealed class CurtainExitTests : CurtainServiceTest
         _service.Tick();
     }
 
-    /// <summary>The button, after the bar was on screen long enough for one to count.</summary>
-    private void Press(GamepadButtons button, double after = 1.5)
-    {
-        _service.Buttons(GamepadButtons.None);
-        _time.Now += TimeSpan.FromSeconds(after);
-        _service.Buttons(button);
-    }
-
     private void StartingForLong()
     {
         StreamingWithoutCurtain();

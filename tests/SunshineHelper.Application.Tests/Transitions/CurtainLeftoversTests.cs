@@ -68,13 +68,6 @@ public sealed class CurtainLeftoversTests : CurtainServiceTest
         _service.Tick();
     }
 
-    private void Press(GamepadButtons buttons)
-    {
-        _service.Buttons(GamepadButtons.None);
-        _time.Now += TimeSpan.FromSeconds(2);
-        _service.Buttons(buttons);
-    }
-
     [Fact]
     public void What_is_closing_has_a_step_of_its_own_with_its_name()
     {

@@ -21,9 +21,12 @@ public class WindowActionPolicyTests
     private static readonly WindowRules _stream = new(_settings, _start);
     private static readonly WindowRules _noStream = new(_settings, null);
 
-    /// <summary>With <c>overlay.endOpenedBefore</c> on (CE4).</summary>
-    private static readonly WindowRules _endsOpenedBefore =
-        _stream with { Settings = _settings with { Features = new FeatureSettings().With(FeatureCatalog.EndOpenedBeforeKey, true) } };
+    /// <summary>With <c>overlay.endOpenedBefore</c> on (CE4), as it comes, and off.</summary>
+    private static readonly WindowRules _endsOpenedBefore = Switched(true);
+    private static readonly WindowRules _keepsOpenedBefore = Switched(false);
+
+    private static WindowRules Switched(bool on) =>
+        _stream with { Settings = _settings with { Features = new FeatureSettings().With(FeatureCatalog.EndOpenedBeforeKey, on) } };
 
     private static DesktopWindow Window(string name, int minutesAfterStart = 5, bool elevated = false, bool minimized = false) =>
         new(10, "Título", new ProcessIdentity(1, name, _start.AddMinutes(minutesAfterStart)), elevated, minimized);
@@ -57,12 +60,12 @@ public class WindowActionPolicyTests
     }
 
     [Fact]
-    public void Aberto_antes_da_transmissao_fecha_mas_nao_finaliza()
+    public void Sem_o_interruptor_o_programa_aberto_antes_fecha_mas_nao_finaliza()
     {
-        var chrome = Window("chrome", minutesAfterStart: -30);
+        var chrome = Window("chrome", minutesAfterStart: -30) with { InWindowsFolder = false };
 
-        WindowActionPolicy.Check(WindowAction.Close, chrome, _stream).ShouldBe(WindowActionBlock.None);
-        WindowActionPolicy.Check(WindowAction.End, chrome, _stream).ShouldBe(WindowActionBlock.StartedBeforeSession);
+        WindowActionPolicy.Check(WindowAction.Close, chrome, _keepsOpenedBefore).ShouldBe(WindowActionBlock.None);
+        WindowActionPolicy.Check(WindowAction.End, chrome, _keepsOpenedBefore).ShouldBe(WindowActionBlock.StartedBeforeSession);
     }
 
     [Fact]
@@ -72,7 +75,7 @@ public class WindowActionPolicyTests
 
         WindowActionPolicy.Check(WindowAction.End, chrome, _endsOpenedBefore).ShouldBe(WindowActionBlock.None);
         WindowActionPolicy.Check(WindowAction.Close, chrome, _endsOpenedBefore).ShouldBe(WindowActionBlock.None);
-        WindowActionPolicy.Check(WindowAction.End, chrome, _stream).ShouldBe(WindowActionBlock.StartedBeforeSession);
+        WindowActionPolicy.Check(WindowAction.End, chrome, _stream).ShouldBe(WindowActionBlock.None, "it comes on (PV0)");
     }
 
     [Fact]

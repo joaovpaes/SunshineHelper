@@ -124,6 +124,7 @@ public sealed class CurtainLauncherTests : CurtainServiceTest
     [Fact]
     public void A_hidden_store_is_asked_about_after_20_seconds_and_A_restores_its_window()
     {
+        WithoutTheWayOut();
         StreamingWithoutCurtain();
         Notice("starting");
         _env.Focus(_env.Start(300, "steam", _start));
