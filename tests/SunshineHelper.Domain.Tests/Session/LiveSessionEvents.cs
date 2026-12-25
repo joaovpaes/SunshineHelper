@@ -15,6 +15,7 @@ internal static class LiveSessionEvents
         ["profile applied"] = LiveSessionRule.ProfileApplied,
         ["stream ended"] = LiveSessionRule.StreamEnded,
         ["Playnite answered"] = known => LiveSessionRule.PlayniteAnswered(known, gameOpen: true),
+        ["game still open"] = known => LiveSessionRule.GameStillOpen(known, "Delta", "Steam", @"C:\Games\Delta", "delta.png"),
         ["game starting"] = known => LiveSessionRule.GameStarting(known, "Delta", "Steam", @"C:\Games\Delta", "delta.png"),
         ["start cancelled"] = LiveSessionRule.StartCancelled,
         ["game stopped"] = known => LiveSessionRule.GameStopped(known, _now),

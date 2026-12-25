@@ -112,6 +112,21 @@ public sealed class CurtainGameQuestionTests : CurtainServiceTest
         _answers.ShouldBe(["Charlie:Leave"]);
     }
 
+    // D-CORTINA-RESPONDE-NO-OVERLAY: an A meant for the overlay would end the game.
+    [Fact]
+    public void With_the_overlay_open_no_button_ends_the_game()
+    {
+        Asking();
+        _live.ScreenChanged(LiveScreens.Overlay, shown: true);
+
+        Press(GamepadButtons.A);
+
+        _answers.ShouldBeEmpty();
+        _live.ScreenChanged(LiveScreens.Overlay, shown: false);
+        Press(GamepadButtons.A);
+        _answers.ShouldBe(["Charlie:End"]);
+    }
+
     // The game still reads the controller behind the curtain: a press meant for it must not end it.
     [Fact]
     public void A_button_pressed_as_the_question_shows_up_does_not_answer()

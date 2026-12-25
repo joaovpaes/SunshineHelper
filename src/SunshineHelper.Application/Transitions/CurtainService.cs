@@ -104,8 +104,9 @@ public sealed partial class CurtainService
     /// pointer over it.</summary>
     public bool EndsSession => IsActive && CurtainRule.EndsSession(_state.Kind);
 
-    /// <summary>True while the app must read the controller and call <see cref="Buttons"/>.</summary>
-    public bool NeedsController => _state.Phase == CurtainPhase.Attention;
+    /// <summary>True while the app must read the controller and call <see cref="Buttons"/>. Never with the overlay open: it is over
+    /// the curtain, and its buttons are not for the question behind it (D-CORTINA-RESPONDE-NO-OVERLAY).</summary>
+    public bool NeedsController => _state.Phase == CurtainPhase.Attention && !_live.Current.Screens.HasFlag(LiveScreens.Overlay);
 
     private bool On => _live.Current.CurtainOn();
 
@@ -124,6 +125,7 @@ public sealed partial class CurtainService
     {
         if (!NeedsController)
         {
+            _question.NotHeard();
             return;
         }
 
@@ -165,6 +167,10 @@ public sealed partial class CurtainService
         if (gameOpen)
         {
             _notices.Log("the stream starts with a game open in Playnite");
+            if (_playniteGame.GameThatMayBeOpen() is { } game)
+            {
+                _live.GameStillOpen(game.Name, game.Source, game.InstallDirectory, game.CoverPath);
+            }
         }
     }
 
@@ -333,6 +339,11 @@ public sealed partial class CurtainService
         {
             Do(CurtainRule.End(_state), "the switch was turned off");
             return;
+        }
+
+        if (!NeedsController)
+        {
+            _question.NotHeard();
         }
 
         ForegroundWindow seen = _foreground.Read();

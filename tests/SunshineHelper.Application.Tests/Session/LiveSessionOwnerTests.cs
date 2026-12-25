@@ -36,6 +36,9 @@ public class LiveSessionOwnerTests
         _owner.PlayniteAnswered(gameOpen: true);
         _owner.Current.ShouldBe(known = LiveSessionRule.PlayniteAnswered(known, gameOpen: true));
 
+        _owner.GameStillOpen("Echo", "EA", @"C:\Games\Echo", "echo.png");
+        _owner.Current.ShouldBe(known = LiveSessionRule.GameStillOpen(known, "Echo", "EA", @"C:\Games\Echo", "echo.png"));
+
         _owner.ProfileApplied();
         _owner.Current.ShouldBe(known = LiveSessionRule.ProfileApplied(known));
 

@@ -43,6 +43,10 @@ public sealed class LiveSessionOwner
     public void PlayniteAnswered(bool gameOpen) =>
         Change("Playnite answered", known => LiveSessionRule.PlayniteAnswered(known, gameOpen));
 
+    /// <inheritdoc cref="LiveSessionRule.GameStillOpen"/>
+    public void GameStillOpen(string name, string source, string folder, string coverPath) =>
+        Change("game still open", known => LiveSessionRule.GameStillOpen(known, name, source, folder, coverPath));
+
     /// <inheritdoc cref="LiveSessionRule.GameStarting"/>
     public void GameStarting(string name, string source, string folder, string coverPath) =>
         Change("game starting", known => LiveSessionRule.GameStarting(known, name, source, folder, coverPath));

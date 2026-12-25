@@ -24,6 +24,9 @@ internal sealed class CurtainQuestion
 
     public void Over() => Store = null;
 
+    /// <summary>Nobody reads the controller for the question now: a button held when that is over is an old one.</summary>
+    public void NotHeard() => _heldBefore = null;
+
     /// <summary>The buttons pressed since the last reading. One already held when the question appeared does not answer
     /// it.</summary>
     public GamepadButtons Pressed(GamepadButtons held, DateTimeOffset now)

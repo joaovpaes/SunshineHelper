@@ -10,7 +10,7 @@ namespace SunshineHelper.Domain.Session;
 public static class LiveSessionRule
 {
     /// <summary>A stream starts, for the first time or after a pause. The folder and the picture of the last game stay, so
-    /// the game that waited is recognized; its name goes (D-CORTINA-SEM-CAPA-RETOMADA, which CE2 fixes here).</summary>
+    /// the game that waited is recognized; whether it is still the one open, only <see cref="GameStillOpen"/> says.</summary>
     /// <param name="session">What is known.</param>
     /// <param name="device">The device the stream goes to.</param>
     /// <param name="profile">The name of its profile.</param>
@@ -52,6 +52,21 @@ public static class LiveSessionRule
         return session with { Game = session.Game with { FollowedByPlaynite = gameOpen } };
     }
 
+    /// <summary>The game that Playnite's file names, when a stream starts with one open: the one that waited for the stream, or
+    /// another one that started meanwhile (D-CORTINA-SEM-CAPA-RETOMADA).</summary>
+    /// <param name="session">What is known.</param>
+    /// <param name="name">The name the person reads.</param>
+    /// <param name="source">The store; empty when Playnite does not say.</param>
+    /// <param name="folder">The install folder; empty when Playnite does not say.</param>
+    /// <param name="coverPath">The picture; empty when there is none.</param>
+    public static LiveSession GameStillOpen(LiveSession session, string name, string source, string folder, string coverPath)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        ArgumentNullException.ThrowIfNull(coverPath);
+
+        return session with { Game = Told(session.Game, name, source, folder, coverPath) };
+    }
+
     /// <summary>Playnite is opening a game. With no stream it is not a game of the session: only that there is one is
     /// kept.</summary>
     /// <param name="session">What is known.</param>
@@ -64,21 +79,9 @@ public static class LiveSessionRule
         ArgumentNullException.ThrowIfNull(session);
         ArgumentNullException.ThrowIfNull(coverPath);
 
-        LiveGameFacts followed = session.Game with { FollowedByPlaynite = true };
         return session.Stream is null
-            ? session with { Game = followed }
-            : session with
-            {
-                Game = followed with
-                {
-                    Name = name,
-                    Source = Known(source),
-                    Folder = Known(folder),
-                    Cover = coverPath.Length == 0 ? null : new LiveGameCover(name, coverPath),
-                    Window = null,
-                    CloseRequest = null,
-                },
-            };
+            ? session with { Game = session.Game with { FollowedByPlaynite = true } }
+            : session with { Game = Told(session.Game, name, source, folder, coverPath) with { Window = null, CloseRequest = null } };
     }
 
     public static LiveSession StartCancelled(LiveSession session)
@@ -241,6 +244,15 @@ public static class LiveSessionRule
         LiveSession next = session with { Screens = shown ? session.Screens | screen : session.Screens & ~screen };
         return !shown && screen.HasFlag(LiveScreens.Curtain) ? StoreLeftFront(next) : next;
     }
+
+    private static LiveGameFacts Told(LiveGameFacts game, string name, string source, string folder, string coverPath) => game with
+    {
+        Name = name,
+        Source = Known(source),
+        Folder = Known(folder),
+        Cover = coverPath.Length == 0 ? null : new LiveGameCover(name, coverPath),
+        FollowedByPlaynite = true,
+    };
 
     private static string? Known(string text) => string.IsNullOrEmpty(text) ? null : text;
 }
