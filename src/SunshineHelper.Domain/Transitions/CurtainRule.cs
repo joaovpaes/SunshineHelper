@@ -262,8 +262,10 @@ public static partial class CurtainRule
             return new(state, CurtainActions.None);
         }
 
-        // The game and Playnite go away one after the other: only a new stream takes the place of this curtain.
-        if (EndsSession(state.Kind) && kind != CurtainKind.Connect)
+        // The game and Playnite go away one after the other: only a new stream takes the place of this curtain. A person who left by
+        // Playnite gets the one of "End session" when something else has to close (CE3): it looks the same and can ask.
+        bool closesWhatIsLeft = kind == CurtainKind.EndSession && state is { Kind: CurtainKind.PlayniteLeft, StreamOver: false };
+        if (EndsSession(state.Kind) && kind != CurtainKind.Connect && !closesWhatIsLeft)
         {
             return new(state, CurtainActions.None);
         }

@@ -29,6 +29,7 @@ internal sealed partial class AppHost
     private Task? _controllerTask;
     private PlayniteAudioSessionWatcher? _audioWatcher;
     private IDisposable? _rescueWatch;
+    private IDisposable? _playniteClosedWatch;
 
     /// <summary>The close-game service, set when the controller watcher starts. The overlay's
     /// "close window" shortcut uses it for games that run as administrator.</summary>
@@ -50,6 +51,22 @@ internal sealed partial class AppHost
         var watchdog = new SunshineProcessWatchdog(new SunshineProcessProbe(), _handler, _store, TimeProvider.System, _diagnosticLog);
         var token = _stopping.Token;
         _watchdogTask = SafeFire.RunLoopAsync(() => watchdog.RunAsync(SunshineProcessWatchdog.DefaultInterval, token), _diagnosticLog, "watchdog", "watch the Sunshine process");
+    }
+
+    /// <summary>The gate says when Playnite closed by itself and something else holds the stream (CE3). By an event of Windows: it costs
+    /// nothing while nobody leaves (P13).</summary>
+    private void StartPlayniteClosedWatch()
+    {
+        if (EndSession is not { } endSession)
+        {
+            return;
+        }
+
+        const string Area = "endSession";
+        const string What = "close what was left after Playnite";
+        var token = _stopping.Token;
+        _playniteClosedWatch = LaunchWaitRelease.ListenForClosed(
+            () => SafeFire.Run(() => endSession.FollowPlayniteAsync(token).Observe(_diagnosticLog, Area, What), _diagnosticLog, Area, What));
     }
 
     /// <summary>The delayed close of the launchers the app opened (E24), also for a close left over from a run that
@@ -250,6 +267,7 @@ internal sealed partial class AppHost
     {
         // A paused game must never outlive the app.
         await Pause.ResumeAsync("the app is closing", CancellationToken.None).ConfigureAwait(false);
+        _playniteClosedWatch?.Dispose();
         await _stopping.CancelAsync().ConfigureAwait(false);
         await StopLogMonitorAsync().ConfigureAwait(false);
         if (_watchdogTask is not null)

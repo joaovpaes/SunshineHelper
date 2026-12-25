@@ -64,10 +64,14 @@ public enum LaunchWaitNotice
     LeaveLast,
 }
 
-/// <summary>The app's notice that it closed Playnite to end the session
+/// <summary>What the gate and the app tell each other once Playnite closed: by the app, to end the session, or by itself
 /// (addenda 12 and 13 of docs/adr/0062-porteiro-da-transmissao-playnite-ja-aberto.md).</summary>
 public interface ILaunchWaitRelease
 {
+    /// <summary>Tells the app that Playnite closed by itself and something opened in the stream still holds it. False when no app is
+    /// listening.</summary>
+    bool TellClosed();
+
     /// <summary>Waits up to <paramref name="timeout"/>; answers as soon as the app gave a notice.</summary>
     Task<LaunchWaitNotice> WaitAsync(TimeSpan timeout, CancellationToken cancellationToken);
 }
@@ -113,6 +117,10 @@ public sealed class LaunchWaitService(
     /// <summary>How long the gate stays for the programs that hold the stream: more than the app takes to close them, so it is only
     /// reached when the app is gone.</summary>
     public static TimeSpan LeaveLastTimeout { get; } = TimeSpan.FromSeconds(120);
+
+    /// <summary>How long the app has to say whether it takes care of what is left, when Playnite closed by itself. The stream is held
+    /// by those programs anyway.</summary>
+    public static TimeSpan AppAnswerTimeout { get; } = TimeSpan.FromSeconds(5);
 
     private static readonly TimeSpan _shutdownReading = TimeSpan.FromMilliseconds(250);
 
@@ -165,7 +173,10 @@ public sealed class LaunchWaitService(
                         await CloseWindowModeAsync(restart, desktopAtStart, cancellationToken).ConfigureAwait(false);
                     }
 
-                    End(DiagnosticLevel.Info, "closed");
+                    string held = release is not null && group is not null
+                        ? await LeaveToTheAppAsync(release, group, cancellationToken).ConfigureAwait(false)
+                        : string.Empty;
+                    End(DiagnosticLevel.Info, "closed" + held);
                     return;
                 case LaunchWaitDecision.NeverAppeared:
                     End(DiagnosticLevel.Warning, "never appeared");
@@ -183,6 +194,23 @@ public sealed class LaunchWaitService(
             }
         }
     }
+
+    /// <summary>Playnite closed by itself, by its own menu for example. When something else holds the stream, the app may want to close
+    /// it, as after "End session"; one that does not answer changes nothing. Returns what to add to the last line.</summary>
+    private async Task<string> LeaveToTheAppAsync(ILaunchWaitRelease notices, IStreamGroupReport report, CancellationToken cancellationToken)
+    {
+        if (report.Others() is not { Count: > 0 } others)
+        {
+            return string.Empty;
+        }
+
+        return notices.TellClosed()
+            && await notices.WaitAsync(AppAnswerTimeout, cancellationToken).ConfigureAwait(false) == LaunchWaitNotice.LeaveLast
+                ? await LeaveLastAsync(notices, report, cancellationToken).ConfigureAwait(false)
+                : StillOpen(others.Count);
+    }
+
+    private static string StillOpen(int programs) => string.Create(CultureInfo.InvariantCulture, $"; programs still open: {programs}");
 
     /// <summary>Tells the app who still holds the stream and waits for them to go; the app does the closing. Returns what to add to
     /// the last line.</summary>
@@ -217,7 +245,7 @@ public sealed class LaunchWaitService(
                 if (time.GetElapsedTime(asked) >= LeaveLastTimeout
                     || await notices.WaitAsync(_shutdownReading, cancellationToken).ConfigureAwait(false) == LaunchWaitNotice.Release)
                 {
-                    return string.Create(CultureInfo.InvariantCulture, $"; programs still open: {others.Count}");
+                    return StillOpen(others.Count);
                 }
             }
         }

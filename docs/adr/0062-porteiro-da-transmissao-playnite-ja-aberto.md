@@ -232,6 +232,14 @@ dele em grupo próprio.
 5. **Porteiro antigo** não tem o segundo evento: o app percebe e usa o aviso do adendo 12, como antes.
 6. **Registro:** `ending (...): closed by the app; nobody is left` ou `programs still open: N`.
 
+**Detalhes (CE3c, 2026-12-25): o Playnite que fecha sozinho,** pelo menu dele por exemplo.
+- **O porteiro avisa o app** por um terceiro evento com nome, `...LaunchWait.Release.PlayniteClosed`, que o app cria e o porteiro aciona. Só avisa
+  depois das conferências de sempre (o Playnite fechou mesmo e não foi troca para o modo janela) e só se ainda há alguém no grupo.
+- **Até 5 s pela resposta.** `LeaveLast`: ele informa e sai por último, como acima. `Release`, silêncio ou app fechado: sai como antes. Esperar não prende
+  nada: quem segura a transmissão são os programas que ficaram.
+- **O aviso não leva dados,** e qualquer programa da pessoa pode acioná-lo: o app confere sozinho o porteiro, a transmissão, o Playnite e o jogo.
+- **Registro:** `closed; nobody is left`, `closed; programs still open: N` (também com o interruptor desligado, só para diagnóstico) ou só `closed`.
+
 ## Alternativas consideradas
 
 - **B. O Trigger fecha o Playnite já aberto antes da transmissão.** Descartada: fecha algo que o usuário tinha aberto,

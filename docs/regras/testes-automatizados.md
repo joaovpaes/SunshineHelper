@@ -60,6 +60,10 @@ Abra este arquivo antes de planejar qualquer código novo que exija teste.
 - **Bloco `saida` (CE2, adendo do ADR 0034):** fora da lista padrão; `-Only saida`, cerca de 4 min, sem abrir jogo: o roteiro só finge o aviso
   de "jogo iniciando", e a cortina espera uma janela que não vem. Precisa do interruptor `transitions.curtainExit` ligado e, no caso da loja,
   da Steam aberta em segundo plano. Confere a saída aos 15 s, o B, a cortina que volta depois da loja e a volta sozinha aos 30 s.
+- **Bloco `encerrar` (CE3, adendo do ADR 0068):** fora da lista padrão; `-Only encerrar`, cerca de 8 min, sem abrir jogo nem loja: o roteiro põe um
+  programa de teste dentro do grupo da transmissão, como se o Playnite o tivesse aberto (ele se fecha sozinho em 4 min). Precisa do interruptor
+  `closeGame.endLeftovers` ligado. Confere "Encerrar sessão" com programa sem janela e com janela (A e B na pergunta), a saída pelo Playnite com uma
+  "loja" aberta e, com jogo aberto, que nada é fechado. Em todos, a transmissão tem de acabar sozinha.
 - **Só abre o jogo certo (D-E2E-JOGO-ERRADO):** o `jr-map.json` guarda a posição e o `id` de cada jogo no Playnite. Três travas:
   - **Caso 00, sempre o primeiro:** acha na lista todos os jogos da rodada, sem abrir nenhum. Faltou um, o teste acaba ali.
     `-Only jogos` roda só ele (cerca de 4 min).

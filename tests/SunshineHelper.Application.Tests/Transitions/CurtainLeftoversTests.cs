@@ -41,6 +41,13 @@ public sealed class CurtainLeftoversTests : CurtainServiceTest
         _service.EndSessionStage(EndSessionStage.ClosingLeftovers);
     }
 
+    private void LeavingByPlaynite()
+    {
+        WatchingPlaynite();
+        SwitchIs(true);
+        PlayniteCloses();
+    }
+
     private void Asking()
     {
         Closing();
@@ -233,6 +240,44 @@ public sealed class CurtainLeftoversTests : CurtainServiceTest
         _service.NeedsController.ShouldBeFalse();
         TickAfter(1);
         _screen[^2..].ShouldBe(["timeout", "hide"]);
+    }
+
+    // CE3c: the person left by Playnite's own menu, and its curtain goes on without leaving the screen.
+    [Fact]
+    public void Leaving_by_Playnites_menu_goes_on_to_what_is_left_and_asks_too()
+    {
+        LeavingByPlaynite();
+        _time.Now += TimeSpan.FromSeconds(9);
+
+        _service.EndSessionStage(EndSessionStage.ClosingPlaynite);
+        _screen.ShouldBe(["show", "update"]);
+        Steps().ShouldBe(["ClosingPlaynite:Running", "EndingStream:Pending"], "what the person reads is the same as before");
+
+        _live.EndingHeldBy(new LiveHolder(_editor, "editor"));
+        _service.EndSessionStage(EndSessionStage.ClosingLeftovers);
+        Steps().ShouldBe(["PlayniteClosed:Done", "ClosingLeftover:Running", "EndingStream:Pending"]);
+
+        // Past the 30 s that curtain had.
+        TickAfter(25);
+        _service.IsActive.ShouldBeTrue();
+        _live.EndingHeldBy(new LiveHolder(_editor, "editor", Question: new LiveGameQuestion(GameQuestion.HoldsStream, _time.Now.AddSeconds(30))));
+        _service.Tick();
+        Press(GamepadButtons.A);
+
+        _answers.ShouldBe([GameAnswer.End]);
+        _screen.ShouldNotContain("hide");
+    }
+
+    [Fact]
+    public void Leaving_by_Playnites_menu_the_curtain_also_says_that_the_stream_did_not_end()
+    {
+        LeavingByPlaynite();
+        _service.EndSessionStage(EndSessionStage.ClosingPlaynite);
+        Ended();
+
+        TickAfter(15);
+
+        _view!.Exit.ShouldBe(CurtainExit.SeeScreen);
     }
 
     // The stream went on, and the person opened Playnite again and ended the session once more.

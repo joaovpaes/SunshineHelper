@@ -42,4 +42,31 @@ public sealed class LaunchWaitReleaseTests
 
     [Fact]
     public void Without_a_gate_listening_the_app_knows_it() => LaunchWaitRelease.Signal(_name).ShouldBeFalse();
+
+    // The other way round (item 7 of addendum CE3 of ADR 0068): Playnite closed by itself.
+    [Fact]
+    public async Task The_app_hears_each_time_the_gate_says_that_Playnite_closed()
+    {
+        using LaunchWaitRelease gate = LaunchWaitRelease.TryCreate(_name).ShouldNotBeNull();
+        using var heard = new SemaphoreSlim(0);
+        using (LaunchWaitRelease.ListenForClosed(() => heard.Release(), _name).ShouldNotBeNull())
+        {
+            foreach (int _ in Enumerable.Range(0, 2))
+            {
+                gate.TellClosed().ShouldBeTrue();
+                (await heard.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken)).ShouldBeTrue();
+            }
+        }
+
+        gate.TellClosed().ShouldBeFalse("the app stopped listening");
+        (await heard.WaitAsync(TimeSpan.FromMilliseconds(100), TestContext.Current.CancellationToken)).ShouldBeFalse();
+    }
+
+    [Fact]
+    public void Without_the_app_the_gate_knows_it()
+    {
+        using LaunchWaitRelease gate = LaunchWaitRelease.TryCreate(_name).ShouldNotBeNull();
+
+        gate.TellClosed().ShouldBeFalse();
+    }
 }

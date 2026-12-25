@@ -151,6 +151,13 @@ CE3c (item 7 e o caso no teste do tablet).
 - **O limite de 90 s** passa a valer para cada etapa, e não para todas juntas.
 - **Sem cortina na tela** (perfil sem ela, ou uma pergunta do Windows que a tirou), o app não pergunta nem avisa: o que está aberto já está à vista.
 
+**Detalhes (CE3c, item 7):**
+- **Quem percebe é o porteiro** (ADR 0062, adendo 13, detalhes da CE3c): o app não sabe se a pessoa saiu ou trocou de modo.
+- **"Com jogo aberto"** é qualquer um destes: o Playnite ainda diz que um jogo roda, mesmo sem janela; o app ainda vê a janela do jogo (há jogo da loja Xbox
+  que o Playnite dá como fechado); ou o arquivo do Playnite leva a um programa vivo, mesmo protegido ou aberto antes. Na dúvida, nada é fechado.
+- **Também não fecha nada** se um Playnite abriu de novo ou se não há transmissão. O log diz o motivo.
+- **A cortina é a mesma:** a de quem saiu pelo Playnite passa a ser a de "Encerrar sessão", com o mesmo desenho, os 90 s inteiros, a pergunta e o aviso.
+
 ## Alternativas consideradas
 
 - **API do Sunshine para encerrar.** Serviria também ao Desktop, mas exige guardar a senha do Sunshine (P11; já

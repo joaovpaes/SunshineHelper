@@ -23,7 +23,7 @@ internal sealed class QuitFakes
     public QuitGameCloser NewCloser(
         FakeGameEnvironment env, ICurrentSettingsProvider settings, LiveSessionOwner? live = null, TimeProvider? time = null, LeavingGameWait? leaving = null) =>
         new(
-            new PauseTargetResolver(new GameNameResolver(Source, new FakeLookup()), Search),
+            new PauseTargetResolver(new GameNameResolver(Source, Lookup), Search),
             env,
             env,
             env,

@@ -408,6 +408,77 @@ public sealed class LaunchWaitServiceTests
         _log.Lines[^1].ShouldEndWith("closed by the app" + reason);
     }
 
+    // Item 7 of addendum CE3 (ADR 0068): the person left by Playnite's own menu, and nobody told the gate.
+    [Fact]
+    public async Task PlayniteThatClosedByItselfIsToldToTheAppWhichClosesWhatIsLeft()
+    {
+        var release = new FakeRelease(_time) { AnswersTold = LaunchWaitNotice.LeaveLast };
+        var group = new FakeGroup([5604, 27856], [5604, 27856], [27856], []);
+
+        await RunAsync(OpenThenClosed(), new FakeProbe(), release: release, group: group);
+
+        release.Told.ShouldBe(1);
+        group.Written.ShouldBe(["5604,27856", "27856"]);
+        group.Cleared.ShouldBeTrue();
+        _log.Lines[^1].ShouldBe("launchWait: ending ('Playnite.FullscreenApp.exe'): closed; nobody is left");
+    }
+
+    [Fact]
+    public async Task TheAppIsOnlyToldAfterTheSwitchOfModeHadItsTime()
+    {
+        var target = new FakeTarget(openBefore: false, true, false, false);
+        var probe = new FakeProbe { TakesOverFrom = target, GapReadings = 4, DesktopClosesAfterShutdown = true };
+        var release = new FakeRelease(_time) { AnswersTold = LaunchWaitNotice.LeaveLast, WhenTold = () => probe.ShutdownRequests.ShouldBe(1) };
+
+        await RunAsync(target, probe, release: release, group: new FakeGroup([5604], [5604], []));
+
+        release.Told.ShouldBe(1);
+        _log.Lines[^1].ShouldEndWith("closed; nobody is left");
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task WithNobodyLeftOrUnknownTheAppIsNotTold(bool unknown)
+    {
+        var release = new FakeRelease(_time) { AnswersTold = LaunchWaitNotice.LeaveLast };
+
+        await RunAsync(OpenThenClosed(), new FakeProbe(), release: release, group: new FakeGroup(looks: [[]]) { Unknown = unknown });
+
+        release.Told.ShouldBe(0);
+        _log.Lines[^1].ShouldEndWith(": closed");
+    }
+
+    // The app is closed, its switch is off (it answers "leave now") or it hangs.
+    [Theory]
+    [InlineData(false, LaunchWaitNotice.None, 0)]
+    [InlineData(true, LaunchWaitNotice.Release, 0.1)]
+    [InlineData(true, LaunchWaitNotice.None, 5)]
+    public async Task LeavesAsBeforeWhenTheAppDoesNotTakeIt(bool listening, LaunchWaitNotice answer, double seconds)
+    {
+        var release = new FakeRelease(_time) { Listening = listening, AnswersTold = answer };
+        DateTimeOffset told = default;
+        release.WhenTold = () => told = _time.Now;
+        var group = new FakeGroup([5604]);
+
+        await RunAsync(OpenThenClosed(), new FakeProbe(), release: release, group: group);
+
+        (_time.Now - told).ShouldBe(TimeSpan.FromSeconds(seconds));
+        group.Written.ShouldBeEmpty();
+        _log.Lines[^1].ShouldEndWith(": closed; programs still open: 1");
+    }
+
+    [Fact]
+    public async Task APlayniteThatNeverShowedUpIsNotToldToTheApp()
+    {
+        var release = new FakeRelease(_time);
+
+        await RunAsync(new FakeTarget(openBefore: false), new FakeProbe(), release: release, group: new FakeGroup([5604]));
+
+        release.Told.ShouldBe(0);
+        _log.Lines[^1].ShouldEndWith("never appeared");
+    }
+
     private static FakeTarget OpenThenClosed() => new(openBefore: false, true, false);
 
     /// <summary>Who is in the group at each look; the last look repeats.</summary>
@@ -434,10 +505,28 @@ public sealed class LaunchWaitServiceTests
         public void Clear() => Cleared = true;
     }
 
-    /// <summary>The app's notice arrives during the wait number <paramref name="saysAfter"/>.</summary>
-    private sealed class FakeRelease(FakeTimeProvider time, int saysAfter, LaunchWaitNotice notice = LaunchWaitNotice.Release) : ILaunchWaitRelease
+    /// <summary>The app's notice arrives during the wait number <paramref name="saysAfter"/>; 0 is never.</summary>
+    private sealed class FakeRelease(FakeTimeProvider time, int saysAfter = 0, LaunchWaitNotice notice = LaunchWaitNotice.Release) : ILaunchWaitRelease
     {
         private int _waits;
+        private bool _answering;
+
+        /// <summary>The app is there to hear the gate.</summary>
+        public bool Listening { get; init; } = true;
+
+        /// <summary>What the app says when the gate tells it that Playnite closed by itself.</summary>
+        public LaunchWaitNotice AnswersTold { get; init; }
+
+        public Action? WhenTold { get; set; }
+
+        public int Told { get; private set; }
+
+        public bool TellClosed()
+        {
+            WhenTold?.Invoke();
+            Told += Listening ? 1 : 0;
+            return _answering = Listening;
+        }
 
         /// <summary>The wait during which the app says "leave now" after its first notice.</summary>
         public int? ReleasesAfter { get; init; }
@@ -445,7 +534,11 @@ public sealed class LaunchWaitServiceTests
         public Task<LaunchWaitNotice> WaitAsync(TimeSpan timeout, CancellationToken cancellationToken)
         {
             _waits++;
-            LaunchWaitNotice said = _waits == saysAfter ? notice : _waits == ReleasesAfter ? LaunchWaitNotice.Release : LaunchWaitNotice.None;
+            LaunchWaitNotice said = _answering ? AnswersTold
+                : _waits == saysAfter ? notice
+                : _waits == ReleasesAfter ? LaunchWaitNotice.Release
+                : LaunchWaitNotice.None;
+            _answering = false;
             time.Now += said == LaunchWaitNotice.None ? timeout : TimeSpan.FromMilliseconds(100);
             return Task.FromResult(said);
         }
