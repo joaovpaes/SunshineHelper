@@ -2,7 +2,8 @@
 
 - ID ou PR: CE1, CE2, CE3 e CE4 (#630)
 - Versão: 0.2.0-preview.8 (main 1f33c52c)
-- Situação: pendente
+- Situação: automatizado
+- Destino: teste do tablet (`tools/tablet_e2e.ps1`), blocos `saida` (CE2), `encerrar` (CE3), `preso` (CE1) e `antes` (CE4): 0 falhas em 2026-12-25, na `main` f22289dc. O que só se percebe usando fica em `uso-do-dia-a-dia.md` (Cortina que pergunta)
 - O que pode falhar: não apareceu a pergunta | fechou o programa errado | cortina ficou presa | a transmissão não acabou | outra coisa
 
 **Antes:** a transmissão é pelo Xbox (AP1); o tablet fica só com este roteiro. Os 4 interruptores já estão ligados. Peça ao Claude

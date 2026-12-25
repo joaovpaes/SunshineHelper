@@ -60,7 +60,7 @@ Situação: **pendente** e **a confirmar** são do João; **a automatizar** vira
 | [Aviso de nível de log](aviso-nivel-log.md) | aviso de nível de log | — | automatizado | TA1: `SunshineLogSamplerTests` (lê o log) e `SunshineLogLevelCheckTests` (decide o nível); a frase no Painel entra nos testes de tela da TA6 |
 | [BT-A · Sessão (cerca de 15 min por aparelho)](bt-a-sessao.md) | BT-A (ADR 0053) | — | dia a dia | latência e fluidez (uso-do-dia-a-dia.md) |
 | [BT-B · Medidas e comparação (cerca de 10 min por aparelho)](bt-b-medidas.md) | BT-B (ADR 0053) | — | dia a dia | latência e fluidez (uso-do-dia-a-dia.md) |
-| [Novidades do controle do estado no Xbox (CE1 a CE4)](ce-novidades-xbox.md) | CE1, CE2, CE3 e CE4 (#630) | 0.2.0-preview.8 (main 1f33c52c) | pendente | — |
+| [Novidades do controle do estado no Xbox (CE1 a CE4)](ce-novidades-xbox.md) | CE1, CE2, CE3 e CE4 (#630) | 0.2.0-preview.8 (main 1f33c52c) | automatizado | teste do tablet (`tools/tablet_e2e.ps1`), blocos `saida` (CE2), `encerrar` (CE3), `preso` (CE1) e `antes` (CE4): 0 falhas em 2026-12-25, na `main` f22289dc. O que só se percebe usando fica em `uso-do-dia-a-dia.md` (Cortina que pergunta) |
 | [Música do Playnite não volta na troca de tela (contorno e extensão 0.3.0)](d-musica-tela.md) | D-MUSICA-TELA (adendo 6 do ADR 0022) | extensão 0.3.0 | testado no PC | — |
 | [Porteiro: fechar o Playnite encerra a transmissão](d-stream-nao-para.md) | D-STREAM-NAO-PARA | v0.1.0-preview.24 | testado no PC | — |
 | [Diagnóstico do jogo de administrador e do foco](diagnostico-admin-foco.md) | diagnóstico de 2026-11-30 | — | arquivado | evidência já colhida (diagnóstico de 2026-11-30) |

@@ -420,3 +420,7 @@
 2026-12-25 | - | D-E2E-BLOCO-SEM-TRANSMISSAO | feito | #629 | - | fix(tools): Read the switches where the app keeps them and stop a block with no stream | 152 | 0 | nao
 2026-12-25 | - | CE4 | feito | #630 | - | feat(windows): End programs opened before the stream from the overlay (CE4) | 231 | 0 | nao
 2026-12-25 | - | D-JANELAS-COPIA-TRAVADA | feito | #631 | - | fix(windows): Leave the frozen window's copy out of the overlay list | 68 | 0 | nao
+2026-12-25 | - | CE5 | feito | #633 | - | feat(desktop): Open the desktop mode from the overlay's Problem tab (CE5b) | 1010 | 0 | nao
+2026-12-25 | - | CE5 | testado no PC | #633 | - | AP4, 2026-12-25: blocos desktop (58) e desktop-JR1/JR2 (55), 0 falhas; falta sentir no Xbox o modo mouse | 1010 | 0 | nao
+2026-12-25 | - | CE1 | testado no PC | #622 | - | AP4, 2026-12-25: bloco preso (23 a 23d), 0 falhas: pergunta aos 16 s, B deixa aberto, A encerra; sem janela, encerra aos 46 s; Encerrar sessao acaba sozinha | 484 | 0 | nao
+2026-12-25 | - | CE4 | testado no PC | #630 | - | AP4, 2026-12-25: bloco antes (24), 0 falhas: X pede, Y pergunta, B nao fecha nada, A encerra so ele e o jogo segue | 231 | 0 | nao
