@@ -34,6 +34,12 @@ internal sealed class CloseGameAlertHost
     public void Close()
     {
         _timer.Stop();
+        TakeDown();
+    }
+
+    /// <summary>Closed, not hidden: see <see cref="CloseGameAlertWindow"/>.</summary>
+    private void TakeDown()
+    {
         _window?.Close();
         _window = null;
     }
@@ -44,7 +50,7 @@ internal sealed class CloseGameAlertHost
         _live.ScreenChanged(LiveScreens.CloseGameAlert, shown: view.Kind != CloseGameAlertKind.Hidden);
         if (view.Kind == CloseGameAlertKind.Hidden)
         {
-            _window?.Conceal();
+            TakeDown();
 
             // A hold in its first half second shows nothing yet but must keep the timer
             // running, or the alert would never appear while the combo is held.
