@@ -51,3 +51,4 @@
 - (movidas em 2026-12-25) O teste longo do João no celular (2026-12-23) vale pelo do Xbox. Provou o #580, o #581 e o #585; achou 6 defeitos, todos no plano
 - 2026-12-23 · #587 no AP4: overlay a 172 quadros por segundo com o limite em 60
 - 2026-12-23 · `main` 92be585 no celular, uso livre do João: 10 transmissões, 18 inícios de jogo, 0 ERROR
+- (movida em 2026-12-25) 2026-12-24 · medição no AP4 com o JR5 (FL2, FL3 e FL4): 0 falhas; provas em `provas-fl3.zip` e `provas-fl4.zip` (briefings)

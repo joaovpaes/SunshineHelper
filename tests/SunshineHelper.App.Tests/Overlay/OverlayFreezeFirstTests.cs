@@ -113,8 +113,6 @@ public sealed class OverlayFreezeFirstTests : OverlayHostTest
     }
 
     [Fact]
-    [Trait("Category", "Quarantine")]
-    [Trait("Problem", "CI-OVERLAY-FREEZEFIRST-INSTAVEL")]
     public void Fechar_durante_a_espera_nao_deixa_o_jogo_congelado_nem_abre_a_janela()
     {
         Start();
@@ -124,14 +122,12 @@ public sealed class OverlayFreezeFirstTests : OverlayHostTest
         Host.Close();
         hold.SetResult();
 
-        Resumed().ShouldBeTrue();
+        EventuallyResumed();
         Journal.ShouldBe(["read:game-front", "unlock-key", "freeze:200", "unfreeze:200"]);
         Host.IsOpen.ShouldBeFalse();
     }
 
     [Fact]
-    [Trait("Category", "Quarantine")]
-    [Trait("Problem", "CI-OVERLAY-FREEZEFIRST-INSTAVEL")]
     public void Fechar_depois_do_limite_e_antes_da_pausa_terminar_retoma_o_jogo()
     {
         Start();
@@ -144,11 +140,11 @@ public sealed class OverlayFreezeFirstTests : OverlayHostTest
         hold.SetResult();
         Clock.Advance(TimeSpan.FromSeconds(1));
 
-        Resumed().ShouldBeTrue();
+        EventuallyResumed();
         Journal.ShouldContain("unfreeze:200");
     }
 
     /// <summary>The service hands its lock to the next waiter on another thread, so the resume that
-    /// follows a late pause ends a moment after the call that released it.</summary>
-    private bool Resumed() => SpinWait.SpinUntil(() => !Services.Pause.IsPaused && Journal.Contains("unfreeze:200"), TimeSpan.FromSeconds(2));
+    /// follows a late pause ends a moment after the call that released it; on a busy machine, seconds after.</summary>
+    private void EventuallyResumed() => Eventually(() => !Services.Pause.IsPaused && Journal.Contains("unfreeze:200"));
 }
