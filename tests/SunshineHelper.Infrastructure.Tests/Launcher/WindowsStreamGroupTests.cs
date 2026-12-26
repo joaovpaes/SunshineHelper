@@ -34,6 +34,26 @@ public sealed partial class WindowsStreamGroupTests : IDisposable
         }
     }
 
+    // The gate holds a Playnite that ended (section 9 of ADR 0017): it must not look like one that holds the stream.
+    [Fact]
+    public void A_program_that_ended_is_not_in_the_group_even_while_someone_holds_it()
+    {
+        nint job = CreateJobObjectW(0, 0);
+        try
+        {
+            AssignProcessToJobObject(job, _program.Handle).ShouldBeTrue();
+            _program.Kill();
+            _program.WaitForExit(10_000).ShouldBeTrue();
+
+            WindowsStreamGroupReport.Members(job).ShouldNotBeNull().ShouldNotContain(_program.Id);
+            WindowsStreamGroup.Identify([_program.Id], DateTimeOffset.Now.AddMinutes(-1)).ShouldBeEmpty();
+        }
+        finally
+        {
+            CloseHandle(job);
+        }
+    }
+
     [Fact]
     public void The_list_goes_through_the_file_and_is_taken_away()
     {

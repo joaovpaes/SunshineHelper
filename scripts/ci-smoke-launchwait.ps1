@@ -5,12 +5,17 @@
 #   2. A game still running: nothing is closed ("GameRunning").
 #   3. A program opened in the stream holds it (CE3): inside a group like Sunshine's, the gate lists it and leaves after it.
 #   4. The same when Playnite closes by itself: the gate tells the app, and does what it answers.
+#   5. Playnite opens itself again and ends, as after its automatic backup: the gate stays, and the published administrator helper
+#      still pauses and closes a game opened by the second one (ADR 0017, section 9). Without the gate it refuses the same game.
+#      It needs an elevated runner.
 # Since PV13d the gate reads no switch: the cases with desktop Playnite open are in LaunchWaitServiceTests.
 # What stays for the tablet: the real Playnite saving its data on --shutdown and showing again on the screen.
 # It writes under %LOCALAPPDATA%\SunshineHelper: only run it on a disposable machine (the CI runner).
 param(
     [string]$GateExe,
     [string]$FakePlayniteExe,
+    [string]$ElevatedExe,
+    [string]$FakeGameExe,
     [switch]$Force
 )
 
@@ -92,8 +97,42 @@ function Start-GateInGroup {
     return $mark
 }
 
+# Asks the published administrator helper for one operation on $script:game, as the scheduled task does; returns its exit code.
+function Invoke-Elevated([string]$Operation) {
+    # Piped so PowerShell waits for it: the helper has no console (WinExe).
+    & $ElevatedExe elevated-close $Operation $script:game.Id $script:game.StartTime.ToFileTimeUtc() | Out-Null
+    return $LASTEXITCODE
+}
+
+function Test-Paused { -not ((Get-Process -Id $script:game.Id).Threads | Where-Object { $_.ThreadState -ne 'Wait' -or $_.WaitReason -ne 'Suspended' }) }
+
+# Opens the pretend Sunshine with a command that opens Playnite. Playnite opens itself again and ends, as after its automatic
+# backup, and the second one opens the administrator game: $script:sunshine and $script:game.
+function Open-GameFromRestartedPlaynite([string]$Command) {
+    $opener = Join-Path $work 'sunshine.cmd'
+    Set-Content $opener "@$Command`r`n@ping -n 120 127.0.0.1 >nul" -Encoding ascii
+    Set-Content (Join-Path $fullscreenFolder 'restart.flag') 'x'
+    $startsBefore = Get-StartCount
+    $script:sunshine = Start-Process $sunshineExe -ArgumentList "/c `"$opener`"" -PassThru -WindowStyle Hidden
+    Assert-That (Wait-Until { (Get-StartCount) -eq $startsBefore + 2 }) 'Playnite opened itself again'
+    $onlySecond = {
+        $open = @(Get-CimInstance Win32_Process -Filter "Name = 'Playnite.FullscreenApp.exe'")
+        $open.Count -eq 1 -and -not (Get-Process -Id $open[0].ParentProcessId -ErrorAction SilentlyContinue)
+    }
+    Assert-That (Wait-Until $onlySecond) 'the one that opened it has ended'
+    # Written whole before Playnite can see it.
+    $flag = Join-Path $fullscreenFolder 'open.flag'
+    Set-Content "$flag.tmp" $FakeGameExe -NoNewline -Encoding utf8
+    Move-Item "$flag.tmp" $flag
+    $gameName = [IO.Path]::GetFileNameWithoutExtension($FakeGameExe)
+    $shown = { $script:game = Get-Process $gameName -ErrorAction SilentlyContinue | Select-Object -First 1; $script:game -and $script:game.MainWindowHandle -ne 0 }
+    Assert-That (Wait-Until $shown) 'the second Playnite opened the administrator game'
+}
+
 $helper = $null
 $playniteClosed = $null
+$game = $null
+$sunshine = $null
 try {
     New-Item -ItemType Directory -Path $fullscreenFolder -Force | Out-Null
     Copy-Item (Join-Path (Split-Path $FakePlayniteExe) '*') $fullscreenFolder -Recurse -Force
@@ -170,9 +209,47 @@ try {
     Assert-That ($gate.WaitForExit(10000)) 'the gate leaves after the last program'
     Assert-That (Wait-LogLine $mark "ending (${name}): closed; nobody is left") 'the log says it closed by itself and nobody is left'
     $leaveLast.Dispose()
+
+    # --- 5. Playnite opens itself again and ends: an administrator game still leads to Sunshine ----------------
+    $sunshineExe = Join-Path $work 'sunshine.exe'
+    Copy-Item "$env:SystemRoot\System32\cmd.exe" $sunshineExe
+
+    # Without the gate nobody keeps the Playnite that ended, and the helper refuses; an antivirus may still hold it for a moment.
+    Open-GameFromRestartedPlaynite "start `"`" /b `"$fullscreen`""
+    $refused = {
+        $script:code = Invoke-Elevated 'suspend'
+        if ($script:code -eq 0) { $null = Invoke-Elevated 'resume' }
+        $script:code -ne 0
+    }
+    Assert-That (Wait-Until $refused) 'without the gate, the administrator helper refuses the game'
+    Assert-That ($code -eq 17) "because it does not lead to Sunshine (got $code)"
+    $game.Kill(); $sunshine.Kill($true); Stop-Ours
+    # A Playnite still leaving would make the gate below ask it to quit, and the next one would answer in its place.
+    $names = 'Playnite.FullscreenApp', [IO.Path]::GetFileNameWithoutExtension($FakeGameExe)
+    Assert-That (Wait-Until { -not (Get-Process $names -ErrorAction SilentlyContinue) }) 'nothing is left of the round without the gate'
+
+    # With it, the helper finds the way.
+    $mark = Get-LogMark
+    Open-GameFromRestartedPlaynite "`"$GateExe`" `"$fullscreen`""
+    Assert-That (Wait-LogLine $mark "started ${name}") 'it was the gate that opened Playnite'
+    $gate = Get-Process -Id (Get-CimInstance Win32_Process -Filter "ParentProcessId = $($sunshine.Id) AND Name = 'SunshineHelper.LaunchWait.exe'").ProcessId
+    $null = $gate.Handle
+    $code = Invoke-Elevated 'suspend'
+    Assert-That ($code -eq 0) "the administrator helper pauses it (got $code)"
+    Assert-That (Wait-Until { Test-Paused } 10) 'the game is paused'
+    $code = Invoke-Elevated 'resume'
+    Assert-That ($code -eq 0) "the administrator helper lets it go on (got $code)"
+    $code = Invoke-Elevated 'close'
+    Assert-That ($code -eq 0) "the administrator helper asks it to close (got $code)"
+    Assert-That ($script:game.WaitForExit(10000)) 'the game closed'
+    Assert-That (-not $gate.HasExited) 'the gate stayed all the time'
+    Stop-AllUntilGateEnds $gate $fullscreen
+    Assert-That ($gate.ExitCode -eq 0) 'closing the second Playnite ends the gate'
 }
 finally {
     if ($helper -and -not $helper.HasExited) { $helper.Kill() }
+    if ($game -and -not $game.HasExited) { $game.Kill() }
+    if ($sunshine -and -not $sunshine.HasExited) { $sunshine.Kill($true) }
     if ($playniteClosed) { $playniteClosed.Dispose() }
     Stop-Ours
     Get-Process 'SunshineHelper.LaunchWait' -ErrorAction SilentlyContinue | Where-Object { $_.Id -eq $gate.Id } | Stop-Process -Force

@@ -76,7 +76,7 @@ Ele não lê o `settings.json` nem nenhum arquivo do usuário: tudo vem do próp
 5. **Foi aberto pelo Sunshine:** subindo pelos pais do processo, com cada pai **estritamente** mais antigo que o filho
    (para não ser enganado por PID reaproveitado), chega-se a um `sunshine.exe` em execução **que roda como SYSTEM ou
    elevado** (o serviço do Sunshine o abre como SYSTEM). Uma cópia de `sunshine.exe` largada e aberta por um programa
-   comum não conta (revisão de segurança do D2a). Tudo o que já estava aberto antes, ou foi
+   comum não conta (revisão de segurança do D2a). Um pai que já saiu só vale nas condições da seção 9. Tudo o que já estava aberto antes, ou foi
    aberto pelo usuário fora da transmissão (antivírus, ferramentas de administrador, o Playnite aberto à mão), fica de
    fora sem depender de lista nenhuma.
 6. **Tem janela visível** de primeiro nível. Programas de fundo e ferramentas sem janela ficam de fora.
@@ -243,6 +243,37 @@ entrada já terminada.
 pausa obrigatória (`overlay.freezeFirst`) e jogo de administrador à frente. A janela abre sem nada para ver e sem
 ativar, e o painel entra quando a tarefa responde, ou aos 1,5 s. Enquanto está assim, os botões do controle não
 escolhem nada. Sem a frente, o app a pede à parte, como antes; auxiliar antigo ou recusa caem no `suspend` sozinho.
+
+### 9. Adendo (2026-12-26, João, opção A): um pai que já saiu continua valendo enquanto o Windows o conhece
+
+**Problema (D-PAUSA-ADMIN-PLAYNITE-BACKUP):** teste livre do João no Xbox, 2026-12-26. Com a cópia de segurança automática do
+Playnite ligada (de fábrica vem desligada), a primeira abertura do dia faz a cópia, e o Playnite abre outro dele mesmo e sai. O jogo
+de administrador fica com a linhagem partida: `jogo <- Playnite.FullscreenApp <- (gone)`. A regra 5 recusou as 6 pausas e os 2 pedidos
+de fechar, e o jogo recebeu os comandos do overlay até o fim da transmissão. A saída do adendo 8 do ADR 0062 não alcança o caso: o
+porteiro abriu o Playnite certo, e foi o próprio Playnite que se trocou.
+
+**Decisão:**
+1. Na subida da regra 5, um pai que **já saiu** vale como degrau, e só como degrau, enquanto o Windows ainda diz quem o abriu e
+   quando. Isso dura enquanto algum programa mantém aberto o processo que saiu, e nesse tempo ninguém mais recebe o número dele.
+2. O resto da regra não muda: cada pai é estritamente mais antigo que o filho, e no topo está um `sunshine.exe` **em execução**, como
+   `SYSTEM` ou elevado. Um `sunshine.exe` que já saiu não vale. As outras regras da seção 3 ficam iguais, e o alvo tem de estar em execução.
+3. Quem mantém aberto é o porteiro, que já dura a transmissão inteira (ADR 0062, adendo 14).
+4. O auxiliar pergunta quem é o pai ao próprio processo aberto (`NtQueryInformationProcess`), e não mais à lista de processos do Windows,
+   que não mostra quem já saiu. A Microsoft avisa que essa chamada pode mudar: sem resposta, o pedido é recusado.
+5. **Sem interruptor:** é correção, e o caminho antigo é o próprio defeito. Operações, argumentos, códigos de saída e tarefa não mudam.
+
+**Riscos:** o alcance continua o da seção "Riscos aceitos": um programa elevado, com janela, do próprio usuário, aberto pelo Sunshine.
+Qualquer programa do usuário pode manter aberto um processo que saiu e, com isso, fazer uma ligação verdadeira durar mais. Ele não muda o
+pai de um programa que já existe. O que ele abre pode nascer com outro pai, como o porteiro ou o Playnite: isso já era assim, com os pais em
+execução. Um jogo cujo launcher já fechou segue recusado, a não ser que algum programa mantenha aberto o launcher que saiu.
+
+**Para quem já deu a permissão:** o auxiliar mudou, então a tela Geral pede **Atualizar** (um UAC). Até lá, o antigo segue funcionando, sem
+esta correção.
+
+**Prova na CI:** as regras com processos falsos, cada recusa inclusive; o Windows de verdade com um processo que saiu; e a cadeia inteira com
+os programas publicados, com um Playnite de mentira que se reabre (`scripts/ci-smoke-launchwait.ps1`, parte 5): aceita com o porteiro e
+recusada sem ele. Revisão de segurança por um agente separado em 2026-12-26: nenhum tipo novo de alvo; só passa a alcançar o jogo cujo
+pai do meio já saiu.
 
 ## Riscos aceitos
 

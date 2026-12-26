@@ -240,6 +240,22 @@ dele em grupo próprio.
 - **O aviso não leva dados,** e qualquer programa da pessoa pode acioná-lo: o app confere sozinho o porteiro, a transmissão, o Playnite e o jogo.
 - **Registro:** `closed; nobody is left`, `closed; programs still open: N` (também com o interruptor desligado, só para diagnóstico) ou só `closed`.
 
+### 14. Adendo (2026-12-26, João, opção A): o porteiro mantém aberto todo Playnite que abriu ou viu (D-PAUSA-ADMIN-PLAYNITE-BACKUP)
+
+**Problema:** depois da cópia de segurança automática, o Playnite abre outro dele mesmo e sai. O porteiro espera pelo segundo, como deve
+(seção 2), mas o jogo passa a descender de um Playnite que saiu, e o auxiliar de administrador recusa pausá-lo e fechá-lo (ADR 0017, seção 9).
+
+**Decisão:**
+1. O porteiro mantém aberto, até ele mesmo sair, cada processo do programa que abriu ou viu nas leituras da seção 3. Com isso o Windows ainda
+   diz quem abriu o Playnite que saiu, e o auxiliar segue o caminho até o Sunshine.
+2. Para o resto, quem saiu, saiu: não aparece entre os programas abertos, não segura a transmissão e não entra na lista do adendo 13 (com
+   teste). O custo é uma referência por Playnite aberto na transmissão, quase sempre uma ou duas.
+3. Nada é reaberto e a transmissão não espera mais nada.
+
+**Descartada: o porteiro fechar e reabrir o Playnite, como no adendo 8.** Não mexeria no auxiliar de administrador, mas a primeira
+transmissão do dia ficaria mais longa: esperar o segundo Playnite ficar pronto, fechá-lo (1,1 a 6,4 s em 53 vezes) e abri-lo de novo (de
+6,5 a 13 s). E um `--shutdown` cedo demais pode acabar na caixa de erro do Playnite, que só o mouse fecha.
+
 ## Alternativas consideradas
 
 - **B. O Trigger fecha o Playnite já aberto antes da transmissão.** Descartada: fecha algo que o usuário tinha aberto,

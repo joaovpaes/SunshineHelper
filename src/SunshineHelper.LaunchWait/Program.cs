@@ -18,7 +18,7 @@ try
         return 0;
     }
 
-    var target = new WindowsLaunchWaitTarget(args[0], args[1..]);
+    using var target = new WindowsLaunchWaitTarget(args[0], args[1..]);
     // Only the fullscreen Playnite is ever reopened (P7); any other program just gets the plain gate.
     bool playnite = target.Name.Equals("Playnite.FullscreenApp.exe", StringComparison.OrdinalIgnoreCase);
     IPlayniteRestartProbe? restart = playnite

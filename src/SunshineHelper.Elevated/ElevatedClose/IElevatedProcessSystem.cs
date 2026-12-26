@@ -5,12 +5,15 @@ namespace SunshineHelper.Elevated.ElevatedClose;
 /// <param name="ParentProcessId">The id of the process that started it (0 when unknown). Windows does
 /// not update it when the parent exits, so the id may since belong to another process; the walk checks
 /// start times for that.</param>
-/// <param name="Name">The executable's file name without the folder or <c>.exe</c>.</param>
+/// <param name="Name">The executable's file name without the folder or <c>.exe</c>; empty for an ancestor that ended.</param>
 /// <param name="StartTime">Creation time as a Windows FILETIME (UTC).</param>
 /// <param name="RunsAsSystemOrElevated">Whether it runs as LocalSystem or with an elevated token. Only
 /// filled for ancestors (<see cref="IElevatedProcessSystem.Describe"/>): a <c>sunshine.exe</c> counts
 /// only when true, so a copy dropped and started by an ordinary program does not.</param>
-internal sealed record ProcessNode(int ProcessId, int ParentProcessId, string Name, long StartTime, bool RunsAsSystemOrElevated = false);
+/// <param name="Ended">Whether it already ended and some program still keeps it open: Windows then still tells
+/// who started it and when, and gives its id to nobody else
+/// (docs/adr/0017-fechar-jogo-de-administrador.md, section 9). Only filled for ancestors.</param>
+internal sealed record ProcessNode(int ProcessId, int ParentProcessId, string Name, long StartTime, bool RunsAsSystemOrElevated = false, bool Ended = false);
 
 /// <summary>What happened when opening a process.</summary>
 internal enum OpenStatus
@@ -39,7 +42,8 @@ internal interface IElevatedProcessSystem
     OpenStatus Open(int processId, ElevatedCloseOperation operation, out ITargetProcess? process);
 
     /// <summary>Name, parent and start time of another process, for the ancestry walk; null when it
-    /// is gone or cannot be read.</summary>
+    /// is gone or cannot be read. One that ended but is still kept open by some program is told too
+    /// (<see cref="ProcessNode.Ended"/>).</summary>
     ProcessNode? Describe(int processId);
 }
 

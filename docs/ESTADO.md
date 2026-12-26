@@ -2,14 +2,15 @@
 Última atualização: 2026-12-26 · estável `v0.1.0` · preview `v0.2.0-preview.8` (teste: #575)
 
 ## Agora
-- **Próximo: decisão do João sobre D-PAUSA-ADMIN-PLAYNITE-BACKUP** (médio): corrigir antes da `rc.1` (recomendado: adendo ao ADR 0017, com
-  D-CARTAO-FECHAR-NOME-ANTIGO junto, e os dois testes completos de novo) ou publicar com aviso e corrigir na `rc.2`. Depois: issue "Teste da
-  v0.2.0-rc.1" (rascunho: `docs/plano/briefings/issue-teste-rc1.md`) → `checar_publicacao.py` → "pode promover" (ADR 0040)
-- **Portão da `v0.2.0-rc.1`, feito em 2026-12-25 (#637):** dois testes completos seguidos no AP4; notas, guia e README conferidos; nenhum teste em quarentena.
+- **Próximo: corrigir antes da `rc.1` (decisão do João, 2026-12-26):** 1) o PR do auxiliar e do porteiro (D-PAUSA-ADMIN-PLAYNITE-BACKUP);
+  2) D-CARTAO-FECHAR-NOME-ANTIGO; 3) instalar no PC, o João clica em **Atualizar** (auxiliar novo), provar com a cópia de segurança do
+  Playnite vencida; 4) os dois testes completos de novo; 5) issue "Teste da v0.2.0-rc.1" (rascunho: `docs/plano/briefings/issue-teste-rc1.md`)
+  → `checar_publicacao.py` → "pode promover" (ADR 0040)
+- **Portão da `v0.2.0-rc.1` (#637), a refazer nos testes completos:** notas, guia e README conferidos; nenhum teste em quarentena.
   Exceção aceita pelo João (2026-12-26): um quadro de 358 ms no 2º teste (limite 250)
 - **Adiados para depois da `v0.2.0` (João), avisados nas notas e no guia:** D-MODO-JANELA-NAO-VOLTA-NO-SAIR e D-OVERLAY-TRANCO-PLAYNITE
 - **E6 feita:** `checar_publicacao.py` diz se o auxiliar de administrador precisa de nova prova e se o Defender alertou; o pacote confere a assinatura.
-  Para a `rc.1`: auxiliar igual ao da `preview.8` e nenhum alerta
+  Para a `rc.1`: o auxiliar **mudou** (ADR 0017, seção 9), então a issue leva a caixa da prova nova; nenhum alerta
 - **Controle do estado fechado (CE1 a CE5):** provado no AP4 em 2026-12-25, com os 5 interruptores **ligados** de fábrica e fora da tela Geral (PV0):
   `closeGame.endStuck` (ADR 0016), `transitions.curtainExit` (0034), `closeGame.endLeftovers` (0068), `overlay.endOpenedBefore` (0021) e
   `overlay.desktopMode` (0070). No Xbox, só sentir o "Enter Mouse Mode" do modo desktop

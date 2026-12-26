@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Globalization;
+using System.Security.Principal;
 using Shouldly;
 using SunshineHelper.Elevated.ElevatedClose;
 using Xunit;
@@ -128,6 +129,68 @@ public sealed class WindowsElevatedProcessSystemTests : IDisposable
     }
 
     [Fact]
+    public void Quem_ja_saiu_ainda_diz_quem_o_abriu_enquanto_alguem_o_segura()
+    {
+        Process ping = StartPing();
+        int id = ping.Id;
+        long start = StartTimeOf(ping);
+        _system.Describe(id).ShouldNotBeNull().Ended.ShouldBeFalse();
+        ping.Kill();
+        ping.WaitForExit(5_000).ShouldBeTrue();
+
+        ProcessNode ended = _system.Describe(id).ShouldNotBeNull();
+
+        ended.Ended.ShouldBeTrue();
+        ended.ParentProcessId.ShouldBe(Environment.ProcessId);
+        ended.StartTime.ShouldBe(start);
+        ended.RunsAsSystemOrElevated.ShouldBeFalse();
+
+        // Nobody holds it any more: Windows forgets it, and the id may go to another process.
+        ping.Dispose();
+        Eventually(() => _system.Describe(id) is not { } node || node.StartTime != start, 30_000).ShouldBeTrue();
+    }
+
+    // 259 is also what Windows answers for a program that still runs: in doubt, nothing is told about it.
+    [Fact]
+    public void Quem_saiu_com_o_codigo_de_quem_ainda_roda_nao_conta()
+    {
+        using Process program = Process.Start(new ProcessStartInfo("cmd.exe", "/c exit 259") { CreateNoWindow = true })!;
+        program.WaitForExit(10_000).ShouldBeTrue();
+        program.ExitCode.ShouldBe(259);
+
+        _system.Describe(program.Id).ShouldBeNull();
+    }
+
+    [Fact]
+    public void Quem_ja_saiu_nao_e_alvo()
+    {
+        Process ping = StartPing();
+        string id = ping.Id.ToString(CultureInfo.InvariantCulture);
+        string start = StartTimeOf(ping).ToString(CultureInfo.InvariantCulture);
+        ping.Kill();
+        ping.WaitForExit(5_000).ShouldBeTrue();
+
+        ElevatedCloseMode.Run(["elevated-close", "kill", id, start])
+            .ShouldBeOneOf((int)ElevatedCloseExitCode.NotInspectable, (int)ElevatedCloseExitCode.NotFound);
+    }
+
+    // The account Sunshine's service runs as. The runner is elevated; a developer PC usually is not.
+    [Fact]
+    public void Describe_le_um_processo_do_sistema()
+    {
+        using var identity = WindowsIdentity.GetCurrent();
+        Assert.SkipUnless(new WindowsPrincipal(identity).IsInRole(WindowsBuiltInRole.Administrator), "Needs an elevated test process (the CI runner).");
+        using Process winlogon = Process.GetProcessesByName("winlogon")[0];
+
+        ProcessNode node = _system.Describe(winlogon.Id).ShouldNotBeNull();
+
+        node.Name.ShouldBe("winlogon", StringCompareShould.IgnoreCase);
+        node.RunsAsSystemOrElevated.ShouldBeTrue();
+        node.ParentProcessId.ShouldBeGreaterThan(0);
+        node.Ended.ShouldBeFalse();
+    }
+
+    [Fact]
     public void O_modo_inteiro_recusa_um_processo_que_nao_veio_do_Sunshine()
     {
         var ping = StartPing();
@@ -192,12 +255,12 @@ public sealed class WindowsElevatedProcessSystemTests : IDisposable
 
     /// <summary>Windows takes a moment to show the new thread states after a freeze or an unfreeze,
     /// so the tests wait up to three seconds for them instead of reading once.</summary>
-    private static bool Eventually(Func<bool> condition)
+    private static bool Eventually(Func<bool> condition, int limitMs = 3_000)
     {
         var watch = Stopwatch.StartNew();
         while (!condition())
         {
-            if (watch.ElapsedMilliseconds > 3_000)
+            if (watch.ElapsedMilliseconds > limitMs)
             {
                 return false;
             }

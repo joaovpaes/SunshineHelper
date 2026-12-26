@@ -45,18 +45,16 @@ internal sealed partial class WindowsElevatedProcessSystem : IElevatedProcessSys
             return Marshal.GetLastPInvokeError() == ErrorInvalidParameter ? OpenStatus.NotFound : OpenStatus.Denied;
         }
 
-        // The snapshot is taken only now, with the target held open, so the parent read for this id
-        // belongs to this process and not to an earlier one that had the same id.
-        int parentId = NativeMethods.ParentOf(processId);
+        // One that ended is never a target, only a step of the walk (section 9 of ADR 0017).
         string? name = NativeMethods.ImageName(handle);
         long? startTime = NativeMethods.StartTime(handle);
-        if (name is null || startTime is null)
+        if (NativeMethods.OriginOf(handle) is not { Ended: false } origin || name is null || startTime is null)
         {
             _ = NativeMethods.CloseHandle(handle);
             return OpenStatus.Denied;
         }
 
-        process = new WindowsTargetProcess(handle, new ProcessNode(processId, parentId, name, startTime.Value));
+        process = new WindowsTargetProcess(handle, new ProcessNode(processId, origin.ParentId, name, startTime.Value));
         return OpenStatus.Opened;
     }
 
@@ -71,16 +69,21 @@ internal sealed partial class WindowsElevatedProcessSystem : IElevatedProcessSys
 
         try
         {
-            int parentId = NativeMethods.ParentOf(processId);
-            string? name = NativeMethods.ImageName(handle);
+            if (NativeMethods.OriginOf(handle) is not { } origin)
+            {
+                return null;
+            }
+
+            // Windows no longer tells the name of a process that ended, only who started it and when.
+            string? name = origin.Ended ? string.Empty : NativeMethods.ImageName(handle);
             long? startTime = NativeMethods.StartTime(handle);
             if (name is null || startTime is null)
             {
                 return null;
             }
 
-            bool trusted = NativeMethods.IsElevated(handle) || NativeMethods.IsLocalSystem(handle);
-            return new ProcessNode(processId, parentId, name, startTime.Value, trusted);
+            bool trusted = !origin.Ended && (NativeMethods.IsElevated(handle) || NativeMethods.IsLocalSystem(handle));
+            return new ProcessNode(processId, origin.ParentId, name, startTime.Value, trusted, origin.Ended);
         }
         finally
         {
@@ -168,8 +171,10 @@ internal sealed partial class WindowsElevatedProcessSystem : IElevatedProcessSys
     /// true) so no marshalling is needed.</summary>
     private static unsafe partial class NativeMethods
     {
-        private const uint SnapProcess = 0x0000_0002;
-        private const nint InvalidHandle = -1;
+        private const int ProcessBasicInformation = 0;
+
+        /// <summary>STATUS_PENDING: what Windows answers as the exit code of a process that still runs.</summary>
+        private const int StillRunning = 0x103;
         public const nint CurrentProcess = -1;
         private const uint TokenQuery = 0x0008;
         private const int TokenUserClass = 1;
@@ -194,36 +199,16 @@ internal sealed partial class WindowsElevatedProcessSystem : IElevatedProcessSys
         /// <summary>S-1-5-18 (LocalSystem), the account Sunshine's service runs <c>sunshine.exe</c> as.</summary>
         private static readonly byte[] _localSystemSid = [1, 1, 0, 0, 0, 0, 0, 5, 18, 0, 0, 0];
 
-        /// <summary>The parent id the process list shows for <paramref name="processId"/>; 0 when it is
-        /// not in the list.</summary>
-        public static int ParentOf(int processId)
+        /// <summary>The id of the process that started this one, and whether this one already ended; null when
+        /// Windows does not say, and the request is refused. Read through the handle, so the answer is never
+        /// about another process that had the same id. One that ended with 259 looks as if it still ran, but
+        /// its name can no longer be read, which refuses it too.</summary>
+        public static (int ParentId, bool Ended)? OriginOf(nint process)
         {
-            nint snapshot = CreateToolhelp32Snapshot(SnapProcess, 0);
-            if (snapshot == InvalidHandle || snapshot == 0)
-            {
-                return 0;
-            }
-
-            try
-            {
-                var entry = new ProcessEntry { Size = (uint)sizeof(ProcessEntry) };
-                bool more = Process32FirstW(snapshot, &entry) != 0;
-                while (more)
-                {
-                    if (entry.ProcessId == (uint)processId)
-                    {
-                        return (int)entry.ParentProcessId;
-                    }
-
-                    more = Process32NextW(snapshot, &entry) != 0;
-                }
-
-                return 0;
-            }
-            finally
-            {
-                _ = CloseHandle(snapshot);
-            }
+            ProcessBasics basics;
+            return NtQueryInformationProcess(process, ProcessBasicInformation, &basics, (uint)sizeof(ProcessBasics), null) >= 0
+                ? ((int)basics.ParentProcessId, basics.ExitStatus != StillRunning)
+                : null;
         }
 
         /// <summary>The executable's file name without folder or extension; null when unreadable.</summary>
@@ -469,6 +454,11 @@ internal sealed partial class WindowsElevatedProcessSystem : IElevatedProcessSys
         [LibraryImport("kernel32.dll")]
         public static partial int TerminateProcess(nint process, uint exitCode);
 
+        // The one call that still answers for a process that ended. Microsoft documents it (winternl.h) and warns
+        // that it may change: without an answer the request is refused. NTSTATUS: zero or positive is success.
+        [LibraryImport("ntdll.dll")]
+        private static partial int NtQueryInformationProcess(nint process, int informationClass, void* information, uint length, uint* returnedLength);
+
         // Not in the official documentation, but in ntdll since Windows XP (what Resource Monitor's
         // "Suspend process" uses). Loaded from System32 like every other DLL here.
         [LibraryImport("ntdll.dll")]
@@ -479,15 +469,6 @@ internal sealed partial class WindowsElevatedProcessSystem : IElevatedProcessSys
 
         [LibraryImport("kernel32.dll")]
         public static partial uint WaitForSingleObject(nint handle, uint milliseconds);
-
-        [LibraryImport("kernel32.dll")]
-        private static partial nint CreateToolhelp32Snapshot(uint flags, uint processId);
-
-        [LibraryImport("kernel32.dll")]
-        private static partial int Process32FirstW(nint snapshot, ProcessEntry* entry);
-
-        [LibraryImport("kernel32.dll")]
-        private static partial int Process32NextW(nint snapshot, ProcessEntry* entry);
 
         [LibraryImport("kernel32.dll")]
         private static partial int QueryFullProcessImageNameW(nint process, uint flags, char* name, uint* size);
@@ -596,21 +577,17 @@ internal sealed partial class WindowsElevatedProcessSystem : IElevatedProcessSys
         }
 #pragma warning restore CS0649
 
-        /// <summary>PROCESSENTRY32W. Only the ids are read; the rest keeps the layout right.</summary>
+        /// <summary>PROCESS_BASIC_INFORMATION. Only the exit status and the parent are read; the rest keeps the layout right.</summary>
 #pragma warning disable CS0649 // Fields the native call fills in; only some are read.
         [StructLayout(LayoutKind.Sequential)]
-        private struct ProcessEntry
+        private struct ProcessBasics
         {
-            public uint Size;
-            public uint Usage;
-            public uint ProcessId;
-            public nuint DefaultHeapId;
-            public uint ModuleId;
-            public uint Threads;
-            public uint ParentProcessId;
-            public int PriorityClassBase;
-            public uint Flags;
-            public fixed char ExeFile[260];
+            public int ExitStatus;
+            public nint EnvironmentBlock;
+            public nuint AffinityMask;
+            public int BasePriority;
+            public nuint ProcessId;
+            public nuint ParentProcessId;
         }
 #pragma warning restore CS0649
     }
