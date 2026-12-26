@@ -73,9 +73,13 @@ Abra este arquivo antes de planejar qualquer código novo que exija teste.
 - **Bloco `desktop` (CE5, ADR 0070):** fora da lista padrão; `-Only desktop`, cerca de 5 min, sem abrir jogo; `-Only desktop-JR1` (3 min) é o modo com o jogo
   aberto, e `desktop-JR2` confere que jogo de administrador não abre o modo. Precisa do interruptor `overlay.desktopMode` ligado. Confere a barra, o fundo e o mouse na
   ida e na volta, o cartão clicado pelo tablet (toque, e controle no modo mouse do Moonlight), o Gerenciador de Tarefas e as saídas sozinhas (jogo, pausa e fim).
+- **Bloco `copia` (ADR 0017, seção 9):** fora da lista padrão; `-Only copia-JR2`, cerca de 4 min, com o jogo de administrador. Só vale na **primeira
+  transmissão do dia**, com o Playnite fechado e a cópia de segurança automática dele ligada: ele faz a cópia, abre outro dele mesmo e sai. Confere que o
+  overlay congela, solta e fecha o jogo aberto pelo segundo Playnite. Sem cópia a fazer, reprova sem abrir nada. Do Playnite, só lê.
 - **Só abre o jogo certo (D-E2E-JOGO-ERRADO):** o `jr-map.json` guarda a posição e o `id` de cada jogo no Playnite. Três travas:
-  - **Caso 00, sempre o primeiro:** acha na lista todos os jogos da rodada, sem abrir nenhum. Faltou um, o teste acaba ali.
-    `-Only jogos` roda só ele (cerca de 4 min).
+  - **Caso 00, sempre o primeiro:** acha na lista todos os jogos da rodada, sem abrir nenhum. Faltou um, o teste acaba ali. Só o bloco `copia` vem
+    antes, porque o caso 00 gastaria a primeira transmissão do dia; as outras duas travas valem nele.
+    `-Only jogos` roda só o caso 00 (cerca de 4 min).
   - **Antes do A:** o jogo selecionado tem de ser aquele `id`, pela hora que o Playnite escreveu no log; o roteiro sai dele, volta e
     confere de novo. Se a lista mudou, procura até 10 posições adiante; sem achar, não abre nada.
   - **Depois do A, e no fim de todo caso:** se o Playnite iniciou outro jogo, o teste inteiro para.
