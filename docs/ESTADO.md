@@ -2,9 +2,9 @@
 Última atualização: 2026-12-26 · estável `v0.1.0` · preview `v0.2.0-preview.8` (teste: #575)
 
 ## Agora
-- **Próximo: 15 min de uso livre do João** no AP4, no app já instalado (`docs/testes/regressao-15min.md`), e no Xbox sentir se o overlay abre e
-  fecha liso (D-OVERLAY-FLUIDEZ-60HZ) → issue "Teste da v0.2.0-rc.1" (rascunho: `docs/plano/briefings/issue-teste-rc1.md`) →
-  `checar_publicacao.py` → "pode publicar"
+- **Próximo: 15 min de uso livre do João** no AP4, no app já instalado, que aparece como `preview.8` (`docs/testes/regressao-15min.md`) → issue "Teste
+  da v0.2.0-rc.1" (rascunho: `docs/plano/briefings/issue-teste-rc1.md`) → `checar_publicacao.py` → "pode promover" (ADR 0040).
+  D-OVERLAY-FLUIDEZ-60HZ é do Xbox, onde o teste é opcional (ADR 0053): sem ele, pedir a decisão do João antes
 - **Portão da `v0.2.0-rc.1`, feito em 2026-12-25 (#637):** dois testes completos seguidos no AP4; notas, guia e README conferidos; nenhum teste em quarentena.
   Exceção aceita pelo João (2026-12-26): um quadro de 358 ms no 2º teste (limite 250)
 - **Adiados para depois da `v0.2.0` (João), avisados nas notas e no guia:** D-MODO-JANELA-NAO-VOLTA-NO-SAIR e D-OVERLAY-TRANCO-PLAYNITE
