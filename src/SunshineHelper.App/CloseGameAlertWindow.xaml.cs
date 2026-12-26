@@ -24,6 +24,8 @@ namespace SunshineHelper.App;
 /// <see cref="CloseGameAlertView"/>; the rules of what to show are in <see cref="CloseGameAlertModel"/>. The same card also
 /// says "waiting for the controller" at the start of a stream (I33, CloseGameAlertWindow.ControllerWait.cs). Read on a phone
 /// and from the sofa, over whatever is there: opaque, with the overlay's text sizes (PV9, addendum of ADR 0016).
+/// A window for each time the card shows: one that is only hidden keeps its last picture, and Windows shows it until the new one
+/// is drawn, with the name of the game closed before (D-CARTAO-FECHAR-NOME-ANTIGO).
 /// </summary>
 public partial class CloseGameAlertWindow : Window
 {
@@ -84,14 +86,11 @@ public partial class CloseGameAlertWindow : Window
         }
     }
 
-    /// <summary>Hides the window; the next <see cref="Render"/> builds the card again.</summary>
-    internal void Conceal()
+    /// <summary>The blink has no end of its own.</summary>
+    protected override void OnClosed(EventArgs e)
     {
         StopBlink();
-        _drawn = null;
-        _fill = null;
-        Card.Child = null;
-        Hide();
+        base.OnClosed(e);
     }
 
     /// <summary>Draws <paramref name="view"/>. The card is only built again when what it says changes:
