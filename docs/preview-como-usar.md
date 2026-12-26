@@ -1,8 +1,9 @@
-# SunshineHelper (versão de testes): como usar
+# SunshineHelper: como usar
 
-Esta é uma **versão de testes** (pré-lançamento); este guia vale para a `v0.1.0-preview.22`. Ela já faz o trabalho principal: quando uma transmissão do
-Sunshine começa, aplica o perfil do aparelho (resolução, HDR, limite de FPS pelo RTSS) e, quando a transmissão
-acaba, devolve tudo como estava. Mas ainda **não tem instalador** e **não é assinada**.
+Este guia vale para a `v0.2.0-rc.1`, uma **candidata**: a versão que pode virar a `v0.2.0` definitiva. Quando uma transmissão do
+Sunshine começa, o app aplica o perfil do aparelho (resolução, HDR, limite de FPS pelo RTSS) e, quando ela acaba, devolve tudo
+como estava. Durante a transmissão, um painel aberto pelo controle (o **overlay**) deixa você cuidar do PC sem teclado nem mouse.
+O app ainda **não tem instalador** e **não é assinado**.
 
 ## Preview, candidata e estável
 
@@ -10,54 +11,77 @@ São três degraus, como um prato que vai do teste na cozinha até o cardápio:
 
 | Degrau | Nome no GitHub (exemplo) | O que é |
 |---|---|---|
-| **Preview** (prévia) | `v0.1.0-preview.22` | Versão de teste, publicada no fim de cada ciclo para você usar no dia a dia |
-| **Candidata** | `v0.1.0-rc.1` | A que pode virar a definitiva; daqui em diante só entram correções |
-| **Estável** | `v0.1.0` | A aprovada no teste de 15 min; é a mesma candidata, sem mudanças. Ainda não existe nenhuma |
+| **Preview** (prévia) | `v0.2.0-preview.8` | Versão de teste, publicada para experimentar o que é novo |
+| **Candidata** | `v0.2.0-rc.1` | A que pode virar a definitiva; daqui em diante só entram correções |
+| **Estável** | `v0.1.0` | A aprovada no teste; é a última candidata, sem mudanças |
 
 ## Baixar e instalar
 
 1. No GitHub, abra a página do projeto e clique em **Releases** (coluna da direita).
 2. Na versão desejada (as de teste têm o selo **Pre-release**), em **Assets**, clique no arquivo `.zip` para baixar.
 3. No PC, feche o SunshineHelper que estiver aberto (ícone na bandeja, clique direito, **Sair**).
-4. Descompacte o zip **inteiro** na sua pasta do app (por exemplo `C:\Programas\SunshineHelper`), substituindo os arquivos, e
-   abra o `SunshineHelper.exe`. Deu certo se o ícone volta à bandeja e os seus perfis continuam lá.
+4. Descompacte o zip **inteiro** na sua pasta do app (por exemplo `C:\Programas\SunshineHelper`), substituindo os arquivos e a
+   pasta `playnite-extension`, e abra o `SunshineHelper.exe`. Deu certo se o ícone volta à bandeja e os seus perfis continuam lá.
    Se nada abrir, confira se o `PresentationFramework.dll` está na mesma pasta: sem ele o app não abre e o Windows não avisa.
+5. Na tela **Geral**, se aparecer **Atualizar** ou **Reinstalar** na extensão do Playnite ou na permissão de administrador,
+   clique. Depois de atualizar a extensão, reinicie o Playnite.
+
+### Vindo da `v0.1.0`
+
+- O arquivo de configurações é convertido para um formato novo, que a `v0.1.0` não lê. Uma cópia de antes da conversão fica em
+  `%LOCALAPPDATA%\SunshineHelper\backups\settings-v2-antes-da-migracao.json`.
+- O app passa a cuidar de mais coisas durante a transmissão: esconde o mouse, a barra de tarefas e a área de trabalho, silencia
+  o Playnite enquanto um jogo roda e abre a Steam em silêncio. Tudo volta no fim, e cada item pode ser desligado na tela
+  **Geral** (veja "Ligar e desligar recursos").
 
 ## Marcar o teste (a issue)
 
 Uma **issue** é um cartão de anotações no GitHub; dá para marcar pelo celular.
 
-1. No GitHub, abra **Issues** e a issue **Teste da vX.Y.0-preview.N** da versão que você instalou.
-2. Toque nas caixas do que funcionou e escreva o aparelho usado (AP1 a AP6) e as observações.
+1. No GitHub, abra **Issues** e a issue **Teste da** seguida do nome da versão que você instalou (por exemplo, **Teste da
+   v0.2.0-rc.1**).
+2. Toque nas caixas do que funcionou e escreva o aparelho usado e as observações.
 3. Algo falhou: **New issue** › **Problema / Bug**. Teve uma ideia: **New issue** › **Ideia / Feature request**.
 
-## Desligar um interruptor
+## Ligar e desligar recursos
 
-Um **interruptor** é uma chave liga e desliga para um recurso novo. Quando existir um, ele fica na tela **Geral**, no grupo
-**Recursos em teste**: desligue a chave e o app volta a se comportar como antes, sem reiniciar. Nesta versão não há
-nenhum interruptor; a lista fica em `docs/interruptores.md`, no GitHub.
+Na tela **Geral**, estes recursos têm uma chave. Ela vale na hora, sem reiniciar o app:
+
+- **Recursos:** silenciar o Playnite enquanto um jogo roda, ocultar a barra de tarefas, a tela preta atrás de tudo e esconder o
+  mouse.
+- **Lojas de jogos:** quais lojas o app abre em silêncio no começo da transmissão. Só a Steam vem ligada.
+- **Debug:** ferramentas para investigar um problema.
+- **Recursos em teste:** só aparece quando há um recurso novo que ainda não passou no teste do aparelho. Nesta versão não há
+  nenhum.
+
+A lista completa, com o que cada chave faz, fica em `docs/interruptores.md`, no GitHub.
 
 ### Jogo que não deve ser pausado
 
-O overlay sempre pausa o jogo (a tela Controle mostra "Obrigatório"). Para um jogo específico não ser pausado:
-1. Feche o SunshineHelper (bandeja, **Sair**) e abra `%APPDATA%\SunshineHelper\settings.json` no Bloco de Notas.
+O overlay sempre congela o jogo enquanto está aberto (a tela **Controle** mostra "Obrigatório"). Jogos online podem cair, e
+alguns com anticheat não podem ser congelados. Para um jogo específico não ser congelado:
+
+1. Feche o SunshineHelper (bandeja, **Sair**) e abra `%LOCALAPPDATA%\SunshineHelper\settings.json` no Bloco de Notas.
 2. Dentro de `"controller"` › `"overlay"`, ponha o nome do programa do jogo (como no Gerenciador de Tarefas, sem `.exe`):
-   `"pauseExceptions": ["MeuJogo"]`. Salve e abra o SunshineHelper. Deu certo se o app abre sem aviso de erro e o `app.log`
-   diz `not paused: 'MeuJogo' is in the pause exceptions` ao abrir o overlay sobre esse jogo.
+   `"pauseExceptions": ["MeuJogo"]`.
+3. Salve e abra o SunshineHelper. Deu certo se a tela **Controle** mostra "1 jogo" em **Exceções**.
 
 ## Voltar à versão anterior
 
 1. Feche o SunshineHelper (bandeja, **Sair**).
 2. Em **Releases**, baixe o zip da versão anterior.
-3. Descompacte na mesma pasta, substituindo os arquivos, e abra o app. As configurações ficam em
-   `%LOCALAPPDATA%\SunshineHelper`, fora da pasta do app, e não são apagadas. Atenção: uma versão anterior à
-   `preview.15`, ao salvar, apaga os combos próprios dos perfis.
-4. Se a tela **Geral** disser que a permissão de administrador precisa de atualização, clique em **Atualizar**.
+3. **Só se for voltar para a `v0.1.0`:** ela não lê as configurações novas e abre sem perfis. Em `%LOCALAPPDATA%\SunshineHelper`,
+   guarde uma cópia do `settings.json` em outra pasta, copie para o lugar dele o arquivo
+   `backups\settings-v2-antes-da-migracao.json` e troque o nome da cópia para `settings.json`. O que você mudou depois de
+   atualizar não está nessa cópia.
+4. Descompacte o zip na mesma pasta, substituindo os arquivos, e abra o app. As configurações ficam fora da pasta do app e não
+   são apagadas.
+5. Se a tela **Geral** mostrar **Atualizar** ou **Reinstalar** na permissão de administrador, clique.
 
 ## Desinstalar
 
-1. Na tela **Geral**, se você ligou: desmarque "Iniciar com o Windows, minimizado na bandeja" e clique em **Remover**
-   na permissão de jogos de administrador e na extensão do Playnite.
+1. Na tela **Geral**, se você ligou: desmarque **Iniciar com o Windows** e clique em **Remover** na permissão de jogos de
+   administrador e na extensão do Playnite.
 2. Feche o app pela bandeja (**Sair**).
 3. No Sunshine, apague de **Command Preparations** os dois comandos do `SunshineHelper.Trigger.exe` (e os opcionais que
    abrem o app, se você os colocou). Se você usou o porteiro, recoloque no campo **Command** do app o caminho do
@@ -70,7 +94,7 @@ O overlay sempre pausa o jogo (a tela Controle mostra "Obrigatório"). Para um j
 
 - O **Playnite** é o único launcher (a "estante" que abre os jogos) com que o app trabalha.
 - O **RTSS** é o único limitador de FPS usado.
-- **Planejado, ainda não existe:** monitor virtual, instalação completa e novo visual.
+- **Planejado, ainda não existe:** instalador, vários monitores e monitor virtual.
 
 ### O que o SunshineHelper faz — e o que não faz
 
@@ -102,8 +126,9 @@ seu conjunto vai pedir os próprios testes.
   para o RTSS reconhecer o app e não aplicar no overlay o limite de quadros do jogo.
 - `SunshineHelper.Trigger.exe`: o auxiliar que o Sunshine chama no começo e no fim da transmissão.
 - `SunshineHelper.Elevated.exe`: usado só se você permitir fechar jogos de administrador (veja mais abaixo); o Sunshine nunca o executa.
-- `SunshineHelper.LaunchWait.exe`: o porteiro, que faz a transmissão acabar quando você fecha o Playnite (opcional; veja "Fechar o Playnite encerra a transmissão" abaixo).
-- `playnite-extension`: a extensão do Playnite que dá o nome do jogo aos avisos (opcional; veja "Nome do jogo (Playnite)" abaixo).
+- `SunshineHelper.LaunchWait.exe`: o porteiro, que abre o Playnite e faz a transmissão acabar quando ele fecha (veja "Fechar o
+  Playnite encerra a transmissão" abaixo).
+- `playnite-extension`: a extensão que liga o Playnite ao app (veja "Extensão do Playnite" abaixo).
 - `LICENSE` e este `LEIA-ME.md`.
 
 Confira o zip com o `SHA256SUMS.txt` da página da versão (no PowerShell: `Get-FileHash .\arquivo.zip`; o valor
@@ -116,17 +141,19 @@ tem de ser igual ao do arquivo).
 - **Sem instalador:** descompacte numa pasta sua (por exemplo `C:\Programas\SunshineHelper`) e abra o
   `SunshineHelper.exe`.
 - **O app precisa estar aberto antes da transmissão.** Se estiver fechado, o auxiliar desiste em 2 s e a
-  transmissão começa sem perfil. Para abrir junto com o Windows, marque na tela **Geral** a opção
-  "Iniciar com o Windows, minimizado na bandeja" (não precisa de administrador; também dá para desligar em
+  transmissão começa sem perfil. Para abrir junto com o Windows, já na bandeja, marque na tela **Geral** a opção
+  **Iniciar com o Windows** (não precisa de administrador; também dá para desligar em
   Configurações do Windows, Aplicativos, Inicializar). Se você já tinha um atalho em `shell:startup`, apague-o.
   Atenção: o Windows abre o app a partir da pasta em que ele está; se você mover a pasta, abra o `.exe` de lá
   uma vez e o app corrige o caminho sozinho.
+- **Só o monitor principal** é tratado: resolução, HDR e telas de espera.
 - Testado até agora só em Windows 11 com o Sunshine para Windows, RTSS 7.3.x e Playnite.
 
 ## Configurar (uma vez)
 
 1. Abra o `SunshineHelper.exe`. Na tela **Geral**, informe o caminho do `sunshine.log` do Sunshine (botão
-   "Procurar"). No Sunshine, o nível de log deve ser **Debug** (o app avisa no Painel se estiver baixo).
+   **Procurar...**). No Sunshine, em **Configuration** › **General**, o nível de log deve ser **Debug** (o app avisa no Painel se
+   estiver baixo).
 2. Na tela **Perfis**, crie um perfil (nome do aparelho como aparece no Moonlight, resolução, HDR, limite de FPS).
    Um perfil marcado como padrão vale quando nenhum nome bate.
 3. No Sunshine (página web, **Applications**, o app que abre o Playnite, **Command Preparations**), adicione:
@@ -144,15 +171,21 @@ tem de ser igual ao do arquivo).
    a primeira transmissão pode começar sem perfil. Para dar tempo, ponha entre os dois um comando de espera:
    `cmd /c ping -n 6 127.0.0.1 >nul` (custa uns 5 s em toda transmissão). Ele não abre uma segunda cópia se o app
    já estiver aberto. Na **Undo** não é preciso nada para o app.
-4. **Limite de FPS (RTSS):** se o perfil limita o FPS e o app ainda não pode gravar o perfil do RTSS, a tela
+4. **Controle:** o overlay e os combos só leem um controle no estilo Xbox 360, criado pelo ViGEmBus 1.22. No Sunshine, em
+   **Configuration** › **Input**, escolha Xbox 360 como tipo de controle (`gamepad = x360`) e o ViGEmBus como driver
+   (`gamepad_driver = vigembus`). Se faltar algo, a tela **Painel** diz o quê; o app não muda o Sunshine sozinho.
+5. **Limite de FPS (RTSS):** se o perfil limita o FPS e o app ainda não pode gravar o perfil do RTSS, a tela
    Perfis mostra um aviso com o botão **Reparar**. O Windows pede confirmação uma vez e libera só esse arquivo.
    O RTSS precisa estar aberto para o limite valer.
+6. **Recomendado:** use o porteiro e instale a extensão do Playnite, nas seções abaixo. Vários recursos dependem deles.
 
 ## Fechar o Playnite encerra a transmissão (porteiro, opcional)
 
-Se o Playnite já estiver aberto quando a transmissão começa, o Sunshine perde o rastro dele e fechar o Playnite não
-encerra a transmissão. O porteiro resolve: ele abre o Playnite e só sai quando não sobrar nenhum Playnite em tela
-cheia aberto.
+O porteiro é um programa pequeno que abre o Playnite no lugar do Sunshine e só sai quando não sobrar nenhum Playnite em tela
+cheia aberto. Assim, fechar o Playnite encerra a transmissão, mesmo que ele já estivesse aberto antes.
+
+Ele é opcional, mas é por ele que o app sabe que a transmissão é a do Playnite. **Sem o porteiro, estes recursos não
+funcionam:** esconder o mouse, a barra de tarefas e a área de trabalho, **Encerrar sessão** e **Modo desktop**.
 
 1. No Sunshine (página web, **Applications**, o app do Playnite, **Edit**), no campo **Command**, troque o caminho do
    Playnite por (as duas partes entre aspas):
@@ -163,6 +196,10 @@ cheia aberto.
 2. Confira em **Command Preparations** que **Do** termina em `SunshineHelper.Trigger.exe" start` e **Undo** em
    `SunshineHelper.Trigger.exe" end`, sem aspas depois de `start` e de `end`.
 3. Salve.
+
+Se o Playnite já estiver aberto quando a transmissão começa, sem jogo rodando, o porteiro pede para ele fechar e o abre de novo
+em tela cheia. Se ele estava em modo janela, a área de trabalho pode aparecer por alguns segundos, e o modo janela volta no fim.
+Em casos raros ele não volta: basta abrir o Playnite de novo.
 
 Para voltar ao que era, recoloque no campo **Command** só o caminho do Playnite. No `app.log` o porteiro grava uma
 linha `launchWait:` ao abrir e outra ao sair. Se o Playnite não aparecer em 30 s, ele sai e a transmissão acaba. Se
@@ -182,21 +219,21 @@ Windows só aceita se a placa de vídeo oferecer essa resolução como "maior qu
   resoluções) se a resolução desejada aparece. Se ela não aparecer ali, o app também não consegue aplicá-la.
 
 Se o perfil pedir uma resolução que o driver não oferece, o app **não derruba a transmissão**: ele registra
-"Troca de resolução recusada pelo driver de vídeo" no `app.log` e a sessão segue com a resolução que estava.
+"Troca de resolução recusada pelo driver de vídeo" no `app.log`, o overlay avisa quando for aberto, e a sessão segue com a
+resolução que estava.
 
 ## Fechar o jogo com o controle (opcional)
 
-Na tela **Geral**, a caixa **Fechar o jogo com o controle** vem desligada. Ligada, durante uma transmissão você
-segura **Select + Y por 5 segundos** no controle e o app fecha o jogo que está na frente. Ele só olha o controle
-durante a transmissão.
+Na tela **Geral**, a opção **Fechar o jogo com o controle** vem desligada. Ligada, durante uma transmissão você
+segura **View + Y por 5 segundos** no controle (View é o botão que já se chamou Select) e o app fecha o jogo que está na frente.
+Sem ela, dá para fechar o jogo pelo overlay.
 
 - **Como fecha:** primeiro pede para o jogo fechar, como se você clicasse no X (o jogo pode salvar ou perguntar
   "tem certeza?"). Se o jogo não fechar em 5 s, segure o combo **de novo em até 15 s** para encerrá-lo. Existe a
-  opção de encerrar sem pedir confirmação, desligada de fábrica.
-- **O que nunca fecha:** o Windows, o Sunshine, este app, o launcher da lista da tela Geral (Playnite, por
-  exemplo) e tudo que já estava aberto antes da transmissão. Depois que o jogo fecha, o combo fica parado por
-  5 s, para não atingir o launcher que volta para a frente. Por isso **preencha a lista de programas do launcher**.
-- **No Sunshine**, deixe a opção `gamepad` em `x360`: um controle virtual no estilo PlayStation não é visto.
+  opção **Encerrar o jogo sem pedir confirmação**, desligada de fábrica.
+- **O que o combo nunca fecha:** o Windows, o Sunshine, este app, o Playnite, os programas da lista **Programas a fechar no fim
+  da transmissão** (tela Geral) e tudo que já estava aberto antes da transmissão. Depois que o jogo fecha, o combo fica parado
+  por 5 s, para não atingir o que volta para a frente.
 - **Jogo como administrador:** o app não é administrador e o Windows não deixa ele fechar sozinho um programa que
   é. Com a permissão da seção abaixo, o combo fecha esses jogos também. Se o Playnite está com "Run as elevated" no
   Sunshine, os jogos dele ficam todos elevados; se o jogo não precisa disso, o melhor é desmarcar "Run as elevated"
@@ -208,24 +245,24 @@ durante a transmissão.
 
 ### Fechar jogos de administrador (opcional)
 
-Alguns jogos só abrem como administrador. Para o app conseguir fechá-los sem ele mesmo virar administrador, na
-tela **Geral**, em "Jogos que rodam como administrador", clique em **Permitir fechar jogos de administrador** e
+Alguns jogos só abrem como administrador. Para o app conseguir fechá-los e congelá-los sem ele mesmo virar administrador, na
+tela **Geral**, em **Jogos que rodam como administrador**, clique em **Permitir fechar jogos de administrador** e
 confirme o aviso do Windows (uma vez só).
 
 - **O que isso faz:** copia o `SunshineHelper.Elevated.exe` para `C:\Program Files\SunshineHelper` e cria uma
-  tarefa agendada chamada "SunshineHelper Close Elevated Game". Ela só roda quando o app pede, e só fecha um jogo
+  tarefa agendada chamada "SunshineHelper Close Elevated Game". Ela só roda quando o app pede, e só age sobre um jogo
   que roda como administrador, é seu, tem janela e foi aberto pelo Sunshine.
 - **Desfazer:** botão **Remover**, no mesmo lugar (outro aviso do Windows). Apaga a tarefa e a cópia.
-- **Depois de atualizar o app:** se a tela disser "precisa atualizar", clique em **Atualizar**.
-- **"Precisa reinstalar":** a permissão foi criada por uma versão até a `preview.22`. O app não a usa até você clicar em
-  **Reinstalar** (um aviso do Windows); a cópia antiga é apagada.
+- **Depois de atualizar o app:** se a tela disser que o app foi atualizado depois da permissão, clique em **Atualizar**.
+- **"Precisa reinstalar":** a permissão foi criada por uma versão antiga e não é usada até você clicar em
+  **Reinstalar** (um aviso do Windows).
 - **"Algo da permissão sumiu":** a cópia ou a tarefa foi removida, talvez pelo antivírus. Confira o histórico do
   antivírus e clique em **Reinstalar**. O app não restaura nada da quarentena nem cria exceções.
 - **Conta sem administrador:** a função fica indisponível.
 - **Com a permissão ligada,** o combo funciona igual para esses jogos: pede para fechar, e a segunda segurada
   encerra. Encerrar um jogo de administrador encerra só o jogo, não os programas que ele abriu. As proteções
-  continuam valendo (o launcher, a lista protegida e o que já estava aberto antes da transmissão).
-- **Sem a permissão,** o combo não fecha esses jogos e o log diz para usar o botão da tela Geral.
+  continuam valendo.
+- **Sem a permissão,** o combo não fecha esses jogos, e o overlay abre sem congelá-los.
 - **Se o log disser que a tarefa recusou,** o motivo vem junto. Por exemplo, "not started by Sunshine": o jogo não
   foi aberto pelo Sunshine (nem pelo Playnite que o Sunshine abriu).
 - **Se aparecer um código:** `40` o aviso do Windows não deu administrador; `41` o app não achou o
@@ -235,11 +272,10 @@ confirme o aviso do Windows (uma vez só).
   `46` a pasta em `Program Files` não é segura (é um atalho para outro lugar) e nada foi instalado; `30` erro
   inesperado.
 
-## Nome do jogo como está no Playnite (opcional)
+## Extensão do Playnite (opcional, recomendada)
 
-Por padrão os avisos mostram o nome do programa (o nome do arquivo do jogo). Se você usa o Playnite, uma extensão
-pequena faz o app mostrar o nome que o Playnite mostra (o nome do jogo), no aviso de fechar o jogo e nas perguntas da
-tela Janelas do overlay.
+A extensão é um complemento pequeno que conta ao app o que o Playnite está fazendo. Sem ela, o app continua aplicando o perfil e
+devolvendo o PC, mas os avisos mostram o nome do arquivo do jogo, e a tela de espera não aparece quando um jogo está abrindo.
 
 1. Na tela **Geral**, na seção **Extensão do Playnite**, confira a pasta de dados do Playnite. No Playnite instalado, o app
    já a preenche (`%AppData%\Playnite`); no portátil, é a própria pasta do programa. **Escolher…** abre a janela de pastas.
@@ -248,103 +284,113 @@ tela Janelas do overlay.
 3. Pronto. Para tirar, clique em **Remover** (e reinicie o Playnite). Quando o app trouxer uma versão nova da extensão, o
    botão vira **Atualizar**.
 
-O que ela faz: quando um jogo abre, anota o nome dele, o número do processo e a pasta num arquivo do app
-(`%LocalAppData%\SunshineHelper\playnite-game.json`); quando o jogo fecha, apaga o arquivo. Não lê mais nada do Playnite,
-não usa a rede e só roda dentro do Playnite. O app só escreve na pasta `Extensions\SunshineHelper.PlayniteBridge` e nunca em
-uma pasta de mesmo nome que não seja a dele. O nome só aparece; ele nunca decide o que é fechado ou pausado. Sem a extensão,
-tudo funciona como antes. Jogos de administrador só casam pelo número do processo.
+O que ela faz:
 
-**Música do Playnite voltando por baixo do jogo:** no modo tela cheia, trocar a resolução ou o HDR com o jogo aberto
-pode fazer a música de fundo do Playnite voltar. A causa é uma opção do próprio Playnite. Para evitar, no Playnite em tela
-cheia abra o menu › **Configurações** › **Áudio** e desmarque **Silenciar quando em segundo plano**. O Playnite continua
-silenciando a música enquanto o jogo roda; a diferença é que, sem jogo aberto, a música segue tocando quando ele fica atrás
-de outra janela. A extensão 0.3.0 não mexe mais na música (a 0.2.0 tentava, sem efeito): na tela **Geral**, clique em
-**Atualizar** na seção da extensão e reinicie o Playnite.
+- conta ao app quando um jogo está abrindo, abriu ou fechou, com o nome, a capa, a pasta e o número do processo dele;
+- durante a transmissão, ajusta opções do Playnite para ele continuar na tela quando um jogo abre ou fecha, e as devolve no fim;
+- durante a transmissão, segura por um instante (até 0,15 s) os cliques dos analógicos, para o combo do overlay não abrir os
+  filtros do Playnite;
+- acrescenta ao menu do Playnite o item **SunshineHelper: Restaurar o PC**, que devolve a tela, o HDR e o limite de FPS.
+
+Ela troca arquivos pequenos com o app em `%LOCALAPPDATA%\SunshineHelper`, não usa a rede e só roda dentro do Playnite. O app só
+escreve na pasta `Extensions\SunshineHelper.PlayniteBridge`, e nunca em uma pasta de mesmo nome que não seja a dele.
+
+**Música do Playnite:** enquanto um jogo aberto pelo Playnite roda na transmissão, o app silencia o Playnite no volume por
+aplicativo do Windows, e tira o mudo quando o jogo fecha ou a transmissão acaba. Se você já o tinha silenciado, nada muda. Se
+preferir desligar esse recurso (tela **Geral**, **Recursos**) e a música voltar por baixo do jogo depois de uma troca de
+resolução ou HDR, desmarque no Playnite em tela cheia: menu › **Configurações** › **Áudio** › **Silenciar quando em segundo
+plano**.
 
 ## Overlay pelo controle (L3 + R3)
 
-Durante uma transmissão, segure **L3 + R3 por 3 segundos** (apertar os dois direcionais analógicos) e abre uma faixa
-escura na direita da tela, por cima do jogo. Ela vem **ligada** e se controla só pelo controle: o direcional move, **A**
-escolhe e **B** volta ou fecha. Ela tem quatro ações. **Restaurar agora** devolve a resolução, o HDR e o
-limite de FPS ao que eram antes da transmissão **sem encerrar a transmissão** (o launcher continua aberto, e os
-combos só voltam na próxima transmissão). **Perfis** troca de perfil na hora (**A** aplica, sem pergunta) e **Ajustes**
-muda a resolução, o HDR e o limite de FPS (esquerda e direita mudam o valor, **A** aplica tudo junto, **Y** volta aos
-valores do perfil, **X** salva no perfil, **B** sai sem aplicar). Em qualquer linha, **Original** é como estava antes da transmissão.
-**Criar perfil para este aparelho:** num aparelho sem perfil próprio, a
-última linha de **Perfis** cria o perfil dele com o que está em uso, e o perfil padrão não muda. Com o perfil padrão em uso,
-o **X** de Ajustes e recursos faz o mesmo. Ele pergunta antes (A cria, B cancela).
-**Encerrar sessão:** a última linha do **Início** pede para o jogo e o
-Playnite fecharem e a transmissão termina, sem o menu do Moonlight. Ela pergunta antes (A encerra, B cancela). A linha fica apagada quando a
-transmissão não abriu o Playnite pelo Sunshine Helper (por exemplo, no app Desktop). Uma
-tela "Encerrando a sessão" cobre tudo até a transmissão acabar, também quando você sai pelo menu
-do Playnite.
-- **Jogo que não fecha:** com a janela ainda aberta depois de 15 segundos, a tela pergunta se você quer encerrar o jogo ou vê-lo. Se a janela
-  sumiu e o programa ficou preso, o app o encerra 45 segundos depois. Vale também para o combo de fechar o jogo e para "Sair do Jogo" no
-  Moonlight. Se você saiu pelo menu do jogo, ele pergunta antes. Jogo de administrador preso sem janela não é encerrado.
-- **Outro programa segurando a transmissão:** uma loja que o Playnite abriu (como a Battle.net) recebe o pedido para fechar e, depois de 15
-  segundos, é encerrada. Outro programa com janela, ou um da sua lista de protegidos, nunca é encerrado sozinho: a tela pergunta. O que já
-  estava aberto antes da transmissão não é tocado.
+Durante uma transmissão, segure **L3 + R3 por 3 segundos** (apertar os dois analógicos), e um painel abre na direita da tela, por
+cima do jogo. Ele vem **ligado** e se controla só pelo controle: o direcional move, **LB** e **RB** trocam de aba, **A** escolhe
+e **B** volta ou fecha. Enquanto ele está aberto, o jogo fica congelado (imagem e som) por até 10 minutos.
 
-**Tela de espera que demora:** depois de 15 segundos conectando, abrindo ou fechando um jogo, ela mostra uma saída no **B** ("Voltar ao
-Playnite" ou "Ver a tela"). Para continuar esperando, não aperte nada.
+| Aba | O que tem |
+|---|---|
+| **Início** | O jogo aberto e há quanto tempo a transmissão dura. **Voltar ao Playnite**, **Fechar o jogo** e **Encerrar sessão**. Se o perfil limita o FPS e o RTSS está fechado, a linha **RTSS fechado** o abre |
+| **Perfis** | Troca de perfil na hora, sem pergunta. **Criar perfil para este aparelho** aparece quando o aparelho não tem perfil próprio |
+| **Ajustes e recursos** | Resolução, HDR, limite de FPS, **Telemetria do RTSS** (os números de desempenho sobre o jogo) e **Mouse** (mostrar ou esconder) |
+| **Janelas** | As janelas abertas, como no Alt + Tab, para trazer à frente, fechar ou finalizar |
+| **Atalhos** | Envia teclas ao jogo |
+| **Controle** | Os dois combos: botões, tempo de segurar e para quem valem |
+| **Problema** | **Restaurar agora**, **Modo desktop** e **Gerar relatório** |
 
-**Modo desktop:** na aba **Problema**, mostra o Windows para você corrigir um erro, como uma loja travada, sem encerrar a transmissão. Não
-abra jogos por ali. O jogo fica pausado por até 10 minutos, e um cartão no canto da tela tem o botão "Voltar ao Playnite". Para clicar com o controle,
-ligue o modo mouse do Moonlight: no Xbox, View + Menu e "Enter Mouse Mode"; nos outros aparelhos, segure Menu por 1 segundo. Com um jogo de administrador aberto,
-ele não abre: feche o jogo antes.
+Na aba **Início**, o **LB** leva direto à aba **Problema**.
 
-**Salvar no perfil:** depois de aplicar com **A**, o **X** grava no perfil em uso só o que você mudou à
-mão, para valer nas próximas transmissões. Ele pergunta antes, mostrando cada mudança (A confirma, B cancela). O resto do
-perfil não muda, inclusive o que segue o aparelho. "Original" vira "Deixar como está", e "Sem limite" de FPS fica de fora,
-porque o perfil não guarda esse valor. O X fica apagado (e diz por quê) quando há mudança ainda não aplicada, quando não
-há perfil em uso ou quando nada difere do perfil. Se a tela Perfis do app estiver aberta, ela mostra o perfil novo. O fim da
-transmissão sempre volta ao estado de antes de conectar, qualquer que seja o perfil ou o ajuste em uso. **Atalhos** envia um atalho de teclado ao jogo (**A**): o overlay fecha, o foco volta ao jogo e as teclas são enviadas
-(de fábrica: Alt + F4, Alt + Tab, Win + D e Esc; você cria, edita, apaga e restaura na tela **Atalhos** do app). Um jogo
-aberto como administrador ignora essas teclas. **Janelas** lista as janelas abertas como o Alt+Tab, a da
-frente primeiro, com etiquetas (administrador, minimizada, launcher, protegido, aberto antes). **A** traz a janela à frente
-(o overlay fecha e o foco vai para ela), **X** pede para ela fechar, como clicar no X (todas, menos Windows, Sunshine, este app
-e o launcher), e **Y** finaliza o programa, também um que já estava aberto antes da transmissão (menos o Windows, o Sunshine, este app, o
-launcher, a sua lista de protegidos e os programas de administrador abertos antes). X e Y perguntam antes (A confirma, B cancela); quando um botão não vale, a tela diz
-por quê. Programas de administrador vão pela permissão da tela Geral e só os abertos pelo Sunshine. Com a pausa do jogo
-ligada, o jogo volta a rodar antes de X ou Y. O título das janelas não vai para o log. Trocar o HDR com a transmissão rolando faz a tela reconectar: a imagem pode
-demorar alguns segundos para voltar.
+### Voltar, fechar e encerrar
 
-- **Foco:** o app tenta pôr o overlay na frente e devolver o foco ao jogo quando você fecha. Se o Windows recusar,
-  ele tenta de novo de outras duas formas (um pedido simples, depois com uma tecla sem uso, depois juntando a entrada da
-  janela que está na frente), e o log diz qual funcionou (`took the focus (...)`). Se nenhuma funcionar, o overlay
-  funciona assim mesmo, mas o jogo também pode receber os botões. Com um **jogo de
-  administrador** na frente, o Windows não deixa o app pegar a frente; com a permissão da tela Geral ("Permitir fechar
-  jogos de administrador", clicando em **Atualizar** se ela já estava dada), a tarefa de administrador pede a frente
-  para o overlay (com a pausa ligada, logo depois de pausar). Depois de trocar HDR ou resolução pelo overlay, se outro
-  programa (como o Playnite) pegar a frente, o overlay pede a frente de novo, para que fechá-lo ainda devolva o jogo.
-  **Mesmo com o foco, alguns jogos continuam lendo o
-  controle em segundo plano** (já aconteceu com um jogo de administrador): para esses, use a pausa abaixo.
-- **Pausar o jogo:** alguns jogos continuam lendo o controle mesmo com o overlay na frente. Na tela **Controle**, marque
-  "Pausar o jogo enquanto o overlay está aberto" (vem desmarcada): o jogo congela (imagem e som) até o overlay fechar. Jogos
-  online podem cair e alguns jogos com anticheat não deixam; jogos abertos como administrador pausam com a permissão da tela Geral ("Permitir fechar jogos de administrador"; se ela já estava dada, clique em **Atualizar**). O jogo
-  sempre volta ao fechar o overlay, ao sair do app, ao abrir o app depois de uma queda ou depois de 10 minutos.
-- **Combo que incomoda menos:** os botões do combo também chegam ao jogo e ao launcher no instante em que você aperta (no
-  Playnite, R3 abre os filtros). Os gatilhos **LT** e **RT** valem no combo e quase nunca fazem algo em menus: experimente
-  gravar **LT + RT + Select** na tela **Controle**. O combo de fábrica continua **L3 + R3**; ele será trocado depois que
-  você contar qual candidato não faz nada no seu launcher.
-- **Mudar ou desligar:** na tela **Controle** você grava outro combo, muda o tempo, desliga o overlay, desliga a troca
-  de foco ou marca a pausa do jogo. O combo do overlay não pode ser igual ao de fechar o jogo.
-- **Gravar pelo próprio overlay:** o overlay tem a entrada **Controle**. Nela você vê os dois combos
-  (de onde vêm: global ou deste perfil), muda o tempo com esquerda/direita e grava com o mesmo controle que navega: **Gravar
-  para todos** ou **Gravar para este perfil**. Enquanto grava, o overlay não navega e os combos ficam parados. Solte tudo,
-  aperte e segure os botões novos e solte: **A** salva, **X** grava de novo, **B** cancela (10 s sem apertar cancela sozinho).
-  Um combo novo **do overlay** só vale depois de você segurá-lo uma vez (15 s); sem isso, fica o de antes, para você não
-  ficar trancado fora. O combo do overlay não pode ser desligado de dentro do overlay (só na tela do app).
-- **Combo por perfil:** na tela **Perfis**, em **Editar perfil**, a aba **Controle** mostra os dois combos daquele perfil:
-  o padrão (o da tela **Controle**), ou um combo só dele (gravado com um controle ligado ao PC, ou pelo overlay durante a
-  transmissão). No app, o combo gravado só vale depois de **Salvar**; o tempo de segurar só de um perfil muda na aba
-  **Controle** do overlay. Serve
-  para o controle do celular, que já usa **Select + Y** para parear: no perfil do celular, grave outro combo para fechar o
-  jogo (por exemplo LB + RB + Y). Trocar de perfil pela tela Ajustes do overlay troca os combos em até 1 s. A tela
-  **Controle** do app continua sendo a dos combos globais e avisa quais perfis têm combo próprio.
-- **Só controle estilo Xbox 360:** o overlay só lê esse tipo de controle; deixe a opção `gamepad` do Sunshine em `x360`.
-- **Jogo em tela cheia exclusiva:** nesse modo o Windows pode esconder o overlay. Se acontecer, use a tela cheia em
-  janela do jogo.
+- **Voltar ao Playnite** traz o Playnite para a frente e deixa o jogo congelado atrás, por até 10 minutos.
+- **Fechar o jogo** pergunta antes e pede para o jogo fechar, como clicar no X dele. Se ele não fechar, escolha de novo em até
+  15 segundos para encerrá-lo.
+- **Encerrar sessão** pergunta antes, pede para o jogo e o Playnite fecharem e termina a transmissão, sem o menu do Moonlight.
+  Uma tela "Encerrando a sessão" cobre tudo até ela acabar, também quando você sai pelo menu do Playnite. A linha fica apagada
+  quando a transmissão não abriu o Playnite pelo porteiro (por exemplo, no app Desktop).
+- **Jogo que não fecha:** com a janela ainda aberta depois de 15 segundos, a tela pergunta se você quer encerrar o jogo ou vê-lo.
+  Se a janela sumiu e o programa ficou preso, o app o encerra 45 segundos depois. Vale também para o combo de fechar o jogo e para
+  "Sair do Jogo" no Moonlight. Se você saiu pelo menu do jogo, ele pergunta antes. Jogo de administrador preso sem janela não é
+  encerrado.
+- **Outro programa segurando a transmissão:** uma loja que o Playnite abriu (como a Battle.net) recebe o pedido para fechar e,
+  depois de 15 segundos, é encerrada. Outro programa com janela, ou um da sua lista de protegidos, nunca é encerrado sozinho: a
+  tela pergunta. O que já estava aberto antes da transmissão não é tocado.
+
+### Telas de espera
+
+Enquanto a transmissão conecta e um jogo abre ou fecha, uma tela do app cobre o Windows no monitor principal. Se demorar mais de
+15 segundos, ela mostra uma saída no **B** ("Voltar ao Playnite" ou "Ver a tela"). Para continuar esperando, não aperte nada.
+
+### Perfis e ajustes
+
+- **Ajustes:** esquerda e direita mudam o valor, **A** aplica tudo junto, **Y** volta aos valores do perfil e **B** sai sem
+  aplicar. **Original** é como estava antes da transmissão. Trocar o HDR com a transmissão rolando faz a tela reconectar: a
+  imagem pode demorar alguns segundos para voltar.
+- **Salvar no perfil:** depois de aplicar com **A**, o **X** grava no perfil em uso só o que você mudou à mão, para valer nas
+  próximas transmissões. Ele mostra cada mudança e pergunta antes. "Original" vira "Deixar como está", e "Sem limite" de FPS fica
+  de fora, porque o perfil não guarda esse valor.
+- **Criar perfil para este aparelho**, a última linha de **Perfis**, cria um perfil com o que está em uso. O perfil padrão não
+  muda. Com o perfil padrão em uso, o **X** de **Ajustes e recursos** faz o mesmo.
+- O fim da transmissão sempre volta ao estado de antes de conectar, qualquer que seja o perfil ou o ajuste em uso.
+
+### Janelas e atalhos
+
+- **Janelas:** **A** traz a janela à frente, **X** pede para ela fechar, como clicar no X, e **Y** finaliza o programa. X e Y
+  perguntam antes; quando um botão não vale, a tela diz por quê. O X não vale para o Windows, o Sunshine, este app e o Playnite.
+  O Y também não vale para a sua lista de protegidos nem para programas de administrador abertos antes da transmissão.
+- **Atalhos:** de fábrica, Alt + F4, Alt + Tab, Win + D e Esc. O overlay fecha, o foco volta ao jogo e as teclas são enviadas.
+  Você cria, edita e apaga na tela **Atalhos** do app. Um jogo aberto como administrador ignora essas teclas.
+
+### Problema: consertar sem sair da transmissão
+
+- **Restaurar agora** devolve a resolução, o HDR e o limite de FPS ao que eram antes, **sem encerrar a transmissão**. Os combos
+  param até a próxima transmissão.
+- **Modo desktop** mostra o Windows para você corrigir um erro, como uma loja travada. Não abra jogos por ali. O jogo fica
+  pausado por até 10 minutos, e um cartão no canto da tela tem o botão "Voltar ao Playnite". Para clicar com o controle, ligue o
+  modo mouse do Moonlight: no Xbox, View + Menu e "Enter Mouse Mode"; nos outros aparelhos, segure Menu por 1 segundo. Com um
+  jogo de administrador aberto, ele não abre: feche o jogo antes.
+- **Gerar relatório** guarda no PC um arquivo para investigar o problema (veja "Problemas", no fim).
+
+### Combos
+
+- **Mudar ou desligar:** na tela **Controle** do app você grava outro combo, muda o tempo, desliga o overlay ou a troca de foco.
+  O combo do overlay não pode ser igual ao de fechar o jogo.
+- **Gravar pelo próprio overlay:** na aba **Controle**, escolha **Mudar os botões** e depois **Só neste perfil** ou **Em todos os
+  perfis**. Solte tudo, aperte e segure os botões novos e solte: **A** salva, **X** grava de novo, **B** cancela (10 s sem apertar
+  cancela sozinho). Um combo novo **do overlay** só vale depois de você segurá-lo uma vez, em até 15 s; sem isso, fica o de antes,
+  para você não ficar trancado fora.
+- **Combo por perfil:** na tela **Perfis**, em **Editar perfil**, a aba **Controle** mostra os combos daquele aparelho. Serve, por
+  exemplo, para um celular cujo controle já usa View + Y para parear. O combo gravado ali só vale depois de **Salvar**.
+- **Combo que incomoda menos:** os botões do combo também chegam ao jogo no instante em que você aperta. Se isso atrapalhar, grave
+  um combo com os gatilhos, como **LT + RT + View**: eles quase nunca fazem algo em menus.
+
+### Foco e tela cheia
+
+- **Foco:** o app põe o overlay na frente e devolve o jogo quando você fecha. Se o Windows recusar, o overlay funciona assim
+  mesmo, mas o jogo também pode receber os botões. Sobre um jogo de administrador, é preciso a permissão da tela **Geral**.
+- **Jogo em tela cheia exclusiva:** nesse modo o Windows pode esconder o overlay. Se acontecer, use a tela cheia em janela do
+  jogo.
+- **Sobre o Playnite, sem jogo aberto:** em casos raros o overlay para por até cerca de meio segundo. Os botões apertados nesse
+  tempo não se perdem.
 
 ## O que o app não cobre
 
@@ -356,23 +402,22 @@ demorar alguns segundos para voltar.
   ligar o HDR com uma mensagem clara, avisa no Painel e no `app.log` e a transmissão continua **sem HDR**. Nesse
   caso, deixe o HDR do perfil como "Deixar como está".
 - **Taxa de atualização:** o app não a muda (só resolução, HDR e limite de FPS).
-- Mais de um monitor: planejado para o marco 0.2; até lá, o app age só sobre o monitor principal.
-- **Overlay:** só lê controle estilo Xbox 360 (`gamepad` = `x360`); os atalhos de teclado não chegam a um jogo aberto como
-  administrador; em tela cheia exclusiva o Windows pode esconder o overlay; a pausa do jogo pode derrubar jogos online e
-  alguns anticheats não deixam. O que já foi testado num PC está em `docs/testes/INDICE.md`, no GitHub.
+- **Mais de um monitor:** planejado para uma versão futura; até lá, o app age só sobre o monitor principal.
+- O que já foi testado, e em que aparelho, está em `docs/testes/INDICE.md`, no GitHub.
 
 ## Como saber se funcionou
 
 - No **Painel**: "Transmissão ativa" durante a transmissão e "Nenhuma transmissão ativa" depois.
-- O app guarda um registro em `%LOCALAPPDATA%\SunshineHelper` (`app.log`). Na tela **Log** há o botão
-  "Gerar pacote de diagnóstico", que também está no menu da bandeja e no overlay (dados sensíveis são ocultados;
-  leia o arquivo antes de compartilhar).
-- A tela **Log** mostra o mesmo registro dentro do app, e a tela **Dispositivos** lista os aparelhos que já
-  conectaram e o perfil de cada um.
+- A tela **Dispositivos** lista os aparelhos que já conectaram e o perfil de cada um.
+- A tela **Log** mostra o registro do app, que fica em `%LOCALAPPDATA%\SunshineHelper\logs` (`app.log`).
 - Se o Sunshine for finalizado no meio da transmissão, o app restaura a tela sozinho em poucos segundos.
 
 ## Problemas
 
-Abra uma issue no GitHub com o pacote de diagnóstico. **Leia o arquivo antes de enviar.**
+Abra uma issue no GitHub com o pacote de diagnóstico: um arquivo de texto com o que o app, o Sunshine, o Playnite e o Windows
+registraram. Gere-o em **Gerar relatório**, na tela **Log**, no menu da bandeja ou na aba **Problema** do overlay. Nada é enviado
+sozinho, e os dados sensíveis são ocultados, mas **leia o arquivo antes de compartilhar**.
 
-- **"O Trigger sumiu":** se o `SunshineHelper.Trigger.exe` que o Sunshine está configurado para rodar não existir mais (o antivírus pode tê-lo posto em quarentena), o app mostra uma notificação e um texto no **Painel**. Ele confere ao abrir e a cada 30 s; só avisa, não restaura nada.
+- **"O Trigger sumiu":** se o `SunshineHelper.Trigger.exe` que o Sunshine está configurado para rodar não existir mais (o
+  antivírus pode tê-lo posto em quarentena), o app mostra uma notificação e um texto no **Painel**. Ele confere ao abrir e a cada
+  30 s; só avisa, não restaura nada.

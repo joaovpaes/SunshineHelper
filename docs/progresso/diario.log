@@ -425,3 +425,4 @@
 2026-12-25 | - | CE1 | testado no PC | #622 | - | AP4, 2026-12-25: bloco preso (23 a 23d), 0 falhas: pergunta aos 16 s, B deixa aberto, A encerra; sem janela, encerra aos 46 s; Encerrar sessao acaba sozinha | 484 | 0 | nao
 2026-12-25 | - | CE4 | testado no PC | #630 | - | AP4, 2026-12-25: bloco antes (24), 0 falhas: X pede, Y pergunta, B nao fecha nada, A encerra so ele e o jogo segue | 231 | 0 | nao
 2026-12-25 | - | E6 | feito | #635 | - | feat(release): Check the helper, Defender and the signature on every version (E6) | 293 | 0 | nao
+2026-12-25 | - | PV0 | feito | #636 | - | feat(features): Turn the five proven CE switches on by default (PV0) | 126 | 0 | nao
