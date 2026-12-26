@@ -2,10 +2,10 @@
 Última atualização: 2026-12-26 · estável `v0.1.0` · preview `v0.2.0-preview.8` (teste: #575)
 
 ## Agora
-- **Próximo: corrigir antes da `rc.1` (decisão do João, 2026-12-26):** 1) o PR do auxiliar e do porteiro (D-PAUSA-ADMIN-PLAYNITE-BACKUP);
-  2) D-CARTAO-FECHAR-NOME-ANTIGO; 3) instalar no PC, o João clica em **Atualizar** (auxiliar novo), provar com a cópia de segurança do
-  Playnite vencida; 4) os dois testes completos de novo; 5) issue "Teste da v0.2.0-rc.1" (rascunho: `docs/plano/briefings/issue-teste-rc1.md`)
-  → `checar_publicacao.py` → "pode promover" (ADR 0040)
+- **Próximo: provar as correções #638 e #639 (na `main` e no PC do João):** 1) ele clica em **Atualizar** (Geral › Jogos que rodam como
+  administrador); 2) `tablet_e2e.ps1 -Only copia-JR2` (4 min) na 1ª transmissão do dia, a partir de 27/12 à 0h, sem ninguém abrir o
+  Playnite antes; 3) os dois testes completos de novo, com autorização; 4) issue "Teste da v0.2.0-rc.1" (rascunho:
+  `docs/plano/briefings/issue-teste-rc1.md`) → `checar_publicacao.py` → "pode promover" (ADR 0040)
 - **Portão da `v0.2.0-rc.1` (#637), a refazer nos testes completos:** notas, guia e README conferidos; nenhum teste em quarentena.
   Exceção aceita pelo João (2026-12-26): um quadro de 358 ms no 2º teste (limite 250)
 - **Adiados para depois da `v0.2.0` (João), avisados nas notas e no guia:** D-MODO-JANELA-NAO-VOLTA-NO-SAIR e D-OVERLAY-TRANCO-PLAYNITE
@@ -17,7 +17,7 @@
 - **Plano até a `rc.1`, aceito pelo João em 2026-12-23:** `docs/plano/plano-2026-12-23.md` (causa, prova, código e decisões de cada etapa)
 - **O app publicado são dois arquivos** (`SunshineHelper.exe` e `PresentationFramework.dll`): sem a DLL ao lado, ele não abre (FL1)
 - **Com o João transmitindo:** não compilar, não dar push nem usar o tablet
-- App de uso do João: `main` fab77642 (o código da rc.1), extensão 1.6.0; para voltar: `C:\Projetos\volta-f22289dc`
+- App de uso do João: `main` 825266fd (com #638 e #639), extensão 1.6.0; para voltar: `C:\Projetos\volta-fab77642`
 - Bloqueios: nenhum. Problemas em aberto: `docs/progresso/ABERTOS.md` (gerado)
 - Toda sexta, antes das 17h: resumo da semana (`docs/regras/ciclo-e-cota.md`)
 

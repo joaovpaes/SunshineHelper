@@ -427,3 +427,4 @@
 2026-12-25 | - | E6 | feito | #635 | - | feat(release): Check the helper, Defender and the signature on every version (E6) | 293 | 0 | nao
 2026-12-25 | - | PV0 | feito | #636 | - | feat(features): Turn the five proven CE switches on by default (PV0) | 126 | 0 | nao
 2026-12-26 | - | CI-OVERLAY-FREEZEFIRST-INSTAVEL | feito | #637 | - | docs(release): Prepare the v0.2.0-rc.1 notes, guide and gate evidence | 572 | 0 | nao
+2026-12-26 | - | D-CARTAO-FECHAR-NOME-ANTIGO | feito | #639 | - | fix(overlay): Never show the name of the game closed before on the closing card | 29 | 0 | nao

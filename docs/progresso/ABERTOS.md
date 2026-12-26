@@ -3,7 +3,7 @@
 Gerado do `problemas.log` por `python tools/gerar_indices.py`: não edite à mão. Aqui vai só o último registro de
 cada ID; a história inteira está no log.
 
-**Em aberto: 16**
+**Em aberto: 15**
 
 | ID | Aberto desde | Último registro | Registros | Resumo | Evidência |
 |---|---|---|---|---|---|
@@ -20,6 +20,5 @@ cada ID; a história inteira está no log.
 | D-TESTE-RESULTADO-PERDIDO | 2026-12-23 | 2026-12-24 | 2 | Um resultado dos testes do App some sem passar nem falhar, e o total sai verde. Causa provada: o teste do icone (CurtainCoverStoreTests.cs, linha 80) abre um cmd.exe que escreve na mesma saida dos re… | bateria completa no PC durante o REF5, 2026-12-24; prova da causa no registro de 2026-12-23 |
 | D-OVERLAY-TRANCO-PLAYNITE | 2026-12-25 | 2026-12-26 | 2 | Aceito na rc.1 e na v0.2.0, para corrigir depois (João, 2026-12-26): raro, curto, não para a transmissão nem perde toque; notas e guia avisam. Passa do limite do portão (250 ms): 1 quadro de 358 ms n… | app.log 2026-12-25 22:12:37.750 (overlay#2002) e 22:13:48.039 (overlay#2011); caso 06 de e2e-202612… |
 | D-TEXTO-DICA-EXTENSAO | 2026-12-25 | 2026-12-25 | 1 | Menor, so texto: a dica da extensao do Playnite na tela Geral (General.Playnite.Hint) ainda diz que ela so anota o jogo que abriu. Hoje ela tambem ajusta opcoes do Playnite durante a transmissao, seg… | Strings.pt-BR.xaml e Strings.en.xaml, linha 267; achado na revisao do guia, 2026-12-25 |
-| D-CARTAO-FECHAR-NOME-ANTIGO | 2026-12-26 | 2026-12-26 | 1 | Menor, só visual. Teste livre do João no Xbox (2026-12-26): ao fechar um jogo da loja da Microsoft, o cartão de fechar mostrou por um instante o nome do jogo fechado antes e depois se corrigiu. Causa… | app.log 2026-12-26 03:10:36.122 (cartão anterior) e 03:13:59.834 (cartão com o nome antigo); CloseG… |
 | D-PAUSA-ADMIN-PLAYNITE-BACKUP | 2026-12-26 | 2026-12-26 | 1 | Médio. Teste livre do João no Xbox (2026-12-26): com um jogo de administrador, o overlay abriu com o aviso de que não pausou e o jogo recebeu os comandos; fechar pelo overlay também foi recusado (a a… | app.log 2026-12-26 02:47:19.744 (launchWait), 03:06:48.421 (overlay#2002), 03:07:05.162 (closeGame#… |
 | D-TELEMETRIA-SOME-TROCA-JOGO | 2026-12-26 | 2026-12-26 | 1 | Menor, uma vez. Teste livre do João no Xbox (2026-12-26): estatísticas do RTSS ligadas em um jogo sumiram em outro aberto depois, com o overlay dizendo que estavam ligadas; desligar e ligar trouxe de… | app.log 2026-12-26 02:58:23.169 (ligadas) e 03:01:28.088 (desligadas e ligadas de novo) |
