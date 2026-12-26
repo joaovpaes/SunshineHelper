@@ -282,9 +282,10 @@ continua sendo lido pelo jogo
   `El/ElevatedClose/ElevatedCloseSetupMode.cs`: instalar e remover; `El/Program.cs`: a entrada
 - `P/ElevatedCloseContract.cs`: o combinado entre os dois lados
 - Do lado do app: `A/CloseGame/ElevatedCloseTaskTarget.cs`, `I/CloseGame/ElevatedCloseTaskReader.cs`, `I/CloseGame/WindowsElevatedGameCloser.cs`,
-  `I/CloseGame/WindowsElevatedCloseSetup.cs`
+  `I/CloseGame/WindowsElevatedCloseSetup.cs`; `I/CloseGame/ProcessAncestry.cs`: a linhagem do jogo no log, pelo mesmo caminho do auxiliar
 
-**Testes:** `El.T/ElevatedClose/`, `I.T/CloseGame/`, `scripts/ci-smoke-elevated-task.ps1` (a tarefa instalada de verdade)
+**Testes:** `El.T/ElevatedClose/`, `I.T/CloseGame/`, `scripts/ci-smoke-elevated-task.ps1` (a tarefa instalada de verdade), parte 5 do
+`scripts/ci-smoke-launchwait.ps1` (do Sunshine ao jogo, com os programas publicados)
 **Antes de mexer:** ADRs 0012, 0017, 0061; `sh-revisao-elevado`; `docs/regras/dependencias-e-plataforma.md`
 **Armadilhas:** operações fixas, estreitas e desconfiadas; no máximo um UAC por ação (P4)
 
@@ -321,6 +322,7 @@ continua sendo lido pelo jogo
   `I/Launcher/WindowsPlayniteDesktop.cs`
 - `I/Launcher/WindowsPlayniteSafeStart.cs`: apaga o `safestart.flag` que sobrou (adendo 9)
 - Quem ainda segura a transmissão (adendo 13): `I/Launcher/WindowsStreamGroupReport.cs`, `A/Launcher/StreamGroupFile.cs`
+- O Playnite que se reabre sozinho (adendo 14): `WindowsLaunchWaitTarget` mantém aberto todo Playnite que abriu ou viu
 
 **Testes:** `D.T/Launcher/`, `A.T/Launcher/`, `I.T/Launcher/`, `scripts/ci-smoke-launchwait.ps1` (o programa publicado)
 **Antes de mexer:** ADR 0062; `sh-padroes-codigo`; `docs/regras/escopo-e-aparelhos.md`
