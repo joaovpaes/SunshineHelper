@@ -1,11 +1,12 @@
 # Estado do projeto
-Última atualização: 2026-12-25 · estável `v0.1.0` · preview `v0.2.0-preview.8` (teste: #575)
+Última atualização: 2026-12-26 · estável `v0.1.0` · preview `v0.2.0-preview.8` (teste: #575)
 
 ## Agora
-- **Próximo: decisão do João no D-OVERLAY-TRANCO-PLAYNITE** (um quadro de 358 ms no 2º teste; o portão da `v0.2.0-rc.1` pede até 250): aceitar
-  na rc.1 ou corrigir antes. Depois: 15 min de uso livre dele, no app já instalado → issue de teste → `checar_publicacao.py` → "pode publicar"
-- **Portão da `v0.2.0-rc.1`, feito em 2026-12-25:** dois testes completos seguidos no AP4; notas, guia e README conferidos; nenhum teste em quarentena
-- **Adiado para depois da `v0.2.0` (João, 2026-12-25):** D-MODO-JANELA-NAO-VOLTA-NO-SAIR, avisado nas notas e no guia
+- **Próximo: 15 min de uso livre do João** no AP4, no app já instalado (`docs/testes/regressao-15min.md`) → issue "Teste da v0.2.0-rc.1" →
+  `checar_publicacao.py` → "pode publicar"
+- **Portão da `v0.2.0-rc.1`, feito em 2026-12-25:** dois testes completos seguidos no AP4; notas, guia e README conferidos; nenhum teste em quarentena.
+  Exceção aceita pelo João (2026-12-26): um quadro de 358 ms no 2º teste (limite 250)
+- **Adiados para depois da `v0.2.0` (João), avisados nas notas e no guia:** D-MODO-JANELA-NAO-VOLTA-NO-SAIR e D-OVERLAY-TRANCO-PLAYNITE
 - **E6 feita:** `checar_publicacao.py` diz se o auxiliar de administrador precisa de nova prova e se o Defender alertou; o pacote confere a assinatura.
   Para a `rc.1`: auxiliar igual ao da `preview.8` e nenhum alerta
 - **Controle do estado fechado (CE1 a CE5):** provado no AP4 em 2026-12-25, com os 5 interruptores **ligados** de fábrica e fora da tela Geral (PV0):
