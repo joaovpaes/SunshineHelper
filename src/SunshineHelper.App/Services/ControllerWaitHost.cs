@@ -44,6 +44,12 @@ internal sealed class ControllerWaitHost
     public void Close()
     {
         _timer.Stop();
+        TakeDown();
+    }
+
+    /// <summary>Closed, not hidden: see <see cref="CloseGameAlertWindow"/>.</summary>
+    private void TakeDown()
+    {
         _window?.Close();
         _window = null;
     }
@@ -69,7 +75,7 @@ internal sealed class ControllerWaitHost
                     _window.Open();
                     break;
                 default:
-                    _window?.Conceal();
+                    TakeDown();
                     break;
             }
 

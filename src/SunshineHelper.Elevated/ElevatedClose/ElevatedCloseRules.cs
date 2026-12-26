@@ -177,7 +177,9 @@ internal static class ElevatedCloseRules
     /// of <paramref name="process"/>. Each parent must have started strictly before its child: Windows
     /// keeps the parent's id after the parent exits, and a newer process holding that id is not the real
     /// parent. A <c>sunshine.exe</c> without those rights (a copy an ordinary program dropped and started)
-    /// ends the walk with a refusal.
+    /// ends the walk with a refusal. A parent that ended is followed only while Windows still tells who
+    /// started it (section 9: Playnite opens itself again after its automatic backup); it has no name left
+    /// and never counts as the <c>sunshine.exe</c> itself, which must be running.
     /// </summary>
     public static bool IsStartedBySunshine(ProcessNode process, IElevatedProcessSystem system)
     {
@@ -202,7 +204,7 @@ internal static class ElevatedCloseRules
 
             if (string.Equals(NormalizeName(parent.Name), SunshineName, StringComparison.OrdinalIgnoreCase))
             {
-                return parent.RunsAsSystemOrElevated;
+                return parent.RunsAsSystemOrElevated && !parent.Ended;
             }
 
             child = parent;

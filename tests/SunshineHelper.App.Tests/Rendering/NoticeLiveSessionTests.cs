@@ -1,4 +1,7 @@
 using System.Diagnostics;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Interop;
 using System.Windows.Threading;
 using Shouldly;
 using SunshineHelper.App.Services;
@@ -117,6 +120,59 @@ public sealed class NoticeLiveSessionTests
         ]);
     }
 
+    /// <summary>D-CARTAO-FECHAR-NOME-ANTIGO: a window that is only hidden keeps its last picture, and Windows shows it until the new
+    /// one is drawn, so the card came back with the name of the game closed before. A new window has nothing old to show.</summary>
+    [Fact]
+    public void A_card_that_leaves_the_screen_leaves_no_window_behind()
+    {
+        var model = new CloseGameAlertModel(new FakeTimeProvider(DateTimeOffset.UnixEpoch));
+        var gamepad = new FakeGamepad { Connected = false };
+
+        var windows = Sta.Run(() =>
+        {
+            Sta.UseTheme("Dark");
+            var found = new List<int>();
+            var alert = new CloseGameAlertHost(model, _live, NullDiagnosticLog.Instance, Dispatcher.CurrentDispatcher);
+            model.RoundStartedFromOverlay("Charlie");
+            RunQueueUntil(() => _live.Current.Screens.HasFlag(LiveScreens.CloseGameAlert));
+            found.Add(Cards());
+            model.Reset();
+            RunQueueUntil(() => _live.Current.Screens == LiveScreens.None);
+            found.Add(Cards());
+
+            var controller = new ControllerWaitHost(new ControllerWaitNotice(gamepad), _live);
+            controller.StreamStarted();
+            controller.Step();
+            found.Add(Cards());
+            gamepad.Connected = true;
+            controller.Step();
+            found.Add(Cards());
+
+            alert.Close();
+            controller.Close();
+            return found;
+        });
+
+        windows.ShouldBe([1, 0, 1, 0]);
+    }
+
+    /// <summary>The blink has no end of its own: on a window that is gone it would keep the drawing awake.</summary>
+    [Fact]
+    public void The_blinking_icon_stops_with_its_window()
+    {
+        bool moving = Sta.Run(() =>
+        {
+            Sta.EnsureApplication();
+            var window = new CloseGameAlertWindow();
+            window.RenderControllerOff();
+            UIElement icon = ((Border)window.Content).Child;
+            window.Close();
+            return icon.HasAnimatedProperties;
+        });
+
+        moving.ShouldBeFalse();
+    }
+
     /// <summary>An error in the queue of the window's thread used to appear only when the memory was cleaned, if ever (REF4).</summary>
     [Fact]
     public void An_alert_that_fails_is_told_in_the_log_at_once()
@@ -135,6 +191,10 @@ public sealed class NoticeLiveSessionTests
 
         log.Contains(DiagnosticLevel.Error, "[9010] show the alert failed in the background: InvalidOperationException: broken").ShouldBeTrue();
     }
+
+    /// <summary>How many windows of the card this thread has, on screen or hidden.</summary>
+    private static int Cards() => PresentationSource.CurrentSources.OfType<HwndSource>()
+        .Count(source => source.Dispatcher == Dispatcher.CurrentDispatcher && source.RootVisual is CloseGameAlertWindow);
 
     /// <summary>What the owner knows after each step.</summary>
     /// <param name="start">Makes the notice, and gives its end and the steps.</param>

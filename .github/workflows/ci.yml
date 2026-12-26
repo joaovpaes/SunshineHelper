@@ -505,15 +505,19 @@ jobs:
           ./scripts/ci-smoke-published.ps1 -TriggerExe $trigger.FullName -AppExe $app.FullName
 
       # TA4b (F-7): the published gate against a Playnite of pretend (tests/tools/FakePlaynite): reopens it
-      # with the switch on, leaves it alone with a game or desktop Playnite open or the switch off.
+      # with the switch on, leaves it alone with a game or desktop Playnite open or the switch off. And a Playnite that opens
+      # itself again keeps an administrator game within reach of the published auxiliary (ADR 0017, section 9).
       - name: The published gate reopens an open Playnite only when it is safe (ADR 0062, addendum 8)
         shell: pwsh
         run: |
           $gate = Get-ChildItem -Path src/SunshineHelper.LaunchWait/bin/Release -Recurse -Filter SunshineHelper.LaunchWait.exe |
             Where-Object { $_.DirectoryName -like '*publish*' } | Select-Object -First 1
+          $elevated = Get-ChildItem -Path src/SunshineHelper.Elevated/bin/Release -Recurse -Filter SunshineHelper.Elevated.exe |
+            Where-Object { $_.DirectoryName -like '*publish*' } | Select-Object -First 1
           $fake = Get-ChildItem -Path tests/tools/FakePlaynite/bin/Release -Recurse -Filter Playnite.FullscreenApp.exe | Select-Object -First 1
-          if (-not $gate -or -not $fake) { throw 'Published SunshineHelper.LaunchWait.exe or the pretend Playnite not found.' }
-          ./scripts/ci-smoke-launchwait.ps1 -GateExe $gate.FullName -FakePlayniteExe $fake.FullName
+          $game = Get-ChildItem -Path tests/tools/FakeGame/bin/Release -Recurse -Filter FakeGame.exe | Select-Object -First 1
+          if (-not $gate -or -not $elevated -or -not $fake -or -not $game) { throw 'A published program or a pretend one was not found.' }
+          ./scripts/ci-smoke-launchwait.ps1 -GateExe $gate.FullName -FakePlayniteExe $fake.FullName -ElevatedExe $elevated.FullName -FakeGameExe $game.FullName
 
       # E6: the same check as in the package of a version (build-package.yml), so it is known to work before a release needs it.
       - name: The published programs are all unsigned or all signed (ADR 0047)

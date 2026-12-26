@@ -243,6 +243,63 @@ public sealed class ElevatedCloseRulesTests : IDisposable
         ElevatedCloseRules.IsStartedBySunshine(_game.Node, _system).ShouldBeFalse();
     }
 
+    // Section 9: Playnite's automatic backup makes it open itself again. The first one (200) ended, but the gate still holds it.
+    [Fact]
+    public void Playnite_que_se_reabriu_continua_vindo_do_Sunshine()
+    {
+        _system.Add(new ProcessNode(200, 100, string.Empty, 2_000, Ended: true));
+        _system.Add(new ProcessNode(210, 200, "Playnite.FullscreenApp", 2_500));
+        var game = new FakeTarget(new ProcessNode(GameId, 210, "AlphaRecomp", GameStart));
+        _system.Target = game;
+
+        Run(ElevatedCloseOperation.Suspend).ShouldBe(ElevatedCloseExitCode.Done);
+        game.Actions.ShouldBe(_suspended);
+    }
+
+    [Theory]
+    [InlineData("", false)] // As Windows tells it: without a name, so the walk goes on to the service.
+    [InlineData("sunshine", true)] // Even if one day Windows told the name.
+    public void Sunshine_que_ja_saiu_nao_vale(string name, bool trusted)
+    {
+        _system.Add(new ProcessNode(100, 50, name, 1_000, trusted, Ended: true));
+        _system.Add(new ProcessNode(50, 4, "sunshinesvc", 500, RunsAsSystemOrElevated: true));
+
+        Run(ElevatedCloseOperation.Kill).ShouldBe(ElevatedCloseExitCode.NotStartedBySunshine);
+        _game.Actions.ShouldBeEmpty();
+    }
+
+    [Theory]
+    [InlineData(5, true)]
+    [InlineData(200, false)]
+    public void Varios_pais_que_ja_sairam_valem_ate_o_limite_da_subida(int ended, bool reaches)
+    {
+        for (int i = 0; i < ended; i++)
+        {
+            _system.Add(new ProcessNode(1_000 + i, i == 0 ? 100 : 999 + i, string.Empty, 1_001 + i, Ended: true));
+        }
+
+        ElevatedCloseRules.IsStartedBySunshine(new ProcessNode(GameId, 999 + ended, "AlphaRecomp", GameStart), _system).ShouldBe(reaches);
+    }
+
+    [Fact]
+    public void Pai_que_ja_saiu_e_comecou_depois_do_filho_nao_vale()
+    {
+        _system.Add(new ProcessNode(200, 100, string.Empty, GameStart + 10, Ended: true));
+
+        ElevatedCloseRules.IsStartedBySunshine(_game.Node, _system).ShouldBeFalse();
+    }
+
+    [Fact]
+    public void Quem_ja_saiu_e_nao_veio_do_Sunshine_nao_vale()
+    {
+        // The same chain with an ordinary program at the top: ended or not, the way must reach Sunshine.
+        _system.Add(new ProcessNode(200, 60, string.Empty, 2_000, Ended: true));
+        _system.Add(new ProcessNode(60, 0, "explorer", 600));
+
+        Run(ElevatedCloseOperation.Close).ShouldBe(ElevatedCloseExitCode.NotStartedBySunshine);
+        _game.Actions.ShouldBeEmpty();
+    }
+
     [Fact]
     public void Pai_desconhecido_interrompe_a_subida()
     {

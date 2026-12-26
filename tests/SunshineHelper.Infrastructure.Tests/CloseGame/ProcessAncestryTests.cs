@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Shouldly;
 using SunshineHelper.Infrastructure.CloseGame;
 using Xunit;
@@ -37,6 +38,37 @@ public sealed class ProcessAncestryTests
         var all = new Dictionary<int, (int ParentId, string Name)>(_healthy) { [1234] = (5678, "bravo") };
 
         ProcessAncestry.Describe(1234, all, Start).ShouldBe("ancestry: bravo 1234 <- 5678 (gone)");
+    }
+
+    // Section 9 of ADR 0017: the first Playnite (900) opened the second (950) and ended; the gate still holds it.
+    [Fact]
+    public void Follows_a_parent_that_ended_while_Windows_still_tells()
+    {
+        var all = new Dictionary<int, (int ParentId, string Name)>(_healthy) { [950] = (900, "Playnite.FullscreenApp"), [1234] = (950, "bravo") };
+        all.Remove(900);
+
+        ProcessAncestry.Describe(1234, all, id => id == 950 ? 25 : Start(id), id => id == 900 ? 77 : null)
+            .ShouldBe("ancestry: bravo 1234 <- Playnite.FullscreenApp 950 <- 900 (ended) <- sunshine 77");
+    }
+
+    [Fact]
+    public void An_ended_parent_newer_than_its_child_is_not_the_real_one()
+    {
+        var all = new Dictionary<int, (int ParentId, string Name)>(_healthy) { [1234] = (5000, "bravo") };
+
+        ProcessAncestry.Describe(1234, all, Start, id => id == 5000 ? 77 : null)
+            .ShouldBe("ancestry: bravo 1234 <- 5000 (ended) (started after its child: not the real parent)");
+    }
+
+    [Fact]
+    public void Only_a_process_that_ended_and_is_still_held_has_an_ended_parent()
+    {
+        ProcessAncestry.EndedParentOf(Environment.ProcessId).ShouldBeNull();
+        ProcessAncestry.EndedParentOf(int.MaxValue - 3).ShouldBeNull();
+        using var held = Process.Start(new ProcessStartInfo("cmd.exe", "/c exit") { CreateNoWindow = true })!;
+        held.WaitForExit(10_000).ShouldBeTrue();
+
+        ProcessAncestry.EndedParentOf(held.Id).ShouldBe(Environment.ProcessId);
     }
 
     [Fact]
