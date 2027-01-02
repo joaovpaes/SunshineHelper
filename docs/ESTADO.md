@@ -24,10 +24,10 @@
 - Sexta, antes das 17h: resumo da semana (`docs/regras/ciclo-e-cota.md`)
 
 ## Último teste no PC
+- 2027-01-02 · **teste livre do João no Fire TV** (AP6, `v0.3.0-preview.2`, issue #740): tudo ok. Falta o teste completo no AP4 e fechar jogo pelo overlay
 - 2027-01-01 · **teste do monitor** (E55, AP2, JR6): sem FreeSync, 120 em 180 Hz sai irregular; com ele, regular. 60 e 90 regulares
 - 2027-01-01 · **2º teste completo** no AP4 (`main` 784775dc): 85 de 86 (1º: 83 de 85). Falha: D-CORTINA-AVISO-TARDIO (JR5, 1 vez). Overlay:
   66 ms na 1ª abertura, p95 até 101 ms. `overlay#2014` sem prova: o roteiro não liga as estatísticas do RTSS
-- 2027-01-01 · **teste livre do João no celular** (issue #727): tudo ok; só o cartão de fechar (ADR 0016, adendo 17)
 
 ## Aguardando o João (máx. 5 linhas: ID · o quê · tipo · bloqueia?)
 - D-OVERLAY-TRANCO-PLAYNITE · fechar com 1 quadro de 69 ms (critério: 67)? · DECISÃO · não bloqueia
