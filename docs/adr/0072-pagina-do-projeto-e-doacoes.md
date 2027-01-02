@@ -31,6 +31,15 @@ cobrança. O repositório é público, e o GitHub Pages hospeda a página sem cu
    nenhum recurso depende dela. No app, um cartão no fim da tela Geral, que só abre o navegador com um clique: nunca aparece sozinho, nem durante a
    transmissão.
 
+## Adendo (2027-01-02, só registro): como o domínio foi ligado (SITE2)
+
+- O endereço oficial é `https://gamestreaminghelper.com.br/`, **sem `www`**; com `www`, o GitHub redireciona.
+- O DNS fica no registro.br, e só o autor mexe nele. O domínio é **verificado na conta do GitHub** antes de o Pages ser ligado: sem isso, outra conta
+  poderia publicar nele. Nada de registro com `*`.
+- Só os 4 endereços IPv4 do GitHub e o `www`; o IPv6, opcional, ficou de fora para o autor ter menos registros a digitar.
+- Sem arquivo `CNAME`: o GitHub o ignora quando quem publica é um fluxo. O domínio mora na configuração do Pages.
+- Risco: o domínio vence todo ano; sem renovar, outra pessoa pode comprá-lo. Passo a passo e cuidados: `docs/dominio-do-site.md`.
+
 ## Alternativas consideradas
 
 - **Buy Me a Coffee ou Ko-fi:** descartados pelo autor, que prefere o meio oficial do GitHub.
