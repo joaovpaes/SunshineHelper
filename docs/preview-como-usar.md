@@ -1,9 +1,9 @@
 # Game Streaming Helper: como usar
 
-Este guia vale para a `v0.3.0-preview.1`, uma versão **de teste**; a estável mais nova é a `v0.2.0`. Quando uma transmissão do
+Este guia vale para a `v0.3.0-preview.2`, uma versão **de teste**; a estável mais nova é a `v0.2.0`. Quando uma transmissão do
 Sunshine começa, o app aplica o perfil do aparelho (resolução, HDR, limite de FPS pelo RTSS) e, quando ela acaba, devolve tudo
 como estava. Durante a transmissão, um painel aberto pelo controle (o **overlay**) deixa você cuidar do PC sem teclado nem mouse.
-O app **não é assinado**. Ele vem em zip e, a partir desta versão, também com um **instalador** (`Setup.exe`).
+O app **não é assinado**. Ele vem em zip e, desde a `v0.3.0-preview.1`, também com um **instalador** (`Setup.exe`).
 
 > **O app mudou de nome.** Até a `v0.2.0-rc.1` ele se chamava SunshineHelper. Se você já o usava, siga "Vindo do SunshineHelper",
 > logo abaixo: são alguns passos a mais, uma vez só.
@@ -14,7 +14,7 @@ São três degraus, como um prato que vai do teste na cozinha até o cardápio:
 
 | Degrau | Nome no GitHub (exemplo) | O que é |
 |---|---|---|
-| **Preview** (prévia) | `v0.3.0-preview.1` | Versão de teste, publicada para experimentar o que é novo |
+| **Preview** (prévia) | `v0.3.0-preview.2` | Versão de teste, publicada para experimentar o que é novo |
 | **Candidata** | `v0.2.0-rc.2` | A que pode virar a definitiva; daqui em diante só entram correções |
 | **Estável** | `v0.2.0` | A aprovada no teste; é a última candidata, sem mudanças |
 
@@ -80,7 +80,7 @@ Siga também os passos acima, porque a `v0.1.0` usa o nome antigo.
 Uma **issue** é um cartão de anotações no GitHub; dá para marcar pelo celular.
 
 1. No GitHub, abra **Issues** e a issue **Teste da** seguida do nome da versão que você instalou (por exemplo, **Teste da
-   v0.3.0-preview.1**).
+   v0.3.0-preview.2**).
 2. Toque nas caixas do que funcionou e escreva o aparelho usado e as observações.
 3. Algo falhou: **New issue** › **Problema / Bug**. Teve uma ideia: **New issue** › **Ideia / Feature request**.
 
@@ -504,7 +504,7 @@ e **B** volta ou fecha. Enquanto ele está aberto, o jogo fica congelado (imagem
 |---|---|
 | **Início** | O jogo aberto e há quanto tempo a transmissão dura. **Voltar ao Playnite**, **Fechar o jogo** e **Encerrar sessão**. Se o perfil limita o FPS e o RTSS está fechado, a linha **RTSS fechado** o abre |
 | **Perfis** | Troca de perfil na hora, sem pergunta. **Criar perfil para este aparelho** aparece quando o aparelho não tem perfil próprio |
-| **Ajustes e recursos** | Resolução, HDR, limite de FPS, **Telemetria do RTSS** (os números de desempenho sobre o jogo) e **Mouse** (mostrar ou esconder) |
+| **Ajustes e recursos** | Resolução, HDR, limite de FPS (com a dica de quais ficam regulares no monitor do PC), **Telemetria do RTSS** (os números de desempenho sobre o jogo) e **Mouse** (mostrar ou esconder) |
 | **Janelas** | As janelas abertas, como no Alt + Tab, para trazer à frente, fechar ou finalizar |
 | **Atalhos** | Envia teclas ao jogo |
 | **Controle** | Os dois combos: botões, tempo de segurar e para quem valem |
@@ -616,5 +616,5 @@ sozinho, e os dados sensíveis são ocultados, mas **leia o arquivo antes de com
 
 - **"O Trigger sumiu":** se o `GameStreamingHelper.Trigger.exe` que o Sunshine está configurado para rodar não existir mais (o
   antivírus pode tê-lo posto em quarentena), o app mostra uma notificação e um texto no **Painel**. Ele confere ao abrir e a cada
-  30 s; só avisa, não restaura nada. Na pasta fixa (recurso em teste) é igual: o app não põe de volta o arquivo que o antivírus tirou. Depois de
+  30 s; só avisa, não restaura nada. Na pasta fixa é igual: o app não põe de volta o arquivo que o antivírus tirou. Depois de
   resolver no antivírus, feche o app, apague a pasta `%LOCALAPPDATA%\GameStreamingHelper\bin` e abra o app de novo.

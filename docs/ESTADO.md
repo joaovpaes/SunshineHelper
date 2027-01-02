@@ -1,9 +1,9 @@
 # Estado do projeto
-Última atualização: 2027-01-01 · estável `v0.2.0` · preview `v0.3.0-preview.1` **aprovada**
+Última atualização: 2027-01-02 · estável `v0.2.0` · preview `v0.3.0-preview.1` **aprovada** · `v0.3.0-preview.2` a publicar
 
 ## Agora
-- **Próximo: preview.2**, depois rc e estável. 2º teste completo feito: 85 de 86. **E55 pronto** (dica de limites de FPS regulares, ADR 0024).
-  **E54 saiu da 0.3**
+- **Próximo: publicar a `v0.3.0-preview.2`** (notas e issue prontas; só com "pode publicar"), depois rc e estável. **E55 pronto** (dica
+  de limites de FPS, ADR 0024; falta vê-la no AP4). **E54 saiu da 0.3**
 - **E7, E20, E26, E36 e E53 prontas** (ADRs 0023 e 0036; `docs/plano/e53-resultado.md`); Wiki no ar
 - **E13 pronto** (modo resgate, ADR 0027): pelo Moonlight (com capas à escolha) e pelo menu do Playnite. Testado em 2026-12-30
 - **E5 (E5a a E5g, ADR 0027):** tela Saúde (o que falta, com botão) e assistente que instala, configura, testa a tela e conclui,
