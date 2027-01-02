@@ -486,3 +486,4 @@
 2027-01-01 | - | D-CI-FATAL-NAO-SAI-20S | feito | #734 | - | ci(restore): Open the app without the error report in the crash proof | 35 | 0 | nao
 2027-01-01 | - | D-E2E-PLAYNITE-SAFEMODE | feito | #736 | - | test(tablet): Say at the start that Playnite is stopped on safe mode | 67 | 0 | nao
 2027-01-02 | - | E55 | feito | #738 | - | dica de limites regulares, sem detectar FreeSync | 211 | 0 | nao
+2027-01-02 | - | SITE1 | feito | #742 | - | feat(site): Add the project page in Portuguese and English (SITE1) | 1628 | 0 | nao
