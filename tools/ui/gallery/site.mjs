@@ -1,4 +1,4 @@
-// Checks of the project page (SITE1, ADR 0072): both languages, both themes and three widths, with axe-core, no sideways
+// Checks of the project page (SITE1, ADR 0072): both languages, both themes and four widths, with axe-core, no sideways
 // scroll, a visible focus on every link, and the theme button and the device picker working without any script.
 // Usage: node site.mjs [--save]            check (--save also writes the pictures to out/)
 //        node site.mjs --cover             write again the pictures the social networks show (site/assets/capa-*.png)
@@ -14,7 +14,7 @@ const ROOT = fileURLToPath(new URL('../../../site/', import.meta.url));
 const OUT = fileURLToPath(new URL('./out/', import.meta.url));
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.ico': 'image/x-icon' };
 const PAGES = [['pt', ''], ['en', 'en/']];
-const WIDTHS = [1280, 820, 360];
+const WIDTHS = [1280, 1150, 820, 360];
 
 const server = createServer((request, response) => {
   let path = normalize(join(ROOT, decodeURIComponent(new URL(request.url, 'http://x').pathname)));
@@ -115,7 +115,7 @@ if (at > 0) {
 } else if (process.argv.includes('--cover')) {
   for (const [language, path] of PAGES) await cover(language, path);
 } else {
-  // Three at a time, one per width: each combination has its own window.
+  // One per width at a time: each combination has its own window.
   for (const [language, path] of PAGES) {
     for (const theme of ['dark', 'light']) {
       errors = errors.concat(...await Promise.all(WIDTHS.map((width) => check(language, path, theme, width))));

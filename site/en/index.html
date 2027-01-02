@@ -54,6 +54,7 @@
       <a class="secao" href="#porque">Why use it</a>
       <a class="secao" href="#aparelhos">Devices</a>
       <a class="secao" href="#controle">Controller</a>
+      <a class="secao" href="#pecas">What to install</a>
       <a class="secao" href="#perguntas">Questions</a>
       <a class="secao" href="#baixar">Download</a>
       <a href="../" lang="pt-BR" hreflang="pt-BR">Português</a>
@@ -177,20 +178,46 @@
       </div>
     </section>
 
-    <section class="faixa" id="perguntas">
+    <section class="faixa" id="pecas">
+      <h2>What you install, and why</h2>
+      <p>The app does not redo what already works well: it gets these programs working together. All of them are free.</p>
+      <table class="pecas">
+        <thead><tr><th scope="col">Program</th><th scope="col">What it does</th><th scope="col">Why we use this one</th></tr></thead>
+        <tbody>
+          <tr>
+            <th scope="row"><a href="https://github.com/SunshineStream/Sunshine" target="_blank" rel="noopener">Sunshine</a><span class="chip accent">Required</span><small>On the PC</small></th>
+            <td>Captures the PC’s picture and sound and sends them over the network.</td>
+            <td>It is the original project, open source and updated often. We do not use modified copies of it.</td>
+          </tr>
+          <tr>
+            <th scope="row"><a href="https://moonlight-stream.org" target="_blank" rel="noopener">Moonlight</a><span class="chip accent">Required</span><small>On the device</small></th>
+            <td>Shows the picture on your screen and sends the gamepad’s input back to the PC.</td>
+            <td>It is open source and runs on TVs, phones, tablets and computers. On Xbox, there is a community version.</td>
+          </tr>
+          <tr>
+            <th scope="row"><a href="https://playnite.link" target="_blank" rel="noopener">Playnite</a><span class="chip accent">Required</span><small>On the PC</small></th>
+            <td>Puts the games from your stores on one screen made for the gamepad.</td>
+            <td>It is your console’s menu, without tying you to one store. It also tells the app when a game opens or closes.</td>
+          </tr>
+          <tr>
+            <th scope="row"><a href="https://github.com/nefarius/ViGEmBus/releases" target="_blank" rel="noopener">ViGEmBus 1.22</a><span class="chip accent">Required</span><small>On the PC</small></th>
+            <td>Creates an Xbox 360 controller on the PC that repeats what you press on yours.</td>
+            <td>That is the controller the overlay reads. Its author has ended the project, but it works well, and Sunshine’s newer option is paid.</td>
+          </tr>
+          <tr>
+            <th scope="row"><a href="https://www.guru3d.com/download/rtss-rivatuner-statistics-server-download/" target="_blank" rel="noopener">RTSS</a><span class="chip neutro">Recommended</span><small>On the PC</small></th>
+            <td>Limits the game’s FPS to the value in the profile and shows the performance numbers.</td>
+            <td>A single limiter works with any brand of graphics card. It is the only one on the list with closed code, and the rest of the app works without it.</td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="nota">The PC needs an up-to-date Windows 11 x64 and a graphics card that Sunshine supports. In the stable version, you install each program from its official site. From 0.3, an assistant installs what is missing on the PC.</p>
+    </section>
+
+    <section class="faixa clara" id="perguntas">
       <h2>Before you download</h2>
       <div class="perguntas">
         <details open>
-          <summary>What do I need?<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
-          <div><ul>
-            <li>A PC with an up-to-date Windows 11 x64 and <a href="https://github.com/SunshineStream/Sunshine" target="_blank" rel="noopener">Sunshine</a>.</li>
-            <li><a href="https://moonlight-stream.org" target="_blank" rel="noopener">Moonlight</a> on the device you are going to play on.</li>
-            <li><a href="https://playnite.link" target="_blank" rel="noopener">Playnite</a>, which puts all your games on a screen made for the gamepad.</li>
-            <li>ViGEmBus 1.22, which creates the virtual controller on the PC.</li>
-            <li><a href="https://www.guru3d.com/download/rtss-rivatuner-statistics-server-download/" target="_blank" rel="noopener">RTSS</a>, if you want to limit the FPS.</li>
-          </ul></div>
-        </details>
-        <details>
           <summary>Does it configure my games?<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
           <div><p>No. The app looks after the PC and the stream. Graphics quality and resolution inside each game are up to you, and the <a href="https://github.com/joaovpaes/GameStreamingHelper/wiki/Per-game-tuning" target="_blank" rel="noopener">per-game tuning guide</a> helps.</p></div>
         </details>
@@ -210,7 +237,7 @@
       </div>
     </section>
 
-    <section class="faixa clara" id="baixar">
+    <section class="faixa" id="baixar">
       <div class="baixar">
         <div>
           <h2>Download it and play from the couch tonight</h2>
