@@ -485,3 +485,4 @@
 2027-01-01 | - | CI-INSTALADOR-POR-CIMA | feito | #733 | - | ci(installer): Tell the runner's own program from a real holder | 106 | 0 | nao
 2027-01-01 | - | D-CI-FATAL-NAO-SAI-20S | feito | #734 | - | ci(restore): Open the app without the error report in the crash proof | 35 | 0 | nao
 2027-01-01 | - | D-E2E-PLAYNITE-SAFEMODE | feito | #736 | - | test(tablet): Say at the start that Playnite is stopped on safe mode | 67 | 0 | nao
+2027-01-02 | - | E55 | feito | #738 | - | dica de limites regulares, sem detectar FreeSync | 211 | 0 | nao
