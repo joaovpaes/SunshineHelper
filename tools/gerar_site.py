@@ -27,7 +27,7 @@ IDIOMAS = {"pt-BR": BASE, "en": BASE + "en/", "x-default": BASE + "en/"}
 MAX_BYTES = 400 * 1024
 MAX_TITULO, MAX_DESCRICAO = 60, 160
 POLITICA = "default-src 'none'; img-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'"
-VAZIAS = {"meta", "link", "img", "input", "br", "path", "circle"}
+VAZIAS = {"meta", "link", "img", "input", "br", "path", "circle", "rect"}
 COR = re.compile(r"#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?)\(")
 
 

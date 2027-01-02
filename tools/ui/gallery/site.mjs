@@ -90,7 +90,7 @@ async function cover(language, path) {
   const context = await browser.newContext({ viewport: { width: 1200, height: 630 }, colorScheme: 'dark', reducedMotion: 'reduce', bypassCSP: true });
   const page = await context.newPage();
   await page.goto(base + path, { waitUntil: 'networkidle' });
-  await page.addStyleTag({ content: '.topo nav,.itens,.dica,main>:not(.palco),.rodape{display:none!important}.palco{min-height:557px!important}' });
+  await page.addStyleTag({ content: '.topo nav,.idiomas,.tema,.itens,.dica,main>:not(.palco),.rodape{display:none!important}.palco{min-height:557px!important}' });
   await page.screenshot({ path: join(ROOT, 'assets', `capa-${language}.png`) });
   await context.close();
 }

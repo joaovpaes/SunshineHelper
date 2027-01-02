@@ -51,24 +51,27 @@
   <header class="topo">
     <a class="marca" href="./"><img src="assets/favicon.svg" width="36" height="36" alt=""><span>Game Streaming Helper</span></a>
     <nav aria-label="Principal">
-      <a class="secao" href="#porque">Por que usar</a>
-      <a class="secao" href="#aparelhos">Aparelhos</a>
-      <a class="secao" href="#controle">Controle</a>
-      <a class="secao" href="#pecas">O que instalar</a>
-      <a class="secao" href="#perguntas">Perguntas</a>
-      <a class="secao" href="#baixar">Baixar</a>
-      <a href="en/" lang="en" hreflang="en">English</a>
-      <input class="sr" type="checkbox" id="tema">
-      <label class="tema" for="tema"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path class="cheia" d="M12 4a8 8 0 0 1 0 16Z"/></svg><span class="sr">Trocar entre o tema claro e o escuro</span></label>
+      <a href="#sobre">O que é</a>
+      <a href="#porque">Por que usar</a>
+      <a href="#controle">Controle</a>
+      <a href="#pecas">O que instalar</a>
+      <a href="#perguntas">Perguntas</a>
     </nav>
+    <div class="idiomas" role="group" aria-label="Idioma">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3.5 15 0 18-3.5-3-3.5-15 0-18Z"/></svg>
+      <a href="./" lang="pt-BR" hreflang="pt-BR" aria-current="true"><span class="longo">Português</span><span class="curto" aria-hidden="true">PT</span></a>
+      <a href="en/" lang="en" hreflang="en"><span class="longo">English</span><span class="curto" aria-hidden="true">EN</span></a>
+    </div>
+    <input class="sr" type="checkbox" id="tema">
+    <label class="tema" for="tema"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path class="cheia" d="M12 4a8 8 0 0 1 0 16Z"/></svg><span class="sr">Trocar entre o tema claro e o escuro</span></label>
   </header>
 
   <main id="conteudo">
     <section class="palco" aria-labelledby="titulo">
       <div class="painel" data-theme="dark">
-        <p class="estado"><span class="ponto"></span>Para quem usa Sunshine e Moonlight no Windows</p>
+        <p class="estado"><span class="ponto"></span>Programa gratuito para Windows 11</p>
         <h1 id="titulo">Seu PC vira um console na TV, no celular e no tablet</h1>
-        <p class="resumo">Pegue o controle e jogue. O Game Streaming Helper acerta a tela para cada aparelho, põe um menu no controle e, no fim, deixa o PC como estava.</p>
+        <p class="resumo">O Game Streaming Helper completa o Sunshine e o Moonlight, que transmitem os jogos do PC para outros aparelhos. Ele acerta a tela, põe um menu no controle e, no fim, deixa o PC como estava.</p>
         <ul class="itens">
           <li><a class="item principal" href="https://github.com/joaovpaes/GameStreamingHelper/releases/latest" target="_blank" rel="noopener">
             <span class="ico"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg></span>
@@ -84,9 +87,34 @@
       </div>
     </section>
 
+    <section class="faixa" id="sobre">
+      <h2>O que é o Game Streaming Helper</h2>
+      <p>É um programa que fica no seu PC e cuida dele enquanto você joga em outro aparelho. Ele não transmite a imagem: isso é trabalho do Sunshine e do Moonlight. Ele faz o resto, para a experiência ficar parecida com a de um console.</p>
+      <div class="caminho">
+        <div class="ponta">
+          <h3><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="1"/><path d="M9 20h6m-3-4v4"/></svg>Seu PC</h3>
+          <p>Os jogos rodam aqui.</p>
+          <ul>
+            <li><b>Sunshine</b> captura a imagem e o som e transmite.</li>
+            <li class="nosso"><b>Game Streaming Helper</b> ajusta a tela, abre o menu do controle e devolve o PC ao normal.</li>
+          </ul>
+        </div>
+        <div class="rede"><span>imagem e som</span><i class="ida"></i><i class="volta"></i><span>comandos</span></div>
+        <div class="ponta">
+          <h3><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="15" height="11" rx="1"/><path d="M6 19h7"/><rect x="17" y="9" width="5" height="10" rx="1"/></svg>Sua TV, celular ou tablet</h3>
+          <p>Você joga aqui.</p>
+          <ul>
+            <li><b>Moonlight</b> recebe e mostra o jogo.</li>
+            <li class="nosso"><b>Seu controle</b> comanda o jogo e também o PC.</li>
+          </ul>
+        </div>
+      </div>
+      <p class="nota">O app fica perto do relógio do Windows e entra em ação sozinho quando a transmissão começa.</p>
+    </section>
+
     <section class="faixa clara" id="porque">
       <h2>Jogar longe do PC é ótimo, até algo dar errado</h2>
-      <p>Quem transmite o PC para outro aparelho conhece estas cenas. O app nasceu para acabar com elas.</p>
+      <p>Quem transmite o PC para outro aparelho conhece as cenas abaixo. O Game Streaming Helper nasceu para acabar com esses problemas.</p>
       <ul class="dores">
         <li><p class="dor">A imagem chega com barras pretas ou letras minúsculas.</p><p class="alivio"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span>O PC muda para a resolução daquele aparelho assim que ele conecta.</span></p></li>
         <li><p class="dor">O jogo travou, e o mouse está em outro cômodo.</p><p class="alivio"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span>Você fecha o jogo pelo controle. Com uma permissão dada uma vez só, até o que roda como administrador.</span></p></li>
@@ -124,15 +152,15 @@
     <section class="faixa clara" id="controle">
       <div class="controle">
         <div>
-          <h2>O PC inteiro pelo controle</h2>
-          <p>Fechar um jogo, trocar de janela ou encerrar tudo, sem levantar para buscar o mouse.</p>
+          <h2>Você no sofá, o PC em outro cômodo, tudo no controle</h2>
+          <p>O jogo roda no PC e aparece na sua TV ou no celular. Com o controle que já está na sua mão, você abre um menu sobre a transmissão e comanda o PC à distância.</p>
           <dl class="combos">
             <div><dt><span class="glifos"><span class="pad">LS</span> + <span class="pad">RS</span></span></dt>
               <dd><b>Abre o overlay</b>Segure por 3 segundos. O jogo congela, imagem e som, enquanto o painel está aberto.</dd></div>
             <div><dt><span class="glifos"><span class="pad larga">LB</span> <span class="pad larga">RB</span></span></dt>
               <dd><b>Trocam de aba</b>Perfis, ajustes da tela, janelas abertas, atalhos de teclado e uma aba para resolver problemas.</dd></div>
             <div><dt><span class="glifos"><span class="pad a">A</span></span></dt>
-              <dd><b>Escolhe</b>Volte ao Playnite, feche o jogo ou encerre a sessão inteira com um botão.</dd></div>
+              <dd><b>Escolhe</b>Volte à lista de jogos, feche o jogo ou encerre a transmissão, sem ir até o PC.</dd></div>
             <div><dt><span class="glifos"><span class="pad larga">View</span> + <span class="pad y">Y</span></span></dt>
               <dd><b>Fecha o jogo direto</b>Segure por 5 segundos. Vem desligado: ligue na tela Geral do app.</dd></div>
           </dl>
@@ -157,61 +185,93 @@
     </section>
 
     <section class="faixa clara" id="comparar">
-      <h2>E se eu ficar com o que já uso?</h2>
-      <p>Dá para jogar longe do PC sem este app. Veja até onde cada caminho vai.</p>
-      <div class="caminhos">
-        <div>
+      <h2>Os problemas de cada forma de transmitir</h2>
+      <p>O Game Streaming Helper funciona só com a dupla Sunshine e Moonlight. Veja o que incomoda em cada solução e o que muda quando você usa os três juntos.</p>
+      <div class="solucoes">
+        <article>
           <h3>Steam Remote Play</h3>
-          <p>É o mais simples para os jogos da Steam. Para os de outras lojas, a própria Steam avisa: <a href="https://help.steampowered.com/faqs/view/0689-74B8-92AC-10F2" target="_blank" rel="noopener">pode funcionar, mas sem suporte oficial</a>.</p>
-          <p class="alivio"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span>Com o app, os jogos abrem pelo Playnite, numa biblioteca só, e o menu é o mesmo. Testado com a Steam e o app Xbox.</span></p>
-        </div>
-        <div>
+          <ul>
+            <li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg><span>Jogos de outras lojas podem funcionar, mas sem suporte oficial.</span></li>
+            <li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg><span>Se o jogo perde o foco, a área de trabalho aparece na transmissão.</span></li>
+          </ul>
+          <p class="alivio"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span>Você abre os jogos pelo Playnite, e uma tela de transição cobre o Windows nas trocas. Testado com jogos da Steam e do app Xbox.</span></p>
+          <p class="fonte"><a href="https://help.steampowered.com/faqs/view/0689-74B8-92AC-10F2" target="_blank" rel="noopener">Fonte: ajuda da Steam</a></p>
+        </article>
+        <article>
+          <h3>Parsec</h3>
+          <ul>
+            <li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg><span>Não transmite em HDR.</span></li>
+            <li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg><span>Pede que você desligue o HDR do Windows antes de usar.</span></li>
+          </ul>
+          <p class="alivio"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span>O perfil liga o HDR só para o aparelho que você escolher e devolve como estava no fim. O monitor do PC precisa ter HDR.</span></p>
+          <p class="fonte"><a href="https://support.parsec.app/hc/en-us/articles/32361385772052-Error-Codes-15106-Your-Encoder-Cannot-Capture-Your-Display" target="_blank" rel="noopener">Fonte: ajuda do Parsec</a></p>
+        </article>
+        <article>
+          <h3>NVIDIA GameStream</h3>
+          <ul>
+            <li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg><span>A NVIDIA encerrou o suporte em 2023.</span></li>
+            <li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg><span>Quem jogava pelo Moonlight precisou de outro programa no PC.</span></li>
+          </ul>
+          <p class="alivio"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span>O Sunshine assumiu esse lugar e segue recebendo atualizações. É sobre ele que o app trabalha.</span></p>
+          <p class="fonte"><a href="https://www.nvidia.com/en-us/shield/support/shield-tv/nvidia-games/" target="_blank" rel="noopener">Fonte: aviso da NVIDIA</a></p>
+        </article>
+        <article>
           <h3>Sunshine e Moonlight sozinhos</h3>
-          <p>Transmitem muito bem, e o Sunshine até sabe mudar a tela, se você ligar essa opção. Mas não limitam o FPS do jogo, não congelam a partida nem abrem um menu sobre ela pelo controle.</p>
-          <p class="alivio"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span>O app acrescenta tudo isso ao lado deles, sem alterar nenhum dos dois.</span></p>
-        </div>
-        <div>
-          <h3>Vários scripts</h3>
-          <p>Um cuida da resolução, outro do HDR, outro fecha o jogo. Quando um falha, você só descobre ao voltar para o PC.</p>
-          <p class="alivio"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span>Aqui é um programa só, com telas para configurar, e ele sabe desfazer o que fez até depois de uma queda.</span></p>
-        </div>
+          <ul>
+            <li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg><span>Não limitam o FPS do jogo, não o congelam e não têm um menu para o controle.</span></li>
+            <li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg><span>O Sunshine sabe mudar a tela do PC, mas a opção vem desligada.</span></li>
+          </ul>
+          <p class="alivio"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span>É aqui que o app entra: ele acrescenta tudo isso e um perfil para cada aparelho, sem mexer no código deles.</span></p>
+          <p class="fonte"><a href="https://docs.lizardbyte.dev/projects/sunshine/latest/md_docs_2configuration.html" target="_blank" rel="noopener">Fonte: manual do Sunshine</a></p>
+        </article>
       </div>
     </section>
 
     <section class="faixa" id="pecas">
       <h2>O que você instala, e por quê</h2>
       <p>O app não refaz o que já existe de bom: ele põe estes programas para trabalhar juntos. Todos são gratuitos.</p>
-      <table class="pecas">
-        <thead><tr><th scope="col">Programa</th><th scope="col">O que ele faz</th><th scope="col">Por que usamos este</th></tr></thead>
-        <tbody>
-          <tr>
-            <th scope="row"><a href="https://github.com/SunshineStream/Sunshine" target="_blank" rel="noopener">Sunshine</a><span class="chip accent">Necessário</span><small>No PC</small></th>
-            <td>Captura a imagem e o som do PC e envia pela rede.</td>
-            <td>É o projeto original, de código aberto e com atualizações frequentes. Não usamos cópias modificadas dele.</td>
-          </tr>
-          <tr>
-            <th scope="row"><a href="https://moonlight-stream.org" target="_blank" rel="noopener">Moonlight</a><span class="chip accent">Necessário</span><small>No aparelho</small></th>
-            <td>Mostra a imagem na sua tela e manda os comandos do controle de volta ao PC.</td>
-            <td>É de código aberto e existe para TV, celular, tablet e computador. No Xbox, há uma versão da comunidade.</td>
-          </tr>
-          <tr>
-            <th scope="row"><a href="https://playnite.link" target="_blank" rel="noopener">Playnite</a><span class="chip accent">Necessário</span><small>No PC</small></th>
-            <td>Junta os jogos das suas lojas numa tela feita para o controle.</td>
-            <td>É o menu do seu console, sem prender você a uma loja. Ele também avisa o app quando um jogo abre ou fecha.</td>
-          </tr>
-          <tr>
-            <th scope="row"><a href="https://github.com/nefarius/ViGEmBus/releases" target="_blank" rel="noopener">ViGEmBus 1.22</a><span class="chip accent">Necessário</span><small>No PC</small></th>
-            <td>Cria no PC um controle de Xbox 360 que repete o que você aperta no seu.</td>
-            <td>É esse controle que o overlay lê. O projeto foi encerrado pelo autor, mas funciona bem, e a opção mais nova do Sunshine é paga.</td>
-          </tr>
-          <tr>
-            <th scope="row"><a href="https://www.guru3d.com/download/rtss-rivatuner-statistics-server-download/" target="_blank" rel="noopener">RTSS</a><span class="chip neutro">Recomendado</span><small>No PC</small></th>
-            <td>Limita o FPS do jogo ao valor do perfil e mostra os números de desempenho.</td>
-            <td>Um só limitador serve para qualquer marca de placa de vídeo. É o único da lista com código fechado, e o resto do app funciona sem ele.</td>
-          </tr>
-        </tbody>
-      </table>
-      <p class="nota">O PC precisa ter Windows 11 x64 atualizado e uma placa de vídeo que o Sunshine aceite. Na versão estável, você instala cada programa pelo site oficial dele. A partir da 0.3, um assistente instala o que falta no PC.</p>
+      <div class="lugares">
+        <div class="lugar no-pc">
+          <h3><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="1"/><path d="M9 20h6m-3-4v4"/></svg>No PC</h3>
+          <article class="peca">
+            <h4>Sunshine<span class="chip accent">Necessário</span></h4>
+            <p>Captura a imagem e o som do PC e envia pela rede.</p>
+            <p><b>Por que ele:</b> é o projeto original, de código aberto e com atualizações frequentes.</p>
+            <p class="oficial"><a href="https://github.com/SunshineStream/Sunshine" target="_blank" rel="noopener">Site oficial</a></p>
+          </article>
+          <article class="peca">
+            <h4>Playnite<span class="chip accent">Necessário</span></h4>
+            <p>Junta os seus jogos numa tela feita para o controle.</p>
+            <p><b>Por que ele:</b> faz o papel do menu do console e avisa o app quando um jogo abre ou fecha.</p>
+            <p class="oficial"><a href="https://playnite.link" target="_blank" rel="noopener">Site oficial</a></p>
+          </article>
+          <article class="peca">
+            <h4>ViGEmBus 1.22<span class="chip accent">Necessário</span></h4>
+            <p>Cria no PC um controle de Xbox 360 que repete o que você aperta no seu.</p>
+            <p><b>Por que ele:</b> é esse controle que o overlay lê. O autor encerrou o projeto, mas ele funciona bem, e a opção mais nova do Sunshine é paga.</p>
+            <p class="oficial"><a href="https://github.com/nefarius/ViGEmBus/releases" target="_blank" rel="noopener">Site oficial</a></p>
+          </article>
+          <article class="peca">
+            <h4>RTSS<span class="chip neutro">Recomendado</span></h4>
+            <p>Limita o FPS do jogo e mostra os números de desempenho.</p>
+            <p><b>Por que ele:</b> um só limitador serve para qualquer marca de placa de vídeo. O código é fechado, e o resto do app funciona sem ele.</p>
+            <p class="oficial"><a href="https://www.guru3d.com/download/rtss-rivatuner-statistics-server-download/" target="_blank" rel="noopener">Site oficial</a></p>
+          </article>
+        </div>
+        <div class="lugar no-aparelho">
+          <h3><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="15" height="11" rx="1"/><path d="M6 19h7"/><rect x="17" y="9" width="5" height="10" rx="1"/></svg>No aparelho</h3>
+          <article class="peca">
+            <h4>Moonlight<span class="chip accent">Necessário</span></h4>
+            <p>Mostra o jogo na sua tela e manda os comandos do controle de volta ao PC.</p>
+            <p><b>Por que ele:</b> é de código aberto e tem versões para TV, celular, tablet e computador. No Xbox, a versão é da comunidade.</p>
+            <p class="oficial"><a href="https://moonlight-stream.org" target="_blank" rel="noopener">Site oficial</a></p>
+          </article>
+          <div class="peca requisito">
+            <h4>O PC precisa de</h4>
+            <p>Windows 11 x64 atualizado e uma placa de vídeo que o Sunshine aceite. Na versão estável, você instala cada programa pelo site oficial. A partir da 0.3, um assistente instala o que falta no PC.</p>
+          </div>
+        </div>
+      </div>
     </section>
 
     <section class="faixa clara" id="perguntas">
@@ -232,7 +292,7 @@
         <details>
           <summary>Em quais aparelhos ele foi testado?<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
           <div><p>O autor usa Xbox Series X, celular Galaxy S25 Ultra, tablet Redmi e um notebook, todos com bom resultado. Numa Google TV e num Fire TV Stick 4K houve atraso nos comandos e imagem oscilando, sem causa confirmada.</p>
-          <p>Deve funcionar com qualquer aparelho que rode o Moonlight. Veja a <a href="https://github.com/joaovpaes/GameStreamingHelper/blob/main/docs/matriz-dispositivos.md" target="_blank" rel="noopener">lista completa</a> ou <a href="https://github.com/joaovpaes/GameStreamingHelper/wiki/Teste-de-10-minutos" target="_blank" rel="noopener">conte como foi no seu</a>.</p></div>
+          <p>Em outros aparelhos com Moonlight, ainda não testamos. Veja a <a href="https://github.com/joaovpaes/GameStreamingHelper/blob/main/docs/matriz-dispositivos.md" target="_blank" rel="noopener">lista completa</a> ou <a href="https://github.com/joaovpaes/GameStreamingHelper/wiki/Teste-de-10-minutos" target="_blank" rel="noopener">conte como foi no seu</a>.</p></div>
         </details>
       </div>
     </section>
