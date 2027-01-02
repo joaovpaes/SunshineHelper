@@ -24,7 +24,7 @@
 - Sexta, antes das 17h: resumo da semana (`docs/regras/ciclo-e-cota.md`)
 
 ## Último teste no PC
-- 2027-01-02 · **teste livre do João no Fire TV** (AP6, `v0.3.0-preview.2`, issue #740): tudo ok. Falta o teste completo no AP4 e fechar jogo pelo overlay
+- 2027-01-02 · **testes do João na `v0.3.0-preview.2`** (issue #740): Fire TV (AP6, 30 min) e celular (AP2, fechar pelo overlay), sem falha. Falta o AP4
 - 2027-01-01 · **teste do monitor** (E55, AP2, JR6): sem FreeSync, 120 em 180 Hz sai irregular; com ele, regular. 60 e 90 regulares
 - 2027-01-01 · **2º teste completo** no AP4 (`main` 784775dc): 85 de 86 (1º: 83 de 85). Falha: D-CORTINA-AVISO-TARDIO (JR5, 1 vez). Overlay:
   66 ms na 1ª abertura, p95 até 101 ms. `overlay#2014` sem prova: o roteiro não liga as estatísticas do RTSS
