@@ -57,6 +57,14 @@ class Conferir(Pasta):
         self.trocar("site/en/index.html", 'src="../assets/overlay-en.webp"', 'src="https://exemplo.com/a.webp"')
         self.reprova("recurso de fora")
 
+    def test_link_de_fora_na_mesma_aba(self):
+        self.trocar("site/index.html", ' target="_blank" rel="noopener"', "")
+        self.reprova("aba errada")
+
+    def test_link_do_site_em_outra_aba(self):
+        self.trocar("site/index.html", 'href="#perguntas"', 'href="#perguntas" target="_blank" rel="noopener"')
+        self.reprova("aba errada")
+
     def test_arquivo_que_nao_existe(self):
         self.trocar("site/index.html", "assets/overlay-pt.webp", "assets/nao-existe.webp")
         self.reprova("assets/nao-existe.webp")

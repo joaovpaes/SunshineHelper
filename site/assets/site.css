@@ -4,6 +4,8 @@
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 body{--pagina:1200px;--lado:max(var(--space-6),calc((100vw - var(--pagina)) / 2));background:var(--color-bg);color:var(--color-text);font:var(--tv-body);-webkit-font-smoothing:antialiased;overflow-wrap:break-word}
 a{color:var(--color-accent-text);text-underline-offset:3px}
+/* Link de texto que abre outra aba: seta só para os olhos */
+p a[target]::after,li a[target]:not(.item)::after{content:"\00A0↗" / "";text-decoration:none}
 img{display:block;max-width:100%}
 svg.i{width:24px;height:24px;flex:none;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
 :focus-visible{outline:var(--focus-width) solid var(--color-focus);outline-offset:2px;border-radius:var(--radius-sm)}
@@ -14,9 +16,14 @@ svg.i{width:24px;height:24px;flex:none;stroke:currentColor;fill:none;stroke-widt
 /* Topo */
 .topo{display:flex;align-items:center;gap:var(--space-6);min-height:72px;padding:var(--space-3) var(--lado);background:var(--color-surface);border-bottom:1px solid var(--color-line);font:var(--text-subtitle)}
 .marca{display:flex;align-items:center;gap:var(--space-3);margin-right:auto;color:var(--color-text);text-decoration:none}
-.topo nav{display:flex;align-items:center;gap:var(--space-6)}
+.topo nav{position:relative;display:flex;align-items:center;gap:var(--space-6)}
 .topo nav a{display:flex;align-items:center;min-height:44px;color:var(--color-text-dim);text-decoration:none}
 .topo nav a:hover{color:var(--color-text);text-decoration:underline}
+
+.tema{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border:1px solid var(--color-line-strong);border-radius:var(--radius-sm);color:var(--color-text-dim);cursor:pointer}
+.tema:hover{background:var(--color-surface-raised);color:var(--color-text)}
+.tema .cheia{fill:currentColor}
+#tema:focus-visible+.tema{outline:var(--focus-width) solid var(--color-focus);outline-offset:2px}
 
 /* Abertura: o painel imita o overlay do app, sempre escuro como ele */
 .palco{display:flex;min-height:min(760px,calc(100svh - 72px));overflow:hidden;background:var(--color-backdrop) url(cena.svg) right center/cover no-repeat}
@@ -51,6 +58,18 @@ h2{font:var(--text-heading);text-wrap:balance}
 h2+p{margin-top:var(--space-3);max-width:38em;color:var(--color-text-dim)}
 h3{font:var(--tv-item)}
 .nota{font:var(--text-body);color:var(--color-text-dim);max-width:52em}
+
+/* Dores e como o app resolve */
+.dores{margin:var(--space-10) 0 var(--space-6);list-style:none;border-bottom:1px solid var(--color-line)}
+.dores li{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-3) var(--space-12);align-items:center;padding:var(--space-6) 0;border-top:1px solid var(--color-line)}
+.dor{font:var(--text-title);text-wrap:balance}
+.alivio{display:flex;gap:var(--space-4);align-items:flex-start;color:var(--color-text-dim)}
+.alivio .i{width:28px;height:28px;padding:var(--space-1);border-radius:var(--radius-sm);background:var(--color-ok-tint);color:var(--color-ok);stroke-width:2.5}
+
+/* Comparação */
+.caminhos{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--space-12);margin-top:var(--space-10)}
+.caminhos>div{display:grid;grid-row:span 3;grid-template-rows:subgrid;gap:var(--space-4);padding-top:var(--space-5);border-top:2px solid var(--color-line-strong)}
+.caminhos .alivio{color:var(--color-text);padding-top:var(--space-4);border-top:1px solid var(--color-line)}
 
 /* Aparelhos: a tela do PC, em escala (3840 px = 100%) */
 .simulador{display:grid;grid-template-columns:minmax(300px,2fr) 3fr;gap:var(--space-12);align-items:center;margin:var(--space-10) 0 var(--space-8);border:0}
@@ -120,7 +139,7 @@ figcaption{margin-top:var(--space-3);font:var(--text-body);color:var(--color-tex
   .simulador,.controle{grid-template-columns:1fr;gap:var(--space-10)}
   .foto{max-width:480px}
   .passos{grid-template-columns:repeat(2,1fr)}
-  .baixar{grid-template-columns:1fr}
+  .baixar,.caminhos{grid-template-columns:1fr}
 }
 @media (max-width:720px){
   .topo{gap:var(--space-4)}
@@ -131,6 +150,7 @@ figcaption{margin-top:var(--space-3);font:var(--text-body);color:var(--color-tex
   .painel{width:100%;margin-top:180px;padding:var(--space-8) var(--space-6);border-right:0;animation:none}
   .faixa{padding-block:var(--space-16)}
   .simulador{grid-template-columns:minmax(0,1fr)}
+  .dores li{grid-template-columns:1fr}
   .tela b{font:var(--text-caption);font-weight:600}
 }
 @media (max-width:520px){

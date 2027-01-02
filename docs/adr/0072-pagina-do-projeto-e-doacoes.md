@@ -19,8 +19,10 @@ cobrança. O repositório é público, e o GitHub Pages hospeda a página sem cu
 2. **Nenhum script, cookie, fonte ou recurso de fora.** Uma política de segurança na própria página faz o navegador recusar o que escapar. Não há
    contador de visitas.
 3. **Aparência do Sunrise DS**, só com tokens, nos temas claro e escuro do sistema. Bahnschrift e Segoe UI não podem ser distribuídas: valem as do
-   aparelho, com reserva. A abertura imita o overlay, sempre escuro como ele. Sem logotipo de outros projetos nem jogo comercial: a cena é desenho nosso.
-4. **Só promete o que a versão estável faz.** O que é da próxima versão aparece com o número dela.
+   aparelho, com reserva. Um botão no topo troca o tema, sem script: a troca vale até sair da página. A abertura imita o overlay, sempre escuro como ele. Sem logotipo de outros projetos nem jogo comercial: a cena é desenho nosso.
+4. **Só promete o que a versão estável faz.** O que é da próxima versão aparece com o número dela. A página vende pelas dores de quem transmite o PC
+   e se compara ao Steam Remote Play, ao Sunshine com o Moonlight e a scripts soltos, com fatos da documentação deles (conferidos em 2027-01-02: a
+   Steam não dá suporte oficial a jogos de fora dela; o Sunshine muda resolução e HDR, mas a opção vem desligada).
 5. **Mesclar não publica.** O fluxo `site.yml` só roda à mão, na `main`, depois do "pode publicar" do autor, com permissão apenas para o Pages.
 6. **Conferência na CI**, em todo PR: `tools/gerar_site.py` (links, idiomas, buscadores, peso, cor solta, nada de fora) e `tools/ui/gallery/site.mjs`
    (acessibilidade, foco, largura de celular e seletor de aparelhos, nos dois temas).

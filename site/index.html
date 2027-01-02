@@ -13,8 +13,8 @@
   <link rel="alternate" hreflang="x-default" href="https://joaovpaes.github.io/GameStreamingHelper/en/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Game Streaming Helper">
-  <meta property="og:title" content="Jogue do sofá. Depois, seu PC volta ao normal.">
-  <meta property="og:description" content="Completa o Sunshine e o Moonlight no Windows 11: uma tela para cada aparelho, um menu pelo controle e tudo desfeito no fim. Gratuito e de código aberto.">
+  <meta property="og:title" content="Seu PC vira um console na TV, no celular e no tablet.">
+  <meta property="og:description" content="Completa o Sunshine e o Moonlight no Windows 11: a tela certa para cada aparelho, um menu no controle e o PC de volta ao normal no fim. Gratuito e de código aberto.">
   <meta property="og:url" content="https://joaovpaes.github.io/GameStreamingHelper/">
   <meta property="og:image" content="https://joaovpaes.github.io/GameStreamingHelper/assets/capa-pt.png">
   <meta property="og:image:width" content="1200">
@@ -51,11 +51,14 @@
   <header class="topo">
     <a class="marca" href="./"><img src="assets/favicon.svg" width="36" height="36" alt=""><span>Game Streaming Helper</span></a>
     <nav aria-label="Principal">
+      <a class="secao" href="#porque">Por que usar</a>
       <a class="secao" href="#aparelhos">Aparelhos</a>
       <a class="secao" href="#controle">Controle</a>
       <a class="secao" href="#perguntas">Perguntas</a>
       <a class="secao" href="#baixar">Baixar</a>
       <a href="en/" lang="en" hreflang="en">English</a>
+      <input class="sr" type="checkbox" id="tema">
+      <label class="tema" for="tema"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path class="cheia" d="M12 4a8 8 0 0 1 0 16Z"/></svg><span class="sr">Trocar entre o tema claro e o escuro</span></label>
     </nav>
   </header>
 
@@ -63,21 +66,35 @@
     <section class="palco" aria-labelledby="titulo">
       <div class="painel" data-theme="dark">
         <p class="estado"><span class="ponto"></span>Para quem usa Sunshine e Moonlight no Windows</p>
-        <h1 id="titulo">Jogue do sofá. Depois, seu PC volta ao normal.</h1>
-        <p class="resumo">O Game Streaming Helper ajusta a tela do PC para o aparelho em que você vai jogar, abre um menu pelo controle e desfaz tudo quando a transmissão termina.</p>
+        <h1 id="titulo">Seu PC vira um console na TV, no celular e no tablet</h1>
+        <p class="resumo">Pegue o controle e jogue. O Game Streaming Helper acerta a tela para cada aparelho, põe um menu no controle e, no fim, deixa o PC como estava.</p>
         <ul class="itens">
-          <li><a class="item principal" href="https://github.com/joaovpaes/GameStreamingHelper/releases/latest">
+          <li><a class="item principal" href="https://github.com/joaovpaes/GameStreamingHelper/releases/latest" target="_blank" rel="noopener">
             <span class="ico"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg></span>
             <span><b>Baixar para Windows 11</b><small>Gratuito e de código aberto</small></span></a></li>
-          <li><a class="item" href="https://github.com/joaovpaes/GameStreamingHelper/wiki/Instalar-e-primeiros-passos">
+          <li><a class="item" href="https://github.com/joaovpaes/GameStreamingHelper/wiki/Instalar-e-primeiros-passos" target="_blank" rel="noopener">
             <span class="ico"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10 5 7.5 4.5 4 4.5v13c3.5 0 6 .5 8 2 2-1.5 4.5-2 8-2v-13c-3.5 0-6 .5-8 2Zm0 0v13"/></svg></span>
             <span><b>Instalar e primeiros passos</b><small>O passo a passo, na wiki</small></span></a></li>
-          <li><a class="item" href="https://github.com/joaovpaes/GameStreamingHelper">
+          <li><a class="item" href="https://github.com/joaovpaes/GameStreamingHelper" target="_blank" rel="noopener">
             <span class="ico"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5m8-10 5 5-5 5M13.5 5l-3 14"/></svg></span>
             <span><b>Ver o código no GitHub</b><small>Licença MIT</small></span></a></li>
         </ul>
         <p class="dica">Na transmissão, segure <span class="glifos"><span class="pad">LS</span> + <span class="pad">RS</span></span> e um painel como este abre sobre o jogo.</p>
       </div>
+    </section>
+
+    <section class="faixa clara" id="porque">
+      <h2>Jogar longe do PC é ótimo, até algo dar errado</h2>
+      <p>Quem transmite o PC para outro aparelho conhece estas cenas. O app nasceu para acabar com elas.</p>
+      <ul class="dores">
+        <li><p class="dor">A imagem chega com barras pretas ou letras minúsculas.</p><p class="alivio"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span>O PC muda para a resolução daquele aparelho assim que ele conecta.</span></p></li>
+        <li><p class="dor">O jogo travou, e o mouse está em outro cômodo.</p><p class="alivio"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span>Você fecha o jogo pelo controle. Com uma permissão dada uma vez só, até o que roda como administrador.</span></p></li>
+        <li><p class="dor">Abre a loja, pisca a área de trabalho, e a TV vira escritório.</p><p class="alivio"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span>Uma tela de transição cobre o Windows enquanto o jogo abre e fecha.</span></p></li>
+        <li><p class="dor">Preciso parar agora, e este jogo não tem pausa.</p><p class="alivio"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span>Abra o menu e o jogo inteiro congela, imagem e som, por até 10 minutos.</span></p></li>
+        <li><p class="dor">O movimento engasga, mesmo com a rede boa.</p><p class="alivio"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span>Cada aparelho tem o seu limite de FPS, para o jogo andar no ritmo da tela dele.</span></p></li>
+        <li><p class="dor">No dia seguinte, o monitor está em outra resolução e com o HDR ligado.</p><p class="alivio"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span>No fim, tudo volta como estava. Se faltar luz no meio, volta quando o app abrir de novo.</span></p></li>
+      </ul>
+      <p class="nota">Congelar é para jogos de uma pessoa só: numa partida online, a conexão pode cair.</p>
     </section>
 
     <section class="faixa" id="aparelhos">
@@ -100,7 +117,7 @@
           <div class="sua"></div>
         </div>
       </fieldset>
-      <p class="nota">Exemplo em escala: o tracejado é a tela deste PC, de 2560 × 1440, antes da transmissão. Os valores são seus, e a frequência do monitor nunca muda. Para passar da resolução do monitor, a placa de vídeo precisa oferecer: veja <a href="https://github.com/joaovpaes/GameStreamingHelper/wiki/Perfis-e-overlay#resolução-maior-que-a-do-monitor">como ligar isso</a>.</p>
+      <p class="nota">Exemplo em escala: o tracejado é a tela deste PC, de 2560 × 1440, antes da transmissão. Os valores são seus, e a frequência do monitor nunca muda. Para passar da resolução do monitor, a placa de vídeo precisa oferecer: veja <a href="https://github.com/joaovpaes/GameStreamingHelper/wiki/Perfis-e-overlay#resolução-maior-que-a-do-monitor" target="_blank" rel="noopener">como ligar isso</a>.</p>
     </section>
 
     <section class="faixa clara" id="controle">
@@ -135,33 +152,51 @@
         <li><h3>Você joga</h3><p>O PC usa o perfil daquele aparelho até o fim da sessão.</p></li>
         <li><h3>Tudo volta</h3><p>A sessão termina e o app devolve o que tinha anotado.</p></li>
       </ol>
-      <p class="nota">Travou ou faltou luz no meio? O app devolve tudo quando abrir de novo. Veja <a href="https://github.com/joaovpaes/GameStreamingHelper/wiki/Se-o-PC-desligar">o que acontece se o PC desligar</a>.</p>
+      <p class="nota">Travou ou faltou luz no meio? O app devolve tudo quando abrir de novo. Veja <a href="https://github.com/joaovpaes/GameStreamingHelper/wiki/Se-o-PC-desligar" target="_blank" rel="noopener">o que acontece se o PC desligar</a>.</p>
     </section>
 
-    <section class="faixa clara" id="perguntas">
+    <section class="faixa clara" id="comparar">
+      <h2>E se eu ficar com o que já uso?</h2>
+      <p>Dá para jogar longe do PC sem este app. Veja até onde cada caminho vai.</p>
+      <div class="caminhos">
+        <div>
+          <h3>Steam Remote Play</h3>
+          <p>É o mais simples para os jogos da Steam. Para os de outras lojas, a própria Steam avisa: <a href="https://help.steampowered.com/faqs/view/0689-74B8-92AC-10F2" target="_blank" rel="noopener">pode funcionar, mas sem suporte oficial</a>.</p>
+          <p class="alivio"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span>Com o app, os jogos abrem pelo Playnite, numa biblioteca só, e o menu é o mesmo. Testado com a Steam e o app Xbox.</span></p>
+        </div>
+        <div>
+          <h3>Sunshine e Moonlight sozinhos</h3>
+          <p>Transmitem muito bem, e o Sunshine até sabe mudar a tela, se você ligar essa opção. Mas não limitam o FPS do jogo, não congelam a partida nem abrem um menu sobre ela pelo controle.</p>
+          <p class="alivio"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span>O app acrescenta tudo isso ao lado deles, sem alterar nenhum dos dois.</span></p>
+        </div>
+        <div>
+          <h3>Vários scripts</h3>
+          <p>Um cuida da resolução, outro do HDR, outro fecha o jogo. Quando um falha, você só descobre ao voltar para o PC.</p>
+          <p class="alivio"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span>Aqui é um programa só, com telas para configurar, e ele sabe desfazer o que fez até depois de uma queda.</span></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="faixa" id="perguntas">
       <h2>Antes de baixar</h2>
       <div class="perguntas">
         <details open>
           <summary>O que eu preciso ter?<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
           <div><ul>
-            <li>Um PC com Windows 11 x64 atualizado e o <a href="https://github.com/SunshineStream/Sunshine">Sunshine</a>.</li>
-            <li>O <a href="https://moonlight-stream.org">Moonlight</a> no aparelho em que você vai jogar.</li>
-            <li>O <a href="https://playnite.link">Playnite</a>, que reúne os seus jogos numa tela feita para o controle.</li>
+            <li>Um PC com Windows 11 x64 atualizado e o <a href="https://github.com/SunshineStream/Sunshine" target="_blank" rel="noopener">Sunshine</a>.</li>
+            <li>O <a href="https://moonlight-stream.org" target="_blank" rel="noopener">Moonlight</a> no aparelho em que você vai jogar.</li>
+            <li>O <a href="https://playnite.link" target="_blank" rel="noopener">Playnite</a>, que reúne os seus jogos numa tela feita para o controle.</li>
             <li>O ViGEmBus 1.22, que cria o controle virtual no PC.</li>
-            <li>O <a href="https://www.guru3d.com/download/rtss-rivatuner-statistics-server-download/">RTSS</a>, se você quiser limitar o FPS.</li>
+            <li>O <a href="https://www.guru3d.com/download/rtss-rivatuner-statistics-server-download/" target="_blank" rel="noopener">RTSS</a>, se você quiser limitar o FPS.</li>
           </ul></div>
         </details>
         <details>
-          <summary>Ele substitui o Sunshine ou o Moonlight?<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
-          <div><p>Não. Quem transmite continua sendo o Sunshine, e quem recebe, o Moonlight. O app trabalha ao lado deles, não altera nenhum dos dois e só mexe na configuração do Sunshine se você pedir.</p></div>
-        </details>
-        <details>
           <summary>Ele configura os meus jogos?<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
-          <div><p>Não. O app cuida do PC e da transmissão. Qualidade gráfica e resolução dentro de cada jogo ficam com você, e o <a href="https://github.com/joaovpaes/GameStreamingHelper/wiki/Ajuste-por-jogo">guia de ajuste por jogo</a> ajuda.</p></div>
+          <div><p>Não. O app cuida do PC e da transmissão. Qualidade gráfica e resolução dentro de cada jogo ficam com você, e o <a href="https://github.com/joaovpaes/GameStreamingHelper/wiki/Ajuste-por-jogo" target="_blank" rel="noopener">guia de ajuste por jogo</a> ajuda.</p></div>
         </details>
         <details>
           <summary>Por que o Windows mostra um aviso ao abrir?<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
-          <div><p>Porque o programa ainda não tem assinatura digital. O código é aberto, e cada versão traz um arquivo para você <a href="https://github.com/joaovpaes/GameStreamingHelper/wiki/Baixar-atualizar-e-testar#conferir-o-que-baixou-opcional">conferir o que baixou</a>.</p></div>
+          <div><p>Porque o programa ainda não tem assinatura digital. O código é aberto, e cada versão traz um arquivo para você <a href="https://github.com/joaovpaes/GameStreamingHelper/wiki/Baixar-atualizar-e-testar#conferir-o-que-baixou-opcional" target="_blank" rel="noopener">conferir o que baixou</a>.</p></div>
         </details>
         <details>
           <summary>Ele envia dados meus?<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
@@ -170,33 +205,33 @@
         <details>
           <summary>Em quais aparelhos ele foi testado?<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
           <div><p>O autor usa Xbox Series X, celular Galaxy S25 Ultra, tablet Redmi e um notebook, todos com bom resultado. Numa Google TV e num Fire TV Stick 4K houve atraso nos comandos e imagem oscilando, sem causa confirmada.</p>
-          <p>Deve funcionar com qualquer aparelho que rode o Moonlight. Veja a <a href="https://github.com/joaovpaes/GameStreamingHelper/blob/main/docs/matriz-dispositivos.md">lista completa</a> ou <a href="https://github.com/joaovpaes/GameStreamingHelper/wiki/Teste-de-10-minutos">conte como foi no seu</a>.</p></div>
+          <p>Deve funcionar com qualquer aparelho que rode o Moonlight. Veja a <a href="https://github.com/joaovpaes/GameStreamingHelper/blob/main/docs/matriz-dispositivos.md" target="_blank" rel="noopener">lista completa</a> ou <a href="https://github.com/joaovpaes/GameStreamingHelper/wiki/Teste-de-10-minutos" target="_blank" rel="noopener">conte como foi no seu</a>.</p></div>
         </details>
       </div>
     </section>
 
-    <section class="faixa" id="baixar">
+    <section class="faixa clara" id="baixar">
       <div class="baixar">
         <div>
-          <h2>Baixe e prepare a próxima partida</h2>
+          <h2>Baixe e jogue do sofá hoje</h2>
           <p>A versão estável vem num arquivo zip: descompacte, abra e siga os primeiros passos.</p>
         </div>
         <div class="acoes">
-          <a class="btn primario" href="https://github.com/joaovpaes/GameStreamingHelper/releases/latest">Baixar a versão estável</a>
-          <a class="btn" href="https://github.com/joaovpaes/GameStreamingHelper/wiki/Instalar-e-primeiros-passos">Ver os primeiros passos</a>
+          <a class="btn primario" href="https://github.com/joaovpaes/GameStreamingHelper/releases/latest" target="_blank" rel="noopener">Baixar a versão estável</a>
+          <a class="btn" href="https://github.com/joaovpaes/GameStreamingHelper/wiki/Instalar-e-primeiros-passos" target="_blank" rel="noopener">Ver os primeiros passos</a>
         </div>
-        <p class="nota">Quer ajudar a testar? A 0.3 traz um instalador e um assistente que prepara o PC. Ela já está nas <a href="https://github.com/joaovpaes/GameStreamingHelper/releases">versões de teste</a>.</p>
+        <p class="nota">Quer ajudar a testar? A 0.3 traz um instalador e um assistente que prepara o PC. Ela já está nas <a href="https://github.com/joaovpaes/GameStreamingHelper/releases" target="_blank" rel="noopener">versões de teste</a>.</p>
       </div>
     </section>
   </main>
 
   <footer class="rodape">
     <ul>
-      <li><a href="https://github.com/joaovpaes/GameStreamingHelper">GitHub</a></li>
-      <li><a href="https://github.com/joaovpaes/GameStreamingHelper/wiki/Comece-aqui">Wiki</a></li>
-      <li><a href="https://github.com/joaovpaes/GameStreamingHelper/wiki/Problemas-e-perguntas">Problemas e perguntas</a></li>
-      <li><a href="https://github.com/joaovpaes/GameStreamingHelper/issues">Relatar um problema</a></li>
-      <li><a href="https://github.com/joaovpaes/GameStreamingHelper/blob/main/LICENSE">Licença MIT</a></li>
+      <li><a href="https://github.com/joaovpaes/GameStreamingHelper" target="_blank" rel="noopener">GitHub</a></li>
+      <li><a href="https://github.com/joaovpaes/GameStreamingHelper/wiki/Comece-aqui" target="_blank" rel="noopener">Wiki</a></li>
+      <li><a href="https://github.com/joaovpaes/GameStreamingHelper/wiki/Problemas-e-perguntas" target="_blank" rel="noopener">Problemas e perguntas</a></li>
+      <li><a href="https://github.com/joaovpaes/GameStreamingHelper/issues" target="_blank" rel="noopener">Relatar um problema</a></li>
+      <li><a href="https://github.com/joaovpaes/GameStreamingHelper/blob/main/LICENSE" target="_blank" rel="noopener">Licença MIT</a></li>
     </ul>
     <p>Projeto independente, sem ligação com Sunshine, Moonlight, Playnite, RTSS, Microsoft ou Xbox. Os nomes e as marcas são dos seus donos.</p>
     <p>Esta página não usa cookies nem rastreadores. O GitHub, que a hospeda, registra o IP das visitas por segurança.</p>

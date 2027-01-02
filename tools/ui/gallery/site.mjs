@@ -1,5 +1,5 @@
 // Checks of the project page (SITE1, ADR 0072): both languages, both themes and three widths, with axe-core, no sideways
-// scroll, a visible focus on every link, and the device picker working without any script.
+// scroll, a visible focus on every link, and the theme button and the device picker working without any script.
 // Usage: node site.mjs [--save]            check (--save also writes the pictures to out/)
 //        node site.mjs --cover             write again the pictures the social networks show (site/assets/capa-*.png)
 //        node site.mjs --webp in.png out.webp height    a screen of the app for the page, cut at that height
@@ -54,6 +54,14 @@ async function check(language, path, theme, width) {
     return style.outlineStyle === 'none' || parseFloat(style.outlineWidth) < 3 || style.outlineColor === 'rgba(0, 0, 0, 0)';
   }).map((element) => element.textContent.trim().slice(0, 30)));
   for (const name of unfocused) errors.push(`foco sem contorno: ${name}`);
+
+  // The theme button turns the page to the other theme, and back.
+  const background = () => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--color-bg').trim());
+  const colors = theme === 'dark' ? ['#0F0F10', '#F2F2F2', '#0F0F10'] : ['#F2F2F2', '#0F0F10', '#F2F2F2'];
+  for (const [press, expected] of colors.entries()) {
+    if (press > 0) await page.locator('.tema').click();
+    if (await background() !== expected) errors.push(`botão de tema, toque ${press}: fundo ${await background()}, esperado ${expected}`);
+  }
 
   // The picture is to scale: 3840 pixels are the full width.
   const full = (await page.locator('.escala').boundingBox()).width;

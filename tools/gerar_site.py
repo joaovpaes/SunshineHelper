@@ -27,7 +27,7 @@ IDIOMAS = {"pt-BR": BASE, "en": BASE + "en/", "x-default": BASE + "en/"}
 MAX_BYTES = 400 * 1024
 MAX_TITULO, MAX_DESCRICAO = 60, 160
 POLITICA = "default-src 'none'; img-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'"
-VAZIAS = {"meta", "link", "img", "input", "br", "path"}
+VAZIAS = {"meta", "link", "img", "input", "br", "path", "circle"}
 COR = re.compile(r"#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?)\(")
 
 
@@ -37,8 +37,10 @@ def ler(raiz, arquivo, modo="r"):
 
 
 def tokens_do_site(css):
-    """O tokens.css com o tema claro do sistema no lugar do atributo data-theme="light"."""
-    novo, n = re.subn(r'(?ms)^\[data-theme="light"\] (\{.*?^\})', r"@media (prefers-color-scheme: light) { :root \1 }", css)
+    """O tokens.css com o tema do sistema no lugar do atributo data-theme="light"; o botão #tema da página inverte."""
+    novo, n = re.subn(r'(?ms)^\[data-theme="light"\] (\{.*?^\})',
+                      r"@media (prefers-color-scheme: light) { :root:not(:has(#tema:checked)) \1 }\n"
+                      r"@media (prefers-color-scheme: dark) { :root:has(#tema:checked) \1 }", css)
     if n != 1:
         raise ValueError(f"{TOKENS}: esperado um bloco do tema claro, achei {n}")
     return novo.replace("(não editar à mão) */", "(não editar à mão) · adaptado por tools/gerar_site.py */", 1)
@@ -131,6 +133,9 @@ def conferir_pagina(raiz, arquivo, lingua, endereco):
                 usados.add(local(recurso, f"<{tag}>"))
         if tag == "a":
             href = a.get("href", "")
+            # Sai do site: outra aba. Navegação do próprio site: a mesma (pedido do João, 2027-01-02).
+            if (a.get("target"), a.get("rel")) != (("_blank", "noopener") if href.startswith("https://") else (None, None)):
+                problemas.append(f"aba errada no link (de fora abre em outra aba; do site, na mesma): {href}")
             if href.startswith("#"):
                 if href[1:] not in pagina.ids:
                     problemas.append(f"seção que não existe: {href}")
