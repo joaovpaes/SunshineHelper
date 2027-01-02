@@ -1,0 +1,43 @@
+name: Project page
+
+# SITE1 (ADR 0072): publishes site/ on GitHub Pages. Only by hand, after the author's "pode publicar": a merge never
+# publishes. The page itself is checked in every pull request (CI, job "rapido").
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write # publishes the page
+      id-token: write # proves to GitHub Pages which workflow is publishing
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check the page
+        run: python3 tools/gerar_site.py --check
+
+      - name: Pack the page
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: site
+
+      - name: Publish it
+        id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

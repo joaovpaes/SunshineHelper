@@ -24,7 +24,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 HASH_FILE = ROOT / "tools" / "nomes-privados.sha256"
 # Files left out on purpose, one path per line, each with the reason; empty it as soon as it can be.
 EXCEPTIONS_FILE = ROOT / "tools" / "nomes-privados-excecoes.txt"
-SKIP = re.compile(r"(^|/)node_modules/|\.(png|ico|jpg|jpeg|gif|zip|dll|exe|pdf|sha256)$", re.IGNORECASE)
+SKIP = re.compile(r"(^|/)node_modules/|\.(png|webp|ico|jpg|jpeg|gif|zip|dll|exe|pdf|sha256)$", re.IGNORECASE)
 _CAMEL = re.compile(r"(?<=[a-z])(?=[A-Z])|(?<=[A-Za-z])(?=[0-9])|(?<=[0-9])(?=[A-Za-z])")
 _WORD = re.compile(r"[a-z0-9]+")
 

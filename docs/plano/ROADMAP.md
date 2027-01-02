@@ -11,7 +11,7 @@ As referências "seção N" apontam para o documento da adaptação. Decisões: 
 |---|---|---|
 | 1. Configuração fácil e estável, com transmissão consistente (prioridade) | PC pronto em menos de 15 min; monitor volta sozinho em 20 de 20 quedas; frame pacing regular em 60, 90 e 120 fps com RTSS | E4, E5, E21, E22, E52, E55, S-ADB, E48 |
 | 2. Controlar o PC inteiro pelo controle (diferencial) | Os três problemas do overlay resolvidos | E1, Q4, M9 |
-| 3. Chegar aos usuários | Relatos de 2 ou 3 testadores de fora | E36 (e `docs/validacao/`) |
+| 3. Chegar aos usuários | Relatos de 2 ou 3 testadores de fora | E36, SITE1 a SITE4 (e `docs/validacao/`) |
 | 4. Confiança e colaboração | SmartScreen sem aviso; primeiro colaborador externo | SS1, SS4, E42 (e `CONTRIBUTING.md`) |
 
 ## Marco 0.2 — Transições (uma preview ao fim de cada bloco; versão estável `0.2.0`)
@@ -154,10 +154,14 @@ As linhas estão na ordem de execução.
 | E57 | **Ligar de fábrica os 7 recursos novos da 0.3** (`programs.fixedFolder`, `app.updates`, `app.components`, `app.sunshineSetup`, `app.setupAssistant`, `app.rescue`, `overlay.offerProfile`), já testados; wiki, README e guia no mesmo PR. Antes do 2º teste completo | E | 0.3 | Antes do teste | feito | E56 | 0027, 0028, 0023 | — |
 | E55 | **Recomendar limites de FPS pela frequência e pelo VRR do monitor:** dica com os limites que dividem a frequência do monitor, sem detectar o VRR (decisão do João, 2027-01-01; ADR 0024, adendos). Teste do monitor de 180 Hz feito em 2027-01-01: sem VRR, só o 120 ficou irregular | E | 0.3 | Bloco B | feito | — | 0024 | — |
 | S-VALOR-AMD | **Recomendar o ajuste de vídeo do João em placa AMD** (`amd_max_au_size = 6400000` e `av1_mode = 1`), como terceira parte do cartão Configuração do Sunshine, só com o codificador da AMD e sem trocar o que a pessoa já escolheu; NVIDIA e Intel ficam no padrão (ADR 0027, adendo de 2026-12-29) | E | 0.3 | Bloco A | feito | E52 | 0027 | — |
+| SITE1 | **Página do projeto** em `site/`, em português e inglês, com o Sunrise DS, pronta para os buscadores e sem script nem cookie; fluxo que publica no GitHub Pages só à mão (pedido do João, 2027-01-02) | E | 0.3 | Antes da rc.1 | em andamento | — | 0072 | — |
+| SITE2 | **Domínio** gamestreaminghelper.com.br: registros no registro.br (feitos pelo João), verificação no GitHub, HTTPS e troca do endereço nas páginas | — | 0.3 | Antes da rc.1 | a fazer | SITE1 | 0072 | — |
+| SITE3 | **Vídeo de demonstração** de cerca de 1 min, legendado nos dois idiomas, no próprio site e sem jogo comercial | E | 0.3 | Antes da rc.1 | a fazer | SITE1 | 0072 | — |
+| SITE4 | **Doações pelo GitHub Sponsors:** `FUNDING.yml`, trecho na página e no README e cartão no fim da tela Geral; nunca obrigatória nem durante a transmissão | E | 0.3 | Antes da rc.1 | a fazer | SITE1 | 0072 | — |
 
 ### Acréscimos da revisão 40 no 0.3
 
-Ordem proposta: S5 → E4, T8, E21 → E52, E5, E40 → E22, E13 → E20, E26 → E7 → E53, E55, S-VALOR-AMD → E36 → E56, E57.
+Ordem proposta: S5 → E4, T8, E21 → E52, E5, E40 → E22, E13 → E20, E26 → E7 → E53, E55, S-VALOR-AMD → E36 → E56, E57 → SITE1 a SITE4.
 
 | ID | O quê | Junto de |
 |---|---|---|

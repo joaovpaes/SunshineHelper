@@ -524,6 +524,7 @@ O que está selecionado e o que cada botão faz, sem Windows e sem janela.
   cópia só do app, pelos dois nomes). Registro novo que devolve o PC: gravar em `state/`, senão ele não muda de pasta (um teste confere os de hoje)
 
 **Testes:** `D.T/Ui/` (tema, contraste e textos), `D.T/Localization/`, `I.T/Startup/`, `App.T/Rendering/`, `tools/ui/` (L1: tokens e galeria, no job `rapido`)
+**Página do projeto** (fora do app, ADR 0072): `site/`, `tools/gerar_site.py`, `tools/ui/gallery/site.mjs`; regras em `.claude/rules/site.md`
 **Antes de mexer:** ADRs 0005, 0006, 0007, 0009, 0033; `sunrise-ds`; `docs/regras/desempenho-e-dados.md`
 **Armadilhas:**
 - O dono da sessão e o leitor do Playnite só nascem no `AppServices.cs` (testes de arquitetura conferem); o que fica ligado entra no `AppHost.Running.cs`
