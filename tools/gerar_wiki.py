@@ -34,7 +34,7 @@ GUIAS = (
     ("docs/guia-playnite.md", "Playnite-guide", "Guia-do-Playnite"),
 )
 # Onde o repositório aponta para a wiki: mudar o nome de uma página reprova o PR que esquecer um destes.
-DE_FORA = ("README.md", "docs/preview-como-usar.md", ".github/ISSUE_TEMPLATE/*.yml", "src/GameStreamingHelper.App/Localization/*.xaml")
+DE_FORA = ("README.md", "site/*.html", "site/en/*.html", "docs/preview-como-usar.md", ".github/ISSUE_TEMPLATE/*.yml", "src/GameStreamingHelper.App/Localization/*.xaml")
 PARA_A_WIKI = re.compile(re.escape(REPOSITORIO) + r"/wiki/([\w-]+)(?:#([\w%-]+))?")
 # O app guarda só o nome da página, um por idioma (chaves "Guide.<guia>.Page" dos textos).
 NO_APP = re.compile(r'x:Key="Guide\.\w+\.Page">([^<]*)<()')

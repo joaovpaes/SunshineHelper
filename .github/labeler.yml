@@ -40,6 +40,7 @@ area:docs:
   - changed-files:
       - any-glob-to-any-file:
           - "docs/**"
+          - "site/**"
           - "**/*.md"
 
 area:ci:

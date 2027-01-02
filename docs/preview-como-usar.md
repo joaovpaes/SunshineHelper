@@ -496,7 +496,7 @@ plano**.
 
 ## Overlay pelo controle (L3 + R3)
 
-Durante uma transmissão, segure **L3 + R3 por 3 segundos** (apertar os dois analógicos), e um painel abre na direita da tela, por
+Durante uma transmissão, segure **L3 + R3 por 3 segundos** (apertar os dois analógicos), e um painel abre na esquerda da tela, por
 cima do jogo. Ele vem **ligado** e se controla só pelo controle: o direcional move, **LB** e **RB** trocam de aba, **A** escolhe
 e **B** volta ou fecha. Enquanto ele está aberto, o jogo fica congelado (imagem e som) por até 10 minutos.
 
