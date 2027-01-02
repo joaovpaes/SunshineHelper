@@ -13,4 +13,5 @@ paths:
 - Só dizer o que a versão **estável** faz; o que é da próxima leva o número dela. Publicou uma estável: reler a página.
 - Sem logotipo de outros projetos e sem jogo comercial nas imagens.
 - Conferir: `python tools/gerar_site.py --check` e, em `tools/ui/gallery`, `node site.mjs` (`--save` guarda as telas em `out/`; `--cover` refaz as capas).
+- Domínio, DNS e primeira publicação: `docs/dominio-do-site.md`.
 - Mesclar não publica. Com o "pode publicar": `gh workflow run site.yml`.

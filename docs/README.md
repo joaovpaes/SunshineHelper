@@ -17,6 +17,7 @@
 | `matriz-dispositivos.md` | Aparelhos, controles e jogos de referência e os resultados das baterias |
 | `interruptores.md` | Registro dos interruptores de recurso |
 | `preview-como-usar.md` | Como instalar e testar uma versão (vai no zip como `LEIA-ME.md`) |
+| `dominio-do-site.md` | Domínio da página do projeto: registros do DNS, passo a passo e cuidados |
 | `diagnostico.md` | Relatório de diagnóstico e a ferramenta de diagnóstico externo |
 
 `testes-manuais.md` é só um ponteiro para `testes/`. `assinatura-signpath.md` guarda o texto da inscrição na SignPath

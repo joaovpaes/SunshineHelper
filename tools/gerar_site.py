@@ -16,7 +16,7 @@ from html.parser import HTMLParser
 
 RAIZ = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 # O endereço público. Mudou o domínio: trocar aqui e nas páginas (o --check aponta cada lugar).
-BASE = "https://joaovpaes.github.io/GameStreamingHelper/"
+BASE = "https://gamestreaminghelper.com.br/"
 NO_REPOSITORIO = "https://github.com/joaovpaes/GameStreamingHelper/blob/main/"
 TOKENS = ".claude/skills/sunrise-ds/tokens/tokens.css"
 COPIAS = {"docs/marca/favicon.svg": "site/assets/favicon.svg", "docs/marca/favicon.ico": "site/assets/favicon.ico"}

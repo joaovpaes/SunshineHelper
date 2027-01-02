@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://joaovpaes.github.io/GameStreamingHelper/sitemap.xml
+Sitemap: https://gamestreaminghelper.com.br/sitemap.xml

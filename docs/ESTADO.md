@@ -2,7 +2,7 @@
 Última atualização: 2027-01-02 · estável `v0.2.0` · preview `v0.3.0-preview.2` **aprovada** (issue #740)
 
 ## Agora
-- **Próximo: página do projeto** (SITE1 a SITE4, um PR por vez; ADR 0072), **antes da `v0.3.0-rc.1`**, que traz o teste completo no AP4;
+- **Próximo: SITE2** (domínio da página), depois SITE3 e SITE4 (ADR 0072), **antes da `v0.3.0-rc.1`**, que traz o teste completo no AP4;
   depois, estável. **E55 pronto** (ADR 0024). **E54 saiu da 0.3**
 - **E7, E20, E26, E36 e E53 prontas** (ADRs 0023 e 0036; `docs/plano/e53-resultado.md`); Wiki no ar
 - **E13 pronto** (modo resgate, ADR 0027): pelo Moonlight (com capas à escolha) e pelo menu do Playnite. Testado em 2026-12-30
@@ -31,10 +31,10 @@
   66 ms na 1ª abertura, p95 até 101 ms. `overlay#2014` sem prova: o roteiro não liga as estatísticas do RTSS
 
 ## Aguardando o João (máx. 5 linhas: ID · o quê · tipo · bloqueia?)
+- SITE2 · registros no registro.br e verificação no GitHub (`docs/dominio-do-site.md`) · AÇÃO · bloqueia publicar
 - D-OVERLAY-TRANCO-PLAYNITE · fechar com 1 quadro de 69 ms (critério: 67)? · DECISÃO · não bloqueia
 - CI-UITEST-TEMPO-ABERTURA · gravar o `paused.json` sem esperar o disco físico (muda o ADR 0019) · DECISÃO · não bloqueia
-- RV1, RV2 e RV5 · recomendações da revisão 40 · DECISÃO · não bloqueia
-- ADR 0050 e limpeza pós-0.1 · proposta a revisar e restos · DECISÃO · não bloqueia
+- RV1, RV2, RV5 (revisão 40), ADR 0050 e limpeza pós-0.1 · proposta a revisar e restos · DECISÃO · não bloqueia
 - ISSUE-4432 · licença para escrever ao Playnite · DECISÃO · não bloqueia
 
 ## Ajustes de processo pendentes (máx. 5 linhas; levar no próximo PR de trabalho)
