@@ -1,9 +1,9 @@
 # Estado do projeto
-Última atualização: 2027-01-02 · estável `v0.2.0` · preview `v0.3.0-preview.2` **publicada, em teste** (issue #740)
+Última atualização: 2027-01-02 · estável `v0.2.0` · preview `v0.3.0-preview.2` **aprovada** (issue #740)
 
 ## Agora
-- **Próximo: testar a `v0.3.0-preview.2`** (issue #740), depois rc e estável. **E55 pronto** (dica
-  de limites de FPS, ADR 0024; falta vê-la no AP4). **E54 saiu da 0.3**
+- **Próximo: `v0.3.0-rc.1`**, com o teste completo no AP4 (adiado da preview.2 para ela: João, 2027-01-02), depois estável. **E55
+  pronto** (ADR 0024). **E54 saiu da 0.3**
 - **E7, E20, E26, E36 e E53 prontas** (ADRs 0023 e 0036; `docs/plano/e53-resultado.md`); Wiki no ar
 - **E13 pronto** (modo resgate, ADR 0027): pelo Moonlight (com capas à escolha) e pelo menu do Playnite. Testado em 2026-12-30
 - **E5 (E5a a E5g, ADR 0027):** tela Saúde (o que falta, com botão) e assistente que instala, configura, testa a tela e conclui,
@@ -24,7 +24,8 @@
 - Sexta, antes das 17h: resumo da semana (`docs/regras/ciclo-e-cota.md`)
 
 ## Último teste no PC
-- 2027-01-02 · **testes do João na `v0.3.0-preview.2`** (issue #740): Fire TV (AP6, 30 min) e celular (AP2, fechar pelo overlay), sem falha. Falta o AP4
+- 2027-01-02 · **testes do João na `v0.3.0-preview.2`** (issue #740): Fire TV (AP6, 30 min) e celular (AP2, fechar pelo overlay), sem falha.
+  `Setup.exe` e padrões de fábrica provados no PC
 - 2027-01-01 · **teste do monitor** (E55, AP2, JR6): sem FreeSync, 120 em 180 Hz sai irregular; com ele, regular. 60 e 90 regulares
 - 2027-01-01 · **2º teste completo** no AP4 (`main` 784775dc): 85 de 86 (1º: 83 de 85). Falha: D-CORTINA-AVISO-TARDIO (JR5, 1 vez). Overlay:
   66 ms na 1ª abertura, p95 até 101 ms. `overlay#2014` sem prova: o roteiro não liga as estatísticas do RTSS
