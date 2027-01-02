@@ -1,8 +1,8 @@
 # Estado do projeto
-Última atualização: 2027-01-02 · estável `v0.2.0` · preview `v0.3.0-preview.1` **aprovada** · `v0.3.0-preview.2` a publicar
+Última atualização: 2027-01-02 · estável `v0.2.0` · preview `v0.3.0-preview.2` **publicada, em teste** (issue #740)
 
 ## Agora
-- **Próximo: publicar a `v0.3.0-preview.2`** (notas e issue prontas; só com "pode publicar"), depois rc e estável. **E55 pronto** (dica
+- **Próximo: testar a `v0.3.0-preview.2`** (issue #740), depois rc e estável. **E55 pronto** (dica
   de limites de FPS, ADR 0024; falta vê-la no AP4). **E54 saiu da 0.3**
 - **E7, E20, E26, E36 e E53 prontas** (ADRs 0023 e 0036; `docs/plano/e53-resultado.md`); Wiki no ar
 - **E13 pronto** (modo resgate, ADR 0027): pelo Moonlight (com capas à escolha) e pelo menu do Playnite. Testado em 2026-12-30
@@ -18,8 +18,8 @@
   0021 e 0070)
 - **O app publicado são dois arquivos** (`GameStreamingHelper.exe` e `PresentationFramework.dll`): sem a DLL ao lado, ele não abre (FL1)
 - **Com o João transmitindo:** não compilar, não dar push nem usar o tablet
-- App de uso do João: a `main` de 2027-01-01 (fica, decisão dele; 784775dc; a tela mostra `v0.3.0-preview.1`), em `C:\Projetos\GameStreamingHelper-App`, dados em
-  `%LOCALAPPDATA%\GameStreamingHelper` (repostos da cópia de 2026-12-31); para voltar: `C:\Projetos\Histórico\app-antes-do-2o-teste-2027-01-01`
+- App de uso do João: a `v0.3.0-preview.2` publicada, desde 2027-01-02, em `C:\Projetos\GameStreamingHelper-App`, dados em
+  `%LOCALAPPDATA%\GameStreamingHelper`; para voltar: `C:\Projetos\Histórico\app-antes-da-v0.3.0-preview.2-2027-01-02`
 - Bloqueios: nenhum. Em aberto: `docs/progresso/ABERTOS.md` (gerado)
 - Sexta, antes das 17h: resumo da semana (`docs/regras/ciclo-e-cota.md`)
 
